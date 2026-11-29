@@ -76,4 +76,19 @@ remarks plus a relevant-code fingerprint/diff for role 2 and each role 3
 candidate. This limitation is detailed in
 [`SATURN_METHODOLOGY_IMPLEMENTATION_PLAN.md`](SATURN_METHODOLOGY_IMPLEMENTATION_PLAN.md).
 
+## Follow-up: worker storage cleanup (November 29, 2026, 12:10 a.m. PST)
+
+Both campaigns remain blocked and both Ray managers report no pending work.
+The worker filesystems had filled largely with per-stage guest rootfs images:
+FireMarshal keeps a worker copy in `sim_slot_0` and a transfer copy in
+`sim_slot_0/rsyncdir`. We removed only the two stage-derived worker paths for
+108 completed, correctness-passed stages (35 MCF and 73 NAB), using the
+receipt-bound cleanup adapter and worker lock. Incomplete stages were excluded.
+
+The cleanup report records **42,258,681,856 allocated bytes reclaimed**. The
+manager-side images, correctness receipts, raw manager run evidence, and
+screening data were preserved. After cleanup, the workers reported 22 GiB and
+26 GiB free. This is storage maintenance only; it adds no performance samples
+and changes none of the cycle results above.
+
 For the experiment design and role definitions, see [the autonomous loop methodology](SATURN_AUTONOMOUS_LOOP.md). The prior [November 25 checkpoint](ADAPTIVE_RUN_RESULTS_2026-11-24.md) remains a historical snapshot; this document supersedes it for the current measured-data summary and loop status.
