@@ -20,6 +20,17 @@ from examples.rocket_cost_model.saturn_manager_contract import install_descripto
 from examples.rocket_cost_model.saturn_run_watchdog import DiagnosticEnd, GuestFailure, run as watch_run
 
 
+def diagnostic_time_limit(value):
+    """Validate a finite host-time budget for one exact-image diagnostic."""
+    try:
+        seconds = int(value)
+    except (TypeError, ValueError) as exc:
+        raise argparse.ArgumentTypeError('must be an integer number of seconds') from exc
+    if seconds < 30 or seconds > 1800:
+        raise argparse.ArgumentTypeError('must be between 30 and 1800 seconds')
+    return seconds
+
+
 def diagnostic_runtime(original, start_pc, end_pc, suffix, trace=True, raw_trace=False):
     """Change tracing and the diagnostic cycle bound, preserving target settings."""
     result = copy.deepcopy(original)
@@ -37,8 +48,10 @@ def diagnostic_runtime(original, start_pc, end_pc, suffix, trace=True, raw_trace
     return result
 
 
-def replay(stage, out, start_pc, end_pc, trace=True, raw_trace=False):
+def replay(stage, out, start_pc, end_pc, trace=True, raw_trace=False,
+           host_time_limit_seconds=300):
     """Use the accepted native adapter and full execution guard with a fresh audit."""
+    host_time_limit_seconds = diagnostic_time_limit(host_time_limit_seconds)
     stage, out = Path(stage).resolve(), Path(out).resolve()
     plan = verify_stage(stage)
     site = verify_platform(plan['platform'])
@@ -67,7 +80,8 @@ def replay(stage, out, start_pc, end_pc, trace=True, raw_trace=False):
     provenance = {'diagnostic_only': True, 'source_stage': str(stage),
         'source_plan_sha256': sha(stage / 'plan.json'), 'rootfs_sha256': image['rootfs_sha256'],
         'bootbinary_sha256': image['bootbinary_sha256'], 'runtime_sha256': sha(runtime),
-        'adapter_sha256': sha(native), 'tracing_enabled': trace, 'raw_trace': raw_trace, 'host_time_limit_seconds': 300,
+        'adapter_sha256': sha(native), 'tracing_enabled': trace, 'raw_trace': raw_trace,
+        'host_time_limit_seconds': host_time_limit_seconds,
         'trace_start_pc': hex(start_pc), 'trace_end_pc': hex(end_pc)}
     (out / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
     codes = {}
@@ -82,7 +96,7 @@ def replay(stage, out, start_pc, end_pc, trace=True, raw_trace=False):
                     if task == 'runworkload':
                         watch_run(stage, command, interval=1, evidence_directory=out / 'guest-failure-evidence',
                                   process_kwargs={'stdout': log, 'stderr': subprocess.STDOUT, 'env': environment},
-                                  diagnostic_seconds=300)
+                                  diagnostic_seconds=host_time_limit_seconds)
                     else:
                         subprocess.run(command, check=True, stdout=log, stderr=subprocess.STDOUT, env=environment)
         except (subprocess.CalledProcessError, GuestFailure, DiagnosticEnd) as exc:
@@ -124,8 +138,11 @@ def main():
     parser.add_argument('--trace-end-pc', type=lambda value: int(value, 0), required=True)
     parser.add_argument('--no-trace', action='store_true', help='untraced control using identical image bytes')
     parser.add_argument('--raw-trace', action='store_true', help='capture every 64-bit word in each trace beat')
+    parser.add_argument('--host-time-limit-seconds', type=diagnostic_time_limit, default=300,
+                        help='bounded diagnostic boot limit (30..1800 seconds; default: 300)')
     args = parser.parse_args()
-    print(json.dumps(replay(args.stage, args.out, args.trace_start_pc, args.trace_end_pc, not args.no_trace, args.raw_trace), indent=2))
+    print(json.dumps(replay(args.stage, args.out, args.trace_start_pc, args.trace_end_pc,
+                            not args.no_trace, args.raw_trace, args.host_time_limit_seconds), indent=2))
 
 
 if __name__ == '__main__':

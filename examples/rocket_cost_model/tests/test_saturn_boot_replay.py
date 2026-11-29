@@ -1,11 +1,12 @@
 """Exact-image replay is diagnostic-only and preserves all ordinary target knobs."""
 
+import argparse
 import copy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from examples.rocket_cost_model.saturn_boot_replay import diagnostic_runtime
+from examples.rocket_cost_model.saturn_boot_replay import diagnostic_runtime, diagnostic_time_limit
 from examples.rocket_cost_model.saturn_spec.execution import guard
 from examples.rocket_cost_model.saturn_spec.results import validate_completion
 
@@ -34,6 +35,12 @@ class BootReplayTests(unittest.TestCase):
     def test_replay_can_never_enter_performance_collector(self):
         with self.assertRaisesRegex(ValueError, 'diagnostic replays'):
             validate_completion({}, {}, {'diagnostic_replay': True}, {})
+
+    def test_diagnostic_time_limit_is_bounded(self):
+        self.assertEqual(diagnostic_time_limit('600'), 600)
+        for value in ('29', '1801', 'not-a-number'):
+            with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
+                diagnostic_time_limit(value)
 
     def test_audit_must_be_separate_and_complete(self):
         with TemporaryDirectory() as directory:

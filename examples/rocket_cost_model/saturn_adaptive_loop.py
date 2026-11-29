@@ -121,7 +121,6 @@ def validate_feedback(result, selected, artifact, config):
                     not str(failure.get('job_status', '')).isdigit() or
                     failure.get('job_status') == '0' or
                     not str(failure.get('collection_status', '')).isdigit() or
-                    failure.get('collection_status') == '0' or
                     not re.fullmatch(r'[0-9a-f]{64}', failure.get('uart_sha256', ''))):
                 raise ValueError('candidate failure lacks bound guest-failure evidence')
         if classification == 'baseline_boot_retries_exhausted' and (

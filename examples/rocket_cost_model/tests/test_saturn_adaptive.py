@@ -59,7 +59,7 @@ class AdaptiveTests(unittest.TestCase):
     def test_verified_candidate_guest_failure_is_a_terminal_feedback(self):
         result = {**self.result, 'campaign_status': 'failed',
             'failure': {'classification': 'candidate_guest_failed',
-                'role': '3-saturn-aware', 'job_status': '11', 'collection_status': '1',
+                'role': '3-saturn-aware', 'job_status': '11', 'collection_status': '0',
                 'uart_sha256': 'a' * 64}}
         loop.validate_feedback(result, self.proposal, self.artifact, self.config)
 

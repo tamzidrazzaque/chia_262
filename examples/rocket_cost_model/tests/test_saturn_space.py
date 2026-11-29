@@ -37,3 +37,32 @@ class SpaceTests(unittest.TestCase):
                 text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(target.read_bytes(), b'fixture')
+
+    def test_worker_copy_removal_requires_receipt_hash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / 'completed.img'
+            data = b'validated worker image'
+            path.write_bytes(data)
+            digest = hashlib.sha256(data).hexdigest()
+            result = subprocess.run([sys.executable, '-c', SCRIPT,
+                json.dumps({'root': str(root), 'mode': 'remove',
+                            'paths': [{'path': str(path), 'sha256': digest}]})],
+                text=True, capture_output=True, check=True)
+            self.assertFalse(path.exists())
+            record = json.loads(result.stdout)
+            self.assertEqual(record['status'], 'worker_copies_removed')
+            self.assertEqual(record['images'][0]['sha256'], digest)
+            self.assertGreaterEqual(record['images'][0]['removed_bytes'], len(data))
+
+    def test_worker_copy_with_wrong_receipt_is_kept(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / 'completed.img'
+            path.write_bytes(b'validated worker image')
+            result = subprocess.run([sys.executable, '-c', SCRIPT,
+                json.dumps({'root': str(root), 'mode': 'remove',
+                            'paths': [{'path': str(path), 'sha256': '0' * 64}]})],
+                text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(path.read_bytes(), b'validated worker image')

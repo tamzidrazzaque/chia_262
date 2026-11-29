@@ -72,7 +72,6 @@ def failed_campaign_report(incoming: Path, request: dict, metadata: dict,
                     expected_identity = plan['identity']
                     if (identity == expected_identity and job_status.isdigit() and
                             job_status != '0' and collection_status.isdigit() and
-                            collection_status != '0' and
                             b'SATURN_SPEC_JOB_EXIT=' in uart):
                         classification = 'candidate_guest_failed'
                         evidence.update(role=artifact['role'], job_status=job_status,
