@@ -1,5 +1,8 @@
 # Rocket/Saturn hardware understanding trial
 
+The [current implementation plan](../SATURN_COST_MODEL_PLAN.md) applies these
+findings to one controlled compiler experiment on the existing Saturn image.
+
 **Current goal:** optimize GCC costing for the existing accepted
 `FireSimREFV256D128RocketConfig` image (one Rocket core, VLEN256/DLEN128),
 keeping its image, matching driver and resolved hardware configuration fixed.

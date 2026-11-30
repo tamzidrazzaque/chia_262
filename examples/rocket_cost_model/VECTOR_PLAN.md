@@ -1,5 +1,10 @@
 # Rocket vector cost-model research plan
 
+**Current implementation plan:** [hardware-aware GCC cost modeling for the fixed
+Saturn image](SATURN_COST_MODEL_PLAN.md). It defines the first controlled
+experiment, phase gates and later extensions. Execution remains paused; the
+older detailed procedures below preserve history and do not supersede it.
+
 ## Current goal: optimize GCC for the existing Saturn image
 
 Develop and evaluate a microarchitecture-informed GCC cost model for the

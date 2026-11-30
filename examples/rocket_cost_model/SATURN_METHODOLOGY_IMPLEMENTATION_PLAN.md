@@ -1,5 +1,11 @@
 # Saturn cost-model methodology implementation plan
 
+**Superseded implementation roadmap:** use the [new fixed-target plan](SATURN_COST_MODEL_PLAN.md)
+for current sequencing and completion criteria. This document preserves earlier
+audit findings and proposed procedures. The new plan keeps execution paused,
+starts with one exercised mechanism, and distinguishes model structure from
+later calibration and compiler-policy work.
+
 ## Purpose and fixed target
 
 Develop and evaluate a microarchitecture-informed GCC cost model for the existing
