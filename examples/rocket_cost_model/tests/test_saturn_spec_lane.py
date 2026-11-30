@@ -363,6 +363,83 @@ def test_reject_stale_validated_invocation(incoming):
     with pytest.raises(ValueError, match='producer validation'): verify(root)
 
 
+def make_v2_bundle(root, m, *, candidate=False):
+    role = '3-saturn-aware' if candidate else '2-generic-vector'
+    candidate_id = 'c' * 64 if candidate else None
+    tune = 'saturn-refv256d128' if candidate else 'rocket'
+    _, flags, _ = role_settings(role, candidate_id[:32] if candidate else None,
+                                target_tune=tune)
+    compiler_path = root / m['compiler_manifest']
+    compiler = b.read_json(compiler_path)
+    provenance = {
+        'gcc_revision': b.GCC_REVISION, 'role': role,
+        'compiler_sha256': 'a' * 64, 'snapshot_id': candidate_id or 'b' * 64,
+        'target_tune': tune, 'target_flags': flags,
+        'baseline_gcc_sha256': b.BASELINE_GCC_SHA,
+        'source_archive_sha256': 'd' * 64, 'pristine_riscv_cc_sha256': 'e' * 64,
+        'frontend_hashes': {'bin/riscv64-unknown-linux-gnu-gcc': 'a' * 64},
+        'candidate_id': candidate_id,
+        'model_identity': {'kind': 'no-op-control-v1'} if not candidate else {'model_id': 'fixture'},
+    }
+    provenance_path = root / 'metadata/build-provenance.json'
+    provenance_path.parent.mkdir(parents=True, exist_ok=True)
+    write(provenance_path, provenance)
+    compiler.update({'role': role, 'target_tune': tune, 'target_flags': flags,
+                     'compiler_sha256': 'a' * 64,
+                     'snapshot_id': candidate_id or 'b' * 64,
+                     'candidate_id': candidate_id,
+                     'build_provenance': 'metadata/build-provenance.json',
+                     'build_provenance_sha256': b.sha(provenance_path),
+                     'model_manifest': None, 'model_manifest_sha256': None,
+                     'model_patch': None, 'patch_sha256': None})
+    if candidate:
+        patch_path = root / 'metadata/model.patch'
+        patch_path.write_bytes(b'approved test patch')
+        model_path = root / 'metadata/model.json'
+        model = {'patch_sha256': b.sha(patch_path), 'target_tune': tune,
+                 'gcc_revision': b.GCC_REVISION, 'scope': 'riscv-backend',
+                 'model_id': 'fixture', 'model_version': 1,
+                 'review': {'status': 'approved',
+                            'reviewed_patch_sha256': b.sha(patch_path)}}
+        provenance['model_identity'] = {k: model[k] for k in
+            ('model_id', 'model_version', 'scope', 'target_tune', 'gcc_revision', 'patch_sha256')}
+        write(provenance_path, provenance)
+        compiler['build_provenance_sha256'] = b.sha(provenance_path)
+        write(model_path, model)
+        compiler.update({'model_manifest': 'metadata/model.json',
+                         'model_manifest_sha256': b.sha(model_path),
+                         'model_patch': 'metadata/model.patch',
+                         'patch_sha256': b.sha(patch_path)})
+    write(compiler_path, compiler)
+    m.update({'schema_version': 2, 'role': role,
+              'candidate_id': candidate_id[:32] if candidate else None})
+    validation_path = root / m['validation_manifest']
+    validation = b.read_json(validation_path)
+    validation.update({'role': role,
+                       'compiler_manifest_sha256': b.sha(compiler_path)})
+    write(validation_path, validation)
+    m['files_sha256'] = {p.relative_to(root).as_posix(): b.sha(p)
+                         for p in root.rglob('*') if p.is_file() and p.name != 'manifest.json'}
+    write(root / 'manifest.json', m)
+
+
+@pytest.mark.parametrize('candidate', [False, True])
+def test_v2_compiler_provenance_is_admitted(incoming, candidate):
+    root, m = incoming
+    make_v2_bundle(root, m, candidate=candidate)
+    assert verify(root)['schema_version'] == 2
+
+
+def test_v2_rejects_substituted_structural_patch(incoming):
+    root, m = incoming
+    make_v2_bundle(root, m, candidate=True)
+    (root / 'metadata/model.patch').write_bytes(b'substituted patch')
+    m['files_sha256']['metadata/model.patch'] = b.sha(root / 'metadata/model.patch')
+    write(root / 'manifest.json', m)
+    with pytest.raises(ValueError, match='structural model identity'):
+        verify(root)
+
+
 def test_stage_rejects_swapped_platform_binding(staged):
     out, plan, _ = staged
     plan['expected_bootbinary_sha256'] = '0' * 64

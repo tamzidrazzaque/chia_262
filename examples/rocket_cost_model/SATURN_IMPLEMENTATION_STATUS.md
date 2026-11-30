@@ -414,3 +414,45 @@ or target performance run has started.
    A pilot is not a performance confirmation.
 4. Keep SPEC inputs, binaries, raw logs, disassembly, and raw compiler dumps
    private. Push only sanitized code, hashes, and status documentation.
+
+## Cactu handoff and compiler provenance readiness
+
+The prior manager bundle format assumed the original frozen GCC executable,
+one input, one output, and a Rocket-tuned role 3. Those assumptions did not
+match this experiment: the compiler treatments use a matched no-op GCC build
+epoch, role 3 is Saturn-tuned, and Cactu has two official test inputs and three
+validated outputs. Rather than weaken the old intake, schema v2 adds explicit
+compiler snapshot/build provenance, target tune, structural model manifest,
+and patch hash checks. Schema v1 remains supported for previously admitted
+bundles.
+
+`produce_cactu_cost_model_bundles.py` packages the already-built role 1, role 2,
+and v4 role 3 artifacts without rebuilding or rerunning them. It verifies the
+receipt ELF/output hashes, checks each of the three output files byte-for-byte
+against the official `507.cactuBSSN_r` test references, audits the ELF, and
+keeps only the exact SPEC success line from the raw log. The raw SPEC command
+file is deliberately excluded because it records process environment data.
+Role 2 and role 3 have identical packaged inputs, argv, stdio paths, and
+expected outputs.
+
+The producer ran the manager-side verifier on each new bundle, then a separate
+verification pass accepted all three. A role-2/v4 parity check confirmed equal
+input, argv, stdio, and output hashes; a tampered structural patch was rejected.
+No manager host performed an intake transaction. The role 1, role 2, and v4
+role 3 manifest SHA-256 values are respectively
+`3181536059c64460f9d957f1d4b4c2bece0ed2b7ec89fc608832d6480a0c70f1`,
+`4187da4c9978e1780f0e876f16807cb8ba28d7795d071cf1e7412dcdbe3e4b2b`, and
+`f418a1d35fa2e76437970d9783e58e3afed6d962d547630f51720b8c1af42292`. The
+private manifest/provenance receipt SHA-256 is
+`9df35501d316e9acba4ed10f40b6fa82298a5fe579d6a57bb618dbbbf2d1d55b`.
+The bundles and licensed material remain private under the phase-0 scratch
+area. These are content identities, not F2 receipts or performance results.
+
+The current execution host has no mounted Saturn manager lane or AWS CLI, so
+no fresh worker preflight or hardware task was possible in this step. The
+bundles are ready for transfer/intake after the manager deploys the v2 verifier.
+Then resume with two fresh role-2/no-op readiness pairs and, if they pass,
+exactly one role-2/v4 correctness-and-collection pilot. Do not treat the
+small SPEC test input as a performance result; select the authorized workload
+size for later performance evaluation and preserve the same inputs within each
+pair.

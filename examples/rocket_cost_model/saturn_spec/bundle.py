@@ -150,7 +150,7 @@ def verify(root, manifest_sha256, readelf, objdump):
     if 'manifest.json' not in files or sha(root / 'manifest.json') != digest(manifest_sha256):
         raise ValueError('manifest digest mismatch')
     m = read_json(root / 'manifest.json')
-    if set(m) != FIELDS or type(m['schema_version']) is not int or m['schema_version'] != 1:
+    if set(m) != FIELDS or type(m['schema_version']) is not int or m['schema_version'] not in (1, 2):
         raise ValueError('unsupported bundle fields/schema')
     if canonical(m['target']) != canonical(TARGET) or m['source_variant'] != SOURCE:
         raise ValueError('wrong platform or changed SPEC source')
@@ -159,7 +159,6 @@ def verify(root, manifest_sha256, readelf, objdump):
     if m['size'] not in ('test', 'train', 'ref') or not isinstance(m['input_id'], str) \
             or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', m['input_id']):
         raise ValueError('invalid input identity')
-    _, flags, _ = role_settings(m['role'], m['candidate_id'])
     hashes = m['files_sha256']
     if not isinstance(hashes, dict) or files != {'manifest.json', *hashes}:
         raise ValueError('missing or unlisted files')
@@ -209,16 +208,81 @@ def verify(root, manifest_sha256, readelf, objdump):
         raise ValueError('expected bounded argv beginning ./program')
     compiler = read_json(root / m['compiler_manifest'])
     if compiler.get('gcc_version') != '15.1.0' or compiler.get('gcc_revision') != GCC_REVISION \
-            or compiler.get('role') != m['role'] or compiler.get('target_flags') != flags:
+            or compiler.get('role') != m['role']:
         raise ValueError('wrong compiler revision, role, or fixed flags; GCC 13 rebuilds forbidden')
+    if m['schema_version'] == 1:
+        _, flags, _ = role_settings(m['role'], m['candidate_id'])
+        if compiler.get('target_flags') != flags:
+            raise ValueError('wrong compiler revision, role, or fixed flags; GCC 13 rebuilds forbidden')
+    else:
+        tune = compiler.get('target_tune')
+        expected_tune = 'saturn-refv256d128' if m['role'] == '3-saturn-aware' else 'rocket'
+        if tune != expected_tune:
+            raise ValueError('compiler tune does not match the selected role')
+        diagnostic = '-fdump-tree-vect-details' in compiler.get('target_flags', '')
+        _, flags, _ = role_settings(m['role'], m['candidate_id'],
+                                    vectorizer_diagnostics=diagnostic, target_tune=tune)
+        if compiler.get('target_flags') != flags:
+            raise ValueError('wrong compiler revision, role, or fixed flags; GCC 13 rebuilds forbidden')
+        provenance_path = relative(compiler.get('build_provenance'))
+        if provenance_path not in hashes:
+            raise ValueError('missing compiler build provenance')
+        provenance = read_json(root / provenance_path)
+        if sha(root / provenance_path) != compiler.get('build_provenance_sha256'):
+            raise ValueError('compiler build provenance digest mismatch')
+        for key, value in (('gcc_revision', GCC_REVISION), ('role', m['role']),
+                           ('compiler_sha256', compiler.get('compiler_sha256')),
+                           ('snapshot_id', compiler.get('snapshot_id')),
+                           ('target_tune', tune), ('target_flags', flags)):
+            if provenance.get(key) != value:
+                raise ValueError('compiler build provenance identity mismatch: ' + key)
+        digest(compiler.get('compiler_sha256'))
+        digest(compiler.get('snapshot_id'))
+        if provenance.get('baseline_gcc_sha256') != BASELINE_GCC_SHA:
+            raise ValueError('compiler build does not use the frozen baseline source compiler')
+        for key in ('source_archive_sha256', 'pristine_riscv_cc_sha256'):
+            digest(provenance.get(key))
+        frontend_hashes = provenance.get('frontend_hashes')
+        if not isinstance(frontend_hashes, dict) or frontend_hashes.get(
+                'bin/riscv64-unknown-linux-gnu-gcc') != compiler.get('compiler_sha256'):
+            raise ValueError('compiler driver hash is not bound to the build snapshot')
+        if m['role'] == '3-saturn-aware':
+            model_path = relative(compiler.get('model_manifest'))
+            patch_path = relative(compiler.get('model_patch'))
+            if model_path not in hashes or patch_path not in hashes:
+                raise ValueError('missing structural model provenance')
+            model = read_json(root / model_path)
+            if sha(root / model_path) != compiler.get('model_manifest_sha256') \
+                    or sha(root / patch_path) != compiler.get('patch_sha256') \
+                    or model.get('patch_sha256') != compiler.get('patch_sha256') \
+                    or model.get('target_tune') != tune \
+                    or model.get('gcc_revision') != GCC_REVISION \
+                    or model.get('scope') != 'riscv-backend' \
+                    or model.get('review', {}).get('status') != 'approved' \
+                    or model.get('review', {}).get('reviewed_patch_sha256') != compiler.get('patch_sha256') \
+                    or provenance.get('candidate_id') != compiler.get('candidate_id') \
+                    or compiler.get('snapshot_id') != compiler.get('candidate_id'):
+                raise ValueError('structural model identity or patch digest mismatch')
+            model_identity = provenance.get('model_identity', {})
+            if any(model_identity.get(key) != model.get(key) for key in
+                   ('model_id', 'model_version', 'scope', 'target_tune', 'gcc_revision', 'patch_sha256')):
+                raise ValueError('compiler snapshot model identity differs from its reviewed manifest')
+            if not digest(compiler.get('candidate_id')).startswith(m['candidate_id']):
+                raise ValueError('candidate identity mismatch')
+        else:
+            if compiler.get('candidate_id') is not None or compiler.get('model_manifest') is not None \
+                    or compiler.get('model_patch') is not None or compiler.get('patch_sha256') is not None:
+                raise ValueError('baseline role cannot carry a structural candidate')
+            if provenance.get('model_identity') != {'kind': 'no-op-control-v1'}:
+                raise ValueError('baseline compiler is not the recorded no-op control')
     digest(compiler.get('compiler_sha256'))
     if compiler.get('snapshot_id') is not None:
         digest(compiler['snapshot_id'])
     candidate = compiler.get('candidate_id')
-    if m['role'] == '3-saturn-aware':
+    if m['schema_version'] == 1 and m['role'] == '3-saturn-aware':
         if not digest(candidate).startswith(m['candidate_id']) or compiler.get('snapshot_id') != candidate:
             raise ValueError('candidate identity mismatch')
-    elif candidate is not None or compiler['compiler_sha256'] != BASELINE_GCC_SHA:
+    elif m['schema_version'] == 1 and (candidate is not None or compiler['compiler_sha256'] != BASELINE_GCC_SHA):
         raise ValueError('baseline compiler hash differs or candidate ID is non-null')
     isa = read_json(root / m['isa_metadata'])
     if isa.get('elf_sha256') != hashes[m['executable']]:

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Saturn SPEC immutable bundle v1",
+  "title": "Saturn SPEC immutable bundle v1/v2",
   "description": "manifest.json, authenticated by an externally supplied SHA-256. Referenced metadata schemas are in $defs. The Python verifier adds hash, ELF, cross-file, role, validation-log and filesystem checks.",
   "type": "object",
   "additionalProperties": false,
@@ -27,7 +27,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "enum": [
+        1,
+        2
+      ]
     },
     "role": {
       "enum": [
@@ -249,7 +252,62 @@
         "target_flags": {
           "enum": [
             "-march=rv64gc -mabi=lp64d -mtune=rocket -fno-tree-loop-vectorize -fno-tree-slp-vectorize",
-            "-march=rv64gcv_zvbb -mabi=lp64d -mtune=rocket -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all"
+            "-march=rv64gcv_zvbb -mabi=lp64d -mtune=rocket -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all",
+            "-march=rv64gcv_zvbb -mabi=lp64d -mtune=rocket -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all -fdump-tree-vect-details",
+            "-march=rv64gcv_zvbb -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all",
+            "-march=rv64gcv_zvbb -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all -fdump-tree-vect-details"
+          ]
+        },
+        "target_tune": {
+          "enum": [
+            "rocket",
+            "saturn-refv256d128"
+          ]
+        },
+        "build_provenance": {
+          "$ref": "#/$defs/path"
+        },
+        "build_provenance_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "model_manifest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/path"
+            }
+          ]
+        },
+        "model_manifest_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sha256"
+            }
+          ]
+        },
+        "model_patch": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/path"
+            }
+          ]
+        },
+        "patch_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sha256"
+            }
           ]
         }
       }

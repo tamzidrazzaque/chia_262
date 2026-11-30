@@ -3,8 +3,10 @@
 Status: drafted November 29, 2026; implementation active November 30, 2026.
 The matched compiler controls and a second workload's local structural screen
 are complete. The CactuBSSN FP-only model passed official SPEC test validation
-under QEMU and changed the predicted compiler decisions; target correctness,
-fresh manager preflight, and hardware measurement remain open. See
+under QEMU and changed the predicted compiler decisions. Three schema-v2
+Cactu bundles now pass local ELF, provenance, and exact-output intake checks;
+the manager still needs the v2 verifier deployed, followed by fresh preflight,
+target correctness, and hardware measurement. See
 [SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md) for the
 artifact-bound status. This is the current implementation plan; historical
 procedures and experiment records remain evidence, not instructions to restart

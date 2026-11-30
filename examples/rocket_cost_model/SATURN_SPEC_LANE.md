@@ -162,6 +162,42 @@ interpreted as shell source. Work filenames use letters/digits/underscore/dot/
 plus/hyphen/slash, canonical relative paths, and cannot collide with `program`,
 input files, or file/directory prefixes. stdout/stderr must differ.
 
+### Schema v2: matched compiler snapshots and CactuBSSN
+
+Schema v1 remains valid for its frozen Exchange2 bundles. Schema v2 is for
+experiments whose role 1/2 baseline is a verified no-op compiler rebuild and
+whose role 3 compiler has a structural Saturn model. Its compiler metadata
+records the actual compiler-driver hash, immutable build snapshot, tune, and a
+sanitized build-provenance record. A structural role additionally carries the
+versioned model manifest and patch; intake checks their hashes, GCC revision,
+target tune, candidate snapshot, and patch identity. The v2 verifier does not
+accept a role-3 compiler with Rocket tune or a baseline carrying a candidate
+patch.
+
+For the current CactuBSSN screen, generate the private three-role bundle set
+from the already validated SPEC artifacts:
+
+```bash
+PYTHONPATH=. python3 examples/rocket_cost_model/produce_cactu_cost_model_bundles.py \
+  --spec-dir /path/to/private/spec/install \
+  --screen-receipt /path/to/private/cactu/screen-receipt.json \
+  --baseline-build-manifest /path/to/noop/compiler/cost-model.json \
+  --candidate-build-manifest /path/to/v4/compiler/cost-model.json \
+  --candidate-patch examples/rocket_cost_model/candidates/saturn-vlen256-fp-group-v1/model.patch \
+  --output-root /path/to/private/cactu/manager-bundles \
+  --readelf /path/to/pinned/riscv64-unknown-linux-gnu-readelf \
+  --objdump /path/to/pinned/riscv64-unknown-linux-gnu-objdump
+```
+
+The producer packages official `507.cactuBSSN_r` test inputs (`control` and
+`spec_test.par`) with the `607.cactuBSSN_s` executable and its three official
+test outputs. It requires exact equality of all outputs and emits only the
+SPEC success line as validation evidence. Do not include raw `speccmds.cmd`,
+which contains environment data. The v2 code and private bundles must both be
+present at the manager before intake; the producer's manifest digest must be
+communicated through the private handoff channel. Local verification is not
+worker preflight, F2 execution, or a target performance result.
+
 `expected_outputs` maps generated work filenames to **producer-validated exact
 golden output files**. This version supports exact bytes only. It does not
 implement SPEC numeric-tolerance/specdiff comparators on the manager. The
@@ -344,6 +380,15 @@ and any exact expected-output mismatch. No result is scored on infrastructure
 failure. Keep raw results private and use fresh stages for independent repeats.
 
 ## Validation and current handoff
+
+**Current update (November 30, 2026):** The older Exchange2 handoff status below
+is historical. A CactuBSSN schema-v2 producer and verifier are now in this
+repository. Three private Cactu role bundles were generated and passed local
+independent ELF/provenance/exact-output verification, including rejection of a
+tampered model patch. No manager transaction, guest construction, F2 task, or
+performance measurement has occurred. The manager must deploy the v2 code
+before accepting these bundles; see
+[`SATURN_IMPLEMENTATION_STATUS.md`](SATURN_IMPLEMENTATION_STATUS.md).
 
 Tests exercise invalid/tampered bundles, copy-time changes, role/compiler/ISA
 mismatches, source-status checks, stale overlays/images, failed/partial collection,
