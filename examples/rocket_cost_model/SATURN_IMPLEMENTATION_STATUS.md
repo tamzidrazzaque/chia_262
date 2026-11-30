@@ -443,8 +443,12 @@ role 3 manifest SHA-256 values are respectively
 `3181536059c64460f9d957f1d4b4c2bece0ed2b7ec89fc608832d6480a0c70f1`,
 `4187da4c9978e1780f0e876f16807cb8ba28d7795d071cf1e7412dcdbe3e4b2b`, and
 `f418a1d35fa2e76437970d9783e58e3afed6d962d547630f51720b8c1af42292`. The
-private manifest/provenance receipt SHA-256 is
-`9df35501d316e9acba4ed10f40b6fa82298a5fe579d6a57bb618dbbbf2d1d55b`.
+private transfer archive SHA-256 is
+`41421c8275c6ad2aa46aca0b6f1663929b82fa878ba3ad892f8c666fc2bf066a` (23,326,720
+bytes); its member paths, modes, ownership metadata, manifests, and every
+payload digest were independently checked. The updated private
+manifest/provenance receipt SHA-256 is
+`0d3734654f803e097984608315e51783e151265c663e72d807e6a1c7fa927707`.
 The bundles and licensed material remain private under the phase-0 scratch
 area. These are content identities, not F2 receipts or performance results.
 
