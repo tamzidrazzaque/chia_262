@@ -117,9 +117,10 @@ The diagnostic comparison reports:
   Treat the cost-to-decision link as supported by the matched records, but not
   yet proven at statement-level.
 - The `rot4p` disassembly changes from 498 to 335 instructions overall and
-  from 215 to 167 RVV instructions. These are static function counts; no
-  dynamic frequency or target-cycle evidence is available, so the region's
-  runtime importance remains unknown.
+  from 215 to 167 RVV instructions. Within that function, static `vfadd.vv`
+  occurrences change from 40 to 8 and `vfmul.vv` from 34 to 2. These are
+  static instruction counts; no dynamic frequency or target-cycle evidence is
+  available, so the region's runtime importance remains unknown.
 - Whole-function encoding/layout fingerprints differ for 1,824 of 1,860
   functions, but only 7 functions have changed mnemonic sequences. This shows
   why whole-function hashes cannot be interpreted as instruction changes.
