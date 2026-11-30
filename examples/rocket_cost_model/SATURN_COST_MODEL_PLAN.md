@@ -1,8 +1,12 @@
 # Hardware-aware GCC cost-model plan for the fixed Saturn target
 
 Status: drafted November 29, 2026; implementation active November 30, 2026.
-Compiler readiness and local structural diagnostics are in progress. Hardware
-execution is not active. This is the current implementation plan; historical
+The matched compiler controls and a second workload's local structural screen
+are complete. The CactuBSSN FP-only model passed official SPEC test validation
+under QEMU and changed the predicted compiler decisions; target correctness,
+fresh manager preflight, and hardware measurement remain open. See
+[SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md) for the
+artifact-bound status. This is the current implementation plan; historical
 procedures and experiment records remain evidence, not instructions to restart
 old campaigns.
 

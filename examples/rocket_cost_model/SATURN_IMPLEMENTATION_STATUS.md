@@ -284,6 +284,63 @@ sanitized receipt SHA-256 is
 `03cff4ed7476bc8feb3e4eb40db0bbbb098a47e09e0f64537e18f71f9db94f5d`.
 There was no F2 execution, target-cycle collection, or performance result.
 
+## CactuBSSN local structural screen (not a performance result)
+
+To avoid relying only on the earlier NAB case, the official `607.cactuBSSN_s`
+test input was screened with four compiler treatments: scalar role 1, generic
+Rocket-tuned RVV role 2, a Saturn tune-only control using GCC's unchanged
+generic vector costs, and the v4 FP-only structural model. The official SPEC
+test validator passed for all four under QEMU. The three compared output files
+(`gxx.xl`, `gxy.xl`, and `spec_test.out`) have identical hashes across all four
+treatments. QEMU was used only for correctness; no runtime from these runs is a
+performance measurement.
+
+The role-2 and tune-only control ELFs have identical instruction sequences and
+section layout (zero changed function, mnemonic, or RVV mnemonic sequences).
+The v4 ELF differs from the tune-only control in 39 mnemonic sequences across
+functions, including five RVV sequences; its `.text` section is 104 bytes
+larger. The changed code is therefore attributable to the v4 FP repricing for
+this treatment. Function-address/layout changes are not counted as separate
+instruction-sequence changes.
+
+The vectorizer dump comparison provides concrete, mixed code-generation
+effects:
+
+- In `StaticConf_ConfToPhysInPlace`, the loop at line 122 remains vectorized,
+  but the selected mode changes from variable-length vectors to 16-byte
+  vectors.
+- In two `MoL_LinearCombination` OpenMP loops (lines 234 and 270), stock
+  vectorizes one loop in each function; v4 vectorizes neither and reports that
+  the vector version is not profitable. For one FP multiply statement in this
+  region, the recorded vector-statement cost changes from 4 to 10.
+- `ReductionNorm4` still reports 29 vectorized loops, while its static RVV
+  mnemonic count changes from 245 to 251. GCC's marked reduction recurrence
+  uses its existing reduction-cost path, but FP elementwise operations within
+  the reduction-containing function are repriced and can change its lowering.
+- The four inspected dumps contain 43 changed function/kind/location cost
+  totals. These are GCC's modeled costs, not hardware cycles or a prediction
+  of whole-program runtime.
+
+This result passes the plan's local correctness and predicted-code-effect
+checks for a second workload, but it is not a validated candidate win. Runtime
+importance of the changed regions is unknown, the DLEN-based coefficient is
+uncalibrated, and the vectorization rejections could help or hurt on Saturn.
+The private artifact-bound record is
+`/scratch/trazzaque/saturn-cost-model-phase0/cactu-probe/first-experiment-record.json`
+(SHA-256
+`f554fdd81a1cb24f1218fc388969ccada2033f6ff0f5f646f45c8828f74ee68c`). Raw
+SPEC material, build trees, disassembly, compiler dumps, and logs remain
+private. No F2 run or target timing has occurred.
+
+The first v4 build attempt stopped because the home NFS volume was full while
+SPEC wrote its build log. The failed tree and all Cactu build/run/executable
+artifacts were preserved under the private scratch phase-0 directory before
+SPEC's benchmark-scoped cleanup reclaimed space. A fresh v4 build on a unique
+label then completed in 311 seconds and passed official validation. This was a
+storage failure, not a compiler or workload failure. The SPEC working build
+directory now points to the private scratch volume; no historical MCF/NAB
+results or the separate Boom build were removed.
+
 ## NAB local evidence (not a performance result)
 
 V1 through v4 NAB test executables were built with vectorizer diagnostics.
@@ -344,18 +401,16 @@ or target performance run has started.
 
 ## Next gates
 
-1. V4's diagnostic build, matched role-2 comparison, local SPEC correctness
-   check, and diagnostic-flag equivalence are complete. Preserve its private
-   evidence and the fixed image, driver, and guest.
-2. The tune-only control now passes the local SPEC test and matches role 2's
-   executable and both roles' output hashes. This isolates the v4 codegen
-   change to the added FP repricing on this build; retain it as diagnostic
-   evidence, not as a performance verdict.
-3. The DLEN multiplier is still uncalibrated, and `rot4p` runtime importance is
-   unknown. Review the historical NAB target failure receipts and find a
-   workload that both exercises the FP path and has a credible target
-   correctness path before deciding whether to attempt the fixed-image pilot.
-   Then run fresh admitted manager/worker preflight and the plan's readiness
-   controls. Do not restart the stopped MCF/NAB loops.
-4. Keep SPEC inputs, binaries, raw logs, and raw compiler dumps private. Push
-   only sanitized code, hashes, and status documentation.
+1. Complete an independent review of the Cactu cost-to-decision trace,
+   especially the two lost FP loops and the vector-mode change. Confirm that
+   the Cactu changes follow from the intended operation-class callback and
+   record whether the reduction-containing code effects are expected.
+2. Recheck the fixed Saturn manager/worker with fresh admission and preflight.
+   Confirm the worker is idle and the accepted image/driver/guest identities
+   match the plan before staging Cactu artifacts.
+3. If the candidate remains justified after that review, perform the plan's
+   two fresh role-2/no-op readiness pairs, then one fresh role-2/v4 pilot pair.
+   Keep role 1 as the frozen scalar context; do not restart the MCF/NAB loops.
+   A pilot is not a performance confirmation.
+4. Keep SPEC inputs, binaries, raw logs, disassembly, and raw compiler dumps
+   private. Push only sanitized code, hashes, and status documentation.
