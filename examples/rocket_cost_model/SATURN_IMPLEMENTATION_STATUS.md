@@ -250,6 +250,40 @@ binds compiler and patch identities, source/input and invocation hashes,
 matched role-2/candidate ELF and output hashes, the cost-to-decision trace,
 and private logs/dumps. No F2 task or target timing was run.
 
+### Tune-only attribution control
+
+To separate Saturn tune registration/default vector costs from the v4 FP
+repricing, a fresh GCC tree at the pinned revision was built with only a
+`saturn-refv256d128` tune registration. Its scalar tune fields copy Rocket's
+values and it points at GCC's unchanged `generic_vector_cost`; it contains no
+Saturn cost callback and no global estimate hook. The private patch SHA-256 is
+`3550eb731398dd5764c9398123029e83912c287d93838f76e7e5ed5cc5671f12`; the
+control candidate ID is
+`9fb170aef47b083bafb32c890aa4d30602eb222879b5ca0275a3cd4ec548ae88`.
+
+The control was built and validated with official SPEC `runcpu` for
+`644.nab_s`, `test`, under QEMU. Its generated ELF hash is
+`d9d47a3399f97ab5276d82da515a3ca0ea654781a23408ba936253910b08366f`, exactly
+the hash of the matched role-2 ELF in the v4 experiment record. Its
+`hkrdenq.out` hash is
+`2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd`, matching
+both the recorded role-2 and v4 output hashes; the official test validation
+reported success. Thus the tune registration and generic vector-cost defaults
+alone do not change this test's executable. The v4 code-generation difference
+is isolated to its additional FP repricing for this build treatment. This
+attributes a compiler effect; it does not establish whether that effect is
+better for Saturn.
+
+The tune-only control's raw vectorizer-dump hash differs from the earlier
+role-2 and v4 dump hashes. We do not infer semantic differences from those raw
+hashes; the byte-identical role-2 ELF and existing artifact-bound v4
+cost-to-decision trace provide the attribution. The control receipt, compiler
+manifest, SPEC logs, binary, output and dump remain private under
+`/scratch/trazzaque/saturn-cost-model-phase0/nab/tune-only-control/`. The
+sanitized receipt SHA-256 is
+`03cff4ed7476bc8feb3e4eb40db0bbbb098a47e09e0f64537e18f71f9db94f5d`.
+There was no F2 execution, target-cycle collection, or performance result.
+
 ## NAB local evidence (not a performance result)
 
 V1 through v4 NAB test executables were built with vectorizer diagnostics.
@@ -313,19 +347,15 @@ or target performance run has started.
 1. V4's diagnostic build, matched role-2 comparison, local SPEC correctness
    check, and diagnostic-flag equivalence are complete. Preserve its private
    evidence and the fixed image, driver, and guest.
-2. Build a cost-neutral Saturn-tune control and compare its diagnostics and
-   ELF against v4. Role 2 uses Rocket tuning while v4 selects a new Saturn
-   tune; this control is needed to separate the FP rule from tune registration
-   and vector-cost defaults before attributing every ELF difference to the
-   model.
-3. If the control confirms that the `rot4p` change follows the FP rule, assess
-   whether a targeted numerical anchor is needed. The current multiplier is
-   uncalibrated, and static instruction changes do not establish runtime
-   importance.
-4. NAB has unresolved historical target output and boot failures. Before a
-   target pilot, review those receipts, determine whether a safer compatible
-   workload exercises this FP path, then run fresh admitted manager/worker
-   preflight and the plan's readiness controls. Do not restart the stopped
-   MCF/NAB loops.
-5. Keep SPEC inputs, binaries, raw logs, and raw compiler dumps private. Push
+2. The tune-only control now passes the local SPEC test and matches role 2's
+   executable and both roles' output hashes. This isolates the v4 codegen
+   change to the added FP repricing on this build; retain it as diagnostic
+   evidence, not as a performance verdict.
+3. The DLEN multiplier is still uncalibrated, and `rot4p` runtime importance is
+   unknown. Review the historical NAB target failure receipts and find a
+   workload that both exercises the FP path and has a credible target
+   correctness path before deciding whether to attempt the fixed-image pilot.
+   Then run fresh admitted manager/worker preflight and the plan's readiness
+   controls. Do not restart the stopped MCF/NAB loops.
+4. Keep SPEC inputs, binaries, raw logs, and raw compiler dumps private. Push
    only sanitized code, hashes, and status documentation.
