@@ -102,20 +102,36 @@ The diagnostic comparison reports:
   changed from 215 to 167. This is a code-generation effect, not evidence of
   speedup.
 - The focused `molutil.c.183t.vect` trace for `rot4p` identifies a concrete
-  decision change at `concat_mat`'s inner `j` loop (source line 1578). Stock
-  GCC reports two vectorized loops for that inlined source location and chooses
-  `RVVM1DF` for one plus `V16QI` for another. V2 reports one vectorized loop
-  there and chooses `V16QI`; the `RVVM1DF` choice is absent. `rot4p` calls
-  `concat_mat` twice, and this dump does not yet bind the changed decision to
-  one specific inlined call instance. The observed result is therefore that
-  the candidate removes one vectorized instance in this path, not that a
-  particular call is conclusively identified.
+  decision change in the two inlined `concat_mat` loops at source line 1578.
+  Stock GCC reports both loops vectorized, choosing `RVVM1DF` for the first
+  analyzed instance and `V16QI` for the second. V2 rejects the first analyzed
+  instance as unprofitable and retains the second with `V16QI`. Thus the lost
+  `RVVM1DF` choice belongs to the first inlined `concat_mat` loop in GCC's
+  analysis order. The dump does not label that instance with source argument
+  names, so it does not yet map it conclusively to one of the two source-level
+  call sites.
 - In the corresponding vectorizer records, eligible double-precision vector
-  additions are charged 1 in stock and 2 in v2. This matches the candidate's
-  DLEN128 group multiplier, but the available trace has not isolated that
-  individual cost record as the sole cause of the missing `RVVM1DF` choice.
-  Treat the cost-to-decision link as supported by the matched records, but not
-  yet proven at statement-level.
+  additions in this first loop are charged 1 in stock and 2 in v2, matching
+  the candidate's DLEN128 group multiplier. V2 then records “vectorization not
+  profitable” / “Loop costings not worthwhile” for that loop and does not
+  vectorize it; stock proceeds to select `RVVM1DF` and vectorizes it. This
+  binds the changed cost category to an explicit changed compiler decision.
+  It does not establish that the model predicts target performance correctly.
+- Reviewing the pinned Saturn source exposed a model-scope problem that blocks
+  v2 from hardware measurement. `REFV256D128RocketConfig` sets VLEN256/DLEN128
+  (`generators/saturn/chipyard/SaturnConfigs.scala:33-37`); Saturn forwards
+  those widths into `VectorParams` (`generators/saturn/src/main/scala/rocket/Configs.scala:23-40`).
+  The selected `refParams` use segmented vector FMA and do not share the scalar
+  FMA (`common/Parameters.scala:23-36`). In `exu/fp/FPFMAPipe.scala:386-399,
+  432-468`, the FP datapath instantiates `dLenB / 8` FP lanes and routes both
+  FP add and FP multiply through that same per-lane FMA pipeline (two lanes at
+  DLEN128). V2 raises the
+  cost of FP add expressions but leaves FP multiply expressions at stock cost.
+  No source evidence reviewed so far justifies that asymmetry for the affected
+  double-precision matrix loop. This is a candidate-model defect to resolve,
+  not evidence that the Saturn RTL is wrong. Source identity: Chipyard
+  `f503763b0c702ac3c423e58d8cc9d0975796a8c2`, Saturn
+  `dfe75de2a8868d51d42c20612821431a9fcf645e`.
 - The `rot4p` disassembly changes from 498 to 335 instructions overall and
   from 215 to 167 RVV instructions. Within that function, static `vfadd.vv`
   occurrences change from 40 to 8 and `vfmul.vv` from 34 to 2. These are
@@ -130,9 +146,12 @@ changing the whole-workload count of vectorized loop sites, but it removes one
 of two vectorized loop instances observed in `rot4p`. That is a concrete
 compiler effect and a reason to scrutinize the candidate's expected behavior;
 it is not yet evidence that the model is inaccurate or that performance will
-improve or regress. The exact inline-call identity, statement-level cost-to-
-decision causality, and dynamic importance remain open. V2 stays a diagnostic
-candidate, not an admitted hardware-performance candidate.
+improve or regress. The cost-to-decision trace is now bound at the loop and
+cost-category level. The two inlined instances share one source line and GCC's
+dump does not identify the specific source call argument; runtime importance
+also remains unknown. More importantly, v2's FP add/multiply cost asymmetry is
+not justified by the reviewed Saturn source. V2 stays a diagnostic candidate,
+not an admitted hardware-performance candidate.
 
 ## NAB local evidence (not a performance result)
 
@@ -148,18 +167,19 @@ v2 evidence is in the private
 `/scratch/trazzaque/saturn-cost-model-phase0/nab/structural-local-v2/`.
 Neither directory is part of Git.
 
-Vectorizer dumps contain both accepted and speculative/rejected analyses. An
+Vectorizer dumps contain accepted and speculative/rejected analyses. An
 aggregate dump count or sum of `vector_stmt` costs is not an observed runtime
-cost. The current status does not yet bind one exact source region through:
-
-1. its specific accepted GCC cost record and relevant vector-width estimate;
-2. the accepted/rejected vectorization decision and chosen lowering;
-3. the corresponding changed emitted instruction sequence; and
-4. evidence of the region's dynamic importance (or an explicit `unknown`).
-
-That narrowed trace is required before this is considered the plan's first
-explainable structural experiment. No F2 task, paired timing, or target
-performance run has been started.
+cost. The private `first-experiment-record.json` binds the matched source and
+input identities, invocation records, compiler and ELF hashes, the `rot4p`
+cost-to-decision trace, emitted code delta, and explicit unknown runtime
+importance. Its SHA-256 is
+`707026180af99eeccf20123754080746cda85a8f5e7273c93f9961428bb5502d`.
+The official SPEC test validator passed under QEMU for both builds, and the output
+files are byte-identical; the private record preserves their hashes. This is a
+local correctness and compiler-effect record, not hardware evidence. The
+remaining concern is the model's unjustified FP add/multiply asymmetry, which
+must be resolved before v2 can be considered an explainable Saturn cost-model
+experiment. No F2 task, paired timing, or target performance run has started.
 
 ## Implementation already in the repository
 
@@ -175,18 +195,19 @@ performance run has been started.
 
 ## Next gates
 
-1. Independently review v2's patch and cost arithmetic, including its
-   operation-class coverage and fixed VLEN/DLEN assumptions.
-2. Finish the `rot4p` trace by identifying which inlined `concat_mat` call
-   loses the `RVVM1DF` loop and whether the eligible `vector_stmt` cost change
-   is the decision point, then bind that decision to its lowering and
-   instruction-sequence diff.
+1. Independently review the cost rule and its operation classes against the
+   pinned Saturn source. Resolve why FP add is charged differently from FP
+   multiply, either by revising the candidate's scope or its model, then rebuild
+   from a pristine pinned source and repeat the exact trace.
+2. Map the two inlined `concat_mat` loops to source call sites if GCC's inline
+   provenance allows it. The current record already links a cost category,
+   profitability decision and lowering delta; do not claim a performance
+   benefit from that link.
 3. Establish region importance from runtime evidence if available; otherwise
-   record it as unknown. Do not infer it from static instruction or dump
-   counts.
-4. Tighten the local correctness receipt if downstream lane admission requires
-   per-output binding. Keep the existing SPEC validator and any new hashes
-   private.
-5. Only after these gates pass, perform live admitted manager/worker preflight
-   and the plan's single fresh paired target pilot. Do not resume MCF/NAB loops
-   or launch F2 work based only on this exploratory candidate.
+   retain `unknown`. Do not infer it from static instruction or dump counts.
+4. Keep the private per-output hashes and official SPEC validator evidence
+   bound to the candidate; do not move licensed files or raw compiler dumps to
+   Git.
+5. After candidate review and operation-class correction, perform live admitted
+   manager/worker preflight and the plan's fresh paired target pilot. Do not
+   resume MCF/NAB loops or launch F2 work using v2 as currently defined.
