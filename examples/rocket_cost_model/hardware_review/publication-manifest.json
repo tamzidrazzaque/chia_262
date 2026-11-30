@@ -1,0 +1,185 @@
+{
+  "scope": "6 hardware reviews;28 parameter specialists;3 independent verifiers;reviewed conclusions and method",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "c3e65f7a03ceba655087865b87ad266cee6d21d2e04fcedb5f0e7dfc6d82dd62"
+    },
+    {
+      "path": "SOURCES.md",
+      "sha256": "131f4b518c1d58ada18ca9d4cc7e5aa568e9ef3c3c5954b87c533d8f0a364ea2"
+    },
+    {
+      "path": "compiler-implications.md",
+      "sha256": "614e7af849d83c64dc637ee3cd219c324d76795992e3f6f2ff020d60efbb4636"
+    },
+    {
+      "path": "config.md",
+      "sha256": "8ab1cef48ac1f8c8e620d2655f4b52e344d56ccbb067e1a7a50f019387272477"
+    },
+    {
+      "path": "memory.md",
+      "sha256": "d80b24b0bdacb40d9f65a7714c72064d6ac94e41c34786f2e85f49394e45d243"
+    },
+    {
+      "path": "parameters/CONCLUSIONS.md",
+      "sha256": "1df1046e8f831b9302065765d8d7c90347764db1618d1c55e00f9890c6954ba3"
+    },
+    {
+      "path": "parameters/MODEL_DRAFT.md",
+      "sha256": "e1df676b30005791a0d0dc10543b3c3a80135d440255c466857fd7e5c44a5ef9"
+    },
+    {
+      "path": "parameters/README.md",
+      "sha256": "bc59d86eb00179e20fe9fbf7893b87dd27cdca0c251c11007067bd7bbf27927b"
+    },
+    {
+      "path": "parameters/TASK.md",
+      "sha256": "d2414ec7c81390eb813881784e5fe4300cdaed7abbfd7c6e4411cf34abb0f0df"
+    },
+    {
+      "path": "parameters/VERIFY_TASK.md",
+      "sha256": "c34c80e991edfe7cc9fc142605c870d8936dd1cd3705f02034747d5cc8af3bc4"
+    },
+    {
+      "path": "parameters/align_load.md",
+      "sha256": "cf4e33b400cf242ed37e21a955f92313775ae82eeb3552fddfedcd5298020348"
+    },
+    {
+      "path": "parameters/align_store.md",
+      "sha256": "3e2c8dbdabeab7dc6c532b7313d3239dbc445a522b802ccca90bdd8a05e5daaa"
+    },
+    {
+      "path": "parameters/cond_not_taken_branch.md",
+      "sha256": "e4ff86c1c78da4ace7222690d3b8cbb70c7c222a5cc4ce60ef4536a44fcd0287"
+    },
+    {
+      "path": "parameters/cond_taken_branch.md",
+      "sha256": "b60a7a7de0dd68072da592ff40834d60578b50eb697fcbfe5f03b8551b2c7b82"
+    },
+    {
+      "path": "parameters/fp_stmt.md",
+      "sha256": "70730799c8adb18b5919ce71e09c625aa097aa0b809f1b49ce1fd7dc07fbaf46"
+    },
+    {
+      "path": "parameters/fr_to_vr.md",
+      "sha256": "2966dca2704ef6ce14ec2ecf4ec30937816350931a5016df8933cb6734ab7d6c"
+    },
+    {
+      "path": "parameters/gather_load.md",
+      "sha256": "9a6f9ea80da131ccd5251e958222bb42b8e3771ea5e1104f98b905862d80841b"
+    },
+    {
+      "path": "parameters/gr_to_vr.md",
+      "sha256": "b29c1819a15456e286a6c9de98839071fa6389f43b6a38eb37c5afbad7c467ec"
+    },
+    {
+      "path": "parameters/int_stmt.md",
+      "sha256": "5791424895cd43a4468d725ac0d8761bba55bcf2c84412a12579d550e07671bf"
+    },
+    {
+      "path": "parameters/manifest.json",
+      "sha256": "364a0aba3a300918695ebc3fd5a2a2e343fbbefaf4035c00dea9679711a65b70"
+    },
+    {
+      "path": "parameters/permute.md",
+      "sha256": "186a0868016ab4dc44f539d5abbdf86e5bff301dca5ebba7e217f11bb1a563be"
+    },
+    {
+      "path": "parameters/scalar_fp_stmt.md",
+      "sha256": "02acd3b1f5f8107933bd491a9e4db141bd8abc790d04346c0f179d45710e6ce8"
+    },
+    {
+      "path": "parameters/scalar_int_stmt.md",
+      "sha256": "c7de9a5500666d5c1a6d7e20545aa7d04c9dcd0524dbb6cf5340cca22eb88c58"
+    },
+    {
+      "path": "parameters/scalar_load.md",
+      "sha256": "ba751237d6681d8cd510b5cc6e0d5ef3be0181b8025d71081035216e5db0ce6e"
+    },
+    {
+      "path": "parameters/scalar_store.md",
+      "sha256": "76d101aef000432e9871f8f7433c10a0fed90a4440974d29a15af3f114446103"
+    },
+    {
+      "path": "parameters/scalar_to_vec.md",
+      "sha256": "cca68713c9fec21a19a4615328688ddb495fcc5ea2cd2547bc43699d9bf4be77"
+    },
+    {
+      "path": "parameters/scatter_store.md",
+      "sha256": "00976148ee629eb4ead7c859bef40e891f7c73711d105372c417f3ebcb875088"
+    },
+    {
+      "path": "parameters/segment_permute_2.md",
+      "sha256": "d986bb028ebc35121cc3b03a380b99e23dde55ccbac62554daa185f3332ac737"
+    },
+    {
+      "path": "parameters/segment_permute_3.md",
+      "sha256": "dae486e5f553a39108446a4d3ec51a1cc90ed258db8eda3bc3aeb23b70c2fecb"
+    },
+    {
+      "path": "parameters/segment_permute_4.md",
+      "sha256": "8bc7c45ee1c643e411656f7a47aa0864e6f439db7298577a6c8a2966693300a2"
+    },
+    {
+      "path": "parameters/segment_permute_5.md",
+      "sha256": "c22aca03eecc14181a00f71a7dc9f9b8851e2c7312b0144bb80db8f977c0bc8e"
+    },
+    {
+      "path": "parameters/segment_permute_6.md",
+      "sha256": "f3e937316759cfefde6e0f6b32ff4c2e07cc7bcab57fd9a26e5fcb7f399b39c7"
+    },
+    {
+      "path": "parameters/segment_permute_7.md",
+      "sha256": "21c03d6dde540b8fa7866eb4e9fe4aaf541c0b4b19c3d9753c25312a462a05e6"
+    },
+    {
+      "path": "parameters/segment_permute_8.md",
+      "sha256": "c4ea26ddc7c0acdf31401ecd24efad8c1dfa9dba4f36603cb12eafdb8b4d6276"
+    },
+    {
+      "path": "parameters/unalign_load.md",
+      "sha256": "9a86433acf19c52a1550d4821f28dd439258c538e42e55d0ce29959ec86bbf40"
+    },
+    {
+      "path": "parameters/unalign_store.md",
+      "sha256": "33a23cb5a8c58a98a11cb92cae3cff0b89f7ff4574cd1c56b567a8512485594b"
+    },
+    {
+      "path": "parameters/vec_to_scalar.md",
+      "sha256": "13998e6ee65d5354a1e4c819b4587bd01fdadf075022afe393fc2bc8c9dd53f1"
+    },
+    {
+      "path": "parameters/verify-gcc.md",
+      "sha256": "59d178910341dbc8510c64907872a0085d73d386db3a29e08a8cc1184a1b36e8"
+    },
+    {
+      "path": "parameters/verify-hardware.md",
+      "sha256": "f737dfca1b7d72b58f9403bce2244e8848952a26f90279ebd22de532febd6a75"
+    },
+    {
+      "path": "parameters/verify-reasoning.md",
+      "sha256": "c3bde5a53ab20e0798e1669d75ec851621f8e1c457fe843b8fd612ef2bc3ae24"
+    },
+    {
+      "path": "parameters/vr_to_fr.md",
+      "sha256": "aa5957d71ae2a9a65db0db9b024d1568b87e8d9871d1983c17bd289d5e996700"
+    },
+    {
+      "path": "parameters/vr_to_gr.md",
+      "sha256": "e6c0f188a5c20d67c00cdbdcaf2a80af740ba59c4de72bb3143f165d23915a38"
+    },
+    {
+      "path": "register-scheduling.md",
+      "sha256": "8a50c3cfea30c8b830563ed4ab1824375d8921afae50f70b00f1f9b4c77d37d2"
+    },
+    {
+      "path": "scalar.md",
+      "sha256": "86f870321c81d3cce91815188b4816939c1f5437351e8738a87f18e99bec0de6"
+    },
+    {
+      "path": "vector-execution.md",
+      "sha256": "1cf3b529571480aed9f7e6aa05bd2302f9649d5b1aca3e9fdf9653233e979548"
+    }
+  ]
+}

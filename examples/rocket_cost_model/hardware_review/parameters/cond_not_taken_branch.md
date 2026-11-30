@@ -1,0 +1,47 @@
+# cond_not_taken_branch: direction is not prediction correctness
+
+## Definition and compiler reachability
+
+The exposed key is `cond_not_taken_branch`, default **1**, mapped to `cpu_vector_cost::cond_not_taken_branch_cost`. References use G=`<gcc-source>/gcc`, C=`<chipyard-source>`, R=`C/generators/rocket-chip`, S=`C/generators/saturn`. GCC is pinned at `1b306039ac49f8ad91ca71d3de3150a3c9fa792a`; Saturn and Rocket pins are those specified in TASK.md. This is source analysis, without benchmarks or hardware runs.
+
+`vector_cost_model.py:50-61,132-145` maps the key, changes the generic CPU cost table, and explicitly installs that table in Rocket tuning. `G/config/riscv/riscv-protos.h:305-309` describes taken and not-taken costs separately; `riscv.cc:435-444` initializes them to 3 and 1. `get_vector_costs` (`:12476-12483`) selects tuning costs or the generic fallback. `riscv_builtin_vectorization_cost` returns this field for `cond_branch_not_taken` (`:12536-12537`). It is separate from `riscv_tune_param::branch_cost` and the RTL `-mbranch-cost` setting (`:10628-10629`). Raising it does not directly change every machine branch's scheduling or if-conversion cost.
+
+The generic vectorizer's profitability routine `vect_estimate_min_profitable_iters` is the relevant producer. Its branch cost helpers pass NULL statement/type information (`G/tree-vectorizer.h:1963-1968`). RISC-V `costs::add_stmt_cost` calls the builtin hook and records `count * stmt_cost`; adjustment requires a nonnull vector type (`G/config/riscv/riscv-vector-costs.cc:1256-1296`). Thus these branch charges are scalar control overhead in common statement-cost units: neither per element nor per 128-bit beat, with no VLS/VLA table distinction and no SEW/LMUL multiplier.
+
+## What is charged, including scalar outside costs
+
+The actual consumers are narrowly placed (`G/tree-vect-loop.cc`):
+
+* Unknown alignment peeling (`npeel < 0`) enables one taken plus one not-taken charge for the prologue; an ordinary, nonpartial-vector epilogue in that situation enables the same pair (`:4732-4790`). Each not-taken charge is recorded once in its respective outside region (`:4807-4823`), rather than multiplied by peeled iterations. Peeled scalar statements are separately multiplied by estimated peel counts (`:4789-4805`).
+* Scalar fallback receives one not-taken cost if runtime versioning is needed (`:5031-5039`). Without versioning, unknown alignment peeling adds `2*taken + not_taken` to scalar outside cost (`:5040-5045`). Otherwise this scalar guard estimate uses two taken costs, so this parameter has no direct contribution there.
+* Runtime versioning's vector-side branch is specifically a **taken** charge (`:4703-4705`), not this field. Alignment/alias comparison computations have separate scalar-statement charges (`:4652-4699`). Known peeling's helper charges only taken branches (`:4574-4585`).
+
+No producer here charges this parameter to `vect_body`. In particular it does not independently account for every scalar/vector loop backedge, arbitrary data-dependent branch, RVV mask comparison, `vmerge`, or vector instruction with inactive lanes. A known-trip-count loop with no runtime versioning or unknown peeling can have zero reachability for this field despite containing a machine loop branch. Partial-vector handling suppresses ordinary epilogue peeling (`:4763-4766`); RVV length-controlled tails therefore need not incur this epilogue term. Disabling the profitability model returns before these calculations (`:4640-4648`).
+
+The decision depends on `SIC*N + SOC > VIC*((N-NPEEL)/VF) + VOC` (`:5111-5127`). This makes the direction of a parameter change contextual: increasing a vector outside term discourages vectorization; increasing scalar outside cost lowers the runtime threshold, without establishing the overall acceptance direction. With versioning but no unknown peeling, increasing this field raises SOC only, potentially **lowering the runtime** threshold. With unknown alignment and both nonpartial peeled regions present, it can add two vector-side charges versus one scalar-side charge, increasing net overhead. GCC itself warns that block layout and condition reversal can invalidate assumed branch directions (`:5023-5026`). Counting guard arithmetic plus branch issue is appropriate; adding an extra universal guard penalty on top risks duplicate issue/recovery charges.
+
+## Exact-target control-flow mechanisms
+
+`C/generators/firechip/chip/src/main/scala/TargetConfigs.scala:262-265` composes the FireSim wrapper with REFV256D128RocketConfig. The latter selects Huge Rocket and VLEN256/DLEN128 (`S/chipyard/SaturnConfigs.scala:33-37`). Huge construction uses `RocketTileParams` without changing its BTB (`R/src/main/scala/rocket/Configs.scala:23-44`); that type defaults to `Some(BTBParams())` (`R/src/main/scala/tile/RocketTile.scala:40`). The source configuration therefore selects a 28-entry BTB and a 512-entry, **one-bit** BHT with eight history bits (`R/src/main/scala/rocket/BTB.scala:13-25`). Do not repeat the stale nearby comment describing two-bit counters as an effective parameter fact. The original FPGA netlist remains unverified.
+
+Rocket requires decodeWidth=retireWidth=1 (`RocketCore.scala:65-69,324`). A correctly predicted, dependency-ready branch still occupies instruction feed/retirement capacity. One scalar issue slot is a useful ideal baseline, not a measured additive delay alongside arbitrary ongoing vector work. ALU comparison is registered into `mem_br_taken` (`:667`); MEM computes next PC, direction mismatch and wrong-next-PC recovery (`:620-636`). `ctrl_killd` includes recovery (`:1076`); frontend uses sequential next PC unless a valid taken prediction supplies its target (`Frontend.scala:128-135,197-216`). Consequently an actually not-taken branch predicted taken can flush, while an actually taken branch with a correct target prediction can avoid that recovery. Direction and prediction correctness are distinct variables.
+
+Operands also matter. Decode's RAW/WAW checks distinguish bypassable ALU producers from loads, MUL/DIV, vector and other producers (`RocketCore.scala:1017-1039`). A `load; beq` guard can wait for its input even with perfect prediction. Fetch alignment, I-cache/TLB state, fetch queue availability and replay influence recovery (`Frontend.scala:104-151`). These establish contextual stalls, not one exact total branch penalty obtained by counting pipeline stages.
+
+## Analytical examples and recommendation
+
+Consider `bltu n,limit,scalar` with a warm instruction stream and available operands. Repeated large n makes this forward branch not taken; one instruction slot is plausible as an ideal control cost. Alternating n can make exactly the same not-taken outcome follow a taken prediction and incur recovery. Setting the field to a universal recovery latency would overcharge the first case and still describe the second inadequately.
+
+For VLEN256, LMUL1 gives VLMAX8 at SEW32 or VLMAX4 at SEW64. A once-per-loop versioning guard does not become eight or four branches: only its amortization against vector iterations changes. Larger LMUL and length-controlled tails change VF, iteration count and peel applicability, not this field's direct normalization. Masks cannot turn this scalar guard into a per-active-lane branch charge. Long backend operations may overlap some scalar control issue, so summing independent backend latency and guard latency can also exaggerate elapsed time.
+
+Keep **1 as an uncalibrated control** pending contextual modeling. Hardware supports a one-slot ideal baseline and positive additional recovery/dependency costs, but does not justify a universal larger integer. Prefer `issue + P(wrong next PC)*recovery + exposed operand/fetch wait`, assessed separately for scalar and vector paths using actual final layout. Shared waits must be attributed once. This interacts with the taken weight, scalar statement costs, peeling, VF and versioning; tuning just the not-taken field can accidentally reward vectorization by inflating its scalar fallback.
+
+Falsifying checks are: inspect vectorizer dumps for each region and SOC; inspect final branch direction and guard count; verify no effect for known aligned unversioned loops; then independently characterize warm/cold prediction, direction reversals, input dependencies and I-cache boundaries. No timing evidence here identifies those probabilities or effective recovery costs.
+
+| Default | Hardware-supported direction | Numeric confidence | Proposed rule | Evidence limits |
+|---|---|---|---|---|
+| 1 | Retain baseline; add costs contextually | Moderate for one-slot ideal, low for elapsed cost | Path-specific issue + prediction recovery + exposed waits | No recovered original netlist or measured penalties; GCC direction/layout assumptions and restricted consumers |
+
+## Independent-review correction: static gate also matters
+
+GCC computes the runtime threshold with **−SOC**, then a static profitability estimate with **+SOC**, and clamps the static estimate to at least the runtime threshold (G/tree-vect-loop.cc:5223–5275). Therefore a not-taken-cost increase that lowers a runtime threshold can simultaneously raise static acceptance requirements. The examples above concern runtime arithmetic only; they do not establish a net tendency to favor vectorization. Both thresholds and the calling acceptance checks must be evaluated.

@@ -1,0 +1,238 @@
+{
+  "scope": "hardware-first; no MCF/NAB timing inference",
+  "parameters": [
+    {
+      "name": "int_stmt",
+      "default": 1,
+      "report": "int_stmt.md",
+      "agent": "param_int_stmt",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "5791424895cd43a4468d725ac0d8761bba55bcf2c84412a12579d550e07671bf"
+    },
+    {
+      "name": "fp_stmt",
+      "default": 1,
+      "report": "fp_stmt.md",
+      "agent": "param_fp_stmt",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "70730799c8adb18b5919ce71e09c625aa097aa0b809f1b49ce1fd7dc07fbaf46"
+    },
+    {
+      "name": "align_load",
+      "default": 1,
+      "report": "align_load.md",
+      "agent": "param_align_load",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "cf4e33b400cf242ed37e21a955f92313775ae82eeb3552fddfedcd5298020348"
+    },
+    {
+      "name": "align_store",
+      "default": 1,
+      "report": "align_store.md",
+      "agent": "param_align_store",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "3e2c8dbdabeab7dc6c532b7313d3239dbc445a522b802ccca90bdd8a05e5daaa"
+    },
+    {
+      "name": "unalign_load",
+      "default": 2,
+      "report": "unalign_load.md",
+      "agent": "param_unalign_load",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "9a86433acf19c52a1550d4821f28dd439258c538e42e55d0ce29959ec86bbf40"
+    },
+    {
+      "name": "unalign_store",
+      "default": 2,
+      "report": "unalign_store.md",
+      "agent": "param_unalign_store",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "33a23cb5a8c58a98a11cb92cae3cff0b89f7ff4574cd1c56b567a8512485594b"
+    },
+    {
+      "name": "gather_load",
+      "default": 1,
+      "report": "gather_load.md",
+      "agent": "param_gather_load",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "9a6f9ea80da131ccd5251e958222bb42b8e3771ea5e1104f98b905862d80841b"
+    },
+    {
+      "name": "scatter_store",
+      "default": 1,
+      "report": "scatter_store.md",
+      "agent": "param_scatter_store",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "00976148ee629eb4ead7c859bef40e891f7c73711d105372c417f3ebcb875088"
+    },
+    {
+      "name": "segment_permute_2",
+      "default": 1,
+      "report": "segment_permute_2.md",
+      "agent": "param_segment_permute_2",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "d986bb028ebc35121cc3b03a380b99e23dde55ccbac62554daa185f3332ac737"
+    },
+    {
+      "name": "segment_permute_3",
+      "default": 1,
+      "report": "segment_permute_3.md",
+      "agent": "param_segment_permute_3",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "dae486e5f553a39108446a4d3ec51a1cc90ed258db8eda3bc3aeb23b70c2fecb"
+    },
+    {
+      "name": "segment_permute_4",
+      "default": 1,
+      "report": "segment_permute_4.md",
+      "agent": "param_segment_permute_4",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "8bc7c45ee1c643e411656f7a47aa0864e6f439db7298577a6c8a2966693300a2"
+    },
+    {
+      "name": "segment_permute_5",
+      "default": 1,
+      "report": "segment_permute_5.md",
+      "agent": "param_segment_permute_5",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "c22aca03eecc14181a00f71a7dc9f9b8851e2c7312b0144bb80db8f977c0bc8e"
+    },
+    {
+      "name": "segment_permute_6",
+      "default": 1,
+      "report": "segment_permute_6.md",
+      "agent": "param_segment_permute_6",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "f3e937316759cfefde6e0f6b32ff4c2e07cc7bcab57fd9a26e5fcb7f399b39c7"
+    },
+    {
+      "name": "segment_permute_7",
+      "default": 1,
+      "report": "segment_permute_7.md",
+      "agent": "param_segment_permute_7",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "21c03d6dde540b8fa7866eb4e9fe4aaf541c0b4b19c3d9753c25312a462a05e6"
+    },
+    {
+      "name": "segment_permute_8",
+      "default": 1,
+      "report": "segment_permute_8.md",
+      "agent": "param_segment_permute_8",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "c4ea26ddc7c0acdf31401ecd24efad8c1dfa9dba4f36603cb12eafdb8b4d6276"
+    },
+    {
+      "name": "permute",
+      "default": 1,
+      "report": "permute.md",
+      "agent": "param_permute",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "186a0868016ab4dc44f539d5abbdf86e5bff301dca5ebba7e217f11bb1a563be"
+    },
+    {
+      "name": "scalar_to_vec",
+      "default": 1,
+      "report": "scalar_to_vec.md",
+      "agent": "param_scalar_to_vec",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "cca68713c9fec21a19a4615328688ddb495fcc5ea2cd2547bc43699d9bf4be77"
+    },
+    {
+      "name": "vec_to_scalar",
+      "default": 1,
+      "report": "vec_to_scalar.md",
+      "agent": "param_vec_to_scalar",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "13998e6ee65d5354a1e4c819b4587bd01fdadf075022afe393fc2bc8c9dd53f1"
+    },
+    {
+      "name": "gr_to_vr",
+      "default": 2,
+      "report": "gr_to_vr.md",
+      "agent": "param_gr_to_vr",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "b29c1819a15456e286a6c9de98839071fa6389f43b6a38eb37c5afbad7c467ec"
+    },
+    {
+      "name": "fr_to_vr",
+      "default": 2,
+      "report": "fr_to_vr.md",
+      "agent": "param_fr_to_vr",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "2966dca2704ef6ce14ec2ecf4ec30937816350931a5016df8933cb6734ab7d6c"
+    },
+    {
+      "name": "vr_to_gr",
+      "default": 2,
+      "report": "vr_to_gr.md",
+      "agent": "param_vr_to_gr",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "e6c0f188a5c20d67c00cdbdcaf2a80af740ba59c4de72bb3143f165d23915a38"
+    },
+    {
+      "name": "vr_to_fr",
+      "default": 2,
+      "report": "vr_to_fr.md",
+      "agent": "param_vr_to_fr",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "aa5957d71ae2a9a65db0db9b024d1568b87e8d9871d1983c17bd289d5e996700"
+    },
+    {
+      "name": "scalar_int_stmt",
+      "default": 1,
+      "report": "scalar_int_stmt.md",
+      "agent": "param_scalar_int_stmt",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "c7de9a5500666d5c1a6d7e20545aa7d04c9dcd0524dbb6cf5340cca22eb88c58"
+    },
+    {
+      "name": "scalar_fp_stmt",
+      "default": 1,
+      "report": "scalar_fp_stmt.md",
+      "agent": "param_scalar_fp_stmt",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "02acd3b1f5f8107933bd491a9e4db141bd8abc790d04346c0f179d45710e6ce8"
+    },
+    {
+      "name": "scalar_load",
+      "default": 1,
+      "report": "scalar_load.md",
+      "agent": "param_scalar_load",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "ba751237d6681d8cd510b5cc6e0d5ef3be0181b8025d71081035216e5db0ce6e"
+    },
+    {
+      "name": "scalar_store",
+      "default": 1,
+      "report": "scalar_store.md",
+      "agent": "param_scalar_store",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "76d101aef000432e9871f8f7433c10a0fed90a4440974d29a15af3f114446103"
+    },
+    {
+      "name": "cond_taken_branch",
+      "default": 3,
+      "report": "cond_taken_branch.md",
+      "agent": "param_cond_taken_branch",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "b60a7a7de0dd68072da592ff40834d60578b50eb697fcbfe5f03b8551b2c7b82"
+    },
+    {
+      "name": "cond_not_taken_branch",
+      "default": 1,
+      "report": "cond_not_taken_branch.md",
+      "agent": "param_cond_not_taken_branch",
+      "review_status": "reviewed_with_recorded_qualifications",
+      "report_sha256": "e4ff86c1c78da4ace7222690d3b8cbb70c7c222a5cc4ce60ef4536a44fcd0287"
+    }
+  ],
+  "verification_reports": [
+    "verify-hardware.md",
+    "verify-gcc.md",
+    "verify-reasoning.md"
+  ],
+  "status": "source_analysis_and_independent_verification_complete",
+  "conclusions": "CONCLUSIONS.md",
+  "performance_validation": false,
+  "publication": "Sanitized source-analysis reports; SHA-256 values bind the published versions."
+}

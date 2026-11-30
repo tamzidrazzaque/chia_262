@@ -1,0 +1,19 @@
+# Independent single-parameter analysis instructions
+
+User requests one agent per exposed GCC cost parameter, hardware-first reasoning, followed by separate verification. Do not spawn further agents; parent schedules all parameter specialists and independent reviewers. Do not use MCF/NAB timings or historical winning profiles as evidence. Do not alter experiments, services, workers, compilers or repository code. Write only your assigned report in this directory. No builds or hardware runs.
+
+Target: FireSimREFV256D128RocketConfig, pinned Saturn dfe75de2a8868d51d42c20612821431a9fcf645e and Rocket55bcad0f59436de98ea510334121de8546b9e9d7. Root C=<chipyard-source>. S=C/generators/saturn, R=C/generators/rocket-chip. These two subrepos are clean and pins match; outer checkout has incomplete/modified dependencies. Original FPGA builder netlist not independently recovered. Do not use older MIN smoke RTL as exact F2 evidence.
+
+Compiler G=<gcc-source>/gcc; pinned revision1b306039ac49f8ad91ca71d3de3150a3c9fa792a. Wrapper <repo>/examples/rocket_cost_model/vector_cost_model.py defines 28 exposed fields and edits. Inspect actual GCC consumption, including generic vectorizer code outside config/riscv when needed; do not assume field names fully express semantics. Check operation count, region (body/prologue/epilogue), scalar vs vector units, VLS/VLA and additive terms. Record when a field has zero/no reachability for relevant forms. Use the pinned source revisions in ../SOURCES.md.
+
+Prior hardware reports: examples/rocket_cost_model/hardware_review/{config,scalar,vector-execution,register-scheduling,memory}.md; treat as leads, cross-check relevant claims in source. Facts to verify: REF uses Shared exec FIFO and separate int/fp sequencers, integer MUL on FP path, vector TL bypass scalar L1, no specialized SGTCM, banked VRF, elementwise div, vector configuration/transfer hazards. Generic parameters alone do not establish active wiring.
+
+Write <parameter>.md containing:
+1. Exact parameter/default, GCC definition/call chain and what compiler decision the weight can affect. Source paths + line references.
+2. Representative instruction forms it actually charges (and forms it does NOT charge), normalization, additive/overlap/double-counting risks.
+3. Relevant exact-target hardware resource/latency/throughput/occupancy/dependency/memory rules. Cite original HDL. Distinguish structural facts vs ideal bounds vs unknown measured costs.
+4. Manual reasoning using small analytical instruction-sequence/access-pattern examples; these are not synthetic experiment results. Explain VL/SEW/LMUL, masks, dependencies, cache/branch state as applicable. Do not conflate pipeline depth and effective statement cost.
+5. Recommendation: keep default, increase/decrease with defensible bound, replace constant with contextual rule, or field inappropriate/no effect. If a numeric value cannot be derived honestly, say so; provide a conditional model/prior and measurements that would resolve it. A retained default is an uncalibrated control, not a calibrated hardware conclusion.
+6. Cross-parameter interactions, likely traps, missing evidence, falsifying checks.
+
+At end include compact table: default | hardware-supported direction | numeric confidence | proposed rule | evidence limits. Return concise summary with report path and strongest actionable conclusion. Depth matters; avoid padding. Do not merely repeat earlier reports. Each agent must inspect its own parameter path. Parent found additional regmove consumers in riscv_register_move_cost (riscv.cc:9650-9676): register-move fields affect allocator costs as well as vector profitability; trace both uses and their units. Parent also found native gather/scatter IFNs charge estimated lane count times scalar_load/store (tree-vect-stmts.cc:11603-11611,9481-9488), bypassing named gather/scatter fields. Verify these paths for any affected parameter.
