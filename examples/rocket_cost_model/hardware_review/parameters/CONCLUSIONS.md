@@ -1,5 +1,11 @@
 # Reviewed conclusions and first compiler-model changes
 
+**Current goal:** optimize GCC costing for the existing accepted
+`FireSimREFV256D128RocketConfig` image (one Rocket core, VLEN256/DLEN128),
+keeping its image, matching driver and resolved hardware configuration fixed.
+Hardware reconfiguration and new FPGA builds are outside this goal.
+See [the canonical experiment goal](../../VECTOR_PLAN.md).
+
 This report supersedes the earlier recommendation to start from NAB align_load=16 or MCF scalar_to_vec=4. Those were empirical screening leads, not hardware-derived settings. No MCF/NAB timing result or previous winning profile is used to justify the recommendations here.
 
 ## Investigation completed

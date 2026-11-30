@@ -1,5 +1,33 @@
 # Rocket vector cost-model research plan
 
+## Current goal: optimize GCC for the existing Saturn image
+
+Develop and evaluate a microarchitecture-informed GCC cost model for the
+existing accepted and hardware-tested **FireSimREFV256D128RocketConfig**:
+**one Rocket core, VLEN 256 bits, DLEN 128 bits**.
+
+- Use the frozen image **AGFI `agfi-012e92467d7d2149a`**, its accepted matching
+  driver, and the same resolved hardware/platform configuration throughout.
+  Identities are recorded in [the hardware gate](saturn-hardware-gate.json)
+  and [source manifest](saturn-firesim-discovery.json).
+- Change compiler costing for this target. Hardware configuration exploration,
+  RTL changes and new FPGA image builds are outside this goal. Saturn's
+  configurable generator supplies implementation evidence for this one image.
+- Ground proposals in pinned Rocket/Saturn implementation and verified GCC
+  cost semantics. Follow [the reviewed implementation priorities](hardware_review/parameters/CONCLUSIONS.md),
+  including consistent expected-width/group accounting and dedicated native
+  indexed/strided memory costs.
+- Evaluate predicted generated-code changes, correctness and fresh paired
+  target-cycle performance; confirm promising differences with repetitions.
+  Existing MCF/NAB screening results do not establish hardware cost values.
+- The active experiment is unchanged-source compiler optimization (roles 1–3).
+  All compared scalar and vector executables run on this same accepted target;
+  role 1 uses scalar instructions. Roles 4–5 describe separate source work.
+
+This scope supersedes older target-selection, feasibility-gate and image-build
+instructions below. The accepted hardware gate has passed; historical sections
+preserve how the target was selected and do not request another platform build.
+
 ## Purpose and relationship to the other branches
 
 This plan is for the separate `research/rocket-vector-cost-model` branch. It
@@ -36,7 +64,7 @@ points. Roles 3 and 5 are iterative candidate families, not single builds.
 
 | Role | Source | Compiler behavior | Hardware | Lifecycle |
 | --- | --- | --- | --- | --- |
-| **1. Scalar reference** | Unchanged licensed SPEC source | Fixed scalar build, `rv64gc`, with loop and SLP vectorization disabled | Scalar Rocket | Build, validate, and measure once as the application-level reference. |
+| **1. Scalar reference** | Unchanged licensed SPEC source | Fixed scalar build, `rv64gc`, with loop and SLP vectorization disabled | The same fixed Rocket plus Saturn target, executing scalar instructions | Build, validate, and measure as the application-level reference. |
 | **2. Generic automatic-vectorization baseline** | The same unchanged licensed SPEC source | Pinned stock GCC RVV vectorizer and its unmodified cost model | Fixed Rocket plus Saturn | Build, validate, and measure once; freeze its compiler, flags, binary, and measurement identity. |
 | **3. Saturn-aware automatic-vectorization candidates** | Bit-identical source and inputs from role 2 | Successive bounded changes to only the vector cost model or a separately declared vector scheduling dimension | The same Rocket plus Saturn target as role 2 | Iterate as `3.1`, `3.2`, and so on; compare primarily with role 2. |
 | **4. Basic source-vectorization baseline** | A private, straightforward vector derivative made through SPEC's alternate-source workflow | Fixed compiler and flags; direct, non-Saturn-specific vector implementation | The same Rocket plus Saturn target | Create, validate, and measure once; freeze it before source optimization. |

@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "c3e65f7a03ceba655087865b87ad266cee6d21d2e04fcedb5f0e7dfc6d82dd62"
+      "sha256": "ad022794a5b1aa32e060d5d9dceb1d636f1061b24c3877a15bc27dd33d2c59aa"
     },
     {
       "path": "SOURCES.md",
@@ -23,7 +23,7 @@
     },
     {
       "path": "parameters/CONCLUSIONS.md",
-      "sha256": "1df1046e8f831b9302065765d8d7c90347764db1618d1c55e00f9890c6954ba3"
+      "sha256": "222c307d3e7f97d709cdb5204816044a0fb9b5fb3ff2e718cbd2d02c5fbfa569"
     },
     {
       "path": "parameters/MODEL_DRAFT.md",
@@ -31,7 +31,7 @@
     },
     {
       "path": "parameters/README.md",
-      "sha256": "bc59d86eb00179e20fe9fbf7893b87dd27cdca0c251c11007067bd7bbf27927b"
+      "sha256": "026a2da1dcb545e9ac5c2b255e155650023145558b04444daf3eaf9d4e5d462d"
     },
     {
       "path": "parameters/TASK.md",

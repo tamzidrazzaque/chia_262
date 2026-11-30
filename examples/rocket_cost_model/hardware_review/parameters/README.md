@@ -1,5 +1,11 @@
 # Hardware-first audit of all 28 exposed GCC cost parameters
 
+**Current goal:** optimize GCC costing for the existing accepted
+`FireSimREFV256D128RocketConfig` image (one Rocket core, VLEN256/DLEN128),
+keeping its image, matching driver and resolved hardware configuration fixed.
+Hardware reconfiguration and new FPGA builds are outside this goal.
+See [the canonical experiment goal](../../VECTOR_PLAN.md).
+
 Status: all 28 specialist reports and all three independent verification passes complete. Substantive corrections were applied; GCC and reasoning reviewers also checked the final synthesis and reported no new substantive objections. This is source analysis, not performance validation.
 
 This investigation excludes MCF/NAB timing and historical winning profiles as justification. It traces pinned GCC consumption and exact Rocket/Saturn source mechanisms. No compiler builds, workload runs, hardware changes or controller changes were made.

@@ -1,5 +1,11 @@
 # Rocket/Saturn hardware understanding trial
 
+**Current goal:** optimize GCC costing for the existing accepted
+`FireSimREFV256D128RocketConfig` image (one Rocket core, VLEN256/DLEN128),
+keeping its image, matching driver and resolved hardware configuration fixed.
+Hardware reconfiguration and new FPGA builds are outside this goal.
+See [the canonical experiment goal](../VECTOR_PLAN.md).
+
 Start with the [reviewed conclusions](parameters/CONCLUSIONS.md), [28-parameter index](parameters/README.md), and [pinned source guide](SOURCES.md). The six reports below preserve the initial hardware investigation; the later parameter review incorporates independent corrections.
 
 Date: November 29, 2026. Six focused agent reviews, followed by primary-agent synthesis and spot checks. Read-only investigation: no builds, hardware runs, worker changes, or experiment-controller changes.

@@ -1,11 +1,20 @@
 # Saturn cost-model methodology implementation plan
 
-## Purpose
+## Purpose and fixed target
 
-Turn the current MCF/NAB adaptive search into a compiler-decision-aware,
-reproducible experiment. The experiment asks whether changing GCC's RVV cost
-table changes useful code-generation decisions and improves performance on the
-fixed Rocket+Saturn target.
+Develop and evaluate a microarchitecture-informed GCC cost model for the existing
+accepted **FireSimREFV256D128RocketConfig** image: one Rocket core, VLEN256,
+DLEN128. Use AGFI `agfi-012e92467d7d2149a`, its accepted matching driver and
+frozen hardware/platform configuration throughout. The [current goal](VECTOR_PLAN.md)
+and [reviewed source-based priorities](hardware_review/parameters/CONCLUSIONS.md)
+are authoritative for this work.
+
+Compiler costing is the optimization space. Hardware reconfiguration, RTL fixes
+and FPGA image rebuilds are outside the current goal. Use pinned implementation
+facts and verified GCC consumers to propose changes, then establish generated-code
+changes, correctness and fresh paired target-cycle performance. Existing MCF/NAB
+results are screening evidence, not a hardware calibration or a basis for choosing
+another hardware configuration.
 
 The current loop is useful for empirical screening: it holds the role-2
 stock-GCC vector build as a control, changes role-3 cost values, validates the
@@ -13,36 +22,36 @@ binary, and collects fresh paired FPGA cycles. It is not yet sufficient to
 explain *why* a candidate improved, nor to make a general SPEC performance
 claim. Keep those claims separate.
 
-## Operating rule for the current runs
+## Historical operating checkpoint: November 28, 2026
 
 As of November 28, 2026, both local adaptive controllers are inactive and both
 manager campaigns are blocked. Their manager records retain stale active
 role-2 requests, but the Ray clusters have no pending work and the F2 workers
-were observed idle. Preserve those failed/incomplete attempt records. Do not
-resume the search until the cost-table attribution issue below is resolved and
-the code-generation evidence path is in place.
+were observed idle. This is a historical snapshot, not a current service-status
+claim. Preserve failed/incomplete records. Cost-table source attribution was
+subsequently checked as described below; the code-generation evidence path
+remains a requirement for new explanatory experiments.
 
 All SPEC payloads, executables, compiler reports containing licensed program
 details, raw assembly, UART, and manager logs stay in the private experiment
 area. Publish only sanitized summaries and hashes.
 
-## Audit finding: current candidate fields are not isolated treatments
+## Corrected audit finding: source edits are isolated; effects need evidence
 
-`vector_cost_model.render_costs()` initializes the whole table from the
-hand-authored `BASE_COSTS`, rewrites both VLS and VLA cost tables, rewrites the
-register-move and generic CPU tables, and changes Rocket's vector-cost pointer
-from `NULL` to the generic table. The recorded sparse `changes` therefore do
-not mean “only this field changed from stock GCC.” The role-3 treatment is a
-wholesale custom-table activation with those listed overrides. The hand-set
-default values have not been demonstrated to match the effective role-2
-fallback costs.
+The pinned pristine GCC source and effective Rocket fallback were checked.
+Rocket's vector-cost pointer is `NULL`; `get_vector_costs()` falls back to
+`generic_vector_cost`, and the wrapper's `BASE_COSTS` match that effective table.
+The `NULL`-to-generic-pointer assignment does not activate a different full model.
+The earlier wholesale-table-activation claim was incorrect.
 
-Until this is repaired, interpret the MCF/NAB cycle comparisons as exploratory
-results for different full-table profiles. Do not attribute an outcome to
-`align_load`, `scalar_store`, or any other named field alone. First recover the
-effective stock/Rocket costs, preserve them in role 2 and role 3, and prove the
-generated source diff changes only the intended treatment. Confirm which table
-the pinned GCC uses for this scalable RVV target before measuring candidates.
+A sparse source diff still does not prove which compiler decisions change.
+The [28-parameter audit and independent verification](hardware_review/parameters/README.md)
+identify active consumers, category/count coupling and model limitations. Common
+fields affect VLS and VLA tables; actual reachability must be checked. Native
+indexed/strided IFNs use scalar-memory surrogates, segment counts depend on the
+vectorizer path, and transfers/reductions require distinct treatment. Preserve
+compiler/ELF identity, verify the predicted code change, and compare fresh paired
+measurements on the fixed accepted target.
 
 ## Phase 1: make each proposal a falsifiable compiler hypothesis
 
@@ -191,4 +200,5 @@ them beside current instructions without a date or status.
 The method is ready for explanatory claims only when it can trace
 `cost edit -> observed GCC decision/code change -> paired target result`.
 Until then, describe the existing loop as empirical test-input screening of
-custom cost-table substitutions. No RTL image rebuild is part of this plan.
+uncalibrated cost-value perturbations. The current goal uses the existing
+accepted Saturn image and matching driver; no RTL image rebuild is part of it.
