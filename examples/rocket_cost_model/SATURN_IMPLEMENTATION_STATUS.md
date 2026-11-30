@@ -101,16 +101,37 @@ The diagnostic comparison reports:
 - One changed RVV mnemonic sequence, in `rot4p`; its static RVV mnemonic count
   changed from 215 to 167. This is a code-generation effect, not evidence of
   speedup.
+- The focused `molutil.c.183t.vect` trace for `rot4p` identifies a concrete
+  decision change at `concat_mat`'s inner `j` loop (source line 1578). Stock
+  GCC reports two vectorized loops for that inlined source location and chooses
+  `RVVM1DF` for one plus `V16QI` for another. V2 reports one vectorized loop
+  there and chooses `V16QI`; the `RVVM1DF` choice is absent. `rot4p` calls
+  `concat_mat` twice, and this dump does not yet bind the changed decision to
+  one specific inlined call instance. The observed result is therefore that
+  the candidate removes one vectorized instance in this path, not that a
+  particular call is conclusively identified.
+- In the corresponding vectorizer records, eligible double-precision vector
+  additions are charged 1 in stock and 2 in v2. This matches the candidate's
+  DLEN128 group multiplier, but the available trace has not isolated that
+  individual cost record as the sole cause of the missing `RVVM1DF` choice.
+  Treat the cost-to-decision link as supported by the matched records, but not
+  yet proven at statement-level.
+- The `rot4p` disassembly changes from 498 to 335 instructions overall and
+  from 215 to 167 RVV instructions. These are static function counts; no
+  dynamic frequency or target-cycle evidence is available, so the region's
+  runtime importance remains unknown.
 - Whole-function encoding/layout fingerprints differ for 1,824 of 1,860
   functions, but only 7 functions have changed mnemonic sequences. This shows
   why whole-function hashes cannot be interpreted as instruction changes.
 
 V2 changes cost records and one emitted RVV function sequence without
-changing the count of vectorized loop sites. The remaining trace gate is to
-isolate the accepted `rot4p` decision and selected lowering from speculative
-or rejected analyses, bind the changed cost records to that lowering, and
-establish dynamic importance or explicitly mark it unknown. V2 is therefore a
-diagnostic candidate, not a hardware-performance candidate.
+changing the whole-workload count of vectorized loop sites, but it removes one
+of two vectorized loop instances observed in `rot4p`. That is a concrete
+compiler effect and a reason to scrutinize the candidate's expected behavior;
+it is not yet evidence that the model is inaccurate or that performance will
+improve or regress. The exact inline-call identity, statement-level cost-to-
+decision causality, and dynamic importance remain open. V2 stays a diagnostic
+candidate, not an admitted hardware-performance candidate.
 
 ## NAB local evidence (not a performance result)
 
@@ -155,11 +176,13 @@ performance run has been started.
 
 1. Independently review v2's patch and cost arithmetic, including its
    operation-class coverage and fixed VLEN/DLEN assumptions.
-2. Trace the `rot4p` effect through the accepted vectorizer decision and
-   selected lowering into its instruction-sequence diff. Distinguish an actual
-   lowering change from a changed estimate with the same choice.
-3. Establish region importance from available evidence or mark it unknown; do
-   not infer it from static instruction or dump counts.
+2. Finish the `rot4p` trace by identifying which inlined `concat_mat` call
+   loses the `RVVM1DF` loop and whether the eligible `vector_stmt` cost change
+   is the decision point, then bind that decision to its lowering and
+   instruction-sequence diff.
+3. Establish region importance from runtime evidence if available; otherwise
+   record it as unknown. Do not infer it from static instruction or dump
+   counts.
 4. Tighten the local correctness receipt if downstream lane admission requires
    per-output binding. Keep the existing SPEC validator and any new hashes
    private.
