@@ -30,7 +30,9 @@ storage; this report records only sanitized identities and aggregate findings.
   layout. That comparison is a build-path confound, not a cost-model result.
 - A matched rebuilt-stock epoch was established: MCF role 2 and role 3 built
   with the same no-op compiler produced identical ELFs and passed the SPEC test
-  harness under QEMU. QEMU time is not target performance evidence.
+  harness under QEMU. The NAB role-2 ELF also matches the no-op compiler's
+  output exactly (zero changed functions and unchanged section layout). QEMU
+  time is not target performance evidence.
 - Historical MCF/NAB loop records are not being used as a performance result.
   Static RVV counts are reachability clues only, not dynamic importance.
 
@@ -153,33 +155,92 @@ also remains unknown. More importantly, v2's FP add/multiply cost asymmetry is
 not justified by the reviewed Saturn source. V2 stays a diagnostic candidate,
 not an admitted hardware-performance candidate.
 
+### V3: align the FP operation class with the pinned FMA datapath
+
+After the source review above, an exploratory private v3 candidate applied the
+same DLEN group cost to FP add/subtract/multiply. It keeps integer multiply
+outside this rule because Saturn uses a separate segmented integer multiplier.
+The patch SHA-256 is
+`ff1a3e6f250751c454a6996ba88be3833492742340f1d670190958a70ce1ab7c`; its model
+ID is `saturn-vlen256-group-fp`, and its private candidate ID is
+`32acfdfa0a48c7d8a0238f462bb376bc298109efc1167a90e2f5311f88d95b83`. It was
+built from a fresh pinned GCC tree at revision
+`1b306039ac49f8ad91ca71d3de3150a3c9fa792a`; the produced GCC SHA-256 is
+`1acb8400c6b5f0a363ae0dc270dad74d5801dfe82529887e2ae0df26db6ae2b3`. The
+manifest still records self-review only, so this is a diagnostic build, not an
+independently approved candidate.
+
+The official NAB `test` validation completed under QEMU. Its actual output
+bytes match role 2; source-tree and input hashes also match. The private
+artifact-bound record is
+`/scratch/trazzaque/saturn-cost-model-phase0/nab/structural-fp-v3/first-experiment-record.json`,
+SHA-256
+`780bedfa3d96d33dc20e274bafed42108727784322c30f7dfa17c99c34b46d7a`.
+V3 charges FP add and multiply as 2 each in the first analyzed `rot4p` loop;
+that loop remains rejected as unprofitable. Its `rot4p` mnemonic sequence is
+identical to v2, with the same static RVV count (167) and the same function
+instruction count (335). The direct v2-to-v3 ELF comparison found five changed
+mnemonic sequences and no changed RVV sequence. This shows that making the FP
+cost class internally consistent did not create an additional vector-code
+change in this NAB test. It does not show whether v2/v3's shared vectorization
+decision is good for Saturn performance. No F2 task or timing was run.
+
+The independent cost-model review found that v3 is a useful structural
+diagnostic, but not ready for an F2 pilot. The pinned RTL supports the direction
+of charging FP add/subtract/multiply consistently: these operations use the
+segmented FP FMA lanes. The source does not calibrate the proposed
+`ceil(vector_width / 128)` multiplier to GCC's abstract `vector_stmt` cost
+units, latency, throughput, overlap, or end-to-end cycles. V3 also applies the
+same group multiplier to integer add/subtract, bitwise operations, and shifts;
+the reviewed evidence does not yet justify those operation classes. Treat v3
+as a falsifiable cost-model hypothesis, not a hardware-derived cost or an
+admitted model. A separate readiness review confirmed the local artifact
+bindings and identified fresh target preflight, diagnostic-flag equivalence,
+and checking NAB's previous target failures as outstanding pilot gates.
+
 ## NAB local evidence (not a performance result)
 
-V1 and v2 NAB test executables were built with vectorizer diagnostics. For
-each candidate, the official SPEC `runcpu --action=validate --size=test`
-command completed with the harness's success result under QEMU. The metadata's
-supplemental validator only checks that success line; it does not independently
-bind output bytes. These are local correctness screens, not native Saturn
-validation receipts, and no performance claim follows from them.
+V1, v2, and v3 NAB test executables were built with vectorizer diagnostics.
+Each official SPEC `runcpu --action=validate --size=test` completed with the
+harness's success result under QEMU. The metadata's supplemental validator
+checks only that success line; the private v2/v3 experiment records separately
+bind actual output hashes, which match role 2 byte-for-byte. These are local
+correctness screens, not native Saturn validation receipts, and no performance
+claim follows from them.
 
 V1 evidence is in `/scratch/trazzaque/saturn-cost-model-phase0/nab/structural-v1/`;
-v2 evidence is in the private
-`/scratch/trazzaque/saturn-cost-model-phase0/nab/structural-local-v2/`.
-Neither directory is part of Git.
+v2 evidence and its record are in the private
+`/scratch/trazzaque/saturn-cost-model-phase0/nab/structural-local-v2/`;
+v3 evidence and its record are in the private
+`/scratch/trazzaque/saturn-cost-model-phase0/nab/structural-fp-v3/`. These
+directories are outside Git.
+
+To test whether diagnostics perturb code generation, role 2 and v3 were each
+rebuilt through SPEC with `-fopt-info-vec-all` and `-fdump-tree-vect-details`
+removed, using the same respective compiler and remaining target flags. Both
+no-diagnostic ELFs are byte-identical to their diagnostic-enabled counterparts:
+role 2 `d9d47a3399f97ab5276d82da515a3ca0ea654781a23408ba936253910b08366f`,
+v3 `da5d8c0bc98ed1e5c331e09a21d0ff180e66e651a7821a1337955faeb1392432`.
+The successful private builds and hashes are recorded in
+`/scratch/trazzaque/saturn-cost-model-phase0/nab/diagnostic-flags-equivalence.json`
+(SHA-256
+`1ab5aaf706323d0070fc7cd53751cd0ac2e98ccb1a8eb2381581e7f401cd0b75`). This
+establishes diagnostic-flag neutrality for these two NAB test builds only.
 
 Vectorizer dumps contain accepted and speculative/rejected analyses. An
 aggregate dump count or sum of `vector_stmt` costs is not an observed runtime
-cost. The private `first-experiment-record.json` binds the matched source and
-input identities, invocation records, compiler and ELF hashes, the `rot4p`
-cost-to-decision trace, emitted code delta, and explicit unknown runtime
-importance. Its SHA-256 is
-`707026180af99eeccf20123754080746cda85a8f5e7273c93f9961428bb5502d`.
-The official SPEC test validator passed under QEMU for both builds, and the output
-files are byte-identical; the private record preserves their hashes. This is a
-local correctness and compiler-effect record, not hardware evidence. The
-remaining concern is the model's unjustified FP add/multiply asymmetry, which
-must be resolved before v2 can be considered an explainable Saturn cost-model
-experiment. No F2 task, paired timing, or target performance run has started.
+cost. The v2 private experiment record binds matched source and input
+identities, invocation records, compiler and ELF hashes, the `rot4p`
+cost-to-decision trace, emitted code delta, and unknown runtime importance.
+Its SHA-256 is
+`707026180af99eeccf20123754080746cda85a8f5e7273c93f9961428bb5502d`. The v3
+record makes the same bindings after correcting the FP add/multiply cost
+asymmetry; its SHA-256 is
+`780bedfa3d96d33dc20e274bafed42108727784322c30f7dfa17c99c34b46d7a`. Both
+records show official SPEC test validation under QEMU and byte-identical output
+to role 2. These remain local correctness/compiler-effect records, not
+hardware evidence. Runtime importance is unknown. No F2 task, paired timing,
+or target performance run has started.
 
 ## Implementation already in the repository
 
@@ -195,19 +256,23 @@ experiment. No F2 task, paired timing, or target performance run has started.
 
 ## Next gates
 
-1. Independently review the cost rule and its operation classes against the
-   pinned Saturn source. Resolve why FP add is charged differently from FP
-   multiply, either by revising the candidate's scope or its model, then rebuild
-   from a pristine pinned source and repeat the exact trace.
-2. Map the two inlined `concat_mat` loops to source call sites if GCC's inline
-   provenance allows it. The current record already links a cost category,
-   profitability decision and lowering delta; do not claim a performance
-   benefit from that link.
-3. Establish region importance from runtime evidence if available; otherwise
-   retain `unknown`. Do not infer it from static instruction or dump counts.
-4. Keep the private per-output hashes and official SPEC validator evidence
-   bound to the candidate; do not move licensed files or raw compiler dumps to
-   Git.
-5. After candidate review and operation-class correction, perform live admitted
-   manager/worker preflight and the plan's fresh paired target pilot. Do not
-   resume MCF/NAB loops or launch F2 work using v2 as currently defined.
+1. A narrowed v4 patch is staged privately at
+   `/tmp/saturn-vlen256-fp-only-v1.patch` (SHA-256
+   `e7e6bdc127dcded3e56ba366fbda825a4c2ed84fb3d91862442e0394c0ed2fe4`). The
+   independent reviewer approved it for a diagnostic build after confirming
+   FP-only operation coverage and the `vect_is_reduction` guard. This is not
+   target-performance approval; the DLEN-based multiplier remains an
+   uncalibrated hypothesis in GCC cost units. The build is underway from a
+   fresh pinned source tree in `/tmp/saturn-vlen256-fp-only-v1-build/`.
+2. Complete the v4 build, then repeat the compiler-decision, ELF, and local
+   correctness trace. Preserve v1-v3 unchanged as diagnostic evidence.
+3. Map the two inlined `concat_mat` loops to source call sites if GCC's inline
+   provenance allows it. Runtime importance remains unknown; do not infer it
+   from static instruction or dump counts.
+4. Before any target task, check NAB's prior target-side failures and select a
+   workload that is both safe on the accepted image and actually exercises the
+   revised rule. Then perform fresh admitted manager/worker preflight and the
+   plan's readiness controls. The earlier MCF/NAB services are stopped; do not
+   restart those loops.
+5. Keep private output hashes and official SPEC validation evidence bound to
+   the candidate; do not move licensed files or raw compiler dumps to Git.
