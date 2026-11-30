@@ -198,9 +198,61 @@ admitted model. A separate readiness review confirmed the local artifact
 bindings and identified fresh target preflight, diagnostic-flag equivalence,
 and checking NAB's previous target failures as outstanding pilot gates.
 
+### V4: FP-only rule with a reduction guard
+
+V4 narrows the adjustment to floating-point elementwise add, subtract, and
+multiply, and explicitly excludes reductions. Its patch SHA-256 is
+`e7e6bdc127dcded3e56ba366fbda825a4c2ed84fb3d91862442e0394c0ed2fe4`; the
+manifest SHA-256 is
+`875c35edb04e16194cfa8124dc87eb952a9036898ec63bbcc02ec129a8113d12`. The
+fresh pinned GCC build succeeded. Candidate ID is
+`663dc18160dc6dbbc959f0bc69afa3be82513877483db442664327dfc542d909`, with
+candidate GCC driver SHA-256
+`c548b76155b722fc7153020c6007f3b5c442bca9757d6bfea7dd5405986680cf`. The
+independent review approved this patch for diagnostic builds only. The
+DLEN-based multiplier remains an uncalibrated hypothesis in GCC cost units.
+The sanitized patch, manifest, and corresponding GCC license are preserved in
+[`candidates/saturn-vlen256-fp-group-v1`](candidates/saturn-vlen256-fp-group-v1/).
+
+A matched role-2 diagnostic build was regenerated with the exact no-op
+compiler used for the stock control; its ELF is byte-identical to the frozen
+role-2 artifact. In the `rot4p` trace, GCC reports two inlined `concat_mat`
+loop instances at `molutil.c:1578`. It does not identify which inlined instance
+maps to which of the two source call sites.
+
+For the first analyzed instance, stock role 2 accepts `RVVM1DF` and vectorizes
+the loop. V4 raises the modeled vector-body cost from 42 to 74 while retaining
+the 53-unit prologue; GCC's profitability threshold rises from 4 to 18, and
+the loop is rejected across the examined modes. The second instance remains
+vectorized using `V16QI` in both builds. This is a matched compiler-decision
+and code-generation effect, not a performance result.
+
+The role-2-to-v4 ELF audit reports 8 changed mnemonic sequences and 1 changed
+RVV sequence. Within `rot4p`, static instruction count changes from 498 to
+335, RVV instruction count from 215 to 167, `vfadd.vv` occurrences from 40 to
+8, and `vfmul.vv` from 34 to 2. The v4 and v3 `rot4p` mnemonic/RVV sequences
+are identical; their only reported function-level encoding difference is in
+`p_bracket`, with no RVV sequence change. Static counts do not establish
+dynamic frequency or runtime importance.
+
+The candidate passed official SPEC `test` validation under QEMU. Its
+`hkrdenq.out` hash matches role 2 exactly. Diagnostic-on and diagnostic-off
+candidate builds produced byte-identical ELFs
+(`e7e5f629571c7997489e80a3a0b71c5c107b27fa0ccb3352feee2d104e5a2bca`). This
+establishes local correctness and diagnostic-flag neutrality for this build;
+it is not native Saturn validation.
+
+The artifact-bound private record is
+`/scratch/trazzaque/saturn-cost-model-phase0/nab/structural-fp-only-v4/first-experiment-record.json`,
+SHA-256
+`030fc77fcaa6fed4548a9f37ffef6d20e656319a6e52e176bfb429ee42b017ed`. It
+binds compiler and patch identities, source/input and invocation hashes,
+matched role-2/candidate ELF and output hashes, the cost-to-decision trace,
+and private logs/dumps. No F2 task or target timing was run.
+
 ## NAB local evidence (not a performance result)
 
-V1, v2, and v3 NAB test executables were built with vectorizer diagnostics.
+V1 through v4 NAB test executables were built with vectorizer diagnostics.
 Each official SPEC `runcpu --action=validate --size=test` completed with the
 harness's success result under QEMU. The metadata's supplemental validator
 checks only that success line; the private v2/v3 experiment records separately
@@ -224,8 +276,9 @@ v3 `da5d8c0bc98ed1e5c331e09a21d0ff180e66e651a7821a1337955faeb1392432`.
 The successful private builds and hashes are recorded in
 `/scratch/trazzaque/saturn-cost-model-phase0/nab/diagnostic-flags-equivalence.json`
 (SHA-256
-`1ab5aaf706323d0070fc7cd53751cd0ac2e98ccb1a8eb2381581e7f401cd0b75`). This
-establishes diagnostic-flag neutrality for these two NAB test builds only.
+`215afa6493eba673bab6dd8c5098be671938d5c16bc9c4a4cc0e6cba8f5880fa`). The
+expanded record also includes v4's exact diagnostic-on/off ELF match, recorded
+in its private experiment record above.
 
 Vectorizer dumps contain accepted and speculative/rejected analyses. An
 aggregate dump count or sum of `vector_stmt` costs is not an observed runtime
@@ -236,9 +289,10 @@ Its SHA-256 is
 `707026180af99eeccf20123754080746cda85a8f5e7273c93f9961428bb5502d`. The v3
 record makes the same bindings after correcting the FP add/multiply cost
 asymmetry; its SHA-256 is
-`780bedfa3d96d33dc20e274bafed42108727784322c30f7dfa17c99c34b46d7a`. Both
-records show official SPEC test validation under QEMU and byte-identical output
-to role 2. These remain local correctness/compiler-effect records, not
+`780bedfa3d96d33dc20e274bafed42108727784322c30f7dfa17c99c34b46d7a`. The v4
+record above adds the reduction guard and matched cost-to-decision evidence.
+These records show official SPEC test validation under QEMU and byte-identical
+output to role 2. They remain local correctness/compiler-effect records, not
 hardware evidence. Runtime importance is unknown. No F2 task, paired timing,
 or target performance run has started.
 
@@ -256,23 +310,22 @@ or target performance run has started.
 
 ## Next gates
 
-1. A narrowed v4 patch is staged privately at
-   `/tmp/saturn-vlen256-fp-only-v1.patch` (SHA-256
-   `e7e6bdc127dcded3e56ba366fbda825a4c2ed84fb3d91862442e0394c0ed2fe4`). The
-   independent reviewer approved it for a diagnostic build after confirming
-   FP-only operation coverage and the `vect_is_reduction` guard. This is not
-   target-performance approval; the DLEN-based multiplier remains an
-   uncalibrated hypothesis in GCC cost units. The build is underway from a
-   fresh pinned source tree in `/tmp/saturn-vlen256-fp-only-v1-build/`.
-2. Complete the v4 build, then repeat the compiler-decision, ELF, and local
-   correctness trace. Preserve v1-v3 unchanged as diagnostic evidence.
-3. Map the two inlined `concat_mat` loops to source call sites if GCC's inline
-   provenance allows it. Runtime importance remains unknown; do not infer it
-   from static instruction or dump counts.
-4. Before any target task, check NAB's prior target-side failures and select a
-   workload that is both safe on the accepted image and actually exercises the
-   revised rule. Then perform fresh admitted manager/worker preflight and the
-   plan's readiness controls. The earlier MCF/NAB services are stopped; do not
-   restart those loops.
-5. Keep private output hashes and official SPEC validation evidence bound to
-   the candidate; do not move licensed files or raw compiler dumps to Git.
+1. V4's diagnostic build, matched role-2 comparison, local SPEC correctness
+   check, and diagnostic-flag equivalence are complete. Preserve its private
+   evidence and the fixed image, driver, and guest.
+2. Build a cost-neutral Saturn-tune control and compare its diagnostics and
+   ELF against v4. Role 2 uses Rocket tuning while v4 selects a new Saturn
+   tune; this control is needed to separate the FP rule from tune registration
+   and vector-cost defaults before attributing every ELF difference to the
+   model.
+3. If the control confirms that the `rot4p` change follows the FP rule, assess
+   whether a targeted numerical anchor is needed. The current multiplier is
+   uncalibrated, and static instruction changes do not establish runtime
+   importance.
+4. NAB has unresolved historical target output and boot failures. Before a
+   target pilot, review those receipts, determine whether a safer compatible
+   workload exercises this FP path, then run fresh admitted manager/worker
+   preflight and the plan's readiness controls. Do not restart the stopped
+   MCF/NAB loops.
+5. Keep SPEC inputs, binaries, raw logs, and raw compiler dumps private. Push
+   only sanitized code, hashes, and status documentation.

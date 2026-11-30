@@ -1,0 +1,39 @@
+{
+  "schema": "saturn-gcc-structural-patch-v1",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "model_id": "saturn-vlen256-fp-group",
+  "model_version": 1,
+  "scope": "riscv-backend",
+  "target_tune": "saturn-refv256d128",
+  "rationale": "For the fixed VLEN256/DLEN128 Saturn target, limit the first local vector-statement adjustment to floating-point elementwise add, subtract, and multiply. Estimate vector width locally and charge ceil(estimated_width_bits / 128) groups. Other operation classes retain existing GCC costs.",
+  "hardware_hypothesis": "Pinned Saturn source routes vector FP add/subtract/multiply through its segmented FP FMA lane structure, with two 64-bit lanes at DLEN128. The hypothesis is that the vectorizer should account for the number of 128-bit lane groups in an FP elementwise vector statement. This structural hypothesis is not calibrated to GCC cost units and must be falsified or supported with compiler-decision and target evidence.",
+  "predicted_codegen_change": "Only Saturn-tuned FP vector add/subtract/multiply statement costs change. The compiler may select a different profitability decision or vector mode in an FP loop; integer arithmetic and memory costs must remain unchanged. Compare exact cost traces, decisions, and ELF code before timing.",
+  "review": {
+    "status": "approved",
+    "reviewer": "Independent read-only review: safe for diagnostic build only; no target-performance approval",
+    "reviewed_patch_sha256": "e7e6bdc127dcded3e56ba366fbda825a4c2ed84fb3d91862442e0394c0ed2fe4"
+  },
+  "patch_sha256": "e7e6bdc127dcded3e56ba366fbda825a4c2ed84fb3d91862442e0394c0ed2fe4",
+  "files": [
+    {
+      "path": "gcc/config/riscv/riscv.cc",
+      "before_sha256": "9c1ba4428cf65b884ae5b19e7d267760f77d5f22db5eac02a85df3ce31304f4f",
+      "after_sha256": "099340bae9979a974537e3bf260f59621cf7927a936e1dba157fe2b5bfd347be"
+    },
+    {
+      "path": "gcc/config/riscv/riscv-cores.def",
+      "before_sha256": "d7324f5ab00d84f14aa9840fb899e049d98f53c902afe6798d63b016a963bd62",
+      "after_sha256": "932ff7724aedc06c1b441d6a39c5655f67822205a163c991512d4be301e59b92"
+    },
+    {
+      "path": "gcc/config/riscv/riscv-protos.h",
+      "before_sha256": "a5ef28cf8e806de9ecf20ef6f1141bf1c4a1060c4674ae698a4b245d7ce17f9d",
+      "after_sha256": "4cffa3e4b289b92d2cca9f0bb3b82ce8f9115b6fbc747c799ed691a8da1b2a7b"
+    },
+    {
+      "path": "gcc/config/riscv/riscv-vector-costs.cc",
+      "before_sha256": "8cd7b5f58fcdcbf8b7b13689faa9fafc15fa8adb8b4aec25f400baf9fb9e83bd",
+      "after_sha256": "abf12994fc597e6c4dc2d303126f903a705b5a0d58dfaf9727b60ee7b1f80ba5"
+    }
+  ]
+}

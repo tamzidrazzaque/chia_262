@@ -1,0 +1,138 @@
+diff --git a/gcc/config/riscv/riscv.cc b/gcc/config/riscv/riscv.cc
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -330,6 +330,7 @@
+ 
+ /* Which tuning parameters to use.  */
+ static const struct riscv_tune_param *tune_param;
++static bool riscv_saturn_tune;
+ 
+ /* Which automaton to use for tuning.  */
+ enum riscv_microarchitecture_type riscv_microarchitecture;
+@@ -461,6 +462,28 @@
+   false,					/* overlap_op_by_pieces */
+   RISCV_FUSE_NOTHING,                           /* fusible_ops */
+   NULL,						/* vector cost */
++  NULL,						/* function_align */
++  NULL,						/* jump_align */
++  NULL,						/* loop_align */
++};
++
++/* Keep Rocket's scalar tuning, but select a distinct Saturn vector model.  */
++static const struct riscv_tune_param saturn_refv256d128_tune_info = {
++  {COSTS_N_INSNS (4), COSTS_N_INSNS (5)},	/* fp_add */
++  {COSTS_N_INSNS (4), COSTS_N_INSNS (5)},	/* fp_mul */
++  {COSTS_N_INSNS (20), COSTS_N_INSNS (20)},	/* fp_div */
++  {COSTS_N_INSNS (4), COSTS_N_INSNS (4)},	/* int_mul */
++  {COSTS_N_INSNS (33), COSTS_N_INSNS (65)},	/* int_div */
++  1,						/* issue_rate */
++  3,						/* branch_cost */
++  5,						/* memory_cost */
++  8,						/* fmv_cost */
++  true,						/* slow_unaligned_access */
++  false,					/* vector_unaligned_access */
++  false,					/* use_divmod_expansion */
++  false,					/* overlap_op_by_pieces */
++  RISCV_FUSE_NOTHING,				/* fusible_ops */
++  &generic_vector_cost,			/* vector cost */
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
+@@ -10588,6 +10611,8 @@
+   const char *tune_string = get_tune_str (opts);
+   cpu = riscv_parse_tune (tune_string, false);
+   riscv_microarchitecture = cpu->microarchitecture;
++  riscv_saturn_tune
++    = cpu->tune_param == &saturn_refv256d128_tune_info;
+   tune_param = opts->x_optimize_size
+ 		 ? &optimize_size_tune_info
+ 		 : cpu->tune_param;
+@@ -11816,6 +11841,15 @@
+     return riscv_vector::estimated_poly_value (val, kind);
+   return default_estimated_poly_value (val, kind);
+ }
++
++/* True only when the Saturn-specific cost model is selected.  */
++namespace riscv_vector {
++bool
++riscv_saturn_tune_p (void)
++{
++  return riscv_saturn_tune;
++}
++} // namespace riscv_vector
+ 
+ /* Return true if the vector misalignment factor is supported by the
+    target.  */
+diff --git a/gcc/config/riscv/riscv-cores.def b/gcc/config/riscv/riscv-cores.def
+--- a/gcc/config/riscv/riscv-cores.def
++++ b/gcc/config/riscv/riscv-cores.def
+@@ -34,6 +34,7 @@
+ #endif
+ 
+ RISCV_TUNE("rocket", generic, rocket_tune_info)
++RISCV_TUNE("saturn-refv256d128", generic, saturn_refv256d128_tune_info)
+ RISCV_TUNE("sifive-3-series", generic, rocket_tune_info)
+ RISCV_TUNE("sifive-5-series", generic, rocket_tune_info)
+ RISCV_TUNE("sifive-7-series", sifive_7, sifive_7_tune_info)
+diff --git a/gcc/config/riscv/riscv-protos.h b/gcc/config/riscv/riscv-protos.h
+--- a/gcc/config/riscv/riscv-protos.h
++++ b/gcc/config/riscv/riscv-protos.h
+@@ -756,6 +756,7 @@
+ bool can_be_broadcasted_p (rtx);
+ bool gather_scatter_valid_offset_p (machine_mode);
+ HOST_WIDE_INT estimated_poly_value (poly_int64, unsigned int);
++bool riscv_saturn_tune_p (void);
+ bool whole_reg_to_reg_move_p (rtx *, machine_mode, int);
+ bool splat_to_scalar_move_p (rtx *);
+ rtx get_fp_rounding_coefficient (machine_mode);
+diff --git a/gcc/config/riscv/riscv-vector-costs.cc b/gcc/config/riscv/riscv-vector-costs.cc
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -1106,6 +1106,18 @@
+   return 0;
+ }
+ 
++/* Estimate this tune's scalable vector width locally.  Keep this estimate
++   inside the Saturn vector-cost adjustment instead of changing GCC's global
++   poly-value hook, whose callers include unrelated compiler subsystems.  */
++static HOST_WIDE_INT
++riscv_saturn_vlen256_estimate (poly_int64 val)
++{
++  if (TARGET_MIN_VLEN >= 256)
++    return val.coeffs[0];
++  return val.coeffs[0]
++    + val.coeffs[1] * (256 - TARGET_MIN_VLEN) / TARGET_MIN_VLEN;
++}
++
+ /* Adjust vectorization cost after calling riscv_builtin_vectorization_cost.
+    For some statement, we would like to further fine-grain tweak the cost on
+    top of riscv_builtin_vectorization_cost handling which doesn't have any
+@@ -1119,6 +1131,28 @@
+   const cpu_vector_cost *costs = get_vector_costs ();
+   switch (kind)
+     {
++    case vector_stmt:
++	/* Ordinary elementwise arithmetic streams through DLEN-sized groups.
++	   Keep reductions, divisions, conversions, permutes and non-arithmetic
++	   operations on their existing rules until they have separate models.  */
++	if (TARGET_VECTOR && riscv_saturn_tune_p ()
++	    && m_cost_type != SCALAR_COST && stmt_info && vectype
++	    && is_gimple_assign (stmt_info->stmt))
++	  {
++	    enum tree_code code = gimple_assign_rhs_code (stmt_info->stmt);
++	    /* Keep reductions on their existing recurrence/epilogue costs.  */
++	    bool fp_group_streaming_p = !vect_is_reduction (stmt_info)
++	      && FLOAT_TYPE_P (TREE_TYPE (vectype))
++	      && (code == PLUS_EXPR || code == MINUS_EXPR || code == MULT_EXPR);
++	    if (fp_group_streaming_p)
++	      {
++		HOST_WIDE_INT bits = riscv_saturn_vlen256_estimate
++		  (GET_MODE_BITSIZE (TYPE_MODE (vectype)));
++		gcc_assert (bits > 0);
++		stmt_cost *= (bits + 127) / 128;
++	      }
++	  }
++	break;
+     case scalar_to_vec:
+       stmt_cost += (FLOAT_TYPE_P (vectype) ? costs->regmove->FR2VR
+ 		    : costs->regmove->GR2VR);
