@@ -1,0 +1,37 @@
+# Compiler and hardware feasibility review
+
+Reviewed `examples/rocket_cost_model/SATURN_COST_MODEL_PLAN.md` at commit `48e672860a1f02a2a204b5cda9abb5ce2c36c49c` in `<reviewed-repo>`. Read-only review of the proposed plan, actual builder/lane code, published parameter conclusions and GCC verifier, and the supplied pinned GCC and Saturn original source trees. No builds, tests, workloads, workers, services, or experiments were run. This is not verification of live hardware/lane readiness.
+
+**Verdict: approve the proposed compiler/hardware plan, with optional implementation clarifications. No must-fix finding in this review scope.**
+
+## Optional findings
+
+### P3: Make aggregate native-memory cost replacement explicit
+
+Plan location: `examples/rocket_cost_model/SATURN_COST_MODEL_PLAN.md:168` (also lines 186–189).
+
+The plan correctly requires replacing lane surrogates, preserving scalar context/copies/counts, and avoiding a full-vector charge per counted lane. One useful implementation acceptance criterion is missing from the concise table: a group cost that is not divisible by the recorded lane count cannot generally be expressed through the current integer per-record adjustment. For example, a group estimate containing startup plus per-element work may not be a multiple of eight even though the existing native load record has count eight. Rounding a divided weight can erase the mechanism or distort its decision boundary.
+
+Original GCC evidence, relative to `<gcc-source>/gcc`: `tree-vect-stmts.cc:9483–9487` and `:11607–11610` record `cnunits` copies of `scalar_store`/`scalar_load`; `config/riscv/riscv-vector-costs.cc:1114–1117` exposes an unsigned per-record adjustment without `count`; `:1256–1258` exposes `count` at `add_stmt_cost`, and `:1285–1289` applies the adjustment before multiplying by `count`. The published `hardware_review/parameters/verify-gcc.md:13` already describes this constraint.
+
+Suggested clarification: require aggregate replacement at a hook that receives count (or an equivalent once-per-group representation), with an explicit rounding policy if quantization is retained. This is optional wording, since Phase 3 already requires review of cost arithmetic and the table does not mandate the inadequate hook.
+
+### P3: Include target-selector plumbing in the Phase 2 implementation checklist
+
+Plan location: `examples/rocket_cost_model/SATURN_COST_MODEL_PLAN.md:149` and `:154–157`.
+
+The requirement to leave ordinary Rocket unchanged is correct. The existing lane cannot activate a new named tune automatically: `spec_vector_baseline.py:35–36` fixes `-mtune=rocket`, and `:79–83` returns the same flag string for stock and structural roles. The current builder instead modifies Rocket's tuning table directly (`vector_cost_model.py:135–145`), and wrappers use the old installed driver with replacement frontends (`:337–342`). A structural implementation therefore needs an explicit activation design and corresponding treatment identity. This is already covered conceptually by the plan's target-activation exit evidence; identifying the lane/wrapper touchpoints would make the work package more concrete.
+
+Suggested clarification: record the effective candidate selector/flags, demonstrate ordinary Rocket remains unchanged, and ensure the no-op comparison tests the same wrapper/driver/frontend path. Do not silently keep the present blanket Rocket retuning. No particular new tune name or framework is required.
+
+## Substantive checks that passed
+
+- **Workload drives the intervention.** Lines 98–110 require an exercised region and runtime-importance evidence or uncertainty, allow another compatible workload when MCF/NAB do not reach the mechanism, and exclude static RVV counts as a selection rule. Lines 161–170 make model selection follow that evidence. The plan does not assume a particular operation family is the application bottleneck.
+- **No-op rebuild comparison is strong enough at plan level.** Lines 71–78 require the same build environment, instruction/layout/relocation evidence, and block unexplained differences or establish a new baseline epoch. This is necessary because the existing builder configures a frontend build and uses baseline driver/libraries, rather than reproducing the original installed toolchain wholesale (`vector_cost_model.py:240–251`, `:329–348`). The plan does not assume raw ELF equality is the only admissible comparison, and does not normalize away layout changes.
+- **Multi-file support is honestly future work.** Lines 138–157 require versioned allowlisted patches, protected pristine sources, isolation, contamination prevention, complete identities and tests. Actual `build_candidate` only rewrites `riscv.cc`, restores that file in a finally block, and reuses the root build tree (`vector_cost_model.py:293–334`); `prepare` verifies that backend file rather than all future affected files (`:221–228`). The plan explicitly extends these limitations and does not claim support already exists.
+- **Width proposal matches the available GCC hook.** Plan line 167 preserves ISA minimum/scalable legality and semantic MIN/MAX, pairs LIKELY256 with DLEN128 demand, and requires auditing broader consumers. Original `config/riscv/riscv-v.cc:5697–5729` confirms scalable LIKELY/MIN currently use coefficient zero and the estimate can be specialized without changing legal modes. `hardware_review/parameters/verify-gcc.md:76` identifies VF, lane-count, constructor, candidate-comparison and other consumers. The plan does not propose changing `-march` or fixing scalable vector bits as an unnoticed cost tweak.
+- **Native indexed/strided classification and counts are recognized.** Line 168 explicitly includes strided IFNs and scalar context; original native arms above really use scalar-kind lane surrogates. Existing `costs::add_stmt_cost` and `m_costing_for_scalar` provide a plausible backend implementation path. The plan does not imply changing the named gather/scatter table alone repairs these arms.
+- **Hardware bounds are appropriately qualified.** Plan lines 172–184 distinguish group/request demand from latency/DRAM traffic, handle zero bytes and special progress classes, avoid summing independent overlapping latencies, and preserve segment startup/drain uncertainty. Original Saturn `src/main/scala/mem/AddrGen.scala:32–72` supports contiguous packing versus one-element nonsegmented nonunit progression; `:75–103` shows mask/index supply and suppression. `src/main/scala/rocket/Integration.scala:27–38,84–116` supports vector TL routing separate from scalar L1. `src/main/scala/backend/ExecuteSequencer.scala:121–129,160` shows width/progress depends on the effective operands, not merely an `int_stmt`/`fp_stmt` category.
+- **Deferred features do not overstate hook reachability.** Segment/reduction/materialization rules are later work unless selected by evidence (line 170), with actual SLP/conventional counts required. Original `riscv-vector-costs.cc:1093–1105` only recognizes typed aligned vector-load/store lane groups. Nothing in the plan assumes a VLS table entry proves tuple optab availability or that every segment group gets NF charges.
+
+These checks establish source-level feasibility and sound implementation requirements. They do not establish a calibrated numerical model, demonstrated code-generation change, correctness on licensed workloads, or target speedup; the plan consistently treats those as future deliverables.
