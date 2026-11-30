@@ -1,4 +1,4 @@
-"""Build immutable GCC 15 frontends with bounded RISC-V vector-cost edits."""
+"""Build immutable GCC 15 stock, numerical, and reviewed structural frontends."""
 
 from __future__ import annotations
 
@@ -17,6 +17,17 @@ import subprocess
 import sys
 import tarfile
 import urllib.request
+
+if __package__:
+    from .gcc_structural_patch import (
+        apply_reviewed_patch,
+        validate_manifest as validate_structural_manifest,
+    )
+else:  # Support the documented direct-script invocation as well as -m.
+    from gcc_structural_patch import (
+        apply_reviewed_patch,
+        validate_manifest as validate_structural_manifest,
+    )
 
 
 GCC_REVISION = "1b306039ac49f8ad91ca71d3de3150a3c9fa792a"
@@ -146,6 +157,36 @@ def render_costs(original: str, changes: dict) -> tuple[str, dict[str, int]]:
     return changed, values
 
 
+def _toolchain_record(baseline: Path) -> dict:
+    """Bind target tools and the runtime files that affect linked SPEC ELFs."""
+    tools = {}
+    for name in ("gcc", "g++", "gfortran", "as", "ld", "ar", "ranlib",
+                 "objdump", "readelf", "objcopy"):
+        path = baseline / "bin" / (TARGET + name)
+        if path.is_file():
+            tools[name] = {"path": str(path.resolve()), "sha256": sha256(path)}
+    required = {"gcc", "g++", "gfortran", "as", "ld", "objdump", "readelf"}
+    if required - tools.keys():
+        raise ValueError(f"pinned target toolchain is missing: {sorted(required - tools.keys())}")
+
+    driver = baseline / "bin" / (TARGET + "gcc")
+    runtime_files = {}
+    for name in ("crt1.o", "Scrt1.o", "crti.o", "crtn.o", "libc.a", "libc.so",
+                 "libm.a", "libm.so", "libgcc.a", "libstdc++.a", "libgcc_s.so.1"):
+        resolved = subprocess.check_output(
+            [str(driver), f"-print-file-name={name}"], text=True,
+        ).strip()
+        path = Path(resolved)
+        if path.is_file():
+            runtime_files[name] = {"path": str(path.resolve()), "sha256": sha256(path)}
+    sysroot = subprocess.check_output([str(driver), "-print-sysroot"], text=True).strip()
+    return {
+        "tools": tools,
+        "sysroot": str(Path(sysroot).resolve()),
+        "runtime_files": runtime_files,
+    }
+
+
 def _source_record(root: Path, baseline: Path) -> dict:
     record = {
         "gcc_revision": GCC_REVISION,
@@ -155,6 +196,7 @@ def _source_record(root: Path, baseline: Path) -> dict:
         "baseline_gcc_sha256": BASELINE_GCC_SHA256,
         "baseline_prefix": str(baseline),
         "source": str(root / "source"),
+        "toolchain": _toolchain_record(baseline),
     }
     prerequisites = {}
     for name in ("gmp", "mpfr", "mpc", "isl", "gettext"):
@@ -230,8 +272,10 @@ def prepare(root: Path, baseline: Path) -> dict:
         manifest = root / "source.json"
         if manifest.exists():
             existing = json.loads(manifest.read_text())
-            legacy = {key: value for key, value in record.items() if key != "prerequisites"}
-            if existing not in (record, legacy):
+            # Earlier source records omitted details later required by the
+            # experiment identity. Accept them only when every recorded field
+            # still matches, then atomically strengthen the manifest below.
+            if any(record.get(key) != value for key, value in existing.items()):
                 raise ValueError("existing vector compiler source identity differs")
         manifest.write_text(json.dumps(record, indent=2) + "\n")
 
@@ -288,6 +332,205 @@ def build_environment() -> dict:
         "tools": versions,
         "runtime_image_id": os.environ.get("SATURN_BUILDER_IMAGE_ID"),
     }
+
+
+def build_noop(root: Path, baseline: Path, jobs: int = 4) -> dict:
+    """Build a clean pinned GCC frontend without changing its cost model.
+
+    This is the Phase 0 control. It deliberately goes through the same source
+    pinning, configure recipe, host tools, ``all-gcc`` target, and wrapper
+    construction as a candidate build. It does not reuse the pre-existing
+    build directory under the shared research root.
+    """
+    if type(jobs) is not int or not 1 <= jobs <= 8:
+        raise ValueError("jobs must be from 1 to 8")
+    source_record = prepare(root, baseline)
+    source = root / "source"
+    backend = source / "gcc/config/riscv/riscv.cc"
+    if sha256(backend) != PRISTINE_RISCV_CC_SHA256:
+        raise ValueError("no-op build requires the pristine pinned RISC-V backend")
+    environment = build_environment()
+    identity = {
+        "kind": "no-op-control-v1",
+        "source": source_record,
+        "build_environment": environment,
+        "build_command": ["make", f"-j{jobs}", "all-gcc"],
+    }
+    key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+    destination = root / "compilers" / ("noop-" + key)
+    destination.mkdir(mode=0o700, parents=True, exist_ok=True)
+    manifest = destination / "cost-model.json"
+    with (root / "build.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if manifest.exists():
+            return _verify_snapshot(destination)
+        command = identity["build_command"]
+        with (destination / "build.log").open("w") as log:
+            subprocess.run(command, cwd=root / "build", check=True, stdout=log,
+                           stderr=subprocess.STDOUT, timeout=4 * 3600)
+
+        frontends = destination / "frontends"
+        frontends.mkdir()
+        for name in ("cc1", "cc1plus", "f951", "collect2", "lto1", "lto-wrapper"):
+            built = root / "build/gcc" / name
+            if not built.is_file():
+                raise ValueError(f"no-op GCC build omitted frontend: {name}")
+            shutil.copy2(built, frontends / name)
+
+        binary_dir = destination / "bin"
+        binary_dir.mkdir()
+        for language in ("gcc", "g++", "gfortran"):
+            name = TARGET + language
+            driver = baseline / "bin" / name
+            if not driver.is_file():
+                raise ValueError(f"baseline driver is missing: {name}")
+            wrapper = binary_dir / name
+            wrapper.write_text(
+                "#!/bin/sh\nexec " + shlex.quote(str(driver)) + " -B"
+                + shlex.quote(str(frontends) + "/") + ' "$@"\n'
+            )
+            wrapper.chmod(0o755)
+        for name in ("lib", "lib64", "sysroot"):
+            original = baseline / name
+            if original.exists():
+                (destination / name).symlink_to(original, target_is_directory=True)
+
+        artifacts = list(binary_dir.iterdir()) + list(frontends.iterdir())
+        record = {
+            "candidate_id": key,
+            "prefix": str(destination),
+            "gcc_revision": GCC_REVISION,
+            "baseline_prefix": str(baseline),
+            "baseline_gcc_sha256": BASELINE_GCC_SHA256,
+            "model_identity": {"kind": "no-op-control-v1"},
+            "source": source_record,
+            "build_environment": environment,
+            "build_command": command,
+            "file_hashes": {
+                str(path.relative_to(destination)): sha256(path) for path in artifacts
+            },
+        }
+        manifest.write_text(json.dumps(record, indent=2) + "\n")
+        return record
+
+
+def build_structural_candidate(root: Path, baseline: Path, manifest_path: Path,
+                               patch_path: Path, jobs: int = 4) -> dict:
+    """Build one reviewed structural model in its own pristine GCC tree.
+
+    ``root`` is an attempt-specific workspace. A failed build is retained for
+    diagnosis and must not be reused as the source of another attempt.
+    """
+    if type(jobs) is not int or not 1 <= jobs <= 8:
+        raise ValueError("jobs must be from 1 to 8")
+    manifest_path = manifest_path.resolve()
+    patch_path = patch_path.resolve()
+    manifest_value = json.loads(manifest_path.read_text())
+    patch_text = patch_path.read_text()
+    checked = validate_structural_manifest(manifest_value, patch_text)
+    patch_hash = hashlib.sha256(patch_text.encode()).hexdigest()
+    environment = build_environment()
+
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    identity = {
+        "kind": "saturn-structural-model-v1",
+        "model_identity": {
+            "schema": "saturn-gcc-model-identity-v1",
+            "model_id": checked["model_id"],
+            "model_version": checked["model_version"],
+            "scope": checked["scope"],
+            "target_tune": checked["target_tune"],
+            "gcc_revision": checked["gcc_revision"],
+            "patch_sha256": patch_hash,
+        },
+        "build_environment": environment,
+        "build_command": ["make", f"-j{jobs}", "all-gcc"],
+    }
+    prior_source_manifest = root / "source.json"
+    if prior_source_manifest.exists():
+        prior_source = json.loads(prior_source_manifest.read_text())
+        if prior_source.get("gcc_revision") != GCC_REVISION \
+                or prior_source.get("baseline_gcc_sha256") != BASELINE_GCC_SHA256:
+            raise ValueError("existing structural workspace belongs to a different compiler baseline")
+        identity["source"] = prior_source
+        prior_key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+        prior_snapshot = root / "compilers" / prior_key
+        if (prior_snapshot / "cost-model.json").exists():
+            return _verify_snapshot(prior_snapshot)
+
+    source_record = prepare(root, baseline)
+    # The independent source tree must still be pristine before the reviewed
+    # patch is applied. No-op and other candidate workspaces are never touched.
+    source = root / "source"
+    source_backend = source / "gcc/config/riscv/riscv.cc"
+    if sha256(source_backend) != PRISTINE_RISCV_CC_SHA256:
+        raise ValueError("structural build requires fresh pristine pinned GCC sources")
+    applied_identity = apply_reviewed_patch(source, checked, patch_path)
+    identity["source"] = source_record
+    key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+    destination = root / "compilers" / key
+    destination.mkdir(mode=0o700, parents=True, exist_ok=True)
+    manifest_path_out = destination / "cost-model.json"
+    if manifest_path_out.exists():
+        return _verify_snapshot(destination)
+
+    command = identity["build_command"]
+    try:
+        with (destination / "build.log").open("w") as log:
+            subprocess.run(command, cwd=root / "build", check=True, stdout=log,
+                           stderr=subprocess.STDOUT, timeout=4 * 3600)
+        frontends = destination / "frontends"
+        frontends.mkdir()
+        for name in ("cc1", "cc1plus", "f951", "collect2", "lto1", "lto-wrapper"):
+            built = root / "build/gcc" / name
+            if not built.is_file():
+                raise ValueError(f"structural GCC build omitted frontend: {name}")
+            shutil.copy2(built, frontends / name)
+    except Exception as exc:
+        (root / "FAILED.json").write_text(json.dumps({
+            "candidate_id": key,
+            "model_identity": applied_identity,
+            "error_type": type(exc).__name__,
+            "error": str(exc),
+        }, indent=2) + "\n")
+        raise
+
+    shutil.copy2(patch_path, destination / "structural-model.diff")
+    shutil.copy2(manifest_path, destination / "structural-model.json")
+    binary_dir = destination / "bin"
+    binary_dir.mkdir()
+    for language in ("gcc", "g++", "gfortran"):
+        name = TARGET + language
+        driver = baseline / "bin" / name
+        wrapper = binary_dir / name
+        wrapper.write_text(
+            "#!/bin/sh\nexec " + shlex.quote(str(driver)) + " -B"
+            + shlex.quote(str(frontends) + "/") + ' "$@"\n'
+        )
+        wrapper.chmod(0o755)
+    for name in ("lib", "lib64", "sysroot"):
+        original = baseline / name
+        if original.exists():
+            (destination / name).symlink_to(original, target_is_directory=True)
+    artifacts = [destination / "structural-model.diff",
+                 destination / "structural-model.json"]
+    artifacts += list(binary_dir.iterdir()) + list(frontends.iterdir())
+    record = {
+        "candidate_id": key,
+        "prefix": str(destination),
+        "gcc_revision": GCC_REVISION,
+        "baseline_prefix": str(baseline),
+        "baseline_gcc_sha256": BASELINE_GCC_SHA256,
+        "model_identity": applied_identity,
+        "source": source_record,
+        "build_environment": environment,
+        "build_command": command,
+        "file_hashes": {
+            str(path.relative_to(destination)): sha256(path) for path in artifacts
+        },
+    }
+    manifest_path_out.write_text(json.dumps(record, indent=2) + "\n")
+    return record
 
 
 def build_candidate(root: Path, baseline: Path, selected: dict, jobs: int = 4) -> dict:
@@ -374,10 +617,29 @@ def main() -> None:
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--baseline-prefix", type=Path, required=True)
     parser.add_argument("--proposal", type=Path)
+    parser.add_argument("--structural-manifest", type=Path)
+    parser.add_argument("--structural-patch", type=Path)
+    parser.add_argument("--no-op", action="store_true",
+                        help="build a pinned stock-GCC frontend control")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
     root = args.root.resolve()
     baseline = args.baseline_prefix.resolve()
+    structural_args = (args.structural_manifest, args.structural_patch)
+    if any(structural_args) and not all(structural_args):
+        parser.error("structural builds require both --structural-manifest and --structural-patch")
+    if sum((args.no_op, args.proposal is not None, all(structural_args))) > 1:
+        parser.error("--no-op, --proposal and structural build options are mutually exclusive")
+    if args.no_op:
+        record = build_noop(root, baseline, args.jobs)
+        print(root / "compilers" / ("noop-" + record["candidate_id"]) / "cost-model.json")
+        return
+    if all(structural_args):
+        record = build_structural_candidate(
+            root, baseline, args.structural_manifest, args.structural_patch, args.jobs,
+        )
+        print(Path(record["prefix"]) / "cost-model.json")
+        return
     if args.proposal is None:
         print(json.dumps(prepare(root, baseline), indent=2))
         return

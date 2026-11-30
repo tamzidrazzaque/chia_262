@@ -26,6 +26,7 @@ TARGET_CONFIG = "REFV256D128RocketConfig"
 TARGET_FIRESIM_CONFIG = "FireSimREFV256D128RocketConfig"
 TARGET_VLEN = 256
 TARGET_DLEN = 128
+SATURN_TARGET_TUNE = "saturn-refv256d128"
 QEMU_VECTOR_CPU = f"rv64,v=true,vlen={TARGET_VLEN},elen=64"
 SCALAR_FLAGS = (
     "-march=rv64gc -mabi=lp64d -mtune=rocket "
@@ -35,6 +36,7 @@ VECTOR_FLAGS = (
     "-march=rv64gcv_zvbb -mabi=lp64d -mtune=rocket "
     "-mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all"
 )
+VECT_DIAGNOSTIC_FLAGS = "-fdump-tree-vect-details"
 
 
 def publish_config(path: Path, content: str) -> None:
@@ -67,20 +69,38 @@ def candidate_name(value: str) -> str:
     return value
 
 
-def role_settings(role: str, candidate_id: str | None = None) -> tuple[str, str, bool]:
+def role_settings(role: str, candidate_id: str | None = None, *,
+                  vectorizer_diagnostics: bool = False,
+                  target_tune: str = "rocket") -> tuple[str, str, bool]:
     """Return the private config label, target flags, and vector-QEMU selector."""
+    if type(vectorizer_diagnostics) is not bool:
+        raise ValueError("vectorizer_diagnostics must be a bool")
+    if target_tune not in ("rocket", SATURN_TARGET_TUNE):
+        raise ValueError("unsupported GCC target tune")
     if role == "1-scalar":
         if candidate_id:
             raise ValueError("role 1 does not accept a candidate ID")
+        if vectorizer_diagnostics:
+            raise ValueError("vectorizer diagnostics require an RVV compiler role")
+        if target_tune != "rocket":
+            raise ValueError("role 1 must keep the frozen Rocket tune")
         return "saturn_role1_scalar", SCALAR_FLAGS, False
     if role == "2-generic-vector":
+        if target_tune != "rocket":
+            raise ValueError("role 2 must keep the frozen Rocket tune")
         if candidate_id:
             raise ValueError("role 2 does not accept a candidate ID")
-        return "saturn_role2_generic_vector", VECTOR_FLAGS, True
+        flags = VECTOR_FLAGS
+        if vectorizer_diagnostics:
+            flags += " " + VECT_DIAGNOSTIC_FLAGS
+        return "saturn_role2_generic_vector", flags, True
     if role == "3-saturn-aware":
         if not candidate_id:
             raise ValueError("role 3 requires an immutable candidate ID")
-        return f"saturn_role3_{candidate_name(candidate_id)}", VECTOR_FLAGS, True
+        flags = VECTOR_FLAGS.replace("-mtune=rocket", f"-mtune={target_tune}")
+        if vectorizer_diagnostics:
+            flags += " " + VECT_DIAGNOSTIC_FLAGS
+        return f"saturn_role3_{candidate_name(candidate_id)}", flags, True
     raise ValueError(f"unknown experiment role: {role}")
 
 
@@ -176,7 +196,7 @@ def validate_spec_output(spec_dir: Path, benchmark: str, size: str,
     }
 
 
-def validate_candidate_manifest(manifest: dict, candidate_id: str, gcc_root: Path) -> None:
+def validate_candidate_manifest(manifest: dict, candidate_id: str, gcc_root: Path) -> str:
     """Bind a role-3 label to its full content identity and compiler prefix."""
     full_id = manifest.get("candidate_id")
     if not isinstance(full_id, str) or not re.fullmatch(r"[0-9a-f]{64}", full_id) \
@@ -187,6 +207,20 @@ def validate_candidate_manifest(manifest: dict, candidate_id: str, gcc_root: Pat
         raise ValueError("candidate manifest prefix does not match --gcc-root")
     if manifest.get("gcc_revision") != "1b306039ac49f8ad91ca71d3de3150a3c9fa792a":
         raise ValueError("candidate manifest does not use the pinned GCC 15 revision")
+    model = manifest.get("model_identity")
+    if model is None:
+        return "rocket"  # historical numerical candidates use the legacy tune.
+    if not isinstance(model, dict):
+        raise ValueError("candidate model identity must be an object")
+    if model.get("kind") == "no-op-control-v1":
+        return "rocket"
+    if model.get("schema") == "saturn-gcc-model-identity-v1" \
+            and model.get("target_tune") == SATURN_TARGET_TUNE:
+        if model.get("gcc_revision") != manifest["gcc_revision"] \
+                or not re.fullmatch(r"[0-9a-f]{64}", str(model.get("patch_sha256", ""))):
+            raise ValueError("structural model identity is not bound to its compiler patch")
+        return SATURN_TARGET_TUNE
+    raise ValueError("candidate model identity has no recognized target-tune binding")
 
 
 def wrap_riscv_validation_helpers(spec_dir: Path, benchmark: str, label: str,
@@ -220,6 +254,8 @@ def main() -> int:
     parser.add_argument("--role", choices=ROLES, required=True)
     parser.add_argument("--candidate-id")
     parser.add_argument("--candidate-manifest", type=Path)
+    parser.add_argument("--vectorizer-diagnostics", action="store_true",
+                        help="add GCC detailed vectorizer cost dumps for evidence builds")
     parser.add_argument("--benchmark", default=BENCHMARK)
     parser.add_argument("--size", choices=("test", "train"), default="test")
     parser.add_argument("--action", choices=("build", "validate"), required=True)
@@ -227,10 +263,6 @@ def main() -> int:
 
     if not re.fullmatch(r"[56]\d{2}\.[A-Za-z0-9_]+_[rs]", args.benchmark):
         parser.error("--benchmark must be a SPEC CPU2017 benchmark name")
-    try:
-        label, target_flags, vector_qemu = role_settings(args.role, args.candidate_id)
-    except ValueError as exc:
-        parser.error(str(exc))
     if args.role == "3-saturn-aware" and args.candidate_manifest is None:
         parser.error("role 3 requires --candidate-manifest")
     if args.role != "3-saturn-aware" and args.candidate_manifest is not None:
@@ -244,6 +276,7 @@ def main() -> int:
     compiler = gcc_root / "bin/riscv64-unknown-linux-gnu-gcc"
     prerequisites = [spec_dir / "shrc", spec_dir / "bin/runcpu", template, compiler, qemu]
     candidate_manifest = None
+    target_tune = "rocket"
     if args.candidate_manifest is not None:
         candidate_manifest = args.candidate_manifest.resolve()
         prerequisites.append(candidate_manifest)
@@ -252,11 +285,19 @@ def main() -> int:
             parser.error(f"missing prerequisite: {path}")
     if candidate_manifest is not None:
         try:
-            validate_candidate_manifest(
+            target_tune = validate_candidate_manifest(
                 json.loads(candidate_manifest.read_text()), args.candidate_id, gcc_root,
             )
         except (json.JSONDecodeError, ValueError) as exc:
             parser.error(str(exc))
+    try:
+        label, target_flags, vector_qemu = role_settings(
+            args.role, args.candidate_id,
+            vectorizer_diagnostics=args.vectorizer_diagnostics,
+            target_tune=target_tune,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
 
     output.mkdir(mode=0o700, parents=True, exist_ok=True)
     config = spec_dir / "config" / f"{label}.cfg"
@@ -283,6 +324,8 @@ def main() -> int:
         "action": args.action,
         "source_variant": "unchanged SPEC CPU2017 source",
         "target_flags": target_flags,
+        "target_tune": target_tune,
+        "vectorizer_diagnostics": args.vectorizer_diagnostics,
         "target_config": TARGET_CONFIG,
         "target_firesim_config": TARGET_FIRESIM_CONFIG,
         "target_vlen": TARGET_VLEN,

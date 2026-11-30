@@ -19,6 +19,7 @@ from examples.rocket_cost_model.spec_vector_baseline import (
     TARGET_FIRESIM_CONFIG,
     TARGET_VLEN,
     VECTOR_FLAGS,
+    VECT_DIAGNOSTIC_FLAGS,
     candidate_name,
     render_config,
     role_settings,
@@ -105,6 +106,17 @@ class VectorSpecBaselineTests(unittest.TestCase):
         self.assertNotIn("-mrvv-vector-bits=zvl", flags)
         self.assertTrue(vector_qemu)
 
+    def test_detailed_vectorizer_cost_dump_is_explicitly_opt_in(self):
+        _, ordinary, _ = role_settings("2-generic-vector")
+        self.assertEqual(ordinary, VECTOR_FLAGS)
+        label, diagnostic, _ = role_settings(
+            "2-generic-vector", vectorizer_diagnostics=True,
+        )
+        self.assertEqual(label, "saturn_role2_generic_vector")
+        self.assertEqual(diagnostic, VECTOR_FLAGS + " " + VECT_DIAGNOSTIC_FLAGS)
+        with self.assertRaisesRegex(ValueError, "require an RVV"):
+            role_settings("1-scalar", vectorizer_diagnostics=True)
+
     def test_role3_requires_safe_immutable_candidate_id(self):
         with self.assertRaisesRegex(ValueError, "requires an immutable candidate ID"):
             role_settings("3-saturn-aware")
@@ -114,6 +126,19 @@ class VectorSpecBaselineTests(unittest.TestCase):
         self.assertTrue(vector_qemu)
         with self.assertRaisesRegex(ValueError, "candidate ID"):
             candidate_name("../../unsafe")
+
+    def test_structural_role3_uses_saturn_tune_but_controls_keep_rocket(self):
+        from examples.rocket_cost_model.spec_vector_baseline import SATURN_TARGET_TUNE
+
+        _, role2_flags, _ = role_settings("2-generic-vector")
+        _, role3_flags, _ = role_settings(
+            "3-saturn-aware", "0123456789ab", target_tune=SATURN_TARGET_TUNE,
+        )
+        self.assertIn("-mtune=rocket", role2_flags)
+        self.assertIn(f"-mtune={SATURN_TARGET_TUNE}", role3_flags)
+        self.assertNotIn("-mtune=rocket", role3_flags)
+        with self.assertRaisesRegex(ValueError, "role 2 must keep"):
+            role_settings("2-generic-vector", target_tune=SATURN_TARGET_TUNE)
 
     def test_candidate_manifest_binds_full_id_revision_and_prefix(self):
         manifest = {
@@ -126,6 +151,25 @@ class VectorSpecBaselineTests(unittest.TestCase):
             validate_candidate_manifest(manifest, "b" * 12, Path("/private/candidate"))
         with self.assertRaisesRegex(ValueError, "prefix"):
             validate_candidate_manifest(manifest, "a" * 12, Path("/private/other"))
+
+    def test_structural_manifest_binds_target_tune_and_patch(self):
+        manifest = {
+            "candidate_id": "a" * 64,
+            "prefix": "/private/candidate",
+            "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+            "model_identity": {
+                "schema": "saturn-gcc-model-identity-v1",
+                "target_tune": "saturn-refv256d128",
+                "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+                "patch_sha256": "b" * 64,
+            },
+        }
+        self.assertEqual(validate_candidate_manifest(
+            manifest, "a" * 12, Path("/private/candidate"),
+        ), "saturn-refv256d128")
+        manifest["model_identity"]["patch_sha256"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "not bound"):
+            validate_candidate_manifest(manifest, "a" * 12, Path("/private/candidate"))
 
     def test_renders_fixed_vector_target_and_qemu_cpu(self):
         config = render_config(
