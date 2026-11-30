@@ -1,63 +1,168 @@
 # Saturn structural cost-model implementation status
 
-Updated November 30, 2026. This records implementation and private validation
-status for [SATURN_COST_MODEL_PLAN.md](SATURN_COST_MODEL_PLAN.md). Licensed SPEC
-inputs, source-derived dumps, binaries, assembly, and raw run logs remain private.
+Updated November 30, 2026. This status follows
+[SATURN_COST_MODEL_PLAN.md](SATURN_COST_MODEL_PLAN.md). Licensed SPEC inputs,
+source-derived dumps, binaries, assembly, and raw run logs remain in private
+storage; this report records only sanitized identities and aggregate findings.
 
-## Implemented
+## Fixed environment and stopped campaigns
 
-- Added an opt-in GCC vectorizer diagnostic mode that retains detailed cost
-  dumps without changing ordinary role flags.
-- Added a cost-dump summarizer and ELF/code-layout comparison tool. The ELF
-  comparison retains instruction, relocation, and layout changes rather than
-  normalizing them away.
-- Added versioned structural-patch admission with exact patch review/hash
-  binding, GCC source revision, before/after file hashes, backend or generic
-  vectorizer allowlists, and a fixed Saturn tune identity.
-- Added an isolated structural-build path. Each build gets its own pristine
-  pinned GCC tree and attempt workspace; it cannot apply patches to the no-op
-  source or a different candidate tree. Failed attempts remain available for
-  diagnosis and are not reused as source for another attempt.
-- Bound role 3 structural candidates to `-mtune=saturn-refv256d128`; roles 1
-  and 2 continue to use the frozen Rocket tune.
-- Added no-op build provenance for the target compiler tools, sysroot, and
-  resolved runtime files.
+- The experiment target remains the accepted `FireSimREFV256D128RocketConfig`
+  image (`agfi-012e92467d7d2149a`) with its accepted driver and guest platform.
+  No image, driver, RTL, or guest-platform rebuild was performed for this work.
+- Saturn MCF/NAB loop services are absent and no Saturn adaptive-loop processes
+  are running. `/scratch/trazzaque/spec-loop/status.json` is stale metadata.
+  Active Boom research MCF processes are separate and were not changed.
+- Work continues in the isolated `codex/saturn-cost-model-implementation`
+  worktree. The user's `/scratch/trazzaque/Corey` checkout and its existing
+  edits were left untouched.
 
-## Phase 0 and workload evidence
+## Compiler readiness and controls
 
-The pinned GCC 15.1 source was rebuilt through the isolated `all-gcc` path. The
-refreshed no-op snapshot is content-addressed as
-`c6b3c935274a369f649a4ba76d565c4006a6e9ff12a8835416eab5610d63628e`; its
-manifest binds the source/archive, build environment, ten target tools, eleven
-resolved runtime files, wrappers, and frontend hashes. The six frontends match
-the earlier no-op snapshot byte for byte.
+- The pinned GCC 15.1 source revision is
+  `1b306039ac49f8ad91ca71d3de3150a3c9fa792a`. The no-op rebuild is content
+  addressed as
+  `c6b3c935274a369f649a4ba76d565c4006a6e9ff12a8835416eab5610d63628e`; its
+  manifest binds the archive/source, build environment, target tools, runtime
+  files, wrappers, sysroot, and frontends.
+- The frozen installed compiler and fresh no-op rebuild were not equivalent:
+  the MCF ELF comparison differed in 542 function records and executable
+  layout. That comparison is a build-path confound, not a cost-model result.
+- A matched rebuilt-stock epoch was established: MCF role 2 and role 3 built
+  with the same no-op compiler produced identical ELFs and passed the SPEC test
+  harness under QEMU. QEMU time is not target performance evidence.
+- Historical MCF/NAB loop records are not being used as a performance result.
+  Static RVV counts are reachability clues only, not dynamic importance.
 
-The frozen installed GCC frontend and the fresh no-op rebuild were **not**
-equivalent: the MCF executable differed in 542 function records and executable
-section layout. That comparison is a confound, not evidence for a cost-model
-effect. A new matched rebuilt-stock epoch was established: rebuilding MCF role
-2 and role 3 with the same no-op compiler produced identical ELFs, and both
-passed SPEC test validation under QEMU. This establishes a local correctness
-control; QEMU time is not performance evidence.
+## Structural candidates built and locally screened
 
-The MCF role-2 ELF contained 23 static RVV instructions and no indexed vector
-memory operations. NAB role 2 contained 757 static RVV instructions and four
-static indexed loads, with no indexed stores. These counts show code-generation
-reachability only; they do not establish dynamic frequency or runtime
-importance. The workload cost traces and exact assembly remain private. No
-mechanism has been selected from static counts alone.
+An exploratory candidate, `saturn-vlen256-group` version 1, was built from a
+fresh pinned GCC tree. Its private manifest identifies candidate
+`26f5142ded00e2e8c10d46a583a8c3b0d9fcceef42c2869a5dd06ee274a218d7`; the
+private patch SHA-256 is
+`d59eeab87be944aa0d00a6e96c6bd573b0becc29016cf4a6229f7fc8f738bd98`.
+The patch and manifest remain outside Git. The manifest's reviewer field is a
+Codex self-review, not an independent approval. This candidate is therefore
+exploratory and is not admitted for target performance measurement.
 
-## Current gate
+V1 pairs a likely VLEN256 estimate with a 128-bit DLEN resource demand for
+same-width add, subtract, bitwise, and shift vector statements. It leaves
+multiplication, division, memory, reductions, and conversions on the existing
+costing path. The patch adds a Saturn tune whose scalar tune fields copy
+Rocket's values and selects a distinct vector-cost path.
 
-Focused Python checks passed: 33 tests covering the touched compiler builder,
-patch admission, diagnostics, ELF comparison, and SPEC role configuration.
-`py_compile` and `git diff --check` also passed. A repository-wide test run
-previously exposed environment/repository issues (pytest is unavailable in the
-available Python environments and an existing proposer test expects a
-different model name); those are not changed here.
+The first candidate build failed at link time because an accessor definition
+was in the wrong namespace. That failed tree was retained. A corrected build
+from a fresh pinned source tree succeeded; the failed tree was not reused.
+The candidate driver reports GCC 15.1.0 and its manifest binds the patch,
+source, build, and resulting compiler identity.
 
-No structural GCC patch has been authored, reviewed, or built. No new candidate
-has been compiled, no F2 task was run, and no performance claim is made. The
-next plan step is to trace one workload region from GCC cost record to emitted
-code and establish runtime importance where possible; then choose and review
-one falsifiable mechanism before building its candidate.
+### V1 scope correction and why it is superseded
+
+The candidate also overrides GCC's target-wide `estimated_poly_value` hook
+for `POLY_VALUE_LIKELY` when Saturn scalable RVV is selected. This hook has
+callers beyond vector statement profitability, including vectorizer VF and
+data-reference estimates, inlining's vector-move estimates, stack-size/slot
+estimates in `cfgexpand`, RTL cost estimates, and loop-versioning estimates.
+Therefore the old manifest text claiming that only vector profitability and
+strategy can change is too narrow. The emitted-code changes cannot be
+attributed only to the new group-demand multiplier. The exact candidate
+manifest is preserved unchanged; this status corrects its interpretation.
+V1 is not used for further performance work. Its matched role-2 comparison
+found 16 changed mnemonic sequences and 8 changed RVV sequences in 8 functions.
+Six candidate-only vectorized source locations appeared. The global width
+hook could affect those choices and other compiler consumers, so this does not
+isolate the DLEN group-cost rule.
+
+### V2: local width estimate, no global hook
+
+V2, `saturn-vlen256-group-local` version 1, keeps the width estimate inside
+the Saturn vector statement cost callback. GCC's global `estimated_poly_value`
+hook is unchanged. The patch and manifest remain private. The v2 patch
+SHA-256 is `ce8736792125004ec5819170821cdeeab53fda6f94f5ac4250a81af2c30b7a8b`;
+the manifest SHA-256 is
+`28acd609618b73e361c8b65d2d8026e0200bde8b6fdcd6463b035102be181128`.
+Candidate ID is
+`4068c0bc8277a39ff696cb1744ae3d6e8a1b450377992be272eef515418334b1`.
+Its manifest records a Codex self-review, not independent patch approval.
+
+Matched role-2 and v2 NAB `test` artifacts used the same rebuilt-stock epoch,
+source, input, and vectorizer diagnostic settings. The candidate completed the
+official SPEC `runcpu --action=validate --size=test` under QEMU. The candidate
+ELF SHA-256 is `4bedb0208092d5973d4c114e738617d95dc1290dd46f556b6dae8d36670f6e01`;
+role 2 is `d9d47a3399f97ab5276d82da515a3ca0ea654781a23408ba936253910b08366f`.
+The diagnostic comparison reports:
+
+- 1,200 `vector_stmt` cost records per dump; the count-weighted modeled cost
+  sum rose from 1,353 to 1,576. This is GCC's static cost, not cycles.
+- 48 vectorized source locations in each build, with no new or lost loop
+  locations. The cost-only model did not increase the number of vectorized
+  loops in this test.
+- One changed RVV mnemonic sequence, in `rot4p`; its static RVV mnemonic count
+  changed from 215 to 167. This is a code-generation effect, not evidence of
+  speedup.
+- Whole-function encoding/layout fingerprints differ for 1,824 of 1,860
+  functions, but only 7 functions have changed mnemonic sequences. This shows
+  why whole-function hashes cannot be interpreted as instruction changes.
+
+V2 changes cost records and one emitted RVV function sequence without
+changing the count of vectorized loop sites. The remaining trace gate is to
+isolate the accepted `rot4p` decision and selected lowering from speculative
+or rejected analyses, bind the changed cost records to that lowering, and
+establish dynamic importance or explicitly mark it unknown. V2 is therefore a
+diagnostic candidate, not a hardware-performance candidate.
+
+## NAB local evidence (not a performance result)
+
+V1 and v2 NAB test executables were built with vectorizer diagnostics. For
+each candidate, the official SPEC `runcpu --action=validate --size=test`
+command completed with the harness's success result under QEMU. The metadata's
+supplemental validator only checks that success line; it does not independently
+bind output bytes. These are local correctness screens, not native Saturn
+validation receipts, and no performance claim follows from them.
+
+V1 evidence is in `/scratch/trazzaque/saturn-cost-model-phase0/nab/structural-v1/`;
+v2 evidence is in the private
+`/scratch/trazzaque/saturn-cost-model-phase0/nab/structural-local-v2/`.
+Neither directory is part of Git.
+
+Vectorizer dumps contain both accepted and speculative/rejected analyses. An
+aggregate dump count or sum of `vector_stmt` costs is not an observed runtime
+cost. The current status does not yet bind one exact source region through:
+
+1. its specific accepted GCC cost record and relevant vector-width estimate;
+2. the accepted/rejected vectorization decision and chosen lowering;
+3. the corresponding changed emitted instruction sequence; and
+4. evidence of the region's dynamic importance (or an explicit `unknown`).
+
+That narrowed trace is required before this is considered the plan's first
+explainable structural experiment. No F2 task, paired timing, or target
+performance run has been started.
+
+## Implementation already in the repository
+
+- Opt-in vectorizer diagnostics and cost-dump audit tooling.
+- ELF comparison that preserves instruction encoding, relocation, and layout
+  changes while reporting separate mnemonic and RVV mnemonic sequence counts.
+- Versioned structural-patch admission with exact patch/review hashes, source
+  revision and file hashes, an allowlist, and fixed Saturn tune identity.
+- Isolated structural builds from pinned pristine source trees.
+- Role-3 structural-candidate binding to `-mtune=saturn-refv256d128`; roles 1
+  and 2 retain the Rocket tune.
+- No-op compiler provenance for tools, sysroot, and resolved runtime files.
+
+## Next gates
+
+1. Independently review v2's patch and cost arithmetic, including its
+   operation-class coverage and fixed VLEN/DLEN assumptions.
+2. Trace the `rot4p` effect through the accepted vectorizer decision and
+   selected lowering into its instruction-sequence diff. Distinguish an actual
+   lowering change from a changed estimate with the same choice.
+3. Establish region importance from available evidence or mark it unknown; do
+   not infer it from static instruction or dump counts.
+4. Tighten the local correctness receipt if downstream lane admission requires
+   per-output binding. Keep the existing SPEC validator and any new hashes
+   private.
+5. Only after these gates pass, perform live admitted manager/worker preflight
+   and the plan's single fresh paired target pilot. Do not resume MCF/NAB loops
+   or launch F2 work based only on this exploratory candidate.

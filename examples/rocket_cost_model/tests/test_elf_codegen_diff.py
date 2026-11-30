@@ -24,12 +24,17 @@ class ElfCodegenDiffTests(unittest.TestCase):
         self.assertEqual(parsed["foo"]["span_bytes_to_next_function"], 4)
         self.assertIn("raw_disassembly_sha256", parsed["foo"])
         self.assertIn("address_normalized_disassembly_sha256", parsed["foo"])
+        self.assertIn("mnemonic_sequence_sha256", parsed["foo"])
+        self.assertEqual(parsed["foo"]["instruction_count"], 2)
+        self.assertEqual(parsed["foo"]["rvv_instruction_count"], 0)
         moved = text.replace("10000", "20000").replace("10002", "20002")
         moved_parsed = parse_disassembly(moved)
         self.assertNotEqual(parsed["foo"]["raw_disassembly_sha256"],
                             moved_parsed["foo"]["raw_disassembly_sha256"])
         self.assertEqual(parsed["foo"]["address_normalized_disassembly_sha256"],
                          moved_parsed["foo"]["address_normalized_disassembly_sha256"])
+        self.assertEqual(parsed["foo"]["mnemonic_sequence_sha256"],
+                         moved_parsed["foo"]["mnemonic_sequence_sha256"])
 
     def test_section_parser_keeps_file_and_virtual_layout(self):
         text = (
@@ -52,6 +57,26 @@ class ElfCodegenDiffTests(unittest.TestCase):
         report = compare(baseline, candidate)
         self.assertEqual(report["changed_function_count"], 2)
         self.assertTrue(report["section_layout_changed"])
+
+    def test_diff_separates_instruction_sequence_changes_from_address_changes(self):
+        baseline = {"elf_sha256": "a", "sections": [], "functions": {
+            "shifted": {"mnemonic_sequence_sha256": "same",
+                        "rvv_mnemonic_sequence_sha256": "vadd", "start_address": "0x1"},
+            "changed": {"mnemonic_sequence_sha256": "before"},
+            "rvv-change": {"mnemonic_sequence_sha256": "same",
+                           "rvv_mnemonic_sequence_sha256": "before"},
+        }}
+        candidate = {"elf_sha256": "b", "sections": [], "functions": {
+            "shifted": {"mnemonic_sequence_sha256": "same",
+                        "rvv_mnemonic_sequence_sha256": "vadd", "start_address": "0x2"},
+            "changed": {"mnemonic_sequence_sha256": "after"},
+            "rvv-change": {"mnemonic_sequence_sha256": "same",
+                           "rvv_mnemonic_sequence_sha256": "after"},
+        }}
+        report = compare(baseline, candidate)
+        self.assertEqual(report["changed_function_count"], 3)
+        self.assertEqual(report["changed_mnemonic_sequence_count"], 1)
+        self.assertEqual(report["changed_rvv_sequence_count"], 1)
 
 
 if __name__ == "__main__":

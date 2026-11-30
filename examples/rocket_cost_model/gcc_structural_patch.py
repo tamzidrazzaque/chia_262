@@ -19,6 +19,7 @@ BACKEND_ALLOWLIST = {
     "gcc/config/riscv/riscv-protos.h",
     "gcc/config/riscv/riscv.h",
     "gcc/config/riscv/riscv.opt",
+    "gcc/config/riscv/riscv-vector-costs.cc",
 }
 GENERIC_ALLOWLIST = {"gcc/tree-vect-stmts.cc", "gcc/tree-vect-loop.cc"}
 PATCH_PATH_RE = re.compile(r"^(?:a|b)/([^\s]+)$")

@@ -1,8 +1,10 @@
 # Hardware-aware GCC cost-model plan for the fixed Saturn target
 
-Status: drafted November 29, 2026. Implementation and hardware execution remain
-paused. This is the current implementation plan; historical procedures and
-experiment records remain evidence, not instructions to restart old campaigns.
+Status: drafted November 29, 2026; implementation active November 30, 2026.
+Compiler readiness and local structural diagnostics are in progress. Hardware
+execution is not active. This is the current implementation plan; historical
+procedures and experiment records remain evidence, not instructions to restart
+old campaigns.
 
 ## Objective and first milestone
 

@@ -30,6 +30,8 @@ def parse_disassembly(text: str) -> dict[str, dict]:
     current_key = None
     lines = []
     normalized = []
+    mnemonics = []
+    rvv_mnemonics = []
 
     def finish(end_address: int | None) -> None:
         if current_name is None:
@@ -39,6 +41,10 @@ def parse_disassembly(text: str) -> dict[str, dict]:
             "start_address": f"0x{current_start:x}",
             "raw_disassembly_sha256": digest(raw),
             "address_normalized_disassembly_sha256": digest("\n".join(normalized) + "\n"),
+            "mnemonic_sequence_sha256": digest("\n".join(mnemonics) + "\n"),
+            "instruction_count": len(mnemonics),
+            "rvv_mnemonic_sequence_sha256": digest("\n".join(rvv_mnemonics) + "\n"),
+            "rvv_instruction_count": len(rvv_mnemonics),
             "disassembly_lines": len(lines),
         }
         if end_address is not None and end_address >= current_start:
@@ -57,6 +63,8 @@ def parse_disassembly(text: str) -> dict[str, dict]:
             current_key = name if ordinal == 1 else f"{name}#{ordinal}"
             lines = [line]
             normalized = [re.sub(r"^[0-9a-fA-F]+(?= <)", "<ADDR>", line)]
+            mnemonics = []
+            rvv_mnemonics = []
             continue
         if current_name is None:
             continue
@@ -65,6 +73,10 @@ def parse_disassembly(text: str) -> dict[str, dict]:
         if instruction:
             indent, _address, encoded, assembly = instruction.groups()
             normalized.append(f"{indent}<ADDR>: {encoded}{assembly}")
+            mnemonic = assembly.strip().split(None, 1)[0] if assembly.strip() else ""
+            mnemonics.append(mnemonic)
+            if mnemonic.startswith("v"):
+                rvv_mnemonics.append(mnemonic)
         else:
             # Preserve relocation records and all other content exactly.
             normalized.append(line)
@@ -118,10 +130,18 @@ def compare(baseline: dict, candidate: dict) -> dict:
     after = candidate["functions"]
     names = sorted(before.keys() | after.keys())
     changed = []
+    changed_mnemonic_sequences = 0
+    changed_rvv_sequences = 0
     for name in names:
         left, right = before.get(name), after.get(name)
         if left != right:
             changed.append({"function": name, "baseline": left, "candidate": right})
+        if left and right and left.get("mnemonic_sequence_sha256") \
+                != right.get("mnemonic_sequence_sha256"):
+            changed_mnemonic_sequences += 1
+        if left and right and left.get("rvv_mnemonic_sequence_sha256") \
+                != right.get("rvv_mnemonic_sequence_sha256"):
+            changed_rvv_sequences += 1
     return {
         "schema": "elf-codegen-diff-v1",
         "baseline_elf_sha256": baseline["elf_sha256"],
@@ -132,6 +152,8 @@ def compare(baseline: dict, candidate: dict) -> dict:
         "function_count_baseline": len(before),
         "function_count_candidate": len(after),
         "changed_function_count": len(changed),
+        "changed_mnemonic_sequence_count": changed_mnemonic_sequences,
+        "changed_rvv_sequence_count": changed_rvv_sequences,
         "changed_functions": changed,
         "limitations": [
             "address-normalized hashes retain encoded bytes, operands, and relocation records",
@@ -153,6 +175,8 @@ def main() -> int:
     args.output.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({"output": str(args.output),
                       "changed_functions": report["changed_function_count"],
+                      "changed_mnemonic_sequences": report["changed_mnemonic_sequence_count"],
+                      "changed_rvv_sequences": report["changed_rvv_sequence_count"],
                       "section_layout_changed": report["section_layout_changed"]}))
     return 0
 
