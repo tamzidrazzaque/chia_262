@@ -1,0 +1,169 @@
+{
+  "schema": "saturn-gcc-local-sensitivity-v1",
+  "status": "full-nab-local-codegen-change-qemu-test-passed",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "target_tune": "saturn-refv256d128",
+  "mechanism": "native direct-strided vector load request category",
+  "parent_candidate": "saturn-vlen256-direct-strided-split-v1",
+  "parent_patch_sha256": "535ef2a952dda615f40e4173995a7ff3e3dde4a5409482267583aaaa6f4f90de",
+  "overlay_patch": "strided-request-multiplier-2.patch",
+  "overlay_patch_sha256": "ac1100fb2ebba44101fe3080ff30d50a0398175b41d15bcb9ba57ba63334aa04",
+  "changed_source_sha256": {
+    "x1_riscv_cc": "ad2a417282f9250f24991ab2ca4ab7895d9e0bdd17af861549ae26fc5e92f36f",
+    "x2_riscv_cc": "f10c68fdd36086e90b68f7494aabdc1e3b094e89b8c6b046c0aa6f46cccb7a93"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0",
+    "x1_cc1_sha256": "fc8f15ad51891dc4bd6ae325b707567312e440157a1348ab9bb04cf4d9b36297",
+    "x2_cc1_sha256": "be67c69aab604d4335305046830854c615fa5824dc96b151e729524b2793c5fc",
+    "build": "x2 copied the completed x1 build to a new private directory; only the direct-strided multiplier macro was changed before make -j2 cc1. Original x1 and x4 build trees were not modified."
+  },
+  "workload_diagnostic": {
+    "benchmark": "644.nab_s",
+    "source_file": "molutil.c",
+    "source_sha256_private": "bd27d63e2bedbd175ada9b0d11e44e0795941918af2cceeb8388a215870d6cf8",
+    "line": 603,
+    "access": "a_attr field, byte stride 176",
+    "estimated_lanes": 4,
+    "selected_vector_mode": "RVVMF8QI",
+    "x1": {
+      "request_records": 4,
+      "strided_load_cost": 4,
+      "vector_body_cost": 7,
+      "runtime_profitability_threshold": 4,
+      "static_profitability_threshold": 15,
+      "vectorized": true
+    },
+    "x2": {
+      "request_records": 4,
+      "strided_load_cost": 8,
+      "vector_body_cost": 11,
+      "runtime_profitability_threshold": 16,
+      "static_profitability_threshold": 64,
+      "vectorized": true
+    },
+    "compile_flags": [
+      "-std=c99",
+      "-O3",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-fvect-cost-model=dynamic",
+      "-fopenmp",
+      "-DSPEC_OPENMP",
+      "-DSPEC_LP64",
+      "-DNDEBUG",
+      "-DNOPERFLIB",
+      "-DNOREDUCE",
+      "-Ispecrand",
+      "-Iregex-alpha"
+    ],
+    "x1_object_sha256": "302c7321c534d0a56a21a2ea303bc34a79ec75e12932662fe07532a1ce6ce542",
+    "x2_object_sha256": "302c7321c534d0a56a21a2ea303bc34a79ec75e12932662fe07532a1ce6ce542",
+    "same_focused_object": true
+  },
+  "validation_limits": [
+    "The x2 full-object build changed only select_atoms.o, but no official SPEC runcpu success transcript was generated for the x2 ELF.",
+    "QEMU/specdiff establishes test-size functional correctness only; no FireSim timing or target performance result was collected.",
+    "The matched detailed vectorizer trace explains representative primary profitability rejections; trailing unsupported-data-type/VF1 messages are later retries, not the causal evidence.",
+    "The multiplier is an exploratory GCC-cost sensitivity, not a hardware-calibrated coefficient.",
+    "The layered patch is not manager-admissible."
+  ],
+  "full_nab_local_validation": {
+    "matched_objects": 20,
+    "detailed_trace_build": {
+      "added_dump_flag": "-fdump-tree-vect-details",
+      "all_other_role_compile_flags_matched": true,
+      "x1_cc1_sha256": "fc8f15ad51891dc4bd6ae325b707567312e440157a1348ab9bb04cf4d9b36297",
+      "x2_cc1_sha256": "be67c69aab604d4335305046830854c615fa5824dc96b151e729524b2793c5fc"
+    },
+    "diagnostic_artifact_sha256_private": {
+      "x1_select_atoms_vect_dump": "06d46f3fd1af770ccb172603ba26c77ca529a570cf6d241711df7d54712b73ad",
+      "x2_select_atoms_vect_dump": "34385062e09754963d175aac272876eed33c3568d0d4183707ae0a9e1b99ca70"
+    },
+    "changed_objects": {
+      "select_atoms.o": {
+        "x1_sha256": "915e132c78efa8382f5e14e2e91d4c04dace99325ee8c6a00f0f6adea56a115e",
+        "x2_sha256": "220986087b88610d4bb8df64dc380e5c7c38ed748b15400b475512aac30a6300"
+      }
+    },
+    "linked_elf_sha256": {
+      "x1": "821f0b53e1285830056b3c5c5ed79861907321e27f9d59ccd86e576d328ee04f",
+      "x2": "801c43c7bb9267542de960ccfd6c4ae7444726308af446f2906098aada7f06c7"
+    },
+    "symbol_opcode_counts": {
+      "select_atoms": {
+        "vlse32_v_x1": 6,
+        "vlse32_v_x2": 0,
+        "vsse32_v_x1": 6,
+        "vsse32_v_x2": 0,
+        "vsetvli_x1": 8,
+        "vsetvli_x2": 0,
+        "scalar_load_store_x1": 164,
+        "scalar_load_store_x2": 187
+      },
+      "clear_attr": {
+        "vlse32_v_x1": 1,
+        "vlse32_v_x2": 0,
+        "vsse32_v_x1": 1,
+        "vsse32_v_x2": 0,
+        "vsetvli_x1": 2,
+        "vsetvli_x2": 0
+      },
+      "set_attr_if": {
+        "vlse32_v_x1": 1,
+        "vlse32_v_x2": 1,
+        "vsse32_v_x1": 1,
+        "vsse32_v_x2": 1,
+        "vsetvli_x1": 2,
+        "vsetvli_x2": 2
+      }
+    },
+    "matched_cost_to_decision_traces": {
+      "select_atoms.c:409": {
+        "x1": {
+          "direct_strided_load_cost": 4,
+          "direct_strided_store_cost": 4,
+          "vector_inside_cost": 10,
+          "scalar_iteration_cost": 3,
+          "decision": "variable-length vector loop selected"
+        },
+        "x2": {
+          "direct_strided_load_cost": 8,
+          "direct_strided_store_cost": 8,
+          "vector_inside_cost": 18,
+          "scalar_iteration_cost": 3,
+          "estimated_vf": 4,
+          "profitability_check": "18 / 3 >= 4",
+          "decision": "vector version rejected as unprofitable; scalar code emitted"
+        }
+      },
+      "select_atoms.c:484": {
+        "x1": {
+          "vector_inside_cost": 12,
+          "scalar_iteration_cost": 5,
+          "decision": "variable-length vector loop selected"
+        },
+        "x2": {
+          "vector_inside_cost": 20,
+          "scalar_iteration_cost": 5,
+          "estimated_vf": 4,
+          "profitability_check": "20 / 5 >= 4",
+          "decision": "vector version rejected as unprofitable; scalar code emitted"
+        }
+      }
+    },
+    "qemu_test": {
+      "emulator": "QEMU user-mode 8.2.2",
+      "cpu": "rv64,v=true,vlen=256,elen=64",
+      "spec_input": "644.nab_s test input hkrdenq, seed 1930344093, 1000 steps",
+      "qemu_exit_code": 0,
+      "specdiff_exit_code": 0,
+      "specdiff_result": "pass",
+      "output_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+      "reference_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+      "timing_use": "none; QEMU runtime is not a performance measurement"
+    }
+  }
+}

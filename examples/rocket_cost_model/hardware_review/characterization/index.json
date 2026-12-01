@@ -14,9 +14,17 @@
       "summary": "fp-v6/summary.json",
       "summary_sha256": "3d0f8a8b08556af673abf1d2d685c7e02134794c3959b4f355b41f2f9677335d",
       "readme": "fp-v6/README.md",
-      "characterized": ["scalar FP64 add/multiply/FMA", "RVV FP64 add/multiply/FMA", "VL and independent chains"],
+      "characterized": [
+        "scalar FP64 add/multiply/FMA",
+        "RVV FP64 add/multiply/FMA",
+        "VL and independent chains"
+      ],
       "decision_use": "Use only correctness-passing timing-eligible repeats; vector multiply has valid data, while documented add/FMA failures are excluded.",
-      "limits": ["one FireSim boot", "not a GCC cost-unit calibration", "raw UART and CSV remain private"]
+      "limits": [
+        "one FireSim boot",
+        "not a GCC cost-unit calibration",
+        "raw UART and CSV remain private"
+      ]
     },
     {
       "id": "memory-v1",
@@ -24,10 +32,26 @@
       "summary": "memory-v1/summary.json",
       "summary_sha256": "6e9409f2109bb43c88b2ad70abe8e0eb74173b09239ee8047330804dec330add",
       "readme": "memory-v1/README.md",
-      "characterized": ["contiguous load/store", "direct-strided load/store", "indexed load/store", "e64,m1", "VL1/2/4"],
-      "correctness": {"warmups_passed": 18, "repeats_passed": 126, "failures": 0, "skips": 0},
+      "characterized": [
+        "contiguous load/store",
+        "direct-strided load/store",
+        "indexed load/store",
+        "e64,m1",
+        "VL1/2/4"
+      ],
+      "correctness": {
+        "warmups_passed": 18,
+        "repeats_passed": 126,
+        "failures": 0,
+        "skips": 0
+      },
       "decision_use": "Compare operation classes and lane/request scaling qualitatively; adjusted cycles retain observation/fence overhead.",
-      "limits": ["one FireSim boot", "hot cache-resident addresses", "single destination register", "not streaming bandwidth or a GCC cost-unit calibration"]
+      "limits": [
+        "one FireSim boot",
+        "hot cache-resident addresses",
+        "single destination register",
+        "not streaming bandwidth or a GCC cost-unit calibration"
+      ]
     },
     {
       "id": "int-divrem-v1",
@@ -35,11 +59,33 @@
       "suite": "int-divrem-v1/README.md",
       "validation": "int-divrem-v1/validation.json",
       "validation_sha256": "de33550a3d9242622b3d17e80c69e88dcb0b3b358ec65c49a7f9d038f2b32d72",
-      "sources": ["int-divrem-v1/bench.c", "int-divrem-v1/kernels.S"],
-      "characterized": ["unsigned scalar divu/remu", "RVV vdivu.vv/vremu.vv", "SEW32/64", "VL1/2/4", "1/2/4 independent streams", "matched no-op controls"],
-      "correctness": {"configurations_passed_qemu": 54, "configurations_failed_qemu": 0, "configurations_passed_target": 54, "configurations_failed_target": 0, "qemu_cpu": "rv64,v=true,vlen=256,elen=64"},
+      "sources": [
+        "int-divrem-v1/bench.c",
+        "int-divrem-v1/kernels.S"
+      ],
+      "characterized": [
+        "unsigned scalar divu/remu",
+        "RVV vdivu.vv/vremu.vv",
+        "SEW32/64",
+        "VL1/2/4",
+        "1/2/4 independent streams",
+        "matched no-op controls"
+      ],
+      "correctness": {
+        "configurations_passed_qemu": 54,
+        "configurations_failed_qemu": 0,
+        "configurations_passed_target": 54,
+        "configurations_failed_target": 0,
+        "qemu_cpu": "rv64,v=true,vlen=256,elen=64"
+      },
       "decision_use": "Use per-case target raw and matched-control-adjusted cycles as exploratory evidence across SEW, VL, and chain count. One sample per case is not a stable latency/throughput estimate and should not be mapped directly to GCC cost units.",
-      "limits": ["one target sample per configuration; no repeat-variability estimate", "compiled output contains the literal qemu_not_timing label despite direct target rdcycle measurements", "adjusted cycles retain call/setup, loads/stores, loop control, and fence overhead", "dependent recurrence controls are excluded from latency claims", "not a GCC cost-unit calibration; raw UART and manager logs remain private"],
+      "limits": [
+        "one target sample per configuration; no repeat-variability estimate",
+        "compiled output contains the literal qemu_not_timing label despite direct target rdcycle measurements",
+        "adjusted cycles retain call/setup, loads/stores, loop control, and fence overhead",
+        "dependent recurrence controls are excluded from latency claims",
+        "not a GCC cost-unit calibration; raw UART and manager logs remain private"
+      ],
       "summary": "int-divrem-v1/target-summary.json",
       "summary_sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
       "readme": "int-divrem-v1/README.md"
@@ -50,10 +96,33 @@
       "summary": "memory-scalar-v1/summary.json",
       "summary_sha256": "071753b85e1d1ca015b3ea1eea863e84de0c91fd7c6c53d3fac52b3e851b5c28",
       "readme": "memory-scalar-v1/README.md",
-      "characterized": ["matched scalar and RVV e64 load/store", "contiguous/strided/indexed patterns", "VL1/2/4; scalar count 1/2/4"],
-      "correctness": {"warmups_passed": 36, "repeats_passed": 252, "failures": 0, "skips": 0, "actual_vl_mismatches": 0},
-      "decision_use": "Use per-case target raw and matched-control-adjusted cycles for qualitative scalar/vector and address-pattern comparison. Treat the prior vector-only screen as separate unpaired context; do not pool runs or map directly to GCC cost units.",
-      "limits": ["one target boot; seven within-boot repeats per case", "hot fixed addresses and one observed result path; not streaming bandwidth or independent issue throughput", "control subtraction retains observation/fence overhead", "expected vector requests are structural estimates, not observed transactions", "raw CSV and UART remain private"]
+      "characterized": [
+        "matched scalar and RVV e64 load/store",
+        "contiguous/strided/indexed patterns",
+        "VL1/2/4; scalar count 1/2/4"
+      ],
+      "correctness": {
+        "warmups_passed": 36,
+        "repeats_passed": 252,
+        "failures": 0,
+        "skips": 0,
+        "actual_vl_mismatches": 0
+      },
+      "decision_use": "Use per-case target raw and matched-control-adjusted cycles for qualitative scalar/vector and address-pattern comparison. Treat the prior vector-only screen as separate unpaired context; do not pool runs or map directly to GCC cost units. The reviewed indexed setup/request hypothesis has a local GCC implementation and synthetic/NAB test-size codegen and QEMU evidence; setup=1 is exploratory, uncalibrated, and not manager-admissible. Preserve compiler-estimated lane semantics, and keep direct-strided as a separate ablation.",
+      "limits": [
+        "one target boot; seven within-boot repeats per case",
+        "hot fixed addresses and one observed result path; not streaming bandwidth or independent issue throughput",
+        "control subtraction retains observation/fence overhead",
+        "expected vector requests are structural estimates, not observed transactions",
+        "raw CSV and UART remain private"
+      ],
+      "proposal_evidence_manifest": "memory-scalar-v1/proposal-evidence.json",
+      "proposal_evidence_manifest_sha256": "25d57f19de043b0dbc65f2359430e254113f063c3cd11f83a8db210adf82b58b",
+      "structural_proposal": "memory-scalar-v1/structural-proposal.json",
+      "structural_proposal_sha256": "f3109b5b9fa2e9f18f278c596bbc21181d5887fa1124fa6a271954b94ee76eca",
+      "structural_proposal_review": "memory-scalar-v1/structural-proposal-review.md",
+      "local_gcc_candidate": "candidates/saturn-indexed-memory-split-v1/",
+      "local_candidate_status": "matched synthetic and NAB test-size codegen/correctness passed; official SPEC harness receipt and flattened manifest absent; no FireSim candidate timing"
     }
   ]
 }

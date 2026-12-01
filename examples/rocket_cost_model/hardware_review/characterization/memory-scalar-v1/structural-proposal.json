@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-struct-20261201t155636z-03a1b084",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-01T15:56:36.128255Z",
+  "proposer": {
+    "agent_id": "chia-codex-structural",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "For native indexed memory on the fixed Saturn target, GCC's vector-versus-scalar profitability estimate should account separately for vector setup and demand from active indexed elements. A single multiplier on the existing lane-scaled cost can move a fallback guard, but does not test that crossover structure.",
+    "evidence": [
+      {
+        "kind": "rtl",
+        "locator": "hardware_review/memory.md; Saturn mem/AddrGen.scala:42-72 and mem/TLInterface.scala:39-51",
+        "revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+        "observation": "Unit-stride requests can consume up to 128 useful bits per request; ordinary indexed/non-unit accesses progress one element per ordinary request. This is a structural useful-payload distinction, not a cycle ratio.",
+        "uncertainty": "Cache/coherence, translation, outstanding requests, alignment, and backpressure affect service time; no dynamic workload frequency is inferred."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "GCC gcc/tree-vect-stmts.cc:9479-9485,11603-11612; gcc/config/riscv/riscv-vector-costs.cc:1255-1294",
+        "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+        "observation": "Native gather/strided IFN consumers currently record a lane-scaled scalar load/store surrogate; direct-strided lowering is selected later using direct_internal_fn_supported_p. V3 shares that predicate between cost classification and lowering.",
+        "uncertainty": "The shared vector gather/scatter category also receives generic remapped gather/scatter records; all such callers need lowering audit before a native-IFN-only claim."
+      },
+      {
+        "kind": "assembly",
+        "locator": "candidates/saturn-vlen256-indexed-memory-v3/local-validation.json; private full NAB test build comparison",
+        "revision": "V3 compiler sha256 cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906",
+        "observation": "The V3 and width-only builds differ in one instruction across 20 objects: an indexed-load scalar-fallback guard immediate changes from 6 to 12; the existing RVV indexed-load loop remains. The affected helper's dynamic importance is unknown.",
+        "uncertainty": "This is local code-generation evidence, not a target timing result."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "candidates/saturn-vlen256-indexed-memory-v3/path-scope-audit.md",
+        "revision": "V3 compiler cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906; width-only compiler 75b8c7996abb97818220f316978f43996fc7b62c10d6ab20c2933943505fa7a3",
+        "observation": "Masked-tail indexed load/store retain gather/scatter costs and lower to vluxei64.v/vsuxei64.v. Runtime-stride load stays on the scalar-load surrogate and lowers to vlse32.v. Two-field load/store probes use segment/strided paths and do not enter the indexed category. Assembly is identical to width-only for all probes.",
+        "uncertainty": "Focused synthetic probes cover these common forms, not every SLP arrangement, mask, or target fallback; cost changes do not force a code-generation difference."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/memory-scalar-v1/summary.json",
+        "revision": "sha256:071753b85e1d1ca015b3ea1eea863e84de0c91fd7c6c53d3fac52b3e851b5c28",
+        "observation": "The scalar-augmented Saturn memory suite passed all 36 cases, 36 warmups and 252 repeats on the accepted target, with no correctness failures. It compares contiguous, direct-strided and indexed RVV cases against matched scalar controls.",
+        "uncertainty": "One boot with seven within-boot repeats per case; hot fixed addresses and one observed destination; controls, fences and scalar/vector route differences remain. Do not convert cycles into GCC cost units."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/memory-scalar-v1/qemu-validation.json",
+        "revision": "sha256:82f57d443415326d97a7781a96b404d48272ff1dc104ed9ebb239f01854f2829",
+        "observation": "The exact scalar-augmented ELF passed 36 QEMU functional cases, including all 252 repeats; its SHA-256 matches the target suite binary.",
+        "uncertainty": "QEMU cycle fields are invalid for timing and this record is correctness evidence only."
+      }
+    ],
+    "falsification_conditions": [
+      "An affected lowering does not issue elementwise indexed requests.",
+      "Controlled short-trip indexed loops do not show the predicted shift toward scalar execution when the two-part cost is used.",
+      "Target timing of matched indexed vector and scalar paths reverses the observed VL1, VL2, and VL4 direction under comparable conditions."
+    ],
+    "known_limits": [
+      "The target measurements cover hot, fixed-address 64-bit M1 operations in one boot; they do not establish application performance or a GCC cost value.",
+      "Scalar and vector benchmark bodies differ, and scalar address setup is outside the timed region.",
+      "The prior indexed cost change altered one NAB guard; its dynamic importance is unknown."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Test a Saturn-specific indexed gather/scatter cost with one setup component per vector operation and a separate component based on estimated active elements. Determine candidate GCC weights through a bounded sensitivity study, without converting measured cycles into cost units.",
+    "scope": [
+      "Saturn tune only",
+      "Native indexed load and store profitability costing",
+      "Short-trip and partial-vector cases whose active-element estimate can be audited"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Pinned GCC revision, target, ISA flags, scalable-vector semantics, sources, and inputs",
+      "Width-only estimate and prior indexed factor-two model",
+      "Supported direct-strided and contiguous operations as negative controls"
+    ]
+  },
+  "prediction": {
+    "code_generation": "Some short indexed loops should retain scalar execution for more trip counts; indexed instructions should remain available where vectorization stays profitable.",
+    "cost_records": [
+      "Native indexed records expose distinct setup and active-element contributions.",
+      "Direct-strided and contiguous cost records remain unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Shift the indexed vector-versus-scalar crossover toward scalar execution for sufficiently short active lengths, without forcing a decision at every indexed site."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-structural",
+      "action": "drafted a structural cost-model hypothesis",
+      "rationale": "On the supplied target screen, indexed vector load and store medians rise with VL1, VL2, and VL4, while matched scalar controls have lower adjusted cost at each length. The hardware request structure supports an active-element term, and the prior factor-two change demonstrates that indexed cost can affect a scalar fallback guard. The separate setup term and its GCC weights remain hypotheses to test.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/memory-scalar-v1/summary.json\", \"sha256\": \"071753b85e1d1ca015b3ea1eea863e84de0c91fd7c6c53d3fac52b3e851b5c28\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/memory-scalar-v1/qemu-validation.json\", \"sha256\": \"82f57d443415326d97a7781a96b404d48272ff1dc104ed9ebb239f01854f2829\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/memory-scalar-v1/strided-x4-sensitivity.json\", \"sha256\": \"361e41d5d2f8b58d0ce70ab9b6df6d1fb646a231f7a2c8d333e07bd29fac334f\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/memory-scalar-v1/proposal-evidence.json\", \"manifest_sha256\": \"25d57f19de043b0dbc65f2359430e254113f063c3cd11f83a8db210adf82b58b\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

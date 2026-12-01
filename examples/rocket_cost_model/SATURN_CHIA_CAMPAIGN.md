@@ -109,12 +109,14 @@ independently rebuild the compiler or re-prove binary provenance. Proposal
 generation does not authorize a build or hardware measurement. The existing
 numeric feedback controller remains independent.
 
-The proposal-only lane has not completed a real model call. The local host
-venv lacks CHIA's `ray` dependency. A read-only import probe in the local
-`trazzaque-spec-chia-gcc:local` image stalled and was stopped; no running
-teammate container was touched, and no proposal artifact was generated. A
-prior manager-side check reported a user-owned Python 3.10.19/Ray 2.54.0
-runtime, but this shell could not reach that runtime. Run one proposal call
-there with the hash-bound int-divrem evidence manifest before claiming that
-agents have iterated on the new target measurements. Do not add an ad hoc host
-dependency or treat proposal generation as build/measurement approval.
+One proposal-only model call has completed using the existing
+Python/Ray/CHIA environment and
+the hash-bound `memory-scalar-v1/proposal-evidence.json` manifest. The resulting
+`gpt-6-sol` indexed setup/request proposal is preserved with a review under
+`hardware_review/characterization/memory-scalar-v1/`. The review narrows
+“active elements” to estimated compiler lanes (`cnunits`) and keeps direct-
+strided costing separate. Proposal generation did not build, queue, or dispatch
+anything. The call does not establish a repeated autonomous producer loop or a
+CHIA compiler/hardware campaign; those still require their separate runtime
+and task gates. Do not add an ad hoc host dependency or treat proposal
+generation as build/measurement approval.

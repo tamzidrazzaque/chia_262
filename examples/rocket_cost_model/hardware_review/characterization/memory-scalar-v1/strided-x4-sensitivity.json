@@ -1,0 +1,67 @@
+{
+  "schema": "saturn-gcc-local-sensitivity-v1",
+  "status": "local-exploratory-not-manager-admissible",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "target_tune": "saturn-refv256d128",
+  "parent_candidate": "saturn-vlen256-direct-strided-split-v1",
+  "parent_patch_sha256": "535ef2a952dda615f40e4173995a7ff3e3dde4a5409482267583aaaa6f4f90de",
+  "overlay_patch": "strided-request-multiplier-4.patch",
+  "overlay_patch_sha256": "2dbbc956e33bb61f090e03a8e0c1faed901b0023550c9a5e0916a17a120c2905",
+  "cost_semantics": {
+    "expression": "multiplier * existing scalar load/store cost per estimated lane",
+    "multiplier": 4,
+    "is_hardware_request_count": false,
+    "is_cycle_to_gcc_unit_conversion": false,
+    "isa_or_lowering_changes": false
+  },
+  "build_and_correctness": {
+    "matched_nab_c_objects": 20,
+    "different_objects": [
+      "molutil.o",
+      "molio.o",
+      "regex-alpha/regcomp.o",
+      "select_atoms.o"
+    ],
+    "x1_test_elf_sha256": "821f0b53e1285830056b3c5c5ed79861907321e27f9d59ccd86e576d328ee04f",
+    "x4_test_elf_sha256": "35a37b56e36045bca224cfd004e769f98bb66df9b193625bf1b910d036fb6c97",
+    "test": "official NAB test-size input under QEMU rv64,v=true,vlen=256,elen=64; both outputs passed installed specdiff reference comparison",
+    "official_runcpu_success_receipt": false,
+    "full_reference_validation": false,
+    "target_timing": false
+  },
+  "direct_strided_loop_changes": [
+    {
+      "location": "molutil.c:603",
+      "x1_decision": "vectorized",
+      "x4_decision": "not vectorized",
+      "evidence": "detailed vectorizer dump says vectorization not profitable after direct-strided load cost rises; final cost trace has vector inside=10, prologue=4, epilogue=10, scalar iteration=3, vector outside=14, scalar outside=6"
+    },
+    {
+      "location": "molio.c:370",
+      "x1_decision": "vectorized",
+      "x4_decision": "not vectorized",
+      "evidence": "final diagnostic reports unsupported data type; no detailed cost trace retained"
+    },
+    {
+      "location": "regex-alpha/regcomp.c:1032",
+      "x1_decision": "vectorized",
+      "x4_decision": "not vectorized",
+      "evidence": "final diagnostic reports no vector type for a pointer store; no detailed cost trace retained"
+    },
+    {
+      "location": "select_atoms.c:178,198,409,426,443,462,484",
+      "x1_decision": "vectorized",
+      "x4_decision": "not vectorized",
+      "evidence": "final diagnostics report unsupported data type; no detailed per-loop cost traces retained"
+    }
+  ],
+  "interpretation": "x4 is an aggressive sensitivity point that demonstrates cost-driven vectorization changes, not an established Saturn cost value or performance improvement",
+  "manager_admission": {
+    "status": "not-admissible",
+    "reasons": [
+      "The overlay is layered and not a flattened baseline-relative patch.",
+      "No verifier-approved schema-2 bundle is bound to the x4 ELF.",
+      "No successful official SPEC harness validation transcript is bound to the x4 ELF."
+    ]
+  }
+}

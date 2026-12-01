@@ -1,0 +1,5 @@
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -11857 +11857 @@
+-#define RISCV_SATURN_STRIDED_REQUEST_COST_COEFFICIENT 1
++#define RISCV_SATURN_STRIDED_REQUEST_COST_COEFFICIENT 2

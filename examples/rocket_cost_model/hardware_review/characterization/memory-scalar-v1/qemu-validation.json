@@ -1,0 +1,26 @@
+{
+  "schema": "saturn-microbench-functional-validation-v1",
+  "run_id": "scalar-controls-qemu-correctness-only",
+  "source_build_target": "saturn-memory-rvv-microbench",
+  "validation_binary_name": "saturn-memory-rvv-scalar",
+  "binary_sha256": "6ef364584df83d43b86afad4227121f7c85368cedea24b61dde5a215e4117dd6",
+  "emulator": "qemu-riscv64-static",
+  "cpu": "rv64,v=true,vlen=256,elen=64",
+  "cycle_source": "qemu-functional-only",
+  "timing_valid": false,
+  "case_count": 36,
+  "row_count": 288,
+  "warmup_count": 36,
+  "repeat_count": 252,
+  "correctness_failures": 0,
+  "disassembly_audit": {
+    "status": "passed",
+    "scalar_operations_per_timed_iteration": [1, 2, 4],
+    "scalar_load_store_instructions_inside_loop": true,
+    "scalar_source_address_setup_outside_timing": true,
+    "load_results_observed_and_fenced_before_end_cycle": true,
+    "stores_fenced_before_end_cycle": true
+  },
+  "private_summary_sha256": "f77b3bb36f36905b73bfff8bac3e0529cf17b0e886f189c4bdd0ff5f46e6667f",
+  "interpretation": "Functional correctness only; emulator cycle fields must not be used as hardware timing."
+}

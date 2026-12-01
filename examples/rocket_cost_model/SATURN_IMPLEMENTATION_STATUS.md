@@ -55,6 +55,15 @@ storage; this report records only sanitized identities and aggregate findings.
   measurement. Its per-case target summary and limits are in
   `hardware_review/characterization/memory-scalar-v1/`; raw CSV/UART remain
   private, with their hashes in the summary.
+- The existing proposal-only CHIA path then completed one real Codex call using
+  `gpt-6-sol` and the hash-bound scalar-memory evidence manifest. The generated
+  indexed-memory setup/request proposal and its review are recorded beside the
+  characterization. Review accepts it as a hypothesis only: GCC's cost site
+  sees estimated lanes (`cnunits`), not runtime VL or mask density;
+  scalar/vector timing is qualitative; and direct-strided needs its own
+  ablation rather than being folded into indexed costing. That proposal call
+  itself did not build or dispatch anything; the follow-on local GCC work is
+  recorded below.
 - The scalar-control run qualitatively preserves the earlier vector-only
   pattern: contiguous operations are nearly flat across VL, indexed load/store
   cost grows from about 7 adjusted cycles/body at VL1 to 12 at VL2 and 18 at
@@ -81,6 +90,16 @@ storage; this report records only sanitized identities and aggregate findings.
   unsigned DIV/REM cost hypothesis, not a calibrated GCC cost or application
   performance claim. Worker 1 passed idle postflight; worker 2/Cactu was not
   touched.
+- Workload reach for unsigned vector DIV/REM is not confirmed in the inspected
+  NAB, MCF, or Cactu builds. The target suite establishes that the instruction
+  class is measurable, not that changing its cost would affect these
+  applications. Keep an application-facing DIV/REM change deferred until a
+  matching GCC cost record is found in a workload dump.
+- The data-movement source audit distinguishes register permutations and
+  scalar/vector transfers from indexed memory gathers. Current checked-in
+  workload evidence does not bind `vec_perm`, transfer, or final reduction
+  records to dynamic hotness in NAB/MCF/Cactu. Existing opcode counts remain
+  reachability clues; do not tune these classes from them alone.
 - A neutral structural GCC patch, `saturn-vlen256-native-memory` v1, is
   drafted and manifest-bound. It retains width-only behavior and routes only
   Saturn native indexed/strided IFN cost records through the existing vector
@@ -126,6 +145,24 @@ storage; this report records only sanitized identities and aggregate findings.
   Its sensitivity record and overlay are under
   `candidates/saturn-vlen256-direct-strided-x4-sensitivity/`; no official
   `runcpu` success transcript or FireSim timing exists, so it is not admitted.
+- The matched multiplier-2 sensitivity now has full local codegen and
+  test-size correctness evidence. All 20 x1/x2 NAB objects were compared;
+  `select_atoms.o` is the only different object. A detailed same-flags GCC
+  vectorizer trace at `select_atoms.c:409` shows direct-strided load/store
+  body cost increasing from 4+4 to 8+8, total vector-body cost 10→18, while
+  scalar iteration cost stays 3. At estimated VF4, x2 fails GCC's explicit
+  profitability test (`18 / 3 >= 4`); x1 selects the variable-length vector
+  version. At `select_atoms.c:484`, vector-body cost 12→20 with scalar cost 5
+  similarly rejects the VF4 version. In disassembly, six `vlse32.v` and six
+  `vsse32.v` instructions disappear from `select_atoms`; one strided pair also
+  disappears from `clear_attr`, while `set_attr_if` retains its pair. The x2
+  ELF was linked from the matched x1 object set with only x2 `select_atoms.o`
+  substituted and passed the official NAB test input under QEMU 8.2.2 and
+  exact `specdiff` reference comparison. This is a causal, correctness-passing
+  codegen sensitivity, but it removes vector execution and has no target
+  timing or official `runcpu` receipt; it is not a candidate improvement or
+  manager-admissible. Full hashes and per-symbol opcode counts are in
+  `candidates/saturn-vlen256-direct-strided-x2-sensitivity/local-validation.json`.
 - The memory assembly suite now has matched scalar load/store controls for the
   same hot contiguous, strided, and indexed addresses at 1/2/4 operations per
   loop. The exact cross-built ELF passed all 36 QEMU cases, 36 warmups, and 252
@@ -136,10 +173,9 @@ storage; this report records only sanitized identities and aggregate findings.
   sanitized functional-validation record is
   `microbench/memory_rvv/qemu-validation.json`. A focused summarizer test
   confirms the `lmul=scalar` rows stay separate from vector rows. This updated
-  binary is distinct from the earlier target screen, so one new target
-  characterization run is pending the
-  designated hardware owner's admission/preflight; the prior target data are
-  retained and will not be repeated.
+  binary is distinct from the earlier vector-only target screen. Its own
+  accepted-image target run is complete and recorded above; neither run is
+  repeated or pooled with the other.
 - The indexed-memory setup=1 sensitivity received an independent review,
   bound to delta SHA-256
   `d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded` and
@@ -147,9 +183,16 @@ storage; this report records only sanitized identities and aggregate findings.
   This approves it only as an exploratory local candidate. The manager verifier
   still lacks an official SPEC harness success log for these exact ELFs and a
   complete flattened candidate source/build manifest, so no F2 memory pilot is
-  admitted. The memory screen's strongest next model hypothesis is to separate
-  native direct-strided costing from indexed costing: their target request/CPE
-  scaling differs, and NAB reaches both paths.
+  admitted. The indexed setup/request split is implemented and tested as a
+  local GCC candidate: setup=0 reproduces V3 cost totals, while setup=1 changes
+  synthetic and NAB profitability thresholds without changing the tested
+  output. One `p_bracket` guard immediate changed; all 20 matched NAB objects
+  were audited, and both linked test ELFs passed the official test input under
+  QEMU/specdiff. No full-reference run or FireSim timing exists. Keep it local
+  until the existing verifier has an official SPEC harness receipt and a
+  complete flattened source/build manifest. The target screen supports keeping
+  indexed and direct-strided costs separate, but does not determine GCC
+  coefficient values.
 - Manager intake was resolved without relaxing validation: the exact
   `spec_vector_baseline.py` dependency from commit `57e8528` was installed with
   an out-of-Git backup. Schema-2 bundle verification, guarded 2-GiB image
