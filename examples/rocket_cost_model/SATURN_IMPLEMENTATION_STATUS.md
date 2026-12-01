@@ -969,6 +969,25 @@ launch. This confirms simulator progress, not application completion. Its
 performance result is available yet. The preconstructed Cactu V4 stage remains
 undispatched until the baseline is collected and accepted.
 
+### December 1, 2026: fresh Cactu task and worker-state check
+
+A later manager-side check supersedes the earlier “watchdog remains active”
+status above. The Cactu stage completion record reports return code 1 after its
+18,000-second budget (started 01:12:28 UTC; completion recorded 06:12:08 UTC).
+The worker still has a live `screen` and `FireSim-f2` process from that run, but
+no matching manager controller, watchdog, or runtime-lock holder was found.
+Fresh preflight therefore rejects that worker because an FPGA driver is still
+active. This is evidence of a timed-out task with a leftover simulator process,
+not evidence of a completed workload or useful progress. The process was left
+untouched; no Cactu correctness result or timing is claimed.
+
+The Cactu worker root filesystem was 96% full with 14 GiB free and 5% inode
+use. A separate compatible worker passed fresh preflight with the accepted
+image/driver/SDK and about 52.8 GB free. Cleanup review found no checked backup
+that was byte-identical to a present canonical copy; no files were deleted.
+The NAB e32/176-byte-stride microbenchmark is being staged for one run on the
+separate idle worker. Cactu and its leftover process remain untouched.
+
 ### December 1, 2026: width-only/V5-equivalent NAB hardware pilot
 
 The schema-2 manager compatibility issue was resolved using the reviewed
