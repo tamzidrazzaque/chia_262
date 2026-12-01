@@ -34,10 +34,14 @@ scalable, VLEN128-minimum case, so ordinary Rocket tuning retains its current
 estimate.
 
 The hook is an **estimated-width vectorizer policy change**, not a pure
-statement-cost knob. The width estimate also feeds spill/LMUL and loop-mode
-heuristics, VLS unrolling, runtime profitability checks, and main/epilogue loop
-selection. The recorded effects below therefore include these vectorizer
-decisions.
+statement-cost knob. The estimate also feeds data-reference peel estimates
+and known-trip peel decisions, spill/LMUL and loop-mode heuristics, VLS
+unrolling, runtime profitability/guard checks, prologue/epilogue edge
+probabilities, and main/epilogue loop selection. In NAB, the observed effects
+below include changed profitability thresholds and a VLS unroll/mode
+comparison. The artifacts do not establish that every other reachable
+heuristic changed its decision; do not infer such effects from hook reach
+alone.
 
 For the first four-iteration `concat_mat` loop inlined in `rot4p`, the GCC dump
 reports:
