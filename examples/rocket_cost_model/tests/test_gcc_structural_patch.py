@@ -99,6 +99,11 @@ class GccStructuralPatchTests(unittest.TestCase):
             _, patch, original = self.fixture(Path(temporary))
             path = "gcc/tree-vect-stmts.cc"
             text = patch.read_text().replace("gcc/config/riscv/riscv.cc", path)
+            text = text.replace(
+                "+int model_cost = 2;",
+                "+if (targetm.vectorize.use_native_gather_scatter_cost ())\n"
+                "+  int model_cost = 2;",
+            )
             patch.write_text(text)
             manifest = dict(original)
             manifest["scope"] = "saturn-vectorizer"
@@ -110,6 +115,23 @@ class GccStructuralPatchTests(unittest.TestCase):
                                   "reviewed_patch_sha256": manifest["patch_sha256"]}
             checked = validate_manifest(manifest, text)
             self.assertEqual(checked["files"][0]["path"], path)
+
+    def test_saturn_scope_rejects_unguarded_generic_vectorizer_edit(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            _, patch, original = self.fixture(Path(temporary))
+            path = "gcc/tree-vect-stmts.cc"
+            text = patch.read_text().replace("gcc/config/riscv/riscv.cc", path)
+            patch.write_text(text)
+            manifest = dict(original)
+            manifest["scope"] = "saturn-vectorizer"
+            manifest["files"] = [{"path": path,
+                                  "before_sha256": "a" * 64,
+                                  "after_sha256": "b" * 64}]
+            manifest["patch_sha256"] = hashlib.sha256(text.encode()).hexdigest()
+            manifest["review"] = {"status": "approved", "reviewer": "reviewer",
+                                  "reviewed_patch_sha256": manifest["patch_sha256"]}
+            with self.assertRaisesRegex(ValueError, "must add an explicit target vectorize-hook call"):
+                validate_manifest(manifest, text)
 
     def test_backend_scope_accepts_statement_aware_riscv_cost_hook(self):
         with tempfile.TemporaryDirectory() as temporary:

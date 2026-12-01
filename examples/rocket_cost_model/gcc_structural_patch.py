@@ -29,8 +29,8 @@ SATURN_VECTORIZER_ALLOWLIST = {
     "gcc/targhooks.h",
     "gcc/tree-vectorizer.cc",
     "gcc/tree-vectorizer.h",
-    # Generic vectorizer code is admitted here only when the patch uses an
-    # explicit target hook and the manifest is scoped to the Saturn tune.
+    # Generic vectorizer edits in this scope must add a target vectorize-hook
+    # call; the reviewer still verifies that the call guards the changed path.
     "gcc/tree-vect-stmts.cc",
 }
 PATCH_PATH_RE = re.compile(r"^(?:a|b)/([^\s]+)$")
@@ -138,6 +138,15 @@ def validate_manifest(manifest: dict, patch_text: str) -> dict:
             raise ValueError(f"patch declares no content change for {path}")
         normalized[path] = item
     paths = _patch_paths(patch_text)
+    if manifest["scope"] == "saturn-vectorizer" and "gcc/tree-vect-stmts.cc" in paths:
+        added_lines = "\n".join(
+            line[1:] for line in patch_text.splitlines()
+            if line.startswith("+") and not line.startswith("+++")
+        )
+        if not re.search(r"targetm\.vectorize\.[A-Za-z_][A-Za-z0-9_]*\s*\(", added_lines):
+            raise ValueError(
+                "Saturn generic vectorizer edits must add an explicit target vectorize-hook call"
+            )
     if paths != set(normalized):
         raise ValueError("patch paths do not exactly match manifest files")
     return {**manifest, "files": [normalized[path] for path in sorted(normalized)]}
