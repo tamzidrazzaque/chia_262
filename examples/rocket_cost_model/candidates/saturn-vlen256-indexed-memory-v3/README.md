@@ -77,3 +77,8 @@ This is local full-workload correctness and code-generation evidence, not a
 target timing result. The factor-two value remains exploratory and is not
 calibrated to GCC cost units. V3 remains unapproved for FireSim until the
 broader masked/partial-vector and grouped/interleaved path checks are complete.
+Its source-grounded hypothesis, evidence hashes, reasoning history, validation
+gates, and hardware deferral are captured in
+[`structural-proposal.json`](structural-proposal.json). The repository-local
+standard-library validator is `examples/rocket_cost_model/saturn_structural_proposal.py`;
+the numeric CHIA proposer remains unchanged.

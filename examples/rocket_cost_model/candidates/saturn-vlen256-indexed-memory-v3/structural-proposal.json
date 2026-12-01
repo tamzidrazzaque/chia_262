@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-01T11:18:46Z",
+  "proposer": {
+    "agent_id": "codex-coordinator",
+    "model": "GPT-6",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "For native indexed vector memory on the fixed Saturn target, one cost per estimated lane underprices its elementwise request progress relative to contiguous accesses; supported direct-strided IFNs must retain their separate scalar-lane surrogate.",
+    "evidence": [
+      {
+        "kind": "rtl",
+        "locator": "hardware_review/memory.md; Saturn mem/AddrGen.scala:42-72 and mem/TLInterface.scala:39-51",
+        "revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+        "observation": "Unit-stride requests can consume up to 128 useful bits per request; ordinary indexed/non-unit accesses progress one element per ordinary request. This is a structural useful-payload distinction, not a cycle ratio.",
+        "uncertainty": "Cache/coherence, translation, outstanding requests, alignment, and backpressure affect service time; no dynamic workload frequency is inferred."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "GCC gcc/tree-vect-stmts.cc:9479-9485,11603-11612; gcc/config/riscv/riscv-vector-costs.cc:1255-1294",
+        "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+        "observation": "Native gather/strided IFN consumers currently record a lane-scaled scalar load/store surrogate; direct-strided lowering is selected later using direct_internal_fn_supported_p. V3 shares that predicate between cost classification and lowering.",
+        "uncertainty": "The shared vector gather/scatter category also receives generic remapped gather/scatter records; all such callers need lowering audit before a native-IFN-only claim."
+      },
+      {
+        "kind": "microbenchmark",
+        "locator": "hardware_review/characterization/memory-v1/summary.json",
+        "revision": "accepted AGFI agfi-012e92467d7d2149a",
+        "observation": "All 18 warmups and 126 target repeats passed. Adjusted indexed cycles/vector operation rose about 6/11/16 from VL1/2/4, while contiguous loads stayed near 1; measurements are hot, single-destination, with control-subtraction and fence limits.",
+        "uncertainty": "One boot with seven repeats per case; these target cycles are not GCC cost units and do not calibrate factor two."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "candidates/saturn-vlen256-indexed-memory-v3/local-validation.json; GCC V3 regcomp.c vectorizer dump",
+        "revision": "V3 patch f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd",
+        "observation": "The indexed MASK_LEN_GATHER_LOAD cost doubles from 8 to 16 for the same estimated vector type; direct-strided cost remains at scalar-load cost 4 in the NAB molutil diagnostic.",
+        "uncertainty": "The numeric factor is exploratory."
+      },
+      {
+        "kind": "assembly",
+        "locator": "candidates/saturn-vlen256-indexed-memory-v3/local-validation.json; private full NAB test build comparison",
+        "revision": "V3 compiler sha256 cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906",
+        "observation": "The V3 and width-only builds differ in one instruction across 20 objects: an indexed-load scalar-fallback guard immediate changes from 6 to 12; the existing RVV indexed-load loop remains. The affected helper's dynamic importance is unknown.",
+        "uncertainty": "This is local code-generation evidence, not a target timing result."
+      },
+      {
+        "kind": "correctness",
+        "locator": "candidates/saturn-vlen256-indexed-memory-v3/local-validation.json",
+        "revision": "SPEC CPU2017 644.nab_s test input; unchanged source",
+        "observation": "Both complete V3 and width-only executables exited zero under QEMU and passed specdiff for the NAB test input.",
+        "uncertainty": "QEMU correctness does not validate FireSim timing or every masked/partial-vector path."
+      }
+    ],
+    "falsification_conditions": [
+      "The indexed category does not correspond to elementwise request progress in an affected Saturn lowering.",
+      "A category remapped by generic GCC gather/scatter costing represents a non-indexed or software-emulated path that should not receive the V3 factor.",
+      "Masked, partial-vector, or grouped/interleaved cases invalidate the shared lowering/cost classification.",
+      "Correctness or code-generation comparisons fail with the same pinned compiler controls."
+    ],
+    "known_limits": [
+      "No V3 FireSim workload timing exists.",
+      "Factor two is a sensitivity probe, not a cycle-to-GCC-unit conversion.",
+      "The NAB regex helper guard change has no established dynamic runtime importance.",
+      "The existing memory characterization is hot and single-destination rather than streaming throughput."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Classify supported direct-strided operations with the same predicate used by lowering; price the remaining indexed path through a distinct Saturn gather/scatter category at an exploratory factor of two.",
+    "scope": [
+      "GCC revision 1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "-mtune=saturn-refv256d128",
+      "native indexed/strided vectorizer costing and generic gather/scatter category callers"
+    ],
+    "patch_sha256": "f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd",
+    "parameters": [
+      {
+        "name": "indexed_gather_scatter_category_factor",
+        "baseline": 1,
+        "candidate": 2,
+        "justification": "A bounded relative sensitivity probe consistent with the measured indexed-versus-contiguous direction; hardware data do not calibrate this GCC-unit value."
+      }
+    ],
+    "controls": [
+      "same width-only VLEN256 estimate with the memory hook disabled",
+      "same source, ISA flags, scalable-vector semantics, test inputs, and linker/runtime",
+      "supported direct-strided IFN and non-Saturn Rocket tune negative controls"
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "Indexed gather records use the gather category; the NAB indexed site changes from four units/cost 4 to four units/cost 8.",
+      "Supported direct-strided load remains four scalar-load units/cost 4."
+    ],
+    "vectorizer_decision": "Raise profitability cost for indexed operations on the Saturn tune; do not force vectorization. Direct-strided supported operations retain their existing surrogate.",
+    "code_generation": "Only profitability decisions for affected indexed sites should change. In the full NAB test build, the regcomp indexed-load scalar guard shifts from 7 to 13 elements before its existing indexed loop; molutil.s is unchanged.",
+    "performance_direction": "unknown"
+  },
+  "lifecycle": {
+    "stage": "codegen-reviewed",
+    "validation": {
+      "build": {
+        "status": "passed",
+        "evidence": [
+          {
+            "kind": "compiler-dump",
+            "locator": "candidates/saturn-vlen256-indexed-memory-v3/local-validation.json",
+            "revision": "V3 patch sha256 f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd",
+            "observation": "Incremental GCC build and full 644.nab_s test-input build completed with the pinned GCC revision.",
+            "uncertainty": "No production compiler package was rebuilt in this validation step."
+          }
+        ]
+      },
+      "correctness": {
+        "status": "passed",
+        "evidence": [
+          {
+            "kind": "correctness",
+            "locator": "candidates/saturn-vlen256-indexed-memory-v3/local-validation.json",
+            "observation": "V3 and width-only NAB test runs both passed QEMU and specdiff.",
+            "uncertainty": "Only the official test input was run."
+          }
+        ]
+      },
+      "codegen": {
+        "status": "passed",
+        "evidence": [
+          {
+            "kind": "assembly",
+            "locator": "candidates/saturn-vlen256-indexed-memory-v3/local-validation.json",
+            "observation": "Nineteen of twenty object files are byte-identical; one indexed-load scalar guard immediate changes from 6 to 12. Exact cost records and instruction counts are recorded in the local validation file.",
+            "uncertainty": "No runtime profiling establishes how often the changed path executes."
+          }
+        ]
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": [],
+        "note": "Hold until generic gather/scatter category reach, grouped/interleaved cases, and masked/partial-vector paths are audited. Existing memory-v1 target suite is complete; do not repeat it."
+      }
+    },
+    "result": {
+      "decision": "defer",
+      "evidence": [],
+      "summary": "Keep V3 as a local structural sensitivity result. Do not promote it to FireSim until the remaining category-scope and path-coverage checks pass."
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "codex-coordinator",
+      "action": "propose V2 combined non-unit memory sensitivity factor",
+      "rationale": "The target screen separated non-unit memory from contiguous accesses, but GCC's gather/scatter category combines indexed and direct-strided paths.",
+      "feedback": "Independent review found the combined category too broad because direct-strided and indexed measurements scale differently.",
+      "revision": "V2 retained as an explicitly combined ablation; V3 shares GCC's direct-strided support predicate with lowering."
+    },
+    {
+      "agent_id": "codex-coordinator",
+      "action": "complete full local NAB correctness and assembly comparison",
+      "rationale": "A translation-unit-only result could miss code-generation changes elsewhere in the application.",
+      "feedback": "The full build passed, but one inlined indexed-load scalar guard changed; runtime significance is not known.",
+      "revision": "Record V3 as codegen-reviewed and defer hardware until path-scope checks complete."
+    }
+  ]
+}

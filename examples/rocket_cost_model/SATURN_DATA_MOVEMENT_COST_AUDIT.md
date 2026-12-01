@@ -77,3 +77,16 @@ workload and map each to final assembly/lowering. Then characterize the narrow
 mechanisms above on Saturn. Propose a lowering-aware cost abstraction only for
 the records whose costs and final instructions show a mismatch. Keep this
 track independent of the indexed/strided-memory and active-VL experiments.
+
+The first targeted screen should contrast `vslideup.vx`, `vslidedown.vx`,
+`vrgather.vx`, and `vrgather.vv` at e64,m1 VL1/2/4 (12 cases). Use fixed
+nontrivial source lanes and in-range gather indices; initialize all VLMAX lanes,
+and seed the slideup destination before timing. Verify each active output lane,
+the actual VL, SEW/LMUL, and final disassembly. The existing
+`microbench/memory_rvv` checker assumes load/store outputs and its summary
+schema reports memory request estimates; adding shuffle cases as new pattern
+strings would silently misdescribe them. Reuse its case-isolated run and cycle
+collection pattern in a separate operation-specific suite/schema, keeping
+matched output-store/fence control and per-case failure continuation. Treat
+these as repeated single-destination path measurements first; add dependent or
+independent chains only if the initial screen distinguishes mechanisms.
