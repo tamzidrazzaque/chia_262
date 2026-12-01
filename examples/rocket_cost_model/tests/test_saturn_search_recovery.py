@@ -21,7 +21,12 @@ class RecoveryTests(unittest.TestCase):
         self.proposal = self.queue / '3.1.json'
         self.proposal.write_text(json.dumps({'candidate_id': '3.1'}))
         self.baseline = dict(platform_sha256='p', agfi='a', driver_sha256='d',
-                             vlen_bits=256, input_id='mcf', cycles=100)
+                             vlen_bits=256, input_id='mcf',
+                             protocol='riscv-rdcycle-process-v1',
+                             cycle_wrapper_sha256='a' * 64,
+                             target_cycle_counter='rdcycle',
+                             workload_invocation_target_cycles=100,
+                             whole_boot_simulation_cycles=1000)
         baseline = root / 'baseline.json'
         baseline.write_text(json.dumps(self.baseline))
         self.state = root / 'state.json'
@@ -43,7 +48,9 @@ class RecoveryTests(unittest.TestCase):
         self.work.mkdir(parents=True)
         record = {'candidate_id': '3.1', 'proposal_sha256': loop._digest(self.proposal),
                   'status': 'measuring' if dispatch else 'preparing', 'dispatch_started': dispatch}
-        self.state.write_text(json.dumps({'baseline': self.baseline, 'candidates': [record]}))
+        self.state.write_text(json.dumps({'baseline': {**self.baseline,
+            'workload_invocation_cycles': self.baseline['workload_invocation_target_cycles']},
+            'candidates': [record]}))
 
     def test_active_state_is_visible_before_hook(self):
         def hook(*args):
@@ -71,6 +78,14 @@ class RecoveryTests(unittest.TestCase):
             loop.run(self.args)
         self.assertEqual(calls, ['prepare'])
 
+    def test_legacy_baseline_is_rejected_before_candidate_dispatch(self):
+        legacy = {key: value for key, value in self.baseline.items()
+                  if key != 'workload_invocation_target_cycles'}
+        self.args.baseline.write_text(json.dumps(legacy))
+        with patch.object(loop, '_run_hook') as hook, self.assertRaisesRegex(ValueError, 'workload_invocation_target_cycles'):
+            loop.run(self.args)
+        hook.assert_not_called()
+
     def test_interrupted_measurement_never_redispatches(self):
         self.active(dispatch=True)
         self.prepared()
@@ -82,7 +97,9 @@ class RecoveryTests(unittest.TestCase):
         self.active(dispatch=True)
         metadata = self.prepared()
         receipt = {'status': 'correct', 'backend': 'fpga', 'identity': {**self.baseline, 'role': '3-saturn-aware',
-                    'bundle_sha256': metadata['bundle_sha256']}, 'whole_boot_simulation_cycles': 90,
+                    'bundle_sha256': metadata['bundle_sha256']},
+                    'workload_invocation_target_cycles': 90, 'whole_boot_simulation_cycles': 990,
+                    'cycle_wrapper_sha256': 'a' * 64, 'target_cycle_counter': 'rdcycle',
                     'executable_sha256': metadata['executable_sha256']}
         (self.work / 'candidate-receipt.json').write_text(json.dumps(receipt))
         with patch.object(loop, '_run_hook') as hook:
@@ -91,6 +108,22 @@ class RecoveryTests(unittest.TestCase):
         candidates = json.loads(self.state.read_text())['candidates']
         self.assertEqual(len(candidates), 1)
         self.assertEqual(candidates[0]['status'], 'complete')
+        self.assertEqual(candidates[0]['workload_invocation_cycles'], 90)
+        self.assertEqual(candidates[0]['whole_boot_simulation_cycles'], 990)
+
+    def test_legacy_whole_boot_only_receipt_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'workload_invocation_target_cycles'):
+            loop._validate_receipt({'status': 'correct', 'backend': 'fpga',
+                'identity': {**self.baseline, 'role': '3-saturn-aware'},
+                'whole_boot_simulation_cycles': 1000}, self.baseline, '3.1')
+
+    def test_candidate_with_different_cycle_wrapper_is_rejected(self):
+        identity = {**self.baseline, 'role': '3-saturn-aware', 'cycle_wrapper_sha256': 'b' * 64}
+        with self.assertRaisesRegex(ValueError, 'different cycle wrappers'):
+            loop._validate_receipt({'status': 'correct', 'backend': 'fpga',
+                'identity': identity, 'workload_invocation_target_cycles': 90,
+                'whole_boot_simulation_cycles': 990, 'cycle_wrapper_sha256': 'b' * 64,
+                'target_cycle_counter': 'rdcycle'}, self.baseline, '3.1')
 
     def test_tampered_bundle_blocks_resume(self):
         self.active()
@@ -105,7 +138,9 @@ class RecoveryTests(unittest.TestCase):
         metadata = self.prepared()
         receipt = {'status': 'correct', 'backend': 'fpga',
             'identity': {**self.baseline, 'role': '3-saturn-aware', 'bundle_sha256': 'f' * 64},
-            'whole_boot_simulation_cycles': 90, 'executable_sha256': metadata['executable_sha256']}
+            'workload_invocation_target_cycles': 90,
+            'whole_boot_simulation_cycles': 990, 'executable_sha256': metadata['executable_sha256']}
+        receipt.update(cycle_wrapper_sha256='a' * 64, target_cycle_counter='rdcycle')
         (self.work / 'candidate-receipt.json').write_text(json.dumps(receipt))
         with patch.object(loop, '_run_hook') as hook, self.assertRaises(ValueError):
             loop.run(self.args)

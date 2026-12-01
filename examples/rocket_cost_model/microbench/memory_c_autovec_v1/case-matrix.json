@@ -1,0 +1,13 @@
+{
+  "schema": "saturn-c-memory-kernel-case-matrix-v1",
+  "patterns": ["contiguous", "indexed", "strided176"],
+  "repeats": 3,
+  "screening_trip_counts": [64, 256, 1024, 4096],
+  "held_out_trip_counts": [16384],
+  "held_out_note": "Predeclared before profile screening; not used to choose coefficients. This is a larger working-set correctness/codegen check, not a timing sample.",
+  "variants": ["scalar", "rocket", "saturn-x1-surrogate", "saturn-x2-exact"],
+  "boundary_trip_counts": [1, 2, 4, 8, 16],
+  "boundary_variants": ["scalar", "rocket", "x1-surrogate", "x2-exact"],
+  "planned_profile_not_built": "direct-strided-issue-only",
+  "planned_profile_gate": "Available fixed-profile GCC rejects the new --param options; wait for reviewed profile-interface GCC build."
+}

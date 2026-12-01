@@ -19,6 +19,8 @@ import shlex
 import subprocess
 import time
 
+from examples.rocket_cost_model.saturn_spec.staging import CYCLE_PROTOCOL
+
 
 def _write(path: Path, value: dict) -> None:
     """Publish complete state atomically so readers never see truncated JSON."""
@@ -94,18 +96,35 @@ def _validate_receipt(receipt: dict, baseline: dict, candidate_id: str) -> dict:
     for key in ("platform_sha256", "agfi", "driver_sha256", "vlen_bits", "input_id"):
         if identity.get(key) != baseline.get(key):
             raise ValueError(f"candidate platform/input mismatch: {key}")
-    cycles = receipt.get("whole_boot_simulation_cycles")
+    cycles = receipt.get("workload_invocation_target_cycles")
+    whole_boot = receipt.get("whole_boot_simulation_cycles")
     if type(cycles) is not int or cycles <= 0:
-        raise ValueError("candidate receipt lacks positive cycle count")
-    return {"cycles": cycles, "guest_seconds": receipt.get("target_guest_elapsed_seconds"),
+        raise ValueError("candidate receipt lacks positive workload_invocation_target_cycles; legacy whole-boot-only receipts are rejected")
+    if type(whole_boot) is not int or whole_boot <= 0:
+        raise ValueError("candidate receipt lacks positive whole_boot_simulation_cycles context")
+    wrapper_sha = identity.get('cycle_wrapper_sha256')
+    if identity.get('protocol') != CYCLE_PROTOCOL or \
+            not isinstance(wrapper_sha, str) or not re.fullmatch(r'[0-9a-f]{64}', wrapper_sha) or \
+            receipt.get('cycle_wrapper_sha256') != wrapper_sha or \
+            receipt.get('target_cycle_counter') != 'rdcycle':
+        raise ValueError('candidate receipt lacks validated cycle-wrapper protocol identity')
+    if wrapper_sha != baseline.get('cycle_wrapper_sha256'):
+        raise ValueError('candidate and baseline use different cycle wrappers')
+    return {"workload_invocation_cycles": cycles,
+            "whole_boot_simulation_cycles": whole_boot,
+            "guest_seconds": receipt.get("target_guest_elapsed_seconds"),
             "bundle_sha256": identity.get("bundle_sha256"),
             "executable_sha256": receipt.get("executable_sha256")}
 
 
 def _decision(candidate: dict, baseline: dict) -> dict:
-    delta = baseline["cycles"] - candidate["cycles"]
-    return {"candidate_cycles": candidate["cycles"], "baseline_cycles": baseline["cycles"],
-            "cycle_delta": delta, "relative_improvement": delta / baseline["cycles"],
+    delta = baseline["workload_invocation_cycles"] - candidate["workload_invocation_cycles"]
+    return {"candidate_workload_invocation_cycles": candidate["workload_invocation_cycles"],
+            "baseline_workload_invocation_cycles": baseline["workload_invocation_cycles"],
+            "candidate_whole_boot_simulation_cycles": candidate["whole_boot_simulation_cycles"],
+            "baseline_whole_boot_simulation_cycles": baseline["whole_boot_simulation_cycles"],
+            "workload_invocation_cycle_delta": delta,
+            "relative_improvement": delta / baseline["workload_invocation_cycles"],
             "accepted_provisionally": delta > 0}
 
 
@@ -132,9 +151,21 @@ def _run_locked(args: argparse.Namespace) -> None:
     work_root = Path(args.work_root).resolve()
     work_root.mkdir(parents=True, exist_ok=True)
     baseline = _read(Path(args.baseline))
-    required = ("platform_sha256", "agfi", "driver_sha256", "vlen_bits", "input_id", "cycles")
-    if any(key not in baseline for key in required) or type(baseline["cycles"]) is not int or baseline['cycles'] <= 0:
-        raise ValueError("baseline must contain frozen platform identity and cycles")
+    required = ("platform_sha256", "agfi", "driver_sha256", "vlen_bits", "input_id",
+                "workload_invocation_target_cycles", "whole_boot_simulation_cycles")
+    if any(key not in baseline for key in required) or \
+            type(baseline["workload_invocation_target_cycles"]) is not int or baseline['workload_invocation_target_cycles'] <= 0 or \
+            type(baseline['whole_boot_simulation_cycles']) is not int or baseline['whole_boot_simulation_cycles'] <= 0:
+        raise ValueError("baseline must contain frozen platform identity, validated workload_invocation_target_cycles, and whole_boot_simulation_cycles; legacy baselines are rejected")
+    baseline_identity = baseline.get('identity', baseline)
+    wrapper_sha = baseline_identity.get('cycle_wrapper_sha256')
+    if baseline_identity.get('protocol') != CYCLE_PROTOCOL or \
+            not isinstance(wrapper_sha, str) or not re.fullmatch(r'[0-9a-f]{64}', wrapper_sha) or \
+            baseline.get('cycle_wrapper_sha256', wrapper_sha) != wrapper_sha or \
+            baseline.get('target_cycle_counter') != 'rdcycle':
+        raise ValueError('baseline lacks the admitted workload-cycle wrapper identity')
+    baseline['cycle_wrapper_sha256'] = wrapper_sha
+    baseline = {**baseline, "workload_invocation_cycles": baseline["workload_invocation_target_cycles"]}
     state = _read(state_path) if state_path.exists() else {
         "schema_version": 1, "baseline": baseline, "candidates": []}
     if state.get("baseline") != baseline:

@@ -1,0 +1,72 @@
+
+/tmp/saturn-memory-c-autovec-build-v2/rocket/memory-kernels:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+00000000000109c4 <kernel_contiguous>:
+   109c4:	c21d                	beqz	a2,109ea <kernel_contiguous+0x26>
+   109c6:	0d0077d7          	vsetvli	a5,zero,e32,m1,ta,ma
+   109ca:	5e06c157          	vmv.v.x	v2,a3
+   109ce:	0d0677d7          	vsetvli	a5,a2,e32,m1,ta,ma
+   109d2:	02056087          	vle32.v	v1,(a0)
+   109d6:	00279713          	slli	a4,a5,0x2
+   109da:	8e1d                	sub	a2,a2,a5
+   109dc:	953a                	add	a0,a0,a4
+   109de:	021100d7          	vadd.vv	v1,v1,v2
+   109e2:	0205e0a7          	vse32.v	v1,(a1)
+   109e6:	95ba                	add	a1,a1,a4
+   109e8:	f27d                	bnez	a2,109ce <kernel_contiguous+0xa>
+   109ea:	8082                	ret
+
+
+/tmp/saturn-memory-c-autovec-build-v2/rocket/memory-kernels:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+00000000000109ec <kernel_indexed>:
+   109ec:	c69d                	beqz	a3,10a1a <kernel_indexed+0x2e>
+   109ee:	0d0077d7          	vsetvli	a5,zero,e32,m1,ta,ma
+   109f2:	5e074257          	vmv.v.x	v4,a4
+   109f6:	0d06f7d7          	vsetvli	a5,a3,e32,m1,ta,ma
+   109fa:	0205e087          	vle32.v	v1,(a1)
+   109fe:	00279713          	slli	a4,a5,0x2
+   10a02:	8e9d                	sub	a3,a3,a5
+   10a04:	95ba                	add	a1,a1,a4
+   10a06:	d6113157          	vwsll.vi	v2,v1,2
+   10a0a:	06257107          	vluxei64.v	v2,(a0),v2
+   10a0e:	02220157          	vadd.vv	v2,v2,v4
+   10a12:	02066127          	vse32.v	v2,(a2)
+   10a16:	963a                	add	a2,a2,a4
+   10a18:	fef9                	bnez	a3,109f6 <kernel_indexed+0xa>
+   10a1a:	8082                	ret
+
+
+/tmp/saturn-memory-c-autovec-build-v2/rocket/memory-kernels:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010a1c <kernel_strided176>:
+   10a1c:	c61d                	beqz	a2,10a4a <kernel_strided176+0x2e>
+   10a1e:	0d7077d7          	vsetvli	a5,zero,e32,mf2,ta,ma
+   10a22:	5e06c157          	vmv.v.x	v2,a3
+   10a26:	0b000713          	li	a4,176
+   10a2a:	0d7677d7          	vsetvli	a5,a2,e32,mf2,ta,ma
+   10a2e:	0ae56087          	vlse32.v	v1,(a0),a4
+   10a32:	02e786b3          	mul	a3,a5,a4
+   10a36:	00279813          	slli	a6,a5,0x2
+   10a3a:	8e1d                	sub	a2,a2,a5
+   10a3c:	021100d7          	vadd.vv	v1,v1,v2
+   10a40:	0205e0a7          	vse32.v	v1,(a1)
+   10a44:	95c2                	add	a1,a1,a6
+   10a46:	9536                	add	a0,a0,a3
+   10a48:	f26d                	bnez	a2,10a2a <kernel_strided176+0xe>
+   10a4a:	8082                	ret

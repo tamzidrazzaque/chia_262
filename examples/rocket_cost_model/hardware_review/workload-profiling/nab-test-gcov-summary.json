@@ -1,0 +1,42 @@
+{
+  "schema": "saturn-workload-frequency-summary-v1",
+  "workload": {
+    "benchmark": "644.nab_s",
+    "size": "test",
+    "reference_output_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+    "source_variant": "unchanged SPEC CPU2017 source"
+  },
+  "instrumentation": {
+    "method": "GCC gcov arcs and test coverage",
+    "build_flags": ["-fprofile-arcs", "-ftest-coverage", "-fprofile-update=atomic"],
+    "binary_role": "separate diagnostic builds; never used for performance",
+    "roles": ["2-generic-vector", "3-direct-strided-x2"],
+    "correctness": "both diagnostic roles passed official SPEC test validation under QEMU and matched the reference output hash",
+    "diagnostic_elf_sha256": {
+      "2-generic-vector": "c9aca24d51b6bb8201107710c4d9ab2fba78c17dbd82a45c8f63cda7bf4c8b8d",
+      "3-direct-strided-x2": "a3618e68af6155b0404bd3fa0386ade485d8bb98aed15e281b2c63fa0ff65aff"
+    }
+  },
+  "aggregate_counts_per_role": {
+    "select_atoms.c": {
+      "select_all_function_calls": 3,
+      "select_all_line_409_executions": 393,
+      "select_all_branch_outcomes": [372, 21],
+      "set_select_function_calls": 2,
+      "set_select_line_484_executions": 262,
+      "set_select_branch_outcomes": [248, 14],
+      "set_attr_if_function_calls": 0,
+      "clear_attr_function_calls": 0
+    },
+    "molutil.c": {
+      "countmolatoms_function_calls": 0,
+      "rot4p_function_calls": 0,
+      "concat_mat_function_calls": 0
+    }
+  },
+  "interpretation": {
+    "measurement_unit": "instrumented execution and branch counts",
+    "not_measured": ["target cycles", "per-function time", "full-reference workload hotness"],
+    "limitation": "These counts apply only to the SPEC test input. In particular, the test input does not exercise rot4p, concat_mat, countmolatoms, set_attr_if, or clear_attr. Do not use this profile as a substitute for representative train/reference profiling or target cycle attribution."
+  }
+}

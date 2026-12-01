@@ -112,10 +112,24 @@ class VectorSpecBaselineTests(unittest.TestCase):
         label, diagnostic, _ = role_settings(
             "2-generic-vector", vectorizer_diagnostics=True,
         )
-        self.assertEqual(label, "saturn_role2_generic_vector")
+        self.assertEqual(label, "saturn_role2_generic_vector_diag")
         self.assertEqual(diagnostic, VECTOR_FLAGS + " " + VECT_DIAGNOSTIC_FLAGS)
         with self.assertRaisesRegex(ValueError, "require an RVV"):
             role_settings("1-scalar", vectorizer_diagnostics=True)
+
+    def test_coverage_profile_uses_separate_diagnostic_label_and_flags(self):
+        label, flags, _ = role_settings("3-saturn-aware", "0123456789ab",
+                                       coverage_profile=True)
+        self.assertEqual(label, "saturn_role3_0123456789ab_gcov")
+        self.assertEqual(flags, VECTOR_FLAGS +
+                         " -fprofile-arcs -ftest-coverage -fprofile-update=atomic")
+        ordinary_label, ordinary_flags, _ = role_settings(
+            "3-saturn-aware", "0123456789ab",
+        )
+        self.assertEqual(ordinary_label, "saturn_role3_0123456789ab")
+        self.assertEqual(ordinary_flags, VECTOR_FLAGS)
+        with self.assertRaisesRegex(ValueError, "coverage_profile must be a bool"):
+            role_settings("2-generic-vector", coverage_profile=1)
 
     def test_role3_requires_safe_immutable_candidate_id(self):
         with self.assertRaisesRegex(ValueError, "requires an immutable candidate ID"):

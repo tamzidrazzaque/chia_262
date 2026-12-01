@@ -391,7 +391,7 @@ def test_independent_elf_audit_rejects_legacy_gcc(monkeypatch, tmp_path):
 def test_preflight_refuses_busy_worker(monkeypatch, tmp_path):
     from examples.rocket_cost_model.saturn_spec import platform
     site = {'worker_id': 'unit-worker', 'worker_ip': '127.0.0.1', 'ssh_key': '/private/key', 'known_hosts': '/private/known_hosts'}
-    monkeypatch.setattr(platform, 'verify_platform', lambda path: site)
+    monkeypatch.setattr(platform, 'verify_platform', lambda path, **_kwargs: site)
     def busy(argv, **kwargs):
         assert 'StrictHostKeyChecking=yes' in argv
         assert 'flock -n' in argv[-1]

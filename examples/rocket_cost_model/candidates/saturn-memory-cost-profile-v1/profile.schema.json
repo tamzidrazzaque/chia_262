@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "saturn-gcc-memory-cost-profile-v1",
+  "title": "Saturn GCC memory cost profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "profile_id", "target_tune", "coefficients"],
+  "properties": {
+    "schema": {"const": "saturn-gcc-memory-cost-profile-v1"},
+    "profile_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+    "target_tune": {"const": "saturn-refv256d128"},
+    "coefficients": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["indexed_setup_per_vector_op", "direct_strided_issue", "direct_strided_request"],
+      "properties": {
+        "indexed_setup_per_vector_op": {"type": "integer", "minimum": 0, "maximum": 64},
+        "direct_strided_issue": {"type": "integer", "minimum": 0, "maximum": 64},
+        "direct_strided_request": {"type": "integer", "minimum": 0, "maximum": 64}
+      }
+    }
+  }
+}

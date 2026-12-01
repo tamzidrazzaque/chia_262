@@ -1,0 +1,67 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "reduction-cycle-v1",
+  "target": {
+    "arch": "rv64gcv",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "cycle_probe_sha256": "0414f4459d1194c81f8b93231e763e16e9ed64f6042816f8b3b97391f2ce6e5f",
+    "parent_bench_sha256": "eeb4f4709e7f21885f3d9cafa2bb46d8d587d94b8ecf12ec035d6a225ca3498b"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a)",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "binary_sha256": "1acb8400c6b5f0a363ae0dc270dad74d5801dfe82529887e2ae0df26db6ae2b3",
+    "target_flags": "-O3 -static -fno-lto -march=rv64gcv -mabi=lp64d -mrvv-vector-bits=scalable",
+    "scalar_flags": "-march=rv64gc -mtune=rocket -fno-tree-vectorize -fno-tree-slp-vectorize -fno-tree-loop-distribute-patterns"
+  },
+  "qemu_validation": {
+    "version": "8.2.2",
+    "binary_sha256": "2fdbef0779371e2fa23d158fe65cc8c9585e619980c9a9799d13e54cd3a532a8",
+    "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+    "passed_variants": ["scalar", "rocket", "saturn"],
+    "performance_data": false
+  },
+  "measurement": {
+    "protocol": "reduction-cycle-v1",
+    "kernels": ["reduce_sum", "scalar_transfer_sum"],
+    "calls_per_sample": 2048,
+    "trials_per_kernel": 7,
+    "counter": "rdcycle",
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "hardware_cycle_semantics_verified": false
+  },
+  "correctness": {
+    "n": 64,
+    "stdout_line": "compiler-kernels-c: passed N=64 checksum=3104",
+    "expected_sum": 3104,
+    "expected_repeated_sum": 6356992,
+    "exit_status": 0
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar",
+      "elf_sha256": "fca71d1deaf20feea1b1f0b387d2f38f9b552cab45712c4d1352fcfed57f93db",
+      "tune": "rocket",
+      "vectorization": "disabled"
+    },
+    "rocket": {
+      "path": "programs/rocket",
+      "elf_sha256": "e7f311c522eafe5e35ad10ba5cd7bc242a2135f99973cf97ac7b9d4e6d68fa3c",
+      "tune": "rocket",
+      "vectorization": "auto"
+    },
+    "saturn": {
+      "path": "programs/saturn",
+      "elf_sha256": "d935bd2430ed3e36b5b18258cd7403868ad18121c3161e0d62a67df610a14c72",
+      "tune": "saturn-refv256d128",
+      "vectorization": "auto"
+    }
+  }
+}

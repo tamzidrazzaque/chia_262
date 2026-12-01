@@ -15,6 +15,8 @@ import subprocess
 import sys
 
 from examples.rocket_cost_model.vector_cost_model import build_candidate
+from examples.rocket_cost_model.saturn_compiler_diagnostics import summarize_spec_build
+from examples.rocket_cost_model.spec_vector_baseline import role_settings, validate_candidate_manifest
 
 
 def required(name: str) -> Path:
@@ -64,6 +66,14 @@ def main() -> None:
     for action in ("build", "validate"):
         common[common.index("--candidate-id") + 1] = compiler_id
         subprocess.run([*common, "--action", action], check=True)
+    # Keep exact performance-validation flags and ELF separate from the
+    # diagnostic-only compile that emits GCC's detailed profitability records.
+    diagnostic_out = work / 'spec-diagnostics'
+    diagnostic = list(common)
+    diagnostic[diagnostic.index('--out') + 1] = str(diagnostic_out)
+    diagnostic.append('--vectorizer-diagnostics')
+    diagnostic.extend(['--action', 'build'])
+    subprocess.run(diagnostic, check=True)
     bundle = work / "bundle" / "3-saturn-aware"
     bundle_env = os.environ.copy()
     # The producer imports sibling modules; when invoked by absolute path the
@@ -80,10 +90,36 @@ def main() -> None:
                     str(Path(compiler["prefix"]) / "cost-model.json")], check=True,
                    env=bundle_env)
     elf_hash = hashlib.sha256((bundle / "payload/program").read_bytes()).hexdigest()
+    manifest = json.loads((bundle / 'manifest.json').read_text())
+    isa = json.loads((bundle / manifest['isa_metadata']).read_text())
+    validation = json.loads((bundle / manifest['validation_manifest']).read_text())
+    candidate_manifest = json.loads((Path(compiler['prefix']) / 'cost-model.json').read_text())
+    tune = validate_candidate_manifest(candidate_manifest, compiler_id, Path(compiler['prefix']))
+    diag_label = role_settings('3-saturn-aware', compiler_id,
+        vectorizer_diagnostics=True, target_tune=tune)[0]
+    try:
+        diagnostic_evidence = summarize_spec_build(spec, benchmark, diag_label)
+    except (OSError, ValueError):
+        diagnostic_evidence = {}
+    compiler_evidence = {
+        'profile': {'candidate_id': candidate_id, 'changes': proposal['changes'],
+                    'rationale': proposal['rationale'],
+                    'evidence_used': proposal.get('evidence_used', [])},
+        'codegen': {'sha256': elf_hash,
+                    'summary': 'RVV static instruction count=' + str(isa['static_rvv_instruction_count']) +
+                               '; instruction-level baseline delta not measured'},
+        'correctness': {'status': 'passed', 'backend': 'qemu',
+                        'reference_output_sha256': next(iter(validation['expected_outputs_sha256'].values()))},
+        'target_input_identity': {'benchmark': benchmark, 'size': 'test',
+                                  'input_id': manifest['input_id'],
+                                  'target_vlen_bits': 256, 'target_dlen_bits': 128},
+        **diagnostic_evidence,
+    }
     (work / "candidate-metadata.json").write_text(json.dumps({
         "candidate_id": candidate_id, "executable_sha256": elf_hash,
         "bundle": str(bundle), "compiler_prefix": str(compiler["prefix"]),
         "bundle_sha256": hashlib.sha256((bundle / 'manifest.json').read_bytes()).hexdigest(),
+        'compiler_evidence': compiler_evidence,
     }, indent=2) + "\n")
 
 

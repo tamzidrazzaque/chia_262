@@ -1,0 +1,77 @@
+{
+  "schema": "saturn-c-fixed-strided-boundary-qemu-v1",
+  "status": "passed-legacy-unmatched-profile-build",
+  "cases": 4,
+  "passed": 4,
+  "qemu_cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+  "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+  "rows": [
+    {
+      "variant": "scalar",
+      "binary_sha256": "dc665b2c62a8fc8c7d8a38e7f7aa6131e5d6791ca73c5073f35dd41d9dd46634",
+      "status": "passed",
+      "exit_code": 0,
+      "stdout": "PASS fixed-strided-rw trip_counts=1,2,4,8,16 repeats=1",
+      "stderr": "vector version is not specified, use the default value v1.0",
+      "trip_counts": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "timing_collected": false
+    },
+    {
+      "variant": "rocket",
+      "binary_sha256": "3d3cde7b4475cccee15f920a82732cf0fa215916badb4d6ef0a580c17e9c88c2",
+      "status": "passed",
+      "exit_code": 0,
+      "stdout": "PASS fixed-strided-rw trip_counts=1,2,4,8,16 repeats=1",
+      "stderr": "vector version is not specified, use the default value v1.0",
+      "trip_counts": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "timing_collected": false
+    },
+    {
+      "variant": "x1-surrogate",
+      "binary_sha256": "3ed23713716d97ff450d6ce32d52f2ad9e27faa7cd97ce1098318d84b2376b23",
+      "status": "passed",
+      "exit_code": 0,
+      "stdout": "PASS fixed-strided-rw trip_counts=1,2,4,8,16 repeats=1",
+      "stderr": "vector version is not specified, use the default value v1.0",
+      "trip_counts": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "timing_collected": false
+    },
+    {
+      "variant": "x2-exact",
+      "binary_sha256": "207b4049bd50724982a6699e50443375cd93dc78d97e4013f263adae1d446e32",
+      "status": "passed",
+      "exit_code": 0,
+      "stdout": "PASS fixed-strided-rw trip_counts=1,2,4,8,16 repeats=1",
+      "stderr": "vector version is not specified, use the default value v1.0",
+      "trip_counts": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "timing_collected": false
+    }
+  ],
+  "note": "These four checker ELF hashes are from the initial mismatched x1-surrogate/x2 build; the later same-compiler profile-interface screen is authoritative for profile attribution.",
+  "compiler_matching": false,
+  "superseded_for_profile_comparison_by": "candidates/saturn-memory-cost-profile-v1/same-compiler-profile-screen.json"
+}

@@ -23,10 +23,16 @@ class AdaptiveTests(unittest.TestCase):
             'task_root': 'fixture', 'manager_repo': 'fixture', 'manager_python': 'fixture',
             'policy': {'scope': 'test', 'worker_id': 'worker', 'platform_sha256': 'platform'},
             'baseline': {}}
-        self.proposal = {'candidate_id': '3.2000', 'changes': {'int_stmt': 4}, 'rationale': 'fixture'}
+        self.proposal = {'candidate_id': '3.2000', 'changes': {'int_stmt': 4}, 'rationale': 'fixture',
+                         'evidence_reasoning': 'Candidate 3.1 measured outcome motivates the adjacent sensitivity.',
+                         'evidence_used': ['3.1']}
+        self.evidence = {'measured_history': [{'candidate_id': '3.1',
+            'workload_invocation_cycles': 100, 'cost_trace': {'body_cost': 8}}]}
         self.artifact = SaturnBundle(b'fixture', 'archive', 'manifest', 'executable')
         self.result = {'campaign_status': 'complete', 'proposal': self.proposal,
-            'artifact': {'archive_sha256': 'archive', 'manifest_sha256': 'manifest', 'executable_sha256': 'executable'},
+            'artifact': {'archive_sha256': 'archive', 'manifest_sha256': 'manifest',
+                         'executable_sha256': 'executable', 'compiler_evidence': {},
+                         'compiler_evidence_sha256': ''},
             'worker_id': 'worker', 'platform_sha256': 'platform',
             'feedback': {'candidates': [{'candidate_id': '3.2000', 'proposal': self.proposal}]}}
 
@@ -85,9 +91,11 @@ class AdaptiveTests(unittest.TestCase):
         seen = []
         def generate(payload):
             seen.append(payload)
-            return {'changes': {'int_stmt': 4 if len(seen) == 1 else 12}, 'rationale': 'fixture'}
+            return {'changes': {'int_stmt': 4 if len(seen) == 1 else 12}, 'rationale': 'fixture',
+                    'evidence_reasoning': 'Candidate 3.1 cost trace motivates testing the adjacent coefficient.',
+                    'evidence_used': ['3.1']}
         rejections = []
-        result = loop.choose_novel_proposal(generate, {},
+        result = loop.choose_novel_proposal(generate, self.evidence,
             {loop.profile_signature({'int_stmt': 4})}, rejections)
         self.assertEqual(result['changes'], {'int_stmt': 12})
         self.assertEqual(len(rejections), 1)
@@ -96,7 +104,7 @@ class AdaptiveTests(unittest.TestCase):
     def test_proposal_retries_remain_bounded(self):
         rejected = []
         with self.assertRaisesRegex(ValueError, 'exhausted 3 attempts'):
-            loop.choose_novel_proposal(lambda _: self.proposal, {},
+            loop.choose_novel_proposal(lambda _: self.proposal, self.evidence,
                 {loop.profile_signature({'int_stmt': 4})}, rejected)
         self.assertEqual(len(rejected), 3)
 
@@ -112,20 +120,44 @@ class AdaptiveTests(unittest.TestCase):
         write('3.19.json', {'unalign_load': 8})
         self.assertEqual([p['changes'] for p in loop.queued_profiles(self.root, signatures)], [{'unalign_load': 8}])
 
+    def test_proposal_context_is_sanitized_before_model_payload(self):
+        config = {'benchmark': '605.mcf_s',
+                  'proposal_context': {'hot_region': 'spec_qsort', 'trip_count': 64}}
+        payload = loop.proposal_payload(config, {'baseline': {}, 'candidates': []}, [], set())
+        self.assertEqual(payload['workload_context'], config['proposal_context'])
+        for unsafe in (
+                {'source_path': '/home/private/source.c'},
+                {'api_secret': 'do-not-send'},
+                {'api_key': 'sk-example-only'},
+                {'access_token': 'example-token'},
+                {'accessToken': 'example-token'},
+                {'password': 'example-password'},
+                {'authorization_header': 'Bearer example-token'},
+                {'sessionId': 'example-session'},
+                {'note': 'api_key=example-secret'},
+                {'note': 'Bearer abc.def'},
+                {'large_note': 'x' * 501}):
+            with self.subTest(unsafe=tuple(unsafe)):
+                with self.assertRaises(ValueError):
+                    loop.proposal_payload({'benchmark': '605.mcf_s',
+                        'proposal_context': unsafe}, {'baseline': {}, 'candidates': []}, [], set())
+
     def test_model_parser_error_is_retried_but_provider_error_is_not(self):
         calls = []
         def generate(payload):
             calls.append(payload)
             if len(calls) == 1:
                 raise ValueError('malformed model JSON')
-            return {'changes': {'int_stmt': 12}, 'rationale': 'fixture'}
+            return {'changes': {'int_stmt': 12}, 'rationale': 'fixture',
+                    'evidence_reasoning': 'Candidate 3.1 result motivates testing the adjacent coefficient.',
+                    'evidence_used': ['3.1']}
         rejected = []
-        self.assertEqual(loop.choose_novel_proposal(generate, {}, set(), rejected)['changes'], {'int_stmt': 12})
+        self.assertEqual(loop.choose_novel_proposal(generate, self.evidence, set(), rejected)['changes'], {'int_stmt': 12})
         self.assertEqual(len(rejected), 1)
         def failed(payload):
             raise RuntimeError('provider unavailable')
         with self.assertRaisesRegex(RuntimeError, 'provider unavailable'):
-            loop.choose_novel_proposal(failed, {}, set(), [])
+            loop.choose_novel_proposal(failed, self.evidence, set(), [])
 
     def test_continuous_provider_denial_is_visible_and_waits_without_hardware(self):
         class UnsupportedModel(Exception):

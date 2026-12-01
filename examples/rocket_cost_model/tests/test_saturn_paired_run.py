@@ -19,9 +19,12 @@ class PairedGateTests(unittest.TestCase):
         (self.source / 'manifest.json').write_bytes(data)
         self.config = {'policy': {'scope': 'test', 'platform_sha256': 'platform', 'worker_id': 'worker'},
                        'candidates': [{'bundles': {'test': str(self.source)}}]}
-        self.receipt = {'status': 'correct', 'backend': 'fpga', 'whole_boot_simulation_cycles': 10,
+        self.receipt = {'status': 'correct', 'backend': 'fpga',
+                        'workload_invocation_target_cycles': 9, 'whole_boot_simulation_cycles': 10,
+                        'cycle_wrapper_sha256': 'a' * 64, 'target_cycle_counter': 'rdcycle',
                         'executable_sha256': 'elf', 'identity': {'platform_sha256': 'platform',
                         'worker_id': 'worker', 'role': '3-saturn-aware', 'input_id': 'mcf-test',
+                        'protocol': 'riscv-rdcycle-process-v1', 'cycle_wrapper_sha256': 'a' * 64,
                         'bundle_sha256': hashlib.sha256(data).hexdigest()}}
 
     def test_correct_pilot_is_admitted(self):
@@ -35,7 +38,9 @@ class PairedGateTests(unittest.TestCase):
                 validate_pilot(receipt, self.config)
 
     def test_wrong_executable_and_missing_cycles_are_rejected(self):
-        for key, value in [('executable_sha256', 'other'), ('whole_boot_simulation_cycles', None)]:
+        for key, value in [('executable_sha256', 'other'),
+                           ('workload_invocation_target_cycles', None),
+                           ('whole_boot_simulation_cycles', None)]:
             receipt = dict(self.receipt)
             receipt[key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):

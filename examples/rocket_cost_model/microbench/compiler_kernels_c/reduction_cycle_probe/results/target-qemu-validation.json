@@ -1,0 +1,44 @@
+{
+  "schema": "saturn-reduction-cycle-probe-validation-v1",
+  "status": "functional-qemu-only",
+  "performance_result": false,
+  "source": {
+    "cycle_probe.c_sha256": "0414f4459d1194c81f8b93231e763e16e9ed64f6042816f8b3b97391f2ce6e5f",
+    "parent_bench.c_sha256": "eeb4f4709e7f21885f3d9cafa2bb46d8d587d94b8ecf12ec035d6a225ca3498b"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a)",
+    "binary_sha256": "1acb8400c6b5f0a363ae0dc270dad74d5801dfe82529887e2ae0df26db6ae2b3",
+    "target_flags": "-O3 -static -fno-lto -march=rv64gcv -mabi=lp64d -mrvv-vector-bits=scalable",
+    "scalar_flags": "-march=rv64gc -mtune=rocket -fno-tree-vectorize -fno-tree-slp-vectorize -fno-tree-loop-distribute-patterns",
+    "rocket_tune": "rocket",
+    "saturn_tune": "saturn-refv256d128"
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "binary_sha256": "2fdbef0779371e2fa23d158fe65cc8c9585e619980c9a9799d13e54cd3a532a8",
+    "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+    "binary_count": 3,
+    "correctness_pass_count": 3,
+    "rdcycle_values_retained": false,
+    "rdcycle_interpretation": "QEMU output is protocol validation only and is not performance evidence."
+  },
+  "measurement_contract": {
+    "kernels": [
+      "reduce_sum",
+      "scalar_transfer_sum"
+    ],
+    "repetitions_per_sample": 2048,
+    "trials_per_kernel": 7,
+    "raw_cycles_are_primary": true,
+    "control_subtraction_is_diagnostic_only": true,
+    "end_boundary": "Reduction store is loaded and accumulated before ending rdcycle; scalar reduction result is accumulated before ending rdcycle. A memory fence precedes the ending read.",
+    "hardware_cycle_semantics_verified": false,
+    "fireSim_dispatched": false
+  },
+  "elf_sha256": {
+    "scalar": "fca71d1deaf20feea1b1f0b387d2f38f9b552cab45712c4d1352fcfed57f93db",
+    "rocket": "e7f311c522eafe5e35ad10ba5cd7bc242a2135f99973cf97ac7b9d4e6d68fa3c",
+    "saturn": "d935bd2430ed3e36b5b18258cd7403868ad18121c3161e0d62a67df610a14c72"
+  }
+}

@@ -19,16 +19,24 @@ ARTIFACTS = {'driver', 'driver_bundle', 'base_rootfs', 'base_bootbinary', 'linux
              'busybox_config', 'native_manager_adapter', 'rvv_probe', 'runtime_template', 'readelf', 'objdump'}
 
 
-def validate_source_status(status, source):
+def validate_source_status(status, source, allowed_workload=None):
+    if allowed_workload is not None and not re.fullmatch(
+            r'saturn-generic-c-[0-9a-f]{24}', allowed_workload):
+        raise ValueError('invalid admitted generic workload name')
     for line in status.splitlines():
         # marshal install writes runtime descriptors/symlinks, never hardware code.
-        if source == 'sims/firesim' and line.startswith('?? ') and re.fullmatch(
-                r'deploy/workloads/saturn-spec-[0-9a-f]{24}(?:\.json|/[^\n]+)', line[3:]):
+        if (source == 'sims/firesim' and line.startswith('?? ') and re.fullmatch(
+                r'deploy/workloads/saturn-spec-[0-9a-f]{24}(?:\.json|/[^\n]+)', line[3:])):
+            continue
+        if (source == 'sims/firesim' and allowed_workload is not None
+                and line.startswith('?? ')
+                and re.fullmatch(r'deploy/workloads/' + re.escape(allowed_workload)
+                                 + r'(?:\.json|/[^\n]+)', line[3:])):
             continue
         raise ValueError('hardware source pin/status changed')
 
 
-def verify_platform(path):
+def verify_platform(path, allowed_workload=None):
     site = read_json(path)
     records = Path(__file__).parents[1]
     for name, expected in RECORDS.items():
@@ -67,7 +75,7 @@ def verify_platform(path):
                                           '--untracked-files=all', '--ignore-submodules=untracked'], text=True)
         if actual != expected:
             raise ValueError('hardware source pin/status changed')
-        validate_source_status(status, relative)
+        validate_source_status(status, relative, allowed_workload)
     return site
 
 
@@ -112,8 +120,8 @@ print(json.dumps({'idle':True,'instance_id':instance,'agfi':expected['agfi'],'dr
 '''
 
 
-def preflight(platform_path):
-    site = verify_platform(platform_path)
+def preflight(platform_path, allowed_workload=None):
+    site = verify_platform(platform_path, allowed_workload=allowed_workload)
     # No provision/clear/load/build/run command is present in this preflight.
     import shlex
     expected = json.dumps({'sdk': SDK, 'instance': site['worker_id'], 'agfi': AGFI, 'driver': DRIVER_SHA})

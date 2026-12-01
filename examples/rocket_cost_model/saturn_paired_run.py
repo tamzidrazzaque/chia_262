@@ -10,6 +10,7 @@ import time
 
 from examples.rocket_cost_model.saturn_bundle_artifact import pack, artifact_role
 from examples.rocket_cost_model.saturn_paired_campaign import Policy, run
+from examples.rocket_cost_model.saturn_spec.staging import CYCLE_PROTOCOL
 
 
 def validate_pilot(pilot, config):
@@ -34,8 +35,18 @@ def validate_pilot(pilot, config):
         raise ValueError('pilot bundle is not one of the configured candidate inputs')
     if pilot.get('executable_sha256') != manifest['files_sha256'][manifest['executable']]:
         raise ValueError('pilot executable differs from configured candidate')
-    if type(pilot.get('whole_boot_simulation_cycles')) is not int or pilot['whole_boot_simulation_cycles'] <= 0:
-        raise ValueError('pilot lacks a positive cycle count')
+    if type(pilot.get('workload_invocation_target_cycles')) is not int or \
+            pilot['workload_invocation_target_cycles'] <= 0 or \
+            type(pilot.get('whole_boot_simulation_cycles')) is not int or \
+            pilot['whole_boot_simulation_cycles'] <= 0:
+        raise ValueError('pilot lacks positive workload invocation and whole-boot cycle counts')
+    wrapper_sha = identity.get('cycle_wrapper_sha256')
+    if identity.get('protocol') != CYCLE_PROTOCOL or \
+            not isinstance(wrapper_sha, str) or len(wrapper_sha) != 64 or \
+            any(char not in '0123456789abcdef' for char in wrapper_sha) or \
+            pilot.get('cycle_wrapper_sha256') != wrapper_sha or \
+            pilot.get('target_cycle_counter') != 'rdcycle':
+        raise ValueError('pilot lacks validated workload-cycle wrapper identity')
 
 
 def workload_identity(manifest):
@@ -88,6 +99,8 @@ def main():
     environment = {'PYTHONPATH': str(repo), 'SATURN_TASK_ROOT': config['task_root']}
     if config.get('manager_lane'):
         environment['SATURN_MANAGER_LANE'] = config['manager_lane']
+    if config.get('cycle_wrapper'):
+        environment['SATURN_CYCLE_WRAPPER'] = config['cycle_wrapper']
     ray.init(address=config['address'], runtime_env={'env_vars': environment})
     try:
         node = select_worker(ray.nodes(), 'saturn_manager')
@@ -110,6 +123,7 @@ def main():
             return {'role': artifact_role(artifact), 'scope': scope,
                 'input_id': manifest['input_id'], 'bundle_sha256': artifact.manifest_sha256,
                 'executable_sha256': artifact.executable_sha256,
+                'compiler_evidence': selected.get('compiler_evidence', {}),
                 'workload_sha256': workload_identity(manifest),
                 'fingerprint': {'bundle_sha256': artifact.manifest_sha256,
                                 'executable_sha256': artifact.executable_sha256}}

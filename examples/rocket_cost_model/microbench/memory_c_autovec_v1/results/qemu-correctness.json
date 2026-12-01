@@ -1,0 +1,48 @@
+{
+  "schema": "saturn-c-memory-kernel-qemu-validation-v1",
+  "status": "passed",
+  "cases": 60,
+  "passed": 60,
+  "timing_collected": false,
+  "hardware_dispatch": false,
+  "compiler_binaries": {
+    "scalar": {
+      "path": "local path omitted from published receipt",
+      "sha256": "548957d82f14e23dde3fe8deb2a31ba8f97599c92280a40cf41d83bc6d669661"
+    },
+    "rocket": {
+      "path": "local path omitted from published receipt",
+      "sha256": "e94b55b87aae12941201ffff7cb4532b75c2e194f1b6e760bebfc700af2344ae"
+    },
+    "saturn-x1-surrogate": {
+      "path": "local path omitted from published receipt",
+      "sha256": "eafd386b73819abe9143280e3c1a7a1b4e791ced8f9aad79450290e3281988a3"
+    },
+    "saturn-x2-exact": {
+      "path": "local path omitted from published receipt",
+      "sha256": "eafd386b73819abe9143280e3c1a7a1b4e791ced8f9aad79450290e3281988a3"
+    }
+  },
+  "qemu": {
+    "path": "local path omitted from published receipt",
+    "sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true"
+  },
+  "screening_trip_counts": [
+    64,
+    256,
+    1024,
+    4096
+  ],
+  "held_out_trip_counts": [
+    16384
+  ],
+  "held_out_note": "Predeclared before profile screening; not used to choose coefficients. This is a larger working-set correctness/codegen check, not a timing sample.",
+  "repeats": 3,
+  "patterns": [
+    "contiguous",
+    "indexed",
+    "strided176"
+  ],
+  "result_csv": "results/qemu-correctness.csv"
+}

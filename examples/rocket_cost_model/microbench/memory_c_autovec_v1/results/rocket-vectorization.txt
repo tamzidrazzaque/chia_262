@@ -1,0 +1,32 @@
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:12:24: optimized: loop vectorized using variable length vectors
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:10:1: note: vectorized 1 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:13:17: missed: statement clobbers memory: vect__3.9_15 = .MASK_LEN_LOAD (vectp_src.7_21, 32B, { -1, ... }, _16(D), _31, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:13:12: missed: statement clobbers memory: .MASK_LEN_STORE (vectp_dst.11_26, 32B, { -1, ... }, _31, 0, vect__5.10_6);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:14:1: note: ***** Analysis failed with vector mode VOID
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:20:24: optimized: loop vectorized using variable length vectors
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:17:1: note: vectorized 1 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:21:25: missed: statement clobbers memory: vect__3.21_31 = .MASK_LEN_LOAD (vectp_indices.19_34, 32B, { -1, ... }, _32(D), _43, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:17:1: missed: statement clobbers memory: vect_patt_40.22_28 = .MASK_LEN_GATHER_LOAD (_30, vect__3.21_31, 4, { 0, ... }, { -1, ... }, _29(D), _43, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:21:12: missed: statement clobbers memory: .MASK_LEN_STORE (vectp_dst.24_21, 32B, { -1, ... }, _43, 0, vect__9.23_26);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:22:1: note: ***** Analysis failed with vector mode VOID
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:27:24: optimized: loop vectorized using variable length vectors
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:25:1: note: vectorized 1 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:28:17: missed: statement clobbers memory: vect__3.34_21 = .MASK_LEN_STRIDED_LOAD (vectp_src.32_24, 176, { 0, ... }, { -1, ... }, _22(D), _32, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:28:12: missed: statement clobbers memory: .MASK_LEN_STORE (vectp_dst.36_7, 32B, { -1, ... }, _32, 0, vect__6.35_16);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:29:1: note: ***** Analysis failed with vector mode VOID
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:12:24: optimized: loop vectorized using variable length vectors
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:10:1: note: vectorized 1 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:13:17: missed: statement clobbers memory: vect__3.9_15 = .MASK_LEN_LOAD (vectp_src.7_21, 32B, { -1, ... }, _16(D), _31, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:13:12: missed: statement clobbers memory: .MASK_LEN_STORE (vectp_dst.11_26, 32B, { -1, ... }, _31, 0, vect__5.10_6);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:14:1: note: ***** Analysis failed with vector mode VOID
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:20:24: optimized: loop vectorized using variable length vectors
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:17:1: note: vectorized 1 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:21:25: missed: statement clobbers memory: vect__3.21_31 = .MASK_LEN_LOAD (vectp_indices.19_34, 32B, { -1, ... }, _32(D), _43, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:17:1: missed: statement clobbers memory: vect_patt_40.22_28 = .MASK_LEN_GATHER_LOAD (_30, vect__3.21_31, 4, { 0, ... }, { -1, ... }, _29(D), _43, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:21:12: missed: statement clobbers memory: .MASK_LEN_STORE (vectp_dst.24_21, 32B, { -1, ... }, _43, 0, vect__9.23_26);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:22:1: note: ***** Analysis failed with vector mode VOID
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:27:24: optimized: loop vectorized using variable length vectors
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:25:1: note: vectorized 1 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:28:17: missed: statement clobbers memory: vect__3.34_21 = .MASK_LEN_STRIDED_LOAD (vectp_src.32_24, 176, { 0, ... }, { -1, ... }, _22(D), _32, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:28:12: missed: statement clobbers memory: .MASK_LEN_STORE (vectp_dst.36_7, 32B, { -1, ... }, _32, 0, vect__6.35_16);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/kernels.c:29:1: note: ***** Analysis failed with vector mode VOID

@@ -1,0 +1,164 @@
+{
+  "suite": "arithmetic_autovec_boundary_v1",
+  "screen_trip_counts": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "heldout_trip_count": 128,
+  "heldout_built_or_run": false,
+  "source_sha256": "22e2eca775739536ef2ec855a3ba9607272d28f111dce2d2d4631612764b789f",
+  "compiler": {
+    "path": "local toolchain path omitted from published provenance",
+    "sha256": "1acb8400c6b5f0a363ae0dc270dad74d5801dfe82529887e2ae0df26db6ae2b3",
+    "version": "riscv64-unknown-linux-gnu-gcc (g1b306039a) 15.1.0",
+    "rocket_tune_supported": true,
+    "saturn_tune_supported": true,
+    "target_flags": "-march=rv64gcv -mabi=lp64d -mrvv-vector-bits=scalable -O3 -static"
+  },
+  "qemu": {
+    "path": "local QEMU path omitted from published provenance",
+    "sha256": "2fdbef0779371e2fa23d158fe65cc8c9585e619980c9a9799d13e54cd3a532a8",
+    "version": "8.2.2",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "sysroot": "local toolchain sysroot; omitted from published provenance"
+  },
+  "correctness": {
+    "passed": 18,
+    "total": 18,
+    "qemu_result_file": "local result file; hash-bound details retained in this record"
+  },
+  "observations": [
+    "For every screened N, Rocket and Saturn ELF, assembly, and vectorizer report hashes match exactly.",
+    "N=2 has no loop-vectorizer loop decision for the seven kernels; GCC SLP vectorizes two-element basic-block groups using 16-byte vectors.",
+    "N=4,8,16,32 loop diagnostics report the seven kernels vectorized using fixed 16-byte vectors; e64,m1 setvl uses AVL=2 (two elements per vector operation).",
+    "N=64 diagnostics report scalable vectorization for the seven kernels; e64,m1 AVL is runtime-selected. On VLEN=256, VLMAX is four e64 elements.",
+    "Assembly includes vfadd.vv, vfmul.vv, vfmadd.vv, vdivu.vv, vadd.vv, and vmul.vv in the target kernels.",
+    "QEMU correctness establishes functional behavior only; no target-cycle performance measurement was made."
+  ],
+  "artifacts": {
+    "2": {
+      "scalar": {
+        "elf_sha256": "550cc9f4e8ae9eeb769057dd3fadadcbb4f86e237b0a4e6b0ce9a61342de607c",
+        "assembly_sha256": "2dea28a0f5a38738c87bd436b7f562135c5d5c5a39bbd0d9432d6e88af38c721",
+        "vectorizer_report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "qemu_correctness": "pass"
+      },
+      "rocket": {
+        "elf_sha256": "a1cfe183a4cfad0e441ca9e10db515dfaf242cc7e7e1f249320a22c2ab1c9445",
+        "assembly_sha256": "651fa0c44a79fdbd19f35dc136cf099e92decf0c9f589bf00f938e7e411b0204",
+        "vectorizer_report_sha256": "374c5766790325fe9876068fa9b77fde2bb5539478cb678dabe45138cb6fb2bb",
+        "qemu_correctness": "pass"
+      },
+      "saturn": {
+        "elf_sha256": "a1cfe183a4cfad0e441ca9e10db515dfaf242cc7e7e1f249320a22c2ab1c9445",
+        "assembly_sha256": "651fa0c44a79fdbd19f35dc136cf099e92decf0c9f589bf00f938e7e411b0204",
+        "vectorizer_report_sha256": "6204e14766af96a54c16608e3382e7ccba7b0d3cb63687580ef4fe4e77dbc1d8",
+        "qemu_correctness": "pass"
+      }
+    },
+    "4": {
+      "scalar": {
+        "elf_sha256": "eb4a2296a258d3742cc0fcec218c062dbca1abe0434111dc3a37eab9567df6c4",
+        "assembly_sha256": "03ceaa91917257fd6df9f14952e5815bc0c4453504a28c646f4217e169b8de15",
+        "vectorizer_report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "qemu_correctness": "pass"
+      },
+      "rocket": {
+        "elf_sha256": "d87f3efee95e518d4d527566899053c0d550e710b9ffef37890dacb715aab2ad",
+        "assembly_sha256": "f23055dca69e4d5288d4833483b1436f35358478dfd3e4460901d2213714c350",
+        "vectorizer_report_sha256": "44f45c25d5ee1d8382a1762c2b202e3487d1e8904a52bcb21e630c2816b21165",
+        "qemu_correctness": "pass"
+      },
+      "saturn": {
+        "elf_sha256": "d87f3efee95e518d4d527566899053c0d550e710b9ffef37890dacb715aab2ad",
+        "assembly_sha256": "f23055dca69e4d5288d4833483b1436f35358478dfd3e4460901d2213714c350",
+        "vectorizer_report_sha256": "96abe28847f5647ded841e5893c248412029bf6e078bd257dca16573a3b7071a",
+        "qemu_correctness": "pass"
+      }
+    },
+    "8": {
+      "scalar": {
+        "elf_sha256": "3f263db914e723d8d25e4b137fbc39c2a3ce1da0eef13bff105205e95a94e5bb",
+        "assembly_sha256": "46eaae30860d75f5ce8cb5a7f9f36e2f7f3cc7e073e396ec252eb201fe0a5f3e",
+        "vectorizer_report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "qemu_correctness": "pass"
+      },
+      "rocket": {
+        "elf_sha256": "2518f2b57f776f54d870616c174db53e7f79d1f2be3ac857da7b7307418de44d",
+        "assembly_sha256": "466ca7eceda1db33ca0e844d1fb95d91c929a1152c089f6f2b8502837d78b65e",
+        "vectorizer_report_sha256": "c2b49aa7c82132977fced9802dba71730cc19e91d8374c1e7cf12fd3afaa899d",
+        "qemu_correctness": "pass"
+      },
+      "saturn": {
+        "elf_sha256": "2518f2b57f776f54d870616c174db53e7f79d1f2be3ac857da7b7307418de44d",
+        "assembly_sha256": "466ca7eceda1db33ca0e844d1fb95d91c929a1152c089f6f2b8502837d78b65e",
+        "vectorizer_report_sha256": "1961cfbb6349ec0d0afdfad8874d9e82506cbc36a7908bc084c24857ee35a11e",
+        "qemu_correctness": "pass"
+      }
+    },
+    "16": {
+      "scalar": {
+        "elf_sha256": "eefe3c34920fda87f2b57d1282d83cf8558eb764aeaf435ec1fedf04ae854887",
+        "assembly_sha256": "ccfe5937dcdc287a19e3d32e9551f2a2346b964db3e432bff977deba74fb221d",
+        "vectorizer_report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "qemu_correctness": "pass"
+      },
+      "rocket": {
+        "elf_sha256": "b5c4c1fe20cb1fe0029ed8dacedd4113414ae52d0a49179d383d29f4d9a26634",
+        "assembly_sha256": "bca66e53b04656012f8f08c8fd745dff6c6af3bde5dfcdb32b70ddef79cd8b0a",
+        "vectorizer_report_sha256": "fb81329fa8204333cfad15082da57f67679987e969e87fab3d415f3ca52b171a",
+        "qemu_correctness": "pass"
+      },
+      "saturn": {
+        "elf_sha256": "b5c4c1fe20cb1fe0029ed8dacedd4113414ae52d0a49179d383d29f4d9a26634",
+        "assembly_sha256": "bca66e53b04656012f8f08c8fd745dff6c6af3bde5dfcdb32b70ddef79cd8b0a",
+        "vectorizer_report_sha256": "eababc8f3ee039a7a084483f0d7c765b15c949c41ee082346ef69c9cf8c5e4b4",
+        "qemu_correctness": "pass"
+      }
+    },
+    "32": {
+      "scalar": {
+        "elf_sha256": "5dce952acafc5491cabbb4a15f2b7a813de22b828b61dd1c62f78598080a1575",
+        "assembly_sha256": "98e1e9b12fd42d5373e53b07432e1c78360acca8897ca8d401bed4cd89bfcd3f",
+        "vectorizer_report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "qemu_correctness": "pass"
+      },
+      "rocket": {
+        "elf_sha256": "611dd74f36b4aad31e57e76e3bdf497853cd651de93773d8fa5d552a1dede0ff",
+        "assembly_sha256": "c83e2cc90e0c1bd9799b26ffdac50a1588309d94b06b2a5b064cfcaf78992be1",
+        "vectorizer_report_sha256": "9c4cdfe74c61c1c6e7bcb2c6d27d83786df6673ca037e0360d50f0dbe0e40675",
+        "qemu_correctness": "pass"
+      },
+      "saturn": {
+        "elf_sha256": "611dd74f36b4aad31e57e76e3bdf497853cd651de93773d8fa5d552a1dede0ff",
+        "assembly_sha256": "c83e2cc90e0c1bd9799b26ffdac50a1588309d94b06b2a5b064cfcaf78992be1",
+        "vectorizer_report_sha256": "9c4cdfe74c61c1c6e7bcb2c6d27d83786df6673ca037e0360d50f0dbe0e40675",
+        "qemu_correctness": "pass"
+      }
+    },
+    "64": {
+      "scalar": {
+        "elf_sha256": "2ef38e4e64b29dbc38846d183c5046d147d3f1750f5aeb94e0ea93634200eda9",
+        "assembly_sha256": "9281630b42076036f4384a7cf568f925d81b0a4d456c1407a0bf24fd96a6e980",
+        "vectorizer_report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "qemu_correctness": "pass"
+      },
+      "rocket": {
+        "elf_sha256": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe",
+        "assembly_sha256": "93a837f1dce97056de167cf41394b5d82708fd5eff1c699ae7025bf3615ff6a9",
+        "vectorizer_report_sha256": "375b602ffc1d6e0de042f8e191a7b22fcd1aa7afa050d93e57db6656ebd826eb",
+        "qemu_correctness": "pass"
+      },
+      "saturn": {
+        "elf_sha256": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe",
+        "assembly_sha256": "93a837f1dce97056de167cf41394b5d82708fd5eff1c699ae7025bf3615ff6a9",
+        "vectorizer_report_sha256": "375b602ffc1d6e0de042f8e191a7b22fcd1aa7afa050d93e57db6656ebd826eb",
+        "qemu_correctness": "pass"
+      }
+    }
+  }
+}

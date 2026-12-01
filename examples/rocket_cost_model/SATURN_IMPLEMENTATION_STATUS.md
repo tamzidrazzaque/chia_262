@@ -7,6 +7,53 @@ storage; this report records only sanitized identities and aggregate findings.
 
 ## Current progress: December 1, 2026
 
+## TSVC-RVV workload transition audit and smoke preparation
+
+An independent source audit examined upstream
+[`nthu-pllab/tsvc_rvv`](https://github.com/nthu-pllab/tsvc_rvv) at
+`70718d5eaf03e8112be95d1f7439f81278f13881`. The upstream checkout remains
+untouched. A source-only private overlay is being used for smoke preparation;
+preserve the permissive UIUC/Polaris license and attribution terms if we vendor
+it.
+
+The suite has individual function selection, scalar `tsvc_novec`, vectorized
+`tsvc_vec`, a `VEC_BYPASS=1` profitability control, staged C transformations,
+FP32 RVV intrinsic references with LMUL1/2/4/8, and a `USE_CYCLE` counter mode.
+The bypass disables cost-model profitability vetoes; it does not bypass ISA
+legality. Its intrinsic references are not assumed optimal. The audit found
+uninitialized-`vl` loop-increment behavior in at least `s000_ref` and
+`s4115_ref`; audit any selected reference and repair only a private derived
+copy. The suite's default timing is host wall-clock, while its `SIMULATOR=1`
+path reads `instret` by default or `cycle` with `USE_CYCLE`. There is no
+explicit end-read serialization fence. It uses fixed problem sizes (LEN_1D
+32000, LEN_2D 256), checksum-level comparison, FP32 only, and no runtime
+short-trip selector.
+
+The stock installed RISC-V Linux GCC 15.1 does not accept the Saturn tuning
+name. The existing-tree incremental profile-enabled GCC accepts both
+`-mtune=rocket` and `-mtune=saturn-refv256d128` with the expected scalable RVV
+flags; its driver/frontend hashes are recorded in
+`candidates/saturn-memory-cost-profile-v1/same-compiler-profile-screen.json`.
+The TSVC agent built four private static Linux role ELFs with this compiler:
+scalar, stock (`-mtune=rocket`), Saturn, and Saturn `VEC_BYPASS=1`. Intrinsic
+references reuse the Saturn ELF. ELF ABI/disassembly checks pass locally; no
+TSVC ELF has been executed under QEMU or on a worker. The private patch for
+uninitialized-`vl` increments in `s000_ref`, `s1111_ref`, and `s4115_ref` is
+not runtime-validated. For `s000` and `s1111`, stock, Saturn, and bypass all
+vectorize and emit identical normalized C-loop assembly; scalar does not
+vectorize. The explicit references use e32,m8, while compiler-generated loops
+use e32,m1. The selected pilot therefore establishes buildability and codegen
+comparisons, but the two C kernels do not expose a cost-policy decision
+difference. The role hashes and offline findings are in
+`hardware_review/tsvc-rvv-pilot/`. Before TSVC becomes the primary CHIA
+workload, prove its Linux guest execution, `cycle` counter semantics,
+timing overhead/boundaries, per-kernel correctness, and clean Saturn shutdown.
+Keep `s242` and `s4115` held out for the first calibration; retain our custom C
+kernels for FP64, integer, stride, and short-trip coverage. SPEC results remain
+preserved as earlier evidence and later generalization tests.
+
+- Manager reconciliation tied Cactu `pilot-role2` to the former busy worker: its plan identifier matched live FireSim `+prog0`, and the stage receipt bound that worker. The stage ended with return code 1 after 17,979 seconds. It had no stage-local watchdog cleanup receipt, so watchdog attribution remains an inference from duration and the prior budget. The detached process/screen was confirmed orphaned and stopped through the reviewed exact-job cleanup helper, which revalidated PID/job/driver hash before TERM. UART and cleanup receipt are outside the Cactu stage at private `recovery-evidence/cactu-pilot-role2-orphan-20261201/`. Postflight found no FireSim driver/screen and passed idle preflight with 14.33 GB free. The separate accepted worker was not touched and previously passed idle preflight with about 50.65 GB free. All six old Cactu plans remain preserved; two run attempts ended rc=1 and four never started. Cactu is deferred pending meaningful improvements on development workloads.
+
 - The revised case-isolated FP64/RVV microbenchmark v6 passes all 60 QEMU
   configurations and 420 timed functional repeats. The target guest completed
   and powered down cleanly with all 481 expected CSV rows. Of 84 scalar
@@ -159,9 +206,11 @@ storage; this report records only sanitized identities and aggregate findings.
   ELF was linked from the matched x1 object set with only x2 `select_atoms.o`
   substituted and passed the official NAB test input under QEMU 8.2.2 and
   exact `specdiff` reference comparison. This is a causal, correctness-passing
-  codegen sensitivity, but it removes vector execution and has no target
-  timing or official `runcpu` receipt; it is not a candidate improvement or
-  manager-admissible. Full hashes and per-symbol opcode counts are in
+  codegen sensitivity. Removing vector execution is not itself evidence of a
+  regression: the hot stride-176 screen found scalar routes can be faster, but
+  it does not predict NAB application performance. There is no target timing
+  or official `runcpu` receipt yet, so treat x2 as an exploratory candidate,
+  not a demonstrated improvement or regression. Full hashes and per-symbol opcode counts are in
   `candidates/saturn-vlen256-direct-strided-x2-sensitivity/local-validation.json`.
 - The memory assembly suite now has matched scalar load/store controls for the
   same hot contiguous, strided, and indexed addresses at 1/2/4 operations per
@@ -197,7 +246,7 @@ storage; this report records only sanitized identities and aggregate findings.
   were audited, and both linked test ELFs passed the official test input under
   QEMU/specdiff. No full-reference run or FireSim timing exists. Keep it local
   until the existing verifier has a complete compiler/build/runtime provenance bundle.
-  The target screen supports keeping indexed and direct-strided costs separate, but does not determine GCC coefficient values. It also uses e64/16-byte striding, unlike NAB molutil.c:603 (e32/176-byte stride); do not extrapolate that screen to this workload site. The memory microbenchmark batches already passed on the accepted image (252/252 scalar-controlled repeats, plus 126/126 vector-only repeats), so a duplicate batch is unnecessary. Current worker review found the idle worker below guest-construction storage threshold and the other worker still assigned to Cactu; no task was dispatched and Cactu was untouched.
+  The target screen supports keeping indexed and direct-strided costs separate, but does not determine GCC coefficient values. It also uses e64/16-byte striding, unlike NAB molutil.c:603 (e32/176-byte stride); do not extrapolate that screen to this workload site. The memory microbenchmark batches already passed on the accepted image (252/252 scalar-controlled repeats, plus 126/126 vector-only repeats), so a duplicate batch is unnecessary. A later read-only manager review found the separate worker idle with about 50.65 GB free and no Cactu plans bound; the Cactu worker still has the orphaned FireSim process described above. No task was dispatched and Cactu was untouched.
 - Manager intake was resolved without relaxing validation: the exact
   `spec_vector_baseline.py` dependency from commit `57e8528` was installed with
   an out-of-Git backup. Schema-2 bundle verification, guarded 2-GiB image

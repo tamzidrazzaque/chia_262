@@ -1,0 +1,389 @@
+import csv
+import hashlib
+import io
+import json
+import tempfile
+import time
+import unittest
+from unittest import mock
+from pathlib import Path
+from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter
+
+
+class GenericCLaneTests(unittest.TestCase):
+    def test_platform_status_allows_only_this_generic_install(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+        admitted = "saturn-generic-c-" + "a" * 24
+        validate_source_status("?? deploy/workloads/" + admitted + ".json\n"
+                               "?? deploy/workloads/" + admitted + "/config_runtime.yaml\n",
+                               "sims/firesim", allowed_workload=admitted)
+        for path in (
+                "deploy/workloads/saturn-generic-c-" + "b" * 24 + ".json",
+                "deploy/workloads/unknown.json"):
+            with self.assertRaisesRegex(ValueError, "source pin/status"):
+                validate_source_status("?? " + path + "\n", "sims/firesim",
+                                       allowed_workload=admitted)
+        # Preserve the prior SPEC adapter allowlist without widening it.
+        spec = "deploy/workloads/saturn-spec-" + "c" * 24 + ".json"
+        validate_source_status("?? " + spec + "\n", "sims/firesim",
+                               allowed_workload=admitted)
+        with self.assertRaisesRegex(ValueError, "invalid admitted generic"):
+            validate_source_status("", "sims/firesim", allowed_workload="saturn-generic-c-test")
+
+    def test_stage_wrapper_quotes_chia_path_and_fails_closed_without_policy(self):
+        import yaml
+        manifest = adapter.fixed_manifest("memory-stride176-cycle-v1")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bundle = root / "bundle"
+            (bundle / "programs").mkdir(parents=True)
+            (bundle / "manifest.json").write_text(json.dumps(manifest))
+            for variant in manifest["variants"].values():
+                (bundle / variant["path"]).write_bytes(b"synthetic ELF bytes")
+            chipyard = root / "chipyard"
+            chia = root / "chia_262"
+            runtime_policy = chia / "chia/firesim/runtime_policy.py"
+            runtime_policy.parent.mkdir(parents=True)
+            runtime_policy.write_text("# test runtime policy\n")
+            runtime = root / "runtime.yaml"
+            runtime.write_text(yaml.safe_dump({"run_farm": {}, "metasimulation": {},
+                                               "target_config": {}, "workload": {}}))
+            boot, probe, bundle_tar = root / "boot.bin", root / "probe", root / "driver.tar"
+            boot.write_bytes(b"accepted boot")
+            probe.write_bytes(b"RVV probe")
+            bundle_tar.write_bytes(b"driver bundle")
+            manager_adapter = root / "native-adapter.py"
+            manager_adapter.write_text(
+                "'config_runtime_saturn_gate.yaml'\n'config_hwdb.yaml'\n"
+                "system_known_hosts='/home/ubuntu/.ssh/known_hosts'\n")
+            site = {"worker_id": "i-06397d31ea48ce801", "chipyard_root": str(chipyard),
+                    "worker_ip": "192.0.2.10", "known_hosts": str(root / "known_hosts"),
+                    "artifacts": {
+                        "driver": {"sha256": adapter.DRIVER_SHA},
+                        "base_bootbinary": {"path": str(boot),
+                                             "sha256": adapter.sha256(boot)},
+                        "runtime_template": {"path": str(runtime)},
+                        "rvv_probe": {"path": str(probe)},
+                        "driver_bundle": {"path": str(bundle_tar)},
+                        "native_manager_adapter": {"path": str(manager_adapter)}}}
+            platform_path = root / "platform.json"
+            platform_path.write_text("{}\n")
+            with mock.patch.object(adapter, "verify_bundle", return_value={
+                    "schema": "saturn-generic-c-intake-v1",
+                    "workload_id": manifest["workload_id"],
+                    "manifest_sha256": adapter.sha256(bundle / "manifest.json"),
+                    "elf_sha256": {name: item["elf_sha256"]
+                                   for name, item in manifest["variants"].items()}}), \
+                 mock.patch.object(adapter, "verify_platform", return_value=site):
+                plan = adapter.stage(bundle, platform_path, root / "stage")
+            wrapper = root / "stage/native-manager-staged.py"
+            source = wrapper.read_text()
+            compile(source, str(wrapper), "exec")
+            self.assertIn("sys.path.insert(0, " + repr(str(chia.resolve())) + ")", source)
+            self.assertEqual(plan["chia_runtime_policy_path"], str(runtime_policy.resolve()))
+            self.assertEqual(plan["chia_runtime_policy_sha256"], adapter.sha256(runtime_policy))
+            runtime_policy.unlink()
+            with mock.patch.object(adapter, "verify_platform", return_value=site), \
+                 mock.patch.object(adapter, "verify_bundle", return_value=plan["bundle"]):
+                with self.assertRaisesRegex(ValueError, "runtime policy changed"):
+                    adapter.verify_stage(root / "stage")
+
+    def valid_stdout(self):
+        manifest = adapter.fixed_manifest()
+        correctness, measurement = manifest["correctness"], manifest["measurement"]
+        out = io.StringIO()
+        out.write(correctness["stdout_line"] + "\n")
+        out.write(f"# {measurement['protocol']},N={correctness['n']},repetitions={measurement['calls_per_sample']},trials={measurement['trials_per_kernel']},expected={correctness['expected_repeated_sum']}\n")
+        out.write(",".join(adapter.CSV_COLUMNS) + "\n")
+        writer = csv.writer(out, lineterminator="\n")
+        for trial in range(measurement["trials_per_kernel"]):
+            for kernel in adapter.KERNELS:
+                raw, control = 10000 + trial, 1000
+                writer.writerow([kernel, trial, measurement["calls_per_sample"], raw, control,
+                                 raw-control, f"{raw/measurement['calls_per_sample']:.3f}",
+                                 f"{(raw-control)/measurement['calls_per_sample']:.3f}"])
+        return out.getvalue()
+
+    def valid_stride_stdout(self):
+        manifest = adapter.fixed_manifest("memory-stride176-cycle-v1")
+        out = io.StringIO()
+        out.write("\n".join(manifest["correctness"]["prefix_lines"]) + "\n")
+        writer = csv.DictWriter(out, fieldnames=manifest["measurement"]["csv_columns"],
+                                lineterminator="\n")
+        for n in manifest["measurement"]["trip_counts"]:
+            for trial in range(manifest["measurement"]["trials_per_kernel"]):
+                raw, control = 8000 + n + trial, 500
+                writer.writerow({"kernel": manifest["measurement"]["case_name"], "n": n,
+                                 "trial": trial, "order": trial & 1,
+                                 "repetitions": manifest["measurement"]["calls_per_sample"],
+                                 "raw_cycles": raw, "control_cycles": control,
+                                 "adjusted_cycles": raw-control,
+                                 "raw_cycles_per_call": f"{raw/4096:.3f}",
+                                 "control_cycles_per_call": f"{control/4096:.3f}",
+                                 "adjusted_cycles_per_call": f"{(raw-control)/4096:.3f}"})
+        return out.getvalue()
+
+    def test_fixed_manifest_accepts_only_checked_in_contract(self):
+        self.assertEqual(adapter.validate_manifest(adapter.fixed_manifest()), adapter.fixed_manifest())
+        changed = dict(adapter.fixed_manifest())
+        changed["measurement"] = dict(changed["measurement"], calls_per_sample=1)
+        with self.assertRaisesRegex(ValueError, "fixed"):
+            adapter.validate_manifest(changed)
+
+    def test_stdout_accepts_exact_protocol_and_all_rows(self):
+        result = adapter.validate_cycle_stdout(self.valid_stdout())
+        self.assertEqual(result["row_count"], 14)
+        self.assertTrue(result["raw_cycles_primary"])
+
+    def test_stdout_rejects_missing_or_altered_rows(self):
+        value = self.valid_stdout().replace("reduce_sum,0,2048", "reduce_sum,8,2048", 1)
+        with self.assertRaises(ValueError):
+            adapter.validate_cycle_stdout(value)
+        with self.assertRaises(ValueError):
+            adapter.validate_cycle_stdout("\n".join(self.valid_stdout().splitlines()[:-1]))
+
+    def test_stride176_manifest_and_qemu_csv_follow_fixed_contract(self):
+        manifest = adapter.fixed_manifest("memory-stride176-cycle-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {"scalar", "rocket", "saturn-x1"})
+        result = adapter.validate_cycle_stdout(self.valid_stride_stdout(), manifest)
+        self.assertEqual(result["row_count"], 35)
+        self.assertEqual([row["n"] for row in result["rows"][:7]], ["1"] * 7)
+        altered = manifest["measurement"]["csv_columns"]
+        manifest["measurement"]["csv_columns"] = altered[:-1]
+        with self.assertRaisesRegex(ValueError, "fixed"):
+            adapter.validate_manifest(manifest)
+
+    def test_verify_image_binds_overlay_and_accepted_bootbinary(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            stage = root / "stage"
+            stage.mkdir()
+            plan_path = stage / "plan.json"
+            plan_path.write_text("{}\n")
+            expected_overlay = b"reviewed overlay bytes"
+            expected_second_overlay = b"second overlay bytes"
+            rootfs, bootbinary = root / "rootfs.ext4", root / "boot.bin"
+            rootfs.write_bytes(b"rootfs artifact")
+            bootbinary.write_bytes(b"accepted boot artifact")
+            (root / "other-boot.bin").write_bytes(b"different boot artifact")
+            plan = {"image_id": "f" * 64,
+                    "expected_bootbinary_sha256": adapter.sha256(bootbinary),
+                    "runtime_sha256": "2" * 64,
+                    "overlay_sha256": {"root/saturn-generic-c/run.sh":
+                                        hashlib.sha256(expected_overlay).hexdigest(),
+                                       "root/saturn-generic-c/rvv-probe":
+                                        hashlib.sha256(expected_second_overlay).hexdigest()}}
+            extracted = []
+
+            def dump_overlay(command, **kwargs):
+                parts = command[2].split()
+                destination = Path(parts[-1])
+                extracted.append(destination)
+                payload = expected_overlay if parts[2].endswith("run.sh") else expected_second_overlay
+                destination.write_bytes(payload)
+                destination.chmod(0o500)
+                return mock.Mock(returncode=0)
+
+            with mock.patch.object(adapter, "verify_stage", return_value=plan), \
+                 mock.patch.object(adapter.subprocess, "run", side_effect=dump_overlay):
+                receipt = adapter.verify_image(stage, rootfs, bootbinary)
+            self.assertEqual(receipt["plan_sha256"], adapter.sha256(plan_path))
+            self.assertEqual(receipt["bootbinary_sha256"], plan["expected_bootbinary_sha256"])
+            self.assertEqual(receipt["overlay_sha256"], plan["overlay_sha256"])
+            self.assertEqual(len(set(extracted)), 2)
+
+            with mock.patch.object(adapter, "verify_stage", return_value=plan), \
+                 mock.patch.object(adapter.subprocess, "run", side_effect=dump_overlay):
+                with self.assertRaisesRegex(ValueError, "accepted bootbinary"):
+                    adapter.verify_image(stage, rootfs, root / "other-boot.bin")
+
+    def test_generic_guard_wraps_infrasetup_and_runworkload_with_lease(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            stage = root / "stage"
+            stage.mkdir()
+            worker = "i-06397d31ea48ce801"
+            platform_sha = "b" * 64
+            identity = {"workload_id": "memory-stride176-cycle-v1",
+                        "platform_sha256": platform_sha, "sample": 0}
+            plan = {"schema": "saturn-generic-c-stage-v1", "state": "staged-only-not-constructed",
+                    "image_id": "f" * 64, "name": "saturn-generic-c-test",
+                    "identity": identity, "worker_id": worker,
+                    "platform_path": "/private/platform-lock.json",
+                    "expected_bootbinary_sha256": "c" * 64,
+                    "runtime_sha256": "2" * 64}
+            plan_path = stage / "plan.json"
+            plan_path.write_text(json.dumps(plan, indent=2) + "\n")
+            rootfs, accepted_bootbinary = root / "rootfs.ext4", root / "base-boot.bin"
+            workload_bootbinary = root / "images" / "saturn-generic-c-test" / "saturn-generic-c-test-bin"
+            workload_bootbinary.parent.mkdir(parents=True)
+            rootfs.write_bytes(b"rootfs")
+            accepted_bootbinary.write_bytes(b"accepted boot bytes")
+            workload_bootbinary.write_bytes(b"accepted boot bytes")
+            image = {"image_id": plan["image_id"], "plan_sha256": adapter.sha256(plan_path),
+                     "runtime_sha256": plan["runtime_sha256"],
+                     "rootfs": str(rootfs), "rootfs_sha256": adapter.sha256(rootfs),
+                     "bootbinary": str(workload_bootbinary),
+                     "bootbinary_sha256": adapter.sha256(workload_bootbinary)}
+            image_path = stage / "image-receipt.json"
+            image_path.write_text(json.dumps(image))
+            plan["expected_bootbinary_sha256"] = adapter.sha256(accepted_bootbinary)
+            plan_path.write_text(json.dumps(plan, indent=2) + "\n")
+            image["plan_sha256"] = adapter.sha256(plan_path)
+            image_path.write_text(json.dumps(image))
+            checked = time.time()
+            preflight = {"read_only": True, "reservation_held_after_check": False,
+                         "platform_sha256": platform_sha, "checked_at": checked,
+                         "worker": {"idle": True, "instance_id": worker,
+                                    "agfi": adapter.AGFI, "driver_sha256": adapter.DRIVER_SHA}}
+            (stage / "preflight.json").write_text(json.dumps(preflight))
+            chipyard = root / "chipyard"
+            workload_dir = chipyard / "sims/firesim/deploy/workloads"
+            installed_dir = workload_dir / plan["name"]
+            installed_dir.mkdir(parents=True)
+            installed = {"benchmark_name": plan["name"], "workloads": [],
+                         "common_rootfs": str(rootfs),
+                         "common_bootbinary": str(workload_bootbinary)}
+            (workload_dir / (plan["name"] + ".json")).write_text(json.dumps(installed))
+            site = {"worker_id": worker, "chipyard_root": str(chipyard),
+                    "ssh_key": "/private/key", "known_hosts": "/private/known_hosts",
+                    "worker_ip": "192.0.2.10"}
+
+            class Lease:
+                def __init__(self):
+                    self.stdout = io.StringIO("SATURN_GENERIC_C_LEASE\n")
+                    self.stdin = io.StringIO()
+                def poll(self): return None
+                def wait(self, timeout=None): return 0
+                def terminate(self): pass
+
+            with mock.patch.object(adapter, "verify_stage", return_value=plan), \
+                 mock.patch.object(adapter, "verify_platform", return_value=site), \
+                 mock.patch.object(adapter.subprocess, "Popen", side_effect=lambda *args, **kwargs: Lease()), \
+                 mock.patch.object(adapter.subprocess, "run") as remote_check:
+                with adapter.generic_guard(stage, "infrasetup"):
+                    pass
+                self.assertEqual(json.loads((stage / "infrasetup-completion.json").read_text())["returncode"], 0)
+                image["bootbinary"] = str(accepted_bootbinary)
+                image_path.write_text(json.dumps(image))
+                with self.assertRaisesRegex(ValueError, "different bootbinary"):
+                    with adapter.generic_guard(stage, "runworkload"):
+                        pass
+                image["bootbinary"] = str(workload_bootbinary)
+                image_path.write_text(json.dumps(image))
+                with adapter.generic_guard(stage, "runworkload"):
+                    pass
+                self.assertEqual(json.loads((stage / "runworkload-completion.json").read_text())["returncode"], 0)
+                self.assertEqual(remote_check.call_count, 2)
+
+    def test_bundle_rejects_extra_members_before_elf_audit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "manifest.json").write_text(json.dumps(adapter.fixed_manifest()))
+            (root / "unexpected").write_text("x")
+            with self.assertRaisesRegex(ValueError, "members"):
+                adapter.verify_bundle(root)
+
+    def test_static_elf_verifier_checks_arch_and_dynamic_segment(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fake.elf"
+            data = bytearray(160)
+            data[:6] = b"\x7fELF\x02\x01"
+            data[16:18] = (2).to_bytes(2, "little")
+            data[18:20] = (243).to_bytes(2, "little")
+            data[32:40] = (64).to_bytes(8, "little")
+            data[54:56] = (56).to_bytes(2, "little")
+            data[56:58] = (1).to_bytes(2, "little")
+            data[64:68] = (1).to_bytes(4, "little")
+            path.write_bytes(data)
+            adapter.verify_static_riscv64_elf(path)
+            data[64:68] = (3).to_bytes(4, "little")
+            path.write_bytes(data)
+            with self.assertRaisesRegex(ValueError, "static"):
+                adapter.verify_static_riscv64_elf(path)
+
+    def test_execution_validates_staged_plan_receipt_and_postflight(self):
+        manifest = adapter.fixed_manifest()
+        worker = "i-06397d31ea48ce801"
+        platform_sha = "b" * 64
+        probe_sha = "a" * 64
+        identity = {"schema": "saturn-generic-c-run-v1", "workload_id": manifest["workload_id"],
+                    "manifest_sha256": "d" * 64, "platform_sha256": platform_sha,
+                    "worker_id": worker, "agfi": adapter.AGFI,
+                    "driver_sha256": adapter.DRIVER_SHA, "vlen_bits": 256, "dlen_bits": 128,
+                    "sample": 0, "nonce": "synthetic-test"}
+        plan = {"schema": "saturn-generic-c-stage-v1", "state": "staged-only-not-constructed",
+                "image_id": "f" * 64, "name": "saturn-generic-c-test",
+                "identity": identity,
+                "bundle": {"schema": "saturn-generic-c-intake-v1",
+                    "workload_id": manifest["workload_id"], "manifest_sha256": "d" * 64,
+                    "elf_sha256": {name: item["elf_sha256"]
+                                   for name, item in manifest["variants"].items()}},
+                "platform_sha256": platform_sha, "worker_id": worker,
+                "platform_path": "/private/platform.json",
+                "expected_bootbinary_sha256": "c" * 64,
+                "overlay_sha256": {"root/saturn-generic-c/rvv-probe": probe_sha},
+                "workload_sha256": "1" * 64, "runtime_sha256": "2" * 64,
+                "hwdb_sha256": "3" * 64, "adapter_sha256": "4" * 64}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            plan_path = root / "plan.json"
+            plan_path.write_text(json.dumps(plan, indent=2) + "\n")
+            on_disk_plan = adapter._strict_json(plan_path)
+            self.assertNotIn("stage_path", on_disk_plan)
+            image = {"image_id": plan["image_id"], "plan_sha256": adapter.sha256(plan_path),
+                     "bootbinary_sha256": plan["expected_bootbinary_sha256"],
+                     "workload_sha256": plan["workload_sha256"],
+                     "runtime_sha256": plan["runtime_sha256"],
+                     "overlay_sha256": plan["overlay_sha256"]}
+            checked_at = 1000.0
+            worker_status = {"idle": True, "instance_id": worker, "agfi": adapter.AGFI,
+                             "driver_sha256": adapter.DRIVER_SHA}
+            preflight = {"read_only": True, "reservation_held_after_check": False,
+                         "platform_sha256": platform_sha, "checked_at": checked_at,
+                         "worker": worker_status}
+            postflight = {"read_only": True, "reservation_held_after_check": False,
+                          "platform_sha256": platform_sha, "worker": worker_status}
+            completion = {"backend": "fpga", "task": "runworkload", "returncode": 0,
+                          "image_id": plan["image_id"], "worker_id": worker,
+                          "worker_lease_held": True, "agfi": adapter.AGFI,
+                          "driver_sha256": adapter.DRIVER_SHA, "vlen_bits": 256,
+                          "started_at": 1010.0, "finished_at": 1020.0}
+            guest = root / "guest"
+            (guest / "variants").mkdir(parents=True)
+            (guest / "identity.json").write_text(json.dumps(identity))
+            (guest / "job.status").write_text("0\n")
+            (guest / "collection.status").write_text("0\n")
+            for name, variant in manifest["variants"].items():
+                (guest / "variants" / (name + ".status")).write_text("0\n")
+                (guest / "variants" / (name + ".elf.sha256")).write_text(variant["elf_sha256"] + "  program\n")
+                (guest / "variants" / (name + ".stdout")).write_text(self.valid_stdout())
+            (guest / "probe.sha256").write_text(probe_sha + "  /root/rvv-probe\n")
+            (guest / "probe.txt").write_text("RVV_GATE_PASS\nRVV_GATE_VLEN_BITS=256\nRVV_GATE_FULL=0 RVV_GATE_TAIL=0\nRVV_GATE_CYCLE_BEFORE=10\nRVV_GATE_CYCLE_AFTER=20\n")
+            (guest / "cpuinfo.txt").write_text("processor : 0\nisa : rv64imafdcv\n")
+            (guest / "uname.txt").write_text("Linux test\n")
+            uart = "*** PASSED *** after 123 cycles\nreboot: Power down\n"
+            result = adapter.validate_execution(on_disk_plan, image, completion, preflight,
+                                                postflight, uart, guest)
+            self.assertEqual(result["status"], "correct-clean-shutdown")
+            self.assertFalse(result["hardware_cycle_semantics_verified"])
+
+            bad_image = dict(image, plan_sha256="0" * 64)
+            with self.assertRaisesRegex(ValueError, "image receipt"):
+                adapter.validate_execution(on_disk_plan, bad_image, completion, preflight,
+                                           postflight, uart, guest)
+
+            bad_postflight = dict(postflight, worker=dict(worker_status, agfi="wrong"))
+            with self.assertRaisesRegex(ValueError, "postflight"):
+                adapter.validate_execution(on_disk_plan, image, completion, preflight,
+                                           bad_postflight, uart, guest)
+
+            (guest / "probe.sha256").write_text("not-a-digest\n")
+            with self.assertRaisesRegex(ValueError, "malformed RVV probe hash"):
+                adapter.validate_execution(on_disk_plan, image, completion, preflight,
+                                           postflight, uart, guest)
+
+
+if __name__ == "__main__":
+    unittest.main()

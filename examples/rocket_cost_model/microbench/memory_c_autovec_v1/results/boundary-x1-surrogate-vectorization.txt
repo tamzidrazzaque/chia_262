@@ -1,0 +1,23 @@
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:18:1: note: vectorized 0 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:18:1: note: ***** Analysis failed with vector mode RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:18:1: note: ***** Skipping vector mode RVVM1QI, which would repeat the analysis for RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:19:1: note: vectorized 0 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:19:1: note: ***** Analysis failed with vector mode RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:19:1: note: ***** Skipping vector mode RVVM1QI, which would repeat the analysis for RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:20:1: missed: couldn't vectorize loop
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:20:1: missed: not vectorized: unsupported data-type
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:20:1: note: vectorized 0 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:20:1: note: ***** Analysis failed with vector mode RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:20:1: note: ***** Skipping vector mode RVVM1QI, which would repeat the analysis for RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: optimized: loop vectorized using variable length vectors
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: note: vectorized 1 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: missed: statement clobbers memory: vect__3.21_5 = .MASK_LEN_STRIDED_LOAD (src_9(D), 176, { 0, ... }, { -1, ... }, _6(D), _3, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: missed: statement clobbers memory: .MASK_LEN_STRIDED_STORE (dst_10(D), 176, vect__5.22_13, { -1, ... }, _3, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: missed: statement clobbers memory: vect__3.21_22 = .MASK_LEN_STRIDED_LOAD (vectp_src.19_18, 176, { 0, ... }, { -1, ... }, _6(D), _31, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: missed: statement clobbers memory: .MASK_LEN_STRIDED_STORE (vectp_dst.23_25, 176, vect__5.22_24, { -1, ... }, _31, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: note: ***** Analysis failed with vector mode VOID
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:22:1: optimized: loop vectorized using variable length vectors
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:22:1: note: vectorized 1 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:22:1: missed: statement clobbers memory: vect__3.33_22 = .MASK_LEN_STRIDED_LOAD (vectp_src.31_14, 176, { 0, ... }, { -1, ... }, _6(D), _31, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:22:1: missed: statement clobbers memory: .MASK_LEN_STRIDED_STORE (vectp_dst.35_26, 176, vect__5.34_24, { -1, ... }, _31, 0);
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:22:1: note: ***** Analysis failed with vector mode VOID

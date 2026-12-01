@@ -19,6 +19,10 @@ import tarfile
 import tempfile
 import uuid
 
+from examples.rocket_cost_model.saturn_spec.staging import CYCLE_PROTOCOL, verify_static_riscv64_elf
+
+CYCLE_WRAPPER_SHA256 = '026a3c4f7abcbef4bf4b8f91f2ef263bde2572eb576a4e7a04f67d81e781dc00'
+
 
 def env(name: str, default: str | None = None) -> str:
     value = os.environ.get(name, default)
@@ -93,6 +97,11 @@ def main() -> None:
     sample = os.environ.get('SATURN_SAMPLE', '0')
     if phase not in ('baseline', 'search', 'confirmation', 'holdout') or not sample.isdigit():
         raise ValueError('invalid paired measurement phase/sample')
+    cycle_wrapper = Path(env('SATURN_CYCLE_WRAPPER')).resolve()
+    verify_static_riscv64_elf(cycle_wrapper)
+    cycle_wrapper_sha256 = hashlib.sha256(cycle_wrapper.read_bytes()).hexdigest()
+    if cycle_wrapper_sha256 != CYCLE_WRAPPER_SHA256:
+        raise ValueError('cycle wrapper does not match the accepted prebuilt artifact')
     deadline = os.environ.get('SATURN_RUN_MAX_SECONDS')
     watchdog_deadline_args = ''
     if deadline is not None:
@@ -112,6 +121,7 @@ def main() -> None:
     local_tar = work / "bundle.tar"
     with tarfile.open(local_tar, "w") as archive:
         archive.add(bundle, arcname="bundle")
+        archive.add(cycle_wrapper, arcname="cycle-exec")
     remote_tar = f"{incoming}/bundle.tar"
     ssh(host, key, f"test ! -e {shlex.quote(stage)} && mkdir -p -m 700 {shlex.quote(incoming)} {shlex.quote(verified)}")
     if local:
@@ -130,7 +140,8 @@ PY={shlex.quote(root + '/.venv/bin/python')}
 tar -xf {shlex.quote(remote_tar)} -C {shlex.quote(incoming)}
 $PY -m examples.rocket_cost_model.saturn_spec intake --bundle {shlex.quote(incoming + '/bundle')} --manifest-sha256 {manifest_sha} --verified-root {shlex.quote(verified)} --platform {shlex.quote(lane + '/platform-lock.json')}
 SNAP={shlex.quote(verified + '/' + manifest_sha)}
-$PY -m examples.rocket_cost_model.saturn_spec stage --snapshot "$SNAP" --platform {shlex.quote(lane + '/platform-lock.json')} --out {shlex.quote(stage)} --phase {phase} --sample {sample} --scratch-mib 1024
+printf '%s  %s\\n' {cycle_wrapper_sha256} {shlex.quote(incoming + '/cycle-exec')} | sha256sum -c -
+$PY -m examples.rocket_cost_model.saturn_spec stage --snapshot "$SNAP" --platform {shlex.quote(lane + '/platform-lock.json')} --out {shlex.quote(stage)} --phase {phase} --sample {sample} --scratch-mib 1024 --cycle-wrapper {shlex.quote(incoming + '/cycle-exec')}
 source {shlex.quote(root + '/chipyard-saturn-19a07f6/env.sh')}
 cd {shlex.quote(root + '/chipyard-saturn-19a07f6/software/firemarshal')}
 export PATH={shlex.quote(root + '/chipyard-saturn-19a07f6/.conda-env/bin')}:$PATH
@@ -210,6 +221,14 @@ fi
     receipt = json.loads(output.split(marker + '\n', 1)[1])
     if receipt.get('identity', {}).get('bundle_sha256') != manifest_sha:
         raise ValueError('manager returned a different bundle receipt')
+    if receipt.get('identity', {}).get('protocol') != CYCLE_PROTOCOL or \
+            receipt.get('identity', {}).get('cycle_wrapper_sha256') != CYCLE_WRAPPER_SHA256 or \
+            receipt.get('cycle_wrapper_sha256') != CYCLE_WRAPPER_SHA256 or \
+            type(receipt.get('workload_invocation_target_cycles')) is not int or \
+            receipt['workload_invocation_target_cycles'] <= 0 or \
+            type(receipt.get('whole_boot_simulation_cycles')) is not int or \
+            receipt['whole_boot_simulation_cycles'] <= 0:
+        raise ValueError('manager receipt lacks the admitted workload-cycle protocol and positive workload cycles')
     (work / "candidate-receipt.json").write_text(json.dumps(receipt, indent=2) + '\n')
 
 

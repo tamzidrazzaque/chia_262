@@ -95,12 +95,15 @@ def main():
     metadata = request['artifact']
     artifact = SaturnBundle((args.incoming / 'artifact.tar').read_bytes(), **metadata)
     unpack(artifact, args.incoming / 'bundle')
-    candidate = {**request['proposal'], 'bundles': {request['policy']['scope']: str(args.incoming / 'bundle')}}
+    candidate = {**request['proposal'], 'compiler_evidence': artifact.compiler_evidence,
+                 'bundles': {request['policy']['scope']: str(args.incoming / 'bundle')}}
     config = {key: request[key] for key in ('address', 'task_root', 'policy', 'baseline')}
     if request.get('max_guest_seconds') is not None:
         config['max_guest_seconds'] = request['max_guest_seconds']
     if request.get('manager_lane'):
         config['manager_lane'] = request['manager_lane']
+    if request.get('cycle_wrapper'):
+        config['cycle_wrapper'] = request['cycle_wrapper']
     config['candidates'] = [candidate]
     publish_json(args.incoming / 'config.json', config)
     try:

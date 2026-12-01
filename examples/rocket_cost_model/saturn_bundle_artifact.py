@@ -12,6 +12,7 @@ import io
 import json
 from pathlib import Path
 import tarfile
+import re
 
 
 def digest(data: bytes) -> str:
@@ -26,9 +27,29 @@ class SaturnBundle:
     archive_sha256: str
     manifest_sha256: str
     executable_sha256: str
+    compiler_evidence: dict = field(default_factory=dict)
+    compiler_evidence_sha256: str = ''
+
+
+def evidence_digest(value: dict) -> str:
+    """Hash the small sanitized evidence sidecar independently of SPEC bytes."""
+    if not isinstance(value, dict) or set(value) - {
+            'profile', 'cost_trace', 'profitability_boundary', 'codegen',
+            'correctness', 'review_feedback', 'target_input_identity'}:
+        raise ValueError('unsupported compiler-evidence fields')
+    encoded = json.dumps(value, sort_keys=True, separators=(',', ':')).encode()
+    if len(encoded) > 16384:
+        raise ValueError('compiler evidence exceeds the bounded sidecar size')
+    if re.search(rb'(?<![A-Za-z0-9])/(?:home|scratch|tmp|mnt|nscratch)/|[A-Za-z]:\\', encoded):
+        raise ValueError('compiler evidence must not contain local paths')
+    return digest(encoded)
 
 
 def _members(artifact: SaturnBundle) -> dict[str, bytes]:
+    expected_evidence_sha = evidence_digest(artifact.compiler_evidence)
+    if artifact.compiler_evidence_sha256 != expected_evidence_sha and not (
+            not artifact.compiler_evidence and not artifact.compiler_evidence_sha256):
+        raise ValueError('compiler evidence sidecar digest mismatch')
     if digest(artifact.archive) != artifact.archive_sha256:
         raise ValueError('bundle transport archive changed')
     files = {}
@@ -65,7 +86,7 @@ def artifact_role(artifact: SaturnBundle) -> str:
     return json.loads(_members(artifact)['manifest.json'])['role']
 
 
-def pack(bundle: Path) -> SaturnBundle:
+def pack(bundle: Path, compiler_evidence: dict | None = None) -> SaturnBundle:
     """Package regular files and validate every member against the manifest."""
     manifest_data = (bundle / 'manifest.json').read_bytes()
     manifest = json.loads(manifest_data)
@@ -77,8 +98,10 @@ def pack(bundle: Path) -> SaturnBundle:
             if path.is_file():
                 archive.add(path, arcname=path.relative_to(bundle).as_posix(), recursive=False)
     data = buffer.getvalue()
+    evidence = compiler_evidence or {}
     artifact = SaturnBundle(data, digest(data), digest(manifest_data),
-                            manifest['files_sha256'][manifest['executable']])
+                            manifest['files_sha256'][manifest['executable']],
+                            evidence, evidence_digest(evidence))
     _members(artifact)
     return artifact
 
@@ -99,4 +122,6 @@ def unpack(artifact: SaturnBundle, destination: Path) -> dict:
             'role': json.loads(files['manifest.json'])['role'],
             'executable_sha256': artifact.executable_sha256,
             'archive_sha256': artifact.archive_sha256,
+            'compiler_evidence': artifact.compiler_evidence,
+            'compiler_evidence_sha256': artifact.compiler_evidence_sha256 or evidence_digest(artifact.compiler_evidence),
             'member_count': len(files)}

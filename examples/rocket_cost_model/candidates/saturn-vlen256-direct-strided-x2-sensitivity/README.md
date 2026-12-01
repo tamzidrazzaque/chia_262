@@ -5,8 +5,9 @@ layers on the reviewed direct-strided request-category prototype and changes
 only `RISCV_SATURN_STRIDED_REQUEST_COST_COEFFICIENT` from 1 to 2. The
 coefficient is an abstract GCC-cost sensitivity, not a conversion from target
 cycles. The local result is a real code-generation change and a successful
-test-size QEMU correctness check, but the x2 variant is not a recommended
-coefficient or a hardware candidate.
+test-size QEMU correctness check. Treat x2 as an exploratory hardware
+candidate: the generated scalar code may be faster or slower on the full NAB
+workload, and static vectorization counts do not decide that question.
 
 ## Evidence
 
@@ -57,10 +58,21 @@ under QEMU user-mode 8.2.2 (`rv64,v=true,vlen=256,elen=64`) and the official
 This is test-size functional evidence, not official `runcpu` validation or
 target performance.
 
-This is a strong causal code-generation result, but it is adverse for the
-current goal: the x2 coefficient removes Saturn vector execution from these
-strided regions. It should not enter the manager lane or be treated as an
-improvement without an independently justified hardware cost and workload
-cycle result. Preserve x2 as a sensitivity demonstrating that the hook changes
-compiler decisions; keep x1 neutral as the attribution control. Do not convert
-the memory microbenchmark's cycle ratios into this GCC coefficient.
+This is a strong causal code-generation result: the x2 coefficient removes
+some Saturn vector execution from these strided regions. That is neither a
+performance win nor a performance loss by itself. The stride-176 hardware
+screen found cases where scalar memory operations beat their vector
+counterparts, which makes the scalarized candidate worth measuring on the
+actual NAB workload. Those hot, small-footprint measurements justify the
+direction of an exploratory test, but they do not calibrate coefficient 2.
+Keep x1 as the immediate attribution control, compare x2 with stock as well,
+and use target workload-invocation cycles to decide what happened. Do not
+convert microbenchmark cycle ratios into GCC cost units.
+
+The local sensitivity is not yet manager-admissible: it lacks the v2 role-3
+compiler snapshot and official SPEC validation transcript required by the
+existing intake. Complete those provenance gates with the standard structural
+candidate and bundle helpers before a single F2 pilot. Leave the ambiguous
+busy FireSim worker untouched; use only a separately idle worker after fresh
+preflight. Preserve the known code-generation and QEMU results even if target
+cycles show no benefit.

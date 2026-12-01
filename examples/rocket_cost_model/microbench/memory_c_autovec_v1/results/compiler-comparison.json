@@ -1,0 +1,136 @@
+{
+  "schema": "saturn-c-memory-kernel-compiler-comparison-v1",
+  "evidence_status": "initial runtime-count QEMU/codegen screen; x1 surrogate and x2 came from different compiler builds. Use candidates/saturn-memory-cost-profile-v1/same-compiler-profile-screen.json for matched fixed-trip results.",
+  "runtime_trip_count_kernel": {
+    "qemu_correctness": {
+      "passed": 60,
+      "cases": 60,
+      "held_out_n": [
+        16384
+      ],
+      "no_timing": true
+    },
+    "vectorization": {
+      "scalar": {
+        "contiguous": false,
+        "indexed": false,
+        "strided176": false
+      },
+      "rocket": {
+        "contiguous": true,
+        "indexed": true,
+        "strided176": true
+      },
+      "x1_surrogate": {
+        "contiguous": true,
+        "indexed": true,
+        "strided176": true
+      },
+      "x2_exact": {
+        "contiguous": true,
+        "indexed": true,
+        "strided176": true
+      }
+    },
+    "same_runtime_elf_x1_surrogate_x2_exact": true,
+    "same_kernel_assembly_x1_surrogate_x2_exact": true,
+    "instructions": {
+      "contiguous": "vle32.v/vadd.vv/vse32.v; e32,m1; VLMAX=8 at VLEN256",
+      "indexed": "index vle32.v + vwsll.vi + vluxei64.v + vadd.vv + vse32.v; e32,m1; VLMAX=8 at VLEN256",
+      "strided176": "vlse32.v + vadd.vv + vse32.v; e32,mf2; VLMAX=4 at VLEN256"
+    },
+    "direct_strided_estimated_lanes_and_cost": {
+      "x1_surrogate": {
+        "cnunits": 4,
+        "request_surrogate": "4 scalar_load units"
+      },
+      "x2_exact": {
+        "cnunits": 4,
+        "request_category": "vector_strided_request_load",
+        "coefficient": 2,
+        "cost_units": 8
+      },
+      "runtime_vl": "dynamic min(AVL,VLMAX), not measured in QEMU"
+    },
+    "performance": "not measured; no target dispatch because x1-surrogate and x2 runtime ELF hashes are identical"
+  },
+  "fixed_trip_both_strided_kernel": {
+    "source": "src/fixed_strided_boundary.c",
+    "source_sha256": "286b3df792e69ede1738cb7e9c2c83abbf247608699c179f171e6d8961b81f05",
+    "trip_counts": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "final_assembly_rvv_decisions": {
+      "scalar": {
+        "1": false,
+        "2": false,
+        "4": false,
+        "8": false,
+        "16": false
+      },
+      "rocket": {
+        "1": false,
+        "2": false,
+        "4": false,
+        "8": false,
+        "16": true
+      },
+      "x1_surrogate": {
+        "1": false,
+        "2": false,
+        "4": false,
+        "8": true,
+        "16": true
+      },
+      "x2_exact": {
+        "1": false,
+        "2": false,
+        "4": false,
+        "8": false,
+        "16": false
+      }
+    },
+    "n8_cost_trace": {
+      "x1_surrogate": {
+        "estimated_vf": 8,
+        "scalar_iteration_cost": 3,
+        "vector_iteration_cost": 18,
+        "strided_load_cost": 8,
+        "strided_store_cost": 8,
+        "final_assembly": "RVV"
+      },
+      "x2_exact": {
+        "estimated_vf": 8,
+        "scalar_iteration_cost": 3,
+        "vector_iteration_cost": 34,
+        "strided_load_cost": 16,
+        "strided_store_cost": 16,
+        "rejection": "34/3 >= VF 8",
+        "final_assembly": "scalar"
+      }
+    },
+    "n16_final_assembly": "x1-surrogate RVV; x2-exact scalar. x2 vectorizer report states zero fixed-trip loops vectorized through this range.",
+    "qemu_correctness": {
+      "passed": 4,
+      "cases": 4,
+      "per_checker_sha256": {
+        "scalar": "dc665b2c62a8fc8c7d8a38e7f7aa6131e5d6791ca73c5073f35dd41d9dd46634",
+        "rocket": "3d3cde7b4475cccee15f920a82732cf0fa215916badb4d6ef0a580c17e9c88c2",
+        "x1-surrogate": "3ed23713716d97ff450d6ce32d52f2ad9e27faa7cd97ce1098318d84b2376b23",
+        "x2-exact": "207b4049bd50724982a6699e50443375cd93dc78d97e4013f263adae1d446e32"
+      }
+    },
+    "causal_limit": "Potential decision boundary only; not attributed to coefficient due x1 cc1 SHA mismatch.",
+    "assembly_config": {
+      "n8_x1_surrogate": "vsetivli AVL=8,e8,mf4; vlse32.v/vsse32.v use EEW32 with effective EMUL=m1; vector add e32,m1",
+      "n16_rocket": "e32,m1 with runtime AVL; at VLEN256 the loop can process at most 8 elements per vector body",
+      "n8_n16_x2_exact": "scalar lw/addw/sw; no RVV op in final function assembly"
+    }
+  },
+  "next_gate": "Run the hash-bound FireSim fixed-trip pilot on the three distinct binaries; runtime-count x1/x2 ELFs are identical and have no target comparison.",
+  "no_cycles_to_gcc_cost_conversion": true
+}

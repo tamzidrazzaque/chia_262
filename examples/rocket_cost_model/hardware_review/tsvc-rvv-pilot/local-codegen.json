@@ -1,0 +1,47 @@
+{
+  "schema": "saturn-tsvc-rvv-local-codegen-v1",
+  "upstream": {
+    "repository": "https://github.com/nthu-pllab/tsvc_rvv",
+    "commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "vendored": false
+  },
+  "compiler": {
+    "version": "GCC 15.1.0",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0"
+  },
+  "roles": {
+    "scalar": {"sha256": "ba6afcf298d8ba8814cd6ef1aea724197ab03c5a787d0c83be2d84b3c28f9680", "flags": ["-mtune=rocket", "-fno-tree-loop-vectorize", "-fno-tree-slp-vectorize"]},
+    "stock": {"sha256": "4c9969d8c8c86120f180f9c9fdb4e2d4d777c49c30f4c2cd42f5ec3110f07745", "flags": ["-mtune=rocket"]},
+    "saturn": {"sha256": "a58d080afa1e48c0ed067fe795ff9ab265e9798dbc9a1cc9f08e88add43102cf", "flags": ["-mtune=saturn-refv256d128"]},
+    "bypass": {"sha256": "356afd4fcc6f556dec97b67b534dac76a0dab4390a80b40484b56eb0a37bcbe0", "flags": ["-mtune=saturn-refv256d128", "VEC_BYPASS=1"]},
+    "intrinsic_reference": {"separate_binary": false, "uses": "saturn", "functions": ["s000_ref", "s1111_ref"]}
+  },
+  "kernels": {
+    "s000": {
+      "scalar_vectorized": false,
+      "stock_saturn_bypass_vectorized": true,
+      "stock_saturn_bypass_normalized_asm_sha256": "79f88cf31ed49b1b1f16c1229c54c77e021c44d2d763bb3720258244fa870fb3",
+      "saturn_assembly": "e32,m1 contiguous load, vector add, contiguous store"
+    },
+    "s1111": {
+      "scalar_vectorized": false,
+      "stock_saturn_bypass_vectorized": true,
+      "stock_saturn_bypass_normalized_asm_sha256": "f37783848cfdabb6c94a167a304ea90bc632d625f8090520a0f39e8d7e073f54",
+      "saturn_assembly": "e32,m1; 3 loads, FP add/multiply/FMA, vsse32.v stride-2 store"
+    },
+    "s000_ref": {
+      "vector_loop_instruction_count": 8,
+      "vector_loop_sha256": "1e49059cfc74bae92ab5cb10b133ec2679447290fbce26a1f0163fcd122f03d8",
+      "configuration": "dynamic AVL, e32,m8; vfadd.vf"
+    },
+    "s1111_ref": {
+      "vector_loop_instruction_count": 17,
+      "vector_loop_sha256": "abc0bee3d9f6ae0b3ef6c247187c2501c4ddec6596a37355440d11bc0b249784",
+      "configuration": "dynamic AVL, e32,m8; vfmul.vv, 4 vfmacc.vv, vsse32.v at 8-byte stride"
+    }
+  },
+  "held_out": ["s242", "s4115"],
+  "runtime_correctness": "not run",
+  "target_cycles": "not run"
+}

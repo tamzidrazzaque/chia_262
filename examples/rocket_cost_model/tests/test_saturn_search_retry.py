@@ -10,7 +10,11 @@ from examples.rocket_cost_model import saturn_search_loop as loop
 
 def test_failed_measurement_can_be_retried(tmp_path):
     baseline = dict(platform_sha256="p", agfi="a", driver_sha256="d",
-                    vlen_bits=256, input_id="mcf", cycles=100)
+                    vlen_bits=256, input_id="mcf",
+                    protocol="riscv-rdcycle-process-v1", cycle_wrapper_sha256="a" * 64,
+                    target_cycle_counter="rdcycle",
+                    workload_invocation_target_cycles=100,
+                    whole_boot_simulation_cycles=1000)
     queue = tmp_path / "queue"
     queue.mkdir()
     (queue / "3.24.json").write_text(json.dumps({"candidate_id": "3.24"}))
@@ -18,7 +22,8 @@ def test_failed_measurement_can_be_retried(tmp_path):
     baseline_path.write_text(json.dumps(baseline))
     state = tmp_path / "state.json"
     elf = hashlib.sha256(b'program fixture').hexdigest()
-    state.write_text(json.dumps({"baseline": baseline, "candidates": [
+    state.write_text(json.dumps({"baseline": {**baseline,
+        "workload_invocation_cycles": baseline["workload_invocation_target_cycles"]}, "candidates": [
         {"candidate_id": "3.10", "status": "rejected", "executable_sha256": elf}]}))
     calls = []
 
@@ -36,7 +41,9 @@ def test_failed_measurement_can_be_retried(tmp_path):
             bundle_hash = loop._digest(work / 'bundle/3-saturn-aware/manifest.json')
             (work / "candidate-receipt.json").write_text(json.dumps({
                 "status": "correct", "backend": "fpga", "identity": {**baseline, "role": "3-saturn-aware", "bundle_sha256": bundle_hash},
-                "whole_boot_simulation_cycles": 90,
+                "workload_invocation_target_cycles": 90,
+                "whole_boot_simulation_cycles": 990,
+                "cycle_wrapper_sha256": "a" * 64, "target_cycle_counter": "rdcycle",
                 "executable_sha256": elf,
                 "collected_sha256": {"result/executable.sha256": elf}}))
 
@@ -46,4 +53,6 @@ def test_failed_measurement_can_be_retried(tmp_path):
     with patch.object(loop, "_run_hook", hook):
         loop.run(args)
     assert calls == ["prepare", "measure"]
-    assert json.loads(state.read_text())["candidates"][-1]["cycles"] == 90
+    completed = json.loads(state.read_text())["candidates"][-1]
+    assert completed["workload_invocation_cycles"] == 90
+    assert completed["whole_boot_simulation_cycles"] == 990

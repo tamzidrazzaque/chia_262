@@ -1,0 +1,24 @@
+{
+  "schema": "saturn-memory-cost-profile-v1",
+  "package_status": "built-and-locally-validated-target-pilot-pending",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "gcc_archive_sha256": "b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+  "structural_manifest": "structural-model.json",
+  "structural_patch": "flattened-saturn-memory-cost-profile-v1.patch",
+  "profile_schema": "profile.schema.json",
+  "profiles": [
+    "profile-x1.json",
+    "profile-x2.json"
+  ],
+  "profile_helper": "profile.py",
+  "tests": [
+    "tests/test_profile.py"
+  ],
+  "limitations": [
+    "No official SPEC build or validation was run for this package.",
+    "Stride-176 FireSim timing is pending; no cycle claim is available yet.",
+    "No conversion from measured cycles to GCC cost units is claimed.",
+    "SPEC/CHIA profile injection remains to be integrated."
+  ],
+  "profile_model": "cost-profile-model.json"
+}

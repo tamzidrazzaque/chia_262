@@ -19,15 +19,15 @@ candidate passed the existing 1% numerical output validator, but its output is
 not byte-identical: one numeric value differs slightly. This is preliminary
 feedback, not a confirmed regression or improvement. Whole-boot counts were
 37,599,367,577 and 38,062,468,292 respectively and are not the primary metric.
-The worker is idle after the pilot; its available space is below the 5-GiB
-guest-construction threshold. Do not dispatch a duplicate V5 run or touch the
-active Cactu task on worker 2. Pilot provenance and limitations are recorded in
-[SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md).
+The V5 pilot worker passed postflight. A fresh read-only manager audit found
+the former Cactu worker still has an orphaned FireSim process after its manager
+stage ended rc=1; the separate accepted worker is idle with about 50.65 GB free.
+The orphan was reclaimed through the reviewed exact-process cleanup helper;
+postflight found zero drivers/screens and passed idle preflight. Do not dispatch
+until another fresh preflight. Pilot provenance and limitations are
+recorded in [SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md).
 
-The existing Cactu task remains assigned to worker 2; leave it untouched and
-check its live task handle before any worker operation. Worker 1 is the separate
-characterization/NAB worker and must be freshly preflighted and exclusively
-leased for each task. The bounded VL1 readback has now completed: repeats 0–6
+The bounded VL1 readback has now completed: repeats 0–6
 matched the QEMU reference and repeat 7 returned 200002 instead of 200001; the
 guest then logged a sync Oops and stopped producing output. That failed
 diagnostic is preserved privately, is not a timing result, and received no
@@ -61,8 +61,9 @@ compiler-development effort on one FP rule.
 
 Continue from the completed Stock/V4/width-only/V5 local comparison, targeted
 FP characterization, the single stock-versus-width-only/V5-equivalent NAB
-pilot, the memory screen and the existing Cactu task without restarting
-completed work. The latest local result is documented in
+pilot and the memory screen without restarting completed work. Cactu is
+deferred; its failed manager stage and orphaned simulator were preserved, then
+the orphan was reclaimed with the reviewed cleanup helper. The latest local result is documented in
 [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md): V5 and
 width-only produce the same NAB ELF, so do not dispatch another run for that
 executable. The first FP suite attempt failed an output check; its partial data
@@ -84,6 +85,54 @@ Sanitized per-suite target measurements are cataloged by
 [`hardware_review/characterization/index.json`](hardware_review/characterization/index.json);
 individual suite summaries remain the source of truth and state their own
 failure and interpretation limits.
+
+## Workload transition: TSVC-RVV pilot
+
+SPEC2017 remains preserved as prior evidence, but it is no longer the primary
+calibration workload. MCF is dominated by irregular graph and pointer behavior;
+NAB exercises relevant FP and memory code but does not make the dynamic weight
+of changed loops easy to interpret. These limits make a controlled loop suite a
+better next development workload, while larger workloads remain reserved for
+later validation.
+
+Pilot the upstream [TSVC-RVV suite](https://github.com/nthu-pllab/tsvc_rvv) at
+commit `70718d5eaf03e8112be95d1f7439f81278f13881`. Preserve its license if
+vendored. First prove its Linux ABI, accepted-image `cycle` counter, per-kernel
+timing boundary, checksum behavior, and clean shutdown on Saturn. Its README's
+wall-clock mode is not a performance metric. Use `SIMULATOR=1` and `USE_CYCLE`
+only after disassembly and a target smoke test verify the CSR read; include a
+serialization/control experiment to bound measurement overhead. Initialization
+and checksum work are outside the suite's current timing region, while loop
+bodies and `dummy` calls are inside it.
+
+For each selected kernel, keep ISA, optimization, input seed, trip count and
+measurement wrapper identical across these roles: scalar (`tsvc_novec`), stock
+GCC, Saturn-tuned GCC, cost-model-bypass capability control, and a correctness-
+audited intrinsic reference. Treat bypass as removal of profitability vetoes,
+not a legality override. Intrinsic code is a comparison point, not a Saturn
+optimum. Audit chosen references before using them: upstream contains at least
+two loops (`s000_ref`, `s4115_ref`) that use an uninitialized `vl` in the loop
+increment before assigning it in the body. Fix only in a private derived copy,
+record the patch and retain upstream untouched. The built-in correctness
+checker compares checksums, not every output element; strengthen validation for
+the pilot where practical.
+
+The suite provides FP32, LMUL1/2/4/8 intrinsic variants and fixed default
+problem sizes (LEN_1D=32000, LEN_2D=256), but no runtime short-trip selector and
+no FP64 coverage. Keep the existing custom C kernels for integer, FP64, and
+hardware mechanisms the suite does not represent. Use targeted kernels to
+probe short-trip and stride boundaries; reserve `s242` and at least one memory
+kernel from coefficient tuning as held-out validation. Do not conflate a
+failure of code generation with an unprofitable compiler decision: compare the
+default vectorizer with the bypass control and inspect diagnostics and assembly
+before interpreting timing.
+
+Only after the target pilot produces reliable per-kernel cycle receipts and
+correctness evidence should TSVC-RVV become the primary CHIA calibration
+workload. Then optimize cost representations and coefficients against selected
+development kernels, using held-out kernels for validation. Keep SPEC/other
+larger workloads for independent generalization tests and avoid expensive SPEC
+searches during initial calibration.
 
 ## Parallel development workstreams
 
@@ -436,12 +485,14 @@ bound is a prediction, not a measurement; actual results may show overlap,
 startup, or other effects that make the bound inadequate. State these limits
 when using the measurements to calibrate a GCC decision.
 
-Develop and locally validate this suite while the existing Cactu task keeps its
-current budget on its worker. Do not dispatch on or interrupt the Cactu worker.
-Run on a separate idle matching worker only after fresh preflight; keep exclusive
-worker ownership and preserve all receipts. If the separate worker is
-unavailable, continue local/compiler and hardware-analysis work without
-restarting Cactu or rebuilding the platform.
+Defer Cactu until a development workload shows a meaningful performance
+improvement; then revisit it as a generalization test. Its prior role-2 manager
+stage ended with return code 1 and left an orphaned simulator. The designated
+hardware operator must safely reclaim that worker after rechecking the exact
+process and preserving its evidence, without deleting Cactu artifacts. Keep both
+accepted workers productive: run independent characterization and application
+evaluation in parallel on separate workers after fresh preflight and exclusive
+leases; one task at a time per worker.
 
 Treat active-VL costing as a distinct later hypothesis. V5 first compares
 consistent VLEN256 capacity-based estimates against V4 and a width-only control;
@@ -449,13 +500,16 @@ it must not add an active-VL multiplier. If the assembly/cost trace shows that
 the full-capacity assumption is material, use the microbench data to design a
 separate active-VL ablation rather than folding it into V5.
 
-For application importance, investigate existing counters/tools without
-changing the accepted image. The frozen kernel has `CONFIG_RISCV_PMU` disabled
-and the minimal guest has no `perf`; user `rdinstret` was readable in a probe,
-but an invocation-wide count is not a function profile. Keep profile builds
-separate from measured builds if instrumentation changes code. If function-
-level target cycles cannot be collected on this image, report hotness as
-unknown; static counts and whole-workload cycles are not a function profile.
+For application importance, use existing counters/tools without changing the
+accepted image. The frozen kernel has `CONFIG_RISCV_PMU` disabled and the minimal
+guest has no `perf`; user `rdinstret` is invocation-wide, not a function profile.
+No NAB `.gcda`, `.gcov`, `gmon.out`, or `perf.data` currently exists. The pinned
+GCC 15.1 cross-toolchain includes matching `gcov`/`gcov-dump`; use a separate
+`-fprofile-arcs -ftest-coverage -fprofile-update=atomic` build on the same SPEC
+input under QEMU. Keep its binary and counters separate from performance runs:
+coverage counts estimate function/loop execution frequency, not cycles. Treat
+test-size counts as preliminary and use train/reference input if they are not
+representative.
 
 Where useful, characterize dependent and independent work separately, warm up
 appropriately, validate outputs, and amortize timing overhead. Batch small
@@ -523,9 +577,10 @@ attempt. Program crashes, wrong outputs and timeouts are not samples to rerun
 until one passes; investigate or reject the candidate. Never use a retry to
 overwrite a failed result or silently change a frozen component.
 
-**Deliverable:** predicted-versus-observed code evidence, correctness and repeated
-paired target results for one mechanism. Improvement, no effect and regression
-are reportable outcomes; only supported improvements are claimed as wins.
+**Deliverable:** predicted-versus-observed code evidence, correctness, and an
+initial workload-invocation-cycle pilot for one mechanism. Improvement, no
+meaningful change, and regression are reportable outcomes. Repeat only a
+promising result or when the first measurement is inconclusive.
 
 ## Phase 5: connect the agent loop to the validated representation
 
@@ -535,9 +590,13 @@ Use two iteration rates:
   base and relevant workload evidence, propose one modeling hypothesis, and
   implement a reviewed versioned patch. Independent review checks semantics,
   counts, units, legality, predicted changes and regression scope.
-- **Calibration iteration:** within a fixed validated model, a bounded proposer
-  chooses its declared numeric coefficients. Existing CHIA tasks build, inspect,
-  validate, deduplicate and measure; structured feedback drives the next proposal.
+- **Calibration iteration:** within one validated compiler that exposes reusable
+  bounded memory-cost options, a proposer chooses a hash-bound profile for setup,
+  issue and request coefficients. Do not rebuild GCC for each profile; rebuild
+  the SPEC executable, validate correctness, and measure only distinct candidates.
+  Feed prior GCC cost traces, profitability boundaries, assembly diffs, correctness
+  outcomes, application cycles and reviewer feedback into the next proposal, with
+  a concrete explanation of how each result selects the next sensitivity.
 
 Do not repeat the 28-agent investigation for every candidate. Reuse citations
 and fetch deeper source context when needed. The bounded measurement-side
@@ -593,19 +652,24 @@ postflight; its 4,035,591,947 cycles are whole-boot cycles. The sanitized
 per-case report is linked below. The first config-transfer stage was rejected before contacting the
 worker because an SSH startup banner contaminated YAML; it is preserved
 separately and contributed no timing data. V5 and width-only NAB ELFs are
-identical, so do not schedule a second V5 run. Keep Cactu running on its existing worker.
-Develop and test the isolated memory costing path while target tasks run
-sequentially.
+identical, so do not schedule a second V5 run. The Cactu manager stage ended
+with return code 1 after 17,979 seconds; it had no watchdog cleanup receipt, so
+watchdog attribution remains an inference. The matching simulator orphan was
+confirmed and stopped with the reviewed exact-job helper; postflight verified
+the worker idle. Preserve Cactu artifacts and do not restart that workload yet.
+Use both accepted workers for separate, admitted application and
+characterization tasks after fresh preflight. Develop and test the isolated
+memory costing path while target tasks run sequentially per worker.
 
 | Package | Current work | Exit evidence |
 |---|---|---|
 | Compiler comparison | Complete locally with stock/tune-only/V4/width-only/V5 traces; V5 and width-only are code-identical. Stage only the distinct width-only ELF for hardware. | Exact build/patch/ELF identities, correctness, costs/thresholds, generated code and documented non-cost hook reach. |
 | FP characterization | Complete for the current v6 suite. Correct multiply data suggests a one-group throughput plateau by four independent chains; two-group eight-chain adjusted regressions are subtraction-sensitive because raw 4/8-chain distributions overlap. Do not debug add/FMA further without a specific experiment. | Preserve raw and adjusted per-case rates, within-boot variability, failure counts, and the limit that these data do not calibrate GCC cost units. |
 | NAB performance | Width-only role-3 pilot complete; no duplicate V5 run because its ELF is identical. | 33,983,325,276 candidate invocation cycles vs 33,525,364,716 existing stock sample (+1.366%, unpaired); SPEC output tolerance passed; report as exploratory. |
-| Vector-memory model | Target memory screen is complete (e64,m1; contiguous/strided/indexed load/store; VL1/2/4; 18/18 warmups and 126/126 repeats). The distinct scalar-control extension has also completed one target run: 36/36 warmups, 252/252 repeats, no failures/skips, and correct VL readback. See the sanitized [scalar-control characterization](hardware_review/characterization/memory-scalar-v1/README.md) and [machine-readable summary](hardware_review/characterization/memory-scalar-v1/summary.json), which contain raw and adjusted per-case distributions for matched scalar and RVV paths. Do not pool it with the prior vector-only boot or convert cycles into GCC units. V3 shares the direct-strided support predicate with lowering; its full NAB test build passed QEMU/specdiff against width-only, with 19/20 objects identical and one inlined indexed-load guard changing from 6 to 12. The `saturn-indexed-memory-split-v1` patch decomposes native indexed cost into setup plus estimated full-width lane requests, replacing the scalar lane surrogate only on Saturn's indexed path. Coefficient 0 exactly matches V3; coefficient 1 is an uncalibrated sensitivity (+1 generic gather/scatter unit per indexed operation). The synthetic VLEN256 screen passed QEMU and Rocket controls: coefficient 1 changed indexed-load/store thresholds but no instructions or ELF bytes. Matched NAB diagnostics show setup=1 raises `molutil.c` indexed gather body cost 12→13 and static threshold 20→24 without a codegen change; in `regcomp.c` it raises the main gather body cost 22→23 and runtime threshold 14→15, changing only the `p_bracket` trip-count immediate 12→13. All 20 C objects were compiled under matched role flags; instruction disassembly differs only in `regcomp.o`. V3 and setup=1 test executables passed the same official test-size QEMU input and specdiff reference. This is test-size correctness only, not full-reference workload validation or FireSim timing. An independent review approved the setup=1 delta for exploratory local use; it does not calibrate its abstract setup unit. The exact setup=1 ELF now passes official SPEC CPU2017 `runcpu --action validate --size test` for NAB under QEMU, with byte-identical reference output; the sanitized receipt is `candidates/saturn-indexed-memory-split-v1/spec-harness-validation.json`. Manager admission remains blocked only on a complete compiler/build/runtime provenance bundle; do not bypass the verifier. Keep the full-reference workload and repeated confirmation out of the first pilot unless exploratory results warrant them. Do not treat estimated full-width lanes as active VL or measured requests, or convert memory cycles into GCC units. Keep segments separate. The follow-on direct-strided request split is independently source-reviewed in simplified neutral form atop setup=1. It adds no setup term: NAB `molutil.c:603` exposes `.MASK_LEN_STRIDED_LOAD`, and the neutral dump replaces four scalar-load lane surrogates with four separately named direct-strided load requests at total cost 4. The isolated GCC build succeeded; the focused Saturn object is byte-identical to the setup=1 parent, and the ordinary Rocket control emits no new request category and matches its parent. GCC segment `VMAT_LOAD_STORE_LANES` costing is outside this path. A separate x4 multiplier sensitivity changed direct-strided vectorization decisions in four translation units; both x1 and x4 NAB test ELFs passed local QEMU/specdiff. The detailed `molutil.c:603` trace says its x4 vectorization is not profitable; several other changed loops lack detailed cost traces. Treat x4 as an aggressive uncalibrated sensitivity, not a candidate cost value; its layered ELF is not manager-admissible. The earlier coefficient-one split itself has no codegen or performance effect. A matched x2 direct-strided sensitivity now compiles all 20 NAB objects and changes only `select_atoms.o`; detailed GCC traces at `select_atoms.c:409` show vector body cost 10→18 while scalar cost stays 3, crossing the VF4 profitability boundary (`18/3 >= 4`) and selecting scalar code. At `select_atoms.c:484`, body cost 12→20 with scalar cost 5 similarly rejects the VF4 vector version. The x2 test ELF, linked from the x1 object set with only this object replaced, passes the official test input under QEMU and exact `specdiff`; no official `runcpu` receipt or target timing exists. Disassembly confirms the affected strided vector operations disappear from `select_atoms` and `clear_attr`, while `set_attr_if` remains vectorized. Treat x2 as an adverse causal sensitivity, not a recommended cost or manager candidate; the workload's target cycles and these hot-address memory data do not calibrate its coefficient. |
+| Vector-memory model | Target memory screen is complete (e64,m1; contiguous/strided/indexed load/store; VL1/2/4; 18/18 warmups and 126/126 repeats). The distinct scalar-control extension has also completed one target run: 36/36 warmups, 252/252 repeats, no failures/skips, and correct VL readback. See the sanitized [scalar-control characterization](hardware_review/characterization/memory-scalar-v1/README.md) and [machine-readable summary](hardware_review/characterization/memory-scalar-v1/summary.json), which contain raw and adjusted per-case distributions for matched scalar and RVV paths. Do not pool it with the prior vector-only boot or convert cycles into GCC units. V3 shares the direct-strided support predicate with lowering; its full NAB test build passed QEMU/specdiff against width-only, with 19/20 objects identical and one inlined indexed-load guard changing from 6 to 12. The `saturn-indexed-memory-split-v1` patch decomposes native indexed cost into setup plus estimated full-width lane requests, replacing the scalar lane surrogate only on Saturn's indexed path. Coefficient 0 exactly matches V3; coefficient 1 is an uncalibrated sensitivity (+1 generic gather/scatter unit per indexed operation). The synthetic VLEN256 screen passed QEMU and Rocket controls: coefficient 1 changed indexed-load/store thresholds but no instructions or ELF bytes. Matched NAB diagnostics show setup=1 raises `molutil.c` indexed gather body cost 12→13 and static threshold 20→24 without a codegen change; in `regcomp.c` it raises the main gather body cost 22→23 and runtime threshold 14→15, changing only the `p_bracket` trip-count immediate 12→13. All 20 C objects were compiled under matched role flags; instruction disassembly differs only in `regcomp.o`. V3 and setup=1 test executables passed the same official test-size QEMU input and specdiff reference. This is test-size correctness only, not full-reference workload validation or FireSim timing. An independent review approved the setup=1 delta for exploratory local use; it does not calibrate its abstract setup unit. The exact setup=1 ELF now passes official SPEC CPU2017 `runcpu --action validate --size test` for NAB under QEMU, with byte-identical reference output; the sanitized receipt is `candidates/saturn-indexed-memory-split-v1/spec-harness-validation.json`. Manager admission remains blocked only on a complete compiler/build/runtime provenance bundle; do not bypass the verifier. Keep the full-reference workload and repeated confirmation out of the first pilot unless exploratory results warrant them. Do not treat estimated full-width lanes as active VL or measured requests, or convert memory cycles into GCC units. Keep segments separate. The follow-on direct-strided request split is independently source-reviewed in simplified neutral form atop setup=1. It adds no setup term: NAB `molutil.c:603` exposes `.MASK_LEN_STRIDED_LOAD`, and the neutral dump replaces four scalar-load lane surrogates with four separately named direct-strided load requests at total cost 4. The isolated GCC build succeeded; the focused Saturn object is byte-identical to the setup=1 parent, and the ordinary Rocket control emits no new request category and matches its parent. GCC segment `VMAT_LOAD_STORE_LANES` costing is outside this path. A separate x4 multiplier sensitivity changed direct-strided vectorization decisions in four translation units; both x1 and x4 NAB test ELFs passed local QEMU/specdiff. The detailed `molutil.c:603` trace says its x4 vectorization is not profitable; several other changed loops lack detailed cost traces. Treat x4 as an aggressive uncalibrated sensitivity, not a candidate cost value; its layered ELF is not manager-admissible. The earlier coefficient-one split itself has no codegen or performance effect. A matched x2 direct-strided sensitivity now compiles all 20 NAB objects and changes only `select_atoms.o`; detailed GCC traces at `select_atoms.c:409` show vector body cost 10→18 while scalar cost stays 3, crossing the VF4 profitability boundary (`18/3 >= 4`) and selecting scalar code. At `select_atoms.c:484`, body cost 12→20 with scalar cost 5 similarly rejects the VF4 vector version. The x2 test ELF, linked from the x1 object set with only this object replaced, passes the official test input under QEMU and exact `specdiff`; no official `runcpu` receipt or target timing exists. Disassembly confirms the affected strided vector operations disappear from `select_atoms` and `clear_attr`, while `set_attr_if` remains vectorized. Treat x2 as an exploratory, uncalibrated candidate rather than a win or loss based on vectorization counts. The hot stride-176 screen makes scalarization plausible but does not predict NAB performance. If the provenance and official validation gates pass, compare x2 with its x1 parent and stock using workload-invocation target cycles; do not convert the microbenchmark ratio into GCC cost units. |
 | Arithmetic/data movement | Ordinary unsigned DIV/REM are reachable: pinned GCC vectorizes them to `vdivu.vv`/`vremu.vv`, currently charged as generic vector statements at cost 1. The direct-assembly `int-divrem-v1` suite now has one accepted-target Saturn run: 54/54 configurations passed; all rows retain raw and no-op-adjusted `rdcycle`, CPI and CPE. In e64 four-chain cases, adjusted vector DIV/REM CPE is about 67–68 cycles/element versus about 64 adjusted cycles per scalar DIV/REM. This is consistent with serialized element service through one iterative MulDiv, but each case has one sample and the e32 `vremu.vv` VL4/four-chain row is a correctness-passing high outlier (90.36 CPE). Do not use these data to calibrate GCC cost units or infer signed/width-specific costs. Next, inspect DIV/REM reach in existing workloads and test a single shared unsigned per-estimated-lane cost only if the exact compiler path is exercised. The separate slide/gather suite remains QEMU/opcode-validated only; do not infer hotness from assembly. Keep transfers/reductions separate to avoid absorbed broadcasts and double-counted recurrence costs. | Accepted-image/driver provenance, per-case raw/control/adjusted cycles, operation codes and target costs, source/dump reach, correctness and falsifiable cost/codegen prediction. |
 | CHIA agent workflow | Two proposal-only Codex calls completed using the existing Python 3.10/Ray/CHIA runtime, `gpt-6-sol`, and SHA-256-bound memory characterization evidence. Its indexed setup/request hypothesis is preserved with reviewer notes under `hardware_review/characterization/memory-scalar-v1/`; the review limits “active elements” to compiler-estimated lane counts and requires a separate direct-strided ablation. The first call did not build, queue, or dispatch. A second proposal-only call then used the hash-bound e32/stride-176 target result; its generated proposal and review are recorded under `hardware_review/characterization/nab-stride176-v1/`. Review corrected runtime-VL wording to compile-time estimated lanes (`cnunits`) and identified the proposed setup record as per vector-body iteration, not one-time loop setup. No patch, queue change, or hardware dispatch came from either proposal. | Evidence hashes/source locators, proposal/feedback history, schema validation, and existing build/QEMU/codegen admission; two reviewed proposals based on explicit current evidence. |
-| Cactu and measurement lane | The Cactu stage watchdog expired with returncode 1; a leftover simulator process still blocks that worker. Leave it untouched. Use the separate worker sequentially with fresh preflight and exclusive lease. | Cactu has no accepted workload result. The separate NAB memory screen completed with clean correctness/collection/postflight. |
+| Cactu and measurement lane | Cactu pilot-role2 ended with return code 1 after 17,979 seconds; no stage watchdog receipt exists, so watchdog attribution remains an inference. The matching orphan was stopped through the reviewed exact-job helper; postflight found no FireSim driver or screen and passed idle preflight. The other accepted worker was not touched. | Cactu remains deferred with no accepted workload result. Preserve its artifacts; do not restart until a development-workload improvement justifies generalization. Reuse both workers for separate, admitted application and characterization tasks after fresh preflight. |
 
 The new e32, 176-byte-stride screen passed on the accepted target: 12 cases,
 12/12 warmups and 84/84 repeats, with raw target cycles retained separately

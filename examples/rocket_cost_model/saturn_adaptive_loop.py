@@ -36,6 +36,8 @@ def queued_profiles(directory, signatures):
     for path in paths:
         item = json.loads(path.read_text())
         selected = validate({key: item[key] for key in ('changes', 'rationale')})
+        if item.get('evidence_reasoning'):
+            selected['evidence_reasoning'] = item['evidence_reasoning']
         signature = profile_signature(selected['changes'])
         if signature not in signatures:
             signatures.add(signature)
@@ -43,7 +45,8 @@ def queued_profiles(directory, signatures):
     return result
 
 from examples.rocket_cost_model.saturn_feedback_proposer import (
-    publish_json, profile_signature, measured_history, codex_proposal)
+    publish_json, profile_signature, measured_history, codex_proposal,
+    sanitize_workload_context, validate_feedback_proposal)
 from examples.rocket_cost_model.vector_cost_model import BASE_COSTS, proposal as validate
 
 
@@ -57,6 +60,8 @@ def measure(config, selected, artifact, directory, index=0, order_index=None):
     """Transfer hash-bound bytes to the existing manager and obtain paired data."""
     remote = config['remote_root'].rstrip('/') + '/' + uuid.uuid4().hex
     request = {key: config[key] for key in ('address', 'task_root', 'policy', 'baseline')}
+    if config.get('cycle_wrapper'):
+        request['cycle_wrapper'] = config['cycle_wrapper']
     if config.get('max_guest_seconds') is not None:
         limit = config['max_guest_seconds']
         if type(limit) is not int or not 60 <= limit <= 3600:
@@ -68,7 +73,9 @@ def measure(config, selected, artifact, directory, index=0, order_index=None):
                         'sample_offset': config.get('first_id', 100) * 1000 + index * 100}
     request.update(proposal=selected, artifact={
         'archive_sha256': artifact.archive_sha256, 'manifest_sha256': artifact.manifest_sha256,
-        'executable_sha256': artifact.executable_sha256})
+        'executable_sha256': artifact.executable_sha256,
+        'compiler_evidence': artifact.compiler_evidence,
+        'compiler_evidence_sha256': artifact.compiler_evidence_sha256})
     payload = io.BytesIO()
     with tarfile.open(fileobj=payload, mode='w:') as archive:
         for name, data in [('artifact.tar', artifact.archive),
@@ -103,7 +110,9 @@ def validate_feedback(result, selected, artifact, config):
     if result.get('campaign_status') not in ('complete', 'failed') or result.get('proposal') != selected:
         raise ValueError('manager campaign/proposal mismatch')
     expected = {'archive_sha256': artifact.archive_sha256, 'manifest_sha256': artifact.manifest_sha256,
-                'executable_sha256': artifact.executable_sha256}
+                'executable_sha256': artifact.executable_sha256,
+                'compiler_evidence': artifact.compiler_evidence,
+                'compiler_evidence_sha256': artifact.compiler_evidence_sha256}
     if result.get('artifact') != expected:
         raise ValueError('manager feedback artifact mismatch')
     for field in ('worker_id', 'platform_sha256'):
@@ -143,12 +152,19 @@ def choose_novel_proposal(generate, payload, signatures, rejected, attempts=3):
     for attempt in range(attempts):
         request = {**payload, 'proposal_requirements':
             'Return one untested effective cost profile. Do not repeat any already_proposed profile. '
-            'Changing only explicitly specified default values does not make a profile new.',
+            'Changing only explicitly specified default values does not make a profile new. '
+            'Return evidence_used as one or more exact candidate IDs from measured_history; '
+            'Explain how prior measured cycles and supplied cost/codegen evidence select this next '
+            'coefficient sensitivity; state expected profitability/codegen response and a falsifier. '
+            'Do not infer absent evidence; GCC costs are heuristic weights, not hardware cycle units.',
             'rejected_proposals': list(rejected)}
         value = None
         try:
             value = generate(request)
-            selected = validate(value)
+            history = request.get('measured_history', [])
+            evidence_ids = {item.get('candidate_id') for item in history
+                            if isinstance(item, dict) and isinstance(item.get('candidate_id'), str)}
+            selected = validate_feedback_proposal(value, evidence_ids)
             if profile_signature(selected['changes']) in signatures:
                 raise ValueError('repeated effective cost profile')
         except (ValueError, KeyError, TypeError) as exc:
@@ -157,6 +173,33 @@ def choose_novel_proposal(generate, payload, signatures, rejected, attempts=3):
             continue
         return selected
     raise ProposalExhausted(f'proposal agent exhausted {attempts} attempts without a novel valid profile')
+
+
+def proposal_payload(config, state, feedback, signatures):
+    candidate_codegen = []
+    for item in state.get('candidates', []):
+        executable = item.get('executable_sha256')
+        changes = item.get('proposal', {}).get('changes')
+        if not isinstance(executable, str) or not re.fullmatch(r'[0-9a-f]{64}', executable) \
+                or not isinstance(changes, dict):
+            continue
+        record = {'changes': changes, 'executable_sha256': executable,
+                  'status': item.get('status')}
+        enriched = measured_history({'candidates': [item]})
+        if enriched:
+            record.update(enriched[0])
+        candidate_codegen.append(record)
+    return {
+        'goal': 'Improve Saturn ' + config.get('benchmark', '605.mcf_s') +
+                ' compiler decisions and measured workload-invocation cycles',
+        'workload_context': sanitize_workload_context(config.get('proposal_context', {})),
+        'baseline_workload_invocation_cycles': state['baseline'].get('workload_invocation_cycles'),
+        'baseline_whole_boot_simulation_cycles': state['baseline'].get('whole_boot_simulation_cycles'),
+        'allowed_fields': sorted(BASE_COSTS), 'cost_bounds': [1, 64],
+        'measured_history': measured_history({'candidates': feedback}),
+        'candidate_codegen_history': candidate_codegen,
+        'already_proposed': [json.loads(s) for s in sorted(signatures)],
+    }
 
 
 def wait_for_proposal(generate, payload, signatures, state, persist, stop,
@@ -271,12 +314,7 @@ def run(config, out, budget, preflight_only=False, stop=None):
         if config.get('queue_directory'):
             queue.extend(queued_profiles(config['queue_directory'], signatures))
         state['pending_proposals'] = len(queue)
-        payload = {'goal': 'Reduce Saturn ' + config.get('benchmark', '605.mcf_s') + ' cycles with bounded GCC vector costs',
-            'workload_context': config.get('proposal_context', {}),
-            'baseline_cycles': state['baseline'].get('cycles'),
-            'allowed_fields': sorted(BASE_COSTS), 'cost_bounds': [1, 64],
-            'measured_history': measured_history({'candidates': feedback}),
-            'already_proposed': [json.loads(s) for s in sorted(signatures)]}
+        payload = proposal_payload(config, state, feedback, signatures)
         evidence_sha = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
         if budget is None and queue:
             # Drain authorized queued work even when the proposal service is
@@ -287,7 +325,9 @@ def run(config, out, budget, preflight_only=False, stop=None):
             admission = json.loads(Path(config['proposal_admission']).read_text())
             if admission.get('evidence_sha256') != evidence_sha or admission.get('status') != 'passed':
                 raise ValueError('proposal admission does not match current measured history')
-            admitted = validate(admission['proposal'])
+            evidence_ids = {item.get('candidate_id') for item in payload.get('measured_history', [])
+                            if isinstance(item, dict) and isinstance(item.get('candidate_id'), str)}
+            admitted = validate_feedback_proposal(admission['proposal'], evidence_ids)
         else:
             admitted = wait_for_proposal(lambda p: await_task(suggest.chia_remote(p), 600),
                 payload, signatures, state, lambda: publish_json(out / 'state.json', state),
@@ -321,12 +361,7 @@ def run(config, out, budget, preflight_only=False, stop=None):
                 if not queue and config.get('queue_directory'):
                     queue.extend(queued_profiles(config['queue_directory'], signatures))
                 if not queue:
-                    payload = {'goal': 'Reduce Saturn ' + config.get('benchmark', '605.mcf_s') + ' cycles with bounded GCC vector costs',
-                        'workload_context': config.get('proposal_context', {}),
-                        'baseline_cycles': state['baseline'].get('cycles'),
-                        'allowed_fields': sorted(BASE_COSTS), 'cost_bounds': [1, 64],
-                        'measured_history': measured_history({'candidates': feedback}),
-                        'already_proposed': [json.loads(s) for s in sorted(signatures)]}
+                    payload = proposal_payload(config, state, feedback, signatures)
                     selected = wait_for_proposal(lambda p: await_task(suggest.chia_remote(p), 600),
                         payload, signatures, state, lambda: publish_json(out / 'state.json', state),
                         stop, budget is None, config.get('proposal_retry_seconds', 300))

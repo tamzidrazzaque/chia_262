@@ -1,0 +1,654 @@
+"""Fail-closed intake, staging and offline collection for reduction-cycle-v1.
+
+This is deliberately separate from the SPEC bundle adapter.  It has no
+dispatcher and never calls FireMarshal; ``stage`` only writes a reviewed
+FireMarshal descriptor and guarded native-manager adapter for later review.
+"""
+
+from __future__ import annotations
+
+import csv
+from contextlib import contextmanager
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import stat
+import subprocess
+import tempfile
+import time
+import uuid
+
+import yaml
+
+from examples.rocket_cost_model.saturn_spec.bundle import AGFI, DRIVER_SHA, read_json
+from examples.rocket_cost_model.saturn_spec.platform import REMOTE_CHECK, SDK, verify_platform
+from examples.rocket_cost_model.rvv_gate.validate import validate as validate_probe
+
+
+HERE = Path(__file__).resolve().parent
+MANIFEST_PATHS = {
+    "reduction-cycle-v1": HERE / "reduction-cycle-v1.json",
+    "memory-stride176-cycle-v1": HERE / "memory-stride176-cycle-v1.json",
+}
+WORKLOAD_ROOT = "/root/saturn-generic-c"
+RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
+SIM_PASS = re.compile(r"\*\*\* PASSED \*\*\* after ([0-9]+) cycles")
+REDUCTION_KERNELS = ("reduce_sum", "scalar_transfer_sum")
+KERNELS = REDUCTION_KERNELS  # retained for callers of the v1 reduction contract
+REDUCTION_COLUMNS = ("kernel", "trial", "repetitions", "raw_cycles", "control_cycles",
+                     "adjusted_cycles", "raw_cycles_per_call", "adjusted_cycles_per_call")
+CSV_COLUMNS = REDUCTION_COLUMNS  # retained for callers of the v1 reduction contract
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def canonical(value: object) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+
+def stage_plan_sha256(plan: dict) -> str:
+    """Hash the exact JSON serialization written by ``stage``."""
+    payload = (json.dumps(plan, indent=2) + "\n").encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def fixed_manifest(workload_id: str = "reduction-cycle-v1") -> dict:
+    """Read one of the checked-in fixed contracts; callers cannot supply policy."""
+    try:
+        path = MANIFEST_PATHS[workload_id]
+    except (KeyError, TypeError) as exc:
+        raise ValueError("workload is not admitted by the generic C lane") from exc
+    return read_json(path)
+
+
+def _strict_json(path: Path) -> dict:
+    def unique(pairs):
+        value = {}
+        for key, item in pairs:
+            if key in value:
+                raise ValueError("duplicate JSON key")
+            value[key] = item
+        return value
+
+    value = json.loads(Path(path).read_text(), object_pairs_hook=unique)
+    if not isinstance(value, dict):
+        raise ValueError("expected a JSON object")
+    return value
+
+
+def regular_tree(root: Path) -> set[str]:
+    root = Path(root)
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("bundle must be a real directory")
+    if any(parent.is_symlink() for parent in root.absolute().parents):
+        raise ValueError("bundle parent cannot be a symlink")
+    names = set()
+    for path in root.rglob("*"):
+        mode = path.lstat().st_mode
+        if stat.S_ISLNK(mode) or not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
+            raise ValueError("bundle contains a link or special file")
+        if stat.S_ISREG(mode):
+            if path.stat().st_nlink != 1:
+                raise ValueError("bundle hard links are forbidden")
+            names.add(path.relative_to(root).as_posix())
+    return names
+
+
+def validate_manifest(value: object) -> dict:
+    if not isinstance(value, dict):
+        raise ValueError("manifest differs from a fixed generic C contract")
+    expected = fixed_manifest(value.get("workload_id"))
+    if value != expected:
+        raise ValueError("manifest differs from its fixed generic C contract")
+    if value["target"]["agfi"] != AGFI or value["target"]["driver_sha256"] != DRIVER_SHA:
+        raise ValueError("manifest target does not match the accepted Saturn platform")
+    if value["measurement"]["hardware_cycle_semantics_verified"] is not False:
+        raise ValueError("cycle semantics are not verified; manifest cannot claim otherwise")
+    return value
+
+
+def verify_bundle(bundle: Path) -> dict:
+    """Verify the exact three admitted ELFs and fixed manifest, without running them."""
+    bundle = Path(bundle)
+    names = regular_tree(bundle)
+    raw_manifest = _strict_json(bundle / "manifest.json")
+    manifest = validate_manifest(raw_manifest)
+    expected_names = {"manifest.json", *(item["path"] for item in manifest["variants"].values())}
+    if names != expected_names:
+        raise ValueError("bundle members differ from the three-ELF fixed allowlist")
+    for name, variant in manifest["variants"].items():
+        binary = bundle / variant["path"]
+        if sha256(binary) != variant["elf_sha256"]:
+            raise ValueError("ELF hash differs from the admitted " + name + " identity")
+        verify_static_riscv64_elf(binary)
+    return {
+        "schema": "saturn-generic-c-intake-v1",
+        "workload_id": manifest["workload_id"],
+        "manifest_sha256": sha256(bundle / "manifest.json"),
+        "elf_sha256": {name: item["elf_sha256"] for name, item in manifest["variants"].items()},
+    }
+
+
+def verify_static_riscv64_elf(path: Path) -> None:
+    """Reject non-ELF, non-RISC-V or dynamically linked executables."""
+    path = Path(path)
+    with path.open("rb") as stream:
+        header = stream.read(64)
+        if len(header) != 64 or header[:4] != b"\x7fELF" or header[4] != 2 or header[5] != 1:
+            raise ValueError("program must be a little-endian ELF64")
+        if int.from_bytes(header[18:20], "little") != 243:
+            raise ValueError("program must target RISC-V")
+        if int.from_bytes(header[16:18], "little") not in (2, 3):
+            raise ValueError("program must be an executable or PIE")
+        phoff = int.from_bytes(header[32:40], "little")
+        phentsize = int.from_bytes(header[54:56], "little")
+        phnum = int.from_bytes(header[56:58], "little")
+        if not phoff or phentsize < 4 or not phnum or phoff + phentsize * phnum > path.stat().st_size:
+            raise ValueError("invalid ELF program-header table")
+        stream.seek(phoff)
+        kinds = [int.from_bytes(stream.read(phentsize)[:4], "little") for _ in range(phnum)]
+    if 3 in kinds or 1 not in kinds:
+        raise ValueError("program must be static and contain a loadable segment")
+
+
+def _expected_prefix(manifest: dict) -> tuple[str, ...]:
+    correctness = manifest["correctness"]
+    if "prefix_lines" in correctness:
+        return tuple(correctness["prefix_lines"])
+    measurement = manifest["measurement"]
+    meta = (f"# {measurement['protocol']},N={correctness['n']},"
+            f"repetitions={measurement['calls_per_sample']},"
+            f"trials={measurement['trials_per_kernel']},"
+            f"expected={correctness['expected_repeated_sum']}")
+    return (correctness["stdout_line"], meta,
+            ",".join(measurement.get("csv_columns", REDUCTION_COLUMNS)))
+
+
+def validate_cycle_stdout(text: str, manifest: dict | None = None) -> dict:
+    """Validate the fixed correctness prefix, complete CSV and cycle arithmetic."""
+    if manifest is None:
+        manifest = fixed_manifest()
+    manifest = validate_manifest(manifest)
+    lines = text.splitlines()
+    prefix = _expected_prefix(manifest)
+    if len(lines) < len(prefix) or tuple(lines[:len(prefix)]) != prefix:
+        raise ValueError("guest stdout correctness/protocol header differs from fixed contract")
+    rows = list(csv.DictReader(lines[len(prefix) - 1:]))
+    measurement = manifest["measurement"]
+    repetitions = measurement["calls_per_sample"]
+    trials = measurement["trials_per_kernel"]
+    columns = tuple(measurement.get("csv_columns", REDUCTION_COLUMNS))
+    if "trip_counts" in measurement:
+        expected_order = [(measurement["case_name"], n, trial, trial & 1)
+                          for n in measurement["trip_counts"] for trial in range(trials)]
+    else:
+        expected_order = [(kernel, None, trial, None)
+                          for trial in range(trials)
+                          for kernel in measurement.get("kernels", REDUCTION_KERNELS)]
+    if len(rows) != len(expected_order):
+        raise ValueError("CSV row count differs from the fixed protocol")
+    normalized = []
+    for row, (expected_case, expected_n, expected_trial, expected_order_bit) in zip(
+            rows, expected_order, strict=True):
+        if set(row) != set(columns) or row.get("kernel") != expected_case:
+            raise ValueError("CSV columns or case order differ from the fixed protocol")
+        if expected_n is not None:
+            if not row["n"].isdigit() or int(row["n"]) != expected_n:
+                raise ValueError("CSV trip count is invalid or out of order")
+        if not row["trial"].isdigit() or int(row["trial"]) != expected_trial:
+            raise ValueError("CSV trial index is invalid or repeated")
+        if expected_order_bit is not None and (not row["order"].isdigit()
+                                               or int(row["order"]) != expected_order_bit):
+            raise ValueError("CSV measurement order differs from the alternating protocol")
+        if not row["repetitions"].isdigit() or int(row["repetitions"]) != repetitions:
+            raise ValueError("CSV repetition count differs from the fixed protocol")
+        for field in ("raw_cycles", "control_cycles", "adjusted_cycles"):
+            if not re.fullmatch(r"-?[0-9]+", row[field]):
+                raise ValueError("CSV cycle count is not an integer")
+        raw = int(row["raw_cycles"])
+        control = int(row["control_cycles"])
+        adjusted = int(row["adjusted_cycles"])
+        if raw <= 0 or control <= 0 or adjusted != raw - control:
+            raise ValueError("CSV cycle arithmetic is inconsistent")
+        call_fields = [name for name in columns if name.endswith("_per_call")]
+        per_call = {}
+        try:
+            for field in call_fields:
+                per_call[field] = float(row[field])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("CSV per-call cycle value is malformed") from exc
+        totals = {"raw_cycles_per_call": raw / repetitions,
+                  "control_cycles_per_call": control / repetitions,
+                  "adjusted_cycles_per_call": adjusted / repetitions}
+        for field, actual in per_call.items():
+            if not math.isfinite(actual) or abs(actual - totals[field]) > 0.00051:
+                raise ValueError("CSV per-call values do not match cycle totals")
+        record = {key: row[key] for key in ("kernel", "n", "trial", "order") if key in row}
+        record.update(repetitions=repetitions, raw_cycles=raw, control_cycles=control,
+                      adjusted_cycles=adjusted, **per_call)
+        normalized.append(record)
+    return {"rows": normalized, "row_count": len(normalized), "raw_cycles_primary": True,
+            "adjusted_cycles_diagnostic_only": True}
+
+
+def _ssh_args(site: dict) -> list[str]:
+    return ["ssh", "-i", site["ssh_key"], "-o", "BatchMode=yes",
+            "-o", "StrictHostKeyChecking=yes", "-o", "UserKnownHostsFile=" + site["known_hosts"],
+            "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=5",
+            "-o", "ServerAliveCountMax=2", "ubuntu@" + site["worker_ip"]]
+
+
+@contextmanager
+def generic_guard(directory: Path, task: str):
+    """Guard one admitted generic workload task without the SPEC stage verifier."""
+    if task not in ("infrasetup", "runworkload"):
+        raise ValueError("unsupported generic native manager task")
+    out = Path(directory).resolve()
+    plan = verify_stage(out)
+    site = verify_platform(Path(plan["platform_path"]), allowed_workload=plan["name"])
+    image = _strict_json(out / "image-receipt.json")
+    preflight = _strict_json(out / "preflight.json")
+    if (image.get("image_id") != plan["image_id"]
+            or image.get("plan_sha256") != sha256(out / "plan.json")
+            or image.get("runtime_sha256") != plan["runtime_sha256"]):
+        raise ValueError("generic image receipt is stale or mismatched")
+    for field in ("rootfs", "bootbinary"):
+        path = Path(image[field])
+        if path.is_symlink() or sha256(path) != image[field + "_sha256"]:
+            raise ValueError("generic image artifact changed: " + field)
+    if image["bootbinary_sha256"] != plan["expected_bootbinary_sha256"]:
+        raise ValueError("generic image has the wrong accepted bootbinary")
+    if (preflight.get("read_only") is not True
+            or preflight.get("reservation_held_after_check") is not False
+            or preflight.get("platform_sha256") != plan["identity"]["platform_sha256"]
+            or preflight.get("worker", {}).get("idle") is not True
+            or preflight.get("worker", {}).get("instance_id") != plan["worker_id"]
+            or preflight.get("worker", {}).get("agfi") != AGFI
+            or preflight.get("worker", {}).get("driver_sha256") != DRIVER_SHA):
+        raise ValueError("fresh generic worker preflight does not match the accepted target")
+    checked = preflight.get("checked_at")
+    if type(checked) not in (int, float) or not math.isfinite(checked) or not 0 <= time.time() - checked <= 300:
+        raise ValueError("fresh generic worker preflight required")
+    workdir = Path(site["chipyard_root"]) / "sims/firesim/deploy/workloads"
+    installed = _strict_json(workdir / (plan["name"] + ".json"))
+    if installed.get("benchmark_name") != plan["name"] or installed.get("workloads"):
+        raise ValueError("expected exactly the staged generic workload")
+    for key, field in (("common_rootfs", "rootfs"), ("common_bootbinary", "bootbinary")):
+        path = (workdir / plan["name"] / installed[key]).resolve()
+        if path != Path(image[field]).resolve() or sha256(path) != image[field + "_sha256"]:
+            raise ValueError("installed generic workload uses a different " + field)
+    if task == "runworkload":
+        prior = _strict_json(out / "infrasetup-completion.json")
+        if prior.get("returncode") != 0:
+            raise ValueError("successful same-stage infrastructure setup is required")
+    if (out / (task + ".started.json")).exists():
+        raise ValueError("generic native task already attempted; prepare a fresh stage")
+    ssh = _ssh_args(site)
+    lease = subprocess.Popen(ssh + ["flock -n /home/ubuntu/rocket-runtime.lock -c 'echo SATURN_GENERIC_C_LEASE; cat >/dev/null'"],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        if lease.stdout.readline().strip() != "SATURN_GENERIC_C_LEASE":
+            raise RuntimeError("worker is reserved by another controller")
+        expected = {"sdk": SDK, "instance": site["worker_id"], "agfi": AGFI,
+                    "driver": DRIVER_SHA,
+                    "required_free_bytes": 1024**3 + (2 * Path(image["rootfs"]).stat().st_size
+                                                       if task == "infrasetup" else 0)}
+        if task == "runworkload":
+            expected["images"] = {plan["name"] + "0-" + Path(image[key]).name:
+                                   image[key + "_sha256"] for key in ("rootfs", "bootbinary")}
+        subprocess.run(ssh + ["python3 - " + shlex.quote(json.dumps(expected))],
+                       input=REMOTE_CHECK, text=True, capture_output=True, check=True, timeout=120)
+        started = time.time()
+        if started > checked + 300:
+            raise ValueError("generic worker preflight expired during image checks")
+        record = {"backend": "fpga", "task": task, "image_id": plan["image_id"],
+                  "worker_id": plan["worker_id"], "worker_lease_held": True,
+                  "agfi": AGFI, "driver_sha256": DRIVER_SHA, "vlen_bits": 256,
+                  "workload_id": plan["identity"]["workload_id"],
+                  "sample": plan["identity"]["sample"], "started_at": started,
+                  "plan_sha256": sha256(out / "plan.json"),
+                  "image_receipt_sha256": sha256(out / "image-receipt.json"),
+                  "preflight_sha256": sha256(out / "preflight.json")}
+        with (out / (task + ".started.json")).open("x") as stream:
+            stream.write(json.dumps(record, indent=2) + "\n")
+        rc = 0
+        try:
+            yield
+        except BaseException as exc:
+            rc = (exc.code or 0) if isinstance(exc, SystemExit) and isinstance(exc.code, (int, type(None))) else 1
+            raise
+        finally:
+            if lease.poll() is not None:
+                rc = 1
+            record.update(returncode=rc, finished_at=time.time())
+            with (out / (task + "-completion.json")).open("x") as stream:
+                stream.write(json.dumps(record, indent=2) + "\n")
+    finally:
+        if lease.stdin:
+            lease.stdin.close()
+        try:
+            lease.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            lease.terminate()
+            lease.wait(timeout=10)
+
+
+def _runner(identity: dict) -> str:
+    manifest = fixed_manifest(identity["workload_id"])
+    lines = ["#!/bin/sh", "set -eu", f"ROOT={WORKLOAD_ROOT}", 'RESULT="$ROOT/result"',
+             'test ! -e "$RESULT"', 'mkdir -p "$RESULT/variants" "$ROOT/work"',
+             "printf '%s\\n' " + shlex.quote(json.dumps(identity, sort_keys=True))
+             + ' > "$RESULT/identity.json"',
+             'cat /proc/cpuinfo > "$RESULT/cpuinfo.txt"',
+             'uname -a > "$RESULT/uname.txt"',
+             'sha256sum "$ROOT/rvv-probe" > "$RESULT/probe.sha256"',
+             '"$ROOT/rvv-probe" > "$RESULT/probe.txt" 2>&1',
+             'failures=0']
+    for name, item in manifest["variants"].items():
+        program = WORKLOAD_ROOT + "/bundle/" + item["path"]
+        work = WORKLOAD_ROOT + "/work/" + name
+        lines += [
+            f"mkdir -p {shlex.quote(work)}",
+            f"cp {shlex.quote(program)} {shlex.quote(work + '/program')}",
+            f"chmod 500 {shlex.quote(work + '/program')}",
+            f"printf '%s  %s\\n' {shlex.quote(item['elf_sha256'])} {shlex.quote(work + '/program')} | sha256sum -c - >/dev/null",
+            "set +e",
+            f"(cd {shlex.quote(work)} && ./program) > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')} 2> {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}",
+            "status=$?",
+            "set -e",
+            f"printf '%s\\n' \"$status\" > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.status')}",
+            f"sha256sum {shlex.quote(work + '/program')} > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.elf.sha256')}",
+            'if [ "$status" -ne 0 ]; then failures=1; fi',
+        ]
+    lines += ['printf "%s\\n" "$failures" > "$RESULT/job.status"',
+              'printf "%s\\n" "$failures" > "$RESULT/collection.status"',
+              'printf "SATURN_GENERIC_C_COLLECTION=%s\\n" "$failures"',
+              "sync"]
+    # FireMarshal's terminate_on_completion owns shutdown; no guest power/reset
+    # command is added to the workload.
+    return "\n".join(lines) + "\n"
+
+
+def _file_hashes(root: Path) -> dict[str, str]:
+    return {name: sha256(root / name) for name in sorted(regular_tree(root))}
+
+
+def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> dict:
+    """Write a private FireMarshal stage; this function never builds or dispatches."""
+    if type(sample) is not int or sample < 0:
+        raise ValueError("sample must be a nonnegative integer")
+    bundle_receipt = verify_bundle(bundle)
+    site = verify_platform(platform_path)
+    if (site["artifacts"]["driver"]["sha256"] != DRIVER_SHA
+            or site["worker_id"] not in {"i-06397d31ea48ce801", "i-004583aa06559da95"}):
+        raise ValueError("platform is outside the accepted two-worker Saturn lane")
+    output = Path(output).resolve()
+    repo_root = HERE.parents[3]
+    if output == repo_root or repo_root in output.parents:
+        raise ValueError("generated stage must be outside the source checkout")
+    output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
+    identity = {
+        "schema": "saturn-generic-c-run-v1", "workload_id": manifest["workload_id"],
+        "manifest_sha256": bundle_receipt["manifest_sha256"],
+        "platform_sha256": sha256(Path(platform_path)), "worker_id": site["worker_id"],
+        "agfi": AGFI, "driver_sha256": DRIVER_SHA, "vlen_bits": 256, "dlen_bits": 128,
+        "sample": sample, "nonce": uuid.uuid4().hex,
+    }
+    script = _runner(identity)
+    image_id = hashlib.sha256((canonical(identity) + hashlib.sha256(script.encode()).hexdigest()).encode()).hexdigest()
+    name = "saturn-generic-c-" + image_id[:24]
+    overlay = output / "overlay/root/saturn-generic-c"
+    (overlay / "bundle/programs").mkdir(parents=True)
+    shutil.copyfile(Path(bundle) / "manifest.json", overlay / "bundle/manifest.json")
+    for variant in manifest["variants"].values():
+        destination = overlay / "bundle" / variant["path"]
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path(bundle) / variant["path"], destination)
+        destination.chmod(0o500)
+    probe = overlay / "rvv-probe"
+    shutil.copyfile(site["artifacts"]["rvv_probe"]["path"], probe)
+    probe.chmod(0o500)
+    (overlay / "run.sh").write_text(script)
+    (overlay / "run.sh").chmod(0o500)
+    (overlay / "stage-identity.json").write_text(json.dumps(identity, sort_keys=True) + "\n")
+    workload = {"name": name, "base": "br-base.json", "rootfs-size": "1GiB",
+                "workdir": str(output), "overlay": str(output / "overlay"),
+                "command": "sh " + RUNNER_PATH,
+                "outputs": [WORKLOAD_ROOT + "/result"]}
+    (output / "workload.json").write_text(json.dumps(workload, indent=2) + "\n")
+    runtime = yaml.safe_load(Path(site["artifacts"]["runtime_template"]["path"]).read_text())
+    runtime["run_farm"] = {"base_recipe": "run-farm-recipes/externally_provisioned.yaml",
+                           "recipe_arg_overrides": {"run_farm_hosts_to_use": [{site["worker_ip"]: "one_fpga_spec"}]}}
+    runtime["metasimulation"]["metasimulation_enabled"] = False
+    runtime.setdefault("host_debug", {})["zero_out_dram"] = True
+    runtime["target_config"].update(topology="no_net_config", no_net_num_nodes=1,
+                                    default_hw_config="firesim_saturn_REFV256D128_rocket_singlecore_no_nic_l2_llc4mb_ddr3",
+                                    plusarg_passthrough="")
+    runtime["workload"].update(workload_name=name + ".json", terminate_on_completion=True,
+                               suffix_tag=image_id[:16])
+    (output / "config_runtime.yaml").write_text(yaml.safe_dump(runtime, sort_keys=False))
+    hwdb = {"firesim_saturn_REFV256D128_rocket_singlecore_no_nic_l2_llc4mb_ddr3": {
+        "agfi": AGFI,
+        "driver_tar": Path(site["artifacts"]["driver_bundle"]["path"]).as_uri(),
+        "deploy_quintuplet_override": None,
+        "deploy_makefrag_override": str(Path(site["chipyard_root"]) / "generators/firechip/chip/src/main/makefrag/firesim"),
+        "custom_runtime_config": None,
+    }}
+    (output / "config_hwdb.yaml").write_text(yaml.safe_dump(hwdb, sort_keys=False))
+    # Reuse the accepted native manager adapter, but bind it to this immutable
+    # stage and the accepted known_hosts file exactly as the SPEC staging lane does.
+    adapter = Path(site["artifacts"]["native_manager_adapter"]["path"]).read_text()
+    chia_root = Path(site["chipyard_root"]).resolve().parent / "chia_262"
+    runtime_policy = chia_root / "chia/firesim/runtime_policy.py"
+    if runtime_policy.is_symlink() or not runtime_policy.is_file():
+        raise ValueError("reviewed CHIA FireSim runtime policy is missing")
+    runtime_policy_sha256 = sha256(runtime_policy)
+    replacements = {
+        "'config_runtime_saturn_gate.yaml'": repr(str((output / "config_runtime.yaml").resolve())),
+        "'config_hwdb.yaml'": repr(str((output / "config_hwdb.yaml").resolve())),
+        "system_known_hosts='/home/ubuntu/.ssh/known_hosts'":
+            "system_known_hosts=" + repr(str(Path(site["known_hosts"]).resolve())),
+    }
+    for old, new in replacements.items():
+        if adapter.count(old) != 1:
+            raise ValueError("accepted native adapter layout changed")
+        adapter = adapter.replace(old, new)
+    shadow_root = str(HERE.parents[3])
+    wrapped = ("import os, sys\n"
+               "if not os.environ.get('FIRESIM_SOURCED'):\n"
+               "    raise SystemExit('Source the pinned FireSim sourceme-manager.sh before dispatch')\n"
+               "sys.path.insert(0, " + repr(shadow_root) + ")\n"
+               "sys.path.insert(0, " + repr(str(chia_root)) + ")\n"
+               "from examples.rocket_cost_model.microbench.generic_c_lane_v1.adapter import generic_guard\n"
+               "with generic_guard(" + repr(str(output)) + ", sys.argv[1]):\n"
+               "    exec(compile(" + repr(adapter) + ", __file__, 'exec'), globals())\n")
+    (output / "native-manager-staged.py").write_text(wrapped)
+    plan = {
+        "schema": "saturn-generic-c-stage-v1", "state": "staged-only-not-constructed",
+        "image_id": image_id, "name": name, "identity": identity,
+        "bundle": bundle_receipt, "platform_sha256": identity["platform_sha256"],
+        "worker_id": site["worker_id"], "platform_path": str(Path(platform_path).resolve()),
+        "expected_bootbinary_sha256": site["artifacts"]["base_bootbinary"]["sha256"],
+        "overlay_sha256": _file_hashes(output / "overlay"),
+        "workload_sha256": sha256(output / "workload.json"),
+        "runtime_sha256": sha256(output / "config_runtime.yaml"),
+        "hwdb_sha256": sha256(output / "config_hwdb.yaml"),
+        "adapter_sha256": sha256(output / "native-manager-staged.py"),
+        "chia_runtime_policy_path": str(runtime_policy.resolve()),
+        "chia_runtime_policy_sha256": runtime_policy_sha256,
+    }
+    (output / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
+    return plan
+
+
+def verify_stage(directory: Path) -> dict:
+    """Offline integrity check for a staged descriptor; no FireMarshal command."""
+    directory = Path(directory).resolve()
+    plan = _strict_json(directory / "plan.json")
+    site = verify_platform(Path(plan["platform_path"]), allowed_workload=plan["name"])
+    if plan.get("state") != "staged-only-not-constructed":
+        raise ValueError("generic lane stage must not claim image construction")
+    if (_file_hashes(directory / "overlay") != plan["overlay_sha256"]
+            or sha256(directory / "workload.json") != plan["workload_sha256"]
+            or sha256(directory / "config_runtime.yaml") != plan["runtime_sha256"]
+            or sha256(directory / "config_hwdb.yaml") != plan["hwdb_sha256"]
+            or sha256(directory / "native-manager-staged.py") != plan["adapter_sha256"]):
+        raise ValueError("staged generic workload changed after preparation")
+    runtime_policy = Path(plan["chia_runtime_policy_path"])
+    if (runtime_policy.is_symlink() or not runtime_policy.is_file()
+            or sha256(runtime_policy) != plan["chia_runtime_policy_sha256"]):
+        raise ValueError("reviewed CHIA FireSim runtime policy changed after preparation")
+    if plan["identity"]["platform_sha256"] != sha256(Path(plan["platform_path"])):
+        raise ValueError("platform lock changed after staging")
+    if site["worker_id"] != plan["worker_id"] or site["artifacts"]["base_bootbinary"]["sha256"] != plan["expected_bootbinary_sha256"]:
+        raise ValueError("platform identity changed after staging")
+    bundle_receipt = verify_bundle(directory / "overlay/root/saturn-generic-c/bundle")
+    if bundle_receipt != plan["bundle"]:
+        raise ValueError("bundle identity changed after staging")
+    return plan
+
+
+def verify_image(directory: Path, rootfs: Path, bootbinary: Path) -> dict:
+    """Bind a built FireMarshal rootfs to the staged overlay and accepted boot image."""
+    directory = Path(directory).resolve()
+    plan = verify_stage(directory)
+    rootfs, bootbinary = Path(rootfs), Path(bootbinary)
+    if (rootfs.is_symlink() or bootbinary.is_symlink() or not rootfs.is_file()
+            or not bootbinary.is_file()):
+        raise ValueError("generic image artifacts must be regular files")
+    boot_sha = sha256(bootbinary)
+    if boot_sha != plan["expected_bootbinary_sha256"]:
+        raise ValueError("generic image uses a different accepted bootbinary")
+    with tempfile.TemporaryDirectory() as temp:
+        for index, (name, expected) in enumerate(plan["overlay_sha256"].items()):
+            components = Path(name).parts
+            if Path(name).is_absolute() or any(part in ("", ".", "..") for part in components):
+                raise ValueError("unsafe path in staged overlay receipt")
+            # debugfs -p preserves file modes. Reusing one temporary name can
+            # make later dumps unwritable after a 0500 ELF has been extracted.
+            dump = Path(temp) / ("dump-" + str(index))
+            subprocess.run(["debugfs", "-R", "dump -p /" + name + " " + str(dump), str(rootfs)],
+                           check=True, capture_output=True, timeout=120)
+            if not dump.is_file() or sha256(dump) != expected:
+                raise ValueError("built image is missing or differs at overlay path " + name)
+    return {"schema_version": 1, "image_id": plan["image_id"],
+            "plan_sha256": sha256(directory / "plan.json"),
+            "rootfs": str(rootfs.resolve()), "rootfs_sha256": sha256(rootfs),
+            "bootbinary": str(bootbinary.resolve()), "bootbinary_sha256": boot_sha,
+            "runtime_sha256": plan["runtime_sha256"],
+            "overlay_sha256": plan["overlay_sha256"]}
+
+
+def validate_guest_result(directory: Path, identity: dict) -> dict:
+    """Validate all three exact binaries, stdout CSVs and per-program status."""
+    directory = Path(directory)
+    manifest = validate_manifest(fixed_manifest(identity["workload_id"]))
+    if _strict_json(directory / "identity.json") != identity:
+        raise ValueError("guest identity differs from staged run")
+    if (directory / "job.status").read_text().strip() != "0":
+        raise ValueError("guest workload did not exit cleanly")
+    if (directory / "collection.status").read_text().strip() != "0":
+        raise ValueError("guest collection reports a failed variant")
+    results = {}
+    for name, variant in manifest["variants"].items():
+        result_root = directory / "variants"
+        if (result_root / (name + ".status")).read_text().strip() != "0":
+            raise ValueError("variant failed: " + name)
+        digest_fields = (result_root / (name + ".elf.sha256")).read_text().split()
+        if not digest_fields or digest_fields[0] != variant["elf_sha256"]:
+            raise ValueError("guest executed the wrong ELF: " + name)
+        stdout = (result_root / (name + ".stdout")).read_text()
+        results[name] = validate_cycle_stdout(stdout, manifest)
+    probe_path = directory / "probe.txt"
+    probe_hash_path = directory / "probe.sha256"
+    probe_fields = probe_hash_path.read_text().split()
+    if len(probe_fields) != 2 or not re.fullmatch(r"[0-9a-f]{64}", probe_fields[0]):
+        raise ValueError("malformed RVV probe hash receipt")
+    probe_sha = probe_fields[0]
+    return {"guest_results": results, "probe_text": probe_path.read_text(),
+            "probe_sha256": probe_sha, "cpuinfo": (directory / "cpuinfo.txt").read_text(),
+            "uname": (directory / "uname.txt").read_text()}
+
+
+def validate_execution(plan: dict, image: dict, completion: dict, preflight: dict,
+                       postflight: dict, uart: str, guest_result: Path,
+                       collected_sha256: dict[str, str] | None = None) -> dict:
+    """Fail-closed validation of manager/image/guest success and clean shutdown."""
+    identity = plan["identity"]
+    if plan.get("schema") != "saturn-generic-c-stage-v1":
+        raise ValueError("unsupported generic lane stage")
+    if (image.get("image_id") != plan["image_id"]
+            or image.get("plan_sha256") != stage_plan_sha256(plan)):
+        raise ValueError("image receipt differs from the staged plan")
+    if image.get("bootbinary_sha256") != plan["expected_bootbinary_sha256"]:
+        raise ValueError("image uses a different accepted bootbinary")
+    expected_completion = {
+        "backend": "fpga", "task": "runworkload", "returncode": 0,
+        "image_id": plan["image_id"], "worker_id": plan["worker_id"],
+        "worker_lease_held": True, "agfi": AGFI, "driver_sha256": DRIVER_SHA,
+        "vlen_bits": 256,
+    }
+    if any(completion.get(key) != value for key, value in expected_completion.items()):
+        raise ValueError("manager completion is not a successful accepted-target run")
+    if (preflight.get("read_only") is not True or preflight.get("reservation_held_after_check") is not False
+            or preflight.get("platform_sha256") != identity["platform_sha256"]
+            or preflight.get("worker", {}).get("idle") is not True
+            or preflight.get("worker", {}).get("instance_id") != plan["worker_id"]
+            or preflight.get("worker", {}).get("agfi") != AGFI
+            or preflight.get("worker", {}).get("driver_sha256") != DRIVER_SHA):
+        raise ValueError("preflight receipt does not match the accepted worker")
+    started, finished, checked = (completion.get("started_at"), completion.get("finished_at"),
+                                  preflight.get("checked_at"))
+    if any(type(value) not in (int, float) or not math.isfinite(value)
+           for value in (started, finished, checked)):
+        raise ValueError("manager timestamps are invalid")
+    if not checked <= started <= checked + 300 or finished < started:
+        raise ValueError("preflight expired or manager task timestamps are inconsistent")
+    if (postflight.get("read_only") is not True or postflight.get("reservation_held_after_check") is not False
+            or postflight.get("worker", {}).get("idle") is not True
+            or postflight.get("platform_sha256") != identity["platform_sha256"]
+            or postflight.get("worker", {}).get("instance_id") != plan["worker_id"]
+            or postflight.get("worker", {}).get("agfi") != AGFI
+            or postflight.get("worker", {}).get("driver_sha256") != DRIVER_SHA):
+        raise ValueError("postflight did not verify clean worker release")
+    passes = SIM_PASS.findall(uart)
+    if (len(passes) != 1 or "*** FAILED ***" in uart or "Kernel panic" in uart
+            or "reboot: Power down" not in uart):
+        raise ValueError("simulation UART does not show one clean completion and shutdown")
+    guest = validate_guest_result(guest_result, identity)
+    probe_expected = plan["overlay_sha256"]["root/saturn-generic-c/rvv-probe"]
+    probe = validate_probe({"status": "0", "result.txt": guest["probe_text"],
+                            "binary.sha256": (guest_result / "probe.sha256").read_text(),
+                            "cpuinfo.txt": guest["cpuinfo"]}, probe_expected, uart, True)
+    if guest["probe_sha256"] != probe_expected:
+        raise ValueError("guest RVV probe binary differs from the staged image")
+    if collected_sha256 is not None:
+        if set(collected_sha256) != {"guest_result", "uart"}:
+            raise ValueError("collection digest fields differ from the fixed contract")
+        for value in collected_sha256.values():
+            if not re.fullmatch(r"[0-9a-f]{64}", value):
+                raise ValueError("invalid collection digest")
+    return {
+        "schema": "saturn-generic-c-result-v1", "status": "correct-clean-shutdown",
+        "workload_id": "reduction-cycle-v1", "image_id": plan["image_id"],
+        "worker_id": plan["worker_id"], "variant_elf_sha256": plan["bundle"]["elf_sha256"],
+        "target_cycles": guest["guest_results"], "rvv_probe": probe,
+        "whole_boot_cycles": int(passes[0]),
+        "timing_scope": "microbenchmark target rdcycle; whole-boot count is context only",
+        "hardware_cycle_semantics_verified": False,
+        "performance_claim_allowed": False,
+        "raw_manager_receipt_sha256": collected_sha256 or {},
+        "clean_shutdown": True,
+    }

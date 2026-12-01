@@ -66,11 +66,25 @@ class WorkerAdmissionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / 'marker'
             path.write_bytes(b'mount')
+            wrapper = Path(root) / 'cycle-exec'
+            wrapper.write_bytes(b'accepted-wrapper-fixture')
             digest = hashlib.sha256(b'mount').hexdigest()
-            env = {'SATURN_MANAGER_HOST': 'fixture', 'SATURN_MANAGER_KEY': str(path)}
-            with patch.dict(os.environ, env, clear=True):
+            wrapper_digest = hashlib.sha256(wrapper.read_bytes()).hexdigest()
+            env = {'SATURN_MANAGER_HOST': 'fixture', 'SATURN_MANAGER_KEY': str(path),
+                   'SATURN_CYCLE_WRAPPER': str(wrapper)}
+            from examples.rocket_cost_model import saturn_measure_hook
+            with patch.dict(os.environ, env, clear=True), \
+                    patch.object(saturn_measure_hook, 'CYCLE_WRAPPER_SHA256', wrapper_digest):
                 result = self.bridge.verify_worker('measure', str(path), digest, str(path), digest)
             self.assertTrue(result['mounts_verified'])
+
+    def test_missing_or_changed_cycle_wrapper_blocks_measure_admission(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'marker'; path.write_bytes(b'mount')
+            digest = hashlib.sha256(b'mount').hexdigest()
+            env = {'SATURN_MANAGER_HOST': 'fixture', 'SATURN_MANAGER_KEY': str(path)}
+            with patch.dict(os.environ, env, clear=True), self.assertRaisesRegex(RuntimeError, 'SATURN_CYCLE_WRAPPER'):
+                self.bridge.verify_worker('measure', str(path), digest, str(path), digest)
 
     def test_existing_role_graph_accepts_mcf_screen(self):
         stub = types.ModuleType('chia.base.ChiaFunction')

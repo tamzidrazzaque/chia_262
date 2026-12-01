@@ -1,0 +1,21 @@
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:18:1: note: vectorized 0 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:18:1: note: ***** Analysis failed with vector mode RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:18:1: note: ***** Skipping vector mode RVVM1QI, which would repeat the analysis for RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:19:1: note: vectorized 0 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:19:1: note: ***** Analysis failed with vector mode RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:19:1: note: ***** Skipping vector mode RVVM1QI, which would repeat the analysis for RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:20:1: missed: couldn't vectorize loop
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:20:1: missed: not vectorized: unsupported data-type
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:20:1: note: vectorized 0 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:20:1: note: ***** Analysis failed with vector mode RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:20:1: note: ***** Skipping vector mode RVVM1QI, which would repeat the analysis for RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: missed: couldn't vectorize loop
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: missed: not vectorized: unsupported data-type
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: note: vectorized 0 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: note: ***** Analysis failed with vector mode RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:21:1: note: ***** Skipping vector mode RVVM1QI, which would repeat the analysis for RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:22:1: missed: couldn't vectorize loop
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:22:1: missed: not vectorized: unsupported data-type
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:22:1: note: vectorized 0 loops in function.
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:22:1: note: ***** Analysis failed with vector mode RVVM1SI
+/tmp/saturn-cost-model-impl/examples/rocket_cost_model/microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c:22:1: note: ***** Skipping vector mode RVVM1QI, which would repeat the analysis for RVVM1SI

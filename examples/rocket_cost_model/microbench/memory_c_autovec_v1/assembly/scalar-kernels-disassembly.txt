@@ -1,0 +1,62 @@
+
+/tmp/saturn-memory-c-autovec-build-v2/scalar/memory-kernels:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+00000000000107bc <kernel_contiguous>:
+   107bc:	ca19                	beqz	a2,107d2 <kernel_contiguous+0x16>
+   107be:	060a                	slli	a2,a2,0x2
+   107c0:	962a                	add	a2,a2,a0
+   107c2:	411c                	lw	a5,0(a0)
+   107c4:	0511                	addi	a0,a0,4
+   107c6:	0591                	addi	a1,a1,4
+   107c8:	9fb5                	addw	a5,a5,a3
+   107ca:	fef5ae23          	sw	a5,-4(a1)
+   107ce:	fec51ae3          	bne	a0,a2,107c2 <kernel_contiguous+0x6>
+   107d2:	8082                	ret
+
+
+/tmp/saturn-memory-c-autovec-build-v2/scalar/memory-kernels:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+00000000000107d4 <kernel_indexed>:
+   107d4:	ce99                	beqz	a3,107f2 <kernel_indexed+0x1e>
+   107d6:	068a                	slli	a3,a3,0x2
+   107d8:	96ae                	add	a3,a3,a1
+   107da:	0005e783          	lwu	a5,0(a1)
+   107de:	0591                	addi	a1,a1,4
+   107e0:	0611                	addi	a2,a2,4
+   107e2:	078a                	slli	a5,a5,0x2
+   107e4:	97aa                	add	a5,a5,a0
+   107e6:	439c                	lw	a5,0(a5)
+   107e8:	9fb9                	addw	a5,a5,a4
+   107ea:	fef62e23          	sw	a5,-4(a2)
+   107ee:	feb696e3          	bne	a3,a1,107da <kernel_indexed+0x6>
+   107f2:	8082                	ret
+
+
+/tmp/saturn-memory-c-autovec-build-v2/scalar/memory-kernels:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+00000000000107f4 <kernel_strided176>:
+   107f4:	ce01                	beqz	a2,1080c <kernel_strided176+0x18>
+   107f6:	060a                	slli	a2,a2,0x2
+   107f8:	962e                	add	a2,a2,a1
+   107fa:	411c                	lw	a5,0(a0)
+   107fc:	0591                	addi	a1,a1,4
+   107fe:	0b050513          	addi	a0,a0,176
+   10802:	9fb5                	addw	a5,a5,a3
+   10804:	fef5ae23          	sw	a5,-4(a1)
+   10808:	fec599e3          	bne	a1,a2,107fa <kernel_strided176+0x6>
+   1080c:	8082                	ret

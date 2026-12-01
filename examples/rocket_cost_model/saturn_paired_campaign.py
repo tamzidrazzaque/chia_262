@@ -17,8 +17,10 @@ from pathlib import Path
 import statistics
 import threading
 import uuid
+import re
 
 from chia.chipyard.measurements import measurement_key
+from examples.rocket_cost_model.saturn_spec.staging import CYCLE_PROTOCOL
 
 
 def digest(value):
@@ -67,10 +69,21 @@ def validate_receipt(receipt, artifact, request, policy):
         raise ValueError('paired receipt identity mismatch')
     if receipt.get('executable_sha256') != artifact['executable_sha256']:
         raise ValueError('paired receipt executable mismatch')
-    cycles = receipt.get('whole_boot_simulation_cycles')
+    cycles = receipt.get('workload_invocation_target_cycles')
+    whole_boot = receipt.get('whole_boot_simulation_cycles')
     if type(cycles) is not int or cycles <= 0:
-        raise ValueError('positive target cycle count required')
-    return cycles
+        raise ValueError('positive workload_invocation_target_cycles required; legacy whole-boot-only receipts are rejected')
+    if type(whole_boot) is not int or whole_boot <= 0:
+        raise ValueError('positive whole_boot_simulation_cycles context required')
+    wrapper_sha = identity.get('cycle_wrapper_sha256')
+    if identity.get('protocol') != CYCLE_PROTOCOL or \
+            not isinstance(wrapper_sha, str) or not re.fullmatch(r'[0-9a-f]{64}', wrapper_sha) or \
+            receipt.get('cycle_wrapper_sha256') != wrapper_sha or \
+            receipt.get('target_cycle_counter') != 'rdcycle':
+        raise ValueError('paired receipt lacks validated cycle-wrapper protocol identity')
+    return {'workload_invocation_cycles': cycles,
+            'whole_boot_simulation_cycles': whole_boot,
+            'cycle_wrapper_sha256': wrapper_sha}
 
 
 def run(root: Path, proposals: list[dict], policy: Policy, prepare, measure,
@@ -113,6 +126,24 @@ def _run(root, proposals, policy, prepare, measure, stop):
             receipt = json.loads((root / sample['receipt']).read_text())
             if digest(receipt) != sample['receipt_sha256']:
                 raise ValueError('saved campaign receipt changed')
+            invocation = receipt.get('workload_invocation_target_cycles')
+            whole_boot = receipt.get('whole_boot_simulation_cycles')
+            receipt_identity = receipt.get('identity', {})
+            wrapper_sha = receipt_identity.get('cycle_wrapper_sha256')
+            if type(invocation) is not int or invocation <= 0 or \
+                    type(whole_boot) is not int or whole_boot <= 0 or \
+                    receipt_identity.get('protocol') != CYCLE_PROTOCOL or \
+                    not isinstance(wrapper_sha, str) or not re.fullmatch(r'[0-9a-f]{64}', wrapper_sha) or \
+                    receipt.get('cycle_wrapper_sha256') != wrapper_sha or \
+                    receipt.get('target_cycle_counter') != 'rdcycle' or \
+                    sample.get('workload_invocation_cycles') != invocation or \
+                    sample.get('whole_boot_simulation_cycles') != whole_boot or \
+                    sample.get('cycle_wrapper_sha256') != wrapper_sha:
+                raise ValueError('saved campaign has legacy or mismatched cycle fields; receipt recovery is required')
+        for offset in range(0, len(state['samples']) - 1, 2):
+            if state['samples'][offset].get('cycle_wrapper_sha256') != \
+                    state['samples'][offset + 1].get('cycle_wrapper_sha256'):
+                raise ValueError('saved paired roles used different cycle wrappers')
         return state
     state = {'campaign_sha256': identity, 'status': 'running', 'active': None,
              'scope': policy.scope, 'result_scope': 'screening' if policy.scope == 'test' else 'train optimization',
@@ -166,14 +197,14 @@ def _run(root, proposals, policy, prepare, measure, stop):
                     continue
                 raise RuntimeError(f'early boot panic persisted after {policy.boot_retries} fresh retries')
             break
-        cycles = validate_receipt(receipt, artifact, request, policy)
+        measurement = validate_receipt(receipt, artifact, request, policy)
         save(directory / 'receipt.json', receipt)
         state['samples'].append({'measurement_key': key, 'request': request,
-            'cycles': cycles, 'role': artifact['role'], 'receipt': directory.name + '/receipt.json',
+            **measurement, 'role': artifact['role'], 'receipt': directory.name + '/receipt.json',
             'receipt_sha256': digest(receipt)})
         state['active'] = None
         save(state_path, state)
-        return cycles
+        return measurement
 
     def pair(baseline, candidate, phase, reverse=False):
         if baseline['input_id'] != candidate['input_id']:
@@ -186,7 +217,9 @@ def _run(root, proposals, policy, prepare, measure, stop):
             if stop.is_set():
                 raise InterruptedError('draining campaign stop requested')
             values[name] = sample(artifact, phase, order)
-        return 1 - values['candidate'] / values['baseline']
+        if values['candidate']['cycle_wrapper_sha256'] != values['baseline']['cycle_wrapper_sha256']:
+            raise ValueError('paired roles used different cycle wrappers')
+        return 1 - values['candidate']['workload_invocation_cycles'] / values['baseline']['workload_invocation_cycles']
 
     try:
         if stop.is_set():

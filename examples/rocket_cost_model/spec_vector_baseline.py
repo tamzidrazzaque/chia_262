@@ -37,6 +37,7 @@ VECTOR_FLAGS = (
     "-mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all"
 )
 VECT_DIAGNOSTIC_FLAGS = "-fdump-tree-vect-details"
+COVERAGE_FLAGS = "-fprofile-arcs -ftest-coverage -fprofile-update=atomic"
 
 
 def publish_config(path: Path, content: str) -> None:
@@ -71,10 +72,13 @@ def candidate_name(value: str) -> str:
 
 def role_settings(role: str, candidate_id: str | None = None, *,
                   vectorizer_diagnostics: bool = False,
+                  coverage_profile: bool = False,
                   target_tune: str = "rocket") -> tuple[str, str, bool]:
     """Return the private config label, target flags, and vector-QEMU selector."""
     if type(vectorizer_diagnostics) is not bool:
         raise ValueError("vectorizer_diagnostics must be a bool")
+    if type(coverage_profile) is not bool:
+        raise ValueError("coverage_profile must be a bool")
     if target_tune not in ("rocket", SATURN_TARGET_TUNE):
         raise ValueError("unsupported GCC target tune")
     if role == "1-scalar":
@@ -84,7 +88,12 @@ def role_settings(role: str, candidate_id: str | None = None, *,
             raise ValueError("vectorizer diagnostics require an RVV compiler role")
         if target_tune != "rocket":
             raise ValueError("role 1 must keep the frozen Rocket tune")
-        return "saturn_role1_scalar", SCALAR_FLAGS, False
+        label = "saturn_role1_scalar"
+        flags = SCALAR_FLAGS
+        if coverage_profile:
+            label += "_gcov"
+            flags += " " + COVERAGE_FLAGS
+        return label, flags, False
     if role == "2-generic-vector":
         if target_tune != "rocket":
             raise ValueError("role 2 must keep the frozen Rocket tune")
@@ -93,14 +102,26 @@ def role_settings(role: str, candidate_id: str | None = None, *,
         flags = VECTOR_FLAGS
         if vectorizer_diagnostics:
             flags += " " + VECT_DIAGNOSTIC_FLAGS
-        return "saturn_role2_generic_vector", flags, True
+        label = "saturn_role2_generic_vector"
+        if vectorizer_diagnostics:
+            label += "_diag"
+        if coverage_profile:
+            label += "_gcov"
+            flags += " " + COVERAGE_FLAGS
+        return label, flags, True
     if role == "3-saturn-aware":
         if not candidate_id:
             raise ValueError("role 3 requires an immutable candidate ID")
         flags = VECTOR_FLAGS.replace("-mtune=rocket", f"-mtune={target_tune}")
         if vectorizer_diagnostics:
             flags += " " + VECT_DIAGNOSTIC_FLAGS
-        return f"saturn_role3_{candidate_name(candidate_id)}", flags, True
+        label = f"saturn_role3_{candidate_name(candidate_id)}"
+        if vectorizer_diagnostics:
+            label += "_diag"
+        if coverage_profile:
+            label += "_gcov"
+            flags += " " + COVERAGE_FLAGS
+        return label, flags, True
     raise ValueError(f"unknown experiment role: {role}")
 
 
@@ -256,6 +277,8 @@ def main() -> int:
     parser.add_argument("--candidate-manifest", type=Path)
     parser.add_argument("--vectorizer-diagnostics", action="store_true",
                         help="add GCC detailed vectorizer cost dumps for evidence builds")
+    parser.add_argument("--coverage-profile", action="store_true",
+                        help="build a separate gcov-instrumented diagnostic executable")
     parser.add_argument("--benchmark", default=BENCHMARK)
     parser.add_argument("--size", choices=("test", "train"), default="test")
     parser.add_argument("--action", choices=("build", "validate"), required=True)
@@ -294,6 +317,7 @@ def main() -> int:
         label, target_flags, vector_qemu = role_settings(
             args.role, args.candidate_id,
             vectorizer_diagnostics=args.vectorizer_diagnostics,
+            coverage_profile=args.coverage_profile,
             target_tune=target_tune,
         )
     except ValueError as exc:
@@ -326,6 +350,7 @@ def main() -> int:
         "target_flags": target_flags,
         "target_tune": target_tune,
         "vectorizer_diagnostics": args.vectorizer_diagnostics,
+        "coverage_profile": args.coverage_profile,
         "target_config": TARGET_CONFIG,
         "target_firesim_config": TARGET_FIRESIM_CONFIG,
         "target_vlen": TARGET_VLEN,

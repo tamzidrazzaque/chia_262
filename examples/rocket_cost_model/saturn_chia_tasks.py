@@ -67,7 +67,8 @@ def prepare_artifact(candidate: str, proposal: dict) -> SaturnBundle:
     proposal_path = work / 'proposal.json'
     proposal_path.write_text(json.dumps(proposal))
     invoke('examples.rocket_cost_model.saturn_prepare_hook', candidate, str(work), str(proposal_path))
-    return pack(work / 'bundle/3-saturn-aware')
+    metadata = json.loads((work / 'candidate-metadata.json').read_text())
+    return pack(work / 'bundle/3-saturn-aware', metadata.get('compiler_evidence', {}))
 
 
 def receive_artifact(artifact: SaturnBundle) -> tuple[Path, dict]:
@@ -155,13 +156,17 @@ def verify_worker(stage: str, marker: str, marker_sha: str, proposal: str,
             raise RuntimeError('worker private mount differs from controller')
     names = ('SATURN_SPEC_DIR', 'SATURN_BASELINE_PREFIX', 'SATURN_COMPILER_ROOT',
              'SATURN_QEMU', 'SATURN_SPECKLE', 'SATURN_TOOLCHAIN') if stage == 'prepare' else (
-                 'SATURN_MANAGER_HOST', 'SATURN_MANAGER_KEY')
+                 'SATURN_MANAGER_HOST', 'SATURN_MANAGER_KEY', 'SATURN_CYCLE_WRAPPER')
     for name in names:
         value = os.environ.get(name)
         if not value:
             raise RuntimeError(f'missing worker configuration: {name}')
         if name != 'SATURN_MANAGER_HOST' and not Path(value).exists():
             raise RuntimeError(f'missing worker path configured by {name}')
+    if stage == 'measure':
+        from examples.rocket_cost_model.saturn_measure_hook import CYCLE_WRAPPER_SHA256
+        if hashlib.sha256(Path(os.environ['SATURN_CYCLE_WRAPPER']).read_bytes()).hexdigest() != CYCLE_WRAPPER_SHA256:
+            raise RuntimeError('worker cycle wrapper differs from the accepted prebuilt artifact')
     return {'stage': stage, 'mounts_verified': True, 'configuration_verified': True}
 
 

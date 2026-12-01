@@ -1,0 +1,136 @@
+{
+  "schema": "saturn-memory-profile-same-compiler-screen-v1",
+  "status": "local-build-and-correctness-passed-target-cycle-pending",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "gcc_archive_sha256": "b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+  "profile_patch_sha256": "41b804ec8ce47e095294299580441e0eeb757fcd1541bade02b1eeaae962b98c",
+  "frontend_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+  "driver_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+  "build_method": "incremental cc1 and xgcc build in the existing configured GCC tree; no duplicate source/build tree",
+  "parameter_options_seen_by_driver": true,
+  "profile_tests": {
+    "passed": 6,
+    "failed": 0,
+    "checks": [
+      "profile schema, bounds and Saturn tune gate",
+      "x1 and x2 only differ in direct-strided request coefficient",
+      "issue-only profile uses the current shared schema"
+    ]
+  },
+  "benchmark": {
+    "source": "memory_c_autovec_v1/src/fixed_strided_boundary.c",
+    "measurement_main": "memory_c_autovec_v1/src/cycle_boundary_main.c",
+    "common_measurement_main_object_sha256": "1a82f350e9adf6b4a5e41258780f99c5ba6052a49736b5693086b5195db2a39f",
+    "trip_counts": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "stride_bytes": 176,
+    "element_type": "uint32_t",
+    "measurement_protocol": {
+      "calls_per_sample": 4096,
+      "trials_per_trip_count": 7,
+      "order": "raw/control order alternates by trial",
+      "target_counter": "rdcycle",
+      "ordering": "fence rw,rw before and after each measured block",
+      "qemu_cycles_retained": false
+    },
+    "qemu": {
+      "version": "8.2.2",
+      "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+      "correctness_passed": true,
+      "expected_output_rows_per_binary": 35,
+      "timing_interpretation": "functional protocol validation only; QEMU cycles are not target timing",
+      "passed_variants": [
+        "scalar",
+        "rocket_stock",
+        "saturn_x1",
+        "saturn_issue_only",
+        "saturn_x2"
+      ],
+      "distinct_elf_count": 3,
+      "protocol_output_rows_per_binary": 35,
+      "protocol_transcript_hashes_recorded": true
+    }
+  },
+  "variants": {
+    "scalar": {
+      "role": "explicit scalar control",
+      "profile": null,
+      "kernel_object_sha256": "66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922",
+      "elf_sha256": "db1e2edc417d9dbcd3d70151135ecf248110e4fe1dce0efc968201af669e9900",
+      "vectorized_trip_counts": [],
+      "qemu_transcript_sha256": "6e2be0147c29cc45cbe1dcd6e1f9e34fc614ae688c008fb38dba99e1e0b16995"
+    },
+    "rocket_stock": {
+      "role": "stock cost behavior on the Rocket tune",
+      "profile": null,
+      "kernel_object_sha256": "c39fc1dc70da6bda286b6ccbf240b03dd139cc78a304bfce2a72a5bc90e9e7ad",
+      "elf_sha256": "b247e52bb0c9bb73e8e125471a365429a2c1cbdb15a25c27f07328cc1f83989a",
+      "vectorized_trip_counts": [
+        16
+      ],
+      "qemu_transcript_sha256": "19f0ad2b34c823d1c662688ec0fe6b6aaa582b97320669b167afe8c504b60767"
+    },
+    "saturn_x1": {
+      "role": "Saturn tune with x1 profile",
+      "profile": "profile-x1.json",
+      "kernel_object_sha256": "dca7d89413474e62fa7f6eb2cda46999eccb330eee5b2e6e216866a710361db8",
+      "elf_sha256": "e042c479fc8f8e427a0ee1942d23653411cce50a5da0f7aeacde0be6b9ffecc3",
+      "vectorized_trip_counts": [
+        8,
+        16
+      ],
+      "assembly": {
+        "n8": "vlse32.v + vadd.vv + vsse32.v, SEW=32, LMUL=1, AVL=8, with tail path for smaller VLEN",
+        "n16": "scalable e32,m1 vector loop with runtime VL and strided load/add/store"
+      },
+      "qemu_transcript_sha256": "9ca6419266a3ee6cf0781e4f2a03c5eca040eb4a7ad9c07a79791b3b85971d98"
+    },
+    "saturn_issue_only": {
+      "role": "same request/setup values as x1, direct-strided issue coefficient 1",
+      "kernel_object_sha256": "c39fc1dc70da6bda286b6ccbf240b03dd139cc78a304bfce2a72a5bc90e9e7ad",
+      "elf_sha256": "b247e52bb0c9bb73e8e125471a365429a2c1cbdb15a25c27f07328cc1f83989a",
+      "vectorized_trip_counts": [
+        16
+      ],
+      "byte_identical_to": "rocket_stock",
+      "qemu_transcript_sha256": "19f0ad2b34c823d1c662688ec0fe6b6aaa582b97320669b167afe8c504b60767"
+    },
+    "saturn_x2": {
+      "role": "Saturn tune with direct-strided request coefficient 2",
+      "kernel_object_sha256": "66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922",
+      "elf_sha256": "db1e2edc417d9dbcd3d70151135ecf248110e4fe1dce0efc968201af669e9900",
+      "vectorized_trip_counts": [],
+      "byte_identical_to": "scalar",
+      "qemu_transcript_sha256": "6e2be0147c29cc45cbe1dcd6e1f9e34fc614ae688c008fb38dba99e1e0b16995"
+    }
+  },
+  "compiler_decisions": {
+    "rocket_stock_n8": "scalable candidate rejected at estimated VF 2: vector body 17, scalar iteration 3; alternate VF 4 candidate body 33, scalar 3",
+    "saturn_x1_n8": "scalable loop selected; emitted e32,m1 strided vector load/add/store at AVL 8 for VLEN256 and a tail path",
+    "saturn_x1_n16": "scalable e32,m1 vector loop selected",
+    "saturn_issue_only": "no generated-code change relative to Rocket stock",
+    "saturn_x2": "all tested fixed trip-count loops scalarized; exact kernel object and ELF match scalar control"
+  },
+  "target_result": {
+    "status": "pilot-package-being-prepared",
+    "hardware_cycle_claim_allowed": false,
+    "next_step": "review fixed manifest and staged plan, run fresh preflight, then dispatch one exploratory paired target measurement for scalar, Rocket stock, and Saturn x1"
+  },
+  "assembly_sha256": {
+    "scalar": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f",
+    "rocket_stock": "9a95f0fef536fde60f340b3c454b7e66a9f1942ff1814896f4b9224fd31d77b9",
+    "saturn_x1": "d4a34dfe4bc14ec9f4d2f3157c5c964e50845bc63f85ff337a398e2ee368e86b",
+    "saturn_issue_only": "9a95f0fef536fde60f340b3c454b7e66a9f1942ff1814896f4b9224fd31d77b9",
+    "saturn_x2": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f"
+  },
+  "assembly_paths": {
+    "scalar": "../../microbench/memory_c_autovec_v1/assembly/profile-screen-scalar-fixed-trip.s",
+    "rocket_stock": "../../microbench/memory_c_autovec_v1/assembly/profile-screen-rocket-fixed-trip.s",
+    "saturn_x1": "../../microbench/memory_c_autovec_v1/assembly/profile-screen-saturn-x1-fixed-trip.s"
+  }
+}

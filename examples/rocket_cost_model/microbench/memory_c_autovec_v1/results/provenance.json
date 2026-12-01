@@ -1,0 +1,112 @@
+{
+  "schema": "saturn-c-memory-kernel-provenance-v1",
+  "status": "local-source-codegen-and-qemu-only",
+  "source_sha256": {
+    "src/kernels.c": "7f981436faf1589638eda33e273a597202e776499db66b9665ecf28bb01c9fc2",
+    "src/main.c": "24ae582fbce373256a04b7cbbf05cdac66333b5e83cdd1a1e996ff8e3b94497e",
+    "src/kernels.h": "a33facaaf70f5d141e0919c496c0c900e5a5fbb4c164ce689131789232f50ea8",
+    "src/fixed_strided_boundary.c": "286b3df792e69ede1738cb7e9c2c83abbf247608699c179f171e6d8961b81f05",
+    "src/fixed_boundary_main.c": "c2d98aa09c34b128defe1b1a56f0aa168f63026b08c6ab0dbc082d2094f40f01",
+    "Makefile": "0569810c242d65ca88cfa9ba22505f56cc4c6a4fdffcea49d2dadef540d07f6e",
+    "validate_qemu.py": "b563799a6ba1a1bdebb500b247cc24c66dfe71d62575acf98221794e0f956e41",
+    "profile_to_flags.py": "28abde8a24298422dbee4be2b5e6ffd50f1bf95089107196cb3ed81104c887c4",
+    "case-matrix.json": "65c75566269af1ea666cc615c7ac398ef62c089e98cbd3c991c444b7b4e21d1e",
+    "profile-direct-strided-issue-only.json": "490799c6a6ab4c9353f3c7dd0f3cbf2f46653f9150d66464f57c254026b3e447",
+    "README.md": "fdc023d2a7ff3c0b004cf28642d264150b4d25372e600c22f845eae588fba1dd"
+  },
+  "compilers": {
+    "stock_scalar_and_rocket": {
+      "driver_path": "local path omitted from published provenance",
+      "driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+      "version": "riscv64-unknown-linux-gnu-gcc (g1b306039a) 15.1.0",
+      "cc1_path": "local path omitted from published provenance",
+      "cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce"
+    },
+    "saturn_x1_surrogate": {
+      "driver_path": "local path omitted from published provenance",
+      "driver_sha256": "cd03e15cb8664afc975464684df6b5b41a6d4045c37302b947fd9fe5443d3e81",
+      "version": "xgcc (g1b306039a-saturn-indexed-split-v1) 15.1.0",
+      "cc1_path": "local path omitted from published provenance",
+      "cc1_sha256": "d561ed2a9ad718395d1e825c79d65ccfcd47676387fcfb5d03bd26565c3a58a9",
+      "source_riscv_cc_sha256": "218b2673df412248328537e0e2aef56001ad21fba7fcc5a6b31400d36989391c",
+      "identity_note": "indexed-setup=1 parent compiler; not the validated neutral direct-strided x1 cc1"
+    },
+    "saturn_x1_expected_exact": {
+      "cc1_sha256_from_validated_candidate": "fc8f15ad51891dc4bd6ae325b707567312e440157a1348ab9bb04cf4d9b36297",
+      "driver_path": "local path omitted from published provenance"
+    },
+    "saturn_x2_exact": {
+      "driver_path": "local path omitted from published provenance",
+      "driver_sha256": "d54fded983ede905a12d3d3fb47b4e479dd57b6604154f408d276b17ab865114",
+      "version": "xgcc (g1b306039a-saturn-indexed-split-v1) 15.1.0",
+      "cc1_path": "local path omitted from published provenance",
+      "cc1_sha256": "be67c69aab604d4335305046830854c615fa5824dc96b151e729524b2793c5fc",
+      "source_riscv_cc_sha256": "f10c68fdd36086e90b68f7494aabdc1e3b094e89b8c6b046c0aa6f46cccb7a93",
+      "cc1_sha256_matches_x2_validation_record": true
+    }
+  },
+  "flags": {
+    "scalar": "-O3 -march=rv64gc -mabi=lp64d -mtune=rocket -fno-tree-loop-vectorize -fno-tree-slp-vectorize -fno-lto",
+    "rocket": "-O3 -march=rv64gcv_zvbb -mabi=lp64d -mtune=rocket -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fno-lto",
+    "saturn": "-O3 -march=rv64gcv_zvbb -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fno-lto",
+    "link_note": "x2 kernel and main objects compiled by exact xgcc/cc1 with -B build/gcc; installed GCC driver linked with -fno-lto, -march, and -mabi only. Boundary x2 checker links exact x2 kernel object without LTO."
+  },
+  "profile_interface": {
+    "status": "built-and-same-compiler-screened",
+    "x1_profile_sha256": "2412bc638e38bba659f830fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+    "x2_profile_sha256": "ed3b5263b4c2b64282dcb86f7ee6e55c28d1ee552589dea961e2cf8eedad330a",
+    "issue_only_profile_sha256": "490799c6a6ab4c9353f3c7dd0f3cbf2f46653f9150d66464f57c254026b3e447",
+    "flattened_patch_sha256": "41b804ec8ce47e095294299580441e0eeb757fcd1541bade02b1eeaae962b98c",
+    "frontend_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "driver_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "same_compiler_screen": "../../../../candidates/saturn-memory-cost-profile-v1/same-compiler-profile-screen.json",
+    "parameter_options_seen_by_driver": true,
+    "target_cycle_measurement": "pending fixed-manifest FireSim pilot"
+  },
+  "qemu": {
+    "path": "local path omitted from published provenance",
+    "sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "runtime_case_count": 60,
+    "runtime_pass_count": 60,
+    "runtime_result_json_sha256": "5bcb5caedebc71fa166cf16e6febcebb5e29ec598ef73ae20de3a974a8b1b543",
+    "boundary_checker_count": 4,
+    "boundary_pass_count": 4,
+    "boundary_result_json_sha256": "696162bff9bbb7d5ced3756a40f1068f631155396dd220a1ff0fb8a274336449",
+    "timing_collected": false
+  },
+  "objdump": {
+    "path": "local path omitted from published provenance",
+    "sha256": "5e73c29f00343ca94f5f68e7e5617946545a2dc8d4bf1d62647babb315a0f73b"
+  },
+  "artifacts": {
+    "runtime_elf_sha256": {
+      "scalar": "548957d82f14e23dde3fe8deb2a31ba8f97599c92280a40cf41d83bc6d669661",
+      "rocket": "e94b55b87aae12941201ffff7cb4532b75c2e194f1b6e760bebfc700af2344ae",
+      "saturn-x1-surrogate": "eafd386b73819abe9143280e3c1a7a1b4e791ced8f9aad79450290e3281988a3",
+      "saturn-x2-exact": "eafd386b73819abe9143280e3c1a7a1b4e791ced8f9aad79450290e3281988a3"
+    },
+    "runtime_kernel_object_sha256": {
+      "scalar": "f69d12d677ccd48369c37761f4b9ec82489e4531b093cdb6994bcb76744c42fd",
+      "rocket": "0e83ef862ca46ce7b7bfb1b514e867101853dace96d76676a025f5117374770a",
+      "saturn-x1-surrogate": "7a61e9c1cd710095d565d62d56a45b66f93b6a120c358baad9ae1d902ef449c0",
+      "saturn-x2-exact": "7a61e9c1cd710095d565d62d56a45b66f93b6a120c358baad9ae1d902ef449c0"
+    },
+    "boundary_kernel_object_sha256": {
+      "scalar": "14af8de1ec872dbcd13d77cd5638fe43b961b3396e56c970d6939fb0a3671da2",
+      "rocket": "19a09dd1d7c2bb726fdc100dfffed862a48145bf5b242409330b56c6a4d9facb",
+      "x1-surrogate": "d631463bc5133a85844317d1d65ed47c00894ea8344efe3996cc392d97d49745",
+      "x2-exact": "a2c86e22a5a4c65dbceb9bbffa85e6db99e19a9c7e4131f8a3ce17443006b118"
+    },
+    "boundary_checker_elf_sha256": {
+      "scalar": "dc665b2c62a8fc8c7d8a38e7f7aa6131e5d6791ca73c5073f35dd41d9dd46634",
+      "rocket": "3d3cde7b4475cccee15f920a82732cf0fa215916badb4d6ef0a580c17e9c88c2",
+      "x1-surrogate": "3ed23713716d97ff450d6ce32d52f2ad9e27faa7cd97ce1098318d84b2376b23",
+      "x2-exact": "207b4049bd50724982a6699e50443375cd93dc78d97e4013f263adae1d446e32"
+    },
+    "runtime_x1_surrogate_elf_equals_x2_exact_elf": true,
+    "compiler_comparison_json_sha256": "6749c05f5a5e9a8911d97358d03d47242e70ba6969bc8782ab2e24d2e691ccf7",
+    "boundary_qemu_json_sha256": "696162bff9bbb7d5ced3756a40f1068f631155396dd220a1ff0fb8a274336449",
+    "runtime_qemu_json_sha256": "5bcb5caedebc71fa166cf16e6febcebb5e29ec598ef73ae20de3a974a8b1b543"
+  }
+}

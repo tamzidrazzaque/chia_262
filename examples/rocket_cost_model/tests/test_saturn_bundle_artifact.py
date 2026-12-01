@@ -46,6 +46,18 @@ class BundleTransportTests(unittest.TestCase):
         self.assertTrue((destination / 'payload/program').stat().st_mode & 0o100)
         self.assertNotIn('unit fixture', repr(self.artifact))
 
+    def test_compiler_evidence_sidecar_is_hash_bound_and_sanitized(self):
+        evidence = {'profile': {'candidate_id': '3.7', 'changes': {'int_stmt': 6}},
+                    'codegen': {'sha256': 'a' * 64, 'summary': 'RVV static count=12'}}
+        artifact = pack(self.bundle, evidence)
+        metadata = unpack(artifact, self.root / 'received-evidence')
+        self.assertEqual(metadata['compiler_evidence'], evidence)
+        changed = replace(artifact, compiler_evidence={'profile': {'candidate_id': '3.8'}})
+        with self.assertRaisesRegex(ValueError, 'sidecar digest'):
+            unpack(changed, self.root / 'changed-evidence')
+        with self.assertRaisesRegex(ValueError, 'local paths'):
+            pack(self.bundle, {'review_feedback': {'summary': '/home/private/log'}})
+
     def test_tampered_archive_rejected_before_writing(self):
         changed = replace(self.artifact, archive=self.artifact.archive + b'x')
         with self.assertRaisesRegex(ValueError, 'archive changed'):
