@@ -4,6 +4,20 @@
   "source_build_target": "nab-stride176",
   "validation_binary_name": "saturn-memory-nab-stride176",
   "binary_sha256": "bd3c61d74104a16e5bc8ebebe8c1a8d3b47f07478cc8128b792ea45fe8b9b852",
+  "build_provenance": {
+    "compiler": "riscv64-unknown-linux-gnu-gcc (g1b306039a) 15.1.0",
+    "compiler_executable_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "flags": [
+      "-O2", "-static", "-fno-tree-vectorize", "-fno-tree-slp-vectorize",
+      "-march=rv64gcv_zvbb", "-mabi=lp64d", "-mrvv-vector-bits=scalable"
+    ],
+    "sources": {
+      "memory_nab_stride176.c": "dc8b932478ffa775e3d56cce0676856daa63862f064c1a5c05ed734721c20786",
+      "memory_nab_stride176.S": "ec41dc9efcd7e1c427f69c300df1d2fa3087f84825c00a3484711b04ee0692a2",
+      "Makefile": "9ba56f89d3da0a54983c4cec78b174c876871debc7e11728d6499bc93084de98"
+    },
+    "relationship_to_target_run": "Separate functional QEMU build; target FireSim used a different GCC 13.2.0 ELF recorded in the characterization summary."
+  },
   "emulator": "qemu-riscv64-static",
   "cpu": "rv64,v=true,vlen=256,elen=64",
   "cycle_source": "qemu-functional-only",

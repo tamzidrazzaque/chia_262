@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/nab-stride176-v1/summary.json",
+      "sha256": "dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa",
+      "kind": "hardware-result",
+      "observation": "The accepted Saturn image completed 12 e32, stride-176 microbenchmark cases with 12 passing warmups and 84/84 passing target-rdcycle repeats. Median raw cycles per 100k loop iterations were vector vlse32 loads VL1/2/4: 9.000/9.001/14.001; scalar load batches: 3.000/4.000/6.000; vector vsse32 stores: 9.000/9.001/20.000; scalar store batches: 3.000/4.000/6.000. Matched controls were about 2 cycles per iteration; the summary separately records raw, control, adjusted, normalized, and variability distributions.",
+      "uncertainty": "One accepted-target boot with seven repeats per case; the repeated loop uses fixed hot addresses and one vector destination/source, not streaming or independent-memory throughput. Scalar and vector instructions use different memory routes. Control subtraction is a small diagnostic with large relative impact on scalar cases. These cycles do not calibrate GCC cost units, establish NAB application performance, or choose a coefficient by themselves."
+    }
+  ]
+}

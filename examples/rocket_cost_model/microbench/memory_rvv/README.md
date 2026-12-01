@@ -73,12 +73,14 @@ The measured pattern is therefore repeated hot-address execution with a
 single destination, not streaming bandwidth, independent-chain throughput,
 or an estimate of NAB's total runtime.
 
-The e32 target cross-compilation and disassembly audit passed. Under the local
-QEMU user emulator, all 12 warmups and 84 repeats passed correctness at
-VL1/2/4. This is functional validation only: the QEMU counter values and
-control-adjusted values are not hardware measurements. The sanitized
-binary-bound record is [`qemu-validation-nab-stride176.json`](qemu-validation-nab-stride176.json).
-The first QEMU attempt exposed an uninitialized load fixture and a malformed
-CSV format string; both were corrected before the passing run. The malformed
-format string shifted arguments into the wrong CSV columns, so output from
-that failed attempt was discarded.
+The FireSim target ELF was built with the manager's pinned GCC 13.2.0, using
+the checked-in C and assembly sources. Its exact compiler command, compiler
+identity, source hashes, and ELF hash are recorded in the hardware
+characterization summary. That target ELF passed its own 12 warmups and 84
+measured repeats on FireSim. A separate local GCC 15.1.0 build was run under
+QEMU; its ELF hash is different, as documented in
+[`qemu-validation-nab-stride176.json`](qemu-validation-nab-stride176.json).
+That QEMU run is functional validation only, not a re-run of the exact target
+ELF, and its cycle values are not hardware timing. The first QEMU attempt
+exposed an uninitialized load fixture and a malformed CSV format string; both
+were corrected before the passing run, and the failed output was discarded.

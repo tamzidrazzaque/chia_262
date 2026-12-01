@@ -1015,3 +1015,38 @@ regression or improvement from one pair. Failed attempts remain separate from
 these successful receipts. Worker 1 passed idle postflight after this pilot.
 Fresh read-only preflight reports 3.25 GB free, below the 5-GiB threshold for
 constructing another 2-GiB guest. Worker 2's active Cactu task was not touched.
+
+### December 1, 2026: NAB-shaped e32 stride-176 memory screen
+
+The new direct-assembly microbenchmark ran once on the alternate accepted
+Saturn worker. Its exact guest and controller exited 0, FireSim passed, all 12
+cases passed warmup, all 84 target-`rdcycle` repeats were eligible, and the
+worker passed idle postflight. The whole-run target count was 3,770,962,967
+cycles; it includes boot and is context only.
+
+Raw medians are cycles per 100,000 loop iterations. Vector
+`vlse32` load at VL1/2/4 measured 9.000/9.001/14.001 cycles per vector
+instruction; matched scalar loads of 1/2/4 words measured 3.000/4.000/6.000
+cycles per iteration. Vector `vsse32` stores measured 9.000/9.001/20.000;
+matched scalar stores measured 3.000/4.000/6.000. The matched no-memory
+controls are about 2 cycles per iteration. Control-adjusted medians are
+recorded separately in the machine-readable
+[characterization](hardware_review/characterization/nab-stride176-v1/summary.json):
+loads vector 7.000/7.000/12.001 vs scalar 1.000/2.000/4.000; stores vector
+7.000/7.000/18.000 vs scalar 1.000/2.000/4.000. Raw cycles remain primary;
+subtraction changes the apparent gaps substantially for the scalar cases.
+
+This is one boot with seven repeats per case, fixed hot addresses, and one
+repeated vector destination/source. It compares complete scalar and vector
+routes, which use different memory paths; it is not streaming bandwidth,
+independent-memory throughput, pure load-use latency, NAB application timing,
+or a conversion to GCC cost units. The result motivates distinct scalar,
+strided-vector, and VL-sensitive accounting, but does not select a coefficient
+or justify scalarizing NAB. Keep the direct-strided cost patch unchanged until
+the per-operation request/group path is traced against this evidence.
+
+The FireSim ELF used the manager's GCC 13.2.0 build; its source hashes and
+effective compile command are bound in the summary. The local QEMU correctness
+receipt belongs to a different GCC 15.1.0 ELF with a different binary hash.
+The target ELF passed correctness in its own FireSim run; do not claim the
+QEMU receipt validates that exact target binary.
