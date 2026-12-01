@@ -35,10 +35,31 @@
     "interpretation": "Functional validation only; QEMU cycle values are not hardware timing."
   },
   "target_measurement": {
-    "status": "not_run",
-    "intended_platform": "accepted FireSimREFV256D128RocketConfig image and driver",
-    "cactu_worker": "untouched",
-    "ready_for_dispatch_after_fresh_hardware_preflight": true
+    "status": "completed_exploratory",
+    "attempt": "int-divrem-v1-20261201-001",
+    "firesim_run_id": "2026-12-01--13-20-47-saturn-spec-cb1c62468ef578bcf2914196-cb1c62468ef5",
+    "cycle_source": "firesim-target-rdcycle",
+    "binary_sha256": "cb1c62468ef578bcf29141963293abdadece56eb64cda6b00a04634935ab8afa",
+    "image_id": "23dbc20a0aadf890bf7759b0",
+    "rootfs_sha256": "eaeadbdce3b8c6268d4860ff6f455eb1391cfbf3aad197bef6529add45d43002",
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "cases_passed": 54,
+    "cases_failed": 0,
+    "whole_boot_target_cycles": 3770962967,
+    "case_data": "target-summary.json",
+    "case_data_sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+    "results_sha256": "66febc5d21ec166fd0cdca1502b9e2af98c275a1ddb9e6068936d9490f22a441",
+    "uart_sha256": "8324bffd2c461b402950d4f200e4261f9b392b855b953ca9e7ef59c45cdffad4",
+    "runworkload_returncode": 0,
+    "guest_exit_status": 0,
+    "repeat_count": 1,
+    "limitations": [
+      "One sample per case; exploratory, with no repeat variability estimate.",
+      "The unchanged ELF prints the literal qemu_not_timing label even on the FireSim target; source and run provenance show these rows use target rdcycle.",
+      "Adjusted cycles subtract matched no-op kernels but are not pure functional-unit latency or GCC cost units.",
+      "Dependent recurrence cases are low-value controls and should not support latency claims."
+    ]
   },
   "interpretation_limits": [
     "The dependent recurrence cases are low-value controls and are excluded from latency claims.",

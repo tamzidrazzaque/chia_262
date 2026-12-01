@@ -31,15 +31,18 @@
     },
     {
       "id": "int-divrem-v1",
-      "status": "QEMU-correctness-and-ISA-audit-passed; target-timing-pending",
+      "status": "target-run-complete-all-cases-pass-exploratory",
       "suite": "int-divrem-v1/README.md",
       "validation": "int-divrem-v1/validation.json",
-      "validation_sha256": "f6158af18ce514d568f0600fbfccdaab89c08e35d2621c897ecad1067ff4614e",
+      "validation_sha256": "de33550a3d9242622b3d17e80c69e88dcb0b3b358ec65c49a7f9d038f2b32d72",
       "sources": ["int-divrem-v1/bench.c", "int-divrem-v1/kernels.S"],
       "characterized": ["unsigned scalar divu/remu", "RVV vdivu.vv/vremu.vv", "SEW32/64", "VL1/2/4", "1/2/4 independent streams", "matched no-op controls"],
-      "correctness": {"configurations_passed_qemu": 54, "configurations_failed_qemu": 0, "qemu_cpu": "rv64,v=true,vlen=256,elen=64"},
-      "decision_use": "Ready for direct FireSim characterization after designated hardware preflight; QEMU cycles are not timing.",
-      "limits": ["not yet run on Saturn", "dependent recurrence controls excluded from latency claims", "Saturn iterative divide request path serializes independent operations", "no GCC cost-unit calibration"]
+      "correctness": {"configurations_passed_qemu": 54, "configurations_failed_qemu": 0, "configurations_passed_target": 54, "configurations_failed_target": 0, "qemu_cpu": "rv64,v=true,vlen=256,elen=64"},
+      "decision_use": "Use per-case target raw and matched-control-adjusted cycles as exploratory evidence across SEW, VL, and chain count. One sample per case is not a stable latency/throughput estimate and should not be mapped directly to GCC cost units.",
+      "limits": ["one target sample per configuration; no repeat-variability estimate", "compiled output contains the literal qemu_not_timing label despite direct target rdcycle measurements", "adjusted cycles retain call/setup, loads/stores, loop control, and fence overhead", "dependent recurrence controls are excluded from latency claims", "not a GCC cost-unit calibration; raw UART and manager logs remain private"],
+      "summary": "int-divrem-v1/target-summary.json",
+      "summary_sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+      "readme": "int-divrem-v1/README.md"
     }
   ]
 }

@@ -58,6 +58,23 @@ storage; this report records only sanitized identities and aggregate findings.
   YAML validation before contacting the worker because a transferred SSH
   startup banner contaminated the config; idle postflight confirmed no
   simulation occurred. It is preserved as a failed setup attempt, not timing.
+- The direct-assembly unsigned integer DIV/REM suite completed one accepted
+  Saturn target boot on worker 1. All 54 cases passed, including scalar
+  `divu`/`remu` and RVV `vdivu.vv`/`vremu.vv` for e32/e64, VL1/2/4, and 1/2/4
+  independent chains. The sanitized per-case result is
+  `hardware_review/characterization/int-divrem-v1/target-summary.json`; its
+  SHA-256 matches the private manager summary, and source/UART/FireSim evidence
+  confirms the cycle fields are target `rdcycle` despite the ELF's baked
+  `qemu_not_timing` display label. e64 four-chain vector cases cluster near
+  67–68 adjusted cycles per active element, versus about 64 adjusted cycles
+  per scalar operation, consistent with serialized element service through
+  the shared iterative divider. Every case has one sample and no variability
+  estimate. The correctness-passing e32 `vremu.vv` VL4/four-chain row is a
+  high outlier (90.36 adjusted cycles/element); it remains visible and is not
+  used to fit a coefficient. These data motivate a per-estimated-lane
+  unsigned DIV/REM cost hypothesis, not a calibrated GCC cost or application
+  performance claim. Worker 1 passed idle postflight; worker 2/Cactu was not
+  touched.
 - A neutral structural GCC patch, `saturn-vlen256-native-memory` v1, is
   drafted and manifest-bound. It retains width-only behavior and routes only
   Saturn native indexed/strided IFN cost records through the existing vector

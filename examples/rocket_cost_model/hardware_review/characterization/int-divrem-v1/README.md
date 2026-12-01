@@ -126,3 +126,52 @@ one recurrence-control chain and independent operation streams of 1/2/4
 chains, plus scalar divu/remu independent streams with 1/2/4 chains.
 Use correctness-gated repeats and report failure counts; never aggregate
 failed outputs into timing statistics.
+
+## Saturn target screen (exploratory)
+
+The direct-assembly suite completed once on the accepted Saturn FireSim target. All 54 operation/configuration checks passed; no cases failed. The result is exploratory: each case has one treatment/control sample, so it has no repeat-variability estimate.
+
+- ELF SHA-256: `cb1c62468ef578bcf29141963293abdadece56eb64cda6b00a04634935ab8afa`
+- Accepted AGFI: `agfi-012e92467d7d2149a`
+- Accepted driver SHA-256: `5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd`
+- Rootfs SHA-256: `eaeadbdce3b8c6268d4860ff6f455eb1391cfbf3aad197bef6529add45d43002`
+- Cases: **54 passed, 0 failed**
+- Whole-boot target cycles: **3,770,962,967** (reported separately from operation samples)
+- Results/UART SHA-256: `66febc5d21ec166fd0cdca1502b9e2af98c275a1ddb9e6068936d9490f22a441` / `8324bffd2c461b402950d4f200e4261f9b392b855b953ca9e7ef59c45cdffad4`
+
+`target-summary.json` contains every case with raw treatment cycles, matched no-op control cycles, adjusted cycles, raw and adjusted CPI, and adjusted CPE when applicable. These values came from the benchmark's `rdcycle` boundaries on the FireSim target. The unchanged ELF prints the literal `qemu_not_timing` label in its output; that string is a compiled display label, not the timing source. The raw UART and FireSim run receipt establish target execution.
+
+The control-subtracted values are diagnostic estimates that still include setup, loads/stores, loop control, and fences. Do not call them pure divide latency or convert them directly into GCC cost units. The dependent recurrence cases remain low-value controls.
+
+### First-pass pattern in independent chains
+
+For the four-chain cases, adjusted cycles per active element were:
+
+| Operation | SEW | VL1 | VL2 | VL4 |
+|---|---:|---:|---:|---:|
+| `vdivu.vv` | 32 | 69.24 | 68.05 | 67.53 |
+| `vremu.vv` | 32 | 69.31 | 68.26 | **90.36** |
+| `vdivu.vv` | 64 | 68.57 | 68.16 | 67.38 |
+| `vremu.vv` | 64 | 68.58 | 67.88 | 67.43 |
+
+The e32 `vremu.vv`, VL4, four-chain point is a single-sample outlier: its
+adjusted cycles are 371,553 versus roughly 277,000–279,000 for nearby e32
+four-chain vector cases. It passed the output check, but there is no repeat to
+distinguish run variation from operation behavior; keep it visible and do not
+fit a cost from it. The other four-chain vector points cluster around 67–69
+cycles per active element. Matched scalar `divu`/`remu` controls at four chains
+are 64.49 adjusted cycles per scalar instruction. This is consistent with
+vector DIV/REM servicing elements serially through the shared iterative unit,
+with modest vector-path overhead in this test. It does not show vector divide
+throughput scaling with independent vector instructions.
+
+For e64 DIV/REM, per-element values are broadly stable from VL2 to VL4 and
+decline as chain count rises, which is consistent with fixed call/setup and
+observation costs becoming smaller per operation. Raw and adjusted values are
+both in `target-summary.json`; this pattern is only a mechanism hypothesis
+because each point has one sample and the no-op kernels are not exact timing
+shadows. The suite therefore motivates testing a vector DIV/REM cost tied to
+estimated element service against the scalar DIV/REM cost. It does not select
+that GCC cost or establish application benefit. First verify relevant GCC
+cost-record reach in an existing workload and inspect the exact emitted
+instruction before implementing a target coefficient.

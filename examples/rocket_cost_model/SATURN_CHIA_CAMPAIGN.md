@@ -79,10 +79,22 @@ private proposal record with all implementation gates set to `not-run`. It
 does not edit the numeric candidate queue, build a compiler, or dispatch a
 manager task.
 
+An optional `--supplemental-evidence-manifest` can add hash-pinned JSON from
+the checked-in `hardware_review/characterization/` subtree to the proposal
+packet. The manifest itself and each artifact are recorded by SHA-256 in the
+proposal's reasoning bindings, and selected artifacts are attached to its
+evidence list. The loader rejects absolute/traversal paths, symlinks, files
+outside that subtree, non-JSON files, inputs over 16 KiB per manifest / 64 KiB
+per artifact / 128 KiB total, and hash mismatches.
+Without this option, proposal generation retains the V3-only evidence packet.
+For example, the int-divrem characterization manifest is
+`examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/proposal-evidence.json`.
+
 ```text
 python -m examples.rocket_cost_model.saturn_structural_proposer \
   --seed-record examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/structural-proposal.json \
-  --out-dir /private/path/saturn-structural-proposals
+  --out-dir /private/path/saturn-structural-proposals \
+  --supplemental-evidence-manifest examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/proposal-evidence.json
 ```
 
 Review the generated record and source hypothesis before any implementation;
@@ -97,8 +109,12 @@ independently rebuild the compiler or re-prove binary provenance. Proposal
 generation does not authorize a build or hardware measurement. The existing
 numeric feedback controller remains independent.
 
-The proposal-only lane has not yet completed a real model call. The current
-host interpreter lacks CHIA's `ray` dependency; an import check in the existing
-CHIA Docker image hung and was stopped. No proposal artifact was generated.
-Run this command from the configured CHIA runtime rather than adding an
-unreviewed dependency to the host environment.
+The proposal-only lane has not completed a real model call. The local host
+venv lacks CHIA's `ray` dependency. A read-only import probe in the local
+`trazzaque-spec-chia-gcc:local` image stalled and was stopped; no running
+teammate container was touched, and no proposal artifact was generated. A
+prior manager-side check reported a user-owned Python 3.10.19/Ray 2.54.0
+runtime, but this shell could not reach that runtime. Run one proposal call
+there with the hash-bound int-divrem evidence manifest before claiming that
+agents have iterated on the new target measurements. Do not add an ad hoc host
+dependency or treat proposal generation as build/measurement approval.

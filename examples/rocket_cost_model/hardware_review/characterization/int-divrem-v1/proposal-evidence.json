@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+      "sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+      "kind": "hardware-result",
+      "observation": "The direct-assembly unsigned DIV/REM screen passed all 54 target cases on the accepted Saturn image. It reports target rdcycle samples with matched no-op controls; the summary includes raw and adjusted cycles, CPI, and CPE.",
+      "uncertainty": "One sample per case provides no repeat-variability estimate. Dependent recurrence cases are low-value controls, measurement boundaries include setup and memory/fence overhead, and cycles are not GCC cost units."
+    }
+  ]
+}
