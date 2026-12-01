@@ -233,6 +233,11 @@ which of those paths changed in the workload. The local NAB comparison is
 recorded in [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md).
 V5 currently changes cost thresholds but is ELF-identical to width-only on
 NAB, so do not schedule a redundant V5 hardware run.
+The pinned-source audit of the next indexed/strided memory hypothesis is in
+[SATURN_VECTOR_MEMORY_COST_AUDIT.md](SATURN_VECTOR_MEMORY_COST_AUDIT.md). It
+identifies a real native-IFN cost path, but static reach does not establish
+dynamic workload importance; do not assign a numeric cost until this path is
+traced and then evaluated against measured cycles.
 
 For each variant, trace the affected NAB loops through actual mode and
 polynomial coefficients, estimated VF and lane count, operation counts,
