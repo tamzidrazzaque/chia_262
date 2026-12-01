@@ -160,8 +160,9 @@ the scalar-lane surrogate; explicit gathers and unsupported-stride fallbacks
 use the doubled indexed category. This matches operation selection instead of
 classifying by C source form or the earlier `gs_info.ifn`.
 
-Built with the existing GCC 15.1.0 worktree and the exact NAB `molutil.c`
-source/options, V3 records the indexed gather at line 583 as four
+Built with the existing GCC 15.1.0 worktree and private SPEC NAB
+`molutil.c`, using the role build's ISA/vector/optimization flags with the
+Saturn tune selector active, V3 records the indexed gather at line 583 as four
 `vector_gather_load` units at cost 8 (inside cost 12; runtime threshold 8;
 static threshold 20). The direct-strided load at line 603 remains four
 `scalar_load` units at cost 4 (inside cost 7; runtime threshold 4; static
