@@ -1,0 +1,103 @@
+--- a/gcc/target.h
++++ b/gcc/target.h
+@@ -207,6 +207,9 @@
+   /* Separate per-lane costs for native direct-strided memory operations.  */
+   vector_strided_request_load,
+   vector_strided_request_store,
++  /* Per vector-body operation term for supported e32 direct-strided IFNs.  */
++  vector_strided_issue_load,
++  vector_strided_issue_store,
+   vec_to_scalar,
+   scalar_to_vec,
+   cond_branch_not_taken,
+--- a/gcc/tree-vectorizer.cc
++++ b/gcc/tree-vectorizer.cc
+@@ -164,6 +164,12 @@
+       break;
+     case vector_strided_request_store:
+       ks = "vector_strided_request_store";
++      break;
++    case vector_strided_issue_load:
++      ks = "vector_strided_issue_load";
++      break;
++    case vector_strided_issue_store:
++      ks = "vector_strided_issue_store";
+       break;
+     case vec_to_scalar:
+       ks = "vec_to_scalar";
+--- a/gcc/tree-vect-stmts.cc
++++ b/gcc/tree-vect-stmts.cc
+@@ -9496,9 +9496,14 @@
+ 		       && vect_direct_strided_load_store_supported_p (stmt_info));
+ 		  if (targetm.vectorize.use_native_gather_scatter_cost ()
+ 		      && direct_strided)
+-		    inside_cost += record_stmt_cost
+-		      (cost_vec, cnunits, vector_strided_request_store, stmt_info,
+-		       slp_node, 0, vect_body);
++		    {
++		      inside_cost += record_stmt_cost
++			(cost_vec, 1, vector_strided_issue_store, stmt_info,
++			 slp_node, 0, vect_body);
++		      inside_cost += record_stmt_cost
++			(cost_vec, cnunits, vector_strided_request_store, stmt_info,
++			 slp_node, 0, vect_body);
++		    }
+ 		  else if (targetm.vectorize.use_native_gather_scatter_cost ()
+ 			   && !direct_strided)
+ 		    {
+@@ -11641,9 +11646,14 @@
+ 			   && vect_direct_strided_load_store_supported_p (stmt_info));
+ 		      if (targetm.vectorize.use_native_gather_scatter_cost ()
+ 			  && direct_strided)
+-			inside_cost = record_stmt_cost
+-			  (cost_vec, cnunits, vector_strided_request_load, stmt_info,
+-			   slp_node, 0, vect_body);
++			{
++			  inside_cost = record_stmt_cost
++			    (cost_vec, cnunits, vector_strided_request_load, stmt_info,
++			     slp_node, 0, vect_body);
++			  inside_cost += record_stmt_cost
++			    (cost_vec, 1, vector_strided_issue_load, stmt_info,
++			     slp_node, 0, vect_body);
++			}
+ 		      else if (targetm.vectorize.use_native_gather_scatter_cost ()
+ 			       && !direct_strided)
+ 			{
+--- a/gcc/targhooks.cc
++++ b/gcc/targhooks.cc
+@@ -749,6 +749,8 @@
+       case vector_indexed_setup_store:
+       case vector_strided_request_load:
+       case vector_strided_request_store:
++      case vector_strided_issue_load:
++      case vector_strided_issue_store:
+         return 0;
+ 
+       case vector_indexed_request_load:
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -11858,6 +11858,8 @@
+ 
+ /* Shared neutral multiplier for native direct-strided lane requests.  */
+ #define RISCV_SATURN_STRIDED_REQUEST_COST_COEFFICIENT 1
++/* Exploratory GCC units per e32 direct-strided vector-body operation.  */
++#define RISCV_SATURN_STRIDED_E32_ISSUE_COST_COEFFICIENT 1
+ 
+ /* Estimate scalable widths only for the fixed Saturn VLEN256 target's
+    vectorizer costing decisions.  The ISA minimum and runtime VLA semantics
+@@ -12616,6 +12618,15 @@
+       return (riscv_use_native_gather_scatter_cost ()
+ 	      ? RISCV_SATURN_STRIDED_REQUEST_COST_COEFFICIENT
+ 		* costs->scalar_store_cost : costs->scalar_store_cost);
++
++    case vector_strided_issue_load:
++    case vector_strided_issue_store:
++      /* vectype carries a compile-time vector element mode, not runtime VL.  */
++      return (riscv_use_native_gather_scatter_cost ()
++	      && vectype != NULL_TREE
++	      && TREE_CODE (vectype) == VECTOR_TYPE
++	      && GET_MODE_BITSIZE (GET_MODE_INNER (TYPE_MODE (vectype))) == 32
++	      ? RISCV_SATURN_STRIDED_E32_ISSUE_COST_COEFFICIENT : 0);
+ 
+     case cond_branch_taken:
+       return costs->cond_taken_branch_cost;

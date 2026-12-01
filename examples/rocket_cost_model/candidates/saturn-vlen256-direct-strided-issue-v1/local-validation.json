@@ -1,0 +1,54 @@
+{
+  "schema": "saturn-cost-candidate-local-validation-v1",
+  "benchmark": "644.nab_s",
+  "translation_unit": "molutil.c",
+  "source_file_sha256": "bd27d63e2bedbd175ada9b0d11e44e0795941918af2cceeb8388a215870d6cf8",
+  "region": "countmolatoms at line 603; a_attr 32-bit field; byte stride 176",
+  "compiler_source": "GCC 15.1.0 revision 1b306039ac49f8ad91ca71d3de3150a3c9fa792a archive; archive SHA-256 b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+  "configuration": "riscv64-unknown-linux-gnu; lp64d; configured RV64GC; no bootstrap; all-gcc",
+  "compile_flags": "-std=c99 -march=rv64gcv_zvbb -mabi=lp64d -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopenmp -O3 -fopt-info-vec-all -fdump-tree-vect-details; candidate and parent use -mtune=saturn-refv256d128; stock control uses -mtune=rocket",
+  "compiler_sha256": {
+    "stock_gcc_driver": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "issue_candidate_driver": "a92d5fa57b4acf4549c098fd449d5045c69358c6a7237ee02734240625375ab4",
+    "issue_candidate_cc1": "a7430271641f252146a7aa24ccf6603b693b627ca595313bb0629117fdad8c18",
+    "x1_parent_cc1": "b02660256987423bcd833b20f365e5181cbbab9f1de5b06eed0f1b9cd1cecf9a"
+  },
+  "cost_trace": {
+    "stock": {
+      "vector_body_cost": 5,
+      "request_cost_records": "2 scalar_load records, total 2",
+      "runtime_threshold": 8,
+      "static_threshold": 32
+    },
+    "x1_parent": {
+      "vector_body_cost": 7,
+      "request_cost_records": "4 vector_strided_request_load cost units",
+      "runtime_threshold": 4,
+      "static_threshold": 15
+    },
+    "issue_candidate": {
+      "vector_body_cost": 8,
+      "request_cost_records": "4 vector_strided_request_load plus 1 vector_strided_issue_load cost unit",
+      "runtime_threshold": 4,
+      "static_threshold": 16
+    },
+    "unchanged_costs": "Prologue 5, epilogue 4, scalar iteration 3 in x1 parent and issue candidate",
+    "lane_semantics": "The four request units are compile-time cnunits for the modeled direct-strided operation. They are not runtime VL or active-mask population."
+  },
+  "vectorization": {
+    "stock": "loop vectorized using variable-length vectors",
+    "x1_parent": "loop vectorized using variable-length vectors",
+    "issue_candidate": "loop vectorized using variable-length vectors",
+    "candidate_mode_notes": "Vectorizer tries several scalable modes. The cost-bearing pass reports factor [2,2] and succeeds in RVVMF8QI; the final transform uses a scalable mode and does not imply runtime VL. Emitted code configures e32,mf2 and sets VL from remaining atom count."
+  },
+  "assembly": "At countmolatoms: vlse32.v with stride 176, vand.vi, vadd.vv, and vredsum.vs; no scalarization in stock, x1 parent, or issue candidate.",
+  "object_sha256": {
+    "stock": "2b77dfc54f852ba43a632374f0b5ed08b6962f75eea6c11382283d32e803da5a",
+    "x1_parent": "c3c28a5323f8ecad75c1d0efcbd811bdcc27d619455c55b1acd31e987971f921",
+    "issue_candidate": "c3c28a5323f8ecad75c1d0efcbd811bdcc27d619455c55b1acd31e987971f921"
+  },
+  "candidate_vs_parent": "byte-identical molutil.o; no emitted-code change at the affected site",
+  "runtime_correctness": "not-run; no executable or SPEC invocation was run",
+  "hardware": "not-run; do not dispatch an F2 run for byte-identical target code",
+  "raw_artifacts": "Private vectorizer dumps, compile diagnostics, object files, and disassembly remain outside Git."
+}
