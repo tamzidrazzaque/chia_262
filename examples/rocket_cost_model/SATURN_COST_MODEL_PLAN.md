@@ -1,14 +1,16 @@
 # Hardware-aware GCC cost-model plan for the fixed Saturn target
 
-Status: drafted November 29, 2026; implementation active November 30, 2026.
+Status: drafted November 29, 2026; plan update December 1, 2026.
 The matched compiler controls and a second workload's local structural screen
 are complete. CactuBSSN has matched scalar, generic RVV, Saturn-tune-only, and
 v4 structural artifacts, all passing official SPEC test validation under QEMU.
 The schema-v2 bundles passed manager-side intake and the six planned 2-GiB
-guests were constructed and verified. A Cactu role-2 F2 baseline is now running
-under an 18,000-second watchdog; at the latest check it had advanced
-638,152,019,965 target cycles after 2 hours 59 minutes, but has no correctness
-or performance result yet. Separate NAB role-2 and V4 runs both completed
+guests were constructed and verified. A Cactu role-2 F2 baseline remains live
+under its existing 18,000-second watchdog. At the December 1, 05:47 UTC manager
+recheck, FireSim still reported it running, but the result directory exposed no
+fresh guest-output or cycle-progress artifacts; forward progress and a valid
+result are therefore unconfirmed. Do not interrupt that task, and do not make
+it a prerequisite for local V5 development. Separate NAB role-2 and V4 runs both completed
 correctly on the same worker, input, invocation, and platform, at 33.52 and
 33.53 guest seconds respectively. Their FireSim whole-boot totals were
 37,599,367,577 and 37,621,419,992 cycles (V4 +0.058651% relative to stock).
@@ -208,12 +210,90 @@ F2 time to validate a mechanism that the compiler did not exercise.
 effect and passed local correctness. A second independent model and their
 combination are subsequent ablations, not required simultaneously for the pilot.
 
-## Targeted characterization when a decision needs a numerical anchor
+## Parallel track 1: four-way compiler accounting comparison
 
-A complete hardware microbenchmark suite is not a prerequisite. Identify an
-uncertain quantity that could change the selected decision, then prefer existing
-official Saturn workloads/tests or relevant real-application regions. A new
-custom synthetic suite is not part of this initial plan.
+Keep the compiler experiment isolated from the hardware characterization. Build
+and compare stock, frozen V4, width-only, and combined V5 from the same pinned
+GCC baseline and build environment. Preserve V4 as the earlier experiment;
+width-only isolates the estimated-width change, and V5 combines that width
+change with FP execution-group costing.
+
+| Variant | Estimated vector width used for vectorizer costing | FP execution-group costing |
+|---|---:|---|
+| Stock | 128 bits | No |
+| V4 | 128 bits | Yes, group factor based on 256 bits |
+| Width-only | 256 bits | No |
+| V5 | 256 bits | Yes, group factor based on 256 bits |
+
+For each variant, trace the affected NAB loops through actual mode and
+polynomial coefficients, estimated VF and lane count, operation counts,
+statement costs, profitability thresholds, vectorization decision, and emitted
+assembly. Compare scalar/vector instructions, `vsetvli` SEW/LMUL/VL, loop
+structure, unrolling, spills, reductions, and correctness.
+
+Use the already-validated Saturn-tune-only build as an attribution control in
+addition to the four named variants. Its private receipt records that its NAB
+ELF is byte-identical to stock role 2, while its tune selector matches V4,
+width-only, and V5. Therefore compare tune-only-to-V4 to isolate the original
+FP group rule, tune-only-to-width-only to isolate the width estimate,
+and width-only-to-V5 to isolate the added FP group rule. Keep stock role 2 as
+the user-facing baseline and verify the tune-only identity again for this
+experiment's source/build artifacts. Do not select a hardware candidate based
+on a cost trace alone: establish the predicted code change and pass correctness
+first.
+
+## Parallel track 2: targeted FP characterization
+
+The first structural experiment does not wait for a comprehensive
+characterization suite. In parallel with the local compiler comparison, use a
+small hand-written scalar/RVV FP suite to test assumptions behind the V4/V5
+arithmetic rule. It characterizes this fixed hardware; it does not replace SPEC
+correctness/performance evaluation and its results are not automatically GCC
+cost units.
+
+Start with scalar FP64 and RVV FP64 add, multiply, and FMA. Sweep vector active
+VL 1–4 at LMUL1. For each operation, separate a dependency chain (latency)
+from four independent destinations (throughput), with comparable scalar
+references. Inspect disassembly to confirm the intended instructions and
+`vsetvli` SEW/LMUL/VL configurations. Use one guest invocation, warmup, seven
+repeated measurements, and a same-boot empty-loop control for every case. Make
+result stores depend on all accumulators and fence before the ending `rdcycle`,
+so the measurement boundary includes completion rather than stopping after an
+issued operation. Record raw cycles, control cycles, control-subtracted values,
+trip counts, output checks, and within-boot variability. Validate counter
+access and harness overhead before interpreting any rate. QEMU can establish
+functional correctness for this suite, but its `rdcycle` output is not target
+timing. Preserve raw target output privately and summarize the measurement
+scope and variability.
+
+The summarized result should report, for each operation, SEW, vector VL (or
+scalar reference), and dependence class: predicted DLEN128 groups, median
+control-adjusted dependent cycles per operation (latency estimate), median
+control-adjusted cycles per operation for four independent chains (throughput
+estimate), repeat variability, and the raw-cycle range. Keep all per-repeat
+rows and raw guest output privately. The expected ordinary FP group bound is a
+prediction, not a measurement; actual results may show overlap, startup, or
+other effects that make the bound inadequate. State these limits when using
+the measurements to calibrate a GCC decision.
+
+Develop and locally validate this suite while the current Cactu task keeps its
+existing budget. Do not dispatch it to the leased worker or interrupt Cactu.
+Run the batch on the accepted Saturn image only after an idle matching worker
+passes fresh preflight; if no worker becomes available, leave the hardware
+characterization queued without blocking V5.
+
+Treat active-VL costing as a distinct later hypothesis. V5 first compares
+consistent VLEN256 capacity-based estimates against V4 and a width-only control;
+it must not add an active-VL multiplier. If the assembly/cost trace shows that
+the full-capacity assumption is material, use the microbench data to design a
+separate active-VL ablation rather than folding it into V5.
+
+For application importance, investigate lightweight profiling of NAB and
+Cactu using existing supported counters/tools. Keep profile builds separate
+from measured builds if instrumentation changes code. If function-level target
+cycles cannot be collected without altering the workload or platform, report
+hotness as unknown; static assembly counts and whole-workload cycles are not a
+function profile.
 
 Where useful, characterize dependent and independent work separately, warm up
 appropriately, validate outputs, and amortize timing overhead. Batch small
@@ -316,11 +396,20 @@ complete cycle-accurate compiler simulator remain outside this plan.
 
 ## Immediate work packages and exit criteria
 
+For the first compiler result, do the matched local V5 accounting comparison
+first. Develop the initial FP assembly characterization batch in parallel, but
+run it only on an idle, freshly admitted matching worker. Use profiling evidence
+to rank future mechanisms where available; otherwise keep workload hotness
+explicitly unknown. Test active-VL costing as a later, separate ablation.
+
 | Package | Work after execution is resumed | Exit evidence |
 |---|---|---|
+| Four-way compiler accounting comparison | Compare stock, frozen V4, width-only, and V5 locally, using the existing Saturn-tune-only control for attribution; trace VF, operation counts, statement costs, thresholds, decisions, and assembly. | Exact compiler/source/patch identities, tune-only identity check, causal contrasts, correctness, and explained code effects. |
+| FP64 scalar/RVV characterization | Measure dependent latency and independent throughput for add/mul/FMA at vector VL1–4, with completion stores/fence and matched empty-loop controls. | Verified disassembly/configuration, checked results, raw/repeated same-boot cycles, counter and overhead validation, variability, and explicit cycle scope. |
 | Diagnostics and mechanism selection | Inspect a bounded set of private artifacts, add cost/code records, select a real exercised mechanism. | Stock-to-candidate compiler-decision trace with explicit uncertainty. |
 | Build support | Add isolated, versioned multi-file patch construction and no-op comparison. | Reproducible artifacts, focused tests and complete source/patch identities. |
 | Structural prototype | Implement consistent width/group behavior and/or the selected native memory rule in reviewed increments. | Target-specific activation, correct accounting and observed predicted code change. |
+| Workload importance | Check whether existing profiling can identify NAB/Cactu hot regions without contaminating measured binaries. | Function-level target evidence or an explicit “unknown” limitation. |
 | Measurement readiness | Revalidate the existing frozen lane and timing; characterize only decisive unknowns. | Correct fresh controls, validated timing scope and executable pilot path. |
 | First experiment | Run pilot, screening and independent confirmation under the declared protocol. | Correct outputs, raw private receipts, paired measurements and a bounded conclusion. |
 
