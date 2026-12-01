@@ -1,40 +1,91 @@
 # Hardware-aware GCC cost-model plan for the fixed Saturn target
 
-Status: drafted November 29, 2026; plan update December 1, 2026.
-The matched compiler controls and a second workload's local structural screen
-are complete. CactuBSSN has matched scalar, generic RVV, Saturn-tune-only, and
-v4 structural artifacts, all passing official SPEC test validation under QEMU.
-The schema-v2 bundles passed manager-side intake and the six planned 2-GiB
-guests were constructed and verified. A Cactu role-2 F2 baseline remains live
-under its existing 18,000-second watchdog. At the December 1, 05:47 UTC manager
-recheck, FireSim still reported it running, but the result directory exposed no
-fresh guest-output or cycle-progress artifacts; forward progress and a valid
-result are therefore unconfirmed. Do not interrupt that task, and do not make
-it a prerequisite for local V5 development. Separate NAB role-2 and V4 runs both completed
-correctly on the same worker, input, invocation, and platform, at 33.52 and
-33.53 guest seconds respectively. Their FireSim whole-boot totals were
-37,599,367,577 and 37,621,419,992 cycles (V4 +0.058651% relative to stock).
-The totals include boot and shutdown, so this is exploratory hardware feedback,
-not a workload-cycle or speedup result; other NAB attempts failed. Neither
-result replaces the planned Cactu role-2/V4 comparison. See
-[SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md) for the
-artifact-bound evidence and next gate. This is the current implementation plan;
-historical procedures and experiment records remain evidence, not instructions
-to restart old campaigns.
+Status: updated December 1, 2026. Historical procedures and experiment records
+remain evidence, not instructions to restart old campaigns.
 
-## Objective and first milestone
+The matched compiler controls and local Stock/V4/width-only/V5 NAB comparison
+are complete. All variants pass the official NAB test under QEMU. V5 and
+width-only produce the same NAB ELF; V5 changes thresholds but adds no distinct
+code to measure. The existing verified stock/V4 NAB invocation samples are
+33,525,364,716 and 33,538,114,334 target cycles (+0.03803% unpaired,
+exploratory). See [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md).
+
+The existing Cactu task remains assigned to worker 2; leave it untouched and
+check its live task handle before any worker operation. Worker 1 is the separate
+characterization/NAB worker and must be freshly preflighted and exclusively
+leased for each task. The first FP suite target attempt failed an output check
+at vector add, dependent chain, VL1, repeat 2. It is not a timing result; its
+partial data is preserved privately. Finish one bounded readback diagnostic,
+then continue the case-isolated suite. The accepted image/driver/kernel remain
+unchanged. See [SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md)
+and [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md) for evidence.
+
+## Objective and current stage
 
 Develop and evaluate an agent-assisted, microarchitecture-informed GCC cost
-model for the **existing accepted FireSimREFV256D128RocketConfig image**.
-The first milestone is one complete, explainable experiment:
+model for the **existing accepted FireSimREFV256D128RocketConfig image**. V4
+completed the first structural-model hardware experiment. The current V5 stage
+is using that experiment's methodology and infrastructure to expand toward a
+systematic model of multiple Saturn mechanisms, rather than spending all
+compiler-development effort on one FP rule.
 
-> Trace a real compiler decision, implement one reviewed hardware-grounded
-> costing change, verify its predicted generated-code effect, validate program
-> correctness, and evaluate repeatable performance on the unchanged Saturn image.
+Continue the Stock/V4/width-only/V5 local comparison, the targeted FP
+characterization, one distinct Stock-versus-width-only NAB pilot, and the
+existing Cactu task without restarting completed work. The latest local result
+is documented in [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md):
+V5 and width-only produce the same NAB ELF, so dispatch at most one hardware
+run for that executable. The first FP suite attempt failed an output check; its
+partial data is excluded and preserved. Finish the bounded readback diagnostic,
+then continue the revised suite. Do not let repeated platform debugging displace
+the experiments.
 
 The model can change its representation as well as numerical weights. The
-initial experiment addresses one mechanism. Expanding compiler policies and
-building a general optimization framework are later milestones.
+model should combine independently understood components only after their
+costing path, correctness, code-generation effect, and hardware basis have been
+recorded. A lack of speedup from one isolated component is a useful result and
+does not block investigating another mechanism.
+
+## Parallel development workstreams
+
+Run these workstreams in parallel when people and compute are available. Only
+the designated hardware owner may dispatch FireSim jobs or modify worker state;
+one worker still executes one leased task at a time. Keep local builds and
+patches isolated, independently reviewable, and bound to exact source/model
+hashes.
+
+1. **Arithmetic:** finish FP64 add/multiply/FMA characterization and interpret
+   it against the capacity-based V5 rule. Keep active-VL a separate ablation.
+   Extend the source and hardware analysis to integer ALU, multiply, divide,
+   and other arithmetic/resource classes.
+2. **Vector memory:** prioritize the next structural component. Analyze
+   contiguous, strided, indexed, and segmented Saturn paths and GCC's distinct
+   representations/cost consumers. Develop request-demand hypotheses and
+   targeted memory microbenchmarks. See
+   [SATURN_VECTOR_MEMORY_COST_AUDIT.md](SATURN_VECTOR_MEMORY_COST_AUDIT.md).
+3. **Data movement:** inspect permutations, slides, gathers, scalar/vector
+   transfers, and reductions; distinguish hardware execution mechanisms that
+   GCC currently prices alike. Prepare narrow structural proposals and
+   microbenchmarks.
+4. **Characterization infrastructure:** reuse the accepted image, worker lane,
+   `rdcycle`, correctness checks, and run controls. Batch independent cases in
+   one boot. Emit one result/status per case and continue past an isolated
+   correctness failure when remaining cases are safe. Preserve failure rate;
+   only correctness-passing cases contribute to preliminary timing summaries.
+   Keep a machine-readable, provenance-bound characterization record for
+   future agents.
+5. **Agentic optimization:** design a controlled structural-proposal and
+   numerical-calibration workflow around existing CHIA build/validation and
+   artifact machinery. Provide agents hardware evidence, RTL/GCC source
+   references, model formulas and tunable coefficients, prior results, and
+   failed hypotheses. Do not launch unrestricted patch generation before
+   isolated build, review, correctness, and measurement gates are established.
+
+For each new mechanism use the sequence: hardware analysis; GCC consumer and
+representation analysis; targeted characterization; falsifiable structural
+proposal; isolated implementation; correctness and assembly validation; then
+application performance evaluation. Record negative results and uncertainty.
+Do not require a performance improvement from every isolated change before
+starting the next mechanism.
 
 ## Fixed target and scope
 
@@ -95,11 +146,12 @@ An unexplained difference blocks attribution to a later structural patch.
 If a matched rebuilt-stock control is necessary, declare a new baseline epoch
 and report the relationship to the old baseline.
 
-Check the existing correctness, timing, clean-exit, worker-locking and collection
-path using admitted stock artifacts. Start with two fresh stock/control pairs
-to expose obvious variation and timing-resolution issues; this is a readiness
-check, not a precision estimate. Recover stale state through existing receipts
-and recovery tools. Keep infrastructure failures separate from compiler results.
+Check correctness, timing, clean exit, worker locking, and collection using the
+existing admitted stock receipts first. Reuse completed valid work; do not rerun
+it just to satisfy an old checklist. Add a fresh control only when a concrete
+unverified timing/collection condition requires one. Recover stale state
+through existing receipts and recovery tools. Keep infrastructure failures
+separate from compiler results.
 
 **Deliverable:** a baseline/platform record and an executable path for fresh
 paired comparisons. Do not require an exhaustive historical-results audit or
@@ -187,6 +239,32 @@ another rule depends on expected vector width; do not change one side alone.
 | Operation-class costing | Distinguish relevant opcode/lowering families and assigned resources. Group-streaming arithmetic differs from elementwise division, gather/compress and reduction recurrence. Pipeline depth is not initiation interval or statement cost. |
 | Segments, materialization and reductions | Later extensions unless selected by clear evidence: a shared NF/EEW/VL/load-store rule, actual SLP/conventional counts, real versus absorbed broadcasts, and extraction versus whole ordered reductions. |
 
+Current investigation order (hypotheses, not numerical conclusions):
+
+1. Native indexed/strided vector IFNs: replace their lane-scaled scalar
+   `scalar_load`/`scalar_store` surrogates with a distinct target category;
+   do not add a second charge. This has the clearest GCC representation gap and
+   compile-time NAB reach. Dynamic importance remains unknown.
+2. Segmented memory: separate the dedicated Saturn segmenter from ordinary
+   indexed memory and generic `vec_perm`; investigate NF, EEW, VL, load/store
+   direction, and startup/drain.
+3. Data movement: distinguish group slides from elementwise vector-index
+   gather/compress, plus setup/selector work and scalar/vector transfers.
+4. Arithmetic resources: distinguish ALU/shift, integer MUL/MAC, FP add/mul/FMA,
+   and iterative divide by assigned sequencer, initiation demand, and
+   dependencies; do not interpret pipeline depth as latency or GCC units.
+5. Reductions and transfers: separate ordered recurrence/accumulator use from
+   final extraction, and absorbed `.vx`/`.vf` operands from materialized
+   broadcasts.
+6. Active VL and mask density remain separate later policies. V5's LIKELY
+   polynomial estimate is a target capacity point; it does not observe runtime
+   VL, active mask population, or trip distribution.
+
+The [vector-memory audit](SATURN_VECTOR_MEMORY_COST_AUDIT.md) and existing
+[`hardware_review`](hardware_review/parameters/CONCLUSIONS.md) reports give
+the source anchors and limits. RTL-derived request/group bounds are neither
+elapsed cycles nor GCC cost units; calibrate any numeric rule separately.
+
 For ordinary positive-length, same-width group-streaming operations, a starting
 resource-demand bound is `ceil(VL * EEW_bits / 128)`. Widening, masks,
 elementwise operations, reductions and tails need their actual progress rules.
@@ -268,34 +346,43 @@ cost units.
 
 Start with scalar FP64 and RVV FP64 add, multiply, and FMA. Sweep vector active
 VL 1–4 at LMUL1. For each operation, separate a dependency chain (latency)
-from four independent destinations (throughput), with comparable scalar
-references. Inspect disassembly to confirm the intended instructions and
-`vsetvli` SEW/LMUL/VL configurations. Use one guest invocation, warmup, seven
-repeated measurements, and a same-boot empty-loop control for every case. Make
-result stores depend on all accumulators and fence before the ending `rdcycle`,
-so the measurement boundary includes completion rather than stopping after an
-issued operation. Record raw cycles, control cycles, control-subtracted values,
-trip counts, output checks, and within-boot variability. Validate counter
-access and harness overhead before interpreting any rate. QEMU can establish
-functional correctness for this suite, but its `rdcycle` output is not target
-timing. Preserve raw target output privately and summarize the measurement
-scope and variability.
+from 2, 4, and 8 independent destinations (throughput), with comparable scalar
+references. Eight chains are a saturation check, not a guaranteed saturation
+point. Inspect disassembly to confirm the intended instructions and `vsetvli`
+SEW/LMUL/VL configurations. Use one guest invocation, warmup, seven repeated
+measurements, and a same-boot empty-loop control for every case. Alternate
+control/treatment order. Make result stores depend on all accumulators and
+fence before the ending `rdcycle`, so the boundary includes completion rather
+than stopping after issue. Record raw/control/adjusted cycles, trip counts,
+correctness, and within-boot variability. QEMU establishes functional checks,
+not target timing.
+
+Each operation/VL/dependence case must produce its own pass/fail status and
+failure reason. A failed correctness case is preserved and excluded from timing
+summaries; continue to other independent cases if execution state is still
+known-safe. Stop the guest only when the failure could corrupt subsequent
+cases, the target becomes unhealthy, or collection cannot distinguish valid
+from invalid rows. Never silently drop a case or reject correct independent
+cases because another failed. Report the number attempted, passed, failed, and
+timed, including failure rates. Keep original failed attempts and raw outputs
+private; never overwrite them with a diagnostic or retry.
 
 The summarized result should report, for each operation, SEW, vector VL (or
 scalar reference), and dependence class: predicted DLEN128 groups, median
 control-adjusted dependent cycles per operation (latency estimate), median
-control-adjusted cycles per operation for four independent chains (throughput
-estimate), repeat variability, and the raw-cycle range. Keep all per-repeat
-rows and raw guest output privately. The expected ordinary FP group bound is a
-prediction, not a measurement; actual results may show overlap, startup, or
-other effects that make the bound inadequate. State these limits when using
-the measurements to calibrate a GCC decision.
+control-adjusted cycles per operation at each independent-chain count
+(throughput estimate), repeat variability, and the raw-cycle range. Keep all
+per-repeat rows and raw guest output privately. The expected ordinary FP group
+bound is a prediction, not a measurement; actual results may show overlap,
+startup, or other effects that make the bound inadequate. State these limits
+when using the measurements to calibrate a GCC decision.
 
-Develop and locally validate this suite while the current Cactu task keeps its
-existing budget. Do not dispatch it to the leased worker or interrupt Cactu.
-Run the batch on the accepted Saturn image only after an idle matching worker
-passes fresh preflight; if no worker becomes available, leave the hardware
-characterization queued without blocking V5.
+Develop and locally validate this suite while the existing Cactu task keeps its
+current budget on its worker. Do not dispatch on or interrupt the Cactu worker.
+Run on a separate idle matching worker only after fresh preflight; keep exclusive
+worker ownership and preserve all receipts. If the separate worker is
+unavailable, continue local/compiler and hardware-analysis work without
+restarting Cactu or rebuilding the platform.
 
 Treat active-VL costing as a distinct later hypothesis. V5 first compares
 consistent VLEN256 capacity-based estimates against V4 and a width-only control;
@@ -303,12 +390,13 @@ it must not add an active-VL multiplier. If the assembly/cost trace shows that
 the full-capacity assumption is material, use the microbench data to design a
 separate active-VL ablation rather than folding it into V5.
 
-For application importance, investigate lightweight profiling of NAB and
-Cactu using existing supported counters/tools. Keep profile builds separate
-from measured builds if instrumentation changes code. If function-level target
-cycles cannot be collected without altering the workload or platform, report
-hotness as unknown; static assembly counts and whole-workload cycles are not a
-function profile.
+For application importance, investigate existing counters/tools without
+changing the accepted image. The frozen kernel has `CONFIG_RISCV_PMU` disabled
+and the minimal guest has no `perf`; user `rdinstret` was readable in a probe,
+but an invocation-wide count is not a function profile. Keep profile builds
+separate from measured builds if instrumentation changes code. If function-
+level target cycles cannot be collected on this image, report hotness as
+unknown; static counts and whole-workload cycles are not a function profile.
 
 Where useful, characterize dependent and independent work separately, warm up
 appropriately, validate outputs, and amortize timing overhead. Batch small
@@ -327,9 +415,10 @@ All compiler variants use unchanged source/input and the same accepted target:
 | Variant | Purpose |
 |---|---|
 | Stock scalar, role 1 | Application-level context; freeze its build identity. |
-| Stock RVV, role 2 | Primary compiler control; freeze build identity but collect fresh paired timing controls. |
+| Stock RVV, role 2 | Primary compiler control; reuse the verified workload-cycle sample unless a fresh run is needed for an identified comparison. |
 | Matched no-op rebuild | Detect build-path/environment confounding; not an optimization result. |
-| One structural model, role 3 | Test the selected mechanism. |
+| Width-only, role 3 | Next distinct NAB treatment; use the already-built, QEMU-validated ELF. |
+| V5, role 3 | Cost-accounting ablation; its NAB ELF equals width-only, so do not run it separately. |
 | Isolated model ablations | Attribute effects when multiple model components are introduced. |
 
 For the first hardware feedback, one successful stock role-2 run and one
@@ -340,15 +429,23 @@ comparison. This is an exploratory result, not statistical confirmation or a
 final improvement claim. If that result is worth pursuing, predeclare the
 additional run count, order, exclusions, practical-effect criterion, and
 uncertainty method before collecting more measurements. Do not spend repeated
-F2 runs to confirm an effect smaller than the measurement noise.
+F2 runs to confirm an effect smaller than the measurement noise. For the
+current sequence, complete the bounded FP readback diagnostic, then run the
+revised FP suite on the idle worker. Prepare the unique width-only NAB guest in
+parallel where possible, but dispatch it only after the worker is idle and
+freshly admitted. The Cactu task remains on its separate worker and is not
+restarted or interrupted.
 
 Use the existing user-mode `rdcycle` counter around the unchanged workload
 invocation as the primary metric, with an identical wrapper and output
 validation for both variants. Record guest elapsed seconds as a secondary
-sanity field and whole-boot cycles as infrastructure evidence. The counter
-wrapper's scope includes process launch/wait and small OS overhead; report that
-scope explicitly. If only whole-boot cycles are available, label them as such
-and do not describe them as application-cycle changes.
+sanity field and whole-boot cycles as infrastructure evidence. The wrapper's
+scope includes process launch/wait and small OS overhead; report it explicitly.
+If only whole-boot cycles are available, label them as such and do not describe
+them as application-cycle changes. Existing verified NAB samples are valid
+unpaired exploratory context: stock role 2 is 33,525,364,716 invocation cycles
+and V4 role 3 is 33,538,114,334, or +0.03803%; do not dispatch another stock
+run unless needed for the width-only comparison.
 
 Reuse the existing worker lease, fresh preflight, image admission, health,
 retry and collection mechanisms. Pre-workload infrastructure failures can use
@@ -379,11 +476,13 @@ proposer does not publish arbitrary GCC patches. Record exact model/provider
 identity, request, response, rationale, supplied evidence and selection history;
 keep protected workload content out of external prompts.
 
-The first autonomous campaign starts only after one end-to-end controlled
-experiment proves the path. At that point preparation can overlap a sequential
-leased hardware measurement. Confirmed incumbents, correctness failures,
-unchanged code, absent predictions and uncertain results all return as distinct
-feedback, not just a scalar score.
+Design the reusable proposal/evidence records now around existing CHIA tasks.
+Do not start unrestricted patch generation. The bounded autonomous campaign
+starts after the controlled build, correctness, artifact, and measurement path
+has passed end to end. Then preparation can overlap a sequential leased
+hardware measurement. Confirmed incumbents, correctness failures, unchanged
+code, absent predictions, per-case benchmark failures, and uncertain results
+all return as distinct feedback, not just a scalar score.
 
 ## Later evaluation and optional extensions
 
@@ -411,27 +510,29 @@ complete cycle-accurate compiler simulator remain outside this plan.
 
 ## Immediate work packages and exit criteria
 
-For the first compiler result, do the matched local V5 accounting comparison
-first. Develop the initial FP assembly characterization batch in parallel, but
-run it only on an idle, freshly admitted matching worker. Use profiling evidence
-to rank future mechanisms where available; otherwise keep workload hotness
-explicitly unknown. Test active-VL costing as a later, separate ablation.
+Continue the current work without restarting completed comparisons or tasks.
+Finish the readback diagnostic, then dispatch the revised FP characterization
+on the separate idle worker. Prepare the width-only NAB guest in parallel and
+run one pilot after the microbenchmark task is complete; because V5 and
+width-only ELFs are identical, do not schedule a second V5 run. Keep Cactu
+running on its existing worker. Develop indexed/strided memory measurement and
+the next cost component while hardware tasks run sequentially.
 
-| Package | Work after execution is resumed | Exit evidence |
+| Package | Current work | Exit evidence |
 |---|---|---|
-| Four-way compiler accounting comparison | Compare stock, frozen V4, width-only, and V5 locally, using the existing Saturn-tune-only control for attribution; trace VF, operation counts, statement costs, thresholds, decisions, and assembly. | Exact compiler/source/patch identities, tune-only identity check, causal contrasts, correctness, and explained code effects. |
-| FP64 scalar/RVV characterization | Measure dependent latency and independent throughput for add/mul/FMA at vector VL1–4, with completion stores/fence and matched empty-loop controls. | Verified disassembly/configuration, checked results, raw/repeated same-boot cycles, counter and overhead validation, variability, and explicit cycle scope. |
-| Diagnostics and mechanism selection | Inspect a bounded set of private artifacts, add cost/code records, select a real exercised mechanism. | Stock-to-candidate compiler-decision trace with explicit uncertainty. |
-| Build support | Add isolated, versioned multi-file patch construction and no-op comparison. | Reproducible artifacts, focused tests and complete source/patch identities. |
-| Structural prototype | Implement consistent width/group behavior and/or the selected native memory rule in reviewed increments. | Target-specific activation, correct accounting and observed predicted code change. |
-| Workload importance | Check whether existing profiling can identify NAB/Cactu hot regions without contaminating measured binaries. | Function-level target evidence or an explicit “unknown” limitation. |
-| Measurement readiness | Revalidate the existing frozen lane and timing; characterize only decisive unknowns. | Correct fresh controls, validated timing scope and executable pilot path. |
-| First experiment | Run pilot, screening and independent confirmation under the declared protocol. | Correct outputs, raw private receipts, paired measurements and a bounded conclusion. |
+| Compiler comparison | Complete locally with stock/tune-only/V4/width-only/V5 traces; V5 and width-only are code-identical. Stage only the distinct width-only ELF for hardware. | Exact build/patch/ELF identities, correctness, costs/thresholds, generated code and documented non-cost hook reach. |
+| FP characterization | Run the bounded VL1 readback, then the case-isolated scalar/RVV FP64 suite with dependent and 2/4/8 independent chains. | Per-case correctness/status, raw/control cycles, variability, failure rates, counter checks and verified disassembly. |
+| NAB performance | Run one stock-vs-width-only pilot under the existing invocation wrapper after the worker is idle. | Correct output, target invocation cycles, whole-boot evidence, artifact identity, failures preserved, exploratory conclusion. |
+| Vector-memory model | Develop indexed/strided targeted microbenchmarks and GCC tracing first; then segment/contiguous contrasts. | Request-demand hypothesis, exact native IFN/cost records, correctness, actual lowering and later measured cycle evidence. |
+| Arithmetic/data movement | Inspect GCC lowering/resource classes; prepare integer ALU/MUL/div, permute/slide/gather, transfer, and reduction cases incrementally. | Operation-specific assembly, VL/SEW/LMUL, dependency/throughput measurements and falsifiable cost proposals. |
+| CHIA agent workflow | Design reusable evidence/proposal/calibration records with existing CHIA build, validation and artifact tasks; keep patch publication gated. | Reproducible structural patch, independent review, per-case feedback, bounded numerical search and preserved proposal history. |
+| Cactu and measurement lane | Preserve the existing Cactu task on its worker; use the separate worker sequentially with fresh preflight and exclusive lease. | Existing task evidence preserved; each new run has a fresh identity, correctness/collection result, and clean postflight. |
 
-Software diagnostics and build support can proceed in parallel when resources
-permit. The hardware lane is leased; parallel preparation does not imply
-concurrent ownership of one worker. Do not wait for a comprehensive framework
-or characterization suite to demonstrate the first mechanism.
+Software diagnostics, workload-code analysis, and guest preparation can proceed
+in parallel when resources permit. FireSim execution remains sequential per
+worker and only the designated hardware owner may dispatch. Do not wait for a
+comprehensive framework or for one mechanism to improve performance before
+testing the next independently understood mechanism.
 
 Publish model code/patches, tests, source references, sanitized decision summaries,
 protocols and result manifests. Keep licensed sources/inputs/outputs, raw assembly,
