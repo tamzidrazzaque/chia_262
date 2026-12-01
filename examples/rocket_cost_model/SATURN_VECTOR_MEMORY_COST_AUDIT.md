@@ -88,18 +88,15 @@ their hardware implementation.
 ## Workload reach and limits
 
 The private NAB vectorizer dump was recompiled with the native-memory candidate
-and the existing V5 compiler. The new gather-load category is reached at two
-sites in `molutil.c` (lines 583 and 603), each with four lanes and cost 4. V5
-records the corresponding statements as four scalar-load costs, also totaling
-4. No native scatter category is reached in this translation unit. The line
-603 site is an indexed gather, not evidence of a direct strided IFN. One of the
-two gather sites is emitted as an indexed gather; the other is rejected at the
-same vector/scalar profitability comparison in both dumps. The rejected
-alternatives report vector/scalar iteration costs of 18/3 at VF4 and 10/3 at
-VF2; the normalized loop-decision records match (192 per dump). The assembly
-contains an indexed `vluxei64.v`; a separate `vlse32.v` elsewhere in the object
-is not tied by the diagnostic to either native gather-cost record. The
-generated assembly is byte-identical (SHA-256
+and the existing V5 compiler. The shared gather-load category is reached at
+two sites in `molutil.c` (lines 583 and 603), each with four lanes and cost 4.
+The first is an indexed gather IFN; the second is a direct-strided
+`MASK_LEN_STRIDED_LOAD` IFN. V5 records both as four scalar-load costs, also
+totaling 4. No native scatter category is reached in this translation unit.
+The loop decisions remain unchanged between these artifacts; the extracted
+normalized decision records match (192 per dump). The assembly includes
+`vluxei64.v` and `vlse32.v`, but the dump/assembly mapping is not sufficient to
+claim a one-to-one site mapping. The generated assembly is byte-identical (SHA-256
 `6854befa373754d1affbb9982b849f592e33aa46d181ae545c8fcf45275e6ad6`). This
 confirms workload reach and no assembly delta in this source file, not dynamic
 execution frequency or runtime significance.
@@ -122,6 +119,70 @@ matched. Saturn traces use vector gather/scatter categories at count 8 and cost
 8. A Rocket-tune control retained scalar-load costing. This validates the
 neutral hook behavior, not its workload reach or a changed cost model.
 
+The first non-neutral combined nonunit-memory sensitivity probe is
+[`saturn-vlen256-nonunit-memory-v2`](candidates/saturn-vlen256-nonunit-memory-v2/README.md).
+Relative to the V1 neutral candidate, it doubles the Saturn vector
+gather/scatter category's price from 1 to 2 while preserving the lane count.
+In the native IFN path this raises both indexed and direct-strided prices; the
+same category can also be requested by other gather/scatter cost paths. It is
+one extra abstract cost unit per lane, not a cycles-to-cost conversion. On the
+actual NAB translation unit both records change from count 4 / cost 4 to count
+4 / cost 8. The indexed site at source line 583 moves from inside cost 8 to 12,
+runtime profitability threshold 4 to 8, and static threshold 11 to 20. The
+direct-strided site at line 603 moves from 7 to 11, runtime threshold 4 to 16,
+and static threshold 15 to 64. GCC's loop decisions remain unchanged, and the
+generated assembly remains byte-identical to V1
+(SHA-256 `6854befa373754d1affbb9982b849f592e33aa46d181ae545c8fcf45275e6ad6`).
+Thus the coefficient affects modeled profitability in this file without
+changing its code. This was an isolated local compile, not a full NAB build,
+correctness run, or hardware measurement. A Rocket-tune negative control emits
+no gather/scatter category, and its 15-instruction stream matches stock.
+
+V2 is a controlled combined-cost coefficient ablation against V1, not against
+the exact width-only full cost dump. The earlier V5-versus-V1 whole-dump
+comparison still has unrelated FP cost differences; do not conflate these
+controls. Because indexed and direct-strided target measurements differ, V2 is a
+temporary shared-category experiment rather than the final model. It must not
+split by inspecting `gs_info.ifn`: GCC chooses direct-strided
+`MASK_LEN_STRIDED_LOAD/STORE` later, and skips that selection during costing.
+V2 is not approved for hardware use and does not establish a workload speedup.
+
+
+## Lowering-aligned indexed probe v3
+
+The next candidate,
+[`saturn-vlen256-indexed-memory-v3`](candidates/saturn-vlen256-indexed-memory-v3/README.md),
+factors `direct_internal_fn_supported_p(IFN_MASK_LEN_STRIDED_*, vectype,
+OPTIMIZE_FOR_SPEED)` into one helper used by both cost classification and the
+later lowering decision. The cost path uses it only for non-explicit-gather
+`VMAT_GATHER_SCATTER` statements. Supported direct-strided operations retain
+the scalar-lane surrogate; explicit gathers and unsupported-stride fallbacks
+use the doubled indexed category. This matches operation selection instead of
+classifying by C source form or the earlier `gs_info.ifn`.
+
+Built with the existing GCC 15.1.0 worktree and the exact NAB `molutil.c`
+source/options, V3 records the indexed gather at line 583 as four
+`vector_gather_load` units at cost 8 (inside cost 12; runtime threshold 8;
+static threshold 20). The direct-strided load at line 603 remains four
+`scalar_load` units at cost 4 (inside cost 7; runtime threshold 4; static
+threshold 15). V2 instead priced that line through the shared gather category
+at 8 (inside cost 11; runtime threshold 16; static threshold 64). The V3 dump
+shows `.MASK_LEN_STRIDED_LOAD`; assembly has `vluxei64.v` for the indexed path
+and `vlse32.v` for the direct-strided path. The complete `molutil.s` SHA-256
+is unchanged from V2 (`6854befa373754d1affbb9982b849f592e33aa46d181ae545c8fcf45275e6ad6`).
+This translation unit therefore has no decision or code-generation change,
+while its cost attribution is corrected. The exact result is a local
+translation-unit diagnostic, not a full NAB correctness run or hardware
+measurement.
+
+Additional local probes exercised indexed load/store fallbacks (`vluxei64.v`,
+`vsuxei64.v`) and a struct member store lowered as `.MASK_LEN_STRIDED_STORE`
+/`vsse32.v`. A Rocket-tune compile emitted the same indexed instruction
+sequence as the stock control in the earlier negative-control check. These
+probes establish representative path coverage but do not exhaust masked,
+partial-vector, or every-mode combinations; those remain before accepting V3
+for a full application build.
+
 The target screen supports two distinct initial signals, but not a cost-unit
 conversion: indexed load/store adjusted cycles rise roughly 6→11→16 from VL1 to
 VL4, while contiguous load/store remain roughly 1.0/2.25 cycles per vector
@@ -129,17 +190,17 @@ operation despite the VL4 request estimate increasing to two. Strided VL1 and
 VL2 are similar, with higher VL4 cost; the store VL4 distribution has more
 spread. This makes a single gather/scatter coefficient for both vector-indexed
 and scalar-strided offsets a poor next abstraction. GCC exposes `STMT_VINFO_STRIDED_P` and
-`STMT_VINFO_GATHER_SCATTER_P` in addition to the IFN, offset type, offset
-vector type, and scale in `gather_scatter_info`. A local constant-stride C
-probe (`src[2*i]`) generated `vluxei64.v` with vector offsets, not `vlse64.v`.
-So source-level regular stride or `STMT_VINFO_STRIDED_P` alone may not identify
-the Saturn operation path. Validate the marker, selected IFN, and emitted
-opcode against the real NAB dump, then split the model by actual indexed versus
-direct-stride lowering while preserving contiguous and segment paths. Treat the observed scaling as a hypothesis from a hot,
+`STMT_VINFO_GATHER_SCATTER_P` alongside IFN, offset type, offset vector type,
+and scale in `gather_scatter_info`, but those do not alone identify final
+lowering. A local constant-stride C probe (`src[2*i]`) generated
+`vluxei64.v` with vector offsets, not `vlse64.v`. V3 instead shares the target
+support predicate with lowering and verifies the actual NAB `vlse32.v` path. Treat the observed scaling as a hypothesis from a hot,
 single-destination test and check it against the relevant RTL execution paths.
 
-Next: use the verified NAB pilot as initial workload feedback, then construct
-an indexed-memory treatment that replaces the scalar-lane surrogate rather than
+Next: retain V2 as the combined-category ablation and V3 as the
+lowering-aligned indexed probe. Complete masked/partial-vector and full NAB
+correctness/codegen validation before selecting either for hardware. For any
+later indexed-memory treatment, replace the scalar-lane surrogate rather than
 adding to it. For a native indexed operation, keep GCC's current lane count
 `N = vect_nunits_for_cost(vectype)` and use `cost = N * c_indexed_request`; this
 preserves GCC's V5 width estimate and changes only the per-request price. Keep a

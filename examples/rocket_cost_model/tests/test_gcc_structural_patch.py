@@ -1,6 +1,7 @@
 """Tests for isolated, reviewed, versioned GCC patch admission."""
 
 import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -18,6 +19,32 @@ def sha(text: str) -> str:
 
 
 class GccStructuralPatchTests(unittest.TestCase):
+    def test_nonunit_memory_v2_candidate_manifest_is_patch_bound(self):
+        candidate = (Path(__file__).parents[1] / "candidates"
+                     / "saturn-vlen256-nonunit-memory-v2")
+        patch_path = candidate / "nonunit-memory-v2.patch"
+        manifest = json.loads((candidate / "nonunit-memory-v2.json").read_text())
+
+        checked = validate_manifest(manifest, patch_path.read_text())
+
+        self.assertEqual(checked["model_id"], "saturn-vlen256-nonunit-memory")
+        self.assertEqual(checked["model_version"], 2)
+        self.assertEqual(checked["target_tune"], "saturn-refv256d128")
+        self.assertEqual(checked["patch_sha256"], manifest["patch_sha256"])
+
+    def test_indexed_memory_v3_candidate_manifest_is_patch_bound(self):
+        candidate = (Path(__file__).parents[1] / "candidates"
+                     / "saturn-vlen256-indexed-memory-v3")
+        patch_path = candidate / "indexed-memory-v3.patch"
+        manifest = json.loads((candidate / "indexed-memory-v3.json").read_text())
+
+        checked = validate_manifest(manifest, patch_path.read_text())
+
+        self.assertEqual(checked["model_id"], "saturn-vlen256-indexed-memory")
+        self.assertEqual(checked["model_version"], 3)
+        self.assertEqual(checked["target_tune"], "saturn-refv256d128")
+        self.assertEqual(checked["patch_sha256"], manifest["patch_sha256"])
+
     def fixture(self, directory: Path):
         source = directory / "source"
         (source / "gcc/config/riscv").mkdir(parents=True)
