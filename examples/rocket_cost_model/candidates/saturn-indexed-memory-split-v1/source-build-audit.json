@@ -20,7 +20,18 @@
   "compiler_target_flags": "-march=rv64gcv_zvbb -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all",
   "no_compiler_rebuild_performed": true,
   "limitations": [
-    "This audit binds source and compiler artifact identities; it is not the full manager compiler/build/runtime provenance bundle.",
-    "It records no FireSim performance result and does not admit a manager task."
-  ]
+    "The source audit binds pinned source, reviewed patch postimages, captured build logs/configuration, compiler/wrapper outputs, and candidate ELF hashes.",
+    "The original candidate build did not emit the standard immutable snapshot manifest; its exact top-level make invocation and complete candidate-specific build environment are not recorded.",
+    "This audit is not the full manager compiler/build/runtime provenance bundle and does not admit a manager task.",
+    "It records no FireSim performance result."
+  ],
+  "build_capture": {
+    "configure_log_sha256": "abe0b59696eaeb5964bd47c4bacba5b01cb9f27d3dcbb12218a2db674ce94dbe",
+    "configure_status_sha256": "8f39610613226170f7d849395afdc22466e57236f97295116f12d57c369bc801",
+    "build_log_sha256": "144f356b1d6d5cd4294b352eb3d7977e0568fc26f84ec276c660910928499d7b",
+    "build_result_mtime_utc": "2026-12-01T12:17:50Z",
+    "build_log_retained_privately": true,
+    "exact_top_level_make_command_recorded": false,
+    "standard_immutable_snapshot_manifest_present": false
+  }
 }

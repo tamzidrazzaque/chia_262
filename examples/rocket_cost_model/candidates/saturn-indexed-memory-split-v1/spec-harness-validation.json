@@ -29,7 +29,7 @@
     "spec_validation_log_sha256": "14e33c93da67a8de3202b8f6dd39dc56c85374e6a62d7b8557ce2c2520fa93d8",
     "candidate_elf_riscv_arch": "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_v1p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zcd1p0_zvbb1p0_zve32f1p0_zve32x1p0_zve64d1p0_zve64f1p0_zve64x1p0_zvl128b1p0_zvl32b1p0_zvl64b1p0",
     "candidate_elf_static_rvv_instruction_count": 3866,
-    "source_build_audit_sha256": "2394239da77d9c4dc5a1dc173522964d1ca9036e2106cbf54657135c3288c671"
+    "source_build_audit_sha256": "9aa24cbfca1f1187c55bc644d3a58a68b520195dfbe6a3f0f83e424eb7c0f57c"
   },
   "correctness": {
     "validator": "SPEC specdiff with the configured relative tolerance, plus independent byte-hash confirmation",
