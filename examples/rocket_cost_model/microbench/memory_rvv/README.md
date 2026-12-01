@@ -47,7 +47,10 @@ timed loop, with source loads and result/control setup outside the timing
 interval. The pinned local `qemu-riscv64-static` ran the full suite with
 `-cpu rv64,v=true,vlen=256,elen=64`: 36 cases, 36/36 warmups, and 252/252
 repeats passed. The private QEMU summary marks `timing_valid=false`; its cycle
-fields are functional-emulator artifacts and are not timing data.
+fields are functional-emulator artifacts and are not timing data. The
+sanitized record is in [`qemu-validation.json`](qemu-validation.json); it binds
+the check to the exact benchmark ELF hash without publishing private CSV or
+summary contents.
 
 Build with the pinned cross toolchain:
 

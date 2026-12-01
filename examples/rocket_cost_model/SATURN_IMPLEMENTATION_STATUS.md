@@ -125,9 +125,13 @@ storage; this report records only sanitized identities and aggregate findings.
   loop. The exact cross-built ELF passed all 36 QEMU cases, 36 warmups, and 252
   repeats with zero failures; inspected timed loops contain the expected
   scalar `ld`/`sd` operations. QEMU cycle fields remain invalid as hardware
-  timing. A focused summarizer test confirms the `lmul=scalar` rows stay
-  separate from vector rows. This updated binary is distinct from the earlier
-  target screen, so one new target characterization run is pending the
+  timing. Its ELF SHA-256 is
+  `6ef364584df83d43b86afad4227121f7c85368cedea24b61dde5a215e4117dd6`; the
+  sanitized functional-validation record is
+  `microbench/memory_rvv/qemu-validation.json`. A focused summarizer test
+  confirms the `lmul=scalar` rows stay separate from vector rows. This updated
+  binary is distinct from the earlier target screen, so one new target
+  characterization run is pending the
   designated hardware owner's admission/preflight; the prior target data are
   retained and will not be repeated.
 - The indexed-memory setup=1 sensitivity received an independent review,
