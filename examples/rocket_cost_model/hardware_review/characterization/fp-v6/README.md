@@ -85,22 +85,24 @@ independent-chain counts:
 | 3 | 2 | 1.396 / 1.458 / 1.739 | 2.582 / 2.042 / 2.029 |
 | 4 | 2 | 1.430 / 1.458 / 1.741 | 2.590 / 2.042 / 2.031 |
 
-At one predicted group, four and eight chains form a plateau: the seven-repeat
-ranges overlap, with no clear throughput gain at eight. At two groups, two and
-four chains are close with overlapping ranges; eight chains is the clearest
-slowdown in adjusted values, with non-overlapping within-boot ranges for VL3
-and VL4. Raw VL3/VL4 values look flat from four to eight chains because fixed
-loop/control cycles are amortized over more operations. The empty-loop
-control totals about 455k cycles and is a diagnostic, not a cycle-for-cycle
-shadow of the operation loop.
+At one predicted group, raw cycles/op fall from two to four chains and change
+little at eight; this is consistent with approaching a throughput plateau by
+four chains. At two groups, raw cycles/op are nearly flat from four to eight
+chains, and their repeat ranges overlap. The adjusted VL3/VL4 medians rise from
+about 1.46 to 1.74 cycles/op at eight chains, but the control loop has roughly
+455k fixed cycles. Dividing that control by twice as many chain-operations
+makes the subtraction sensitive to chain count. Therefore the adjusted rise
+is not sufficient evidence of a real 4-to-8-chain throughput regression. The
+empty-loop control is diagnostic, not a cycle-for-cycle shadow of the operation
+loop.
 
 There is no independent one-chain vector case in this suite: the one-chain
 measurements are dependent chains and include recurrence latency. Compare the
 throughput series only across independent-chain counts 2, 4, and 8. The passing
 multiply medians are consistent with throughput approaching a plateau by four
-chains for one predicted DLEN128 group. At two groups, 4-to-8 chains gets
-slower in adjusted cycles/op; this does not support an assumption that simply
-adding more independent work will hide all group cost.
+chains for one predicted DLEN128 group. At two groups, raw timing does not
+resolve a 4-to-8-chain penalty. These data do not support assuming that adding
+independent work eliminates the extra execution-group demand, either.
 
 The one-group versus two-group split is directionally consistent with a
 DLEN128 demand effect, but is not proportional 1:2 cycle scaling. A pipelined

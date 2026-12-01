@@ -5,11 +5,11 @@
   "parent_state": "saturn-indexed-memory-split-v1 setup-coefficient-1",
   "target_tune": "saturn-refv256d128",
   "patch": "strided-memory-split.patch",
-  "patch_sha256": "9ba2986a9b5e1c51f66432946d15add581416c4a1f84476214d6eaf4193f123e",
+  "patch_sha256": "535ef2a952dda615f40e4173995a7ff3e3dde4a5409482267583aaaa6f4f90de",
   "independent_review": {
     "status": "approved_source_only_prototype",
     "reviewer": "independent Codex subagent strided_patch_review",
-    "reviewed_patch_sha256": "9ba2986a9b5e1c51f66432946d15add581416c4a1f84476214d6eaf4193f123e"
+    "reviewed_patch_sha256": "535ef2a952dda615f40e4173995a7ff3e3dde4a5409482267583aaaa6f4f90de"
   },
   "base_source_sha256": {
     "gcc/target.h": "2b04de063db28905038acc8b937e1c57fabb326ebbb7bc40dbd92f5e2934393c",
@@ -20,7 +20,7 @@
   },
   "hardware_evidence": {
     "record": "hardware_review/characterization/memory-v1/summary.json",
-    "interpretation": "The hot small-footprint screen found indexed and direct-strided cases have different cycles-per-operation scaling. This supports separate mechanisms, not a calibrated coefficient."
+    "interpretation": "The hot small-footprint screen shows distinct indexed and direct-strided scaling. This supports separate request classes, not a calibrated GCC coefficient."
   },
   "gcc_reachability": {
     "workload": "644.nab_s test translation unit molutil.c",
@@ -29,27 +29,23 @@
     "limitation": "The dump records cost during vector-mode evaluation; it does not prove dynamic importance."
   },
   "local_validation": {
-    "build": "isolated copied incremental GCC all-gcc build completed",
-    "setup1_cc1_sha256": "d561ed2a9ad718395d1e825c79d65ccfcd47676387fcfb5d03bd26565c3a58a9",
-    "candidate_cc1_sha256": "9c80790f475c13b3a0e32e4d98401333239a4dd641798760e64d58a2919b578d",
-    "saturn_cost_records": {
-      "prior": "4 estimated lanes * scalar_load = 4",
-      "new": "1 direct-strided setup * 0 + 4 direct-strided requests * scalar_load(1) = 4"
-    },
+    "build": "isolated copied incremental GCC all-gcc build succeeded",
+    "superseded_setup_term_results": "not carried forward; those results applied to a different patch hash",
+    "expected_neutral_cost_identity": "4 scalar_load lane surrogates become 4 direct-strided load requests at multiplier 1; both total 4",
+    "candidate_cc1_sha256": "fc8f15ad51891dc4bd6ae325b707567312e440157a1348ab9bb04cf4d9b36297",
+    "saturn_molutil_cost_record": "molutil.c:603: 4 times vector_strided_request_load costs 4; vect_model_load_cost inside_cost=4; loop remains vectorized",
     "saturn_molutil_object_sha256": "302c7321c534d0a56a21a2ea303bc34a79ec75e12932662fe07532a1ce6ce542",
-    "saturn_object_matches_parent": true,
-    "nab_c_objects_matching_parent": "20/20 byte-identical",
+    "saturn_object_matches_setup1_parent": true,
+    "ordinary_rocket_control": "same loop vectorizes; no vector_strided_request_* records; falls back to scalar_load_cost",
     "rocket_molutil_object_sha256": "7b77530c6f8410927338031db1799393833660f976e21e82fd8e225868a6d3dd",
-    "rocket_object_matches_parent": true,
-    "rocket_direct_strided_records_emitted": 0,
+    "rocket_object_matches_parent_control": true,
+    "segment_scope_audit": "VMAT_LOAD_STORE_LANES costing is separate; new request category requires direct-strided IFN support; indexed paths remain unchanged",
     "qemu_or_hardware_run": "not run for this prototype"
   },
   "coefficients": {
-    "load_setup": 0,
-    "load_request": 1,
-    "store_setup": 0,
-    "store_request": 1,
-    "status": "neutral decomposition only; no cycle-to-cost calibration"
+    "strided_request_multiplier": 1,
+    "base_cost": "existing GCC scalar_load_cost or scalar_store_cost per estimated lane",
+    "status": "neutral attribution/tuning seam; not calibrated from target cycles"
   },
   "manager_admission": {
     "status": "not-admissible",
