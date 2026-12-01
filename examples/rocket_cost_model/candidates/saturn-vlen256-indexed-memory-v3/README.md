@@ -37,8 +37,9 @@ the original scalar surrogate when that lowering is available. ISA legality,
 scalable-vector semantics, contiguous memory, segment handling, and non-Saturn
 tuning are intended to remain unchanged. Validation compares
 cost dumps and emitted IFN/opcode for indexed gather, direct-strided supported,
-and direct-strided fallback cases. Broader masked/partial-vector coverage is
-still required before hardware consideration. The RISC-V category price also
+and direct-strided fallback cases. A focused masked-tail/strided/segmented
+scope audit is now recorded below; it does not cover every SLP arrangement or
+target fallback. The RISC-V category price also
 applies to generic gather/scatter cost records remapped by
 `record_stmt_cost`, so audit all such callers/lowerings before treating V3 as a
 strictly native-IFN-only hardware treatment.
@@ -86,7 +87,12 @@ for every SLP arrangement or target fallback. The factor-two value remains
 exploratory and is not calibrated to GCC cost units. V3 remains unapproved for
 FireSim because the NAB codegen effect is limited to one guard immediate and
 its dynamic importance is unknown; there is no compelling workload-level
-candidate yet. Its source-grounded hypothesis, evidence hashes, reasoning
+candidate yet. An independent review recommended no NAB pilot: it would
+primarily measure unknown hotness for one parser guard, while the indexed loop
+itself is unchanged and the microbenchmark did not compare the scalar fallback.
+The next memory proposal should test an indexed vector-versus-scalar crossover
+with explicit setup and active-element request demand. Its source-grounded
+hypothesis, evidence hashes, reasoning
 history, validation gates, and hardware deferral are captured in
 [`structural-proposal.json`](structural-proposal.json). The repository-local
 standard-library validator is `examples/rocket_cost_model/saturn_structural_proposal.py`;

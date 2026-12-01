@@ -155,13 +155,13 @@
       "hardware": {
         "status": "not-run",
         "evidence": [],
-        "note": "The memory-v1 target screen is complete and should not be repeated. V3 remains deferred: the local path-scope audit closes the identified masked-tail, runtime-stride, and simple grouped/interleaved checks, but full NAB codegen changes only one indexed-loop guard and its dynamic importance is unknown. No V3 target performance result exists."
+        "note": "The memory-v1 target screen is complete and should not be repeated. Independent review gives a no-go for a V3 NAB pilot: full NAB codegen changes only one inlined parser guard, its dynamic importance is unknown, and the indexed loop is unchanged. The target screen does not compare that guard against its scalar fallback. No V3 target application timing exists."
       }
     },
     "result": {
       "decision": "defer",
       "evidence": [],
-      "summary": "Keep V3 as a local structural sensitivity result. Indexed category costs change as intended, but synthetic codegen is unchanged and full NAB differs only in one indexed-load scalar guard. Runtime importance is unknown; no workload-level case currently justifies a target run."
+      "summary": "Keep V3 as a local structural sensitivity result. Indexed category costs change as intended, but synthetic codegen is unchanged and full NAB differs only in one indexed-load scalar guard. Independent review recommends no application pilot until dynamic/material workload evidence or a better-targeted vector-versus-scalar crossover probe exists."
     }
   },
   "reasoning_history": [
@@ -178,6 +178,13 @@
       "rationale": "A translation-unit-only result could miss code-generation changes elsewhere in the application.",
       "feedback": "The full build passed, but one inlined indexed-load scalar guard changed; runtime significance is not known.",
       "revision": "Record V3 as codegen-reviewed and defer hardware until path-scope checks complete."
+    },
+    {
+      "agent_id": "independent-analysis-review",
+      "action": "review V3 application-pilot gate and propose next memory hypothesis",
+      "rationale": "The full NAB test build changes one inlined parser fallback guard across 20 objects, while the RVV indexed loop and molutil assembly remain unchanged.",
+      "feedback": "The indexed-versus-vector-memory screen does not establish scalar fallback performance or dynamic guard frequency. A V3 NAB pilot would mainly answer unmeasured hotness, not evaluate a broad indexed-memory change.",
+      "revision": "No-go on a V3 NAB pilot for now. First develop a separately reviewable indexed vector-versus-scalar crossover model with distinct setup and active-element request demand; do not derive GCC weights from cycle ratios."
     }
   ]
 }
