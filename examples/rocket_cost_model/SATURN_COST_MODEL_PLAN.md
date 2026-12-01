@@ -265,7 +265,9 @@ Current investigation order (hypotheses, not numerical conclusions):
    broadcasts.
 6. Active VL and mask density remain separate later policies. V5's LIKELY
    polynomial estimate is a target capacity point; it does not observe runtime
-   VL, active mask population, or trip distribution.
+   VL, active mask population, or trip distribution. The exact-trip feasibility
+   limits and falsifiable ablation are in
+   [SATURN_ACTIVE_VL_COST_AUDIT.md](SATURN_ACTIVE_VL_COST_AUDIT.md).
 
 The [vector-memory audit](SATURN_VECTOR_MEMORY_COST_AUDIT.md) and existing
 [`hardware_review`](hardware_review/parameters/CONCLUSIONS.md) reports give
