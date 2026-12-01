@@ -50,8 +50,14 @@ storage; this report records only sanitized identities and aggregate findings.
   The hardware owner reports a separate local QEMU check with 18 cases and
   126/126 repeats passing, all VLs correct; QEMU cycles are non-timing. This
   is a repeated small-footprint single-destination issue/dependency screen,
-  not streaming bandwidth or independent-load throughput. Worker 1 is now
-  being readied for its first target memory-suite boot.
+  not streaming bandwidth or independent-load throughput. Target run
+  `memory-rvv-microbench-v1-20261201-002` passed 18/18 warmups and 126/126
+  repeats, exited cleanly, and left worker 1 idle. Its whole-boot count is
+  3,903,277,457 cycles; the per-case raw/adjusted distributions are in the
+  sanitized characterization README and JSON. A prior stage `...-001` failed
+  YAML validation before contacting the worker because a transferred SSH
+  startup banner contaminated the config; idle postflight confirmed no
+  simulation occurred. It is preserved as a failed setup attempt, not timing.
 - A neutral structural GCC patch, `saturn-vlen256-native-memory` v1, is
   drafted and manifest-bound. It retains width-only behavior and routes only
   Saturn native indexed/strided IFN cost records through the existing vector
@@ -64,7 +70,8 @@ storage; this report records only sanitized identities and aggregate findings.
   vectorization choices, and assembly matched the same width-only compiler with
   the hook disabled. A Rocket-tune control retained scalar-load costing. This
   neutral test does not calibrate a memory coefficient or imply a performance
-  candidate. The target memory suite is being prepared by the hardware owner.
+  candidate. The first target memory screen is complete; the audit records its
+  per-pattern data and the next indexed-versus-strided costing hypothesis.
 - Manager intake was resolved without relaxing validation: the exact
   `spec_vector_baseline.py` dependency from commit `57e8528` was installed with
   an out-of-Git backup. Schema-2 bundle verification, guarded 2-GiB image

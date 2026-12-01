@@ -1,10 +1,8 @@
 # Saturn vector memory costing audit
 
-Status: pinned-source audit complete; local case-isolated memory screen passes
-QEMU correctness; the first target screen is now being staged after the
-width-only NAB pilot. A neutral Saturn-only cost-category patch builds successfully and passes a
-controlled gather/scatter trace and assembly comparison. No non-neutral memory
-coefficient has been calibrated.
+Status: pinned-source audit, neutral GCC patch, and first target memory screen
+are complete. All target cases passed. A non-neutral memory coefficient has not
+yet been calibrated.
 
 ## GCC cost path
 
@@ -52,11 +50,24 @@ step, not a calibrated model. A subsequent treatment must change only the
 Saturn native indexed/strided price, keep V5 width fixed, and bind any
 coefficient to hardware and cost-trace evidence.
 
-The memory benchmark's local QEMU check passed 18 cases and 126 repeats with
-VL1/2/4 readbacks. Its QEMU cycle fields are functional-only. The target screen
-reports correctness and cycles per case for repeated aligned hot addresses;
-it does not measure streaming bandwidth, independent memory-level parallelism,
-or TLB misses.
+The local QEMU check passed 18 cases and 126 repeats; its cycles are functional-only.
+The first target run used seven repeats per case, and all 18 warmups and 126
+timing cases passed. Median adjusted cycles per vector operation were:
+
+| Pattern | Load VL1 / VL2 / VL4 | Store VL1 / VL2 / VL4 |
+|---|---:|---:|
+| Contiguous | 1.000 / 1.000 / 1.000 | 2.250 / 2.250 / 2.250 |
+| Strided | 6.000 / 6.000 / 11.000 | 6.000 / 6.000 / 16.105 |
+| Indexed | 6.000 / 11.000 / 16.000 | 6.000 / 11.000 / 16.102 |
+
+These adjusted values subtract a matched loop control, but retain observation
+and fence overhead. Raw cycles and full repeat ranges are in
+[`hardware_review/characterization/memory-v1/README.md`](hardware_review/characterization/memory-v1/README.md)
+and machine-readable `summary.json`. There are seven within-one-boot repeats,
+not independent boots. The address footprint is small and repeatedly hot, and
+each case uses one destination vector register. This is not a streaming
+bandwidth, independent-load-throughput, or general latency result. The
+expected request counts are structural estimates, not observed transactions.
 
 ## Saturn hardware hypothesis
 
@@ -94,9 +105,22 @@ matched. Saturn traces use vector gather/scatter categories at count 8 and cost
 8. A Rocket-tune control retained scalar-load costing. This validates the
 neutral hook behavior, not its workload reach or a changed cost model.
 
-Next: finish the first target memory screen; compare the candidate's NAB
-vectorizer trace and ELF against the same width-only baseline; verify that only
-native indexed/strided records change category and that numeric totals and the
-ELF remain unchanged. Then select a separate bounded Saturn request-cost
-coefficient treatment from the measured per-case results. Keep active-VL costing
-and segment costing separate.
+The target screen supports two distinct initial signals, but not a cost-unit
+conversion: indexed load/store adjusted cycles rise roughly 6→11→16 from VL1 to
+VL4, while contiguous load/store remain roughly 1.0/2.25 cycles per vector
+operation despite the VL4 request estimate increasing to two. Strided VL1 and
+VL2 are similar, with higher VL4 cost; the store VL4 distribution has more
+spread. This makes a single gather/scatter coefficient for both vector-indexed
+and scalar-strided offsets a poor next abstraction. GCC exposes `STMT_VINFO_STRIDED_P` and
+`STMT_VINFO_GATHER_SCATTER_P` in addition to the IFN, offset type, offset
+vector type, and scale in `gather_scatter_info`. Validate these markers against
+the real NAB dump, then split indexed and strided costing while preserving
+contiguous and segment paths. Treat the observed scaling as a hypothesis from a hot,
+single-destination test and check it against the relevant RTL execution paths.
+
+Next: trace the new categories in the actual NAB loops against the same
+width-only baseline, and verify unchanged numeric totals and ELF for the neutral
+candidate. Then draft separate indexed and strided structural treatments tied
+to request/issue behavior and this target data; test them locally before
+considering a workload hardware pilot. Keep active-VL costing and segment
+costing separate.

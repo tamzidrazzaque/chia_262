@@ -475,9 +475,12 @@ guest has passed image verification and completed on worker 1. Its
 workload-invocation count is 33,983,325,276 cycles versus the existing stock
 sample's 33,525,364,716 cycles (+1.366%, unpaired and exploratory). The
 official output validator passed within tolerance; this is not an exact-output
-hash match. The worker passed idle postflight and is now preparing the
-one-boot memory screen. The Cactu task remains on its separate worker and is
-not restarted or interrupted.
+hash match. Worker 1 then completed the one-boot memory screen with 18/18
+warmups and 126/126 repeats passing, and passed idle postflight. A prior
+configuration transfer was rejected before worker contact because an SSH
+startup banner contaminated YAML; that attempt is preserved and contributes no
+timing data. The Cactu task remains on its separate worker and was not
+restarted or interrupted.
 
 Use the existing user-mode `rdcycle` counter around the unchanged workload
 invocation as the primary metric, with an identical wrapper and output
@@ -559,9 +562,12 @@ independent-chain count, retain raw and adjusted cycles, and leave add/FMA
 failures documented without further debugging. The width-only NAB role-3
 pilot completed, passed the official output tolerance, and reported 33.983B
 workload invocation cycles versus the existing 33.525B stock sample
-(+1.366%, unpaired exploratory). Worker 1 passed idle postflight and is now
-preparing the one-boot memory screen. V5 and width-only NAB ELFs are identical,
-so do not schedule a second V5 run. Keep Cactu running on its existing worker.
+(+1.366%, unpaired exploratory). Worker 1 completed the one-boot memory
+screen with 18/18 warmups and 126/126 repeats passing, then passed idle
+postflight. The first config-transfer stage was rejected before contacting the
+worker because an SSH startup banner contaminated YAML; it is preserved
+separately and contributed no timing data. V5 and width-only NAB ELFs are
+identical, so do not schedule a second V5 run. Keep Cactu running on its existing worker.
 Develop and test the isolated memory costing path while target tasks run
 sequentially.
 
@@ -570,7 +576,7 @@ sequentially.
 | Compiler comparison | Complete locally with stock/tune-only/V4/width-only/V5 traces; V5 and width-only are code-identical. Stage only the distinct width-only ELF for hardware. | Exact build/patch/ELF identities, correctness, costs/thresholds, generated code and documented non-cost hook reach. |
 | FP characterization | Complete. Analyze the correct multiply family across VL and 2/4/8 chains; do not debug add/FMA further without a specific later experiment. | Provenance-bound target-cycle summary, raw and adjusted rates, within-boot variability and explicit limitations. |
 | NAB performance | Width-only role-3 pilot complete; no duplicate V5 run because its ELF is identical. | 33,983,325,276 candidate invocation cycles vs 33,525,364,716 existing stock sample (+1.366%, unpaired); SPEC output tolerance passed; report as exploratory. |
-| Vector-memory model | One-boot e64,m1 contiguous/strided/indexed loads and stores at VL1/2/4 is next on worker 1; implement a narrow Saturn-only native-IFN cost category. | Per-case correctness and target cycles; neutral-category cost trace preserving counts; then a separately calibrated coefficient proposal from RTL/GCC/hardware evidence. |
+| Vector-memory model | First target screen complete (e64,m1; contiguous/strided/indexed load/store; VL1/2/4). All 18 warmups and 126 repeats passed. Neutral Saturn-only native-IFN category builds and is locally validated. | Per-case target data in `hardware_review/characterization/memory-v1/`; next compare NAB trace/ELF and split indexed from strided costing before any non-neutral coefficient. |
 | Arithmetic/data movement | Inspect GCC lowering/resource classes; prepare integer ALU/MUL/div, permute/slide/gather, transfer, and reduction cases incrementally. | Operation-specific assembly, VL/SEW/LMUL, dependency/throughput measurements and falsifiable cost proposals. |
 | CHIA agent workflow | Design reusable evidence/proposal/calibration records with existing CHIA build, validation and artifact tasks; keep patch publication gated. | Reproducible structural patch, independent review, per-case feedback, bounded numerical search and preserved proposal history. |
 | Cactu and measurement lane | Preserve the existing Cactu task on its worker; use the separate worker sequentially with fresh preflight and exclusive lease. | Existing task evidence preserved; each new run has a fresh identity, correctness/collection result, and clean postflight. |

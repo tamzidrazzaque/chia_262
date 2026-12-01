@@ -1,0 +1,1345 @@
+{
+  "accepted_platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "platform_sha256": "91669c2b0d1e1a40ff956904debc3ed78f13aa24f4e9ab54b9533cf45e342e79",
+    "rootfs_sha256": "c3c710d44bd57440549c3c096e2d33aa468d0e124203c0d74645d61c70f053b1",
+    "vlen_bits": 256
+  },
+  "cases": [
+    {
+      "adjusted_cycles": {
+        "mad": 3.0,
+        "max": 164319.0,
+        "median": 100029.0,
+        "min": 100014.0,
+        "q1": 100026.0,
+        "q3": 100032.0
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 2.999999999997449e-05,
+        "max": 1.64319,
+        "median": 1.00029,
+        "min": 1.00014,
+        "q1": 1.00026,
+        "q3": 1.0003199999999999
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 2.999999999997449e-05,
+        "max": 1.64319,
+        "median": 1.00029,
+        "min": 1.00014,
+        "q1": 1.00026,
+        "q3": 1.0003199999999999
+      },
+      "control_cycles": {
+        "mad": 0.0,
+        "max": 200027.0,
+        "median": 200012.0,
+        "min": 200012.0,
+        "q1": 200012.0,
+        "q3": 200015.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 1,
+      "lmul": "m1",
+      "operation": "load",
+      "pattern": "contiguous",
+      "raw_cycles": {
+        "mad": 0.0,
+        "max": 364331.0,
+        "median": 300041.0,
+        "min": 300041.0,
+        "q1": 300041.0,
+        "q3": 300044.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 0.0,
+        "max": 3.64331,
+        "median": 3.00041,
+        "min": 3.00041,
+        "q1": 3.00041,
+        "q3": 3.00044
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.0,
+        "max": 3.64331,
+        "median": 3.00041,
+        "min": 3.00041,
+        "q1": 3.00041,
+        "q3": 3.00044
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 1,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 3.0,
+        "max": 137132.0,
+        "median": 100026.0,
+        "min": 100023.0,
+        "q1": 100024.5,
+        "q3": 100030.5
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 1.4999999999987246e-05,
+        "max": 0.68566,
+        "median": 0.50013,
+        "min": 0.500115,
+        "q1": 0.5001225,
+        "q3": 0.5001525
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 2.999999999997449e-05,
+        "max": 1.37132,
+        "median": 1.00026,
+        "min": 1.00023,
+        "q1": 1.000245,
+        "q3": 1.000305
+      },
+      "control_cycles": {
+        "mad": 0.0,
+        "max": 200018.0,
+        "median": 200015.0,
+        "min": 200012.0,
+        "q1": 200015.0,
+        "q3": 200016.5
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 1,
+      "lmul": "m1",
+      "operation": "load",
+      "pattern": "contiguous",
+      "raw_cycles": {
+        "mad": 0.0,
+        "max": 337147.0,
+        "median": 300041.0,
+        "min": 300041.0,
+        "q1": 300041.0,
+        "q3": 300044.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 0.0,
+        "max": 1.685735,
+        "median": 1.500205,
+        "min": 1.500205,
+        "q1": 1.500205,
+        "q3": 1.50022
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.0,
+        "max": 3.37147,
+        "median": 3.00041,
+        "min": 3.00041,
+        "q1": 3.00041,
+        "q3": 3.00044
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 2,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 0.0,
+        "max": 100033.0,
+        "median": 100027.0,
+        "min": 80806.0,
+        "q1": 100027.0,
+        "q3": 100028.5
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 0.0,
+        "max": 0.2500825,
+        "median": 0.2500675,
+        "min": 0.202015,
+        "q1": 0.2500675,
+        "q3": 0.25007124999999997
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 0.0,
+        "max": 1.00033,
+        "median": 1.00027,
+        "min": 0.80806,
+        "q1": 1.00027,
+        "q3": 1.0002849999999999
+      },
+      "control_cycles": {
+        "mad": 3.0,
+        "max": 219251.0,
+        "median": 200018.0,
+        "min": 200015.0,
+        "q1": 200015.0,
+        "q3": 200019.5
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 2,
+      "lmul": "m1",
+      "operation": "load",
+      "pattern": "contiguous",
+      "raw_cycles": {
+        "mad": 6.0,
+        "max": 300057.0,
+        "median": 300048.0,
+        "min": 300042.0,
+        "q1": 300042.0,
+        "q3": 300049.5
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 1.4999999999987246e-05,
+        "max": 0.7501425,
+        "median": 0.75012,
+        "min": 0.750105,
+        "q1": 0.750105,
+        "q3": 0.75012375
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 5.999999999994898e-05,
+        "max": 3.00057,
+        "median": 3.00048,
+        "min": 3.00042,
+        "q1": 3.00042,
+        "q3": 3.000495
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 4,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 3.0,
+        "max": 611052.0,
+        "median": 600042.0,
+        "min": 600036.0,
+        "q1": 600039.0,
+        "q3": 605472.5
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 2.9999999999752447e-05,
+        "max": 6.11052,
+        "median": 6.00042,
+        "min": 6.00036,
+        "q1": 6.00039,
+        "q3": 6.0547249999999995
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 2.9999999999752447e-05,
+        "max": 6.11052,
+        "median": 6.00042,
+        "min": 6.00036,
+        "q1": 6.00039,
+        "q3": 6.0547249999999995
+      },
+      "control_cycles": {
+        "mad": 0.0,
+        "max": 200024.0,
+        "median": 200012.0,
+        "min": 200012.0,
+        "q1": 200012.0,
+        "q3": 200015.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 1,
+      "lmul": "m1",
+      "operation": "load",
+      "pattern": "indexed",
+      "raw_cycles": {
+        "mad": 3.0,
+        "max": 811076.0,
+        "median": 800054.0,
+        "min": 800048.0,
+        "q1": 800052.5,
+        "q3": 805486.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 3.0000000000640625e-05,
+        "max": 8.11076,
+        "median": 8.00054,
+        "min": 8.00048,
+        "q1": 8.000525,
+        "q3": 8.05486
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 3.0000000000640625e-05,
+        "max": 8.11076,
+        "median": 8.00054,
+        "min": 8.00048,
+        "q1": 8.000525,
+        "q3": 8.05486
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 1,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 21.0,
+        "max": 1110532.0,
+        "median": 1100036.0,
+        "min": 1100015.0,
+        "q1": 1100027.0,
+        "q3": 1110361.5
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 0.00010500000000046583,
+        "max": 5.55266,
+        "median": 5.50018,
+        "min": 5.500075,
+        "q1": 5.500135,
+        "q3": 5.551807500000001
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 0.00021000000000093166,
+        "max": 11.10532,
+        "median": 11.00036,
+        "min": 11.00015,
+        "q1": 11.00027,
+        "q3": 11.103615000000001
+      },
+      "control_cycles": {
+        "mad": 0.0,
+        "max": 200024.0,
+        "median": 200015.0,
+        "min": 200015.0,
+        "q1": 200015.0,
+        "q3": 200018.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 2,
+      "lmul": "m1",
+      "operation": "load",
+      "pattern": "indexed",
+      "raw_cycles": {
+        "mad": 12.0,
+        "max": 1310547.0,
+        "median": 1300051.0,
+        "min": 1300039.0,
+        "q1": 1300045.0,
+        "q3": 1310376.5
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 6.000000000039307e-05,
+        "max": 6.552735,
+        "median": 6.500255,
+        "min": 6.500195,
+        "q1": 6.500225,
+        "q3": 6.5518825
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.00012000000000078614,
+        "max": 13.10547,
+        "median": 13.00051,
+        "min": 13.00039,
+        "q1": 13.00045,
+        "q3": 13.103765
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 2,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 12.0,
+        "max": 1610084.0,
+        "median": 1600039.0,
+        "min": 1600027.0,
+        "q1": 1600031.5,
+        "q3": 1610063.5
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 2.9999999999752447e-05,
+        "max": 4.02521,
+        "median": 4.0000975,
+        "min": 4.0000675,
+        "q1": 4.00007875,
+        "q3": 4.025158749999999
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 0.00011999999999900979,
+        "max": 16.10084,
+        "median": 16.00039,
+        "min": 16.00027,
+        "q1": 16.000315,
+        "q3": 16.100634999999997
+      },
+      "control_cycles": {
+        "mad": 0.0,
+        "max": 200024.0,
+        "median": 200015.0,
+        "min": 200015.0,
+        "q1": 200015.0,
+        "q3": 200021.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 4,
+      "lmul": "m1",
+      "operation": "load",
+      "pattern": "indexed",
+      "raw_cycles": {
+        "mad": 12.0,
+        "max": 1810105.0,
+        "median": 1800054.0,
+        "min": 1800042.0,
+        "q1": 1800046.5,
+        "q3": 1810086.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 3.0000000000640625e-05,
+        "max": 4.5252625,
+        "median": 4.500135,
+        "min": 4.500105,
+        "q1": 4.50011625,
+        "q3": 4.525215
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.0001200000000025625,
+        "max": 18.10105,
+        "median": 18.00054,
+        "min": 18.00042,
+        "q1": 18.000465,
+        "q3": 18.10086
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 4,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 3.0,
+        "max": 612195.0,
+        "median": 600027.0,
+        "min": 600024.0,
+        "q1": 600024.0,
+        "q3": 605320.5
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 3.0000000000640625e-05,
+        "max": 6.12195,
+        "median": 6.00027,
+        "min": 6.00024,
+        "q1": 6.00024,
+        "q3": 6.053205
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 3.0000000000640625e-05,
+        "max": 6.12195,
+        "median": 6.00027,
+        "min": 6.00024,
+        "q1": 6.00024,
+        "q3": 6.053205
+      },
+      "control_cycles": {
+        "mad": 0.0,
+        "max": 200015.0,
+        "median": 200015.0,
+        "min": 200012.0,
+        "q1": 200015.0,
+        "q3": 200015.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 1,
+      "lmul": "m1",
+      "operation": "load",
+      "pattern": "strided",
+      "raw_cycles": {
+        "mad": 0.0,
+        "max": 812210.0,
+        "median": 800039.0,
+        "min": 800039.0,
+        "q1": 800039.0,
+        "q3": 805335.5
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 0.0,
+        "max": 8.1221,
+        "median": 8.00039,
+        "min": 8.00039,
+        "q1": 8.00039,
+        "q3": 8.053355
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.0,
+        "max": 8.1221,
+        "median": 8.00039,
+        "min": 8.00039,
+        "q1": 8.00039,
+        "q3": 8.053355
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 1,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 3.0,
+        "max": 634917.0,
+        "median": 600028.0,
+        "min": 599992.0,
+        "q1": 600025.0,
+        "q3": 606529.5
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 1.4999999999876223e-05,
+        "max": 3.174585,
+        "median": 3.00014,
+        "min": 2.99996,
+        "q1": 3.000125,
+        "q3": 3.0326475
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 2.9999999999752447e-05,
+        "max": 6.34917,
+        "median": 6.00028,
+        "min": 5.99992,
+        "q1": 6.00025,
+        "q3": 6.065295
+      },
+      "control_cycles": {
+        "mad": 0.0,
+        "max": 200048.0,
+        "median": 200012.0,
+        "min": 200012.0,
+        "q1": 200012.0,
+        "q3": 200015.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 2,
+      "lmul": "m1",
+      "operation": "load",
+      "pattern": "strided",
+      "raw_cycles": {
+        "mad": 0.0,
+        "max": 834929.0,
+        "median": 800040.0,
+        "min": 800040.0,
+        "q1": 800040.0,
+        "q3": 806541.5
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 0.0,
+        "max": 4.174645,
+        "median": 4.0002,
+        "min": 4.0002,
+        "q1": 4.0002,
+        "q3": 4.032707500000001
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.0,
+        "max": 8.34929,
+        "median": 8.0004,
+        "min": 8.0004,
+        "q1": 8.0004,
+        "q3": 8.065415000000002
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 2,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 3.0,
+        "max": 1111832.0,
+        "median": 1100025.0,
+        "min": 1083562.0,
+        "q1": 1100009.5,
+        "q3": 1100025.0
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 7.499999999716067e-06,
+        "max": 2.77958,
+        "median": 2.7500625,
+        "min": 2.708905,
+        "q1": 2.75002375,
+        "q3": 2.7500625
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 2.999999999886427e-05,
+        "max": 11.11832,
+        "median": 11.00025,
+        "min": 10.83562,
+        "q1": 11.000095,
+        "q3": 11.00025
+      },
+      "control_cycles": {
+        "mad": 6.0,
+        "max": 216478.0,
+        "median": 200021.0,
+        "min": 200015.0,
+        "q1": 200018.0,
+        "q3": 200033.5
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 4,
+      "lmul": "m1",
+      "operation": "load",
+      "pattern": "strided",
+      "raw_cycles": {
+        "mad": 6.0,
+        "max": 1311847.0,
+        "median": 1300046.0,
+        "min": 1300040.0,
+        "q1": 1300040.0,
+        "q3": 1300046.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 1.4999999999876223e-05,
+        "max": 3.2796175,
+        "median": 3.250115,
+        "min": 3.2501,
+        "q1": 3.2501,
+        "q3": 3.250115
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 5.9999999999504894e-05,
+        "max": 13.11847,
+        "median": 13.00046,
+        "min": 13.0004,
+        "q1": 13.0004,
+        "q3": 13.00046
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 4,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 2.0,
+        "max": 235007.0,
+        "median": 225024.0,
+        "min": 225022.0,
+        "q1": 225022.0,
+        "q3": 225030.0
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 1.9999999999686935e-05,
+        "max": 2.35007,
+        "median": 2.25024,
+        "min": 2.25022,
+        "q1": 2.25022,
+        "q3": 2.2503
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 1.9999999999686935e-05,
+        "max": 2.35007,
+        "median": 2.25024,
+        "min": 2.25022,
+        "q1": 2.25022,
+        "q3": 2.2503
+      },
+      "control_cycles": {
+        "mad": 3.0,
+        "max": 200014.0,
+        "median": 200011.0,
+        "min": 200008.0,
+        "q1": 200009.5,
+        "q3": 200014.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 1,
+      "lmul": "m1",
+      "operation": "store",
+      "pattern": "contiguous",
+      "raw_cycles": {
+        "mad": 2.0,
+        "max": 435021.0,
+        "median": 425038.0,
+        "min": 425033.0,
+        "q1": 425034.5,
+        "q3": 425038.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 2.0000000000131024e-05,
+        "max": 4.35021,
+        "median": 4.25038,
+        "min": 4.25033,
+        "q1": 4.250344999999999,
+        "q3": 4.25038
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 2.0000000000131024e-05,
+        "max": 4.35021,
+        "median": 4.25038,
+        "min": 4.25033,
+        "q1": 4.250344999999999,
+        "q3": 4.25038
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 1,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 5.0,
+        "max": 240459.0,
+        "median": 225022.0,
+        "min": 214927.0,
+        "q1": 225022.0,
+        "q3": 225028.5
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 2.4999999999941735e-05,
+        "max": 1.202295,
+        "median": 1.12511,
+        "min": 1.074635,
+        "q1": 1.12511,
+        "q3": 1.1251425
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 4.999999999988347e-05,
+        "max": 2.40459,
+        "median": 2.25022,
+        "min": 2.14927,
+        "q1": 2.25022,
+        "q3": 2.250285
+      },
+      "control_cycles": {
+        "mad": 3.0,
+        "max": 210112.0,
+        "median": 200011.0,
+        "min": 200008.0,
+        "q1": 200009.5,
+        "q3": 200017.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 1,
+      "lmul": "m1",
+      "operation": "store",
+      "pattern": "contiguous",
+      "raw_cycles": {
+        "mad": 5.0,
+        "max": 440467.0,
+        "median": 425038.0,
+        "min": 425033.0,
+        "q1": 425035.5,
+        "q3": 425042.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 2.4999999999941735e-05,
+        "max": 2.202335,
+        "median": 2.12519,
+        "min": 2.125165,
+        "q1": 2.1251775,
+        "q3": 2.12521
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 4.999999999988347e-05,
+        "max": 4.40467,
+        "median": 4.25038,
+        "min": 4.25033,
+        "q1": 4.250355,
+        "q3": 4.25042
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 2,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 2.0,
+        "max": 236910.0,
+        "median": 225030.0,
+        "min": 225025.0,
+        "q1": 225028.0,
+        "q3": 225031.0
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 5.000000000032756e-06,
+        "max": 0.592275,
+        "median": 0.562575,
+        "min": 0.5625625,
+        "q1": 0.56257,
+        "q3": 0.5625775
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 2.0000000000131024e-05,
+        "max": 2.3691,
+        "median": 2.2503,
+        "min": 2.25025,
+        "q1": 2.25028,
+        "q3": 2.25031
+      },
+      "control_cycles": {
+        "mad": 3.0,
+        "max": 200017.0,
+        "median": 200011.0,
+        "min": 200008.0,
+        "q1": 200009.5,
+        "q3": 200012.5
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 2,
+      "lmul": "m1",
+      "operation": "store",
+      "pattern": "contiguous",
+      "raw_cycles": {
+        "mad": 0.0,
+        "max": 436927.0,
+        "median": 425039.0,
+        "min": 425039.0,
+        "q1": 425039.0,
+        "q3": 425040.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 0.0,
+        "max": 1.0923175,
+        "median": 1.0625975,
+        "min": 1.0625975,
+        "q1": 1.0625975,
+        "q3": 1.0626
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.0,
+        "max": 4.36927,
+        "median": 4.25039,
+        "min": 4.25039,
+        "q1": 4.25039,
+        "q3": 4.2504
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 4,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 6.0,
+        "max": 615649.0,
+        "median": 600033.0,
+        "min": 600027.0,
+        "q1": 600030.0,
+        "q3": 605402.0
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 5.9999999999504894e-05,
+        "max": 6.15649,
+        "median": 6.00033,
+        "min": 6.00027,
+        "q1": 6.0003,
+        "q3": 6.0540199999999995
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 5.9999999999504894e-05,
+        "max": 6.15649,
+        "median": 6.00033,
+        "min": 6.00027,
+        "q1": 6.0003,
+        "q3": 6.0540199999999995
+      },
+      "control_cycles": {
+        "mad": 3.0,
+        "max": 200017.0,
+        "median": 200011.0,
+        "min": 200008.0,
+        "q1": 200008.0,
+        "q3": 200014.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 1,
+      "lmul": "m1",
+      "operation": "store",
+      "pattern": "indexed",
+      "raw_cycles": {
+        "mad": 3.0,
+        "max": 815657.0,
+        "median": 800047.0,
+        "min": 800041.0,
+        "q1": 800044.0,
+        "q3": 805410.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 3.0000000000640625e-05,
+        "max": 8.15657,
+        "median": 8.00047,
+        "min": 8.00041,
+        "q1": 8.00044,
+        "q3": 8.0541
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 3.0000000000640625e-05,
+        "max": 8.15657,
+        "median": 8.00047,
+        "min": 8.00041,
+        "q1": 8.00044,
+        "q3": 8.0541
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 1,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 6.0,
+        "max": 1112018.0,
+        "median": 1100032.0,
+        "min": 1100026.0,
+        "q1": 1100030.5,
+        "q3": 1105453.0
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 2.9999999999752447e-05,
+        "max": 5.56009,
+        "median": 5.50016,
+        "min": 5.50013,
+        "q1": 5.5001525,
+        "q3": 5.527265
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 5.9999999999504894e-05,
+        "max": 11.12018,
+        "median": 11.00032,
+        "min": 11.00026,
+        "q1": 11.000305,
+        "q3": 11.05453
+      },
+      "control_cycles": {
+        "mad": 3.0,
+        "max": 200014.0,
+        "median": 200011.0,
+        "min": 200008.0,
+        "q1": 200008.0,
+        "q3": 200012.5
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 2,
+      "lmul": "m1",
+      "operation": "store",
+      "pattern": "indexed",
+      "raw_cycles": {
+        "mad": 3.0,
+        "max": 1312026.0,
+        "median": 1300046.0,
+        "min": 1300037.0,
+        "q1": 1300043.0,
+        "q3": 1305461.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 1.5000000000320313e-05,
+        "max": 6.56013,
+        "median": 6.50023,
+        "min": 6.500185,
+        "q1": 6.500215,
+        "q3": 6.527305
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 3.0000000000640625e-05,
+        "max": 13.12026,
+        "median": 13.00046,
+        "min": 13.00037,
+        "q1": 13.00043,
+        "q3": 13.05461
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 2,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 317.0,
+        "max": 1610498.0,
+        "median": 1610181.0,
+        "min": 1600033.0,
+        "q1": 1600041.5,
+        "q3": 1610379.0
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 0.0007925000000001958,
+        "max": 4.026245,
+        "median": 4.0254525,
+        "min": 4.0000825,
+        "q1": 4.00010375,
+        "q3": 4.0259475
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 0.0031700000000007833,
+        "max": 16.10498,
+        "median": 16.10181,
+        "min": 16.00033,
+        "q1": 16.000415,
+        "q3": 16.10379
+      },
+      "control_cycles": {
+        "mad": 0.0,
+        "max": 200014.0,
+        "median": 200008.0,
+        "min": 200008.0,
+        "q1": 200008.0,
+        "q3": 200014.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 4,
+      "lmul": "m1",
+      "operation": "store",
+      "pattern": "indexed",
+      "raw_cycles": {
+        "mad": 317.0,
+        "max": 1810506.0,
+        "median": 1810189.0,
+        "min": 1800047.0,
+        "q1": 1800055.5,
+        "q3": 1810387.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 0.0007925000000001958,
+        "max": 4.526265,
+        "median": 4.5254725,
+        "min": 4.5001175,
+        "q1": 4.50013875,
+        "q3": 4.5259675
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.0031700000000007833,
+        "max": 18.10506,
+        "median": 18.10189,
+        "min": 18.00047,
+        "q1": 18.000555,
+        "q3": 18.10387
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 4,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 0.0,
+        "max": 611269.0,
+        "median": 600013.0,
+        "min": 600013.0,
+        "q1": 600013.0,
+        "q3": 600019.0
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 0.0,
+        "max": 6.11269,
+        "median": 6.00013,
+        "min": 6.00013,
+        "q1": 6.00013,
+        "q3": 6.00019
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 0.0,
+        "max": 6.11269,
+        "median": 6.00013,
+        "min": 6.00013,
+        "q1": 6.00013,
+        "q3": 6.00019
+      },
+      "control_cycles": {
+        "mad": 3.0,
+        "max": 200014.0,
+        "median": 200011.0,
+        "min": 200008.0,
+        "q1": 200008.0,
+        "q3": 200011.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 1,
+      "lmul": "m1",
+      "operation": "store",
+      "pattern": "strided",
+      "raw_cycles": {
+        "mad": 0.0,
+        "max": 811283.0,
+        "median": 800024.0,
+        "min": 800021.0,
+        "q1": 800024.0,
+        "q3": 800027.0
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 0.0,
+        "max": 8.11283,
+        "median": 8.00024,
+        "min": 8.00021,
+        "q1": 8.00024,
+        "q3": 8.00027
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.0,
+        "max": 8.11283,
+        "median": 8.00024,
+        "min": 8.00021,
+        "q1": 8.00024,
+        "q3": 8.00027
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 1,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 3.0,
+        "max": 600044.0,
+        "median": 600032.0,
+        "min": 589473.0,
+        "q1": 600029.0,
+        "q3": 600034.5
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 1.5000000000320313e-05,
+        "max": 3.00022,
+        "median": 3.00016,
+        "min": 2.947365,
+        "q1": 3.000145,
+        "q3": 3.0001724999999997
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 3.0000000000640625e-05,
+        "max": 6.00044,
+        "median": 6.00032,
+        "min": 5.89473,
+        "q1": 6.00029,
+        "q3": 6.000344999999999
+      },
+      "control_cycles": {
+        "mad": 0.0,
+        "max": 210567.0,
+        "median": 200008.0,
+        "min": 200008.0,
+        "q1": 200008.0,
+        "q3": 200011.0
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 2,
+      "lmul": "m1",
+      "operation": "store",
+      "pattern": "strided",
+      "raw_cycles": {
+        "mad": 0.0,
+        "max": 800052.0,
+        "median": 800040.0,
+        "min": 800040.0,
+        "q1": 800040.0,
+        "q3": 800042.5
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 0.0,
+        "max": 4.00026,
+        "median": 4.0002,
+        "min": 4.0002,
+        "q1": 4.0002,
+        "q3": 4.0002125
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.0,
+        "max": 8.00052,
+        "median": 8.0004,
+        "min": 8.0004,
+        "q1": 8.0004,
+        "q3": 8.000425
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 2,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    },
+    {
+      "adjusted_cycles": {
+        "mad": 4301.0,
+        "max": 1614814.0,
+        "median": 1610513.0,
+        "min": 1600012.0,
+        "q1": 1600017.5,
+        "q3": 1612004.5
+      },
+      "adjusted_cycles_per_active_element": {
+        "mad": 0.010752500000000609,
+        "max": 4.037035,
+        "median": 4.0262825,
+        "min": 4.00003,
+        "q1": 4.00004375,
+        "q3": 4.03001125
+      },
+      "adjusted_cycles_per_vector_op": {
+        "mad": 0.043010000000002435,
+        "max": 16.14814,
+        "median": 16.10513,
+        "min": 16.00012,
+        "q1": 16.000175,
+        "q3": 16.120045
+      },
+      "control_cycles": {
+        "mad": 0.0,
+        "max": 200011.0,
+        "median": 200008.0,
+        "min": 200008.0,
+        "q1": 200008.0,
+        "q3": 200009.5
+      },
+      "eew_bits": 64,
+      "expected_requests_per_vector": 4,
+      "lmul": "m1",
+      "operation": "store",
+      "pattern": "strided",
+      "raw_cycles": {
+        "mad": 4301.0,
+        "max": 1814822.0,
+        "median": 1810521.0,
+        "min": 1800023.0,
+        "q1": 1800027.0,
+        "q3": 1812012.5
+      },
+      "raw_cycles_per_active_element": {
+        "mad": 0.01075249999999972,
+        "max": 4.537055,
+        "median": 4.5263025,
+        "min": 4.5000575,
+        "q1": 4.5000675,
+        "q3": 4.53003125
+      },
+      "raw_cycles_per_vector_op": {
+        "mad": 0.04300999999999888,
+        "max": 18.14822,
+        "median": 18.10521,
+        "min": 18.00023,
+        "q1": 18.00027,
+        "q3": 18.120125
+      },
+      "repeat_attempts": 7,
+      "repeat_failures": 0,
+      "repeat_passed": 7,
+      "repeat_skipped": 0,
+      "requested_vl": 4,
+      "warmup_failed": 0,
+      "warmup_passed": 1
+    }
+  ],
+  "cycle_source": "firesim-target-rdcycle",
+  "excluded_attempts": [
+    {
+      "attempt_id": "memory-rvv-microbench-v1-20261201-001",
+      "contributes_timing_data": false,
+      "reason": "An SSH startup banner contaminated the transferred YAML; FireSim rejected the configuration before simulation.",
+      "stage": "manager configuration validation before worker contact",
+      "worker_state": "idle postflight"
+    }
+  ],
+  "firesim_run_id": "2026-12-01--09-36-13-memoryrvv002",
+  "guest_id": "saturn-spec-7719a4b0da6e9015496895150",
+  "measurement": {
+    "description": "RDcycle timing around repeated direct-assembly vector memory operations; adjusted cycles subtract matched loop-control only.",
+    "limitations": [
+      "Repeated hot addresses keep the benchmark cache-resident; results do not measure streaming bandwidth or sustained memory traffic.",
+      "Each case reuses a single destination vector register; results characterize this issue/dependency path, not independent-load throughput or general latency.",
+      "Expected requests per vector are a structural estimate, not an observed transaction count.",
+      "Adjusted cycles are diagnostic and retain fixed observation/fence overhead; do not equate them directly to GCC cost units."
+    ]
+  },
+  "raw_artifact_sha256": {
+    "csv": "9fb923dea00543e493bed60230ca800756a32ae5068744fc66547189c2189827",
+    "manager_log": "2ede7df18e68e8361ceec740c7926176c45ad657820e1559afaabc91c3a004c8",
+    "uart": "d4bdf8b882243c26567f34fcbde63189716be28e0d4b6bc389183093276f8c3a"
+  },
+  "result": {
+    "case_count": 18,
+    "csv_columns": 18,
+    "csv_data_rows": 144,
+    "firesim_returncode": 0,
+    "guest_benchmark_returncode": 0,
+    "guest_clean_shutdown": true,
+    "postflight_worker_idle": true,
+    "repeat_attempts": 126,
+    "repeat_failures": 0,
+    "repeat_passes": 126,
+    "repeat_skips": 0,
+    "warmup_failures": 0,
+    "warmup_passes": 18,
+    "whole_boot_cycles": 3903277457
+  },
+  "schema": "saturn-memory-rvv-characterization-v1",
+  "target_attempt": "memory-rvv-microbench-v1-20261201-002",
+  "timing_valid": true,
+  "workload": {
+    "binary_sha256": "7719a4b0da6e90154968951545ea4a6522bfb375d88fb0466328edbe1a10095e",
+    "iterations_per_repeat": 100000,
+    "lmul": "m1",
+    "name": "rvv-memory-direct-assembly-screen",
+    "operations": [
+      "load",
+      "store"
+    ],
+    "patterns": [
+      "contiguous",
+      "strided",
+      "indexed"
+    ],
+    "repeats_per_case": 7,
+    "sew_bits": 64,
+    "source_sha256": {
+      "README.md": "4077ce2dba85792e40163221bcc87b1589284692db7f87f6824a8e65605f6b79",
+      "memory_kernels.S": "62a9549ed69ee07caf05b37814570a2136b8f1cd33ea7b5e04984aac8213a2e1",
+      "memory_microbench.c": "a36ce163bcc91438d8fa3a82f6d7f2393a01be704c185738c30329c66341e49e",
+      "summarize_memory_microbench.py": "b187ce1550f6548f61e3c1f93fd058c78d8b11a1bb82eba9785dbac4484f7ba9"
+    },
+    "vl_values": [
+      1,
+      2,
+      4
+    ]
+  }
+}

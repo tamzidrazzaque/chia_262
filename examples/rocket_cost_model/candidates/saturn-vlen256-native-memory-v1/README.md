@@ -60,8 +60,10 @@ to target cycles.
   Manifest, patch-validator, and microbenchmark-summary tests pass.
 - Local QEMU memory functional check passed 18 cases and 126 repeats. QEMU
   cycles are not target timing.
-- The target memory run is being prepared on the next available worker after
-  the completed width-only NAB pilot.
+- The first target memory screen completed on the accepted Saturn image;
+  18/18 warmups and 126/126 repeats passed. Per-case target cycles and the
+  stated hot-address/single-destination limits are recorded in
+  `hardware_review/characterization/memory-v1/`.
 
 The patch and manifest are `native-memory-v1.patch` and
 `native-memory-v1.json`. The manifest's reviewer field records self-review;
