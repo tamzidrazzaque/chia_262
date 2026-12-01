@@ -8,5 +8,13 @@ all: $(OUT)
 $(OUT): memory_microbench.c memory_kernels.S
 	$(RISCV_CC) $(CFLAGS) -o $@ $^
 
+OUT_NAB_STRIDE176 ?= saturn-memory-nab-stride176
+
+.PHONY: nab-stride176
+nab-stride176: $(OUT_NAB_STRIDE176)
+
+$(OUT_NAB_STRIDE176): memory_nab_stride176.c memory_nab_stride176.S
+	$(RISCV_CC) $(CFLAGS) -o $@ $^
+
 clean:
-	rm -f $(OUT)
+	rm -f $(OUT) $(OUT_NAB_STRIDE176)

@@ -60,3 +60,25 @@ Inspect the executable to confirm the six memory opcodes and vsetvli modes
 before dispatch. Run only through the designated FireSim owner and accepted
 image/driver lane. Keep each output CSV and its binary/image/driver identities
 with the private run receipt; do not use QEMU cycles as hardware timing.
+
+## NAB-like e32, 176-byte-stride screen
+
+`memory_nab_stride176.c` and `memory_nab_stride176.S` add a focused direct-
+strided comparison for the NAB access shape: `vlse32.v`/`vsse32.v` at e32,m1,
+VL1/2/4, against the same number of scalar `lw`/`sw` operations at byte
+offsets 0, 176, 352, and 528. Each case uses one repeatedly updated
+destination, a 100,000-iteration timed loop, seven alternating control/treatment
+repeats, correctness checks, and an independently recorded row for each case.
+The measured pattern is therefore repeated hot-address execution with a
+single destination, not streaming bandwidth, independent-chain throughput,
+or an estimate of NAB's total runtime.
+
+The e32 target cross-compilation and disassembly audit passed. Under the local
+QEMU user emulator, all 12 warmups and 84 repeats passed correctness at
+VL1/2/4. This is functional validation only: the QEMU counter values and
+control-adjusted values are not hardware measurements. The sanitized
+binary-bound record is [`qemu-validation-nab-stride176.json`](qemu-validation-nab-stride176.json).
+The first QEMU attempt exposed an uninitialized load fixture and a malformed
+CSV format string; both were corrected before the passing run. The malformed
+format string shifted arguments into the wrong CSV columns, so output from
+that failed attempt was discarded.
