@@ -9,6 +9,9 @@ import stat
 import subprocess
 
 from examples.rocket_cost_model.spec_vector_baseline import role_settings, validated
+from examples.rocket_cost_model.gcc_structural_patch import (
+    validate_manifest as validate_structural_model_manifest,
+)
 
 AGFI = 'agfi-012e92467d7d2149a'
 DRIVER_SHA = '5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd'
@@ -252,17 +255,16 @@ def verify(root, manifest_sha256, readelf, objdump):
             if model_path not in hashes or patch_path not in hashes:
                 raise ValueError('missing structural model provenance')
             model = read_json(root / model_path)
+            patch_text = (root / patch_path).read_text()
             if sha(root / model_path) != compiler.get('model_manifest_sha256') \
                     or sha(root / patch_path) != compiler.get('patch_sha256') \
                     or model.get('patch_sha256') != compiler.get('patch_sha256') \
                     or model.get('target_tune') != tune \
                     or model.get('gcc_revision') != GCC_REVISION \
-                    or model.get('scope') != 'riscv-backend' \
-                    or model.get('review', {}).get('status') != 'approved' \
-                    or model.get('review', {}).get('reviewed_patch_sha256') != compiler.get('patch_sha256') \
                     or provenance.get('candidate_id') != compiler.get('candidate_id') \
                     or compiler.get('snapshot_id') != compiler.get('candidate_id'):
                 raise ValueError('structural model identity or patch digest mismatch')
+            validate_structural_model_manifest(model, patch_text)
             model_identity = provenance.get('model_identity', {})
             if any(model_identity.get(key) != model.get(key) for key in
                    ('model_id', 'model_version', 'scope', 'target_tune', 'gcc_revision', 'patch_sha256')):

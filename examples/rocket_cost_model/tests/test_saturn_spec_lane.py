@@ -454,7 +454,8 @@ def test_reject_stale_validated_invocation(incoming):
     with pytest.raises(ValueError, match='producer validation'): verify(root)
 
 
-def make_v2_bundle(root, m, *, candidate=False):
+def make_v2_bundle(root, m, *, candidate=False, candidate_scope='saturn-vectorizer',
+                   patch_file='gcc/tree-vectorizer.cc'):
     role = '3-saturn-aware' if candidate else '2-generic-vector'
     candidate_id = 'c' * 64 if candidate else None
     tune = 'saturn-refv256d128' if candidate else 'rocket'
@@ -485,13 +486,36 @@ def make_v2_bundle(root, m, *, candidate=False):
                      'model_patch': None, 'patch_sha256': None})
     if candidate:
         patch_path = root / 'metadata/model.patch'
-        patch_path.write_bytes(b'approved test patch')
+        patch_path_text = (
+            f'diff --git a/{patch_file} b/{patch_file}\n'
+            f'--- a/{patch_file}\n'
+            f'+++ b/{patch_file}\n'
+            '@@ -1 +1 @@\n'
+            '-int test_cost = 1;\n'
+            '+int test_cost = 2;\n'
+        )
+        patch_path.write_text(patch_path_text)
+        patch_digest = b.sha(patch_path)
         model_path = root / 'metadata/model.json'
-        model = {'patch_sha256': b.sha(patch_path), 'target_tune': tune,
-                 'gcc_revision': b.GCC_REVISION, 'scope': 'riscv-backend',
-                 'model_id': 'fixture', 'model_version': 1,
-                 'review': {'status': 'approved',
-                            'reviewed_patch_sha256': b.sha(patch_path)}}
+        model = {
+            'schema': 'saturn-gcc-structural-patch-v1',
+            'gcc_revision': b.GCC_REVISION,
+            'model_id': 'fixture',
+            'model_version': 1,
+            'scope': candidate_scope,
+            'target_tune': tune,
+            'rationale': 'fixture rationale',
+            'hardware_hypothesis': 'fixture hardware hypothesis',
+            'predicted_codegen_change': 'fixture code generation prediction',
+            'review': {'status': 'approved', 'reviewer': 'unit fixture',
+                       'reviewed_patch_sha256': patch_digest},
+            'patch_sha256': patch_digest,
+            'files': [{
+                'path': patch_file,
+                'before_sha256': 'a' * 64,
+                'after_sha256': 'b' * 64,
+            }],
+        }
         provenance['model_identity'] = {k: model[k] for k in
             ('model_id', 'model_version', 'scope', 'target_tune', 'gcc_revision', 'patch_sha256')}
         write(provenance_path, provenance)
@@ -500,7 +524,7 @@ def make_v2_bundle(root, m, *, candidate=False):
         compiler.update({'model_manifest': 'metadata/model.json',
                          'model_manifest_sha256': b.sha(model_path),
                          'model_patch': 'metadata/model.patch',
-                         'patch_sha256': b.sha(patch_path)})
+                         'patch_sha256': patch_digest})
     write(compiler_path, compiler)
     m.update({'schema_version': 2, 'role': role,
               'candidate_id': candidate_id[:32] if candidate else None})
@@ -528,6 +552,13 @@ def test_v2_rejects_substituted_structural_patch(incoming):
     m['files_sha256']['metadata/model.patch'] = b.sha(root / 'metadata/model.patch')
     write(root / 'manifest.json', m)
     with pytest.raises(ValueError, match='structural model identity'):
+        verify(root)
+
+
+def test_v2_enforces_declared_scope_allowlist(incoming):
+    root, m = incoming
+    make_v2_bundle(root, m, candidate=True, candidate_scope='riscv-backend')
+    with pytest.raises(ValueError, match='outside the riscv-backend allowlist'):
         verify(root)
 
 
