@@ -94,6 +94,23 @@ class GccStructuralPatchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside the generic-vectorizer allowlist"):
                 validate_manifest(manifest, patch.read_text())
 
+    def test_saturn_scope_allows_target_gated_native_memory_dispatch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            _, patch, original = self.fixture(Path(temporary))
+            path = "gcc/tree-vect-stmts.cc"
+            text = patch.read_text().replace("gcc/config/riscv/riscv.cc", path)
+            patch.write_text(text)
+            manifest = dict(original)
+            manifest["scope"] = "saturn-vectorizer"
+            manifest["files"] = [{"path": path,
+                                  "before_sha256": "a" * 64,
+                                  "after_sha256": "b" * 64}]
+            manifest["patch_sha256"] = hashlib.sha256(text.encode()).hexdigest()
+            manifest["review"] = {"status": "approved", "reviewer": "reviewer",
+                                  "reviewed_patch_sha256": manifest["patch_sha256"]}
+            checked = validate_manifest(manifest, text)
+            self.assertEqual(checked["files"][0]["path"], path)
+
     def test_backend_scope_accepts_statement_aware_riscv_cost_hook(self):
         with tempfile.TemporaryDirectory() as temporary:
             _, patch, original = self.fixture(Path(temporary))

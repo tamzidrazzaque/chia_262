@@ -28,23 +28,48 @@ storage; this report records only sanitized identities and aggregate findings.
   within its diagnostic scope; worker idle postflight passed. The attempt is
   preserved as a correctness failure, not a performance sample. No inference
   about the initiating cause is claimed.
-- A first direct-assembly Saturn memory screen now exists for e64,m1
-  contiguous, strided, and indexed loads/stores at VL1/2/4. Cross-compilation
-  and opcode inspection passed. It has not run on the target and intentionally
-  characterizes repeated small-footprint single-destination behavior only;
-  it is not a streaming-bandwidth or independent-throughput benchmark.
-- Worker 1 passed idle postflight after v6. The hardware owner is staging one
-  width-only NAB pilot against the already verified stock invocation. Cactu
-  remains on its separate worker and has not been changed.
-- NAB candidate staging found a verifier/schema mismatch before any dispatch:
-  the pinned manager tool accepted only scope=riscv-backend, but the frozen
-  width-only patch truthfully declares saturn-vectorizer and touches generic
-  vectorizer hook files. The repository verifier now validates the complete
-  reviewed manifest through the existing GCC structural-patch validator,
-  which admits that scope only under SATURN_VECTORIZER_ALLOWLIST and retains
-  patch, file-list, approval, digest, and model-identity checks. Its narrow
-  integration check passes locally. The manager copy has not yet been updated,
-  so the NAB candidate remains undispatched.
+- The published FP target CSV, summary, and UART hashes were verified against
+  the private manager artifacts and bound to the F2 guest run; local QEMU
+  outputs have distinct hashes. The only complete RVV FP family is multiply.
+  Its 84/84 passing repeats are now summarized across VL and 2/4/8 independent
+  chains in the fp-v6 README. Treat four-versus-eight chain VL1/2 as a plateau;
+  VL3/4 at eight chains is slower in adjusted values, with control-amortization
+  and one-boot limitations stated. Add/FMA failures remain documented and are
+  not being debugged further.
+- The width-only role-3 NAB pilot completed on worker 1 using the frozen
+  sample-6 input/reference and cycle wrapper. The official SPEC output
+  validator passed tolerance: 1 of 17 numeric tokens differs by 2.12e-5
+  relative, below the 0.01 threshold. Workload invocation cycles were
+  33,983,325,276; the existing stock sample is 33,525,364,716, a +1.366%
+  unpaired exploratory difference. Whole-boot cycles were 38,062,468,292.
+  The candidate is not an exact-output hash match and this single comparison is
+  not a confirmed regression or speedup. Worker 1 passed idle postflight.
+- The direct-assembly memory screen covers e64,m1 contiguous, strided, and
+  indexed loads/stores at VL1/2/4. The current harness passes format checking,
+  summary tests, and a 144-row stubbed CSV shape check (18 columns per row).
+  The hardware owner reports a separate local QEMU check with 18 cases and
+  126/126 repeats passing, all VLs correct; QEMU cycles are non-timing. This
+  is a repeated small-footprint single-destination issue/dependency screen,
+  not streaming bandwidth or independent-load throughput. Worker 1 is now
+  being readied for its first target memory-suite boot.
+- A neutral structural GCC patch, `saturn-vlen256-native-memory` v1, is
+  drafted and manifest-bound. It retains width-only behavior and routes only
+  Saturn native indexed/strided IFN cost records through the existing vector
+  gather/scatter categories, preserving `cnunits` and `vect_body`; the current
+  numeric weights remain 1, so it should be cost- and code-neutral versus the
+  same width-only baseline. The independent source review supports its scope.
+  The patch applies to a fresh pinned GCC tree and its allowlist/test updates
+  pass; the isolated GCC 15.1.0 build completed. Controlled native gather and
+  scatter tests changed only cost categories: 143 records, aggregate costs,
+  vectorization choices, and assembly matched the same width-only compiler with
+  the hook disabled. A Rocket-tune control retained scalar-load costing. This
+  neutral test does not calibrate a memory coefficient or imply a performance
+  candidate. The target memory suite is being prepared by the hardware owner.
+- Manager intake was resolved without relaxing validation: the exact
+  `spec_vector_baseline.py` dependency from commit `57e8528` was installed with
+  an out-of-Git backup. Schema-2 bundle verification, guarded 2-GiB image
+  construction, trigger no-op/hash checks, and fresh preflight all passed
+  before the one NAB pilot. Cactu remains on worker 2 and was not changed.
 
 ## Fixed environment and stopped campaigns
 

@@ -465,12 +465,19 @@ comparison. This is an exploratory result, not statistical confirmation or a
 final improvement claim. If that result is worth pursuing, predeclare the
 additional run count, order, exclusions, practical-effect criterion, and
 uncertainty method before collecting more measurements. Do not spend repeated
-F2 runs to confirm an effect smaller than the measurement noise. For the
-current sequence, complete the bounded FP readback diagnostic, then run the
-revised FP suite on the idle worker. Prepare the unique width-only NAB guest in
-parallel where possible, but dispatch it only after the worker is idle and
-freshly admitted. The Cactu task remains on its separate worker and is not
-restarted or interrupted.
+F2 runs to confirm an effect smaller than the measurement noise. The bounded
+readback and revised v6 FP suite are complete. The published FP target CSV,
+manager summary, and UART hashes bind to the F2 attempt; the local QEMU files
+are separate and are not used for timing. Multiply is the only complete vector
+FP family. Continue analyzing its per-chain data, but do not spend more
+hardware runs debugging add/FMA failures. A guarded width-only NAB role-3
+guest has passed image verification and completed on worker 1. Its
+workload-invocation count is 33,983,325,276 cycles versus the existing stock
+sample's 33,525,364,716 cycles (+1.366%, unpaired and exploratory). The
+official output validator passed within tolerance; this is not an exact-output
+hash match. The worker passed idle postflight and is now preparing the
+one-boot memory screen. The Cactu task remains on its separate worker and is
+not restarted or interrupted.
 
 Use the existing user-mode `rdcycle` counter around the unchanged workload
 invocation as the primary metric, with an identical wrapper and output
@@ -547,19 +554,23 @@ complete cycle-accurate compiler simulator remain outside this plan.
 ## Immediate work packages and exit criteria
 
 Continue the current work without restarting completed comparisons or tasks.
-Finish the readback diagnostic, then dispatch the revised FP characterization
-on the separate idle worker. Prepare the width-only NAB guest in parallel and
-run one pilot after the microbenchmark task is complete; because V5 and
-width-only ELFs are identical, do not schedule a second V5 run. Keep Cactu
-running on its existing worker. Develop indexed/strided memory measurement and
-the next cost component while hardware tasks run sequentially.
+The v6 target FP characterization is complete; report multiply by VL and
+independent-chain count, retain raw and adjusted cycles, and leave add/FMA
+failures documented without further debugging. The width-only NAB role-3
+pilot completed, passed the official output tolerance, and reported 33.983B
+workload invocation cycles versus the existing 33.525B stock sample
+(+1.366%, unpaired exploratory). Worker 1 passed idle postflight and is now
+preparing the one-boot memory screen. V5 and width-only NAB ELFs are identical,
+so do not schedule a second V5 run. Keep Cactu running on its existing worker.
+Develop and test the isolated memory costing path while target tasks run
+sequentially.
 
 | Package | Current work | Exit evidence |
 |---|---|---|
 | Compiler comparison | Complete locally with stock/tune-only/V4/width-only/V5 traces; V5 and width-only are code-identical. Stage only the distinct width-only ELF for hardware. | Exact build/patch/ELF identities, correctness, costs/thresholds, generated code and documented non-cost hook reach. |
-| FP characterization | Run the bounded VL1 readback, then the case-isolated scalar/RVV FP64 suite with dependent and 2/4/8 independent chains. | Per-case correctness/status, raw/control cycles, variability, failure rates, counter checks and verified disassembly. |
-| NAB performance | Run one stock-vs-width-only pilot under the existing invocation wrapper after the worker is idle. | Correct output, target invocation cycles, whole-boot evidence, artifact identity, failures preserved, exploratory conclusion. |
-| Vector-memory model | Develop indexed/strided targeted microbenchmarks and GCC tracing first; then segment/contiguous contrasts. | Request-demand hypothesis, exact native IFN/cost records, correctness, actual lowering and later measured cycle evidence. |
+| FP characterization | Complete. Analyze the correct multiply family across VL and 2/4/8 chains; do not debug add/FMA further without a specific later experiment. | Provenance-bound target-cycle summary, raw and adjusted rates, within-boot variability and explicit limitations. |
+| NAB performance | Width-only role-3 pilot complete; no duplicate V5 run because its ELF is identical. | 33,983,325,276 candidate invocation cycles vs 33,525,364,716 existing stock sample (+1.366%, unpaired); SPEC output tolerance passed; report as exploratory. |
+| Vector-memory model | One-boot e64,m1 contiguous/strided/indexed loads and stores at VL1/2/4 is next on worker 1; implement a narrow Saturn-only native-IFN cost category. | Per-case correctness and target cycles; neutral-category cost trace preserving counts; then a separately calibrated coefficient proposal from RTL/GCC/hardware evidence. |
 | Arithmetic/data movement | Inspect GCC lowering/resource classes; prepare integer ALU/MUL/div, permute/slide/gather, transfer, and reduction cases incrementally. | Operation-specific assembly, VL/SEW/LMUL, dependency/throughput measurements and falsifiable cost proposals. |
 | CHIA agent workflow | Design reusable evidence/proposal/calibration records with existing CHIA build, validation and artifact tasks; keep patch publication gated. | Reproducible structural patch, independent review, per-case feedback, bounded numerical search and preserved proposal history. |
 | Cactu and measurement lane | Preserve the existing Cactu task on its worker; use the separate worker sequentially with fresh preflight and exclusive lease. | Existing task evidence preserved; each new run has a fresh identity, correctness/collection result, and clean postflight. |

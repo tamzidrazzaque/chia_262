@@ -1,8 +1,10 @@
 # Saturn vector memory costing audit
 
-Status: pinned-source audit complete; no memory-cost patch or hardware run has
-been started. This is the next structural hypothesis after the current FP
-characterization and NAB pilot.
+Status: pinned-source audit complete; local case-isolated memory screen passes
+QEMU correctness; the first target screen is now being staged after the
+width-only NAB pilot. A neutral Saturn-only cost-category patch builds successfully and passes a
+controlled gather/scatter trace and assembly comparison. No non-neutral memory
+coefficient has been calibrated.
 
 ## GCC cost path
 
@@ -28,6 +30,33 @@ the native gather/strided IFN consumers, rather than add another charge on top
 of it. Keep scalar memory, contiguous vector memory, and segment costs
 independent. Record the IFN, source location, EEW, estimated lanes, copies,
 mask assumptions, and old/new cost so changed units are auditable.
+
+## First isolated implementation
+
+The reviewed neutral candidate is
+[`candidates/saturn-vlen256-native-memory-v1`](candidates/saturn-vlen256-native-memory-v1/README.md).
+It layers on the width-only baseline, then adds a target hook whose default is
+false. Only the two `gs_info.ifn != IFN_LAST` costing branches select the
+existing `vector_gather_load`/`vector_scatter_store` categories when the
+Saturn tune is active. It preserves the original `cnunits` count, statement,
+and `vect_body` location, so it replaces the scalar category instead of
+adding a second charge. Scalar-baseline costing, non-Saturn tunes, contiguous
+accesses, segments, and the `IFN_LAST` emulation paths remain unchanged.
+
+The current scalar and vector gather/scatter weights are all 1. Therefore this
+version predicts a cost-trace category change but no numeric cost,
+profitability, or assembly change **relative to the same width-only compiler**.
+The full patch also includes width-only changes, so it is not expected to match
+pristine stock code in general. The category reroute is an attribution/control
+step, not a calibrated model. A subsequent treatment must change only the
+Saturn native indexed/strided price, keep V5 width fixed, and bind any
+coefficient to hardware and cost-trace evidence.
+
+The memory benchmark's local QEMU check passed 18 cases and 126 repeats with
+VL1/2/4 readbacks. Its QEMU cycle fields are functional-only. The target screen
+reports correctness and cycles per case for repeated aligned hot addresses;
+it does not measure streaming bandwidth, independent memory-level parallelism,
+or TLB misses.
 
 ## Saturn hardware hypothesis
 
@@ -57,7 +86,17 @@ traces show no gather/scatter category. The fixed guest has no enabled RISC-V
 PMU or profiling tools, so NAB/Cactu hotness remains unknown without a separate
 instrumentation treatment.
 
-Next: finish the FP benchmark/correctness diagnosis, collect one valid
-width-only NAB pilot if it remains admitted, then build a bounded cost trace
-for one actually exercised native indexed/strided region before proposing a
-numeric rule. Keep active-VL costing and segment costing separate.
+The neutral candidate built with GCC 15.1.0 from the pinned revision. In
+representative native gather-load and scatter-store loops, 143 cost records
+matched against the same source with the Saturn hook disabled after normalizing
+the category name; aggregate totals, vectorization decisions, and assembly
+matched. Saturn traces use vector gather/scatter categories at count 8 and cost
+8. A Rocket-tune control retained scalar-load costing. This validates the
+neutral hook behavior, not its workload reach or a changed cost model.
+
+Next: finish the first target memory screen; compare the candidate's NAB
+vectorizer trace and ELF against the same width-only baseline; verify that only
+native indexed/strided records change category and that numeric totals and the
+ELF remain unchanged. Then select a separate bounded Saturn request-cost
+coefficient treatment from the measured per-case results. Keep active-VL costing
+and segment costing separate.

@@ -74,15 +74,39 @@ All scalar operation cases passed (84/84 repeats). All vector multiply cases pas
 ## Preliminary hardware observation
 
 The correctness-passing RVV multiply cases provide the only complete vector
-operation family in this run. With four independent chains, adjusted median
-cycles per vector instruction were about 0.965 at VL1 and VL2 (one predicted
-DLEN128 group), and about 1.458 at VL3 and VL4 (two predicted groups). This is
-qualitatively consistent with the expected group-demand distinction, but it
-does not establish a GCC cost-unit conversion or prove the model's absolute
-cost. At eight chains the VL3/VL4 medians rose to about 1.74, so four chains
-were closer to the best observed throughput for these cases. The dependent
-multiply cases show a different trend and should be interpreted as latency
-plus loop/observation overhead, not throughput.
+operation family in this run. All 84 repeats passed. The table keeps both raw
+loop cycles and empty-loop-adjusted cycles per vector instruction across
+independent-chain counts:
+
+| VL | Predicted DLEN128 groups | Adjusted cycles/op, chains 2 / 4 / 8 | Raw cycles/op, chains 2 / 4 / 8 |
+|---:|---:|---:|---:|
+| 1 | 1 | 1.430 / 0.965 / 0.990 | 2.590 / 1.546 / 1.279 |
+| 2 | 1 | 1.474 / 0.965 / 0.979 | 2.612 / 1.545 / 1.271 |
+| 3 | 2 | 1.396 / 1.458 / 1.739 | 2.582 / 2.042 / 2.029 |
+| 4 | 2 | 1.430 / 1.458 / 1.741 | 2.590 / 2.042 / 2.031 |
+
+At one predicted group, four and eight chains form a plateau: the seven-repeat
+ranges overlap, with no clear throughput gain at eight. At two groups, two and
+four chains are close with overlapping ranges; eight chains is the clearest
+slowdown in adjusted values, with non-overlapping within-boot ranges for VL3
+and VL4. Raw VL3/VL4 values look flat from four to eight chains because fixed
+loop/control cycles are amortized over more operations. The empty-loop
+control totals about 455k cycles and is a diagnostic, not a cycle-for-cycle
+shadow of the operation loop.
+
+The one-group versus two-group split is directionally consistent with a
+DLEN128 demand effect, but is not proportional 1:2 cycle scaling. A pipelined
+FP lane can overlap work from independent chains; the two 128-bit groups of a
+wider instruction can also overlap with other pipeline activity. The eight
+chain result could reflect issue, register-bank, scheduling, loop-body, or
+control-subtraction effects; this run cannot distinguish them. Setup is
+outside the timer; output stores and a completion fence are inside. These are
+completed loop measurements, not isolated FU latency. The repeats are within
+one guest boot, not independent-run samples. Do not map them directly to GCC
+cost units.
+
+The dependent multiply cases show a different trend and should be interpreted
+as latency plus loop/observation overhead, not throughput.
 
 The target-only add/FMA mismatches leave those two operation families
 uncharacterized. No root cause is established. Do not compare their failed

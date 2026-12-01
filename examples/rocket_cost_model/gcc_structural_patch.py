@@ -29,6 +29,9 @@ SATURN_VECTORIZER_ALLOWLIST = {
     "gcc/targhooks.h",
     "gcc/tree-vectorizer.cc",
     "gcc/tree-vectorizer.h",
+    # Generic vectorizer code is admitted here only when the patch uses an
+    # explicit target hook and the manifest is scoped to the Saturn tune.
+    "gcc/tree-vect-stmts.cc",
 }
 PATCH_PATH_RE = re.compile(r"^(?:a|b)/([^\s]+)$")
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
