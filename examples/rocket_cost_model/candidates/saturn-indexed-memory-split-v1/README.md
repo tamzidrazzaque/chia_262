@@ -58,6 +58,8 @@ artifacts remain private. The attempt reused the existing candidate GCC and
 the pinned toolchain's OpenMP headers/runtime; no GCC rebuild or FireSim run
 occurred. The QEMU harness runtime is not performance evidence.
 
+The candidate compiler source tree was audited against the pinned GCC archive: all 143,305 non-patch files match, and all nine reviewed patch postimages match. The compiler, SPEC driver wrapper, and tested ELF hashes are recorded in `source-build-audit.json`, whose digest is bound by the harness receipt. This proves source/artifact identity without rebuilding GCC.
+
 The flattened nine-file structural patch is independently approved for local
 exploratory use. Its review is bound to patch SHA-256
 `9ee6418f10ce5fced4eb9bc3bbba93c72731dc81e64928561ca1f6c6de99e09a`; the
@@ -67,6 +69,8 @@ nine before/after hashes. The approval does not establish a hardware benefit.
 
 Manager admission still requires the full compiler/build/runtime provenance
 bundle expected by the existing verifier, bound to this exact flattened model,
-compiler, and ELF. The private SPEC receipt is correctness evidence only. Do not
+compiler, and ELF. The original candidate build did not emit the complete
+standard snapshot manifest, so the source audit cannot substitute for that
+missing build provenance or authorize manager intake. The private SPEC receipt is correctness evidence only. Do not
 bypass the verifier or treat this local QEMU result as manager admission or a
 hardware pilot.

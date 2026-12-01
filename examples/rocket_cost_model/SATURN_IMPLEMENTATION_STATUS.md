@@ -186,8 +186,10 @@ storage; this report records only sanitized identities and aggregate findings.
   sanitized receipt is
   `candidates/saturn-indexed-memory-split-v1/spec-harness-validation.json`.
   No F2 memory pilot is admitted yet because the complete compiler/build/runtime
-  provenance bundle remains incomplete; the approved flattened structural
-  patch manifest alone does not satisfy manager admission. The indexed setup/request split is
+  provenance bundle remains incomplete. A source audit now verifies all 143,305
+  non-patch files against the pinned archive extraction, all nine patch
+  postimages, and compiler/wrapper/ELF hashes. It does not reconstruct the
+  missing original standard build snapshot metadata or satisfy manager admission. The indexed setup/request split is
   implemented and tested as a
   local GCC candidate: setup=0 reproduces V3 cost totals, while setup=1 changes
   synthetic and NAB profitability thresholds without changing the tested

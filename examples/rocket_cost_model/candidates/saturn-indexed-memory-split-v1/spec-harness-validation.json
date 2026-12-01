@@ -28,7 +28,8 @@
     "candidate_manifest_sha256": "f396bc4708dfd882ca52afc3f34aeb8bae4210759bf17274c9727b3d0a64e218",
     "spec_validation_log_sha256": "14e33c93da67a8de3202b8f6dd39dc56c85374e6a62d7b8557ce2c2520fa93d8",
     "candidate_elf_riscv_arch": "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_v1p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zcd1p0_zvbb1p0_zve32f1p0_zve32x1p0_zve64d1p0_zve64f1p0_zve64x1p0_zvl128b1p0_zvl32b1p0_zvl64b1p0",
-    "candidate_elf_static_rvv_instruction_count": 3866
+    "candidate_elf_static_rvv_instruction_count": 3866,
+    "source_build_audit_sha256": "2394239da77d9c4dc5a1dc173522964d1ca9036e2106cbf54657135c3288c671"
   },
   "correctness": {
     "validator": "SPEC specdiff with the configured relative tolerance, plus independent byte-hash confirmation",
@@ -42,6 +43,6 @@
     "One official SPEC test input; no train or reference-size validation.",
     "QEMU is functional validation only; no hardware cycles or performance result.",
     "Raw SPEC logs and licensed inputs/outputs remain private.",
-    "Manager admission still requires a complete flattened source/build manifest."
+    "Manager admission still requires a complete standard compiler/build/runtime provenance bundle; source-build-audit.json verifies source and binary identity but does not reconstruct missing original build metadata."
   ]
 }

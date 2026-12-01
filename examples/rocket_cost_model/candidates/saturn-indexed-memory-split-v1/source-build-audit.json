@@ -1,0 +1,26 @@
+{
+  "schema": "saturn-candidate-source-build-audit-v1",
+  "candidate_id": "7871464549375fb25a6ee16e7161a58f69ab197e6bf0fb01a13b0d45d4e0dbec",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "source_archive_sha256": "b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+  "source_archive_url": "https://codeload.github.com/gcc-mirror/gcc/tar.gz/1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "pristine_riscv_cc_sha256": "9c1ba4428cf65b884ae5b19e7d267760f77d5f22db5eac02a85df3ce31304f4f",
+  "flattened_patch_sha256": "9ee6418f10ce5fced4eb9bc3bbba93c72731dc81e64928561ca1f6c6de99e09a",
+  "reviewed_source_files": 9,
+  "reviewed_postimages_match": true,
+  "nonpatch_source_files_compared": 143305,
+  "nonpatch_source_tree_matches_pinned_archive_extraction": true,
+  "build_config_source_root_matches_audited_candidate_tree": true,
+  "compiler_artifacts": {
+    "xgcc_sha256": "d54fded983ede905a12d3d3fb47b4e479dd57b6604154f408d276b17ab865114",
+    "cc1_sha256": "d561ed2a9ad718395d1e825c79d65ccfcd47676387fcfb5d03bd26565c3a58a9",
+    "spec_driver_wrapper_sha256": "cd03e15cb8664afc975464684df6b5b41a6d4045c37302b947fd9fe5443d3e81",
+    "candidate_elf_sha256": "821f0b53e1285830056b3c5c5ed79861907321e27f9d59ccd86e576d328ee04f"
+  },
+  "compiler_target_flags": "-march=rv64gcv_zvbb -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all",
+  "no_compiler_rebuild_performed": true,
+  "limitations": [
+    "This audit binds source and compiler artifact identities; it is not the full manager compiler/build/runtime provenance bundle.",
+    "It records no FireSim performance result and does not admit a manager task."
+  ]
+}
