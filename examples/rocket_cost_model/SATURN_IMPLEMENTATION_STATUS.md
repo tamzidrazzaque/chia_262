@@ -89,6 +89,21 @@ storage; this report records only sanitized identities and aggregate findings.
   neutral test does not calibrate a memory coefficient or imply a performance
   candidate. The first target memory screen is complete; the audit records its
   per-pattern data and the next indexed-versus-strided costing hypothesis.
+- A follow-on direct-strided split was independently source-reviewed and
+  compiled in an isolated incremental GCC tree. It adds distinct direct-strided
+  setup/request cost records, with neutral defaults exactly matching the prior
+  scalar-load/store lane surrogate. In the actual NAB `molutil.c:603` path, the
+  dump records `.MASK_LEN_STRIDED_LOAD` at byte stride 176 and reports one setup
+  record of cost 0 plus four request records of cost 1; the parent model charged
+  four scalar-load units for the same total. All 20 NAB C objects compiled with
+  exact retained role flags are byte-identical to setup=1; the focused object
+  hash is `302c7321c534d0a56a21a2ea303bc34a79ec75e12932662fe07532a1ce6ce542`.
+  The ordinary Rocket control also matches byte-for-byte and emits no strided
+  categories. This validates source reachability and neutral accounting, not a
+  cost improvement. No new ELF link, QEMU/SPEC harness run, or FireSim run was
+  made. The prototype and its exact patch/review binding are under
+  `candidates/saturn-vlen256-direct-strided-split-v1/`; it remains layered and
+  manager-inadmissible pending flattening and exact official validation.
 - The indexed-memory setup=1 sensitivity received an independent review,
   bound to delta SHA-256
   `d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded` and

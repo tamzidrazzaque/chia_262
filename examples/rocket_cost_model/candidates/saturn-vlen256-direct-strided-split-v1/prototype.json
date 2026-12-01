@@ -1,0 +1,62 @@
+{
+  "schema": "saturn-gcc-cost-prototype-v1",
+  "status": "compiled-local-prototype-not-manager-admissible",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "parent_state": "saturn-indexed-memory-split-v1 setup-coefficient-1",
+  "target_tune": "saturn-refv256d128",
+  "patch": "strided-memory-split.patch",
+  "patch_sha256": "9ba2986a9b5e1c51f66432946d15add581416c4a1f84476214d6eaf4193f123e",
+  "independent_review": {
+    "status": "approved_source_only_prototype",
+    "reviewer": "independent Codex subagent strided_patch_review",
+    "reviewed_patch_sha256": "9ba2986a9b5e1c51f66432946d15add581416c4a1f84476214d6eaf4193f123e"
+  },
+  "base_source_sha256": {
+    "gcc/target.h": "2b04de063db28905038acc8b937e1c57fabb326ebbb7bc40dbd92f5e2934393c",
+    "gcc/tree-vectorizer.cc": "255d62bf7b56bf8ea8208369a5ce34bb0e003f2d2c241913f94cbe3b700e582f",
+    "gcc/tree-vect-stmts.cc": "2aba495c28af4a0712723ff5e7f161ea85a8ce83cb35baa1c8ec855343289849",
+    "gcc/targhooks.cc": "040336588cb415df632bc9c8bb6322de06f7df648a34038666b000f8e4c2c6cb",
+    "gcc/config/riscv/riscv.cc": "218b2673df412248328537e0e2aef56001ad21fba7fcc5a6b31400d36989391c"
+  },
+  "hardware_evidence": {
+    "record": "hardware_review/characterization/memory-v1/summary.json",
+    "interpretation": "The hot small-footprint screen found indexed and direct-strided cases have different cycles-per-operation scaling. This supports separate mechanisms, not a calibrated coefficient."
+  },
+  "gcc_reachability": {
+    "workload": "644.nab_s test translation unit molutil.c",
+    "source_location": "molutil.c:603",
+    "observed_ir": ".MASK_LEN_STRIDED_LOAD with byte stride 176",
+    "limitation": "The dump records cost during vector-mode evaluation; it does not prove dynamic importance."
+  },
+  "local_validation": {
+    "build": "isolated copied incremental GCC all-gcc build completed",
+    "setup1_cc1_sha256": "d561ed2a9ad718395d1e825c79d65ccfcd47676387fcfb5d03bd26565c3a58a9",
+    "candidate_cc1_sha256": "9c80790f475c13b3a0e32e4d98401333239a4dd641798760e64d58a2919b578d",
+    "saturn_cost_records": {
+      "prior": "4 estimated lanes * scalar_load = 4",
+      "new": "1 direct-strided setup * 0 + 4 direct-strided requests * scalar_load(1) = 4"
+    },
+    "saturn_molutil_object_sha256": "302c7321c534d0a56a21a2ea303bc34a79ec75e12932662fe07532a1ce6ce542",
+    "saturn_object_matches_parent": true,
+    "nab_c_objects_matching_parent": "20/20 byte-identical",
+    "rocket_molutil_object_sha256": "7b77530c6f8410927338031db1799393833660f976e21e82fd8e225868a6d3dd",
+    "rocket_object_matches_parent": true,
+    "rocket_direct_strided_records_emitted": 0,
+    "qemu_or_hardware_run": "not run for this prototype"
+  },
+  "coefficients": {
+    "load_setup": 0,
+    "load_request": 1,
+    "store_setup": 0,
+    "store_request": 1,
+    "status": "neutral decomposition only; no cycle-to-cost calibration"
+  },
+  "manager_admission": {
+    "status": "not-admissible",
+    "reasons": [
+      "Patch is a layered delta, not a flattened patch from the frozen baseline compiler source.",
+      "No official SPEC harness validation transcript is bound to a complete candidate bundle.",
+      "No target workload measurement has been made for this prototype."
+    ]
+  }
+}

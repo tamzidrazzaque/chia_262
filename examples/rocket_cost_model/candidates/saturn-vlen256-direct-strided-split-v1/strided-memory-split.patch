@@ -1,0 +1,129 @@
+--- a/gcc/target.h
++++ b/gcc/target.h
+@@ -204,6 +204,11 @@
+   vector_scatter_store,
+   vector_indexed_setup_store,
+   vector_indexed_request_store,
++  /* Separate setup and lane-request costs for native direct-strided ops.  */
++  vector_strided_setup_load,
++  vector_strided_request_load,
++  vector_strided_setup_store,
++  vector_strided_request_store,
+   vec_to_scalar,
+   scalar_to_vec,
+   cond_branch_not_taken,
+--- a/gcc/tree-vectorizer.cc
++++ b/gcc/tree-vectorizer.cc
+@@ -158,6 +158,18 @@
+       break;
+     case vector_indexed_request_store:
+       ks = "vector_indexed_request_store";
++      break;
++    case vector_strided_setup_load:
++      ks = "vector_strided_setup_load";
++      break;
++    case vector_strided_request_load:
++      ks = "vector_strided_request_load";
++      break;
++    case vector_strided_setup_store:
++      ks = "vector_strided_setup_store";
++      break;
++    case vector_strided_request_store:
++      ks = "vector_strided_request_store";
+       break;
+     case vec_to_scalar:
+       ks = "vec_to_scalar";
+--- a/gcc/tree-vect-stmts.cc
++++ b/gcc/tree-vect-stmts.cc
+@@ -9495,7 +9495,17 @@
+ 		       && memory_access_type == VMAT_GATHER_SCATTER
+ 		       && vect_direct_strided_load_store_supported_p (stmt_info));
+ 		  if (targetm.vectorize.use_native_gather_scatter_cost ()
+-		      && !direct_strided)
++		      && direct_strided)
++		    {
++		      inside_cost += record_stmt_cost
++			(cost_vec, 1, vector_strided_setup_store, stmt_info,
++			 slp_node, 0, vect_body);
++		      inside_cost += record_stmt_cost
++			(cost_vec, cnunits, vector_strided_request_store, stmt_info,
++			 slp_node, 0, vect_body);
++		    }
++		  else if (targetm.vectorize.use_native_gather_scatter_cost ()
++			   && !direct_strided)
+ 		    {
+ 		      inside_cost += record_stmt_cost
+ 			(cost_vec, 1, vector_indexed_setup_store, stmt_info,
+@@ -11635,7 +11645,17 @@
+ 			   && memory_access_type == VMAT_GATHER_SCATTER
+ 			   && vect_direct_strided_load_store_supported_p (stmt_info));
+ 		      if (targetm.vectorize.use_native_gather_scatter_cost ()
+-			  && !direct_strided)
++			  && direct_strided)
++			{
++			  inside_cost = record_stmt_cost
++			    (cost_vec, 1, vector_strided_setup_load, stmt_info,
++			     slp_node, 0, vect_body);
++			  inside_cost += record_stmt_cost
++			    (cost_vec, cnunits, vector_strided_request_load, stmt_info,
++			     slp_node, 0, vect_body);
++			}
++		      else if (targetm.vectorize.use_native_gather_scatter_cost ()
++			       && !direct_strided)
+ 			{
+ 			  inside_cost = record_stmt_cost
+ 			    (cost_vec, 1, vector_indexed_setup_load, stmt_info,
+--- a/gcc/targhooks.cc
++++ b/gcc/targhooks.cc
+@@ -747,6 +747,12 @@
+       case vector_store:
+       case vector_indexed_setup_load:
+       case vector_indexed_setup_store:
++      /* The old direct-strided path used scalar_load/store, whose generic
++         defaults are zero.  Keep this new category neutral by default.  */
++      case vector_strided_setup_load:
++      case vector_strided_setup_store:
++      case vector_strided_request_load:
++      case vector_strided_request_store:
+         return 0;
+ 
+       case vector_indexed_request_load:
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -11856,6 +11856,12 @@
+    coefficient, not a conversion from measured cycles.  */
+ #define RISCV_SATURN_INDEXED_SETUP_COST_COEFFICIENT 1
+ 
++/* Direct-strided categories default to a neutral decomposition.  */
++#define RISCV_SATURN_STRIDED_LOAD_SETUP_COEFFICIENT 0
++#define RISCV_SATURN_STRIDED_LOAD_REQUEST_COEFFICIENT 1
++#define RISCV_SATURN_STRIDED_STORE_SETUP_COEFFICIENT 0
++#define RISCV_SATURN_STRIDED_STORE_REQUEST_COEFFICIENT 1
++
+ /* Estimate scalable widths only for the fixed Saturn VLEN256 target's
+    vectorizer costing decisions.  The ISA minimum and runtime VLA semantics
+    remain unchanged; all other estimates retain the existing RISC-V hook.  */
+@@ -12604,6 +12610,23 @@
+     case vector_indexed_request_store:
+       return (riscv_use_native_gather_scatter_cost ()
+ 	      ? 2 * common_costs->scatter_store_cost : 0);
++
++    case vector_strided_setup_load:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? RISCV_SATURN_STRIDED_LOAD_SETUP_COEFFICIENT
++		* costs->scalar_load_cost : costs->scalar_load_cost);
++    case vector_strided_request_load:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? RISCV_SATURN_STRIDED_LOAD_REQUEST_COEFFICIENT
++		* costs->scalar_load_cost : costs->scalar_load_cost);
++    case vector_strided_setup_store:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? RISCV_SATURN_STRIDED_STORE_SETUP_COEFFICIENT
++		* costs->scalar_store_cost : costs->scalar_store_cost);
++    case vector_strided_request_store:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? RISCV_SATURN_STRIDED_STORE_REQUEST_COEFFICIENT
++		* costs->scalar_store_cost : costs->scalar_store_cost);
+ 
+     case cond_branch_taken:
+       return costs->cond_taken_branch_cost;
