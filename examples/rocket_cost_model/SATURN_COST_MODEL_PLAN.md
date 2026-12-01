@@ -7,11 +7,14 @@ v4 structural artifacts, all passing official SPEC test validation under QEMU.
 The schema-v2 bundles passed manager-side intake and the six planned 2-GiB
 guests were constructed and verified. A Cactu role-2 F2 baseline is now running
 under an 18,000-second watchdog; at the latest check it had advanced
-501,175,251,511 target cycles after 2 hours 20 minutes, but has no correctness
-or performance result yet. A separate exploratory NAB V4 sample completed
-correctly, but its matching role-2 repeat failed, so the result is unpaired and
-not evidence of improvement. Neither result replaces the planned Cactu
-role-2/V4 comparison. See
+588,217,071,751 target cycles after 2 hours 45 minutes, but has no correctness
+or performance result yet. Separate NAB role-2 and V4 runs both completed
+correctly on the same worker, input, invocation, and platform, at 33.52 and
+33.53 guest seconds respectively. Their FireSim whole-boot totals were
+37,599,367,577 and 37,621,419,992 cycles (V4 +0.058651% relative to stock).
+The totals include boot and shutdown, so this is exploratory hardware feedback,
+not a workload-cycle or speedup result; other NAB attempts failed. Neither
+result replaces the planned Cactu role-2/V4 comparison. See
 [SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md) for the
 artifact-bound evidence and next gate. This is the current implementation plan;
 historical procedures and experiment records remain evidence, not instructions

@@ -658,14 +658,37 @@ FireSim reported 37,621,419,992 cycles for the whole simulation, including
 boot and shutdown. These timing scopes are distinct. The worker passed a fresh
 post-run idle preflight.
 
-The only valid NAB role-2 baseline remains sample 3 at 33.52 guest seconds.
-Role-2 sample 4 panicked, so role-3 sample 4 is not a paired measurement; the
-0.01-second difference from role-2 sample 3 is an unpaired exploratory
-observation and cannot support a speedup claim. The role-3 sample 4 result
+The successful NAB role-2 sample 3 and role-3 sample 4 used the same worker,
+input, invocation, and platform, so they form the preliminary stock-versus-V4
+comparison despite having different sample IDs. Both passed output and guest
+shutdown checks. Their 0.01-second guest-time difference is not a speedup
+claim, and the whole-boot cycle difference below is not workload-only. The
+other attempts are kept separately as failures: role-3 sample 3 panicked during
+startup, and role-2 sample 4 panicked after the benchmark launched. The role-3
+sample 4 result
 summary is privately preserved at
 `results-nab/nab-v4-pilot-004-collected/result.json` (SHA-256
 `587949f8b633e1ace1ffd48f1352a2950a5acd45af088d9f9940cc30c0f9d318`). Raw
 UART and SPEC output remain in the private FireSim result directory.
+
+The requested preliminary FireSim whole-boot cycle comparison is stock role 2
+sample 3: 37,599,367,577 cycles; V4 role 3 sample 4: 37,621,419,992 cycles.
+V4 is 22,052,415 cycles higher, or +0.058651% relative to stock. Both counts
+are from successful runs with matching workload/platform conditions, but each
+includes boot, the guest SPEC process, and shutdown. The difference therefore
+is not a workload-only cycle delta or a defensible speedup estimate. Do not mix
+the failed role-3 sample 3 or role-2 sample 4 into this arithmetic; their
+failure receipts and UART remain separately preserved.
+
+The current runner does not measure SPEC-only cycles: it records BusyBox
+`time -p` around the SPEC process, while the FireSim `*** PASSED *** after N
+cycles` record spans the whole simulation. The existing RVV sanity probe uses
+user-mode `rdcycle`, and its successful FPGA receipts show the counter is
+available, but those reads cover only that short probe. A lightweight wrapper
+can read `rdcycle` immediately before and after the unchanged SPEC executable
+without modifying SPEC source or rebuilding the compiler or FPGA. Keep this
+investigation parallel to the Cactu role-2/V4 pilot; for now report whole-boot
+cycles explicitly as such and do not substitute guest seconds as cycles.
 
 Collection exposed a manager tooling-version mismatch: the checked-out
 `chia_262-saturn` package only accepted bundle schema 1, while the admitted
@@ -691,6 +714,17 @@ argv, stdin/stdout/stderr paths, input hashes, expected-output hashes, worker
 identity, and fixed platform digest. Both are bound to the same intended worker
 and platform. V4 remains undispatched until role 2 passes correctness,
 collection, and clean-shutdown checks.
+
+At 03:53 UTC, the Cactu role-2 task was still active, with no completion
+receipt. FireSim remained runnable at 99.9% CPU and the heartbeat had advanced
+to 573,639,795,389 cycles after about 2 hours 41 minutes. UART remained at the
+workload-launch marker. The watchdog is still active; this is simulator
+progress, not a correctness or performance result.
+
+At 03:57 UTC, it remained active without a completion receipt; the heartbeat
+had advanced to 588,217,071,751 cycles after about 2 hours 45 minutes. This
+confirms the target simulation is advancing, but the guest has not yet reported
+SPEC output or clean shutdown.
 
 At 03:33 UTC, the Cactu role-2 baseline remained live after 2 hours 20 minutes.
 Its worker-side FireSim process was runnable at 99.9% CPU and the heartbeat
