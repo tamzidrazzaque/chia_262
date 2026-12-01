@@ -91,11 +91,12 @@ storage; this report records only sanitized identities and aggregate findings.
   per-pattern data and the next indexed-versus-strided costing hypothesis.
 - A follow-on direct-strided split was independently source-reviewed and
   compiled in an isolated incremental GCC tree. It adds distinct direct-strided
-  setup/request cost records, with neutral defaults exactly matching the prior
-  scalar-load/store lane surrogate. In the actual NAB `molutil.c:603` path, the
-  dump records `.MASK_LEN_STRIDED_LOAD` at byte stride 176 and reports one setup
-  record of cost 0 plus four request records of cost 1; the parent model charged
-  four scalar-load units for the same total. All 20 NAB C objects compiled with
+  request-cost records only; there is no setup term. At multiplier 1, the new
+  per-lane category exactly matches the prior scalar-load/store lane surrogate.
+  In the actual NAB `molutil.c:603` path, the dump records
+  `.MASK_LEN_STRIDED_LOAD` at byte stride 176 and reports four direct-strided
+  load-request records at cost 1 each; the parent charged four scalar-load
+  units for the same total. All 20 NAB C objects compiled with
   exact retained role flags are byte-identical to setup=1; the focused object
   hash is `302c7321c534d0a56a21a2ea303bc34a79ec75e12932662fe07532a1ce6ce542`.
   The ordinary Rocket control also matches byte-for-byte and emits no strided
@@ -104,6 +105,31 @@ storage; this report records only sanitized identities and aggregate findings.
   made. The prototype and its exact patch/review binding are under
   `candidates/saturn-vlen256-direct-strided-split-v1/`; it remains layered and
   manager-inadmissible pending flattening and exact official validation.
+- A separate multiplier-4 sensitivity patch changes only the new direct-strided
+  request multiplier. Across matched full NAB object builds, four objects
+  differ: `molutil.o`, `molio.o`, `regex-alpha/regcomp.o`, and
+  `select_atoms.o`. Direct-strided loops no longer vectorize in those units;
+  the detailed `molutil.c:603` trace explicitly rejects the vector loop as
+  unprofitable after charging the higher request cost. Other loop diagnostics
+  lack detailed cost traces, so their exact rejection mechanism remains open.
+  x1 and x4 test ELFs both passed the same local QEMU/specdiff test input; the
+  x4 ELF hash is
+  `35a37b56e36045bca224cfd004e769f98bb66df9b193625bf1b910d036fb6c97`.
+  This proves a cost-only change can alter vectorization decisions without
+  changing tested output, not that x4 is a useful or calibrated Saturn weight.
+  Its sensitivity record and overlay are under
+  `candidates/saturn-vlen256-direct-strided-x4-sensitivity/`; no official
+  `runcpu` success transcript or FireSim timing exists, so it is not admitted.
+- The memory assembly suite now has matched scalar load/store controls for the
+  same hot contiguous, strided, and indexed addresses at 1/2/4 operations per
+  loop. The exact cross-built ELF passed all 36 QEMU cases, 36 warmups, and 252
+  repeats with zero failures; inspected timed loops contain the expected
+  scalar `ld`/`sd` operations. QEMU cycle fields remain invalid as hardware
+  timing. A focused summarizer test confirms the `lmul=scalar` rows stay
+  separate from vector rows. This updated binary is distinct from the earlier
+  target screen, so one new target characterization run is pending the
+  designated hardware owner's admission/preflight; the prior target data are
+  retained and will not be repeated.
 - The indexed-memory setup=1 sensitivity received an independent review,
   bound to delta SHA-256
   `d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded` and

@@ -95,6 +95,35 @@ class MemoryMicrobenchSummaryTests(unittest.TestCase):
         self.assertEqual(summary["image_id"], "accepted-image")
         self.assertTrue(summary["raw_csv_sha256"])
 
+    def test_scalar_control_rows_are_kept_separate_from_vector_rows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            csv_path = Path(directory) / "memory.csv"
+            scalar = row(0, 130)
+            scalar.update({
+                "pattern": "strided",
+                "lmul": "scalar",
+                "requested_vl": 4,
+                "actual_vl": 4,
+                "expected_requests_per_vector": 4,
+                "cycles_per_vector_op": 1.1,
+                "cycles_per_active_element": 0.275,
+            })
+            vector = row(0, 110)
+            vector.update({"pattern": "strided"})
+            write_csv(csv_path, [vector, scalar])
+            summary = memory_summary.summarize(
+                csv_path, cycle_source="firesim-target-rdcycle",
+                run_id="scalar-control-fixture", image_id="accepted-image",
+                driver_sha256="driver-sha", binary_sha256="binary-sha",
+            )
+
+        self.assertEqual(summary["case_count"], 2)
+        cases = {(case["lmul"], case["requested_vl"]): case
+                 for case in summary["case_records"]}
+        self.assertIn(("m1", 2), cases)
+        self.assertIn(("scalar", 4), cases)
+        self.assertEqual(cases[("scalar", 4)]["timing_sample_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,11 @@
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -11854,7 +11854,7 @@
+ #define RISCV_SATURN_INDEXED_SETUP_COST_COEFFICIENT 1
+ 
+ /* Shared neutral multiplier for native direct-strided lane requests.  */
+-#define RISCV_SATURN_STRIDED_REQUEST_COST_COEFFICIENT 1
++#define RISCV_SATURN_STRIDED_REQUEST_COST_COEFFICIENT 4
+ 
+ /* Estimate scalable widths only for the fixed Saturn VLEN256 target's
+    vectorizer costing decisions.  The ISA minimum and runtime VLA semantics

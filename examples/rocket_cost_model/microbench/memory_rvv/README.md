@@ -23,8 +23,31 @@ bandwidth or independent-load throughput. Odd/even repeats alternate
 control/treatment order. A follow-up should add several independent vector
 destinations and a separate larger-footprint sweep before making throughput,
 latency, or memory-level-parallelism claims. Masking, cross-page/TLB behavior,
-segment operations, index preparation, and scalar references are separate
-experiments.
+segment operations, and index preparation are separate experiments.
+
+The executable now appends matched scalar load/store controls for the same
+contiguous, strided, and indexed hot addresses at one, two, and four scalar
+operations per loop iteration. These rows use `lmul=scalar`; their
+`requested_vl` and `actual_vl` columns encode the scalar element count per
+iteration, and `expected_requests_per_vector` encodes the expected scalar
+requests per iteration. For these rows, `cycles_per_vector_op` is cycles per
+N-operation scalar batch, while `cycles_per_active_element` is cycles per
+scalar memory operation. Scalar sources/addresses are prepared before the
+counter read. The timed loop contains the N `ld` or `sd` operations plus loop
+control. Loads write all N final values to the result area and execute a fence
+before the ending counter read; stores execute a fence before that read.
+Scalar load controls match the number of result stores and fence; scalar store
+controls match the loop and fence. These are hot-footprint comparison points,
+not calibrated GCC costs: Rocket scalar accesses use a different memory route
+from Saturn vector accesses.
+
+The updated ELF was cross-compiled and disassembled locally. The inspected
+N=1/2/4 paths contain exactly N scalar `ld`/`sd` instructions inside each
+timed loop, with source loads and result/control setup outside the timing
+interval. The pinned local `qemu-riscv64-static` ran the full suite with
+`-cpu rv64,v=true,vlen=256,elen=64`: 36 cases, 36/36 warmups, and 252/252
+repeats passed. The private QEMU summary marks `timing_valid=false`; its cycle
+fields are functional-emulator artifacts and are not timing data.
 
 Build with the pinned cross toolchain:
 
