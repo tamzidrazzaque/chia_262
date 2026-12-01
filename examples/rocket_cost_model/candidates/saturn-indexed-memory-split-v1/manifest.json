@@ -74,6 +74,6 @@
   "predicted_behavior": {
     "coefficient_0": "Attribution-only split; equal indexed cost totals, vectorizer decisions, and assembly to V3.",
     "coefficient_1": "Adds one abstract setup unit per native indexed operation; may raise profitability thresholds but does not alter legality or scalable vector semantics.",
-    "synthetic_observation": "Thresholds changed in indexed probes, but no codegen change occurred; no NAB or hardware result is claimed."
+    "synthetic_observation": "The synthetic probe changed indexed profitability thresholds without changing instructions or ELF bytes. The later matched NAB test-input screen compiled all 20 C objects and linked V3/setup=1 executables; only regcomp.o instruction disassembly differed, changing the p_bracket trip-count guard immediate 12 to 13. Both executables passed the same official test-size QEMU input and specdiff reference byte-for-byte. This is correctness and code-generation evidence only: no full-reference NAB run, FireSim timing, or performance result is claimed."
   }
 }
