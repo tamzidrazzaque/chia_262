@@ -86,6 +86,10 @@ hashes.
    references, model formulas and tunable coefficients, prior results, and
    failed hypotheses. Do not launch unrestricted patch generation before
    isolated build, review, correctness, and measurement gates are established.
+   The initial lifecycle/evidence contract is
+   [saturn_structural_proposal.schema.json](saturn_structural_proposal.schema.json);
+   it records proposals and review state but does not grant agents build,
+   shell, or manager access.
 
 For each new mechanism use the sequence: hardware analysis; GCC consumer and
 representation analysis; targeted characterization; falsifiable structural
