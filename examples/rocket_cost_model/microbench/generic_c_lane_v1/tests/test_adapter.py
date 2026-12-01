@@ -304,7 +304,7 @@ class GenericCLaneTests(unittest.TestCase):
                 adapter.verify_static_riscv64_elf(path)
 
     def test_execution_validates_staged_plan_receipt_and_postflight(self):
-        manifest = adapter.fixed_manifest()
+        manifest = adapter.fixed_manifest("memory-stride176-cycle-v1")
         worker = "i-06397d31ea48ce801"
         platform_sha = "b" * 64
         probe_sha = "a" * 64
@@ -358,7 +358,7 @@ class GenericCLaneTests(unittest.TestCase):
             for name, variant in manifest["variants"].items():
                 (guest / "variants" / (name + ".status")).write_text("0\n")
                 (guest / "variants" / (name + ".elf.sha256")).write_text(variant["elf_sha256"] + "  program\n")
-                (guest / "variants" / (name + ".stdout")).write_text(self.valid_stdout())
+                (guest / "variants" / (name + ".stdout")).write_text(self.valid_stride_stdout())
             (guest / "probe.sha256").write_text(probe_sha + "  /root/rvv-probe\n")
             (guest / "probe.txt").write_text("RVV_GATE_PASS\nRVV_GATE_VLEN_BITS=256\nRVV_GATE_FULL=0 RVV_GATE_TAIL=0\nRVV_GATE_CYCLE_BEFORE=10\nRVV_GATE_CYCLE_AFTER=20\n")
             (guest / "cpuinfo.txt").write_text("processor : 0\nisa : rv64imafdcv\n")
@@ -367,6 +367,7 @@ class GenericCLaneTests(unittest.TestCase):
             result = adapter.validate_execution(on_disk_plan, image, completion, preflight,
                                                 postflight, uart, guest)
             self.assertEqual(result["status"], "correct-clean-shutdown")
+            self.assertEqual(result["workload_id"], "memory-stride176-cycle-v1")
             self.assertFalse(result["hardware_cycle_semantics_verified"])
 
             bad_image = dict(image, plan_sha256="0" * 64)

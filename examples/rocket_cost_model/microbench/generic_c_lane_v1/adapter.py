@@ -642,7 +642,7 @@ def validate_execution(plan: dict, image: dict, completion: dict, preflight: dic
                 raise ValueError("invalid collection digest")
     return {
         "schema": "saturn-generic-c-result-v1", "status": "correct-clean-shutdown",
-        "workload_id": "reduction-cycle-v1", "image_id": plan["image_id"],
+        "workload_id": identity["workload_id"], "image_id": plan["image_id"],
         "worker_id": plan["worker_id"], "variant_elf_sha256": plan["bundle"]["elf_sha256"],
         "target_cycles": guest["guest_results"], "rvv_probe": probe,
         "whole_boot_cycles": int(passes[0]),
