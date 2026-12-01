@@ -57,7 +57,8 @@ and `vlse32.v`. `molutil.s` is byte-identical to V2 at SHA-256
 source file's vectorization decisions and code are unchanged. Synthetic tests
 confirm indexed-load and indexed-store fallback emits `vluxei64.v` and
 `vsuxei64.v`; a struct-of-two-int case emits a direct `vsse32.v` store. The
-focused scope comparison is recorded in [`path-scope-audit.md`](path-scope-audit.md).
+focused scope comparison and retained compiler outputs are recorded in
+[`path-scope-audit.md`](path-scope-audit.md).
 It covers variable-trip-count masked indexed load/store, runtime-stride load,
 and two-field segmented-load and strided-store cases. Only the indexed cases
 receive V3's adjusted category price; assembly for these probes is unchanged

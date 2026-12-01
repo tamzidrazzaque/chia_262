@@ -66,4 +66,39 @@ This first adapter reuses the admitted preparation/transport implementations;
 it does not yet provide BOOM's producer/consumer overlap or full artifact
 transport. Do not describe the migration as complete until a real Chia task
 has passed on the configured workers. `chia.models.codex.CodexLLM` is already
-available for the eventual proposal stage; no new API integration is needed.
+available; the proposal-only mode below reuses it.
+
+## Separate structural proposal trial
+
+`saturn_structural_proposer.py` is a separate, proposal-only lane. It validates
+the checked-in V3 record and patch/local-validation hash bindings, sends the sanitized V3
+record to CHIA's existing tool-free Codex backend, restricts model citations
+to evidence already present in that record, and validates the resulting
+proposal with `saturn_structural_proposal.schema.json`. It writes one new
+private proposal record with all implementation gates set to `not-run`. It
+does not edit the numeric candidate queue, build a compiler, or dispatch a
+manager task.
+
+```text
+python -m examples.rocket_cost_model.saturn_structural_proposer \
+  --seed-record examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/structural-proposal.json \
+  --out-dir /private/path/saturn-structural-proposals
+```
+
+Review the generated record and source hypothesis before any implementation;
+the output directory must be dedicated, private, and named
+`saturn-structural-proposals`. The adapter checks the destination before
+calling Codex and rejects numeric queue markers (`.feedback.lock`,
+`.feedback-journal.state`, `progress.json`) and JSON profiles with numeric
+candidate fields; unreadable JSON also fails closed. It checks the supplied
+reviewed record and files, including agreement of compiler hash strings across
+local validation and audit evidence. It does not
+independently rebuild the compiler or re-prove binary provenance. Proposal
+generation does not authorize a build or hardware measurement. The existing
+numeric feedback controller remains independent.
+
+The proposal-only lane has not yet completed a real model call. The current
+host interpreter lacks CHIA's `ray` dependency; an import check in the existing
+CHIA Docker image hung and was stopped. No proposal artifact was generated.
+Run this command from the configured CHIA runtime rather than adding an
+unreviewed dependency to the host environment.

@@ -1,0 +1,43 @@
+[indexed_load]
+  *_2 1 times vector_load costs 1 in body
+  .MASK_LEN_GATHER_LOAD ((sizetype) in_14(D), _3, 4, 0.0, -1, 0.0) 8 times vector_gather_load costs 16 in body
+  _8 1 times vector_store costs 1 in body
+  .MASK_LEN_GATHER_LOAD ((sizetype) in_14(D), _4, 4, 0.0, -1, 0.0) 4 times vector_gather_load costs 8 in body
+  *_6 4 times scalar_load costs 4 in body
+  *_6 2 times scalar_load costs 2 in body
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:3:20: note:   add new stmt: vect__3.11_26 = .MASK_LEN_LOAD (vectp_idx.9_29, 32B, { -1, ... }, _27(D), loop_len_31, 0);
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:3:20: note:   add new stmt: vect_patt_35.12_23 = .MASK_LEN_GATHER_LOAD (_25, vect__3.11_26, 4, { 0.0, ... }, { -1, ... }, _24(D), loop_len_31, 0);
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:3:20: note:   add new stmt: .MASK_LEN_STORE (vectp_out.13_18, 32B, { -1, ... }, loop_len_31, 0, vect_patt_35.12_23);
+
+[indexed_store]
+  *_3 1 times vector_load costs 1 in body
+  *_2 1 times vector_load costs 1 in body
+  .MASK_LEN_SCATTER_STORE ((sizetype) out_15(D), _4, 4, _8, -1) 8 times vector_scatter_store costs 16 in body
+  .MASK_LEN_SCATTER_STORE ((sizetype) out_15(D), _5, 4, _8, -1) 4 times vector_scatter_store costs 8 in body
+  _8 4 times scalar_store costs 4 in body
+  _8 2 times scalar_store costs 2 in body
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:6:20: note:   add new stmt: vect__4.23_29 = .MASK_LEN_LOAD (vectp_idx.21_32, 32B, { -1, ... }, _30(D), loop_len_34, 0);
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:6:20: note:   add new stmt: vect__8.26_24 = .MASK_LEN_LOAD (vectp_in.24_27, 32B, { -1, ... }, _25(D), loop_len_34, 0);
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:6:20: note:   add new stmt: .MASK_LEN_SCATTER_STORE (_23, vect__4.23_29, 4, vect__8.26_24, { -1, ... }, loop_len_34, 0);
+
+[strided_load]
+  *_3 4 times scalar_load costs 4 in body
+  _6 1 times vector_store costs 1 in body
+  *_3 1 times scalar_load costs 1 in body
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:9:20: note:   add new stmt: vect__6.35_27 = .MASK_LEN_STRIDED_LOAD (vectp_in.33_16, _17, { 0.0, ... }, { -1, ... }, _7(D), loop_len_25, 0);
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:9:20: note:   add new stmt: .MASK_LEN_STORE (vectp_out.36_31, 32B, { -1, ... }, loop_len_25, 0, vect__6.35_27);
+
+[pair_field_load]
+  *_3 1 times vector_load costs 1 in body
+  _6 1 times vector_store costs 1 in body
+  *_3 2 times vector_load costs 2 in body
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:12:20: note:   add new stmt: vect_array.48 = .MASK_LEN_LOAD_LANES (vectp_in.46_37, 32B, { -1, ... }, _39(D), loop_len_34, 0);
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:12:20: note:   add new stmt: .MASK_LEN_STORE (vectp_out.53_43, 32B, { -1, ... }, loop_len_34, 0, vect__6.50_40);
+
+[pair_field_store]
+  *_2 1 times vector_load costs 1 in body
+  _6 8 times scalar_store costs 8 in body
+  _6 4 times scalar_store costs 4 in body
+  _6 2 times scalar_store costs 2 in body
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:15:20: note:   add new stmt: vect__6.64_16 = .MASK_LEN_LOAD (vectp_in.62_22, 32B, { -1, ... }, _20(D), loop_len_24, 0);
+  examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/path-scope-probe.c:15:20: note:   add new stmt: .MASK_LEN_STRIDED_STORE (vectp_out.65_7, 8, vect__6.64_16, { -1, ... }, loop_len_24, 0);

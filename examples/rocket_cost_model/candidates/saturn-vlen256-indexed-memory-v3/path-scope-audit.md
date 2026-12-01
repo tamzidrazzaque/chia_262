@@ -13,7 +13,9 @@ a local GCC costing/codegen check; it does not qualify V3 for FireSim.
 The synthetic source is [`path-scope-probe.c`](path-scope-probe.c) (SHA-256
 `cd3638907e199dfed779907a5ed536ba9d18ba673e54a3d4508b5c4ffb466397`). It
 contains indexed load/store loops, a runtime-stride load, and two-field
-interleaved load/store loops. Both compilers used:
+interleaved load/store loops. Filtered cost records and V3 assembly are
+preserved under [`path-scope-results/`](path-scope-results/); full vectorizer
+dumps are generated locally rather than checked in. Both compilers used:
 
 ```text
 -O3 -S -march=rv64gcv_zvbb -mabi=lp64d
@@ -26,7 +28,10 @@ V3 compiler SHA-256:
 Width-only compiler SHA-256:
 `75b8c7996abb97818220f316978f43996fc7b62c10d6ab20c2933943505fa7a3`.
 The two assembly outputs are byte-identical (SHA-256
-`5a99f6e534698b6dfb1c2af62f8142c9c0aac0f1ef335bf80aebf5268015319f`).
+`8377c75a4a23d0cb2359f2c84ca574ae33b6277133922003d6d30d822ca31796`).
+To regenerate both full dumps and confirm the assembly comparison, run
+`run-path-scope-audit.sh V3_COMPILER WIDTH_ONLY_COMPILER OUTPUT_DIR` with the
+same compiler binaries; the script prints input and output hashes.
 
 ## Results
 
@@ -55,12 +60,14 @@ both route through the `VMAT_GATHER_SCATTER` analysis in
 the gather/scatter category. The generic remap in `record_stmt_cost` also
 prices a generic load/store attached to a gather-marked statement as a
 gather/scatter operation. The synthetic probes found no segment or supported
-direct-strided path entering that category.
+direct-strided path entering that category. The saved output lets a reviewer
+confirm the five probed cases directly; this is not a claim that every SLP
+arrangement or target fallback has been covered.
 
 ## Limits and decision
 
-This closes the identified local path-scope question for indexed tails,
-runtime-stride accesses, and simple two-field interleaving. It is not an
+This closes the identified local path-scope question for these five cases:
+indexed tails, runtime-stride access, and simple two-field interleaving. It is not an
 exhaustive proof for every SLP/grouping arrangement, every masked form, or
 every GCC target fallback. Keep those cases as a limitation. No hardware run
 is justified by this probe alone: the NAB codegen effect remains small and

@@ -58,7 +58,7 @@
       {
         "kind": "correctness",
         "locator": "candidates/saturn-vlen256-indexed-memory-v3/local-validation.json",
-        "revision": "SPEC CPU2017 644.nab_s test input; unchanged source",
+        "revision": "sha256:9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7",
         "observation": "Both complete V3 and width-only executables exited zero under QEMU and passed specdiff for the NAB test input.",
         "uncertainty": "QEMU correctness does not validate FireSim timing or every masked/partial-vector path."
       },
