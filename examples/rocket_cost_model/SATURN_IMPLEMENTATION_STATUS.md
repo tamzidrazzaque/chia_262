@@ -676,6 +676,22 @@ receipts. No manager repository files or fixed hardware artifacts were changed.
 The post-run preflight is preserved separately from the pre-dispatch preflight
 used to bind the measurement.
 
+### December 1, 2026, 03:50 UTC: Cactu pair reverified; baseline live
+
+The current Cactu role-2 sample 4 still has no completion receipt. At 03:49 UTC,
+the worker-side FireSim process remained runnable at 99.9% CPU and its heartbeat
+had advanced to 559,491,882,067 cycles; UART remained at the SPEC workload
+launch marker. This confirms simulation-cycle progress only, not application
+completion. The 18,000-second watchdog remains active.
+
+Before dispatching the candidate later, both staged Cactu images were
+reverified with the schema-2-capable stage verifier. The role-2 and V4 stages
+have different executable hashes but match on benchmark, test size, input ID,
+argv, stdin/stdout/stderr paths, input hashes, expected-output hashes, worker
+identity, and fixed platform digest. Both are bound to the same intended worker
+and platform. V4 remains undispatched until role 2 passes correctness,
+collection, and clean-shutdown checks.
+
 At 03:33 UTC, the Cactu role-2 baseline remained live after 2 hours 20 minutes.
 Its worker-side FireSim process was runnable at 99.9% CPU and the heartbeat
 cycle count had advanced to 501,175,251,511; UART still ended at workload
