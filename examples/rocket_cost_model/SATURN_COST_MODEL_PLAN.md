@@ -2,15 +2,20 @@
 
 Status: drafted November 29, 2026; implementation active November 30, 2026.
 The matched compiler controls and a second workload's local structural screen
-are complete. The CactuBSSN FP-only model passed official SPEC test validation
-under QEMU and changed the predicted compiler decisions. Three schema-v2
-Cactu bundles now pass local ELF, provenance, and exact-output intake checks;
-the manager still needs the v2 verifier deployed, followed by fresh preflight,
-target correctness, and hardware measurement. See
+are complete. CactuBSSN has matched scalar, generic RVV, Saturn-tune-only, and
+v4 structural artifacts, all passing official SPEC test validation under QEMU.
+The schema-v2 bundles passed manager-side intake and the six planned 2-GiB
+guests were constructed and verified. A Cactu role-2 F2 baseline is now running
+under an 18,000-second watchdog; at the latest check it had advanced
+501,175,251,511 target cycles after 2 hours 20 minutes, but has no correctness
+or performance result yet. A separate exploratory NAB V4 sample completed
+correctly, but its matching role-2 repeat failed, so the result is unpaired and
+not evidence of improvement. Neither result replaces the planned Cactu
+role-2/V4 comparison. See
 [SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md) for the
-artifact-bound status. This is the current implementation plan; historical
-procedures and experiment records remain evidence, not instructions to restart
-old campaigns.
+artifact-bound evidence and next gate. This is the current implementation plan;
+historical procedures and experiment records remain evidence, not instructions
+to restart old campaigns.
 
 ## Objective and first milestone
 

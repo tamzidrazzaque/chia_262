@@ -1,6 +1,6 @@
 # Saturn structural cost-model implementation status
 
-Updated November 30, 2026. This status follows
+Updated December 1, 2026 UTC. This status follows
 [SATURN_COST_MODEL_PLAN.md](SATURN_COST_MODEL_PLAN.md). Licensed SPEC inputs,
 source-derived dumps, binaries, assembly, and raw run logs remain in private
 storage; this report records only sanitized identities and aggregate findings.
@@ -435,11 +435,11 @@ file is deliberately excluded because it records process environment data.
 Role 2 and role 3 have identical packaged inputs, argv, stdio paths, and
 expected outputs.
 
-The producer ran the manager-side verifier on each new bundle, then a separate
-verification pass accepted all three. A role-2/v4 parity check confirmed equal
-input, argv, stdio, and output hashes; a tampered structural patch was rejected.
-No manager host performed an intake transaction. The role 1, role 2, and v4
-role 3 manifest SHA-256 values are respectively
+Before transfer, the producer exercised the manager verifier locally on each
+new bundle, then a separate local verification pass accepted all three. A
+role-2/v4 parity check confirmed equal input, argv, stdio, and output hashes; a
+tampered structural patch was rejected. The subsequent actual manager intake
+is recorded below. The role 1, role 2, and v4 role 3 manifest SHA-256 values are respectively
 `3181536059c64460f9d957f1d4b4c2bece0ed2b7ec89fc608832d6480a0c70f1`,
 `4187da4c9978e1780f0e876f16807cb8ba28d7795d071cf1e7412dcdbe3e4b2b`, and
 `f418a1d35fa2e76437970d9783e58e3afed6d962d547630f51720b8c1af42292`. The
@@ -452,11 +452,234 @@ manifest/provenance receipt SHA-256 is
 The bundles and licensed material remain private under the phase-0 scratch
 area. These are content identities, not F2 receipts or performance results.
 
-The current execution host has no mounted Saturn manager lane or AWS CLI, so
-no fresh worker preflight or hardware task was possible in this step. The
-bundles are ready for transfer/intake after the manager deploys the v2 verifier.
-Then resume with two fresh role-2/no-op readiness pairs and, if they pass,
-exactly one role-2/v4 correctness-and-collection pilot. Do not treat the
-small SPEC test input as a performance result; select the authorized workload
-size for later performance evaluation and preserve the same inputs within each
-pair.
+## Manager intake, guest construction, and first readiness attempt
+
+The Cactu schema-v2 archive was transferred to the authorized manager and
+independently admitted there. The manager receipt binds the same archive
+SHA-256 and all three role manifest hashes listed above. Intake checked archive
+integrity, safe member paths/types, member hashes, schema and compiler/model
+provenance, ELF identities, and the official test-output bindings. The
+sanitized manager intake receipt is SHA-256
+`5a3fb0aefdf1b7b7726be5c66537e1934500a123434344147a4914a3e5d62420`.
+Private snapshots and receipts remain on the manager.
+
+All six planned guests (four role-2 readiness images and the role-2/v4 pilot
+images) were constructed at exactly 2 GiB and passed image verification against
+the accepted boot binary and platform. Existing host-init trigger helpers were
+not rebuilt: `make -q` returned zero before and after, and all six protected
+trigger hashes were unchanged. The accepted base image and boot binary hashes
+also remained unchanged. Fresh preflight passed before staging and before the
+first run; the accepted AGFI, driver, shell, SDK, and platform identities
+matched the fixed platform gate.
+
+Exactly one role-2 readiness task was dispatched. FireSim booted the guest,
+the VLEN-256/RVV probe and workload-launch markers were observed, and the
+watchdog recorded no panic, oops, or guest-failure evidence. The run reached its
+predeclared 1,800-second timeout while FireSim still reported the simulation as
+running. Captured UART contains no SPEC completion marker or output; correctness
+and workload completion therefore remain unestablished. The watchdog returned
+124, the manager task returned 1, and the task is classified as a timeout, not
+as a correctness failure or performance sample. The private timeout-cleanup
+receipt SHA-256 is
+`7dbd95f43a9f787bd20e3edb94759f8f51732b3e0e3b4b40a165dc4ca6ca8e26`; the
+private post-timeout preflight passed and found the worker idle. The exact
+timed-out stage is consumed and must not be retried as if it were a fresh
+sample. No other role was dispatched, no valid pair was collected, and no
+candidate-performance conclusion is available.
+
+The manager-side readiness path is therefore demonstrated through admission,
+guest construction, dispatch, and clean worker recovery, but not through a
+completed Cactu workload. The preserved UART and FireSim task record show the
+guest boot and workload launch, but provide no target-cycle progress counter or
+SPEC completion. A same-platform role-2 `605.mcf_s` test task completed in
+2,434 and 2,443 seconds on prior admitted runs; its local QEMU workload time
+was 74.58 seconds. The Cactu role-2 local QEMU workload time was 462.96 seconds.
+This confirms that the 1,800-second cap was below observed successful task
+durations on this lane, but scaling the MCF ratio to Cactu would not be a
+reliable Cactu runtime estimate. The Cactu target runtime remains unknown and
+may be materially longer than the failed 30-minute attempt. Do not use QEMU
+elapsed time as target performance or as a direct timeout predictor.
+
+Before another F2 dispatch, declare an explicit per-task time/resource budget
+and choose between a longer bounded Cactu readiness attempt and screening a
+different unmodified SPEC test that demonstrably reaches the same FP cost rule
+and passes local correctness. Do not switch to MCF merely because it is known
+to complete if it does not exercise this candidate; do not switch back to NAB
+without resolving its known target correctness failures. Once a bounded
+role-2 readiness task completes correctly with collection and clean shutdown,
+resume fresh readiness checks and then the one role-2/v4 pilot. Keep every
+timeout separate from performance samples.
+
+## Current bounded role-2 pilots (December 1, 2026)
+
+While the Cactu role-2 guest was still active, a second worker was used for one
+NAB role-2 diagnostic baseline, as a separate exploratory task. Both tasks use
+the accepted Saturn AGFI and driver but have separate worker leases, images,
+plans, and run identities. Cactu has an 18,000-second manager timeout; NAB has
+a 7,200-second timeout and is not eligible for a role-3 run unless its baseline
+passes target correctness and collection.
+
+At 02:12 UTC, the Cactu FireSim simulation had been active for about 60 minutes;
+its guest booted and launched the workload. The NAB simulation had been active
+for about 8 minutes; its guest booted and launched the workload. Both task
+processes and worker-side FireSim drivers were live at the last check, and both
+workers were assigned to their intended separate tasks. Neither had a
+completion receipt, validated output, collected target cycles, or clean
+shutdown yet. FireSim's `Sim running` status proves the manager still sees an
+active simulation, not that the benchmark is making forward progress. There is
+no performance result to interpret at this point. Raw UART, manager logs,
+inputs, and binaries remain private.
+
+The admitted guest timing path is workload-scoped: its runner wraps the exact
+SPEC process in BusyBox `time -p`; the live NAB UART reports that Linux selected
+`riscv_clocksource`, and the accepted kernel configuration enables
+`CONFIG_RISCV_TIMER`. The pinned FireSim source documents target time in base
+clock cycles. This supports treating the guest `real` value as simulated guest
+elapsed time, rather than manager/host wall time. The collector also captures
+the FireSim `*** PASSED *** after N cycles` count, but that count spans boot and
+shutdown; it is not a workload-only cycle delta. Report these two timing fields
+with their distinct scopes and do not convert one to the other without the
+accepted timebase frequency and a validated conversion.
+
+The preconstructed Cactu v4 role-3 stage is already bound to the same worker,
+benchmark, input identity, platform digest, and `busybox-time-posix-elapsed-v1`
+timing protocol as the active role-2 stage. Its image receipt exists, but it
+has no run-start receipt. It remains held until role 2 completes and its output,
+timing, and shutdown evidence are collected and accepted.
+
+The initial NAB dispatch command exited before the guarded adapter wrote a
+start receipt or contacted FireSim; that stage was not consumed. A fresh
+preflight and separately bound attempt were then used. The current NAB task has
+a `runworkload.started.json` receipt and is the sole hardware attempt for that
+stage. Do not retry it or start NAB role 3 unless this task completes with
+valid target output, timing collection, and clean shutdown.
+
+### Updated results and pair dispatch (December 1, 2026, 02:31 UTC)
+
+NAB role 2, sample 3, has now completed and passed the private result collector.
+The measured SPEC process elapsed time is 33.52 seconds on the guest clock;
+FireSim reported 37,599,367,577 cycles for the entire simulation, including
+boot and shutdown. The collector verified the exact expected `hkrdenq.out`
+SHA-256 (`2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd`),
+the accepted executable hash, VLEN 256, RVV full/tail checks, and clean guest
+shutdown. FireSim returned 0, and a fresh post-run preflight found the worker
+idle with the accepted AGFI and driver. The private collected summary is
+`results-nab/nab-role2-pilot-003-collected/result.json`; its SHA-256 is
+`c0560a7e54074c48db6132e3980cd86e3f7f8e4d6bea97e6bf8ef061983f16ef`.
+This is one successful target baseline sample. It does not explain away prior
+NAB failures or establish run-to-run variance.
+
+The V4 NAB bundle then passed content/hash, model-patch, candidate/compiler,
+QEMU official-test, and exact role-2 input/invocation/reference parity checks.
+It was admitted privately, staged as role 3 sample 3 on the same worker and
+platform, built as an exactly 2-GiB guest, and passed image verification. The
+existing trigger helpers were a no-op (`make -q` returned 0 before and after,
+all six hashes unchanged); the boot binary was only copied from the accepted
+parent image and its SHA-256 remained
+`dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`. Fresh
+preflight and infrasetup passed. The single V4 `runworkload` dispatch began at
+02:31 UTC under its 7,200-second limit. At this snapshot the FireSim simulation
+was active but the guest was still booting; there was no role-3 correctness,
+timing, or performance result yet. No retry is authorized for this stage.
+
+The separate Cactu role-2 baseline remained active on worker 1, with no
+completion or collection receipt at this snapshot. The Cactu V4 image remains
+preconstructed but undispatched. These parallel jobs use distinct workers and
+stages; their timing records must be analyzed as separate workloads.
+
+### December 1, 2026, 03:20 UTC: repeat boot failures and active runs
+
+This section supersedes the 02:31 snapshot above. The successful NAB role-2
+sample 3 remains the only valid NAB baseline result. Its matching role-3 sample
+3 did not reach the SPEC command: Linux panicked during the normal `S10mdev`
+sysfs scan, with `find` as the current task. The captured exception was
+`cause=2` (illegal instruction), at
+`kernfs_get_inode+0xa8` (`0xffffffff80232224`) with instruction value
+`0x85260207`.
+
+A fresh stock role-2 sample 4 used the same role-2 bundle/executable, input,
+platform digest, accepted boot binary, AGFI, driver, and target configuration
+as sample 3. It booted, launched the benchmark, then panicked about 35.4 guest
+seconds later while `cp` was handling outputs through `mmap`. Its exception was
+also `cause=2`, at `do_raw_spin_unlock+0x88`
+(`0xffffffff80060004`) with instruction value `0x000f0007`. The guest failure
+evidence was retained, the failed stage was not collected as a benchmark
+result, and post-run preflight verified worker 2 idle before the next task.
+
+The frozen `br-base-bin-dwarf` disassembly explains the common symptom: the
+first reported PC is two bytes into a 32-bit `bltz` instruction in
+`kernfs_get_inode`; the second is two bytes into a 32-bit `sh` instruction in
+`do_raw_spin_unlock`. Starting instruction decode at those halfword offsets
+combines an instruction's upper halfword with the next instruction and yields
+the reported illegal FP-load encodings. This is evidence of execution/PC
+divergence from the frozen kernel code. It does not identify the faulting RTL
+block or distinguish PC/branch handling from instruction-fetch, replay, or
+memory/exception-state corruption.
+
+The stock role-2 pass in sample 3 and its failure in sample 4 show run-to-run
+outcome variation for this fixed software configuration; two attempts do not
+establish a statistical failure rate. The V4 sample-3 panic happened before
+the V4 executable launched, and the stock sample-4 panic occurred without the
+V4 executable. These observations argue against a V4-only compiler cause. They
+do not rule out a general interaction with the Saturn/Rocket execution path,
+including possible effects from vector execution in the stock role-2 run.
+
+The guest busybox, `S10mdev`, `S40network`, and `S99run` files extracted from
+the role-2 and V4 rootfs images have identical SHA-256 values. Both images use
+the accepted base boot binary SHA-256
+`dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`. No
+kernel, driver, compiler, ELF, or FPGA image rebuild was made.
+
+After the role-2 failure, the preconstructed V4 sample-4 image was dispatched
+as one fresh exploratory attempt on worker 2. It passed the `S10mdev` scan,
+network setup, and reached the SPEC launcher by 03:16 UTC; it was still
+running at 03:20 UTC with no completion, correctness, or timing receipt yet.
+Because role-2 sample 4 failed, this V4 attempt is not a same-sample paired
+comparison. If it completes correctly, comparison with the earlier valid
+sample-3 baseline is exploratory and unpaired, not confirmation.
+
+The Cactu role-2 baseline remained active on worker 1 at this snapshot, about
+2 hours 8 minutes after dispatch. The worker-side FireSim process was runnable
+at approximately 100% CPU and its heartbeat target-cycle count continued to
+advance; UART was quiet after launching the compute workload. This verifies
+simulation-cycle progress, not application-level completion. There was still
+no result or completion receipt. Its V4 image remains staged and undispatched.
+All raw UART, task logs, licensed inputs/outputs, and binaries remain private.
+
+### December 1, 2026, 03:33 UTC: NAB role-3 sample 4 collected
+
+NAB V4 role-3 sample 4 finished cleanly on the accepted F2 target. The strict
+collector accepted the stage and verified its role-3 executable SHA-256
+`e7e5f629571c7997489e80a3a0b71c5c107b27fa0ccb3352feee2d104e5a2bca`, VLEN256
+full/tail vector probe, exact `hkrdenq.out` reference SHA-256
+`2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd`, and
+clean guest shutdown. The SPEC process elapsed time was 33.53 guest seconds;
+FireSim reported 37,621,419,992 cycles for the whole simulation, including
+boot and shutdown. These timing scopes are distinct. The worker passed a fresh
+post-run idle preflight.
+
+The only valid NAB role-2 baseline remains sample 3 at 33.52 guest seconds.
+Role-2 sample 4 panicked, so role-3 sample 4 is not a paired measurement; the
+0.01-second difference from role-2 sample 3 is an unpaired exploratory
+observation and cannot support a speedup claim. The role-3 sample 4 result
+summary is privately preserved at
+`results-nab/nab-v4-pilot-004-collected/result.json` (SHA-256
+`587949f8b633e1ace1ffd48f1352a2950a5acd45af088d9f9940cc30c0f9d318`). Raw
+UART and SPEC output remain in the private FireSim result directory.
+
+Collection exposed a manager tooling-version mismatch: the checked-out
+`chia_262-saturn` package only accepted bundle schema 1, while the admitted
+sample uses schema 2. Collection was run with the schema-2-capable collector
+from source commit `cbfa11f`, staged read-only under the private lane's
+`collector-code-cbfa11f/` directory, plus the matching accepted platform
+receipts. No manager repository files or fixed hardware artifacts were changed.
+The post-run preflight is preserved separately from the pre-dispatch preflight
+used to bind the measurement.
+
+At 03:33 UTC, the Cactu role-2 baseline remained live after 2 hours 20 minutes.
+Its worker-side FireSim process was runnable at 99.9% CPU and the heartbeat
+cycle count had advanced to 501,175,251,511; UART still ended at workload
+launch. This confirms simulator progress, not application completion. Its
+18,000-second watchdog remains active, and no Cactu output, timing, or
+performance result is available yet. The preconstructed Cactu V4 stage remains
+undispatched until the baseline is collected and accepted.
