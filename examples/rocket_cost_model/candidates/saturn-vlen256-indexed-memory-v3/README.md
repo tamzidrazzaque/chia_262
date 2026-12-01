@@ -56,7 +56,12 @@ and `vlse32.v`. `molutil.s` is byte-identical to V2 at SHA-256
 `6854befa373754d1affbb9982b849f592e33aa46d181ae545c8fcf45275e6ad6`; this
 source file's vectorization decisions and code are unchanged. Synthetic tests
 confirm indexed-load and indexed-store fallback emits `vluxei64.v` and
-`vsuxei64.v`; a struct-of-two-int case emits a direct `vsse32.v` store.
+`vsuxei64.v`; a struct-of-two-int case emits a direct `vsse32.v` store. The
+focused scope comparison is recorded in [`path-scope-audit.md`](path-scope-audit.md).
+It covers variable-trip-count masked indexed load/store, runtime-stride load,
+and two-field segmented-load and strided-store cases. Only the indexed cases
+receive V3's adjusted category price; assembly for these probes is unchanged
+from width-only, and segmented/strided cases remain on their prior cost paths.
 
 A full private NAB test-input build was then compiled with V3 and with the
 existing width-only GCC package, using matching Saturn ISA/tune/vector flags.
@@ -74,11 +79,14 @@ executables both pass the SPEC test input under QEMU/specdiff. Their ELF hashes
 differ; do not interpret this as an application performance result.
 
 This is local full-workload correctness and code-generation evidence, not a
-target timing result. The factor-two value remains exploratory and is not
-calibrated to GCC cost units. V3 remains unapproved for FireSim until the
-broader masked/partial-vector and grouped/interleaved path checks are complete.
-Its source-grounded hypothesis, evidence hashes, reasoning history, validation
-gates, and hardware deferral are captured in
+target timing result. The focused path audit closes the identified masked-tail,
+runtime-stride, and simple grouped/interleaved checks, but is not exhaustive
+for every SLP arrangement or target fallback. The factor-two value remains
+exploratory and is not calibrated to GCC cost units. V3 remains unapproved for
+FireSim because the NAB codegen effect is limited to one guard immediate and
+its dynamic importance is unknown; there is no compelling workload-level
+candidate yet. Its source-grounded hypothesis, evidence hashes, reasoning
+history, validation gates, and hardware deferral are captured in
 [`structural-proposal.json`](structural-proposal.json). The repository-local
 standard-library validator is `examples/rocket_cost_model/saturn_structural_proposal.py`;
 the numeric CHIA proposer remains unchanged.

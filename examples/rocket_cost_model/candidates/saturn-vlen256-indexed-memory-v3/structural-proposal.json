@@ -61,6 +61,13 @@
         "revision": "SPEC CPU2017 644.nab_s test input; unchanged source",
         "observation": "Both complete V3 and width-only executables exited zero under QEMU and passed specdiff for the NAB test input.",
         "uncertainty": "QEMU correctness does not validate FireSim timing or every masked/partial-vector path."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "candidates/saturn-vlen256-indexed-memory-v3/path-scope-audit.md",
+        "revision": "V3 compiler cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906; width-only compiler 75b8c7996abb97818220f316978f43996fc7b62c10d6ab20c2933943505fa7a3",
+        "observation": "Masked-tail indexed load/store retain gather/scatter costs and lower to vluxei64.v/vsuxei64.v. Runtime-stride load stays on the scalar-load surrogate and lowers to vlse32.v. Two-field load/store probes use segment/strided paths and do not enter the indexed category. Assembly is identical to width-only for all probes.",
+        "uncertainty": "Focused synthetic probes cover these common forms, not every SLP arrangement, mask, or target fallback; cost changes do not force a code-generation difference."
       }
     ],
     "falsification_conditions": [
@@ -148,13 +155,13 @@
       "hardware": {
         "status": "not-run",
         "evidence": [],
-        "note": "Hold until generic gather/scatter category reach, grouped/interleaved cases, and masked/partial-vector paths are audited. Existing memory-v1 target suite is complete; do not repeat it."
+        "note": "The memory-v1 target screen is complete and should not be repeated. V3 remains deferred: the local path-scope audit closes the identified masked-tail, runtime-stride, and simple grouped/interleaved checks, but full NAB codegen changes only one indexed-loop guard and its dynamic importance is unknown. No V3 target performance result exists."
       }
     },
     "result": {
       "decision": "defer",
       "evidence": [],
-      "summary": "Keep V3 as a local structural sensitivity result. Do not promote it to FireSim until the remaining category-scope and path-coverage checks pass."
+      "summary": "Keep V3 as a local structural sensitivity result. Indexed category costs change as intended, but synthetic codegen is unchanged and full NAB differs only in one indexed-load scalar guard. Runtime importance is unknown; no workload-level case currently justifies a target run."
     }
   },
   "reasoning_history": [
