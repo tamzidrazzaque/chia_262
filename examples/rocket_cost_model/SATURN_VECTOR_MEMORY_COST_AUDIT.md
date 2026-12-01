@@ -113,9 +113,12 @@ VL2 are similar, with higher VL4 cost; the store VL4 distribution has more
 spread. This makes a single gather/scatter coefficient for both vector-indexed
 and scalar-strided offsets a poor next abstraction. GCC exposes `STMT_VINFO_STRIDED_P` and
 `STMT_VINFO_GATHER_SCATTER_P` in addition to the IFN, offset type, offset
-vector type, and scale in `gather_scatter_info`. Validate these markers against
-the real NAB dump, then split indexed and strided costing while preserving
-contiguous and segment paths. Treat the observed scaling as a hypothesis from a hot,
+vector type, and scale in `gather_scatter_info`. A local constant-stride C
+probe (`src[2*i]`) generated `vluxei64.v` with vector offsets, not `vlse64.v`.
+So source-level regular stride or `STMT_VINFO_STRIDED_P` alone may not identify
+the Saturn operation path. Validate the marker, selected IFN, and emitted
+opcode against the real NAB dump, then split the model by actual indexed versus
+direct-stride lowering while preserving contiguous and segment paths. Treat the observed scaling as a hypothesis from a hot,
 single-destination test and check it against the relevant RTL execution paths.
 
 Next: trace the new categories in the actual NAB loops against the same
