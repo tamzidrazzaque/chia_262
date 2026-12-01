@@ -44,20 +44,26 @@ storage; this report records only sanitized identities and aggregate findings.
   unpaired exploratory difference. Whole-boot cycles were 38,062,468,292.
   The candidate is not an exact-output hash match and this single comparison is
   not a confirmed regression or speedup. Worker 1 passed idle postflight.
-- The direct-assembly memory screen covers e64,m1 contiguous, strided, and
-  indexed loads/stores at VL1/2/4. The current harness passes format checking,
-  summary tests, and a 144-row stubbed CSV shape check (18 columns per row).
-  The hardware owner reports a separate local QEMU check with 18 cases and
-  126/126 repeats passing, all VLs correct; QEMU cycles are non-timing. This
-  is a repeated small-footprint single-destination issue/dependency screen,
-  not streaming bandwidth or independent-load throughput. Target run
-  `memory-rvv-microbench-v1-20261201-002` passed 18/18 warmups and 126/126
-  repeats, exited cleanly, and left worker 1 idle. Its whole-boot count is
-  3,903,277,457 cycles; the per-case raw/adjusted distributions are in the
-  sanitized characterization README and JSON. A prior stage `...-001` failed
-  YAML validation before contacting the worker because a transferred SSH
-  startup banner contaminated the config; idle postflight confirmed no
-  simulation occurred. It is preserved as a failed setup attempt, not timing.
+- The direct-assembly vector-only memory screen remains recorded separately at
+  `hardware_review/characterization/memory-v1/`: 18/18 warmups and 126/126
+  repeats passed, with 3,903,277,457 whole-boot cycles. The distinct
+  scalar-control extension completed one accepted-image target run. It passed
+  36/36 warmups and 252/252 repeats; actual VL matched requested VL in every
+  row; there were no failures or skips. Workload controller and FireSim exited
+  successfully, the guest powered down, and fresh worker postflight found the
+  worker idle. Whole-boot cycles were 4,035,591,947, not a workload-only
+  measurement. Its per-case target summary and limits are in
+  `hardware_review/characterization/memory-scalar-v1/`; raw CSV/UART remain
+  private, with their hashes in the summary.
+- The scalar-control run qualitatively preserves the earlier vector-only
+  pattern: contiguous operations are nearly flat across VL, indexed load/store
+  cost grows from about 7 adjusted cycles/body at VL1 to 12 at VL2 and 18 at
+  VL4, and strided load/store shows grouped scaling. Scalar control bodies are
+  about 1/2/4 adjusted cycles for counts 1/2/4 (about one per active element).
+  The prior vector-only boot has different ELF and run identity; its vector
+  values are descriptive unpaired context, not pooled with this extension.
+  Both screens use hot fixed addresses and do not characterize streaming
+  bandwidth or GCC cost units.
 - The direct-assembly unsigned integer DIV/REM suite completed one accepted
   Saturn target boot on worker 1. All 54 cases passed, including scalar
   `divu`/`remu` and RVV `vdivu.vv`/`vremu.vv` for e32/e64, VL1/2/4, and 1/2/4

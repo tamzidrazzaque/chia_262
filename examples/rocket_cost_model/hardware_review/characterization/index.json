@@ -43,6 +43,17 @@
       "summary": "int-divrem-v1/target-summary.json",
       "summary_sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
       "readme": "int-divrem-v1/README.md"
+    },
+    {
+      "id": "memory-scalar-v1",
+      "status": "target-run-complete-all-cases-pass-exploratory",
+      "summary": "memory-scalar-v1/summary.json",
+      "summary_sha256": "071753b85e1d1ca015b3ea1eea863e84de0c91fd7c6c53d3fac52b3e851b5c28",
+      "readme": "memory-scalar-v1/README.md",
+      "characterized": ["matched scalar and RVV e64 load/store", "contiguous/strided/indexed patterns", "VL1/2/4; scalar count 1/2/4"],
+      "correctness": {"warmups_passed": 36, "repeats_passed": 252, "failures": 0, "skips": 0, "actual_vl_mismatches": 0},
+      "decision_use": "Use per-case target raw and matched-control-adjusted cycles for qualitative scalar/vector and address-pattern comparison. Treat the prior vector-only screen as separate unpaired context; do not pool runs or map directly to GCC cost units.",
+      "limits": ["one target boot; seven within-boot repeats per case", "hot fixed addresses and one observed result path; not streaming bandwidth or independent issue throughput", "control subtraction retains observation/fence overhead", "expected vector requests are structural estimates, not observed transactions", "raw CSV and UART remain private"]
     }
   ]
 }
