@@ -1,0 +1,161 @@
+diff --git a/gcc/target.h b/gcc/target.h
+--- a/gcc/target.h
++++ b/gcc/target.h
+@@ -194,10 +194,16 @@
+   vector_stmt,
+   vector_load,
+   vector_gather_load,
++  /* One-time setup and per-estimated-lane request costs for native indexed
++     memory operations.  */
++  vector_indexed_setup_load,
++  vector_indexed_request_load,
+   unaligned_load,
+   unaligned_store,
+   vector_store,
+   vector_scatter_store,
++  vector_indexed_setup_store,
++  vector_indexed_request_store,
+   vec_to_scalar,
+   scalar_to_vec,
+   cond_branch_not_taken,
+diff --git a/gcc/tree-vectorizer.cc b/gcc/tree-vectorizer.cc
+--- a/gcc/tree-vectorizer.cc
++++ b/gcc/tree-vectorizer.cc
+@@ -135,6 +135,12 @@
+     case vector_gather_load:
+       ks = "vector_gather_load";
+       break;
++    case vector_indexed_setup_load:
++      ks = "vector_indexed_setup_load";
++      break;
++    case vector_indexed_request_load:
++      ks = "vector_indexed_request_load";
++      break;
+     case unaligned_load:
+       ks = "unaligned_load";
+       break;
+@@ -146,6 +152,12 @@
+       break;
+     case vector_scatter_store:
+       ks = "vector_scatter_store";
++      break;
++    case vector_indexed_setup_store:
++      ks = "vector_indexed_setup_store";
++      break;
++    case vector_indexed_request_store:
++      ks = "vector_indexed_request_store";
+       break;
+     case vec_to_scalar:
+       ks = "vec_to_scalar";
+diff --git a/gcc/tree-vect-stmts.cc b/gcc/tree-vect-stmts.cc
+--- a/gcc/tree-vect-stmts.cc
++++ b/gcc/tree-vect-stmts.cc
+@@ -9496,11 +9496,19 @@
+ 		       && vect_direct_strided_load_store_supported_p (stmt_info));
+ 		  if (targetm.vectorize.use_native_gather_scatter_cost ()
+ 		      && !direct_strided)
+-		    cost_kind = vector_scatter_store;
+-		  inside_cost
+-		    += record_stmt_cost (cost_vec, cnunits, cost_kind,
+-					 stmt_info, slp_node, 0,
+-					 vect_body);
++		    {
++		      inside_cost += record_stmt_cost
++			(cost_vec, 1, vector_indexed_setup_store, stmt_info,
++			 slp_node, 0, vect_body);
++		      inside_cost += record_stmt_cost
++			(cost_vec, cnunits, vector_indexed_request_store, stmt_info,
++			 slp_node, 0, vect_body);
++		    }
++		  else
++		    inside_cost
++		      += record_stmt_cost (cost_vec, cnunits, cost_kind,
++				   stmt_info, slp_node, 0,
++				   vect_body);
+ 		  continue;
+ 		}
+ 
+@@ -11628,10 +11636,18 @@
+ 			   && vect_direct_strided_load_store_supported_p (stmt_info));
+ 		      if (targetm.vectorize.use_native_gather_scatter_cost ()
+ 			  && !direct_strided)
+-			cost_kind = vector_gather_load;
+-		      inside_cost
+-			= record_stmt_cost (cost_vec, cnunits, cost_kind,
+-					    stmt_info, slp_node, 0, vect_body);
++			{
++			  inside_cost = record_stmt_cost
++			    (cost_vec, 1, vector_indexed_setup_load, stmt_info,
++			     slp_node, 0, vect_body);
++			  inside_cost += record_stmt_cost
++			    (cost_vec, cnunits, vector_indexed_request_load, stmt_info,
++			     slp_node, 0, vect_body);
++			}
++		      else
++			inside_cost
++			  = record_stmt_cost (cost_vec, cnunits, cost_kind,
++				      stmt_info, slp_node, 0, vect_body);
+ 		      continue;
+ 		    }
+ 		  if (STMT_VINFO_GATHER_SCATTER_P (stmt_info))
+diff --git a/gcc/targhooks.cc b/gcc/targhooks.cc
+--- a/gcc/targhooks.cc
++++ b/gcc/targhooks.cc
+@@ -745,6 +745,12 @@
+       case vector_stmt:
+       case vector_load:
+       case vector_store:
++      case vector_indexed_setup_load:
++      case vector_indexed_setup_store:
++        return 0;
++
++      case vector_indexed_request_load:
++      case vector_indexed_request_store:
+       case vec_to_scalar:
+       case scalar_to_vec:
+       case cond_branch_not_taken:
+diff --git a/gcc/config/riscv/riscv.cc b/gcc/config/riscv/riscv.cc
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -11849,6 +11849,13 @@
+   return riscv_saturn_tune;
+ }
+ 
++/* Sensitivity coefficient for the one-time setup cost of an indexed memory
++   operation.  Zero is the neutral attribution control: the per-lane request
++   records then reproduce V3 exactly.  Set to 1 to add one generic
++   gather/scatter cost unit per vector operation.  This is a tunable GCC-cost
++   coefficient, not a conversion from measured cycles.  */
++#define RISCV_SATURN_INDEXED_SETUP_COST_COEFFICIENT 0
++
+ /* Estimate scalable widths only for the fixed Saturn VLEN256 target's
+    vectorizer costing decisions.  The ISA minimum and runtime VLA semantics
+    remain unchanged; all other estimates retain the existing RISC-V hook.  */
+@@ -12576,6 +12583,13 @@
+ 	if (riscv_use_native_gather_scatter_cost ())
+ 	  return 2 * common_costs->gather_load_cost;
+       return common_costs->gather_load_cost;
++    case vector_indexed_setup_load:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? RISCV_SATURN_INDEXED_SETUP_COST_COEFFICIENT
++		* common_costs->gather_load_cost : 0);
++    case vector_indexed_request_load:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? 2 * common_costs->gather_load_cost : 0);
+ 
+     case unaligned_store:
+       return common_costs->unalign_store_cost;
+@@ -12583,6 +12597,13 @@
+ 	if (riscv_use_native_gather_scatter_cost ())
+ 	  return 2 * common_costs->scatter_store_cost;
+       return common_costs->scatter_store_cost;
++    case vector_indexed_setup_store:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? RISCV_SATURN_INDEXED_SETUP_COST_COEFFICIENT
++		* common_costs->scatter_store_cost : 0);
++    case vector_indexed_request_store:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? 2 * common_costs->scatter_store_cost : 0);
+ 
+     case cond_branch_taken:
+       return costs->cond_taken_branch_cost;

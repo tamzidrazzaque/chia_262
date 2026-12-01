@@ -1,0 +1,190 @@
+{
+  "schema": "saturn-indexed-memory-split-validation-v1",
+  "status": "passed_local_synthetic_screen",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "candidate_patch_sha256": "17bde884e15f56114539f608eaa83c28cd3a88e4064b4019584711587fbc8106",
+  "sensitivity_patch_sha256": "d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded",
+  "source_base_validation": {
+    "status": "passed",
+    "method": "verify-and-apply.sh checked patch SHA and each pinned V3 source-file SHA; patch dry-run and application succeeded",
+    "v3_base_source_hashes": {
+      "gcc/target.h": "79fc25167f6d09272bec5682f790aede966a4299b844149abd1b76582cc6e376",
+      "gcc/tree-vectorizer.cc": "411bb862e656c002a50aa849aa081f90d38f53edcc91a4b8ec02460a61038784",
+      "gcc/tree-vect-stmts.cc": "56067dfe451e11b7c07a51ccdd054b00139329d596b99049fce851a23c94b728",
+      "gcc/targhooks.cc": "a857ae8c92c3866c6faf91544042030237146989436e6b3244dbb821e5caa236",
+      "gcc/config/riscv/riscv.cc": "1ddb4c778936e118eee48702f13f394c0ef03d90bac5b4889ce8dbb4b6a6384a"
+    }
+  },
+  "compiler_identities": {
+    "v3": {
+      "pkgversion": "g1b306039a",
+      "xgcc_sha256": "cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906",
+      "cc1_sha256": "c394914d1dda0143feb541a68a90baf3f79755116f33ef40f057dcac1117e993"
+    },
+    "split_neutral": {
+      "pkgversion": "g1b306039a-saturn-indexed-split-v1",
+      "xgcc_sha256": "d54fded983ede905a12d3d3fb47b4e479dd57b6604154f408d276b17ab865114",
+      "cc1_sha256": "27efbf071eba11edb2a0d50e0e2b46a4a85007f42bcf1895b98b2d0c743b28f4",
+      "setup_coefficient": 0,
+      "effective_compiler_sha256s": {
+        "xgcc_driver": "d54fded983ede905a12d3d3fb47b4e479dd57b6604154f408d276b17ab865114",
+        "cc1": "27efbf071eba11edb2a0d50e0e2b46a4a85007f42bcf1895b98b2d0c743b28f4"
+      }
+    },
+    "split_setup_1": {
+      "pkgversion": "g1b306039a-saturn-indexed-split-v1",
+      "xgcc_sha256": "d54fded983ede905a12d3d3fb47b4e479dd57b6604154f408d276b17ab865114",
+      "cc1_sha256": "d561ed2a9ad718395d1e825c79d65ccfcd47676387fcfb5d03bd26565c3a58a9",
+      "setup_coefficient": 1,
+      "effective_compiler_sha256s": {
+        "xgcc_driver": "d54fded983ede905a12d3d3fb47b4e479dd57b6604154f408d276b17ab865114",
+        "cc1": "d561ed2a9ad718395d1e825c79d65ccfcd47676387fcfb5d03bd26565c3a58a9"
+      }
+    },
+    "ordinary_rocket_control": "split-neutral vs V3, both compiled with -mtune=rocket; assembly identical after removing only .ident package metadata"
+  },
+  "flags": [
+    "-O3",
+    "-march=rv64gcv_zvbb",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable"
+  ],
+  "probe": {
+    "file": "indexed-memory-split-probe.c",
+    "sha256": "e7daabd410fffba94b93c6060fb922d638eda0135c70b66b6ace74530c8c5bfe",
+    "qemu": "qemu-riscv64-static",
+    "sysroot": "matching private RV64 sysroot supplied via RISCV_SYSROOT",
+    "riscv_link_driver": "riscv64-unknown-linux-gnu-gcc",
+    "split_neutral_qemu_exit_status": 0,
+    "split_setup_1_qemu_exit_status": 0,
+    "executable_sha256": "41bbe82a3e75f9d80d31aa02642151449665fcc0b8e39e9c49f9961a60c37f92",
+    "object_sha256": "5088a461060a7185b30c1b2dfa64876bc88fb68092a6ac7fc4b16edc94d051d3",
+    "qemu_version": "8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0,zvbb=true",
+    "riscv_link_driver_pkgversion": "g1b306039a 15.1.0",
+    "riscv_link_driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "qemu_cpu_exit_statuses": {
+      "split_neutral": 0,
+      "split_setup_1": 0
+    }
+  },
+  "cost_results": {
+    "neutral_vs_v3": "Per-function total vectorizer cost records match exactly across all probe functions; instruction assembly also matches after deleting only the compiler .ident line.",
+    "neutral_record_examples": [
+      "indexed load: setup count 1 cost 0; estimated full-width request count 8 cost 16",
+      "indexed load second mode: setup count 1 cost 0; request count 4 cost 8",
+      "indexed store: setup count 1 cost 0; request count 8 cost 16"
+    ],
+    "setup_1_record_examples": [
+      "indexed load: setup count 1 cost 1; request count 8 cost 16",
+      "indexed store: setup count 1 cost 1; request count 8 cost 16"
+    ],
+    "aggregate_dump_cost_delta_across_costed_modes": {
+      "indexed_load": 4,
+      "indexed_store": 4,
+      "indexed_masked_load": 2
+    },
+    "aggregate_delta_note": "These are sums across GCC cost-model attempts/modes in the diagnostic dump, not dynamic operation counts or one final loop cost.",
+    "thresholds": {
+      "indexed_load_and_store": {
+        "main_vf4_attempt": {
+          "runtime_coefficient_0": 6,
+          "runtime_coefficient_1": 6,
+          "static_coefficient_0": 16,
+          "static_coefficient_1": 23
+        },
+        "alternate_vf2_attempt": {
+          "runtime_both": 3,
+          "static_both": 12
+        }
+      },
+      "masked_indexed_load": {
+        "main_vf4_attempt": {
+          "runtime_coefficient_0": 4,
+          "runtime_coefficient_1": 5,
+          "static_both": 7
+        },
+        "alternate_vf2_attempt": {
+          "runtime_both": 3,
+          "static_both": 7
+        }
+      }
+    },
+    "codegen": "No instruction assembly change from coefficient 0 to 1; split0.s and split1.s SHA-256 are both 8ff0bb8d133a63e8b2b2dd5e66e3f37790afe79c753eb9a58f65cb8c5027c33f. QEMU object and executable SHA are identical across coefficients.",
+    "count_assertions": "For every indexed load/store/masked-load cost record, setup count is exactly 1; request (count,cost) rows exactly match the V3 vector_gather_load/vector_scatter_store rows. The coefficient=1 dump has setup records count=1 and cost=1."
+  },
+  "path_audit": {
+    "indexed": "MASK_LEN_GATHER_LOAD / MASK_LEN_SCATTER_STORE; emitted vluxei64.v and vsuxei64.v",
+    "masked_indexed": "conditional indexed gather emitted masked vluxei64.v",
+    "direct_strided": "MASK_LEN_STRIDED_LOAD; emitted vlse32.v; no split cost records",
+    "actual_segment_load_store": "struct-of-two-f32 loops emitted vlseg2e32.v and vsseg2e32.v in their respective functions; no split cost records",
+    "ordinary_rocket": "Both coefficient 0 and coefficient 1 have no split categories under -mtune=rocket; each assembly matches V3 after removing only .ident metadata.",
+    "emitted_opcodes_by_function": {
+      "indexed_load": [
+        "vsetvli e32,m1",
+        "vluxei64.v"
+      ],
+      "indexed_store": [
+        "vsetvli e32,m1",
+        "vsuxei64.v"
+      ],
+      "indexed_masked_load": [
+        "vluxei64.v with v0.t mask"
+      ],
+      "strided_load": [
+        "vlse32.v"
+      ],
+      "segment_pair_load": [
+        "vlseg2e32.v"
+      ],
+      "segment_pair_store": [
+        "vsseg2e32.v"
+      ]
+    }
+  },
+  "nfs_control_attempt": {
+    "status": "aborted_no_result",
+    "description": "An optional width-only compiler comparison over the scratch-mounted build stalled in page-cache/NFS read (cc1 in D state, no CPU). The attempt was terminated; partial artifacts remain separate. It was replaced for this candidate by the local V3 Rocket negative control. No result is attributed to the stalled attempt.",
+    "artifacts": {
+      "partial_log": "validation.log",
+      "partial_output_directory": "validation-run"
+    }
+  },
+  "nab_correctness": "not run; removed from this candidate immediate validation scope. Synthetic QEMU oracle passed for both candidate coefficients.",
+  "hardware": "not run; no FireSim/worker access.",
+  "sensitivity_source_hashes": {
+    "neutral_v3_plus_split_riscv_cc_sha256": "6533b4ba2ffcc2846ee11d16ddc722b226e61683d6eec00c484b96aefccf83f4",
+    "setup_1_v3_plus_split_riscv_cc_sha256": "218b2673df412248328537e0e2aef56001ad21fba7fcc5a6b31400d36989391c"
+  },
+  "reproduction": {
+    "neutral_patch": "indexed-memory-split-v1.patch",
+    "neutral_patch_sha256": "17bde884e15f56114539f608eaa83c28cd3a88e4064b4019584711587fbc8106",
+    "sensitivity_delta": "setup-coefficient-1.patch",
+    "sensitivity_patch_sha256": "d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded",
+    "sensitivity_apply_script": "apply-setup-coefficient-1.sh"
+  },
+  "runner_environment": {
+    "required": [
+      "QEMU_RISCV64",
+      "RISCV_SYSROOT",
+      "RISCV_CC"
+    ],
+    "optional_defaults": {
+      "QEMU_CPU": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0,zvbb=true"
+    }
+  },
+  "artifacts": {
+    "probe": "indexed-memory-split-probe.c",
+    "coefficient_0_dump_sha256": "7aeecf9bde63a505c2aed3a124cf5c75623fc5bf63e3d72b42f9893e4348606b",
+    "v3_dump_sha256": "0c2174370f46f265fcb333d4628f8a230e3604eec6599fc332011cf9338cf997",
+    "coefficient_1_dump_sha256": "e71eef9cf53ec170fc656352cd651306b199d4629ee73f32ae86c7649d1ec55b",
+    "coefficient_0_assembly_sha256": "8ff0bb8d133a63e8b2b2dd5e66e3f37790afe79c753eb9a58f65cb8c5027c33f",
+    "coefficient_1_assembly_sha256": "8ff0bb8d133a63e8b2b2dd5e66e3f37790afe79c753eb9a58f65cb8c5027c33f",
+    "v3_assembly_sha256_after_ident_normalization": "8ff0bb8d133a63e8b2b2dd5e66e3f37790afe79c753eb9a58f65cb8c5027c33f",
+    "coefficient_0_object_sha256": "5088a461060a7185b30c1b2dfa64876bc88fb68092a6ac7fc4b16edc94d051d3",
+    "coefficient_1_object_sha256": "5088a461060a7185b30c1b2dfa64876bc88fb68092a6ac7fc4b16edc94d051d3",
+    "coefficient_0_executable_sha256": "41bbe82a3e75f9d80d31aa02642151449665fcc0b8e39e9c49f9961a60c37f92",
+    "coefficient_1_executable_sha256": "41bbe82a3e75f9d80d31aa02642151449665fcc0b8e39e9c49f9961a60c37f92"
+  }
+}

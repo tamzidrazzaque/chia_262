@@ -1,0 +1,45 @@
+{
+  "schema": "saturn-hardware-characterization-index-v1",
+  "target": {
+    "configuration": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "records": [
+    {
+      "id": "fp-v6",
+      "status": "target-run-complete-with-case-failures",
+      "summary": "fp-v6/summary.json",
+      "summary_sha256": "3d0f8a8b08556af673abf1d2d685c7e02134794c3959b4f355b41f2f9677335d",
+      "readme": "fp-v6/README.md",
+      "characterized": ["scalar FP64 add/multiply/FMA", "RVV FP64 add/multiply/FMA", "VL and independent chains"],
+      "decision_use": "Use only correctness-passing timing-eligible repeats; vector multiply has valid data, while documented add/FMA failures are excluded.",
+      "limits": ["one FireSim boot", "not a GCC cost-unit calibration", "raw UART and CSV remain private"]
+    },
+    {
+      "id": "memory-v1",
+      "status": "target-run-complete-all-cases-pass",
+      "summary": "memory-v1/summary.json",
+      "summary_sha256": "6e9409f2109bb43c88b2ad70abe8e0eb74173b09239ee8047330804dec330add",
+      "readme": "memory-v1/README.md",
+      "characterized": ["contiguous load/store", "direct-strided load/store", "indexed load/store", "e64,m1", "VL1/2/4"],
+      "correctness": {"warmups_passed": 18, "repeats_passed": 126, "failures": 0, "skips": 0},
+      "decision_use": "Compare operation classes and lane/request scaling qualitatively; adjusted cycles retain observation/fence overhead.",
+      "limits": ["one FireSim boot", "hot cache-resident addresses", "single destination register", "not streaming bandwidth or a GCC cost-unit calibration"]
+    },
+    {
+      "id": "int-divrem-v1",
+      "status": "QEMU-correctness-and-ISA-audit-passed; target-timing-pending",
+      "suite": "int-divrem-v1/README.md",
+      "validation": "int-divrem-v1/validation.json",
+      "validation_sha256": "f6158af18ce514d568f0600fbfccdaab89c08e35d2621c897ecad1067ff4614e",
+      "sources": ["int-divrem-v1/bench.c", "int-divrem-v1/kernels.S"],
+      "characterized": ["unsigned scalar divu/remu", "RVV vdivu.vv/vremu.vv", "SEW32/64", "VL1/2/4", "1/2/4 independent streams", "matched no-op controls"],
+      "correctness": {"configurations_passed_qemu": 54, "configurations_failed_qemu": 0, "qemu_cpu": "rv64,v=true,vlen=256,elen=64"},
+      "decision_use": "Ready for direct FireSim characterization after designated hardware preflight; QEMU cycles are not timing.",
+      "limits": ["not yet run on Saturn", "dependent recurrence controls excluded from latency claims", "Saturn iterative divide request path serializes independent operations", "no GCC cost-unit calibration"]
+    }
+  ]
+}

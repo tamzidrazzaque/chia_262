@@ -1,0 +1,6 @@
+diff --git a/gcc/config/riscv/riscv.cc b/gcc/config/riscv/riscv.cc
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -11849,1 +11849,1 @@
+-#define RISCV_SATURN_INDEXED_SETUP_COST_COEFFICIENT 0
++#define RISCV_SATURN_INDEXED_SETUP_COST_COEFFICIENT 1

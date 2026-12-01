@@ -1,0 +1,79 @@
+{
+  "schema": "saturn-gcc-structural-patch-v1",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "model_id": "saturn-indexed-memory-split",
+  "model_version": 1,
+  "base_model": "saturn-vlen256-indexed-memory-v3",
+  "scope": "native-indexed-vectorizer-cost-only",
+  "target_tune": "saturn-refv256d128",
+  "patch_sha256": "17bde884e15f56114539f608eaa83c28cd3a88e4064b4019584711587fbc8106",
+  "setup_coefficient_default": 0,
+  "request_weight": "2 * existing V3 gather/scatter abstract category unit per estimated full-width lane",
+  "neutral_equivalence": "coefficient 0 gives exactly 0 + N*(2*gather_or_scatter_cost), matching V3 native indexed cost N*(2*gather_or_scatter_cost)",
+  "sensitivity": "coefficient 1 adds one generic gather/scatter abstract cost unit per native indexed vector operation; tunable source constant, uncalibrated",
+  "lane_semantics": "N is vect_nunits_for_cost(vectype), an estimated full-width lane count; not runtime active VL or mask population",
+  "files": [
+    {
+      "path": "gcc/target.h",
+      "base_v3_sha256": "79fc25167f6d09272bec5682f790aede966a4299b844149abd1b76582cc6e376"
+    },
+    {
+      "path": "gcc/tree-vectorizer.cc",
+      "base_v3_sha256": "411bb862e656c002a50aa849aa081f90d38f53edcc91a4b8ec02460a61038784"
+    },
+    {
+      "path": "gcc/tree-vect-stmts.cc",
+      "base_v3_sha256": "56067dfe451e11b7c07a51ccdd054b00139329d596b99049fce851a23c94b728"
+    },
+    {
+      "path": "gcc/targhooks.cc",
+      "base_v3_sha256": "a857ae8c92c3866c6faf91544042030237146989436e6b3244dbb821e5caa236"
+    },
+    {
+      "path": "gcc/config/riscv/riscv.cc",
+      "base_v3_sha256": "1ddb4c778936e118eee48702f13f394c0ef03d90bac5b4889ce8dbb4b6a6384a"
+    }
+  ],
+  "validation_status": "passed_local_synthetic_screen",
+  "hardware": "not run",
+  "base_v3_compiler_sha256": "cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906",
+  "base_width_only_compiler_sha256": "75b8c7996abb97818220f316978f43996fc7b62c10d6ab20c2933943505fa7a3",
+  "application_script": "verify-and-apply.sh verifies patch SHA-256 and all V3 source-file hashes before dry-run/apply",
+  "validation_script": "run-local-validation.sh compares neutral split against exact V3, setup coefficient 1, ordinary Rocket negative control, and QEMU correctness probe",
+  "sensitivity_patch_sha256": "d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded",
+  "sensitivity_patch": "setup-coefficient-1.patch changes only the tunable coefficient from 0 to 1 after the neutral patch",
+  "sensitivity_source_hashes": {
+    "neutral_v3_plus_split_riscv_cc_sha256": "6533b4ba2ffcc2846ee11d16ddc722b226e61683d6eec00c484b96aefccf83f4",
+    "setup_1_v3_plus_split_riscv_cc_sha256": "218b2673df412248328537e0e2aef56001ad21fba7fcc5a6b31400d36989391c"
+  },
+  "sensitivity_script": "apply-setup-coefficient-1.sh verifies sensitivity patch SHA, neutral riscv.cc SHA, applies the one-line delta, then checks setup=1 riscv.cc SHA",
+  "hardware_evidence": [
+    {
+      "record": "hardware_review/characterization/memory-v1/summary.json",
+      "interpretation": "Hot indexed loads/stores scale with estimated lane requests differently from contiguous and direct-strided operations; cycles are qualitative hardware evidence, not GCC cost units."
+    },
+    {
+      "audit": "SATURN_VECTOR_MEMORY_COST_AUDIT.md#Saturn hardware hypothesis",
+      "interpretation": "Accepted target has a 128-bit memory/TL path; indexed operations are modeled as element requests. The fixed setup term is not isolated by current measurements."
+    }
+  ],
+  "gcc_source_evidence": [
+    {
+      "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "file": "gcc/tree-vect-stmts.cc",
+      "locations": ["9479-9505", "11603-11620"],
+      "claim": "Native gather/scatter IFN costing records lane-scaled scalar memory surrogates; the candidate replaces those vector-body records on the Saturn indexed path."
+    },
+    {
+      "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "file": "gcc/tree-vect-stmts.cc",
+      "locations": ["vect_direct_strided_load_store_supported_p call sites in the two native IFN cost arms"],
+      "claim": "Use the shared lowering-support predicate to retain direct-strided IFNs and split only paths that actually fall back to indexed offsets."
+    }
+  ],
+  "predicted_behavior": {
+    "coefficient_0": "Attribution-only split; equal indexed cost totals, vectorizer decisions, and assembly to V3.",
+    "coefficient_1": "Adds one abstract setup unit per native indexed operation; may raise profitability thresholds but does not alter legality or scalable vector semantics.",
+    "synthetic_observation": "Thresholds changed in indexed probes, but no codegen change occurred; no NAB or hardware result is claimed."
+  }
+}

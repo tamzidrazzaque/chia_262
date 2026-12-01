@@ -1,0 +1,48 @@
+{
+  "schema": "saturn-int-divrem-validation-v1",
+  "suite": "int-divrem-v1",
+  "source_hashes": {
+    "bench.c": "5ed1852343e5fa6db124d4bc70a0adb9d82f4295cc5d4cf4f89356fdffd79459",
+    "kernels.S": "139bcdbec872341bdeb1e6822564530624d4a081bde55ac3d9956c9b6f31184c",
+    "audit_elf.py": "56169b1407f52ad89bb8644a09cb30d425aadccd9b432bbd8f1d9bd6329b6e4c",
+    "run_qemu.sh": "dbbea122e92602265c93898b2e66ba4b83fcfeda10e024e9d62f09e61c5ec365"
+  },
+  "build": {
+    "flags": [
+      "-O2",
+      "-fno-tree-vectorize",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-static"
+    ],
+    "elf_sha256": "cb1c62468ef578bcf29141963293abdadece56eb64cda6b00a04634935ab8afa"
+  },
+  "isa_audit": {
+    "status": "passed",
+    "vector_treatment_kernels": 16,
+    "vector_noop_controls": 8,
+    "scalar_treatment_kernels": 6,
+    "scalar_noop_controls": 3
+  },
+  "qemu_correctness": {
+    "status": "passed",
+    "qemu_exit_status": 0,
+    "configurations_passed": 54,
+    "configurations_failed": 0,
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "interpretation": "Functional validation only; QEMU cycle values are not hardware timing."
+  },
+  "target_measurement": {
+    "status": "not_run",
+    "intended_platform": "accepted FireSimREFV256D128RocketConfig image and driver",
+    "cactu_worker": "untouched",
+    "ready_for_dispatch_after_fresh_hardware_preflight": true
+  },
+  "interpretation_limits": [
+    "The dependent recurrence cases are low-value controls and are excluded from latency claims.",
+    "Saturn's iterative integer divide unit stalls while a request is valid and not last; 1/2/4 independent streams characterize serialized issue/turnaround, not concurrent request saturation.",
+    "Raw and no-op-adjusted target cycles must be reported separately; do not convert them directly to GCC cost units."
+  ]
+}
