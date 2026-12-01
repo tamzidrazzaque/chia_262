@@ -13,12 +13,16 @@ exploratory). See [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md)
 The existing Cactu task remains assigned to worker 2; leave it untouched and
 check its live task handle before any worker operation. Worker 1 is the separate
 characterization/NAB worker and must be freshly preflighted and exclusively
-leased for each task. The first FP suite target attempt failed an output check
-at vector add, dependent chain, VL1, repeat 2. It is not a timing result; its
-partial data is preserved privately. Finish one bounded readback diagnostic,
-then continue the case-isolated suite. The accepted image/driver/kernel remain
-unchanged. See [SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md)
-and [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md) for evidence.
+leased for each task. The bounded VL1 readback has now completed: repeats 0–6
+matched the QEMU reference and repeat 7 returned 200002 instead of 200001; the
+guest then logged a sync Oops and stopped producing output. That failed
+diagnostic is preserved privately, is not a timing result, and received no
+further retry. The task was stopped and worker 1 passed idle postflight. The
+case-isolated FP suite v6 passes QEMU functional checks; its final binary is
+private and will be used for the next target attempt. The accepted
+image/driver/kernel remain unchanged. See
+[SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md) and
+[SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md) for evidence.
 
 ## Objective and current stage
 
@@ -29,15 +33,16 @@ is using that experiment's methodology and infrastructure to expand toward a
 systematic model of multiple Saturn mechanisms, rather than spending all
 compiler-development effort on one FP rule.
 
-Continue the Stock/V4/width-only/V5 local comparison, the targeted FP
-characterization, one distinct Stock-versus-width-only NAB pilot, and the
+Continue from the completed Stock/V4/width-only/V5 local comparison, targeted
+FP characterization, one distinct Stock-versus-width-only NAB pilot, and the
 existing Cactu task without restarting completed work. The latest local result
 is documented in [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md):
 V5 and width-only produce the same NAB ELF, so dispatch at most one hardware
 run for that executable. The first FP suite attempt failed an output check; its
-partial data is excluded and preserved. Finish the bounded readback diagnostic,
-then continue the revised suite. Do not let repeated platform debugging displace
-the experiments.
+partial data is excluded and preserved. The bounded readback also found a
+target-only wrong result followed by a kernel Oops, but no performance sample;
+continue with the case-isolated suite after the worker's verified idle
+postflight. Do not let repeated platform debugging displace the experiments.
 
 The model can change its representation as well as numerical weights. The
 model should combine independently understood components only after their
@@ -65,7 +70,9 @@ hashes.
 3. **Data movement:** inspect permutations, slides, gathers, scalar/vector
    transfers, and reductions; distinguish hardware execution mechanisms that
    GCC currently prices alike. Prepare narrow structural proposals and
-   microbenchmarks.
+   microbenchmarks. The current lowering distinction and characterization
+   matrix are recorded in
+   [SATURN_DATA_MOVEMENT_COST_AUDIT.md](SATURN_DATA_MOVEMENT_COST_AUDIT.md).
 4. **Characterization infrastructure:** reuse the accepted image, worker lane,
    `rdcycle`, correctness checks, and run controls. Batch independent cases in
    one boot. Emit one result/status per case and continue past an isolated
@@ -272,6 +279,15 @@ For a legal contiguous positive byte span, a first request bound is
 `ceil((offset_in_16_byte_beat + bytes) / 16)`; zero bytes mean zero requests.
 Ordinary unmasked nonsegmented indexed operations request one element at a
 time. These bounds are not total instruction latency or DRAM transaction counts.
+
+The first direct-assembly memory screen is implemented under
+[microbench/memory_rvv](microbench/memory_rvv/README.md). It covers e64,m1
+unit-stride, byte-strided, and indexed loads/stores at VL1/2/4, with per-row
+correctness/status and a provenance-aware CSV summarizer. It has been
+cross-compiled and its kernel opcodes inspected, but has not yet been
+functionally run or timed on Saturn. This first version uses a tiny repeated
+footprint and one vector destination, so it is a cache-resident issue/dependency
+screen, not a bandwidth or independent-throughput measurement.
 
 Use a common cost scale. Account for shared-resource demand and critical paths;
 do not sum all independently overlapping latencies. Segment startup/drain and

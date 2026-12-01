@@ -20,7 +20,19 @@ because control and treatment still differ in their execution resources.
 The CSV records requested and actual VL, iterations, chain count, predicted
 ordinary FP execution groups per vector instruction (`ceil(VL * 64 / 128)`),
 raw/control/adjusted cycles, cycles per FP operation, and cycles per active FP
-element. It keeps every repeat so within-boot variation remains inspectable.
+element. It writes a row for every warmup and repeat, including failed and
+skipped rows. A wrong output or VL marks that row ineligible for timing, but
+does not stop later cases. A warmup failure skips that configuration's timed
+repeats and the sweep proceeds to the next configuration. The process returns
+nonzero after flushing the full CSV if any correctness check failed. A hardware
+trap that terminates the guest cannot be caught by this userspace harness; the
+manager should retain the incomplete CSV and classify that run as interrupted.
+
+The summarizer retains row-level status, failure reasons, attempted/failed/
+skipped repeat counts, and a correctness failure rate. It computes timing
+statistics only from repeat rows marked both correctness-passing and
+`timing_eligible=yes`; failed rows' cycle fields remain diagnostic and never
+enter the timing distribution. Warmup rows are never timing samples.
 The companion `summarize_fp_microbench.py` creates a JSON record with medians,
 min/max, quartiles, median absolute deviation, input hashes, cycle-source
 classification, and run provenance. For target data, pass the accepted image
