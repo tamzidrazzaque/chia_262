@@ -122,3 +122,31 @@ The target-only add/FMA mismatches leave those two operation families
 uncharacterized. No root cause is established. Do not compare their failed
 rows to the passing multiply timing, and do not infer that all Saturn FP
 arithmetic is incorrect from this single suite run.
+
+## Multiply throughput interpretation
+
+All 84 vector-multiply repeats across VL1–4 passed, with actual VL matching
+requested VL. The suite's one-chain case is a dependent recurrence; independent
+throughput comparisons use 2, 4, and 8 chains. Each repeat times 200,000 loop
+iterations. Setup, `vsetvli`, and accumulator initialization are outside the
+cycle window; result stores and a completion fence are inside it.
+
+At four independent chains, the median adjusted rate is about 0.965 cycles per
+vector instruction for the predicted one-group VL1/2 cases and 1.458 for the
+two-group VL3/4 cases. At eight chains the adjusted medians are about 0.98–0.99
+and 1.74, respectively. The raw medians tell a more cautious story: one-group
+rates fall from about 1.546 at four chains to 1.275 at eight, while two-group
+rates are nearly flat at 2.042 and 2.030. The empty-loop control's per-op
+contribution falls from about 0.569 to 0.284 cycles between those chain counts,
+so subtraction largely creates the apparent one-group plateau and the
+adjusted two-group increase. The two-group raw repeat ranges overlap.
+
+Thus the data are compatible with approaching a one-group throughput plateau
+by four chains and show no detected 4-to-8-chain gain for two groups, but the
+control subtraction is sensitive enough that neither is a firm saturation
+measurement. One-group versus two-group medians are directionally higher but
+not 2x: raw ratios are about 1.32 at four chains and 1.59 at eight; at two
+chains the groups are similar. Pipeline overlap and fixed loop/control work
+can explain sublinear scaling, but the suite does not isolate functional-unit
+latency. These are repeated samples within a single guest boot, not
+independent-run variation. Do not convert them to GCC cost units.

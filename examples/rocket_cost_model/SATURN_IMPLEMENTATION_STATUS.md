@@ -180,19 +180,21 @@ storage; this report records only sanitized identities and aggregate findings.
   bound to delta SHA-256
   `d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded` and
   recorded in `candidates/saturn-indexed-memory-split-v1/setup-coefficient-1-review.json`.
-  This approves it only as an exploratory local candidate. The manager verifier
-  still lacks an official SPEC harness success log for these exact ELFs and a
-  complete flattened candidate source/build manifest, so no F2 memory pilot is
-  admitted. The indexed setup/request split is implemented and tested as a
+  This approves it only as an exploratory local candidate. The exact setup=1
+  ELF now passes official `runcpu --action validate --size test` for NAB under
+  QEMU, with the SPEC `Success` line and byte-identical reference output. Its
+  sanitized receipt is
+  `candidates/saturn-indexed-memory-split-v1/spec-harness-validation.json`.
+  No F2 memory pilot is admitted yet because the complete flattened candidate
+  source/build manifest is still missing. The indexed setup/request split is
+  implemented and tested as a
   local GCC candidate: setup=0 reproduces V3 cost totals, while setup=1 changes
   synthetic and NAB profitability thresholds without changing the tested
   output. One `p_bracket` guard immediate changed; all 20 matched NAB objects
   were audited, and both linked test ELFs passed the official test input under
   QEMU/specdiff. No full-reference run or FireSim timing exists. Keep it local
-  until the existing verifier has an official SPEC harness receipt and a
-  complete flattened source/build manifest. The target screen supports keeping
-  indexed and direct-strided costs separate, but does not determine GCC
-  coefficient values.
+  until the existing verifier has a complete compiler/build/runtime provenance bundle.
+  The target screen supports keeping indexed and direct-strided costs separate, but does not determine GCC coefficient values. It also uses e64/16-byte striding, unlike NAB molutil.c:603 (e32/176-byte stride); do not extrapolate that screen to this workload site. The memory microbenchmark batches already passed on the accepted image (252/252 scalar-controlled repeats, plus 126/126 vector-only repeats), so a duplicate batch is unnecessary. Current worker review found the idle worker below guest-construction storage threshold and the other worker still assigned to Cactu; no task was dispatched and Cactu was untouched.
 - Manager intake was resolved without relaxing validation: the exact
   `spec_vector_baseline.py` dependency from commit `57e8528` was installed with
   an out-of-Git backup. Schema-2 bundle verification, guarded 2-GiB image

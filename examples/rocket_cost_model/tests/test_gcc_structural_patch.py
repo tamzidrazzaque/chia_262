@@ -143,6 +143,27 @@ class GccStructuralPatchTests(unittest.TestCase):
             checked = validate_manifest(manifest, text)
             self.assertEqual(checked["files"][0]["path"], path)
 
+    def test_saturn_scope_allows_target_hook_header_only(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            _, patch, original = self.fixture(Path(temporary))
+            path = "gcc/target.h"
+            text = patch.read_text().replace("gcc/config/riscv/riscv.cc", path)
+            patch.write_text(text)
+            manifest = dict(original)
+            manifest["scope"] = "saturn-vectorizer"
+            manifest["files"] = [{"path": path,
+                                  "before_sha256": "a" * 64,
+                                  "after_sha256": "b" * 64}]
+            manifest["patch_sha256"] = hashlib.sha256(text.encode()).hexdigest()
+            manifest["review"] = {"status": "approved", "reviewer": "reviewer",
+                                  "reviewed_patch_sha256": manifest["patch_sha256"]}
+            checked = validate_manifest(manifest, text)
+            self.assertEqual(checked["files"][0]["path"], path)
+
+            manifest["scope"] = "generic-vectorizer"
+            with self.assertRaisesRegex(ValueError, "outside the generic-vectorizer allowlist"):
+                validate_manifest(manifest, text)
+
     def test_saturn_scope_rejects_unguarded_generic_vectorizer_edit(self):
         with tempfile.TemporaryDirectory() as temporary:
             _, patch, original = self.fixture(Path(temporary))

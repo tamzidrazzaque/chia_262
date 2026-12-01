@@ -1,0 +1,47 @@
+{
+  "schema": "saturn-spec-harness-validation-v1",
+  "candidate_id": "7871464549375fb25a6ee16e7161a58f69ab197e6bf0fb01a13b0d45d4e0dbec",
+  "candidate_prefix": "7871464549375fb25a6ee16e7161a58f",
+  "benchmark": "644.nab_s",
+  "size": "test",
+  "harness": "SPEC CPU2017 runcpu v6612",
+  "actions": {
+    "build_exit_status": 0,
+    "validate_exit_status": 0,
+    "success_line": "Success 644.nab_s base test",
+    "qemu_correctness_only": true,
+    "target_performance_result": false
+  },
+  "compiler": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "target_tune": "saturn-refv256d128",
+    "target_flags": "-march=rv64gcv_zvbb -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all",
+    "xgcc_sha256": "d54fded983ede905a12d3d3fb47b4e479dd57b6604154f408d276b17ab865114",
+    "cc1_sha256": "d561ed2a9ad718395d1e825c79d65ccfcd47676387fcfb5d03bd26565c3a58a9",
+    "gcc_wrapper_sha256": "cd03e15cb8664afc975464684df6b5b41a6d4045c37302b947fd9fe5443d3e81",
+    "frozen_gcc_runtime": "The pinned existing toolchain's OpenMP header and static runtime were reused; the candidate GCC itself was not rebuilt."
+  },
+  "artifacts": {
+    "candidate_elf_sha256": "821f0b53e1285830056b3c5c5ed79861907321e27f9d59ccd86e576d328ee04f",
+    "spec_config_sha256": "f58899db3405fedc0f650c313127b2f43246edec33af812365f53e0706328138",
+    "qemu_sha256": "2fdbef0779371e2fa23d158fe65cc8c9585e619980c9a9799d13e54cd3a532a8",
+    "candidate_manifest_sha256": "f396bc4708dfd882ca52afc3f34aeb8bae4210759bf17274c9727b3d0a64e218",
+    "spec_validation_log_sha256": "14e33c93da67a8de3202b8f6dd39dc56c85374e6a62d7b8557ce2c2520fa93d8",
+    "candidate_elf_riscv_arch": "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_v1p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zcd1p0_zvbb1p0_zve32f1p0_zve32x1p0_zve64d1p0_zve64f1p0_zve64x1p0_zvl128b1p0_zvl32b1p0_zvl64b1p0",
+    "candidate_elf_static_rvv_instruction_count": 3866
+  },
+  "correctness": {
+    "validator": "SPEC specdiff with the configured relative tolerance, plus independent byte-hash confirmation",
+    "specdiff_exit_status": 0,
+    "spec_output_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+    "official_reference_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+    "output_matches_reference_byte_for_byte": true,
+    "qemu_cpu": "rv64,v=true,vlen=256,elen=64"
+  },
+  "limits": [
+    "One official SPEC test input; no train or reference-size validation.",
+    "QEMU is functional validation only; no hardware cycles or performance result.",
+    "Raw SPEC logs and licensed inputs/outputs remain private.",
+    "Manager admission still requires a complete flattened source/build manifest."
+  ]
+}

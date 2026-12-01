@@ -122,7 +122,8 @@
       "structural_proposal_sha256": "f3109b5b9fa2e9f18f278c596bbc21181d5887fa1124fa6a271954b94ee76eca",
       "structural_proposal_review": "memory-scalar-v1/structural-proposal-review.md",
       "local_gcc_candidate": "candidates/saturn-indexed-memory-split-v1/",
-      "local_candidate_status": "matched synthetic and NAB test-size codegen/correctness passed; official SPEC harness receipt and flattened manifest absent; no FireSim candidate timing"
+      "local_candidate_status": "matched synthetic/NAB QEMU checks and official SPEC test harness validation passed; flattened full-candidate manifest absent; no FireSim candidate timing",
+      "spec_harness_receipt": "candidates/saturn-indexed-memory-split-v1/spec-harness-validation.json"
     }
   ]
 }

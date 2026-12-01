@@ -1,0 +1,428 @@
+--- a/gcc/config/riscv/riscv-cores.def
++++ b/gcc/config/riscv/riscv-cores.def
+@@ -34,6 +34,7 @@
+ #endif
+ 
+ RISCV_TUNE("rocket", generic, rocket_tune_info)
++RISCV_TUNE("saturn-refv256d128", generic, saturn_refv256d128_tune_info)
+ RISCV_TUNE("sifive-3-series", generic, rocket_tune_info)
+ RISCV_TUNE("sifive-5-series", generic, rocket_tune_info)
+ RISCV_TUNE("sifive-7-series", sifive_7, sifive_7_tune_info)
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -330,6 +330,7 @@
+ 
+ /* Which tuning parameters to use.  */
+ static const struct riscv_tune_param *tune_param;
++static bool riscv_saturn_tune;
+ 
+ /* Which automaton to use for tuning.  */
+ enum riscv_microarchitecture_type riscv_microarchitecture;
+@@ -461,6 +462,28 @@
+   false,					/* overlap_op_by_pieces */
+   RISCV_FUSE_NOTHING,                           /* fusible_ops */
+   NULL,						/* vector cost */
++  NULL,						/* function_align */
++  NULL,						/* jump_align */
++  NULL,						/* loop_align */
++};
++
++/* Keep Rocket's scalar tuning, but select a distinct Saturn vector model.  */
++static const struct riscv_tune_param saturn_refv256d128_tune_info = {
++  {COSTS_N_INSNS (4), COSTS_N_INSNS (5)},	/* fp_add */
++  {COSTS_N_INSNS (4), COSTS_N_INSNS (5)},	/* fp_mul */
++  {COSTS_N_INSNS (20), COSTS_N_INSNS (20)},	/* fp_div */
++  {COSTS_N_INSNS (4), COSTS_N_INSNS (4)},	/* int_mul */
++  {COSTS_N_INSNS (33), COSTS_N_INSNS (65)},	/* int_div */
++  1,						/* issue_rate */
++  3,						/* branch_cost */
++  5,						/* memory_cost */
++  8,						/* fmv_cost */
++  true,						/* slow_unaligned_access */
++  false,					/* vector_unaligned_access */
++  false,					/* use_divmod_expansion */
++  false,					/* overlap_op_by_pieces */
++  RISCV_FUSE_NOTHING,				/* fusible_ops */
++  &generic_vector_cost,			/* vector cost */
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
+@@ -10588,6 +10611,8 @@
+   const char *tune_string = get_tune_str (opts);
+   cpu = riscv_parse_tune (tune_string, false);
+   riscv_microarchitecture = cpu->microarchitecture;
++  riscv_saturn_tune
++    = cpu->tune_param == &saturn_refv256d128_tune_info;
+   tune_param = opts->x_optimize_size
+ 		 ? &optimize_size_tune_info
+ 		 : cpu->tune_param;
+@@ -11817,6 +11842,35 @@
+   return default_estimated_poly_value (val, kind);
+ }
+ 
++/* Select the native indexed/strided memory-cost path only for Saturn.  */
++static bool
++riscv_use_native_gather_scatter_cost (void)
++{
++  return riscv_saturn_tune;
++}
++
++/* Sensitivity coefficient for the one-time setup cost of an indexed memory
++   operation.  Zero is the neutral attribution control: the per-lane request
++   records then reproduce V3 exactly.  Set to 1 to add one generic
++   gather/scatter cost unit per vector operation.  This is a tunable GCC-cost
++   coefficient, not a conversion from measured cycles.  */
++#define RISCV_SATURN_INDEXED_SETUP_COST_COEFFICIENT 1
++
++/* Estimate scalable widths only for the fixed Saturn VLEN256 target's
++   vectorizer costing decisions.  The ISA minimum and runtime VLA semantics
++   remain unchanged; all other estimates retain the existing RISC-V hook.  */
++static HOST_WIDE_INT
++riscv_vectorize_estimated_poly_value_for_cost
++  (poly_int64 val, poly_value_estimate_kind kind)
++{
++  if (kind == POLY_VALUE_LIKELY && TARGET_VECTOR && riscv_saturn_tune
++      && rvv_vector_bits == RVV_VECTOR_BITS_SCALABLE
++      && TARGET_MIN_VLEN == 128)
++    return val.coeffs[0] + val.coeffs[1];
++
++  return estimated_poly_value (val, kind);
++}
++
+ /* Return true if the vector misalignment factor is supported by the
+    target.  */
+ bool
+@@ -12526,12 +12580,30 @@
+     case unaligned_load:
+       return common_costs->unalign_load_cost;
+     case vector_gather_load:
++	if (riscv_use_native_gather_scatter_cost ())
++	  return 2 * common_costs->gather_load_cost;
+       return common_costs->gather_load_cost;
++    case vector_indexed_setup_load:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? RISCV_SATURN_INDEXED_SETUP_COST_COEFFICIENT
++		* common_costs->gather_load_cost : 0);
++    case vector_indexed_request_load:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? 2 * common_costs->gather_load_cost : 0);
+ 
+     case unaligned_store:
+       return common_costs->unalign_store_cost;
+     case vector_scatter_store:
++	if (riscv_use_native_gather_scatter_cost ())
++	  return 2 * common_costs->scatter_store_cost;
+       return common_costs->scatter_store_cost;
++    case vector_indexed_setup_store:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? RISCV_SATURN_INDEXED_SETUP_COST_COEFFICIENT
++		* common_costs->scatter_store_cost : 0);
++    case vector_indexed_request_store:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? 2 * common_costs->scatter_store_cost : 0);
+ 
+     case cond_branch_taken:
+       return costs->cond_taken_branch_cost;
+@@ -12551,7 +12623,8 @@
+ 	  int regmove_cost = fp ? costs->regmove->FR2VR
+ 	    : costs->regmove->GR2VR;
+ 	  return (regmove_cost + common_costs->scalar_to_vec_cost)
+-	    * estimated_poly_value (TYPE_VECTOR_SUBPARTS (vectype));
++	    * targetm.vectorize.estimated_poly_value_for_cost
++	      (TYPE_VECTOR_SUBPARTS (vectype), POLY_VALUE_LIKELY);
+ 	}
+ 
+     default:
+@@ -14324,6 +14397,14 @@
+ #undef TARGET_ESTIMATED_POLY_VALUE
+ #define TARGET_ESTIMATED_POLY_VALUE riscv_estimated_poly_value
+ 
++#undef TARGET_VECTORIZE_ESTIMATED_POLY_VALUE_FOR_COST
++#define TARGET_VECTORIZE_ESTIMATED_POLY_VALUE_FOR_COST \
++  riscv_vectorize_estimated_poly_value_for_cost
++
++#undef TARGET_VECTORIZE_USE_NATIVE_GATHER_SCATTER_COST
++#define TARGET_VECTORIZE_USE_NATIVE_GATHER_SCATTER_COST \
++  riscv_use_native_gather_scatter_cost
++
+ #undef TARGET_VECTORIZE_GET_MASK_MODE
+ #define TARGET_VECTORIZE_GET_MASK_MODE riscv_get_mask_mode
+ 
+--- a/gcc/target.def
++++ b/gcc/target.def
+@@ -2081,6 +2081,23 @@
+  NULL)
+ 
+ /* Target function to initialize the cost model for a loop or block.  */
++/* ??? Documenting this hook requires a GFDL license grant.  */
++DEFHOOK_UNDOC
++(estimated_poly_value_for_cost,
++ "Estimate a polynomial value for vectorizer cost and mode-choice decisions.",
++ HOST_WIDE_INT,
++ (poly_int64 val, poly_value_estimate_kind kind),
++ default_vectorize_estimated_poly_value)
++
++/* Select a target-specific cost category for native indexed/strided memory
++   operations.  */
++DEFHOOK_UNDOC
++(use_native_gather_scatter_cost,
++ "Use vector gather/scatter cost categories for native indexed/strided ops.",
++ bool,
++ (void),
++ hook_bool_void_false)
++
+ DEFHOOK
+ (create_costs,
+  "This hook should initialize target-specific data structures in preparation\n\
+--- a/gcc/targhooks.cc
++++ b/gcc/targhooks.cc
+@@ -745,6 +745,12 @@
+       case vector_stmt:
+       case vector_load:
+       case vector_store:
++      case vector_indexed_setup_load:
++      case vector_indexed_setup_store:
++        return 0;
++
++      case vector_indexed_request_load:
++      case vector_indexed_request_store:
+       case vec_to_scalar:
+       case scalar_to_vec:
+       case cond_branch_not_taken:
+@@ -760,7 +766,8 @@
+         return 3;
+ 
+       case vec_construct:
+-	return estimated_poly_value (TYPE_VECTOR_SUBPARTS (vectype)) - 1;
++	return targetm.vectorize.estimated_poly_value_for_cost
++	  (TYPE_VECTOR_SUBPARTS (vectype), POLY_VALUE_LIKELY) - 1;
+ 
+       default:
+         gcc_unreachable ();
+@@ -1629,6 +1636,15 @@
+ default_empty_mask_is_expensive (unsigned ifn)
+ {
+   return ifn == IFN_MASK_STORE;
++}
++
++/* The default vectorizer estimate preserves the target's existing estimate.  */
++
++HOST_WIDE_INT
++default_vectorize_estimated_poly_value (poly_int64 val,
++					poly_value_estimate_kind kind)
++{
++  return estimated_poly_value (val, kind);
+ }
+ 
+ /* By default, the cost model accumulates three separate costs (prologue,
+--- a/gcc/targhooks.h
++++ b/gcc/targhooks.h
+@@ -124,6 +124,8 @@
+ extern opt_machine_mode default_get_mask_mode (machine_mode);
+ extern bool default_empty_mask_is_expensive (unsigned);
+ extern bool default_conditional_operation_is_expensive (unsigned);
++extern HOST_WIDE_INT default_vectorize_estimated_poly_value
++  (poly_int64, poly_value_estimate_kind);
+ extern vector_costs *default_vectorize_create_costs (vec_info *, bool);
+ 
+ /* OpenACC hooks.  */
+--- a/gcc/target.h
++++ b/gcc/target.h
+@@ -194,10 +194,16 @@
+   vector_stmt,
+   vector_load,
+   vector_gather_load,
++  /* One-time setup and per-estimated-lane request costs for native indexed
++     memory operations.  */
++  vector_indexed_setup_load,
++  vector_indexed_request_load,
+   unaligned_load,
+   unaligned_store,
+   vector_store,
+   vector_scatter_store,
++  vector_indexed_setup_store,
++  vector_indexed_request_store,
+   vec_to_scalar,
+   scalar_to_vec,
+   cond_branch_not_taken,
+--- a/gcc/tree-vect-stmts.cc
++++ b/gcc/tree-vect-stmts.cc
+@@ -3192,6 +3192,16 @@
+    to an invariant offset vector in which element I has the value
+    I * DR_STEP / SCALE.  */
+ 
++static bool
++vect_direct_strided_load_store_supported_p (stmt_vec_info stmt_info)
++{
++  struct data_reference *dr = STMT_VINFO_DATA_REF (stmt_info);
++  tree vectype = STMT_VINFO_VECTYPE (stmt_info);
++  internal_fn ifn
++    = DR_IS_READ (dr) ? IFN_MASK_LEN_STRIDED_LOAD : IFN_MASK_LEN_STRIDED_STORE;
++  return direct_internal_fn_supported_p (ifn, vectype, OPTIMIZE_FOR_SPEED);
++}
++
+ static void
+ vect_get_strided_load_store_ops (stmt_vec_info stmt_info,
+ 				 loop_vec_info loop_vinfo,
+@@ -3227,9 +3237,7 @@
+       *dataref_bump = cse_and_gimplify_to_preheader (loop_vinfo, bump);
+     }
+ 
+-  internal_fn ifn
+-    = DR_IS_READ (dr) ? IFN_MASK_LEN_STRIDED_LOAD : IFN_MASK_LEN_STRIDED_STORE;
+-  if (direct_internal_fn_supported_p (ifn, vectype, OPTIMIZE_FOR_SPEED))
++  if (vect_direct_strided_load_store_supported_p (stmt_info))
+     {
+       *vec_offset = cse_and_gimplify_to_preheader (loop_vinfo,
+ 						   unshare_expr (DR_STEP (dr)));
+@@ -9481,10 +9489,26 @@
+ 	      if (costing_p)
+ 		{
+ 		  unsigned int cnunits = vect_nunits_for_cost (vectype);
+-		  inside_cost
+-		    += record_stmt_cost (cost_vec, cnunits, scalar_store,
+-					 stmt_info, slp_node, 0,
+-					 vect_body);
++		  vect_cost_for_stmt cost_kind = scalar_store;
++		  bool direct_strided
++		    = (!STMT_VINFO_GATHER_SCATTER_P (stmt_info)
++		       && memory_access_type == VMAT_GATHER_SCATTER
++		       && vect_direct_strided_load_store_supported_p (stmt_info));
++		  if (targetm.vectorize.use_native_gather_scatter_cost ()
++		      && !direct_strided)
++		    {
++		      inside_cost += record_stmt_cost
++			(cost_vec, 1, vector_indexed_setup_store, stmt_info,
++			 slp_node, 0, vect_body);
++		      inside_cost += record_stmt_cost
++			(cost_vec, cnunits, vector_indexed_request_store, stmt_info,
++			 slp_node, 0, vect_body);
++		    }
++		  else
++		    inside_cost
++		      += record_stmt_cost (cost_vec, cnunits, cost_kind,
++				   stmt_info, slp_node, 0,
++				   vect_body);
+ 		  continue;
+ 		}
+ 
+@@ -11605,9 +11629,25 @@
+ 		  if (costing_p)
+ 		    {
+ 		      unsigned int cnunits = vect_nunits_for_cost (vectype);
+-		      inside_cost
+-			= record_stmt_cost (cost_vec, cnunits, scalar_load,
+-					    stmt_info, slp_node, 0, vect_body);
++		      vect_cost_for_stmt cost_kind = scalar_load;
++		      bool direct_strided
++			= (!STMT_VINFO_GATHER_SCATTER_P (stmt_info)
++			   && memory_access_type == VMAT_GATHER_SCATTER
++			   && vect_direct_strided_load_store_supported_p (stmt_info));
++		      if (targetm.vectorize.use_native_gather_scatter_cost ()
++			  && !direct_strided)
++			{
++			  inside_cost = record_stmt_cost
++			    (cost_vec, 1, vector_indexed_setup_load, stmt_info,
++			     slp_node, 0, vect_body);
++			  inside_cost += record_stmt_cost
++			    (cost_vec, cnunits, vector_indexed_request_load, stmt_info,
++			     slp_node, 0, vect_body);
++			}
++		      else
++			inside_cost
++			  = record_stmt_cost (cost_vec, cnunits, cost_kind,
++				      stmt_info, slp_node, 0, vect_body);
+ 		      continue;
+ 		    }
+ 		  if (STMT_VINFO_GATHER_SCATTER_P (stmt_info))
+--- a/gcc/tree-vectorizer.cc
++++ b/gcc/tree-vectorizer.cc
+@@ -135,6 +135,12 @@
+     case vector_gather_load:
+       ks = "vector_gather_load";
+       break;
++    case vector_indexed_setup_load:
++      ks = "vector_indexed_setup_load";
++      break;
++    case vector_indexed_request_load:
++      ks = "vector_indexed_request_load";
++      break;
+     case unaligned_load:
+       ks = "unaligned_load";
+       break;
+@@ -146,6 +152,12 @@
+       break;
+     case vector_scatter_store:
+       ks = "vector_scatter_store";
++      break;
++    case vector_indexed_setup_store:
++      ks = "vector_indexed_setup_store";
++      break;
++    case vector_indexed_request_store:
++      ks = "vector_indexed_request_store";
+       break;
+     case vec_to_scalar:
+       ks = "vec_to_scalar";
+@@ -1937,9 +1949,9 @@
+       unsigned HOST_WIDE_INT niters
+ 	= LOOP_VINFO_INT_NITERS (main_loop) % main_vf;
+       HOST_WIDE_INT other_likely_vf
+-	= estimated_poly_value (other_vf, POLY_VALUE_LIKELY);
++	= vect_estimated_poly_value_for_cost (other_vf, POLY_VALUE_LIKELY);
+       HOST_WIDE_INT this_likely_vf
+-	= estimated_poly_value (this_vf, POLY_VALUE_LIKELY);
++	= vect_estimated_poly_value_for_cost (this_vf, POLY_VALUE_LIKELY);
+ 
+       /* If the epilogue is using partial vectors we account for the
+ 	 partial iteration here too.  */
+@@ -2066,9 +2078,9 @@
+       || est_rel_other_max != est_rel_this_max)
+     {
+       HOST_WIDE_INT est_rel_this_likely
+-	= estimated_poly_value (rel_this, POLY_VALUE_LIKELY);
++	= vect_estimated_poly_value_for_cost (rel_this, POLY_VALUE_LIKELY);
+       HOST_WIDE_INT est_rel_other_likely
+-	= estimated_poly_value (rel_other, POLY_VALUE_LIKELY);
++	= vect_estimated_poly_value_for_cost (rel_other, POLY_VALUE_LIKELY);
+ 
+       return est_rel_this_likely * 2 <= est_rel_other_likely ? -1 : 1;
+     }
+--- a/gcc/tree-vectorizer.h
++++ b/gcc/tree-vectorizer.h
+@@ -2227,6 +2227,16 @@
+   vect_update_max_nunits (max_nunits, TYPE_VECTOR_SUBPARTS (vectype));
+ }
+ 
++/* Return a target-specific estimate used only by vectorizer cost and
++   mode-choice decisions.  This does not affect vector legality or runtime
++   vector-length semantics.  */
++inline HOST_WIDE_INT
++vect_estimated_poly_value_for_cost (poly_int64 value,
++				    poly_value_estimate_kind kind)
++{
++  return targetm.vectorize.estimated_poly_value_for_cost (value, kind);
++}
++
+ /* Return the vectorization factor that should be used for costing
+    purposes while vectorizing the loop described by LOOP_VINFO.
+    Pick a reasonable estimate if the vectorization factor isn't
+@@ -2235,7 +2245,8 @@
+ inline unsigned int
+ vect_vf_for_cost (loop_vec_info loop_vinfo)
+ {
+-  return estimated_poly_value (LOOP_VINFO_VECT_FACTOR (loop_vinfo));
++  return vect_estimated_poly_value_for_cost
++    (LOOP_VINFO_VECT_FACTOR (loop_vinfo), POLY_VALUE_LIKELY);
+ }
+ 
+ /* Estimate the number of elements in VEC_TYPE for costing purposes.
+@@ -2245,7 +2256,8 @@
+ inline unsigned int
+ vect_nunits_for_cost (tree vec_type)
+ {
+-  return estimated_poly_value (TYPE_VECTOR_SUBPARTS (vec_type));
++  return vect_estimated_poly_value_for_cost
++    (TYPE_VECTOR_SUBPARTS (vec_type), POLY_VALUE_LIKELY);
+ }
+ 
+ /* Return the maximum possible vectorization factor for LOOP_VINFO.  */

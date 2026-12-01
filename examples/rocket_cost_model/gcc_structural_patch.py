@@ -24,6 +24,9 @@ BACKEND_ALLOWLIST = {
 GENERIC_ALLOWLIST = {"gcc/tree-vect-stmts.cc", "gcc/tree-vect-loop.cc"}
 SATURN_VECTORIZER_ALLOWLIST = {
     *BACKEND_ALLOWLIST,
+    # Saturn-specific cost record kinds are declared in the target hook API;
+    # admission remains limited to the isolated Saturn vectorizer scope.
+    "gcc/target.h",
     "gcc/target.def",
     "gcc/targhooks.cc",
     "gcc/targhooks.h",

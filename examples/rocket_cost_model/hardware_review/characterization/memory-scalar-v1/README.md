@@ -66,3 +66,21 @@ The suite repeatedly accesses a tiny fixed working set and observes one result/d
 ## Reproducibility
 
 The machine-readable summary binds the exact binary, source, assembly, accepted platform, image/driver, raw file hashes, counts, clean-exit and postflight evidence. QEMU validation is recorded separately as functional-only; QEMU timing is not used here.
+
+## Workload correspondence and next cost-model step
+
+The suite's strided case uses e64 elements with a 16-byte stride and repeatedly
+accesses a tiny hot footprint. NAB's observed direct-strided vector load at
+`molutil.c:603` uses e32 elements with a 176-byte stride. Treat the screen as
+evidence that contiguous, direct-strided, and indexed mechanisms differ, not as
+a direct performance model for that NAB loop. It does not measure streaming,
+multiple independent outstanding requests, or dynamic NAB hotness.
+
+The next isolated GCC experiment should keep native direct-strided IFN costing
+separate from indexed gather/scatter, contiguous memory, and segment operations.
+GCC currently charges native direct-strided IFNs through scalar load/store lane
+surrogates; Saturn's ordinary direct-strided path advances one element per
+request. Existing x2 sensitivity demonstrates a real vectorization boundary
+change in NAB, but is adverse and unmeasured on hardware. Do not adopt x2 as a
+coefficient: first characterize a workload-relevant e32, 176-byte-stride case
+and obtain dynamic or target workload evidence for the affected region.
