@@ -225,6 +225,15 @@ change with FP execution-group costing.
 | Width-only | 256 bits | No |
 | V5 | 256 bits | Yes, group factor based on 256 bits |
 
+The width-only and combined V5 hooks are broader than statement accounting:
+the likely-width estimate also reaches spill/LMUL, VLS unrolling, runtime
+profitability, and main/epilogue loop-selection heuristics. Report these
+variants as **estimated-width vectorizer policy changes** and explicitly state
+which of those paths changed in the workload. The local NAB comparison is
+recorded in [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md).
+V5 currently changes cost thresholds but is ELF-identical to width-only on
+NAB, so do not schedule a redundant V5 hardware run.
+
 For each variant, trace the affected NAB loops through actual mode and
 polynomial coefficients, estimated VF and lane count, operation counts,
 statement costs, profitability thresholds, vectorization decision, and emitted

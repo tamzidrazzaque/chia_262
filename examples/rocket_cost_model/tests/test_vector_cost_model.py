@@ -20,6 +20,7 @@ from examples.rocket_cost_model.vector_cost_model import (
     render_costs,
     validate_changes,
 )
+from examples.rocket_cost_model.gcc_structural_patch import validate_manifest
 
 
 def initializer(comments):
@@ -52,6 +53,38 @@ static const struct riscv_tune_param rocket_tune_info = {{
 
 
 class VectorCostModelTests(unittest.TestCase):
+    def test_saturn_vectorizer_scope_allows_only_declared_vectorizer_and_backend_files(self):
+        path = "gcc/tree-vectorizer.h"
+        old, new = "int lanes = 1;\n", "int lanes = 2;\n"
+        patch = (
+            f"diff --git a/{path} b/{path}\n"
+            f"--- a/{path}\n+++ b/{path}\n"
+            "@@ -1 +1 @@\n-int lanes = 1;\n+int lanes = 2;\n"
+        )
+        patch_hash = hashlib.sha256(patch.encode()).hexdigest()
+        manifest = {
+            "schema": "saturn-gcc-structural-patch-v1",
+            "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+            "model_id": "saturn-vectorizer-test", "model_version": 1,
+            "scope": "saturn-vectorizer", "target_tune": "saturn-refv256d128",
+            "rationale": "test rationale", "hardware_hypothesis": "test hypothesis",
+            "predicted_codegen_change": "test prediction",
+            "review": {"status": "approved", "reviewer": "test-reviewer",
+                        "reviewed_patch_sha256": patch_hash},
+            "patch_sha256": patch_hash,
+            "files": [{"path": path,
+                       "before_sha256": hashlib.sha256(old.encode()).hexdigest(),
+                       "after_sha256": hashlib.sha256(new.encode()).hexdigest()}],
+        }
+        self.assertEqual(validate_manifest(manifest, patch)["scope"], "saturn-vectorizer")
+        bad_path = "gcc/tree-ssa-loop-ivopts.cc"
+        bad_patch = patch.replace(path, bad_path)
+        manifest["files"][0]["path"] = bad_path
+        manifest["patch_sha256"] = hashlib.sha256(bad_patch.encode()).hexdigest()
+        manifest["review"]["reviewed_patch_sha256"] = manifest["patch_sha256"]
+        with self.assertRaisesRegex(ValueError, "outside the saturn-vectorizer allowlist"):
+            validate_manifest(manifest, bad_patch)
+
     def test_rejects_unknown_non_integer_and_unbounded_changes(self):
         for changes in ({"command": 1}, {"permute": True}, {"permute": 0}, {"permute": 65}):
             with self.subTest(changes=changes), self.assertRaises(ValueError):

@@ -1,0 +1,64 @@
+{
+  "schema": "saturn-gcc-structural-patch-v1",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "model_id": "saturn-vlen256-consistent-v5",
+  "model_version": 1,
+  "scope": "saturn-vectorizer",
+  "target_tune": "saturn-refv256d128",
+  "rationale": "Combine the vectorizer-only VLEN256 LIKELY estimate with V4 floating-point same-width group costing so vectorization-factor estimates and execution-group cost use one width basis.",
+  "hardware_hypothesis": "For the fixed Saturn VLEN256/DLEN128 target, scalable vectorizer cost estimates should evaluate at VLEN256 and V4 FP add/subtract/multiply execution demand should remain ceil(vector register width / 128). This is a consistent-capacity-costing hypothesis, not active-VL costing or a calibrated latency model.",
+  "predicted_codegen_change": "Relative to width-only, FP elementwise operation cost should rise by the V4 group factor for affected statements while both treatments share estimated VF/lanes. Reductions and non-FP operation classes retain existing costs. Active-VL costing is deliberately deferred as a separate hypothesis.",
+  "review": {
+    "status": "approved",
+    "reviewer": "Codex implementation self-review; local diagnostic build only, not independent review",
+    "reviewed_patch_sha256": "fb339c9fd7dcb175777bf8839b4847cea07cb51c94a365e58663f8c3bc45a2c8"
+  },
+  "patch_sha256": "fb339c9fd7dcb175777bf8839b4847cea07cb51c94a365e58663f8c3bc45a2c8",
+  "files": [
+    {
+      "path": "gcc/config/riscv/riscv-cores.def",
+      "before_sha256": "d7324f5ab00d84f14aa9840fb899e049d98f53c902afe6798d63b016a963bd62",
+      "after_sha256": "932ff7724aedc06c1b441d6a39c5655f67822205a163c991512d4be301e59b92"
+    },
+    {
+      "path": "gcc/config/riscv/riscv-protos.h",
+      "before_sha256": "a5ef28cf8e806de9ecf20ef6f1141bf1c4a1060c4674ae698a4b245d7ce17f9d",
+      "after_sha256": "4cffa3e4b289b92d2cca9f0bb3b82ce8f9115b6fbc747c799ed691a8da1b2a7b"
+    },
+    {
+      "path": "gcc/config/riscv/riscv-vector-costs.cc",
+      "before_sha256": "8cd7b5f58fcdcbf8b7b13689faa9fafc15fa8adb8b4aec25f400baf9fb9e83bd",
+      "after_sha256": "cd9079b1a5d8ae7faeec6350c52c5d516b5aa4b3ce5ed6bfa1cb330692491dce"
+    },
+    {
+      "path": "gcc/config/riscv/riscv.cc",
+      "before_sha256": "9c1ba4428cf65b884ae5b19e7d267760f77d5f22db5eac02a85df3ce31304f4f",
+      "after_sha256": "7429aa1c46dd9b08bc259efe7e97dbb58f5bb46fe7037837575cbc67dd04d230"
+    },
+    {
+      "path": "gcc/target.def",
+      "before_sha256": "9494862bfa19556ba19ae2a5de45967a760ee214d133e54d3bfd87aeed51f4aa",
+      "after_sha256": "4b58da681438f0f3a42f26c9c37ad18388da2d786845eb451d1543496ce4905b"
+    },
+    {
+      "path": "gcc/targhooks.cc",
+      "before_sha256": "758e1ce5f084b8b7c2ba8f8b8a2b0f7a534ef1741f62e4d57b706147484f1dc4",
+      "after_sha256": "a857ae8c92c3866c6faf91544042030237146989436e6b3244dbb821e5caa236"
+    },
+    {
+      "path": "gcc/targhooks.h",
+      "before_sha256": "f3fb0aef15807206a1ae50ff272a05c59452e863063bf5e58c0729257cbb9d56",
+      "after_sha256": "14c7dade66ad7053d9d932b3f8841779999d8980ca4565504588e3c8a07fbd71"
+    },
+    {
+      "path": "gcc/tree-vectorizer.cc",
+      "before_sha256": "5e30450fa7cff023c049b346571bddbd78bf1b184e2a8ab702e071d49cf81264",
+      "after_sha256": "411bb862e656c002a50aa849aa081f90d38f53edcc91a4b8ec02460a61038784"
+    },
+    {
+      "path": "gcc/tree-vectorizer.h",
+      "before_sha256": "5ddbbcdf4743668021055b596052eadfcf765a32121e37a4a6fbdf09b29443bf",
+      "after_sha256": "84ef2588c5564dbe085ce9058993926acbd34c8215aec240d8f5c7d36d4781ba"
+    }
+  ]
+}

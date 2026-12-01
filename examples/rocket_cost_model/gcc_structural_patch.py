@@ -22,6 +22,14 @@ BACKEND_ALLOWLIST = {
     "gcc/config/riscv/riscv-vector-costs.cc",
 }
 GENERIC_ALLOWLIST = {"gcc/tree-vect-stmts.cc", "gcc/tree-vect-loop.cc"}
+SATURN_VECTORIZER_ALLOWLIST = {
+    *BACKEND_ALLOWLIST,
+    "gcc/target.def",
+    "gcc/targhooks.cc",
+    "gcc/targhooks.h",
+    "gcc/tree-vectorizer.cc",
+    "gcc/tree-vectorizer.h",
+}
 PATCH_PATH_RE = re.compile(r"^(?:a|b)/([^\s]+)$")
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 MODEL_ID_RE = re.compile(r"^[a-z][a-z0-9-]{2,63}$")
@@ -86,7 +94,7 @@ def validate_manifest(manifest: dict, patch_text: str) -> dict:
         raise ValueError("model_id must be a lowercase slug")
     if type(manifest["model_version"]) is not int or manifest["model_version"] < 1:
         raise ValueError("model_version must be a positive integer")
-    if manifest["scope"] not in ("riscv-backend", "generic-vectorizer"):
+    if manifest["scope"] not in ("riscv-backend", "generic-vectorizer", "saturn-vectorizer"):
         raise ValueError("unsupported structural patch scope")
     if manifest["target_tune"] != SATURN_TARGET_TUNE:
         raise ValueError(f"structural model must use the isolated {SATURN_TARGET_TUNE} tune selector")
@@ -104,7 +112,11 @@ def validate_manifest(manifest: dict, patch_text: str) -> dict:
             or not review["reviewer"].strip() or review["reviewed_patch_sha256"] != patch_hash:
         raise ValueError("structural patch has no approval bound to this exact patch")
 
-    allowed = BACKEND_ALLOWLIST if manifest["scope"] == "riscv-backend" else GENERIC_ALLOWLIST
+    allowed = {
+        "riscv-backend": BACKEND_ALLOWLIST,
+        "generic-vectorizer": GENERIC_ALLOWLIST,
+        "saturn-vectorizer": SATURN_VECTORIZER_ALLOWLIST,
+    }[manifest["scope"]]
     files = manifest["files"]
     if not isinstance(files, list) or not files:
         raise ValueError("manifest files must be a nonempty list")
