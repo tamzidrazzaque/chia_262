@@ -89,6 +89,16 @@ storage; this report records only sanitized identities and aggregate findings.
   neutral test does not calibrate a memory coefficient or imply a performance
   candidate. The first target memory screen is complete; the audit records its
   per-pattern data and the next indexed-versus-strided costing hypothesis.
+- The indexed-memory setup=1 sensitivity received an independent review,
+  bound to delta SHA-256
+  `d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded` and
+  recorded in `candidates/saturn-indexed-memory-split-v1/setup-coefficient-1-review.json`.
+  This approves it only as an exploratory local candidate. The manager verifier
+  still lacks an official SPEC harness success log for these exact ELFs and a
+  complete flattened candidate source/build manifest, so no F2 memory pilot is
+  admitted. The memory screen's strongest next model hypothesis is to separate
+  native direct-strided costing from indexed costing: their target request/CPE
+  scaling differs, and NAB reaches both paths.
 - Manager intake was resolved without relaxing validation: the exact
   `spec_vector_baseline.py` dependency from commit `57e8528` was installed with
   an out-of-Git backup. Schema-2 bundle verification, guarded 2-GiB image

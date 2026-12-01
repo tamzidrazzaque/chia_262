@@ -1,0 +1,18 @@
+{
+  "schema": "saturn-gcc-structural-patch-review-v1",
+  "status": "approved_for_exploratory_local_candidate_only",
+  "reviewer": "independent Codex subagent memory_patch_audit",
+  "reviewed_patch_sha256": "d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded",
+  "base_structural_patch_sha256": "17bde884e15f56114539f608eaa83c28cd3a88e4064b4019584711587fbc8106",
+  "basis": [
+    "The sensitivity delta changes only the indexed setup coefficient from zero to one abstract gather/scatter cost unit.",
+    "It is narrowly target-gated and uses estimated full-width lanes, not runtime active VL.",
+    "Matched V3 and setup=1 object sets were linked with the same link driver and flags; only the regcomp p_bracket guard immediate changed from 12 to 13.",
+    "Both exact test executables passed the same official NAB test inputs under QEMU and specdiff byte-for-byte."
+  ],
+  "limits": [
+    "The coefficient is not calibrated to Saturn cycles and does not imply a performance improvement.",
+    "The test-size QEMU comparison is not an official SPEC harness validation receipt for the manager verifier.",
+    "No FireSim pilot is admitted until the verifier receives its required official SPEC success evidence and the complete source/build manifest."
+  ]
+}

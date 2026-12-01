@@ -35,3 +35,20 @@ The same unchanged NAB `molutil.c` and `regex-alpha/regcomp.c` were compiled wit
 ## Reproduction
 
 The exact V3 source-file hashes and patch hash are checked by `verify-and-apply.sh` before patch application. `apply-setup-coefficient-1.sh` reproduces the one-line setup coefficient treatment and verifies both source hashes. `run-local-validation.sh` takes the neutral split compiler, V3 compiler, and setup=1 compiler. Set `QEMU_RISCV64`, `RISCV_SYSROOT`, and `RISCV_CC`; it defaults `QEMU_CPU` to `rv64,v=true,vlen=256,elen=64,vext_spec=v1.0,zvbb=true`. The recorded QEMU identity is version 8.2.2 with its SHA-256 in `validation.json`; no local absolute paths are stored. `validation.json` records compiler hashes, thresholds, codegen and return statuses.
+
+
+## Independent review and manager admission
+
+The setup=1 delta received an independent review recorded in
+`setup-coefficient-1-review.json`, bound to the exact delta SHA-256
+`d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded` and its
+neutral structural base SHA-256
+`17bde884e15f56114539f608eaa83c28cd3a88e4064b4019584711587fbc8106`. The
+review approves the delta for an exploratory local candidate only: it confirms
+the narrow change and existing matched test-size QEMU/specdiff evidence, not
+that the abstract setup coefficient predicts target performance.
+
+The current manager verifier still lacks an official SPEC harness success log
+for these exact linked test ELFs, as well as a single flattened, full-candidate
+source/build manifest bound to that reviewed change. Do not bypass the verifier
+or claim a manager/F2 pilot is ready until those exact receipts are supplied.
