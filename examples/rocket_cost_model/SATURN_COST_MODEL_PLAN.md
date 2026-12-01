@@ -18,9 +18,16 @@ matched the QEMU reference and repeat 7 returned 200002 instead of 200001; the
 guest then logged a sync Oops and stopped producing output. That failed
 diagnostic is preserved privately, is not a timing result, and received no
 further retry. The task was stopped and worker 1 passed idle postflight. The
-case-isolated FP suite v6 passes QEMU functional checks; its final binary is
-private and will be used for the next target attempt. The accepted
-image/driver/kernel remain unchanged. See
+case-isolated FP suite v6 passes all QEMU functional checks and completed on
+the target with clean guest power-down. It produced the expected 481 CSV rows:
+84 scalar repeats passed; of 301 attempted vector repeats, 180 failed value
+checks and 35 were skipped after five vector warmup failures. All vector rows
+reported the requested VL. Add and FMA account for the reported value failures;
+vector multiply had none. Only the 205 correctness-passing eligible repeats
+are candidates for per-case preliminary timing, and those summaries are still
+being checked. The 4,542,797,492 target cycles are whole-run cycles, not
+application or microbenchmark timing. The accepted image/driver/kernel remain
+unchanged. See
 [SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md) and
 [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md) for evidence.
 
@@ -39,10 +46,12 @@ existing Cactu task without restarting completed work. The latest local result
 is documented in [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md):
 V5 and width-only produce the same NAB ELF, so dispatch at most one hardware
 run for that executable. The first FP suite attempt failed an output check; its
-partial data is excluded and preserved. The bounded readback also found a
-target-only wrong result followed by a kernel Oops, but no performance sample;
-continue with the case-isolated suite after the worker's verified idle
-postflight. Do not let repeated platform debugging displace the experiments.
+partial data is excluded and preserved. The bounded readback found a target-only
+wrong result followed by a kernel Oops, but no performance sample. The revised
+suite completed and preserved its per-case failures; analyze only correct
+timing-eligible repeats, then proceed with the existing-stock versus
+width-only NAB pilot. Do not let repeated platform debugging displace the
+experiments.
 
 The model can change its representation as well as numerical weights. The
 model should combine independently understood components only after their

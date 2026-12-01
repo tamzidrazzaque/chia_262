@@ -8,9 +8,15 @@ storage; this report records only sanitized identities and aggregate findings.
 ## Current progress: December 1, 2026
 
 - The revised case-isolated FP64/RVV microbenchmark v6 passes all 60 QEMU
-  configurations and 420 timed functional repeats. This establishes functional
-  harness behavior only; QEMU cycles are explicitly not timing evidence. The
-  final binary is privately hash-bound for the next target attempt.
+  configurations and 420 timed functional repeats. The target guest completed
+  and powered down cleanly with all 481 expected CSV rows. Of 84 scalar
+  repeats, all passed. Of 301 attempted vector repeats, 180 failed output
+  checks; another 35 repeats were skipped after five vector warmup failures.
+  All vector VL readbacks matched. Failures were in add/FMA; multiply had no
+  failed repeat. Thus 205 correctness-passing repeats remain eligible for
+  preliminary per-case timing summaries, not a pooled FP score. The
+  4,542,797,492 target cycles are whole-run cycles, not workload timing.
+  QEMU cycles remain explicitly non-hardware timing.
 - The bounded target readback diagnostic returned the expected VL1 result for
   repeats 0–6, then returned 200002 instead of 200001 on repeat 7. A guest
   kernel sync Oops followed, and UART output stopped. The task was stopped
@@ -22,9 +28,10 @@ storage; this report records only sanitized identities and aggregate findings.
   and opcode inspection passed. It has not run on the target and intentionally
   characterizes repeated small-footprint single-destination behavior only;
   it is not a streaming-bandwidth or independent-throughput benchmark.
-- The next hardware action is the revised FP suite v6 after exact-binary
-  admission and fresh worker preflight. The designated hardware owner controls
-  dispatch. Cactu remains on its separate worker and has not been changed.
+- Worker 1 passed idle postflight after v6. The hardware owner is checking the
+  passing/failed per-case distributions and staging one width-only NAB pilot
+  against the already verified stock invocation. Cactu remains on its separate
+  worker and has not been changed.
 
 ## Fixed environment and stopped campaigns
 
