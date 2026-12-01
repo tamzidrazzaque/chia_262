@@ -7,8 +7,36 @@ import re
 
 from examples.rocket_cost_model.rvv_gate.validate import validate as validate_probe
 from .bundle import DRIVER_SHA, AGFI, read_json, regular_tree, sha
-from .staging import verify_stage
+from .staging import CYCLE_PROTOCOL, verify_stage
 from .output_validation import validate_output
+
+
+def parse_cycle_record(text, expected_status):
+    """Validate the single-hart rdcycle interval emitted by cycle-exec."""
+    fields = {}
+    for line in text.splitlines():
+        if '=' not in line:
+            raise ValueError('malformed target-cycle record')
+        key, value = line.split('=', 1)
+        if key in fields:
+            raise ValueError('duplicate target-cycle field')
+        fields[key] = value
+    required = {'schema', 'counter', 'scope', 'start', 'end', 'delta', 'command_status'}
+    if set(fields) != required or fields['schema'] != '1' or fields['counter'] != 'rdcycle' \
+            or fields['scope'] != 'single-hart elapsed cycles from pre-exec to post-waitpid':
+        raise ValueError('unsupported target-cycle record')
+    values = {}
+    for key in ('start', 'end', 'delta', 'command_status'):
+        if not re.fullmatch(r'\d+', fields[key]):
+            raise ValueError('invalid target-cycle numeric field')
+        values[key] = int(fields[key])
+    if values['start'] <= 0 or values['end'] <= values['start'] \
+            or values['delta'] != values['end'] - values['start']:
+        raise ValueError('inconsistent target-cycle interval')
+    if values['command_status'] != expected_status:
+        raise ValueError('target-cycle command status differs from guest job status')
+    values['scope'] = fields['scope']
+    return values
 
 
 def validate_completion(plan, image, completion, preflight):
@@ -87,6 +115,9 @@ def collect(stage, image_path, completion_path, preflight_path, collected, desti
         times[key] = float(values[0])
     if not all(math.isfinite(n) and n >= 0 for n in times.values()) or times['real'] <= 0:
         raise ValueError('nonpositive or nonfinite guest elapsed time')
+    cycle_measurement = None
+    if p['identity']['protocol'] == CYCLE_PROTOCOL:
+        cycle_measurement = parse_cycle_record(text('cycles.txt'), int(text('job.status').strip()))
     evidence = {'schema_version': 1, 'status': 'correct', 'backend': 'fpga',
                 'executable_sha256': actual_sha[0],
                 'identity': p['identity'], 'image_id': p['image_id'], 'probe': probe,
@@ -96,6 +127,15 @@ def collect(stage, image_path, completion_path, preflight_path, collected, desti
                 'timing_scope': 'guest process including startup and IO; cycles include boot',
                 'collected_sha256': {n: sha(root / n) for n in sorted(regular_tree(root))},
                 'image_receipt_sha256': sha(image_path), 'completion_sha256': sha(completion_path)}
+    if cycle_measurement is not None:
+        evidence.update({
+            'workload_invocation_target_cycles': cycle_measurement['delta'],
+            'target_cycle_start': cycle_measurement['start'],
+            'target_cycle_end': cycle_measurement['end'],
+            'target_cycle_counter': 'rdcycle',
+            'target_cycle_scope': cycle_measurement['scope'],
+            'cycle_wrapper_sha256': p['identity']['cycle_wrapper_sha256'],
+        })
     dest = Path(destination)
     dest.mkdir(parents=True, mode=0o700, exist_ok=False)
     (dest / 'result.json').write_text(json.dumps(evidence, indent=2) + '\n')

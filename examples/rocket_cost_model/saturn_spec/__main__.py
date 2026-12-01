@@ -28,6 +28,8 @@ def main():
     p.add_argument('--phase', required=True, choices=('baseline', 'search', 'confirmation', 'holdout'))
     p.add_argument('--sample', required=True, type=int)
     p.add_argument('--scratch-mib', type=int, default=1024)
+    p.add_argument('--cycle-wrapper', type=Path,
+                   help='static RV64 helper that records rdcycle around the unchanged SPEC command')
     p = sub.add_parser('preflight')
     p.add_argument('--platform', required=True, type=Path)
     p.add_argument('--out', required=True, type=Path)
@@ -45,7 +47,8 @@ def main():
         site = verify_platform(a.platform)
         print(intake(a.bundle, a.verified_root, a.manifest_sha256, site['readelf'], site['objdump']))
     elif a.command == 'stage':
-        print(json.dumps(stage(a.snapshot, a.platform, a.out, a.phase, a.sample, a.scratch_mib), indent=2))
+        print(json.dumps(stage(a.snapshot, a.platform, a.out, a.phase, a.sample, a.scratch_mib,
+                               cycle_wrapper=a.cycle_wrapper), indent=2))
     elif a.command == 'preflight':
         value = preflight(a.platform)
         with a.out.open('x') as f:

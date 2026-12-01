@@ -7,7 +7,7 @@ v4 structural artifacts, all passing official SPEC test validation under QEMU.
 The schema-v2 bundles passed manager-side intake and the six planned 2-GiB
 guests were constructed and verified. A Cactu role-2 F2 baseline is now running
 under an 18,000-second watchdog; at the latest check it had advanced
-588,217,071,751 target cycles after 2 hours 45 minutes, but has no correctness
+638,152,019,965 target cycles after 2 hours 59 minutes, but has no correctness
 or performance result yet. Separate NAB role-2 and V4 runs both completed
 correctly on the same worker, input, invocation, and platform, at 33.52 and
 33.53 guest seconds respectively. Their FireSim whole-boot totals were
@@ -237,26 +237,23 @@ All compiler variants use unchanged source/input and the same accepted target:
 | One structural model, role 3 | Test the selected mechanism. |
 | Isolated model ablations | Attribute effects when multiple model components are introduced. |
 
-First run one fresh stock/model pilot pair to validate correctness, collection
-and timing. A pilot is not confirmation. Before screening, declare timing scope,
-practical-effect criterion, run budget, order, exclusions and uncertainty method.
-Use four fresh screening pairs, two in each order, unless a documented resource
-budget sets another count before observing results. Never select a count after
-seeing whether a candidate appears faster.
+For the first hardware feedback, one successful stock role-2 run and one
+successful model role-3 run with the same workload, inputs, invocation, target,
+and cycle-measurement wrapper are sufficient. Sample IDs are bookkeeping and
+need not match; preserve failed attempts separately and exclude them from the
+comparison. This is an exploratory result, not statistical confirmation or a
+final improvement claim. If that result is worth pursuing, predeclare the
+additional run count, order, exclusions, practical-effect criterion, and
+uncertainty method before collecting more measurements. Do not spend repeated
+F2 runs to confirm an effect smaller than the measurement noise.
 
-Promising candidates receive six additional independent confirmation pairs,
-balanced by order and not used to choose that candidate. These counts are an
-initial budget, not a claim of statistical power. If variability/resolution
-prevents the declared precision, report insufficient evidence or predeclare a
-separate additional block. Record every accepted sample and paired ratio;
-report uncertainty and distinguish screening from confirmation. Avoid a rigid
-2% trigger that prevents checking a smaller but repeatable effect.
-
-Prefer workload-region timing around the actual invocation, with matched
-boundaries, repeat/overhead checks and existing output validation. Keep
-whole-boot cycles as infrastructure evidence. If only whole-boot timing is
-validated, label results accordingly and require the effect to be resolvable
-before making an application-performance claim.
+Use the existing user-mode `rdcycle` counter around the unchanged workload
+invocation as the primary metric, with an identical wrapper and output
+validation for both variants. Record guest elapsed seconds as a secondary
+sanity field and whole-boot cycles as infrastructure evidence. The counter
+wrapper's scope includes process launch/wait and small OS overhead; report that
+scope explicitly. If only whole-boot cycles are available, label them as such
+and do not describe them as application-cycle changes.
 
 Reuse the existing worker lease, fresh preflight, image admission, health,
 retry and collection mechanisms. Pre-workload infrastructure failures can use

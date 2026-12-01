@@ -15,6 +15,9 @@ import yaml
 from .bundle import AGFI, DRIVER_SHA, canonical, digest, read_json, relative, regular_tree, sha, verify
 from .platform import verify_platform
 
+CYCLE_PROTOCOL = 'riscv-rdcycle-process-v1'
+LEGACY_PROTOCOL = 'busybox-time-posix-elapsed-v1'
+
 
 def files_hashes(root):
     return {name: sha(root / name) for name in sorted(regular_tree(root))}
@@ -27,19 +30,19 @@ def verify_static_riscv64_elf(path):
         header = stream.read(64)
         if (len(header) != 64 or header[:4] != b'\x7fELF' or header[4] != 2
                 or header[5] != 1 or struct.unpack_from('<H', header, 18)[0] != 243):
-            raise ValueError('diagnostic launcher must be a little-endian ELF64 RISC-V binary')
+            raise ValueError('helper must be a little-endian ELF64 RISC-V binary')
         if struct.unpack_from('<H', header, 16)[0] not in (2, 3):
-            raise ValueError('diagnostic launcher must be an executable ELF')
+            raise ValueError('helper must be an executable ELF')
         phoff = struct.unpack_from('<Q', header, 32)[0]
         phentsize, phnum = struct.unpack_from('<HH', header, 54)
         if not phoff or phentsize < 4 or not phnum or phoff + phentsize * phnum > path.stat().st_size:
-            raise ValueError('diagnostic launcher has an invalid program-header table')
+            raise ValueError('helper has an invalid program-header table')
         stream.seek(phoff)
         kinds = [struct.unpack('<I', stream.read(phentsize)[:4])[0] for _ in range(phnum)]
     if 3 in kinds:
-        raise ValueError('diagnostic launcher must be statically linked for the guest')
+        raise ValueError('helper must be statically linked for the guest')
     if 1 not in kinds:
-        raise ValueError('diagnostic launcher has no loadable ELF segment')
+        raise ValueError('helper has no loadable ELF segment')
 
 
 def runner(m, identity):
@@ -74,6 +77,9 @@ def runner(m, identity):
                 'cat /proc/self/coredump_filter > "$RESULT/coredump-filter.txt"', 'set +e']
     stdin = shlex.quote(m['stdin']) if m['stdin'] is not None else '/dev/null'
     command = ['/bin/busybox', 'time', '-p', '-o', root + '/result/time.txt', *m['argv']]
+    if identity['protocol'] == CYCLE_PROTOCOL:
+        command = ['/bin/busybox', 'time', '-p', '-o', root + '/result/time.txt',
+                   root + '/cycle-exec', root + '/result/cycles.txt', '--', *m['argv']]
     if identity['phase'] == 'diagnostic' and identity.get('diagnostic_kind') == 'nab-repeat':
         command = ['/root/saturn-spec/nab-repeat', root + '/result/diagnostic', *m['argv']]
     elif identity['phase'] == 'diagnostic':
@@ -93,7 +99,7 @@ def runner(m, identity):
 
 
 def stage(snapshot, platform_path, output, phase, sample, scratch_mib=1024, diagnostic_launcher=None,
-          diagnostic_kind='fault-capture'):
+          diagnostic_kind='fault-capture', cycle_wrapper=None):
     if diagnostic_kind not in ('fault-capture', 'nab-repeat'):
         raise ValueError('unsupported diagnostic launcher kind')
     if diagnostic_kind != 'fault-capture' and phase != 'diagnostic':
@@ -115,24 +121,35 @@ def stage(snapshot, platform_path, output, phase, sample, scratch_mib=1024, diag
         raise ValueError('diagnostic stage requires an explicit launcher, normal stages forbid it')
     if phase == 'diagnostic' and m['role'] != '2-generic-vector':
         raise ValueError('only frozen role 2 diagnostic authorized')
+    if cycle_wrapper is not None and phase == 'diagnostic':
+        raise ValueError('cycle wrapper is for performance stages, not diagnostics')
+    if cycle_wrapper is not None:
+        verify_static_riscv64_elf(cycle_wrapper)
     if diagnostic_kind == 'nab-repeat' and m['benchmark'] != '644.nab_s':
         raise ValueError('NAB repeat requires the frozen NAB workload')
     if diagnostic_kind == 'nab-repeat':
         verify_static_riscv64_elf(diagnostic_launcher)
     bundle_root = snapshot / 'bundle'
     payload_bytes = sum((bundle_root / n).stat().st_size for n in m['files_sha256'])
+    if cycle_wrapper is not None:
+        payload_bytes += Path(cycle_wrapper).stat().st_size
     work_bytes = sum((bundle_root / n).stat().st_size for n in [m['executable'], *m['inputs'].values()])
     golden_bytes = sum((bundle_root / n).stat().st_size for n in m['expected_outputs'].values())
     required_bytes = (Path(site['artifacts']['base_rootfs']['path']).stat().st_size + payload_bytes
                       + work_bytes + 2 * golden_bytes + (scratch_mib + 64) * 1024**2)
     # Round to GiB so small ELF-size differences don't normally resize role images.
     rootfs_gib = max(2, (required_bytes + 1024**3 - 1) // 1024**3)
+    protocol = ('diagnostic-nab-repeat-v1' if diagnostic_kind == 'nab-repeat' else
+                'diagnostic-ptrace-core-v1') if phase == 'diagnostic' else (
+                CYCLE_PROTOCOL if cycle_wrapper is not None else LEGACY_PROTOCOL)
     identity = {'schema_version': 1, 'bundle_sha256': bundle_id, 'platform_sha256': sha(platform_path),
                 'role': m['role'], 'benchmark': m['benchmark'], 'input_id': m['input_id'],
                 'phase': phase, 'sample': sample, 'nonce': uuid.uuid4().hex,
                 'worker_id': site['worker_id'], 'agfi': AGFI, 'driver_sha256': DRIVER_SHA,
-                'vlen_bits': 256, 'protocol': 'busybox-time-posix-elapsed-v1',
+                'vlen_bits': 256, 'protocol': protocol,
                 'rootfs_gib': rootfs_gib, 'scratch_mib': scratch_mib}
+    if cycle_wrapper is not None:
+        identity['cycle_wrapper_sha256'] = sha(cycle_wrapper)
     if phase == 'diagnostic':
         identity['diagnostic_launcher_sha256'] = sha(Path(diagnostic_launcher))
         identity['protocol'] = ('diagnostic-nab-repeat-v1' if diagnostic_kind == 'nab-repeat'
@@ -151,6 +168,9 @@ def stage(snapshot, platform_path, output, phase, sample, scratch_mib=1024, diag
     verify(overlay / 'bundle', bundle_id, site['readelf'], site['objdump'])
     shutil.copyfile(site['artifacts']['rvv_probe']['path'], overlay / 'rvv-probe')
     (overlay / 'rvv-probe').chmod(0o500)
+    if cycle_wrapper is not None:
+        shutil.copyfile(cycle_wrapper, overlay / 'cycle-exec')
+        (overlay / 'cycle-exec').chmod(0o500)
     if phase == 'diagnostic':
         launcher_name = 'nab-repeat' if diagnostic_kind == 'nab-repeat' else 'fault-capture'
         shutil.copyfile(diagnostic_launcher, overlay / launcher_name)
@@ -219,15 +239,25 @@ def verify_stage(directory):
             or sha(out / 'native-manager-staged.py') != p['adapter_sha256']:
         raise ValueError('stale or altered stage')
     m = verify(out / 'overlay/root/saturn-spec/bundle', p['identity']['bundle_sha256'], site['readelf'], site['objdump'])
+    protocol = p['identity'].get('protocol')
+    if p['identity']['phase'] != 'diagnostic' and protocol not in (LEGACY_PROTOCOL, CYCLE_PROTOCOL):
+        raise ValueError('unsupported performance measurement protocol')
     expected = {'role': m['role'], 'benchmark': m['benchmark'], 'input_id': m['input_id'],
                 'worker_id': site['worker_id'], 'agfi': AGFI, 'driver_sha256': DRIVER_SHA,
                 'vlen_bits': 256, 'protocol': (('diagnostic-nab-repeat-v1' if p['identity'].get('diagnostic_kind') == 'nab-repeat'
                                                else 'diagnostic-ptrace-core-v1') if p['identity']['phase'] == 'diagnostic'
-                                             else 'busybox-time-posix-elapsed-v1')}
+                                             else protocol)}
     if p['identity'].get('diagnostic_kind') == 'nab-repeat' and m['benchmark'] != '644.nab_s':
         raise ValueError('NAB repeat requires the frozen NAB workload')
     if p['identity'].get('diagnostic_kind') == 'nab-repeat':
         verify_static_riscv64_elf(out / 'overlay/root/saturn-spec/nab-repeat')
+    if protocol == CYCLE_PROTOCOL:
+        wrapper = out / 'overlay/root/saturn-spec/cycle-exec'
+        verify_static_riscv64_elf(wrapper)
+        if p['identity'].get('cycle_wrapper_sha256') != sha(wrapper):
+            raise ValueError('cycle wrapper hash differs from stage identity')
+    elif 'cycle_wrapper_sha256' in p['identity'] or (out / 'overlay/root/saturn-spec/cycle-exec').exists():
+        raise ValueError('unexpected cycle wrapper in legacy stage')
     if p['identity']['phase'] == 'diagnostic':
         name = 'nab-repeat' if p['identity'].get('diagnostic_kind') == 'nab-repeat' else 'fault-capture'
         if sha(out / 'overlay/root/saturn-spec' / name) != p['identity']['diagnostic_launcher_sha256']:

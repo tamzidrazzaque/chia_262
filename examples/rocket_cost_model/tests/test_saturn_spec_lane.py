@@ -177,6 +177,24 @@ def test_stage_only_and_hashes(staged):
     subprocess.run(['sh', '-n', str(out / 'overlay/root/saturn-spec/run.sh')], check=True)
 
 
+def test_cycle_stage_binds_static_wrapper_and_invocation(staged, tmp_path):
+    out, plan, _ = staged
+    helper = tmp_path / 'cycle-exec'
+    helper.write_bytes(riscv64_static_elf_fixture())
+    candidate = tmp_path / 'cycle-stage'
+    staged_plan = s.stage(plan['snapshot'], plan['platform'], candidate, 'search', 1,
+                          cycle_wrapper=helper)
+    identity = staged_plan['identity']
+    assert identity['protocol'] == s.CYCLE_PROTOCOL
+    assert identity['cycle_wrapper_sha256'] == b.sha(helper)
+    assert b.sha(candidate / 'overlay/root/saturn-spec/cycle-exec') == b.sha(helper)
+    script = (candidate / 'overlay/root/saturn-spec/run.sh').read_text()
+    assert '/root/saturn-spec/cycle-exec /root/saturn-spec/result/cycles.txt -- ./program' in script
+    assert s.verify_stage(candidate) == staged_plan
+    assert b.sha(out / 'overlay/root/saturn-spec/bundle/payload/program') == \
+           b.sha(candidate / 'overlay/root/saturn-spec/bundle/payload/program')
+
+
 @pytest.mark.parametrize('file', ['overlay/root/saturn-spec/run.sh', 'overlay/root/saturn-spec/bundle/payload/input.dat',
                                  'config_runtime.yaml', 'config_hwdb.yaml', 'native-manager-staged.py'])
 def test_reject_stale_stage(staged, file):
@@ -227,6 +245,79 @@ def collected(staged, tmp_path):
 
 def test_collect_bound_correct_outputs(collected):
     assert r.collect(*collected)['target_guest_elapsed_seconds'] == 1.25
+
+
+def test_parse_target_cycle_record():
+    record = ('schema=1\ncounter=rdcycle\n'
+              'scope=single-hart elapsed cycles from pre-exec to post-waitpid\n'
+              'start=1000\nend=1125\ndelta=125\ncommand_status=0\n')
+    parsed = r.parse_cycle_record(record, 0)
+    assert parsed['delta'] == 125
+    assert parsed['scope'] == 'single-hart elapsed cycles from pre-exec to post-waitpid'
+
+
+@pytest.mark.parametrize('record,status', [
+    ('', 0),
+    ('schema=1\ncounter=rdcycle\nscope=single-hart elapsed cycles from pre-exec to post-waitpid\n'
+     'start=1000\nend=1125\ndelta=124\ncommand_status=0\n', 0),
+    ('schema=1\ncounter=rdcycle\nscope=single-hart elapsed cycles from pre-exec to post-waitpid\n'
+     'start=1000\nend=1125\ndelta=125\ncommand_status=1\n', 0),
+])
+def test_reject_invalid_target_cycle_record(record, status):
+    with pytest.raises(ValueError):
+        r.parse_cycle_record(record, status)
+
+
+def test_collect_separates_invocation_cycles_from_whole_boot(staged, tmp_path):
+    _, base_plan, site = staged
+    helper = tmp_path / 'cycle-exec'
+    helper.write_bytes(riscv64_static_elf_fixture())
+    out = tmp_path / 'cycle-stage'
+    plan = s.stage(base_plan['snapshot'], base_plan['platform'], out, 'search', 1,
+                   cycle_wrapper=helper)
+    result = tmp_path / 'collected' / 'result'
+    result.mkdir(parents=True)
+    bundle = out / 'overlay/root/saturn-spec/bundle'
+    result_files = {
+        'job.status': '0\n', 'collection.status': '0\n',
+        'identity.json': json.dumps(plan['identity']),
+        'cpuinfo.txt': 'processor : 0\nisa : rv64imafdcv_zicsr\n',
+        'probe.txt': ('RVV_GATE_VLEN_BITS=256\nRVV_GATE_FULL=0 RVV_GATE_TAIL=0\n'
+                      'RVV_GATE_CYCLE_BEFORE=100\nRVV_GATE_CYCLE_AFTER=200\nRVV_GATE_PASS\n'),
+        'probe.sha256': b.sha(out / 'overlay/root/saturn-spec/rvv-probe') + '  probe\n',
+        'executable.sha256': b.sha(bundle / 'payload/program') + '  program\n',
+        'time.txt': 'real 1.25\nuser 1.00\nsys 0.25\n',
+        'cycles.txt': ('schema=1\ncounter=rdcycle\n'
+                       'scope=single-hart elapsed cycles from pre-exec to post-waitpid\n'
+                       'start=1000\nend=2250\ndelta=1250\ncommand_status=0\n'),
+        'outputs/stdout.txt': 'answer fixture\n', 'outputs/stderr.txt': '',
+        'outputs/s.txt': 'answer fixture\n',
+    }
+    for name, value in result_files.items():
+        path = result / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value)
+    collected_root = result.parent
+    (collected_root / 'uartlog').write_text('reboot: Power down\n*** PASSED *** after 1000 cycles\n')
+    image_blob = tmp_path / 'rootfs'; image_blob.write_bytes(b'image fixture')
+    boot = Path(site['artifacts']['base_bootbinary']['path'])
+    image = tmp_path / 'image.json'
+    write(image, {'image_id': plan['image_id'], 'plan_sha256': b.sha(out / 'plan.json'),
+        'runtime_sha256': plan['runtime_sha256'], 'rootfs': str(image_blob),
+        'rootfs_sha256': b.sha(image_blob), 'bootbinary': str(boot), 'bootbinary_sha256': b.sha(boot)})
+    preflight = tmp_path / 'preflight.json'
+    write(preflight, {'checked_at': 1000, 'platform_sha256': plan['identity']['platform_sha256'],
+        'worker': {'idle': True, 'instance_id': 'unit-worker', 'agfi': b.AGFI, 'driver_sha256': b.DRIVER_SHA}})
+    completion = tmp_path / 'completion.json'
+    write(completion, {'backend': 'fpga', 'task': 'runworkload', 'returncode': 0,
+        'image_id': plan['image_id'], 'worker_id': 'unit-worker', 'worker_lease_held': True,
+        'agfi': b.AGFI, 'driver_sha256': b.DRIVER_SHA, 'vlen_bits': 256,
+        'phase': 'search', 'sample': 1, 'started_at': 1001, 'finished_at': 1002,
+        'plan_sha256': b.sha(out / 'plan.json'), 'image_receipt_sha256': b.sha(image),
+        'preflight_sha256': b.sha(preflight)})
+    receipt = r.collect(out, image, completion, preflight, collected_root, tmp_path / 'receipt')
+    assert receipt['workload_invocation_target_cycles'] == 1250
+    assert receipt['whole_boot_simulation_cycles'] == 1000
 
 
 @pytest.mark.parametrize('change', ['wrong_output', 'vlen', 'stale_identity', 'no_shutdown', 'zero_time',

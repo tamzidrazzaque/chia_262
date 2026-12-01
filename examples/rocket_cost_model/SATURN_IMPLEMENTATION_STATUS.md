@@ -726,6 +726,42 @@ had advanced to 588,217,071,751 cycles after about 2 hours 45 minutes. This
 confirms the target simulation is advancing, but the guest has not yet reported
 SPEC output or clean shutdown.
 
+### Workload invocation cycle counter implementation
+
+The existing run adapter records guest `time -p` and FireSim whole-boot cycles;
+it did not previously record the SPEC invocation's `rdcycle` delta. The RVV
+gate's existing user-mode `rdcycle` reads are present in successful F2
+receipts, which establishes that the accepted image exposes this counter to a
+normal guest process.
+
+The staged runner now supports protocol `riscv-rdcycle-process-v1`. Its static
+RV64 `cycle-exec` wrapper reads `rdcycle` in the child immediately before
+`execvp`, waits for the unchanged SPEC command, and reads it again in the parent
+after `waitpid`. On the accepted single-hart target, this measures elapsed
+target cycles across the invocation, including small process-launch, wait, and
+kernel overhead; it is not a retired-instruction counter. The wrapper preserves
+stdout/stderr, argument vector, and program exit status. The SPEC source and
+ELF are unchanged. The collector validates the cycle record and stores its
+delta separately from whole-boot cycles and guest elapsed seconds.
+
+The wrapper was built statically with the already-installed RISC-V GCC 15.1.0
+using `-march=rv64gc -mabi=lp64d -O2 -static -Wall -Wextra -Werror`. Its source
+is `saturn_spec/cycle_exec.c`; the private executable SHA-256 is
+`026a3c4f7abcbef4bf4b8f91f2ef263bde2572eb576a4e7a04f67d81e781dc00`. The
+manager will stage it as a content-hashed overlay, not as a change to the
+accepted base image. The stage/collector tests pass (66 tests), and ELF
+inspection confirms a static RV64GC executable. No F2 run has yet exercised
+this wrapper; the successful gate counter reads validate counter access, while
+the first instrumented workload run will validate the end-to-end measurement.
+The active Cactu role-2 task uses the legacy time-only protocol and remains
+untouched; do not treat its whole-boot cycles as workload cycles.
+
+At 04:11 UTC, the legacy Cactu role-2 task was still active without a
+completion receipt. Its FireSim process remained runnable at 99.9% CPU and the
+heartbeat had advanced to 638,152,019,965 cycles after about 2 hours 59
+minutes. It is still simulator progress only; the guest has not reported
+correctness, timing, or shutdown yet.
+
 At 03:33 UTC, the Cactu role-2 baseline remained live after 2 hours 20 minutes.
 Its worker-side FireSim process was runnable at 99.9% CPU and the heartbeat
 cycle count had advanced to 501,175,251,511; UART still ended at workload
