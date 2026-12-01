@@ -1,8 +1,8 @@
 # Saturn vector memory costing audit
 
-Status: pinned-source audit, neutral GCC patch, and first target memory screen
-are complete. All target cases passed. A non-neutral memory coefficient has not
-yet been calibrated.
+Status: pinned-source audit, neutral GCC patch, first target memory screen, and
+private NAB cost-dump reach check are complete. All target microbenchmark cases
+passed. A non-neutral memory coefficient has not yet been calibrated.
 
 ## GCC cost path
 
@@ -87,15 +87,32 @@ their hardware implementation.
 
 ## Workload reach and limits
 
-The private NAB vectorizer dump records a native gather site at `molutil.c:583`
-as four scalar-load cost units, a strided load at `:603`, and further gather
-sites near `:810` and `:881`. Static disassembly has three indexed operations in
-stock and 24 combined `vlse`/`vsse`/`vluxei` operations in width-only/V5. This
-proves compiler reach and a code-generation change only; it does not establish
-dynamic execution frequency or runtime significance. Existing MCF role-2 cost
-traces show no gather/scatter category. The fixed guest has no enabled RISC-V
-PMU or profiling tools, so NAB/Cactu hotness remains unknown without a separate
-instrumentation treatment.
+The private NAB vectorizer dump was recompiled with the native-memory candidate
+and the existing V5 compiler. The new gather-load category is reached at two
+sites in `molutil.c` (lines 583 and 603), each with four lanes and cost 4. V5
+records the corresponding statements as four scalar-load costs, also totaling
+4. No native scatter category is reached in this translation unit. The line
+603 site is an indexed gather, not evidence of a direct strided IFN. One of the
+two gather sites is emitted as an indexed gather; the other is rejected at the
+same vector/scalar profitability comparison in both dumps. The rejected
+alternatives report vector/scalar iteration costs of 18/3 at VF4 and 10/3 at
+VF2; the normalized loop-decision records match (192 per dump). The assembly
+contains an indexed `vluxei64.v`; a separate `vlse32.v` elsewhere in the object
+is not tied by the diagnostic to either native gather-cost record. The
+generated assembly is byte-identical (SHA-256
+`6854befa373754d1affbb9982b849f592e33aa46d181ae545c8fcf45275e6ad6`). This
+confirms workload reach and no assembly delta in this source file, not dynamic
+execution frequency or runtime significance.
+
+Important comparison limit: the memory candidate uses width-only costing,
+whereas the existing V5 compiler also has the FP execution-group charge. Their
+whole-dump vector-statement cost totals therefore differ outside the two memory
+records. This comparison does **not** prove full cost-total neutrality of the
+memory remap against width-only. The exact width-only cost dump remains the
+needed control before making that claim. Existing MCF role-2 traces show no
+gather/scatter category. The fixed guest has no enabled RISC-V PMU or profiling
+tools, so NAB/Cactu hotness remains unknown without a separate instrumentation
+treatment.
 
 The neutral candidate built with GCC 15.1.0 from the pinned revision. In
 representative native gather-load and scatter-store loops, 143 cost records
@@ -121,9 +138,15 @@ opcode against the real NAB dump, then split the model by actual indexed versus
 direct-stride lowering while preserving contiguous and segment paths. Treat the observed scaling as a hypothesis from a hot,
 single-destination test and check it against the relevant RTL execution paths.
 
-Next: trace the new categories in the actual NAB loops against the same
-width-only baseline, and verify unchanged numeric totals and ELF for the neutral
-candidate. Then draft separate indexed and strided structural treatments tied
-to request/issue behavior and this target data; test them locally before
-considering a workload hardware pilot. Keep active-VL costing and segment
-costing separate.
+Next: use the verified NAB pilot as initial workload feedback, then construct
+an indexed-memory treatment that replaces the scalar-lane surrogate rather than
+adding to it. Keep a distinct parameter for direct-strided operations; current
+NAB diagnostics do not reach that path. A candidate should model indexed
+request demand from the lane count and an independently tunable request penalty,
+while retaining separate contiguous and segment paths. The target screen shows
+indexed adjusted cycles/op rising 6/11/16 at VL1/2/4, versus 1/1/1 for
+contiguous loads and 2.25/2.25/2.25 for contiguous stores. These are hot,
+single-destination loop results with observation/fence overhead, not a direct
+mapping to GCC units. Choose and justify a relative cost coefficient before a
+new hardware comparison; do not claim it is calibrated by multiplying target
+cycles into GCC cost units. Keep active-VL costing and segment costing separate.

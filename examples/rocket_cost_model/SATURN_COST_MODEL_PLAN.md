@@ -10,6 +10,20 @@ code to measure. The existing verified stock/V4 NAB invocation samples are
 33,525,364,716 and 33,538,114,334 target cycles (+0.03803% unpaired,
 exploratory). See [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md).
 
+The single width-only/V5-equivalent NAB hardware pilot has now been collected
+after resolving the manager's schema-2 verifier compatibility. Stock role 2
+sample 6 recorded 33,525,364,716 workload-invocation cycles; the width-only/V5
+role 3 sample 1 recorded 33,983,325,276 (+1.3660%, one run per role). Both
+used the same test input, `rdcycle` wrapper, AGFI, driver, and platform. The
+candidate passed the existing 1% numerical output validator, but its output is
+not byte-identical: one numeric value differs slightly. This is preliminary
+feedback, not a confirmed regression or improvement. Whole-boot counts were
+37,599,367,577 and 38,062,468,292 respectively and are not the primary metric.
+The worker is idle after the pilot; its available space is below the 5-GiB
+guest-construction threshold. Do not dispatch a duplicate V5 run or touch the
+active Cactu task on worker 2. Pilot provenance and limitations are recorded in
+[SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md).
+
 The existing Cactu task remains assigned to worker 2; leave it untouched and
 check its live task handle before any worker operation. Worker 1 is the separate
 characterization/NAB worker and must be freshly preflighted and exclusively
@@ -46,17 +60,19 @@ systematic model of multiple Saturn mechanisms, rather than spending all
 compiler-development effort on one FP rule.
 
 Continue from the completed Stock/V4/width-only/V5 local comparison, targeted
-FP characterization, one distinct Stock-versus-width-only NAB pilot, and the
-existing Cactu task without restarting completed work. The latest local result
-is documented in [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md):
-V5 and width-only produce the same NAB ELF, so dispatch at most one hardware
-run for that executable. The first FP suite attempt failed an output check; its
-partial data is excluded and preserved. The bounded readback found a target-only
-wrong result followed by a kernel Oops, but no performance sample. The revised
-suite completed and preserved its per-case failures; analyze only correct
-timing-eligible repeats, then proceed with the existing-stock versus
-width-only NAB pilot. Do not let repeated platform debugging displace the
-experiments.
+FP characterization, the single stock-versus-width-only/V5-equivalent NAB
+pilot, the memory screen and the existing Cactu task without restarting
+completed work. The latest local result is documented in
+[SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md): V5 and
+width-only produce the same NAB ELF, so do not dispatch another run for that
+executable. The first FP suite attempt failed an output check; its partial data
+is excluded and preserved. The bounded readback found a target-only wrong
+result followed by a kernel Oops, but no performance sample. The revised suite
+completed and preserved its per-case failures; analyze only correct
+timing-eligible repeats and do not spend more hardware runs debugging add/FMA
+failures. The one NAB pilot was exploratory and had one small output difference
+within the existing tolerance. Do not let repeated platform debugging displace
+cost-model development.
 
 The model can change its representation as well as numerical weights. The
 model should combine independently understood components only after their
@@ -576,7 +592,7 @@ sequentially.
 | Compiler comparison | Complete locally with stock/tune-only/V4/width-only/V5 traces; V5 and width-only are code-identical. Stage only the distinct width-only ELF for hardware. | Exact build/patch/ELF identities, correctness, costs/thresholds, generated code and documented non-cost hook reach. |
 | FP characterization | Complete. Analyze the correct multiply family across VL and 2/4/8 chains; do not debug add/FMA further without a specific later experiment. | Provenance-bound target-cycle summary, raw and adjusted rates, within-boot variability and explicit limitations. |
 | NAB performance | Width-only role-3 pilot complete; no duplicate V5 run because its ELF is identical. | 33,983,325,276 candidate invocation cycles vs 33,525,364,716 existing stock sample (+1.366%, unpaired); SPEC output tolerance passed; report as exploratory. |
-| Vector-memory model | First target screen complete (e64,m1; contiguous/strided/indexed load/store; VL1/2/4). All 18 warmups and 126 repeats passed. Neutral Saturn-only native-IFN category builds and is locally validated. | Per-case target data in `hardware_review/characterization/memory-v1/`; next compare NAB trace/ELF and split indexed from strided costing before any non-neutral coefficient. |
+| Vector-memory model | First target screen complete (e64,m1; contiguous/strided/indexed load/store; VL1/2/4). All 18 warmups and 126 repeats passed. Neutral Saturn-only native-IFN category builds and is locally validated. Private NAB diagnostics reach indexed gather at two sites; no native scatter or direct-strided IFN is demonstrated. | Per-case target data in `hardware_review/characterization/memory-v1/`; compare against the exact width-only diagnostic baseline, classify selected IFN/opcode, then isolate an indexed request-cost treatment. Keep direct-strided and segment paths separate. |
 | Arithmetic/data movement | Inspect GCC lowering/resource classes; prepare integer ALU/MUL/div, permute/slide/gather, transfer, and reduction cases incrementally. | Operation-specific assembly, VL/SEW/LMUL, dependency/throughput measurements and falsifiable cost proposals. |
 | CHIA agent workflow | Design reusable evidence/proposal/calibration records with existing CHIA build, validation and artifact tasks; keep patch publication gated. | Reproducible structural patch, independent review, per-case feedback, bounded numerical search and preserved proposal history. |
 | Cactu and measurement lane | Preserve the existing Cactu task on its worker; use the separate worker sequentially with fresh preflight and exclusive lease. | Existing task evidence preserved; each new run has a fresh identity, correctness/collection result, and clean postflight. |

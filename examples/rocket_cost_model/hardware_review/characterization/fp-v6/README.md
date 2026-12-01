@@ -94,6 +94,14 @@ loop/control cycles are amortized over more operations. The empty-loop
 control totals about 455k cycles and is a diagnostic, not a cycle-for-cycle
 shadow of the operation loop.
 
+There is no independent one-chain vector case in this suite: the one-chain
+measurements are dependent chains and include recurrence latency. Compare the
+throughput series only across independent-chain counts 2, 4, and 8. The passing
+multiply medians are consistent with throughput approaching a plateau by four
+chains for one predicted DLEN128 group. At two groups, 4-to-8 chains gets
+slower in adjusted cycles/op; this does not support an assumption that simply
+adding more independent work will hide all group cost.
+
 The one-group versus two-group split is directionally consistent with a
 DLEN128 demand effect, but is not proportional 1:2 cycle scaling. A pipelined
 FP lane can overlap work from independent chains; the two 128-bit groups of a

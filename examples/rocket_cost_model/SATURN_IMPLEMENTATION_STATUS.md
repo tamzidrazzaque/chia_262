@@ -842,3 +842,31 @@ launch. This confirms simulator progress, not application completion. Its
 18,000-second watchdog remains active, and no Cactu output, timing, or
 performance result is available yet. The preconstructed Cactu V4 stage remains
 undispatched until the baseline is collected and accepted.
+
+### December 1, 2026: width-only/V5-equivalent NAB hardware pilot
+
+The schema-2 manager compatibility issue was resolved using the reviewed
+verifier and manifest. The verifier accepted the exact staged role-3 candidate
+and audited ELF SHA-256
+`21414d6315153dc18f26da131670bbd6a108dafa4cd407e8fd3ed311b47fb427`; this is
+the same ELF as the existing V5 build, so no compiler rebuild or duplicate V5
+execution was performed.
+
+The single collected candidate pilot passed FireSim exit, the established 1%
+numerical output validator, cycle collection, and clean shutdown. Stock role 2
+sample 6 measured 33,525,364,716 workload-invocation cycles; width-only/V5 role
+3 sample 1 measured 33,983,325,276. The candidate is +457,960,560 cycles
+(+1.3660%) in this unpaired one-run comparison. Both samples use input
+`nab-test-rv256d128-current-noop-v1`, the same `cycle-exec` wrapper
+(`026a3c4f...e781dc00`), accepted AGFI `agfi-012e92467d7d2149a`, accepted
+driver, VLEN, and platform. The sample IDs differ. Whole-boot counts were
+37,599,367,577 and 38,062,468,292; these include boot/shutdown and are not the
+primary comparison.
+
+The candidate's output is not byte-identical to the stock/reference output:
+the accepted validator reports one small numeric difference within its 1%
+tolerance. Treat the timing as exploratory and do not claim a confirmed
+regression or improvement from one pair. Failed attempts remain separate from
+these successful receipts. Worker 1 passed idle postflight after this pilot.
+Fresh read-only preflight reports 3.25 GB free, below the 5-GiB threshold for
+constructing another 2-GiB guest. Worker 2's active Cactu task was not touched.
