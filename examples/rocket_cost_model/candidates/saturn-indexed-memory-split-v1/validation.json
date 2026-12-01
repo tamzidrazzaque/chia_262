@@ -1,6 +1,6 @@
 {
   "schema": "saturn-indexed-memory-split-validation-v1",
-  "status": "passed_local_synthetic_screen",
+  "status": "passed_local_screen_and_one_nab_test_correctness_run",
   "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
   "candidate_patch_sha256": "17bde884e15f56114539f608eaa83c28cd3a88e4064b4019584711587fbc8106",
   "sensitivity_patch_sha256": "d1adf0ec497c4973331173c113f3f7b61fa9f8ef12f3e4d90beda45a67456ded",
@@ -151,7 +151,149 @@
       "partial_output_directory": "validation-run"
     }
   },
-  "nab_correctness": "not run; removed from this candidate immediate validation scope. Synthetic QEMU oracle passed for both candidate coefficients.",
+  "nab_correctness": "Matched V3 and setup=1 test executables both passed the official 644.nab_s test input under QEMU; SPEC specdiff returned 0 for both and both outputs matched the reference byte-for-byte. No full/reference workload, FireSim, or performance measurement.",
+  "nab_molutil_translation_unit_diagnostic": {
+    "status": "completed_local_translation_unit_only",
+    "source_identity": {
+      "translation_unit": "SPEC 644.nab_s molutil.c",
+      "source_sha256": "bd27d63e2bedbd175ada9b0d11e44e0795941918af2cceeb8388a215870d6cf8",
+      "source_location": "line 583",
+      "raw_source_and_dumps": "private; not included in this repository"
+    },
+    "compiler_comparison": {
+      "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "target_flags": "-std=c99 -O3 -fopenmp -march=rv64gcv_zvbb -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -DSPEC -DNDEBUG -Ispecrand -Iregex-alpha -DNOPERFLIB -DNOREDUCE -DSPEC_LP64",
+      "v3": {
+        "xgcc_sha256": "cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906",
+        "cc1_sha256": "c394914d1dda0143feb541a68a90baf3f79755116f33ef40f057dcac1117e993",
+        "object_sha256": "c3c28a5323f8ecad75c1d0efcbd811bdcc27d619455c55b1acd31e987971f921",
+        "assembly_sha256": "6854befa373754d1affbb9982b849f592e33aa46d181ae545c8fcf45275e6ad6"
+      },
+      "split_neutral": {
+        "xgcc_sha256": "d54fded983ede905a12d3d3fb47b4e479dd57b6604154f408d276b17ab865114",
+        "cc1_sha256": "27efbf071eba11edb2a0d50e0e2b46a4a85007f42bcf1895b98b2d0c743b28f4",
+        "object_sha256": "302c7321c534d0a56a21a2ea303bc34a79ec75e12932662fe07532a1ce6ce542",
+        "assembly_sha256": "5b519a62865f6e1214d6eababec14809aca75de1b28fbfd51cfa44688ff091a9"
+      },
+      "split_setup_1": {
+        "xgcc_sha256": "d54fded983ede905a12d3d3fb47b4e479dd57b6604154f408d276b17ab865114",
+        "cc1_sha256": "d561ed2a9ad718395d1e825c79d65ccfcd47676387fcfb5d03bd26565c3a58a9",
+        "object_sha256": "302c7321c534d0a56a21a2ea303bc34a79ec75e12932662fe07532a1ce6ce542",
+        "assembly_sha256": "5b519a62865f6e1214d6eababec14809aca75de1b28fbfd51cfa44688ff091a9"
+      },
+      "assembly_comparison": "V3, neutral split, and setup=1 assembly are identical after removing only the GCC .ident line. The V3 hash matches the previously saved V3 assembly receipt. The same 43 vectorized/missed loop diagnostic records occurred in all three compiles."
+    },
+    "indexed_gather_site": {
+      "source_location": "molutil.c:583",
+      "gimple_operation": "MASK_LEN_GATHER_LOAD",
+      "vectorizer_mode_attempt": "RVVMF8QI",
+      "request_count": 4,
+      "request_cost_v3": 8,
+      "request_cost_neutral_split": 8,
+      "setup_count_neutral_split": 1,
+      "setup_cost_neutral_split": 0,
+      "request_cost_setup_1": 8,
+      "setup_count_setup_1": 1,
+      "setup_cost_setup_1": 1,
+      "body_cost_v3_and_neutral_split": 12,
+      "body_cost_setup_1": 13,
+      "runtime_profitability_threshold_v3_neutral_setup_1": 8,
+      "static_profitability_threshold_v3_and_neutral_split": 20,
+      "static_profitability_threshold_setup_1": 24,
+      "decision": "The loop remained vectorized with variable-length vectors in all three compiles; setup=1 changed the static threshold but did not change this site's generated code."
+    },
+    "regcomp_diagnostic": {
+      "status": "completed_local_translation_unit_only",
+      "source_identity": {
+        "translation_unit": "SPEC 644.nab_s regex-alpha/regcomp.c",
+        "source_sha256": "2850ea78c30bf38d3e862c1d43d24fbd36b7099effcd154a1eef67d3695ff711",
+        "raw_source_and_dumps": "private; not included in this repository"
+      },
+      "compiler_comparison": {
+        "same_target_flags_as_molutil": true,
+        "v3_object_sha256": "10ec3db69a3b105463528ff374b10f2b6a931909260fd60f523366af9c016025",
+        "neutral_object_sha256": "edf0c081b7a00b16adae7b94c240dd362aeb85b47805e8c375aeafd1c8580bbc",
+        "setup_1_object_sha256": "6974983b2c87fd1a06b320e74a6c2373a4f3d846e2cd5340ba3ba4afac891079",
+        "v3_assembly_sha256": "633b0bdbb3c56fbe1c00b51127021ad85e8dc551e8e0d157dd3e36c2e780103b",
+        "neutral_assembly_sha256": "9c44db97035882c7bd701c5e0a0b86c5e930397a1df4140cb9d980fe53de94aa",
+        "setup_1_assembly_sha256": "1263cfab0f356ddd8c477a844d8d39779dc6e252511f5351c37a3361a4319492",
+        "normalized_v3_assembly_sha256": "c104711e51eee04cee8e2d5015e7999cbb30e72fa0f8e5cd7bead0e8dc113d0c",
+        "normalized_neutral_assembly_sha256": "c104711e51eee04cee8e2d5015e7999cbb30e72fa0f8e5cd7bead0e8dc113d0c",
+        "normalized_setup_1_assembly_sha256": "5762e93e361dede46eb655a89e1fbcbeb1f5311bb3a3566245c157c54cbc01f4",
+        "assembly_delta": "V3 and neutral split match after excluding only .ident. Setup=1 changes exactly one instruction in p_bracket; all other instructions/functions match."
+      },
+      "indexed_gather_sites": [
+        {
+          "source_location": "regcomp.c:1121",
+          "estimated_full_width_request_count": 8,
+          "v3_request_cost": 16,
+          "neutral_setup_count_cost": "1 setup record at cost 0; 8 request records at cost 16",
+          "setup_1_setup_count_cost": "1 setup record at cost 1; 8 request records at cost 16",
+          "v3_and_neutral_body_cost": 22,
+          "setup_1_body_cost": 23,
+          "v3_and_neutral_runtime_static_threshold": "14 / 15",
+          "setup_1_runtime_static_threshold": "15 / 15",
+          "mode_attempt": "RVVMF4QI",
+          "generated_guard": "In p_bracket the scalar trip-count check changes from n-1 > 12 to n-1 > 13, matching the runtime threshold change 14 to 15. The loop remains vectorized."
+        },
+        {
+          "source_location": "regcomp.c:1121",
+          "estimated_full_width_request_count": 4,
+          "v3_request_cost": 8,
+          "neutral_setup_count_cost": "1 setup record at cost 0; 4 request records at cost 8",
+          "setup_1_setup_count_cost": "1 setup record at cost 1; 4 request records at cost 8",
+          "v3_and_neutral_runtime_static_threshold": "12 / 12",
+          "setup_1_runtime_static_threshold": "15 / 16",
+          "mode_attempt": "RVVMF8QI",
+          "generated_guard": "No additional function-level instruction difference was observed for this alternate mode attempt."
+        }
+      ],
+      "decision_and_limits": "The setup=1 sensitivity changes the p_bracket profitability guard immediate from 12 to 13; no vectorization legality or loop-mode decision changed. All 20 objects were compiled for each variant, instruction disassembly differs only in regcomp.o, and both linked test executables passed the same official test-size QEMU/specdiff check. No full reference workload, FireSim run, or performance measurement occurred."
+    },
+    "scope_and_limits": "Matched full 20-object compile/link and one official test-size QEMU/specdiff run for V3 and setup=1. No full reference workload, FireSim run, or performance measurement.",
+    "full_object_and_qemu_correctness_check": {
+      "status": "passed_one_official_test_input_and_output_check",
+      "comparison_method": "Compiled all 20 C translation units with exact role flags under V3 and setup=1, inspected disassembly, linked the setup=1 object set, ran the official SPEC test input under QEMU, and compared against the official reference with SPEC specdiff.",
+      "object_set": {
+        "translation_unit_count": 20,
+        "raw_object_hashes_differ_count": 20,
+        "raw_object_hash_difference_explanation": "The two GCC builds have different pkgversion metadata, so object file hashes differ even for unchanged code.",
+        "instruction_disassembly_identical_count": 19,
+        "only_instruction_disassembly_delta": "regex-alpha/regcomp.o, p_bracket guard immediate 12 to 13; this matches the focused regcomp diagnostic.",
+        "no_other_codegen_deltas": true
+      },
+      "qemu_test": {
+        "candidate_executable_sha256": "821f0b53e1285830056b3c5c5ed79861907321e27f9d59ccd86e576d328ee04f",
+        "link_driver": "existing RV64 toolchain GCC used for link only; no source compilation",
+        "link_driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+        "qemu_version": "8.2.2",
+        "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+        "qemu_cpu": "rv64,v=true,vlen=256,elen=64",
+        "official_input_arguments": "hkrdenq 1930344093 1000",
+        "official_test_input_sha256": {
+          "hkrdenq.pdb": "949eaab83e7a41af1c8853aa1b3ced612438fc9bc071e8f1bf19e59c31d928ee",
+          "hkrdenq.prm": "bdf8a69346a6e84505c424649a83588b6df46178217e869d58396a97be47435b"
+        },
+        "qemu_exit_status": 0,
+        "specdiff_exit_status": 0,
+        "output_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+        "official_reference_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+        "output_matches_reference_byte_for_byte": true,
+        "v3_control": {
+          "executable_sha256": "ae284601eeb7d085757f94ee1c3c8929df4c968b7a14d8fd7c4f27c92b87ef43",
+          "construction": "Linked the already compiled V3 20-object set with the same link driver, flags, and libraries; no source recompilation.",
+          "qemu_exit_status": 0,
+          "specdiff_exit_status": 0,
+          "output_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+          "official_reference_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+          "output_matches_reference_byte_for_byte": true
+        },
+        "paired_control_conditions": "V3 control and setup=1 used the same two official test input files, invocation arguments, QEMU binary/CPU, and SPEC specdiff reference."
+      },
+      "limits": "This is one SPEC test-size QEMU correctness check, not a hardware timing or performance result. No FireSim dispatch or full reference workload was run."
+    },
+    "decision_and_limits": "The setup=1 sensitivity changes the p_bracket profitability guard immediate from 12 to 13; no vectorization legality or loop-mode decision changed. All 20 objects were compiled for each variant, disassembly differs only in regcomp.o, and both linked test executables passed one official test-size input under QEMU/specdiff. No full reference workload or FireSim timing run occurred."
+  },
   "hardware": "not run; no FireSim/worker access.",
   "sensitivity_source_hashes": {
     "neutral_v3_plus_split_riscv_cc_sha256": "6533b4ba2ffcc2846ee11d16ddc722b226e61683d6eec00c484b96aefccf83f4",

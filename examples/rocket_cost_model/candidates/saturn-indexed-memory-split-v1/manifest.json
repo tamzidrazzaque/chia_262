@@ -34,7 +34,7 @@
       "base_v3_sha256": "1ddb4c778936e118eee48702f13f394c0ef03d90bac5b4889ce8dbb4b6a6384a"
     }
   ],
-  "validation_status": "passed_local_synthetic_screen",
+  "validation_status": "passed_synthetic_and_NAB_test_input_correctness_screen",
   "hardware": "not run",
   "base_v3_compiler_sha256": "cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906",
   "base_width_only_compiler_sha256": "75b8c7996abb97818220f316978f43996fc7b62c10d6ab20c2933943505fa7a3",
