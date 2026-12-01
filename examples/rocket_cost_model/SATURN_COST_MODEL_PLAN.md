@@ -24,10 +24,15 @@ the target with clean guest power-down. It produced the expected 481 CSV rows:
 checks and 35 were skipped after five vector warmup failures. All vector rows
 reported the requested VL. Add and FMA account for the reported value failures;
 vector multiply had none. Only the 205 correctness-passing eligible repeats
-are candidates for per-case preliminary timing, and those summaries are still
-being checked. The 4,542,797,492 target cycles are whole-run cycles, not
+contribute to per-case summaries; do not pool failed configurations. In
+correct vector multiply runs, four-chain adjusted median cycles/vector-op were
+0.965 at VL1/2 and 1.458 at VL3/4, qualitatively tracking the predicted one
+versus two DLEN128 groups. This is one-run preliminary evidence, not a GCC cost
+unit conversion. The 4,542,797,492 target cycles are whole-run cycles, not
 application or microbenchmark timing. The accepted image/driver/kernel remain
 unchanged. See
+[hardware_review/characterization/fp-v6/README.md](hardware_review/characterization/fp-v6/README.md)
+for the sanitized per-case record. See
 [SATURN_IMPLEMENTATION_STATUS.md](SATURN_IMPLEMENTATION_STATUS.md) and
 [SATURN_V5_LOCAL_COMPARISON.md](SATURN_V5_LOCAL_COMPARISON.md) for evidence.
 

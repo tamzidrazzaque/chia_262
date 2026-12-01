@@ -1,0 +1,2735 @@
+{
+  "schema": "saturn-fp-v6-sanitized-characterization-v1",
+  "run": {
+    "attempt_id": "fp-rvv-microbench-v6-20261201-003",
+    "guest_run_id": "2026-12-01-08-16-22-J1HEO258QZHUE13J",
+    "hardware_image_agfi": "agfi-012e92467d7d2149a",
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "benchmark_binary_sha256": "68c5da320b91e49cc37bc6f4043abca2831504779a999c1eb5ce862951d061ae",
+    "cycle_source": "saturn-rdcycle",
+    "summary_sha256": "aa8c51e36bed39cfaa82b18490e4b6daaf32f21c883cd2822ae12b58d88134b8",
+    "raw_csv_sha256": "41d44af0ecd99c0155ec02be77fc805c3d1fe48a4ec9f58366aaff2851e0e2c0",
+    "raw_uart_sha256": "3ecb9edde5ed59cf8f440a854e333dc71ab170b9ff9f4784c87915ac368c98c9",
+    "firesim_exit_code": 0,
+    "guest_status_marker": "FP_MICROBENCH_EXIT_STATUS=4",
+    "clean_powerdown_marker": "reboot: Power down",
+    "whole_boot_cycles": 4542797492,
+    "worker_idle_after": true
+  },
+  "counts": {
+    "cases": 60,
+    "failed_repeat_checks": 180,
+    "scalar_passed": 84,
+    "scalar_failed": 0,
+    "vector_passed": 121,
+    "vector_failed": 180,
+    "vector_skipped_after_warmup_failure": 35
+  },
+  "cases": [
+    {
+      "kind": "scalar",
+      "operation": "add",
+      "requested_vl": null,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1347515.0,
+          "min": 1212872.0,
+          "max": 1348500.0,
+          "mad": 985.0
+        },
+        "control_cycles": {
+          "median": 450638.0,
+          "min": 400041.0,
+          "max": 470491.0,
+          "mad": 7191.0
+        },
+        "adjusted_cycles": {
+          "median": 882471.0,
+          "min": 755043.0,
+          "max": 900870.0,
+          "mad": 18399.0
+        },
+        "raw_cycles_per_op": {
+          "median": 6.737575,
+          "min": 6.06436,
+          "max": 6.7425,
+          "mad": 0.004925000000000068
+        },
+        "adjusted_cycles_per_op": {
+          "median": 4.412355,
+          "min": 3.775215,
+          "max": 4.50435,
+          "mad": 0.09199499999999983
+        },
+        "raw_cycles_per_element": {
+          "median": 6.737575,
+          "min": 6.06436,
+          "max": 6.7425,
+          "mad": 0.004925000000000068
+        },
+        "adjusted_cycles_per_element": {
+          "median": 4.412355,
+          "min": 3.775215,
+          "max": 4.50435,
+          "mad": 0.09199499999999983
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "add",
+      "requested_vl": null,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1239330.0,
+          "min": 1200012.0,
+          "max": 1271472.0,
+          "mad": 26684.0
+        },
+        "control_cycles": {
+          "median": 457916.0,
+          "min": 400022.0,
+          "max": 463623.0,
+          "mad": 5707.0
+        },
+        "adjusted_cycles": {
+          "median": 775707.0,
+          "min": 741770.0,
+          "max": 871450.0,
+          "mad": 33937.0
+        },
+        "raw_cycles_per_op": {
+          "median": 3.098325,
+          "min": 3.00003,
+          "max": 3.17868,
+          "mad": 0.06671000000000005
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.9392675,
+          "min": 1.854425,
+          "max": 2.178625,
+          "mad": 0.08484249999999993
+        },
+        "raw_cycles_per_element": {
+          "median": 3.098325,
+          "min": 3.00003,
+          "max": 3.17868,
+          "mad": 0.06671000000000005
+        },
+        "adjusted_cycles_per_element": {
+          "median": 1.9392675,
+          "min": 1.854425,
+          "max": 2.178625,
+          "mad": 0.08484249999999993
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "add",
+      "requested_vl": null,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1239523.0,
+          "min": 1200015.0,
+          "max": 1271580.0,
+          "mad": 26350.0
+        },
+        "control_cycles": {
+          "median": 458118.0,
+          "min": 400024.0,
+          "max": 463849.0,
+          "mad": 5731.0
+        },
+        "adjusted_cycles": {
+          "median": 775674.0,
+          "min": 741594.0,
+          "max": 871556.0,
+          "mad": 34080.0
+        },
+        "raw_cycles_per_op": {
+          "median": 1.54940375,
+          "min": 1.50001875,
+          "max": 1.589475,
+          "mad": 0.032937500000000064
+        },
+        "adjusted_cycles_per_op": {
+          "median": 0.9695925,
+          "min": 0.9269925,
+          "max": 1.089445,
+          "mad": 0.04259999999999997
+        },
+        "raw_cycles_per_element": {
+          "median": 1.54940375,
+          "min": 1.50001875,
+          "max": 1.589475,
+          "mad": 0.032937500000000064
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.9695925,
+          "min": 0.9269925,
+          "max": 1.089445,
+          "mad": 0.04259999999999997
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "add",
+      "requested_vl": null,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 2039422.0,
+          "min": 2000043.0,
+          "max": 2074803.0,
+          "mad": 26405.0
+        },
+        "control_cycles": {
+          "median": 457793.0,
+          "min": 400028.0,
+          "max": 463560.0,
+          "mad": 5767.0
+        },
+        "adjusted_cycles": {
+          "median": 1575862.0,
+          "min": 1542126.0,
+          "max": 1674748.0,
+          "mad": 33736.0
+        },
+        "raw_cycles_per_op": {
+          "median": 1.27463875,
+          "min": 1.250026875,
+          "max": 1.296751875,
+          "mad": 0.016503125000000063
+        },
+        "adjusted_cycles_per_op": {
+          "median": 0.98491375,
+          "min": 0.96382875,
+          "max": 1.0467175,
+          "mad": 0.02108500000000002
+        },
+        "raw_cycles_per_element": {
+          "median": 1.27463875,
+          "min": 1.250026875,
+          "max": 1.296751875,
+          "mad": 0.016503125000000063
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.98491375,
+          "min": 0.96382875,
+          "max": 1.0467175,
+          "mad": 0.02108500000000002
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "fma",
+      "requested_vl": null,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1239279.0,
+          "min": 1200010.0,
+          "max": 1257839.0,
+          "mad": 18560.0
+        },
+        "control_cycles": {
+          "median": 457901.0,
+          "min": 400021.0,
+          "max": 471872.0,
+          "mad": 13971.0
+        },
+        "adjusted_cycles": {
+          "median": 775650.0,
+          "min": 728151.0,
+          "max": 857802.0,
+          "mad": 47499.0
+        },
+        "raw_cycles_per_op": {
+          "median": 6.196395,
+          "min": 6.00005,
+          "max": 6.289195,
+          "mad": 0.09280000000000044
+        },
+        "adjusted_cycles_per_op": {
+          "median": 3.87825,
+          "min": 3.640755,
+          "max": 4.28901,
+          "mad": 0.237495
+        },
+        "raw_cycles_per_element": {
+          "median": 6.196395,
+          "min": 6.00005,
+          "max": 6.289195,
+          "mad": 0.09280000000000044
+        },
+        "adjusted_cycles_per_element": {
+          "median": 3.87825,
+          "min": 3.640755,
+          "max": 4.28901,
+          "mad": 0.237495
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "fma",
+      "requested_vl": null,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1239266.0,
+          "min": 1200032.0,
+          "max": 1270959.0,
+          "mad": 26660.0
+        },
+        "control_cycles": {
+          "median": 457977.0,
+          "min": 400022.0,
+          "max": 471840.0,
+          "mad": 13863.0
+        },
+        "adjusted_cycles": {
+          "median": 775847.0,
+          "min": 728203.0,
+          "max": 870937.0,
+          "mad": 47644.0
+        },
+        "raw_cycles_per_op": {
+          "median": 3.098165,
+          "min": 3.00008,
+          "max": 3.1773975,
+          "mad": 0.06664999999999965
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.9396175,
+          "min": 1.8205075,
+          "max": 2.1773425,
+          "mad": 0.11911000000000005
+        },
+        "raw_cycles_per_element": {
+          "median": 3.098165,
+          "min": 3.00008,
+          "max": 3.1773975,
+          "mad": 0.06664999999999965
+        },
+        "adjusted_cycles_per_element": {
+          "median": 1.9396175,
+          "min": 1.8205075,
+          "max": 2.1773425,
+          "mad": 0.11911000000000005
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "fma",
+      "requested_vl": null,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1239399.0,
+          "min": 1200041.0,
+          "max": 1271097.0,
+          "mad": 26526.0
+        },
+        "control_cycles": {
+          "median": 458150.0,
+          "min": 400027.0,
+          "max": 474084.0,
+          "mad": 15934.0
+        },
+        "adjusted_cycles": {
+          "median": 775821.0,
+          "min": 725984.0,
+          "max": 871033.0,
+          "mad": 49837.0
+        },
+        "raw_cycles_per_op": {
+          "median": 1.54924875,
+          "min": 1.50005125,
+          "max": 1.58887125,
+          "mad": 0.03315750000000017
+        },
+        "adjusted_cycles_per_op": {
+          "median": 0.96977625,
+          "min": 0.90748,
+          "max": 1.08879125,
+          "mad": 0.06229625000000005
+        },
+        "raw_cycles_per_element": {
+          "median": 1.54924875,
+          "min": 1.50005125,
+          "max": 1.58887125,
+          "mad": 0.03315750000000017
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.96977625,
+          "min": 0.90748,
+          "max": 1.08879125,
+          "mad": 0.06229625000000005
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "fma",
+      "requested_vl": null,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 2036458.0,
+          "min": 2000046.0,
+          "max": 2072054.0,
+          "mad": 24002.0
+        },
+        "control_cycles": {
+          "median": 457793.0,
+          "min": 400028.0,
+          "max": 466599.0,
+          "mad": 8806.0
+        },
+        "adjusted_cycles": {
+          "median": 1569859.0,
+          "min": 1542067.0,
+          "max": 1672026.0,
+          "mad": 27792.0
+        },
+        "raw_cycles_per_op": {
+          "median": 1.27278625,
+          "min": 1.25002875,
+          "max": 1.29503375,
+          "mad": 0.015001250000000077
+        },
+        "adjusted_cycles_per_op": {
+          "median": 0.981161875,
+          "min": 0.963791875,
+          "max": 1.04501625,
+          "mad": 0.017369999999999997
+        },
+        "raw_cycles_per_element": {
+          "median": 1.27278625,
+          "min": 1.25002875,
+          "max": 1.29503375,
+          "mad": 0.015001250000000077
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.981161875,
+          "min": 0.963791875,
+          "max": 1.04501625,
+          "mad": 0.017369999999999997
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "mul",
+      "requested_vl": null,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1252660.0,
+          "min": 1200004.0,
+          "max": 1271475.0,
+          "mad": 18815.0
+        },
+        "control_cycles": {
+          "median": 457674.0,
+          "min": 400035.0,
+          "max": 463762.0,
+          "mad": 6088.0
+        },
+        "adjusted_cycles": {
+          "median": 788898.0,
+          "min": 742060.0,
+          "max": 871434.0,
+          "mad": 46838.0
+        },
+        "raw_cycles_per_op": {
+          "median": 6.2633,
+          "min": 6.00002,
+          "max": 6.357375,
+          "mad": 0.09407500000000013
+        },
+        "adjusted_cycles_per_op": {
+          "median": 3.94449,
+          "min": 3.7103,
+          "max": 4.35717,
+          "mad": 0.2341899999999999
+        },
+        "raw_cycles_per_element": {
+          "median": 6.2633,
+          "min": 6.00002,
+          "max": 6.357375,
+          "mad": 0.09407500000000013
+        },
+        "adjusted_cycles_per_element": {
+          "median": 3.94449,
+          "min": 3.7103,
+          "max": 4.35717,
+          "mad": 0.2341899999999999
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "mul",
+      "requested_vl": null,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1252578.0,
+          "min": 1200009.0,
+          "max": 1270858.0,
+          "mad": 18280.0
+        },
+        "control_cycles": {
+          "median": 457812.0,
+          "min": 400022.0,
+          "max": 463542.0,
+          "mad": 5730.0
+        },
+        "adjusted_cycles": {
+          "median": 789036.0,
+          "min": 741996.0,
+          "max": 870836.0,
+          "mad": 47040.0
+        },
+        "raw_cycles_per_op": {
+          "median": 3.131445,
+          "min": 3.0000225,
+          "max": 3.177145,
+          "mad": 0.045700000000000074
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.97259,
+          "min": 1.85499,
+          "max": 2.17709,
+          "mad": 0.11760000000000015
+        },
+        "raw_cycles_per_element": {
+          "median": 3.131445,
+          "min": 3.0000225,
+          "max": 3.177145,
+          "mad": 0.045700000000000074
+        },
+        "adjusted_cycles_per_element": {
+          "median": 1.97259,
+          "min": 1.85499,
+          "max": 2.17709,
+          "mad": 0.11760000000000015
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "mul",
+      "requested_vl": null,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1252829.0,
+          "min": 1200025.0,
+          "max": 1271409.0,
+          "mad": 18580.0
+        },
+        "control_cycles": {
+          "median": 458170.0,
+          "min": 400027.0,
+          "max": 463844.0,
+          "mad": 5674.0
+        },
+        "adjusted_cycles": {
+          "median": 788985.0,
+          "min": 740944.0,
+          "max": 871357.0,
+          "mad": 48041.0
+        },
+        "raw_cycles_per_op": {
+          "median": 1.56603625,
+          "min": 1.50003125,
+          "max": 1.58926125,
+          "mad": 0.02322500000000005
+        },
+        "adjusted_cycles_per_op": {
+          "median": 0.98623125,
+          "min": 0.92618,
+          "max": 1.08919625,
+          "mad": 0.06005125
+        },
+        "raw_cycles_per_element": {
+          "median": 1.56603625,
+          "min": 1.50003125,
+          "max": 1.58926125,
+          "mad": 0.02322500000000005
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.98623125,
+          "min": 0.92618,
+          "max": 1.08919625,
+          "mad": 0.06005125
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "scalar",
+      "operation": "mul",
+      "requested_vl": null,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": null,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 2057969.0,
+          "min": 2000025.0,
+          "max": 2071481.0,
+          "mad": 13512.0
+        },
+        "control_cycles": {
+          "median": 457769.0,
+          "min": 400022.0,
+          "max": 463077.0,
+          "mad": 5308.0
+        },
+        "adjusted_cycles": {
+          "median": 1598296.0,
+          "min": 1542172.0,
+          "max": 1671459.0,
+          "mad": 56040.0
+        },
+        "raw_cycles_per_op": {
+          "median": 1.286230625,
+          "min": 1.250015625,
+          "max": 1.294675625,
+          "mad": 0.008445000000000036
+        },
+        "adjusted_cycles_per_op": {
+          "median": 0.998935,
+          "min": 0.9638575,
+          "max": 1.044661875,
+          "mad": 0.03502499999999997
+        },
+        "raw_cycles_per_element": {
+          "median": 1.286230625,
+          "min": 1.250015625,
+          "max": 1.294675625,
+          "mad": 0.008445000000000036
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.998935,
+          "min": 0.9638575,
+          "max": 1.044661875,
+          "mad": 0.03502499999999997
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 1,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 2,
+      "failed_repeats": 5,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 2,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1046782.5,
+          "min": 1000019.0,
+          "max": 1093546.0,
+          "mad": 46763.5
+        },
+        "control_cycles": {
+          "median": 458975.5,
+          "min": 400019.0,
+          "max": 517932.0,
+          "mad": 58956.5
+        },
+        "adjusted_cycles": {
+          "median": 587807.0,
+          "min": 482087.0,
+          "max": 693527.0,
+          "mad": 105720.0
+        },
+        "raw_cycles_per_op": {
+          "median": 5.233912500000001,
+          "min": 5.000095,
+          "max": 5.46773,
+          "mad": 0.23381750000000023
+        },
+        "adjusted_cycles_per_op": {
+          "median": 2.939035,
+          "min": 2.410435,
+          "max": 3.467635,
+          "mad": 0.5286
+        },
+        "raw_cycles_per_element": {
+          "median": 5.233912500000001,
+          "min": 5.000095,
+          "max": 5.46773,
+          "mad": 0.23381750000000023
+        },
+        "adjusted_cycles_per_element": {
+          "median": 2.939035,
+          "min": 2.410435,
+          "max": 3.467635,
+          "mad": 0.5286
+        }
+      },
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086ad000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 2,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a3800000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a3800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 3,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086af800000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086af800000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086af800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 4,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 1,
+      "failed_repeats": 6,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "timing_eligible_samples": 1,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1115790.0,
+          "min": 1115790.0,
+          "max": 1115790.0,
+          "mad": 0.0
+        },
+        "control_cycles": {
+          "median": 450847.0,
+          "min": 450847.0,
+          "max": 450847.0,
+          "mad": 0.0
+        },
+        "adjusted_cycles": {
+          "median": 664943.0,
+          "min": 664943.0,
+          "max": 664943.0,
+          "mad": 0.0
+        },
+        "raw_cycles_per_op": {
+          "median": 5.57895,
+          "min": 5.57895,
+          "max": 5.57895,
+          "mad": 0.0
+        },
+        "adjusted_cycles_per_op": {
+          "median": 3.324715,
+          "min": 3.324715,
+          "max": 3.324715,
+          "mad": 0.0
+        },
+        "raw_cycles_per_element": {
+          "median": 1.3947375,
+          "min": 1.3947375,
+          "max": 1.3947375,
+          "mad": 0.0
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.83117875,
+          "min": 0.83117875,
+          "max": 0.83117875,
+          "mad": 0.0
+        }
+      },
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086af000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086af000000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086af000000000;value_mismatch_chain_0_lane_3_expected_41086a0800000000_actual_41086af000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086ad800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a4800000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a8000000000;value_mismatch_chain_2_lane_0_expected_41086a0800000000_actual_41086a8000000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_41086a4800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "warmup_treatment_output_failed",
+      "planned_repeats": 7,
+      "attempted_repeats": 0,
+      "passed_repeats": 0,
+      "failed_repeats": 0,
+      "skipped_repeats": 7,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_408f480000000000_actual_408f500000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a7800000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a7800000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a2000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a9000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a9000000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_1_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_41086a8800000000;value_mismatch_chain_3_lane_1_expected_41086a0800000000_actual_41086a8800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086aa000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086aa000000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_2_lane_0_expected_41086a0800000000_actual_41086aa000000000;value_mismatch_chain_2_lane_1_expected_41086a0800000000_actual_41086aa000000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_3_lane_1_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_4_lane_0_expected_41086a0800000000_actual_41086a9000000000;value_mismatch_chain_4_lane_1_expected_41086a0800000000_actual_41086a9000000000;value_mismatch_chain_5_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_5_lane_1_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_6_lane_0_expected_41086a0800000000_actual_41086a9000000000;value_mismatch_chain_6_lane_1_expected_41086a0800000000_actual_41086a9000000000;value_mismatch_chain_7_lane_0_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_7_lane_1_expected_41086a0800000000_actual_41086a1000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a8000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a8000000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086a8000000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_1_lane_2_expected_41086a0800000000_actual_41086a1800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086ab000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086ab000000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086ab000000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a5000000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a5000000000;value_mismatch_chain_1_lane_2_expected_41086a0800000000_actual_41086a5000000000;value_mismatch_chain_2_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_1_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_2_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_41086a6800000000;value_mismatch_chain_3_lane_1_expected_41086a0800000000_actual_41086a6800000000;value_mismatch_chain_3_lane_2_expected_41086a0800000000_actual_41086a6800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "warmup_treatment_output_failed",
+      "planned_repeats": 7,
+      "attempted_repeats": 0,
+      "passed_repeats": 0,
+      "failed_repeats": 0,
+      "skipped_repeats": 7,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_2_lane_0_expected_408f480000000000_actual_408f400000000000;value_mismatch_chain_2_lane_1_expected_408f480000000000_actual_408f400000000000;value_mismatch_chain_2_lane_2_expected_408f480000000000_actual_408f400000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 1,
+      "failed_repeats": 6,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "timing_eligible_samples": 1,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1123206.0,
+          "min": 1123206.0,
+          "max": 1123206.0,
+          "mad": 0.0
+        },
+        "control_cycles": {
+          "median": 450690.0,
+          "min": 450690.0,
+          "max": 450690.0,
+          "mad": 0.0
+        },
+        "adjusted_cycles": {
+          "median": 672516.0,
+          "min": 672516.0,
+          "max": 672516.0,
+          "mad": 0.0
+        },
+        "raw_cycles_per_op": {
+          "median": 2.808015,
+          "min": 2.808015,
+          "max": 2.808015,
+          "mad": 0.0
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.68129,
+          "min": 1.68129,
+          "max": 1.68129,
+          "mad": 0.0
+        },
+        "raw_cycles_per_element": {
+          "median": 0.70200375,
+          "min": 0.70200375,
+          "max": 0.70200375,
+          "mad": 0.0
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.4203225,
+          "min": 0.4203225,
+          "max": 0.4203225,
+          "mad": 0.0
+        }
+      },
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086b6000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086b6000000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086b6000000000;value_mismatch_chain_0_lane_3_expected_41086a0800000000_actual_41086b6000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_0_lane_3_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_1_lane_2_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_1_lane_3_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_1_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_2_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_3_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_3_lane_1_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_3_lane_2_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_3_lane_3_expected_41086a0800000000_actual_41086a2000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "add",
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "warmup_treatment_output_failed",
+      "planned_repeats": 7,
+      "attempted_repeats": 0,
+      "passed_repeats": 0,
+      "failed_repeats": 0,
+      "skipped_repeats": 7,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_4_lane_0_expected_408f480000000000_actual_408f500000000000;value_mismatch_chain_4_lane_1_expected_408f480000000000_actual_408f500000000000;value_mismatch_chain_4_lane_2_expected_408f480000000000_actual_408f500000000000;value_mismatch_chain_4_lane_3_expected_408f480000000000_actual_408f500000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 1,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a4800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 2,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 2,
+      "failed_repeats": 5,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 2,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1066271.5,
+          "min": 1060105.0,
+          "max": 1072438.0,
+          "mad": 6166.5
+        },
+        "control_cycles": {
+          "median": 465686.5,
+          "min": 458987.0,
+          "max": 472386.0,
+          "mad": 6699.5
+        },
+        "adjusted_cycles": {
+          "median": 600585.0,
+          "min": 587719.0,
+          "max": 613451.0,
+          "mad": 12866.0
+        },
+        "raw_cycles_per_op": {
+          "median": 5.3313575,
+          "min": 5.300525,
+          "max": 5.36219,
+          "mad": 0.03083249999999982
+        },
+        "adjusted_cycles_per_op": {
+          "median": 3.002925,
+          "min": 2.938595,
+          "max": 3.067255,
+          "mad": 0.06433
+        },
+        "raw_cycles_per_element": {
+          "median": 2.66567875,
+          "min": 2.6502625,
+          "max": 2.681095,
+          "mad": 0.01541624999999991
+        },
+        "adjusted_cycles_per_element": {
+          "median": 1.5014625,
+          "min": 1.4692975,
+          "max": 1.5336275,
+          "mad": 0.032165
+        }
+      },
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086ab000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086ab000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 3,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 1,
+      "failed_repeats": 6,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 1,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1089969.0,
+          "min": 1089969.0,
+          "max": 1089969.0,
+          "mad": 0.0
+        },
+        "control_cycles": {
+          "median": 452659.0,
+          "min": 452659.0,
+          "max": 452659.0,
+          "mad": 0.0
+        },
+        "adjusted_cycles": {
+          "median": 637310.0,
+          "min": 637310.0,
+          "max": 637310.0,
+          "mad": 0.0
+        },
+        "raw_cycles_per_op": {
+          "median": 5.449845,
+          "min": 5.449845,
+          "max": 5.449845,
+          "mad": 0.0
+        },
+        "adjusted_cycles_per_op": {
+          "median": 3.18655,
+          "min": 3.18655,
+          "max": 3.18655,
+          "mad": 0.0
+        },
+        "raw_cycles_per_element": {
+          "median": 1.816615,
+          "min": 1.816615,
+          "max": 1.816615,
+          "mad": 0.0
+        },
+        "adjusted_cycles_per_element": {
+          "median": 1.062183333,
+          "min": 1.062183333,
+          "max": 1.062183333,
+          "mad": 0.0
+        }
+      },
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086a1000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 4,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 1,
+      "failed_repeats": 6,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "timing_eligible_samples": 1,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1131069.0,
+          "min": 1131069.0,
+          "max": 1131069.0,
+          "mad": 0.0
+        },
+        "control_cycles": {
+          "median": 450455.0,
+          "min": 450455.0,
+          "max": 450455.0,
+          "mad": 0.0
+        },
+        "adjusted_cycles": {
+          "median": 680614.0,
+          "min": 680614.0,
+          "max": 680614.0,
+          "mad": 0.0
+        },
+        "raw_cycles_per_op": {
+          "median": 5.655345,
+          "min": 5.655345,
+          "max": 5.655345,
+          "mad": 0.0
+        },
+        "adjusted_cycles_per_op": {
+          "median": 3.40307,
+          "min": 3.40307,
+          "max": 3.40307,
+          "mad": 0.0
+        },
+        "raw_cycles_per_element": {
+          "median": 1.41383625,
+          "min": 1.41383625,
+          "max": 1.41383625,
+          "mad": 0.0
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.8507675,
+          "min": 0.8507675,
+          "max": 0.8507675,
+          "mad": 0.0
+        }
+      },
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_0_lane_3_expected_41086a0800000000_actual_41086a1000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 1,
+      "failed_repeats": 6,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 1,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1060381.0,
+          "min": 1060381.0,
+          "max": 1060381.0,
+          "mad": 0.0
+        },
+        "control_cycles": {
+          "median": 458313.0,
+          "min": 458313.0,
+          "max": 458313.0,
+          "mad": 0.0
+        },
+        "adjusted_cycles": {
+          "median": 602068.0,
+          "min": 602068.0,
+          "max": 602068.0,
+          "mad": 0.0
+        },
+        "raw_cycles_per_op": {
+          "median": 2.6509525,
+          "min": 2.6509525,
+          "max": 2.6509525,
+          "mad": 0.0
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.50517,
+          "min": 1.50517,
+          "max": 1.50517,
+          "mad": 0.0
+        },
+        "raw_cycles_per_element": {
+          "median": 2.6509525,
+          "min": 2.6509525,
+          "max": 2.6509525,
+          "mad": 0.0
+        },
+        "adjusted_cycles_per_element": {
+          "median": 1.50517,
+          "min": 1.50517,
+          "max": 1.50517,
+          "mad": 0.0
+        }
+      },
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a6000000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086ab000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a9800000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_2_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_41086af000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a7000000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a3800000000;value_mismatch_chain_2_lane_0_expected_41086a0800000000_actual_41086a9000000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_41086a3000000000;value_mismatch_chain_4_lane_0_expected_41086a0800000000_actual_41086a7800000000;value_mismatch_chain_5_lane_0_expected_41086a0800000000_actual_41086a3000000000;value_mismatch_chain_6_lane_0_expected_41086a0800000000_actual_41086a9800000000;value_mismatch_chain_7_lane_0_expected_41086a0800000000_actual_41086a2800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a6000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a6000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a2800000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a2800000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a7800000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a7800000000;value_mismatch_chain_2_lane_0_expected_41086a0800000000_actual_41086a3800000000;value_mismatch_chain_2_lane_1_expected_41086a0800000000_actual_41086a3800000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_41086a6000000000;value_mismatch_chain_3_lane_1_expected_41086a0800000000_actual_41086a6000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "warmup_treatment_output_failed",
+      "planned_repeats": 7,
+      "attempted_repeats": 0,
+      "passed_repeats": 0,
+      "failed_repeats": 0,
+      "skipped_repeats": 7,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_3_lane_0_expected_408f480000000000_actual_408f500000000000;value_mismatch_chain_3_lane_1_expected_408f480000000000_actual_408f500000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a3800000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a3800000000;value_mismatch_chain_1_lane_2_expected_41086a0800000000_actual_41086a3800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_1_lane_2_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_2_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_1_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_2_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_3_lane_1_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_3_lane_2_expected_41086a0800000000_actual_41086a1000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086b4000000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086b4000000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086b4000000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a3800000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a3800000000;value_mismatch_chain_1_lane_2_expected_41086a0800000000_actual_41086a3800000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_410869a800000000;value_mismatch_chain_3_lane_1_expected_41086a0800000000_actual_410869a800000000;value_mismatch_chain_3_lane_2_expected_41086a0800000000_actual_410869a800000000;value_mismatch_chain_4_lane_0_expected_41086a0800000000_actual_41086a4000000000;value_mismatch_chain_4_lane_1_expected_41086a0800000000_actual_41086a4000000000;value_mismatch_chain_4_lane_2_expected_41086a0800000000_actual_41086a4000000000;value_mismatch_chain_5_lane_0_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_5_lane_1_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_5_lane_2_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_6_lane_0_expected_41086a0800000000_actual_410869d000000000;value_mismatch_chain_6_lane_1_expected_41086a0800000000_actual_410869d000000000;value_mismatch_chain_6_lane_2_expected_41086a0800000000_actual_410869d000000000;value_mismatch_chain_7_lane_0_expected_41086a0800000000_actual_41086a3000000000;value_mismatch_chain_7_lane_1_expected_41086a0800000000_actual_41086a3000000000;value_mismatch_chain_7_lane_2_expected_41086a0800000000_actual_41086a3000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086ab800000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086ab800000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086ab800000000;value_mismatch_chain_0_lane_3_expected_41086a0800000000_actual_41086ab800000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 0,
+      "failed_repeats": 7,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_0_lane_0_expected_41086a0800000000_actual_41086a2800000000;value_mismatch_chain_0_lane_1_expected_41086a0800000000_actual_41086a2800000000;value_mismatch_chain_0_lane_2_expected_41086a0800000000_actual_41086a2800000000;value_mismatch_chain_0_lane_3_expected_41086a0800000000_actual_41086a2800000000;value_mismatch_chain_1_lane_0_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_1_lane_1_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_1_lane_2_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_1_lane_3_expected_41086a0800000000_actual_41086a2000000000;value_mismatch_chain_2_lane_0_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_1_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_2_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_2_lane_3_expected_41086a0800000000_actual_41086a1800000000;value_mismatch_chain_3_lane_0_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_3_lane_1_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_3_lane_2_expected_41086a0800000000_actual_41086a1000000000;value_mismatch_chain_3_lane_3_expected_41086a0800000000_actual_41086a1000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "fma",
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "warmup_treatment_output_failed",
+      "planned_repeats": 7,
+      "attempted_repeats": 0,
+      "passed_repeats": 0,
+      "failed_repeats": 0,
+      "skipped_repeats": 7,
+      "actual_vl_counts_by_repeat": {
+        "0": 7
+      },
+      "timing_eligible_samples": 0,
+      "eligible_metrics_only": {},
+      "first_exact_failure": "treatment_value_mismatch_chain_6_lane_0_expected_408f480000000000_actual_408f500000000000;value_mismatch_chain_6_lane_1_expected_408f480000000000_actual_408f500000000000;value_mismatch_chain_6_lane_2_expected_408f480000000000_actual_408f500000000000;value_mismatch_chain_6_lane_3_expected_408f480000000000_actual_408f500000000000"
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 1,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1054422.0,
+          "min": 1000034.0,
+          "max": 1136322.0,
+          "mad": 54388.0
+        },
+        "control_cycles": {
+          "median": 454938.0,
+          "min": 400022.0,
+          "max": 474325.0,
+          "mad": 15847.0
+        },
+        "adjusted_cycles": {
+          "median": 648710.0,
+          "min": 544786.0,
+          "max": 697231.0,
+          "mad": 48521.0
+        },
+        "raw_cycles_per_op": {
+          "median": 5.27211,
+          "min": 5.00017,
+          "max": 5.68161,
+          "mad": 0.27193999999999985
+        },
+        "adjusted_cycles_per_op": {
+          "median": 3.24355,
+          "min": 2.72393,
+          "max": 3.486155,
+          "mad": 0.24260500000000018
+        },
+        "raw_cycles_per_element": {
+          "median": 5.27211,
+          "min": 5.00017,
+          "max": 5.68161,
+          "mad": 0.27193999999999985
+        },
+        "adjusted_cycles_per_element": {
+          "median": 3.24355,
+          "min": 2.72393,
+          "max": 3.486155,
+          "mad": 0.24260500000000018
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 2,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1049306.0,
+          "min": 1000034.0,
+          "max": 1067615.0,
+          "mad": 18309.0
+        },
+        "control_cycles": {
+          "median": 455051.0,
+          "min": 400019.0,
+          "max": 467785.0,
+          "mad": 12734.0
+        },
+        "adjusted_cycles": {
+          "median": 585264.0,
+          "min": 532249.0,
+          "max": 667593.0,
+          "mad": 53015.0
+        },
+        "raw_cycles_per_op": {
+          "median": 5.24653,
+          "min": 5.00017,
+          "max": 5.338075,
+          "mad": 0.09154499999999999
+        },
+        "adjusted_cycles_per_op": {
+          "median": 2.92632,
+          "min": 2.661245,
+          "max": 3.337965,
+          "mad": 0.26507499999999995
+        },
+        "raw_cycles_per_element": {
+          "median": 2.623265,
+          "min": 2.500085,
+          "max": 2.6690375,
+          "mad": 0.045772499999999994
+        },
+        "adjusted_cycles_per_element": {
+          "median": 1.46316,
+          "min": 1.3306225,
+          "max": 1.6689825,
+          "mad": 0.13253749999999997
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 3,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1035713.0,
+          "min": 1000041.0,
+          "max": 1054456.0,
+          "mad": 18743.0
+        },
+        "control_cycles": {
+          "median": 454967.0,
+          "min": 400019.0,
+          "max": 463909.0,
+          "mad": 8942.0
+        },
+        "adjusted_cycles": {
+          "median": 571804.0,
+          "min": 544862.0,
+          "max": 654379.0,
+          "mad": 26942.0
+        },
+        "raw_cycles_per_op": {
+          "median": 5.178565,
+          "min": 5.000205,
+          "max": 5.27228,
+          "mad": 0.09371500000000044
+        },
+        "adjusted_cycles_per_op": {
+          "median": 2.85902,
+          "min": 2.72431,
+          "max": 3.271895,
+          "mad": 0.1347100000000001
+        },
+        "raw_cycles_per_element": {
+          "median": 1.726188333,
+          "min": 1.666735,
+          "max": 1.757426667,
+          "mad": 0.03123833399999998
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.953006667,
+          "min": 0.908103333,
+          "max": 1.090631667,
+          "mad": 0.04490333400000002
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 4,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1032916.0,
+          "min": 1000041.0,
+          "max": 1067331.0,
+          "mad": 21648.0
+        },
+        "control_cycles": {
+          "median": 455043.0,
+          "min": 400022.0,
+          "max": 481232.0,
+          "mad": 26189.0
+        },
+        "adjusted_cycles": {
+          "median": 557748.0,
+          "min": 544968.0,
+          "max": 667309.0,
+          "mad": 12780.0
+        },
+        "raw_cycles_per_op": {
+          "median": 5.16458,
+          "min": 5.000205,
+          "max": 5.336655,
+          "mad": 0.10824000000000034
+        },
+        "adjusted_cycles_per_op": {
+          "median": 2.78874,
+          "min": 2.72484,
+          "max": 3.336545,
+          "mad": 0.06390000000000029
+        },
+        "raw_cycles_per_element": {
+          "median": 1.291145,
+          "min": 1.25005125,
+          "max": 1.33416375,
+          "mad": 0.027060000000000084
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.697185,
+          "min": 0.68121,
+          "max": 0.83413625,
+          "mad": 0.015975000000000072
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1036080.0,
+          "min": 1000044.0,
+          "max": 1069659.0,
+          "mad": 31115.0
+        },
+        "control_cycles": {
+          "median": 455237.0,
+          "min": 400037.0,
+          "max": 464222.0,
+          "mad": 8985.0
+        },
+        "adjusted_cycles": {
+          "median": 571858.0,
+          "min": 544657.0,
+          "max": 669622.0,
+          "mad": 27201.0
+        },
+        "raw_cycles_per_op": {
+          "median": 2.5902,
+          "min": 2.50011,
+          "max": 2.6741475,
+          "mad": 0.07778750000000034
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.429645,
+          "min": 1.3616425,
+          "max": 1.674055,
+          "mad": 0.06800249999999997
+        },
+        "raw_cycles_per_element": {
+          "median": 2.5902,
+          "min": 2.50011,
+          "max": 2.6741475,
+          "mad": 0.07778750000000034
+        },
+        "adjusted_cycles_per_element": {
+          "median": 1.429645,
+          "min": 1.3616425,
+          "max": 1.674055,
+          "mad": 0.06800249999999997
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1236467.0,
+          "min": 1200078.0,
+          "max": 1268558.0,
+          "mad": 23774.0
+        },
+        "control_cycles": {
+          "median": 455022.0,
+          "min": 400054.0,
+          "max": 468991.0,
+          "mad": 13969.0
+        },
+        "adjusted_cycles": {
+          "median": 772322.0,
+          "min": 731097.0,
+          "max": 868495.0,
+          "mad": 41225.0
+        },
+        "raw_cycles_per_op": {
+          "median": 1.54558375,
+          "min": 1.5000975,
+          "max": 1.5856975,
+          "mad": 0.029717500000000063
+        },
+        "adjusted_cycles_per_op": {
+          "median": 0.9654025,
+          "min": 0.91387125,
+          "max": 1.08561875,
+          "mad": 0.05153125000000003
+        },
+        "raw_cycles_per_element": {
+          "median": 1.54558375,
+          "min": 1.5000975,
+          "max": 1.5856975,
+          "mad": 0.029717500000000063
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.9654025,
+          "min": 0.91387125,
+          "max": 1.08561875,
+          "mad": 0.05153125000000003
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 2046875.0,
+          "min": 2000093.0,
+          "max": 2068148.0,
+          "mad": 21273.0
+        },
+        "control_cycles": {
+          "median": 454913.0,
+          "min": 400071.0,
+          "max": 463392.0,
+          "mad": 8479.0
+        },
+        "adjusted_cycles": {
+          "median": 1583483.0,
+          "min": 1545105.0,
+          "max": 1668077.0,
+          "mad": 38378.0
+        },
+        "raw_cycles_per_op": {
+          "median": 1.279296875,
+          "min": 1.250058125,
+          "max": 1.2925925,
+          "mad": 0.013295625000000033
+        },
+        "adjusted_cycles_per_op": {
+          "median": 0.989676875,
+          "min": 0.965690625,
+          "max": 1.042548125,
+          "mad": 0.023986249999999987
+        },
+        "raw_cycles_per_element": {
+          "median": 1.279296875,
+          "min": 1.250058125,
+          "max": 1.2925925,
+          "mad": 0.013295625000000033
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.989676875,
+          "min": 0.965690625,
+          "max": 1.042548125,
+          "mad": 0.023986249999999987
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1044621.0,
+          "min": 1000047.0,
+          "max": 1054853.0,
+          "mad": 10050.0
+        },
+        "control_cycles": {
+          "median": 455061.0,
+          "min": 400040.0,
+          "max": 464486.0,
+          "mad": 9425.0
+        },
+        "adjusted_cycles": {
+          "median": 589456.0,
+          "min": 544575.0,
+          "max": 654813.0,
+          "mad": 44881.0
+        },
+        "raw_cycles_per_op": {
+          "median": 2.6115525,
+          "min": 2.5001175,
+          "max": 2.6371325,
+          "mad": 0.02512499999999962
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.47364,
+          "min": 1.3614375,
+          "max": 1.6370325,
+          "mad": 0.11220249999999998
+        },
+        "raw_cycles_per_element": {
+          "median": 1.30577625,
+          "min": 1.25005875,
+          "max": 1.31856625,
+          "mad": 0.01256249999999981
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.73682,
+          "min": 0.68071875,
+          "max": 0.81851625,
+          "mad": 0.05610124999999999
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1236387.0,
+          "min": 1200084.0,
+          "max": 1271000.0,
+          "mad": 23295.0
+        },
+        "control_cycles": {
+          "median": 454879.0,
+          "min": 400060.0,
+          "max": 472366.0,
+          "mad": 17487.0
+        },
+        "adjusted_cycles": {
+          "median": 772279.0,
+          "min": 727718.0,
+          "max": 870940.0,
+          "mad": 44561.0
+        },
+        "raw_cycles_per_op": {
+          "median": 1.54548375,
+          "min": 1.500105,
+          "max": 1.58875,
+          "mad": 0.029118750000000082
+        },
+        "adjusted_cycles_per_op": {
+          "median": 0.96534875,
+          "min": 0.9096475,
+          "max": 1.088675,
+          "mad": 0.055701249999999924
+        },
+        "raw_cycles_per_element": {
+          "median": 0.772741875,
+          "min": 0.7500525,
+          "max": 0.794375,
+          "mad": 0.014559375000000041
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.482674375,
+          "min": 0.45482375,
+          "max": 0.5443375,
+          "mad": 0.027850624999999962
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 2033528.0,
+          "min": 2000096.0,
+          "max": 2069023.0,
+          "mad": 21647.0
+        },
+        "control_cycles": {
+          "median": 454914.0,
+          "min": 400074.0,
+          "max": 467841.0,
+          "mad": 12927.0
+        },
+        "adjusted_cycles": {
+          "median": 1566909.0,
+          "min": 1532255.0,
+          "max": 1668947.0,
+          "mad": 34654.0
+        },
+        "raw_cycles_per_op": {
+          "median": 1.270955,
+          "min": 1.25006,
+          "max": 1.293139375,
+          "mad": 0.013529374999999844
+        },
+        "adjusted_cycles_per_op": {
+          "median": 0.979318125,
+          "min": 0.957659375,
+          "max": 1.043091875,
+          "mad": 0.02165875000000006
+        },
+        "raw_cycles_per_element": {
+          "median": 0.6354775,
+          "min": 0.62503,
+          "max": 0.646569687,
+          "mad": 0.0067646869999999915
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.489659063,
+          "min": 0.478829687,
+          "max": 0.521545938,
+          "mad": 0.010829376000000002
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1032977.0,
+          "min": 1000044.0,
+          "max": 1067407.0,
+          "mad": 21750.0
+        },
+        "control_cycles": {
+          "median": 455012.0,
+          "min": 400042.0,
+          "max": 482580.0,
+          "mad": 27568.0
+        },
+        "adjusted_cycles": {
+          "median": 558482.0,
+          "min": 544964.0,
+          "max": 667365.0,
+          "mad": 13518.0
+        },
+        "raw_cycles_per_op": {
+          "median": 2.5824425,
+          "min": 2.50011,
+          "max": 2.6685175,
+          "mad": 0.05437499999999984
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.396205,
+          "min": 1.36241,
+          "max": 1.6684125,
+          "mad": 0.03379500000000002
+        },
+        "raw_cycles_per_element": {
+          "median": 0.860814167,
+          "min": 0.83337,
+          "max": 0.889505833,
+          "mad": 0.018124999999999947
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.465401667,
+          "min": 0.454136667,
+          "max": 0.5561375,
+          "mad": 0.011265000000000025
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1633234.0,
+          "min": 1600056.0,
+          "max": 1668401.0,
+          "mad": 33178.0
+        },
+        "control_cycles": {
+          "median": 454945.0,
+          "min": 400044.0,
+          "max": 467109.0,
+          "mad": 12164.0
+        },
+        "adjusted_cycles": {
+          "median": 1166125.0,
+          "min": 1144749.0,
+          "max": 1268357.0,
+          "mad": 21376.0
+        },
+        "raw_cycles_per_op": {
+          "median": 2.0415425,
+          "min": 2.00007,
+          "max": 2.08550125,
+          "mad": 0.0414724999999998
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.45765625,
+          "min": 1.43093625,
+          "max": 1.58544625,
+          "mad": 0.026720000000000077
+        },
+        "raw_cycles_per_element": {
+          "median": 0.680514167,
+          "min": 0.66669,
+          "max": 0.695167083,
+          "mad": 0.013824166999999998
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.485885417,
+          "min": 0.47697875,
+          "max": 0.528482083,
+          "mad": 0.00890666699999998
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 3246729.0,
+          "min": 3212158.0,
+          "max": 3267198.0,
+          "mad": 20469.0
+        },
+        "control_cycles": {
+          "median": 455161.0,
+          "min": 400080.0,
+          "max": 463648.0,
+          "mad": 8487.0
+        },
+        "adjusted_cycles": {
+          "median": 2783081.0,
+          "min": 2756997.0,
+          "max": 2867117.0,
+          "mad": 26084.0
+        },
+        "raw_cycles_per_op": {
+          "median": 2.029205625,
+          "min": 2.00759875,
+          "max": 2.04199875,
+          "mad": 0.01279312499999996
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.739425625,
+          "min": 1.723123125,
+          "max": 1.791948125,
+          "mad": 0.016302499999999887
+        },
+        "raw_cycles_per_element": {
+          "median": 0.676401875,
+          "min": 0.669199583,
+          "max": 0.68066625,
+          "mad": 0.004264374999999987
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.579808542,
+          "min": 0.574374375,
+          "max": 0.597316042,
+          "mad": 0.00543416699999999
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1036146.0,
+          "min": 1000040.0,
+          "max": 1070483.0,
+          "mad": 33996.0
+        },
+        "control_cycles": {
+          "median": 455114.0,
+          "min": 400030.0,
+          "max": 464146.0,
+          "mad": 9032.0
+        },
+        "adjusted_cycles": {
+          "median": 572000.0,
+          "min": 544904.0,
+          "max": 670453.0,
+          "mad": 27096.0
+        },
+        "raw_cycles_per_op": {
+          "median": 2.590365,
+          "min": 2.5001,
+          "max": 2.6762075,
+          "mad": 0.08499000000000034
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.43,
+          "min": 1.36226,
+          "max": 1.6761325,
+          "mad": 0.06773999999999991
+        },
+        "raw_cycles_per_element": {
+          "median": 0.64759125,
+          "min": 0.625025,
+          "max": 0.669051875,
+          "mad": 0.021247500000000086
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.3575,
+          "min": 0.340565,
+          "max": 0.419033125,
+          "mad": 0.016934999999999978
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 1633374.0,
+          "min": 1600059.0,
+          "max": 1667552.0,
+          "mad": 33297.0
+        },
+        "control_cycles": {
+          "median": 455148.0,
+          "min": 400056.0,
+          "max": 466793.0,
+          "mad": 11645.0
+        },
+        "adjusted_cycles": {
+          "median": 1166581.0,
+          "min": 1144765.0,
+          "max": 1267493.0,
+          "mad": 21816.0
+        },
+        "raw_cycles_per_op": {
+          "median": 2.0417175,
+          "min": 2.00007375,
+          "max": 2.08444,
+          "mad": 0.04162124999999994
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.45822625,
+          "min": 1.43095625,
+          "max": 1.58436625,
+          "mad": 0.027270000000000127
+        },
+        "raw_cycles_per_element": {
+          "median": 0.510429375,
+          "min": 0.500018437,
+          "max": 0.52111,
+          "mad": 0.010405312999999916
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.364556563,
+          "min": 0.357739062,
+          "max": 0.396091562,
+          "mad": 0.006817501000000004
+        }
+      },
+      "first_exact_failure": null
+    },
+    {
+      "kind": "vector",
+      "operation": "mul",
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "skipped_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "timing_eligible_samples": 7,
+      "eligible_metrics_only": {
+        "raw_cycles": {
+          "median": 3249491.0,
+          "min": 3200077.0,
+          "max": 3268605.0,
+          "mad": 19114.0
+        },
+        "control_cycles": {
+          "median": 455006.0,
+          "min": 400077.0,
+          "max": 464032.0,
+          "mad": 9026.0
+        },
+        "adjusted_cycles": {
+          "median": 2785459.0,
+          "min": 2744976.0,
+          "max": 2868522.0,
+          "mad": 40483.0
+        },
+        "raw_cycles_per_op": {
+          "median": 2.030931875,
+          "min": 2.000048125,
+          "max": 2.042878125,
+          "mad": 0.01194625000000027
+        },
+        "adjusted_cycles_per_op": {
+          "median": 1.740911875,
+          "min": 1.71561,
+          "max": 1.79282625,
+          "mad": 0.02530187500000003
+        },
+        "raw_cycles_per_element": {
+          "median": 0.507732969,
+          "min": 0.500012031,
+          "max": 0.510719531,
+          "mad": 0.002986562000000026
+        },
+        "adjusted_cycles_per_element": {
+          "median": 0.435227969,
+          "min": 0.4289025,
+          "max": 0.448206563,
+          "mad": 0.0063254689999999725
+        }
+      },
+      "first_exact_failure": null
+    }
+  ]
+}

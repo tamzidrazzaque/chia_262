@@ -14,9 +14,14 @@ storage; this report records only sanitized identities and aggregate findings.
   checks; another 35 repeats were skipped after five vector warmup failures.
   All vector VL readbacks matched. Failures were in add/FMA; multiply had no
   failed repeat. Thus 205 correctness-passing repeats remain eligible for
-  preliminary per-case timing summaries, not a pooled FP score. The
-  4,542,797,492 target cycles are whole-run cycles, not workload timing.
-  QEMU cycles remain explicitly non-hardware timing.
+  preliminary per-case timing summaries, not a pooled FP score. In correct
+  vector multiply cases, the four-chain adjusted median was 0.965
+  cycles/vector-op at VL1/2 and 1.458 at VL3/4, qualitatively tracking the
+  predicted one-versus-two DLEN128 groups. This is one-run preliminary evidence,
+  not a GCC cost-unit conversion. The 4,542,797,492 target cycles are whole-run
+  cycles, not workload timing. QEMU cycles remain explicitly non-hardware
+  timing. The sanitized 60-case summary is in
+  hardware_review/characterization/fp-v6/; raw UART and CSV remain private.
 - The bounded target readback diagnostic returned the expected VL1 result for
   repeats 0–6, then returned 200002 instead of 200001 on repeat 7. A guest
   kernel sync Oops followed, and UART output stopped. The task was stopped
@@ -28,10 +33,18 @@ storage; this report records only sanitized identities and aggregate findings.
   and opcode inspection passed. It has not run on the target and intentionally
   characterizes repeated small-footprint single-destination behavior only;
   it is not a streaming-bandwidth or independent-throughput benchmark.
-- Worker 1 passed idle postflight after v6. The hardware owner is checking the
-  passing/failed per-case distributions and staging one width-only NAB pilot
-  against the already verified stock invocation. Cactu remains on its separate
-  worker and has not been changed.
+- Worker 1 passed idle postflight after v6. The hardware owner is staging one
+  width-only NAB pilot against the already verified stock invocation. Cactu
+  remains on its separate worker and has not been changed.
+- NAB candidate staging found a verifier/schema mismatch before any dispatch:
+  the pinned manager tool accepted only scope=riscv-backend, but the frozen
+  width-only patch truthfully declares saturn-vectorizer and touches generic
+  vectorizer hook files. The repository verifier now validates the complete
+  reviewed manifest through the existing GCC structural-patch validator,
+  which admits that scope only under SATURN_VECTORIZER_ALLOWLIST and retains
+  patch, file-list, approval, digest, and model-identity checks. Its narrow
+  integration check passes locally. The manager copy has not yet been updated,
+  so the NAB candidate remains undispatched.
 
 ## Fixed environment and stopped campaigns
 
