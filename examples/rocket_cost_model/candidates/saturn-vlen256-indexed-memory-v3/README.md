@@ -37,7 +37,11 @@ the original scalar surrogate when that lowering is available. ISA legality,
 scalable-vector semantics, contiguous memory, segment handling, and non-Saturn
 tuning are intended to remain unchanged. Validation compares
 cost dumps and emitted IFN/opcode for indexed gather, direct-strided supported,
-and direct-strided fallback cases; broader masked/partial-vector coverage remains. The patch is approved only for controlled local validation. It is not approved for a full workload hardware run.
+and direct-strided fallback cases. Broader masked/partial-vector coverage is
+still required before hardware consideration. The RISC-V category price also
+applies to generic gather/scatter cost records remapped by
+`record_stmt_cost`, so audit all such callers/lowerings before treating V3 as a
+strictly native-IFN-only hardware treatment.
 
 ## Current status
 
@@ -52,7 +56,24 @@ and `vlse32.v`. `molutil.s` is byte-identical to V2 at SHA-256
 `6854befa373754d1affbb9982b849f592e33aa46d181ae545c8fcf45275e6ad6`; this
 source file's vectorization decisions and code are unchanged. Synthetic tests
 confirm indexed-load and indexed-store fallback emits `vluxei64.v` and
-`vsuxei64.v`; a struct-of-two-int case emits a direct `vsse32.v` store. This
-is targeted compiler evidence, not a full NAB rebuild, correctness execution,
-or hardware result. V3 is a structurally split sensitivity probe, not a
-calibrated or hardware-approved model.
+`vsuxei64.v`; a struct-of-two-int case emits a direct `vsse32.v` store.
+
+A full private NAB test-input build was then compiled with V3 and with the
+existing width-only GCC package, using matching Saturn ISA/tune/vector flags.
+All 20 object files were compared: 19 are byte-identical, while
+`regex-alpha/regcomp.o` has exactly one instruction-stream difference. In the
+inlined `p_bracket` path, V3 changes the immediate in the scalar-fallback
+guard from 6 to 12 before the existing RVV indexed-load loop (the loop's
+`n-1` count means the scalar path covers up to 7 versus 13 elements). Its
+vectorizer dump shows the
+affected `.MASK_LEN_GATHER_LOAD` cost doubling from 8 to 16 for the same
+estimated vector type; the `molutil.c` indexed gather similarly changes from
+4 to 8. This is an intended cost-model-driven profitability/code-generation
+effect, though its runtime importance in NAB is unknown. The two complete
+executables both pass the SPEC test input under QEMU/specdiff. Their ELF hashes
+differ; do not interpret this as an application performance result.
+
+This is local full-workload correctness and code-generation evidence, not a
+target timing result. The factor-two value remains exploratory and is not
+calibrated to GCC cost units. V3 remains unapproved for FireSim until the
+broader masked/partial-vector and grouped/interleaved path checks are complete.

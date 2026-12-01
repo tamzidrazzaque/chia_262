@@ -1,8 +1,9 @@
 # Saturn vector memory costing audit
 
-Status: pinned-source audit, neutral GCC patch, first target memory screen, and
-private NAB cost-dump reach check are complete. All target microbenchmark cases
-passed. A non-neutral memory coefficient has not yet been calibrated.
+Status: pinned-source audit, target memory screen, local V3 implementation,
+full NAB test-input build/correctness and assembly comparison are complete.
+All 18 warmups and 126 target memory cases passed. The non-neutral V3 factor
+remains an exploratory GCC-cost sensitivity, not a calibrated coefficient.
 
 ## GCC cost path
 
@@ -49,6 +50,17 @@ pristine stock code in general. The category reroute is an attribution/control
 step, not a calibrated model. A subsequent treatment must change only the
 Saturn native indexed/strided price, keep V5 width fixed, and bind any
 coefficient to hardware and cost-trace evidence.
+
+Scope caveat for V3: its two native-IFN cost consumers explicitly select the
+gather/scatter category, but `record_stmt_cost` also remaps generic
+`vector_load`/`vector_store` records to those categories whenever
+`STMT_VINFO_GATHER_SCATTER_P` is set. The Saturn factor in the RISC-V category
+price therefore reaches every such record, not only the native-IFN branches.
+The tested fallback emits `vluxei64.v`/`vsuxei64.v`, which supports treating
+that case as indexed memory, but the full set of category callers and lowering
+forms still needs auditing. If any affected record represents a non-indexed or
+software-emulated operation, split out a dedicated indexed category before
+using V3 as an isolated hardware treatment.
 
 The local QEMU check passed 18 cases and 126 repeats; its cycles are functional-only.
 The first target run used seven repeats per case, and all 18 warmups and 126
@@ -173,8 +185,8 @@ and `vlse32.v` for the direct-strided path. The complete `molutil.s` SHA-256
 is unchanged from V2 (`6854befa373754d1affbb9982b849f592e33aa46d181ae545c8fcf45275e6ad6`).
 This translation unit therefore has no decision or code-generation change,
 while its cost attribution is corrected. The exact result is a local
-translation-unit diagnostic, not a full NAB correctness run or hardware
-measurement.
+translation-unit diagnostic; full NAB correctness and code-generation evidence
+is recorded below. No V3 hardware timing has been collected.
 
 Additional local probes exercised indexed load/store fallbacks (`vluxei64.v`,
 `vsuxei64.v`) and a struct member store lowered as `.MASK_LEN_STRIDED_STORE`
@@ -199,8 +211,9 @@ support predicate with lowering and verifies the actual NAB `vlse32.v` path. Tre
 single-destination test and check it against the relevant RTL execution paths.
 
 Next: retain V2 as the combined-category ablation and V3 as the
-lowering-aligned indexed probe. Complete masked/partial-vector and full NAB
-correctness/codegen validation before selecting either for hardware. For any
+lowering-aligned indexed probe. Full NAB test-input correctness and codegen
+validation are now complete. Before selecting V3 for hardware, complete
+masked/partial-vector and grouped/interleaved path checks. For any
 later indexed-memory treatment, replace the scalar-lane surrogate rather than
 adding to it. For a native indexed operation, keep GCC's current lane count
 `N = vect_nunits_for_cost(vectype)` and use `cost = N * c_indexed_request`; this

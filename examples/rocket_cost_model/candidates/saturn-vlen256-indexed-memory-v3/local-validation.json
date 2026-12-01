@@ -1,0 +1,59 @@
+{
+  "schema": "saturn-local-cost-model-validation-v1",
+  "model_id": "saturn-vlen256-indexed-memory",
+  "model_version": 3,
+  "status": "local_full_application_correctness_passed_hardware_not_approved",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "target": {
+    "march": "rv64gcv_zvbb",
+    "mabi": "lp64d",
+    "mtune": "saturn-refv256d128",
+    "mrvv_vector_bits": "scalable",
+    "vector_cost_model": "dynamic"
+  },
+  "treatments": {
+    "v3_patch_sha256": "f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd",
+    "v3_compiler_sha256": "cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906",
+    "width_only_patch_sha256": "32929632494e9c024704bd131dc37c2eeeb7914c69fd8fbe781eb32123621471",
+    "width_only_compiler_sha256": "75b8c7996abb97818220f316978f43996fc7b62c10d6ab20c2933943505fa7a3"
+  },
+  "nab_test": {
+    "benchmark": "644.nab_s",
+    "source": "unchanged SPEC CPU2017 source",
+    "input": "hkrdenq test input",
+    "qemu_exit_code": 0,
+    "specdiff_exit_code": 0,
+    "specdiff_tolerance": "official test comparison, --reltol 0.01 --skipreltol 2",
+    "v3_elf_sha256": "51192e49863ddccc710b0427998b613baad4a20b71394ea96f4fb9135fd49103",
+    "width_only_elf_sha256": "95a0b3cb811fcebec11eed7c2b4f07f42d481e7f7a65b5310c18f33192fc443b"
+  },
+  "object_comparison": {
+    "objects_compared": 20,
+    "byte_identical_objects": 19,
+    "changed_object": "regex-alpha/regcomp.o",
+    "changed_object_v3_sha256": "10ec3db69a3b105463528ff374b10f2b6a931909260fd60f523366af9c016025",
+    "changed_object_width_only_sha256": "843777ebcfc420e8c71694b3ba59e0b3d17b33dd0092181f9c408b4058950ee0",
+    "instruction_stream_differences": 1,
+    "instruction_difference": {
+      "function_path": "inlined p_bracket indexed-load loop",
+      "v3": "li a5,12",
+      "width_only": "li a5,6",
+      "interpretation": "V3 changes the scalar-fallback guard from 6 to 12 before the existing RVV indexed-load loop; because the tested n-1 value is compared, the scalar path covers up to 7 versus 13 elements. The associated native MASK_LEN_GATHER_LOAD cost doubles from 8 to 16 for the same estimated vector type. This is a cost-model-driven code-generation change; workload runtime significance is unknown."
+    }
+  },
+  "nab_molutil_diagnostic": {
+    "assembly_sha256": "6854befa373754d1affbb9982b849f592e33aa46d181ae545c8fcf45275e6ad6",
+    "indexed_gather_cost_units": 8,
+    "direct_strided_load_cost_units": 4,
+    "direct_strided_ifn": "MASK_LEN_STRIDED_LOAD",
+    "opcodes_observed": ["vluxei64.v", "vlse32.v"],
+    "interpretation": "Cost attribution differs; this translation unit has no code-generation delta."
+  },
+  "limits": [
+    "No V3 FireSim workload timing has been collected.",
+    "The factor-two GCC cost is exploratory, not calibrated from hardware cycles.",
+    "The Saturn gather/scatter category factor also reaches generic records remapped by record_stmt_cost; classify all such lowerings before a native-IFN-only hardware claim.",
+    "Masked/partial-vector and grouped/interleaved path coverage remains before hardware consideration.",
+    "Do not infer NAB runtime significance from the regex helper's static code difference."
+  ]
+}

@@ -1,7 +1,8 @@
 # Saturn V5 local compiler comparison
 
-Status: local comparison complete; no V5 or width-only FireSim run has been
-started. QEMU is used for SPEC test correctness only, not timing.
+Status: the local comparison is complete. A single width-only/V5-equivalent
+FireSim NAB pilot has since been collected; it is an exploratory, unpaired
+comparison, not a confirmed performance result. QEMU remains correctness-only.
 
 ## Treatment identity and correctness
 
@@ -109,10 +110,14 @@ accepted AGFI/driver, wrapper, NAB input, and reference-output checks:
 |---|---:|---:|
 | Stock role 2, sample 6 | 33,525,364,716 | 37,599,367,577 |
 | V4 role 3, sample 5 | 33,538,114,334 | 37,621,419,992 |
+| Width-only/V5-equivalent role 3, sample 1 | 33,983,325,276 | 38,062,468,292 |
 
 V4 is +0.03803% in workload-invocation cycles and +0.05865% in whole-boot
 cycles. The samples are unpaired, so this is exploratory and does not establish
-a performance effect. Both records used wrapper SHA-256
+a performance effect. The later width-only/V5-equivalent pilot is +1.3660%
+versus the same stock sample, also one run per role and exploratory. It passed
+the 1% numerical output validator with one small value difference, not byte
+identity. All records used wrapper SHA-256
 `026a3c4f7abcbef4bf4b8f91f2ef263bde2572eb576a4e7a04f67d81e781dc00`; raw
 receipts remain private on the manager.
 
