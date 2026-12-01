@@ -140,10 +140,14 @@ single-destination test and check it against the relevant RTL execution paths.
 
 Next: use the verified NAB pilot as initial workload feedback, then construct
 an indexed-memory treatment that replaces the scalar-lane surrogate rather than
-adding to it. Keep a distinct parameter for direct-strided operations; current
-NAB diagnostics do not reach that path. A candidate should model indexed
-request demand from the lane count and an independently tunable request penalty,
-while retaining separate contiguous and segment paths. The target screen shows
+adding to it. For a native indexed operation, keep GCC's current lane count
+`N = vect_nunits_for_cost(vectype)` and use `cost = N * c_indexed_request`; this
+preserves GCC's V5 width estimate and changes only the per-request price. Keep a
+separate `c_strided_request` and only apply it when the selected operation is
+actually direct-strided. Do not infer that class from C source syntax: the
+constant `2*i` probe lowered to `vluxei64.v`. Keep contiguous vector-load/store
+prices and the segment-transpose path unchanged. Retain the current scalar
+surrogate as the non-Saturn and emulated fallback. The target screen shows
 indexed adjusted cycles/op rising 6/11/16 at VL1/2/4, versus 1/1/1 for
 contiguous loads and 2.25/2.25/2.25 for contiguous stores. These are hot,
 single-destination loop results with observation/fence overhead, not a direct
