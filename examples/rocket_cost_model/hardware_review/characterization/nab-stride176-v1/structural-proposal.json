@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-struct-20261201t183929z-033b12f3",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-01T18:39:29.564939Z",
+  "proposer": {
+    "agent_id": "chia-codex-structural",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "For supported direct-strided e32 loads and stores on the fixed Saturn target, a lane-scaled scalar surrogate misses a vector-route setup cost. Modeling setup separately from active-element demand should make the scalar route preferable for the tested VL1, VL2, and VL4 cases.",
+    "evidence": [
+      {
+        "kind": "gcc-source",
+        "locator": "GCC gcc/tree-vect-stmts.cc:9479-9485,11603-11612; gcc/config/riscv/riscv-vector-costs.cc:1255-1294",
+        "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+        "observation": "Native gather/strided IFN consumers currently record a lane-scaled scalar load/store surrogate; direct-strided lowering is selected later using direct_internal_fn_supported_p. V3 shares that predicate between cost classification and lowering.",
+        "uncertainty": "The shared vector gather/scatter category also receives generic remapped gather/scatter records; all such callers need lowering audit before a native-IFN-only claim."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "candidates/saturn-vlen256-indexed-memory-v3/path-scope-audit.md",
+        "revision": "V3 compiler cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906; width-only compiler 75b8c7996abb97818220f316978f43996fc7b62c10d6ab20c2933943505fa7a3",
+        "observation": "Masked-tail indexed load/store retain gather/scatter costs and lower to vluxei64.v/vsuxei64.v. Runtime-stride load stays on the scalar-load surrogate and lowers to vlse32.v. Two-field load/store probes use segment/strided paths and do not enter the indexed category. Assembly is identical to width-only for all probes.",
+        "uncertainty": "Focused synthetic probes cover these common forms, not every SLP arrangement, mask, or target fallback; cost changes do not force a code-generation difference."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/nab-stride176-v1/summary.json",
+        "revision": "sha256:dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa",
+        "observation": "The accepted Saturn image completed 12 e32, stride-176 microbenchmark cases with 12 passing warmups and 84/84 passing target-rdcycle repeats. Median raw cycles per 100k loop iterations were vector vlse32 loads VL1/2/4: 9.000/9.001/14.001; scalar load batches: 3.000/4.000/6.000; vector vsse32 stores: 9.000/9.001/20.000; scalar store batches: 3.000/4.000/6.000. Matched controls were about 2 cycles per iteration; the summary separately records raw, control, adjusted, normalized, and variability distributions.",
+        "uncertainty": "One accepted-target boot with seven repeats per case; the repeated loop uses fixed hot addresses and one vector destination/source, not streaming or independent-memory throughput. Scalar and vector instructions use different memory routes. Control subtraction is a small diagnostic with large relative impact on scalar cases. These cycles do not calibrate GCC cost units, establish NAB application performance, or choose a coefficient by themselves."
+      }
+    ],
+    "falsification_conditions": [
+      "With otherwise identical small-VL loops, the proposed costs do not rank the scalar route below the direct-strided vector route.",
+      "Matched FireSim comparisons show the direct-strided vector route faster at VL1, VL2, or VL4 under the characterized conditions.",
+      "The cost change reaches indexed, contiguous, or unsupported direct-strided lowerings."
+    ],
+    "known_limits": [
+      "The hardware result covers hot, fixed stride-176 e32 accesses at VL1, VL2, and VL4 on one boot; it does not establish a larger-VL crossover or application performance.",
+      "The measured cycles compare complete scalar and vector instruction routes and cannot be converted directly into GCC cost units.",
+      "No workload timing establishes whether affected direct-strided loops matter in NAB."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "For supported direct-strided vector memory operations, replace the lane-scaled scalar surrogate with a distinct setup term and active-element term. Compare that vector cost with the existing scalar alternative; choose exploratory GCC-unit values by testing the qualitative small-VL ranking, without deriving them from cycle ratios.",
+    "scope": [
+      "GCC revision 1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "-mtune=saturn-refv256d128",
+      "supported direct-strided e32 vector loads and stores"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "the same width-only VLEN256 estimate and compiler settings",
+      "unchanged source, ISA, scalable-vector semantics, inputs, and runtime",
+      "indexed, contiguous, unsupported direct-strided, and non-Saturn tune cost records"
+    ]
+  },
+  "prediction": {
+    "code_generation": "Eligible small-VL fixed-stride loops whose profitability is close to the current boundary will select scalar loads or stores more often; unrelated memory lowerings will remain unchanged.",
+    "cost_records": [
+      "Supported direct-strided vector records gain a per-operation setup component distinct from active-element demand.",
+      "For the tested VL1, VL2, and VL4 cases, direct-strided vector costs rank above their scalar alternatives.",
+      "Indexed and contiguous cost records remain unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Reduce direct-strided vectorization when known small active VL makes the scalar route cheaper; retain vectorization where the full loop cost favors it."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-structural",
+      "action": "drafted a structural cost-model hypothesis",
+      "rationale": "The current direct-strided surrogate scales with estimated lanes [1], while the path audit confirms direct-strided operations lower to vector strided instructions [6]. On the accepted target, complete vlse32 and vsse32 routes took more cycles than scalar batches at each tested VL [7]. A separate setup term makes that route difference testable in GCC's profitability decision.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/nab-stride176-v1/summary.json\", \"sha256\": \"dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/nab-stride176-v1/proposal-evidence.json\", \"manifest_sha256\": \"e4ece79cc234ed129d9e3098a3a47e404991543a79633e2c81a724530c465dab\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

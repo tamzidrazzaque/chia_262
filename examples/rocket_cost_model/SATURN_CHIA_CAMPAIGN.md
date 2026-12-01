@@ -120,3 +120,15 @@ anything. The call does not establish a repeated autonomous producer loop or a
 CHIA compiler/hardware campaign; those still require their separate runtime
 and task gates. Do not add an ad hoc host dependency or treat proposal
 generation as build/measurement approval.
+
+A second proposal-only Codex call used the accepted-target e32/176-byte-stride
+hardware result through
+`hardware_review/characterization/nab-stride176-v1/proposal-evidence.json`.
+It ran with Python 3.10.19, Ray 2.54.0, Codex CLI 0.160.0, and `gpt-6-sol`
+at high reasoning effort.
+The generated direct-strided route-cost hypothesis and independent review are
+preserved beside the machine-readable result. The review corrects the model's
+runtime-VL phrasing: GCC sees compile-time estimated lanes (`cnunits`), not the
+microbenchmark's actual VL1/2/4. It also distinguishes a per-vector-body
+operation term from one-time loop setup. The proposal remains unimplemented;
+all validation gates are `not-run`, and no queue or hardware task was changed.
