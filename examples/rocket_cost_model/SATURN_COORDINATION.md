@@ -10,6 +10,36 @@ technical roadmap.
 
 ## Source of truth
 
+### Latest update (Dec 2, 2026, 17:30 UTC)
+
+- The one fresh arithmetic-boundary pilot is complete and invalid as a
+  workload measurement: the guest panicked before FireMarshal workload launch,
+  so there are no job-init markers, parent/candidate rows, or workload-cycle
+  counts. FireSim returned 0 and printed `*** PASSED ***` after
+  `3,570,486,467` whole-simulation cycles; this is not benchmark correctness
+  or timing. Infrasetup succeeded and postflight passed with worker 2 idle on
+  the accepted AGFI/driver/shell/SDK. No retry was made. Private evidence is
+  under the staged sample's `guest-failure-evidence/`; evidence-index SHA
+  `17e539c0…`, manager UART SHA `ee265808…`, watchdog UART SHA
+  `0596abb4…`, failure-record SHA `1ab60fb7…`, postflight SHA `da02b075…`.
+- The DIV/REM build incident is isolated from all further compilation. A new
+  source tree was extracted from verified GCC 15.1.0 archive revision
+  `1b306039ac49f8ad91ca71d3de3150a3c9fa792a` (archive SHA
+  `b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad`),
+  with the three hash-pinned candidate source files copied as independent
+  inodes. A full regular-file scan found zero shared inodes with the
+  contaminated `build2` tree; the source came from fresh tar extraction, and
+  the three overlaid patch files each have link count 1. Configure passes
+  using a separately built ISL 0.24 prefix. A fresh `make -j8 all-gcc`
+  is running in `/scratch/trazzaque/Corey/gcc-saturn-divrem-clean-20261202/`;
+  no candidate compiler or kernel result exists yet. Leave the old VLS build
+  tree untouched.
+- The intended DIV/REM screen remains a neutral-default identity check, then
+  N=2–64 plus held-out N=128, with an integer-add negative control and QEMU
+  correctness. The hardware pilot's boot panic does not answer the compiler
+  cost hypothesis; continue with local compiler diagnostics once the fresh
+  build completes.
+
 ### Latest update (Dec 2, 2026, 17:16 UTC)
 
 - The user-supplied SSH invocation succeeds:
