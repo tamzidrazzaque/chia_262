@@ -33,10 +33,13 @@ technical roadmap.
   conservative. It did not implement a model change, dispatch a job, or select
   a coefficient. The proposal and critical reading are preserved with the
   DIV/REM evidence.
-- Both workers were idle on the most recent read-only receipts at 19:28 UTC;
-  those receipts are about 71 minutes old at this update, so they are not a
-  fresh availability guarantee. No FireSim task is currently known active.
-  Obtain a fresh exact preflight immediately before the next dispatch. The
+- Current stage postflights report worker 1 idle at 20:02 UTC and worker 2
+  idle at 20:21 UTC; a read-only process check found no active FireSim task.
+  A fresh preflight attempt with the existing manager-side `saturn_spec`
+  verifier refused before dispatch because its source-status check sees the
+  pinned hardware checkout as changed. No worker state was changed. Treat
+  availability as unconfirmed until the current accepted verifier passes a
+  fresh preflight; do not weaken the source check. The
   focused hardware agent is comparing VLS/s116 guest construction against the
   generic-C route; failed stages remain consumed and must not be retried as-is.
 - Next useful DIV/REM falsification is the existing element=4 N=8 e32 single-DIV
