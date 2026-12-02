@@ -48,16 +48,37 @@ CHIA's next proposal; it is not a direct performance test of issue=1/request=2.
 That proposal's predicted improvement remains unconfirmed: the stride-176
 repeat produced no valid vector timings and s2102 has no target result yet.
 
-Worker 2's last successful postflight, after stride-176 sample 7, found it
-idle with 48.47 GB free. The latest preflight stopped before contacting the
-worker because the pinned source roots are correct but the FireSim checkout
-contains one generated descriptor/README pair outside the exact allowlist.
-That fail-closed rejection is correct; the current checkout and descriptor stay
-untouched. The safe recovery path is a detached worktree at the accepted pins
-and a copied lock changing only `chipyard_root`, followed by source verification
-and a fresh read-only preflight. No s2102 staging or dispatch has occurred.
-Worker 1's s116 task has now been stopped via reviewed exact-task cleanup; its
-pre-stop UART is archived and idle postflight passed. Do not retry s116.
+### Separate reduction-model hypothesis from s31111
+
+Independent assembly and GCC-source review identified a possible structural
+extension for reduction costing. The s31111 bypass shape uses a VL4 input load,
+VLMAX initialization, tail-preserving copy, extra vector configuration, then
+reduction and extraction; normal Stock/Saturn use an e32,mf2 VL2 helper with a
+smaller setup sequence. A reduction descriptor could distinguish ordered vs
+unordered reduction, proven live lanes, vector mode, body vs epilogue phase,
+configuration transitions, materialization/copy operations and extraction
+count. First map existing GCC cost records to actual instructions to avoid
+double-counting. Candidate consumer: Saturn-local `add_stmt_cost()` and
+`finish_cost()` in `riscv-vector-costs.cc`, using record origin/phase from
+`vect_model_reduction_cost()` in `tree-vect-loop.cc`. This is an unimplemented
+hypothesis, not a CHIA-generated or target-validated model. Compare matched
+stock/current Saturn/cost-only Saturn/scalar/bypass on diagnostic s31111; keep
+3- and 5-element reductions held out. Do not imply this cost change can enable
+a length-aware unordered lowering: ordinary reduction expansion currently
+uses VLMAX, so any lowering redesign requires a separate legality and
+correctness review. s2102 remains the immediate target pilot, and its memory
+decision is a negative control for the reduction proposal.
+
+Worker 2's first source preflight correctly rejected one generated descriptor/
+README pair outside the exact allowlist. Recovery used a detached worktree at
+the accepted root and four submodule pins plus a copied lock changing only
+`chipyard_root`; strict source verification and fresh read-only preflight then
+passed. The original checkout and descriptor remain untouched. Worker 2 was
+idle with 48,471,339,008 bytes free. The fixed s2102 scalar/request0 pair has
+been reverified locally; its manager bundle is being staged and will receive a
+fresh pre-dispatch preflight. See live state in `SATURN_COORDINATION.md`. Worker
+1's s116 task was stopped using reviewed exact-task cleanup; its pre-stop UART
+is archived and idle postflight passed. Do not retry s116.
 The reduction contract remains an
 optional future kernel: its historical exact ELF bundle/compiler are absent,
 so any later use must be a separately versioned matched rebuild. NAB remains
