@@ -48,6 +48,13 @@ TSVC_RETRY_PRIOR_STAGE_IDS = (
     # Exact stage retained after retry-02 failed before FireSim dispatch.
     "saturn-generic-c-5db4ccb17fb7056291628f8c",
 )
+# Exact TSVC stages remain present in the shared FireSim source checkout while
+# other fixed generic-C contracts are staged. Keep these names admitted for
+# every generic workload; they do not authorize execution or alter their
+# consumed stage receipts.
+TSVC_ACTIVE_STAGE_IDS = (
+    "saturn-generic-c-c879884bcaefa91e5de3560c",
+)
 SIM_PASS = re.compile(r"\*\*\* PASSED \*\*\* after ([0-9]+) cycles")
 REDUCTION_KERNELS = ("reduce_sum", "scalar_transfer_sum")
 KERNELS = REDUCTION_KERNELS  # retained for callers of the v1 reduction contract
@@ -57,12 +64,11 @@ CSV_COLUMNS = REDUCTION_COLUMNS  # retained for callers of the v1 reduction cont
 
 
 def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:
-    """Admit retained generic state and exact prior/current TSVC stage IDs."""
+    """Admit retained generic state and exact prior/current generic stage IDs."""
     if workload_id not in MANIFEST_PATHS:
         raise ValueError("workload is not admitted by the generic C lane")
-    allowed = [RETAINED_GENERIC_WORKLOAD]
-    if workload_id == "tsvc-s116-cycle-v1":
-        allowed.extend(TSVC_RETRY_PRIOR_STAGE_IDS)
+    allowed = [RETAINED_GENERIC_WORKLOAD, *TSVC_RETRY_PRIOR_STAGE_IDS,
+               *TSVC_ACTIVE_STAGE_IDS]
     if current_name is not None:
         if not re.fullmatch(r"saturn-generic-c-[0-9a-f]{24}", current_name):
             raise ValueError("current stage ID is not a canonical generic workload name")

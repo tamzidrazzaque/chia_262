@@ -13,14 +13,15 @@ from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter
 class GenericCLaneTests(unittest.TestCase):
     def test_tsvc_retry_allowlist_is_exact_and_bounded(self):
         prior = adapter.TSVC_RETRY_PRIOR_STAGE_IDS
+        active = adapter.TSVC_ACTIVE_STAGE_IDS
         self.assertIn("saturn-generic-c-5db4ccb17fb7056291628f8c", prior)
         current = "saturn-generic-c-" + "f" * 24
         self.assertEqual(
             adapter.stage_workload_allowlist("tsvc-s116-cycle-v1", current),
-            [adapter.RETAINED_GENERIC_WORKLOAD, *prior, current])
+            [adapter.RETAINED_GENERIC_WORKLOAD, *prior, *active, current])
         self.assertEqual(
             adapter.stage_workload_allowlist("memory-stride176-cycle-v1"),
-            [adapter.RETAINED_GENERIC_WORKLOAD])
+            [adapter.RETAINED_GENERIC_WORKLOAD, *prior, *active])
         with self.assertRaisesRegex(ValueError, "canonical generic workload"):
             adapter.stage_workload_allowlist("tsvc-s116-cycle-v1", "saturn-generic-c-anything")
         with self.assertRaisesRegex(ValueError, "not admitted"):
