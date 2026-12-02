@@ -14,6 +14,14 @@ from examples.rocket_cost_model.saturn_spec.results import validate_completion
 
 
 class BootReplayTests(unittest.TestCase):
+    def test_manager_dispatch_marker_is_not_a_guest_boot_claim(self):
+        self.assertEqual(saturn_boot_replay.classify_boot_state(
+            b'Launching FireMarshal workload'), 'no_manager_launch_marker')
+        self.assertEqual(saturn_boot_replay.classify_boot_state(
+            b'launching firemarshal workload'), 'manager_launch_marker_seen')
+        self.assertEqual(saturn_boot_replay.classify_boot_state(
+            b'Kernel panic\nlaunching firemarshal workload'), 'kernel_panic')
+
     def test_stage_preflight_passes_only_the_plan_workload_id(self):
         plan = {'platform': '/private/platform-lock.json',
                 'name': 'saturn-spec-' + 'a' * 24}

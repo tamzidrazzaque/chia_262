@@ -36,6 +36,15 @@ def diagnostic_time_limit(value):
     return seconds
 
 
+def classify_boot_state(uart):
+    """Classify UART evidence without treating manager dispatch as guest execution."""
+    if b'Kernel panic' in uart:
+        return 'kernel_panic'
+    if b'launching firemarshal workload' in uart:
+        return 'manager_launch_marker_seen'
+    return 'no_manager_launch_marker'
+
+
 def diagnostic_runtime(original, start_pc, end_pc, suffix, trace=True, raw_trace=False):
     """Change tracing and the diagnostic cycle bound, preserving target settings."""
     result = copy.deepcopy(original)
@@ -127,8 +136,9 @@ def replay(stage, out, start_pc, end_pc, trace=True, raw_trace=False,
     with tarfile.open(out / 'worker-evidence.tar') as archive:
         uart = archive.extractfile('uartlog').read()
         trace_names = [member.name for member in archive.getmembers() if member.name.startswith('TRACEFILE')]
-    state = ('kernel_panic' if b'Kernel panic' in uart else
-             'booted_to_workload' if b'launching firemarshal workload' in uart else 'no_boot_conclusion')
+    # FireMarshal's launch message is a manager-side dispatch marker, not
+    # evidence that Linux booted or that the workload process executed.
+    state = classify_boot_state(uart)
     result = {**provenance, 'status': state, 'manager_returncodes': codes,
               'trace_files': trace_names, 'evidence_sha256': sha(out / 'worker-evidence.tar')}
     (out / 'diagnosis.json').write_text(json.dumps(result, indent=2) + '\n')

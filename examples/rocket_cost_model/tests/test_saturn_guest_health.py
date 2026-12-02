@@ -23,6 +23,11 @@ class GuestHealthTests(unittest.TestCase):
     def test_active_without_fatal_evidence(self):
         self.assertIn('driver active', classify({'matching_driver_pids': [123], 'uart_age_seconds': 1}))
 
+    def test_manager_launch_marker_is_not_reported_as_guest_workload_execution(self):
+        from examples.rocket_cost_model.saturn_guest_health import WORKER_SNAPSHOT
+        self.assertIn("'manager_launch_marker_seen':", WORKER_SNAPSHOT)
+        self.assertNotIn("'workload_launched':", WORKER_SNAPSHOT)
+
     def test_baseline_observation_uses_its_own_stage_and_role(self):
         with TemporaryDirectory() as directory:
             root = Path(directory); baseline = root / 'baseline'; lane = root / 'lane'
