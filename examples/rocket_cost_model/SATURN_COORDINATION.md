@@ -10,6 +10,42 @@ technical roadmap.
 
 ## Source of truth
 
+### Latest update (Dec 2, 2026, 20:39 UTC)
+
+- The generic-C lane now has a successful end-to-end hardware smoke on worker 1
+  and a successful five-role DIV/REM pilot on worker 2. The smoke exercised the
+  accepted VLEN256/DLEN128 platform, returned all expected rows, and shut down
+  cleanly. The DIV/REM run passed pre/post correctness for all five ELFs,
+  collected 40 rows per role, reported FireSim `*** PASSED ***`, shut down
+  cleanly, and passed idle postflight. Its whole-boot count is context only.
+- The sanitized DIV/REM target table and per-trial data are in
+  `hardware_review/int-divrem-target-feedback-20261202.md` and
+  `hardware_review/characterization/int-divrem-v1/target-divrem-sample-001-20261202.json`.
+  On this one boot, element=3 scalarized several N=8 kernels; their raw target
+  cycles approached the scalar-control ELF. The u32 single/pair cases stayed
+  vector and changed little. This is useful performance feedback, not a
+  confirmed speedup or a coefficient calibration: `rdcycle` semantics remain
+  unverified, there is no between-boot replication, and some code shapes also
+  changed. Raw cycles are primary; adjusted values are diagnostic.
+- CHIA produced a hash-bound **measurement-only** follow-up: validate cycle
+  counter semantics and independently repeat existing DIV/REM comparisons
+  before proposing a coefficient change. We reviewed it as appropriately
+  conservative. It did not implement a model change, dispatch a job, or select
+  a coefficient. The proposal and critical reading are preserved with the
+  DIV/REM evidence.
+- Both workers were idle on the most recent read-only receipts at 19:28 UTC;
+  those receipts are about 71 minutes old at this update, so they are not a
+  fresh availability guarantee. No FireSim task is currently known active.
+  Obtain a fresh exact preflight immediately before the next dispatch. The
+  focused hardware agent is comparing VLS/s116 guest construction against the
+  generic-C route; failed stages remain consumed and must not be retried as-is.
+- Next useful DIV/REM falsification is the existing element=4 N=8 e32 single-DIV
+  boundary, paired with parent/scalar controls and at least one larger held-out
+  trip count, after cycle-counter validation and fresh admission. Do not infer
+  GCC units from hardware cycles. Continue local cost-model research while the
+  bounded guest-path comparison proceeds.
+
+
 ### Latest update (Dec 2, 2026, 19:04 UTC)
 
 - The DIV/REM compiler sensitivity campaign is complete as a local decision

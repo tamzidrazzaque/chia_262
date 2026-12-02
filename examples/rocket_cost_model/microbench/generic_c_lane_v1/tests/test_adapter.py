@@ -67,10 +67,13 @@ class GenericCLaneTests(unittest.TestCase):
     def test_consumed_divrem_stage_is_retained_only_for_source_status(self):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
         consumed = "saturn-generic-c-9741dba80fa4fdfcdbbeca50"
+        completed = "saturn-generic-c-b9264b47f13dd6f61a9f8f00"
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
         self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(consumed, admitted)
+        self.assertIn(completed, admitted)
         for retained in adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS:
             validate_source_status(
                 "?? deploy/workloads/" + retained + ".json\n"

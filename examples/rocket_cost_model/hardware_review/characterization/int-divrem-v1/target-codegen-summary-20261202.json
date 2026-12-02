@@ -1,0 +1,115 @@
+{
+  "experiment_result": "target-divrem-sample-001-20261202.json",
+  "identity_source": "ELF SHA-256 values are in the bound target result and fixed manifest.",
+  "observations": [
+    {
+      "kernel": "u32_div_single",
+      "lmul": "m1",
+      "role": "parent",
+      "scalar_div_count": 0,
+      "sew": 32,
+      "vdivu_count": 2,
+      "vl": 4,
+      "vset": "vsetivli"
+    },
+    {
+      "kernel": "u64_div_single",
+      "lmul": "m1",
+      "role": "parent",
+      "scalar_div_count": 0,
+      "sew": 64,
+      "vdivu_count": 4,
+      "vl": 2,
+      "vset": "vsetivli"
+    },
+    {
+      "kernel": "u32_div_single",
+      "lmul": "m1",
+      "matches_parent_hot_loop_shape": true,
+      "role": "issue4",
+      "scalar_div_count": 0,
+      "sew": 32,
+      "vdivu_count": 2,
+      "vl": 4,
+      "vset": "vsetivli"
+    },
+    {
+      "kernel": "u64_div_single",
+      "lmul": "m1",
+      "matches_parent_hot_loop_shape": true,
+      "role": "issue4",
+      "scalar_div_count": 0,
+      "sew": 64,
+      "vdivu_count": 4,
+      "vl": 2,
+      "vset": "vsetivli"
+    },
+    {
+      "kernel": "u64_div_single",
+      "lmul": "m1",
+      "note": "loop/VL shape differs from parent fixed-VL unrolling",
+      "role": "element2",
+      "scalar_div_count": 0,
+      "sew": 64,
+      "vdivu_count": 1,
+      "vl": "runtime AVL",
+      "vset": "vsetvli"
+    },
+    {
+      "kernel": "u32_div_single",
+      "lmul": "m1",
+      "role": "element3",
+      "scalar_div_count": 0,
+      "sew": 32,
+      "vdivu_count": 2,
+      "vl": "8 and runtime remainder setup",
+      "vset": "vsetivli plus vsetvli"
+    },
+    {
+      "kernel": "u64_div_single",
+      "lmul": "scalar",
+      "role": "element3",
+      "scalar_div_count": 8,
+      "scalar_mnemonic": "divu",
+      "sew": 64,
+      "vdivu_count": 0,
+      "vl": null,
+      "vset": null
+    },
+    {
+      "kernel": "u64_rem_single",
+      "lmul": "scalar",
+      "role": "element3",
+      "scalar_div_count": 8,
+      "scalar_mnemonic": "remu",
+      "sew": 64,
+      "vdivu_count": 0,
+      "vl": null,
+      "vset": null
+    },
+    {
+      "kernel": "u32_div_chain",
+      "lmul": "scalar",
+      "role": "element3",
+      "scalar_div_count": 16,
+      "scalar_mnemonic": "divuw",
+      "sew": 32,
+      "vdivu_count": 0,
+      "vl": null,
+      "vset": null
+    },
+    {
+      "kernel": "u64_div_chain",
+      "lmul": "scalar",
+      "role": "element3",
+      "scalar_div_count": 16,
+      "scalar_mnemonic": "divu",
+      "sew": 64,
+      "vdivu_count": 0,
+      "vl": null,
+      "vset": null
+    }
+  ],
+  "schema": "saturn-int-divrem-assembly-target-summary-v1",
+  "scope_note": "This is a summarized disassembly audit of the exact admitted ELFs; it records instruction shape and not an RTL cycle model."
+}

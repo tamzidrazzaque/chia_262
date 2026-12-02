@@ -1,0 +1,390 @@
+{
+  "all_70_profiles_qemu_pass": true,
+  "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+  "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+  "gcc_cost_records": [
+    {
+      "element": 0,
+      "final_form": "RVV",
+      "issue": 1,
+      "kernel": "u32_div_single",
+      "profitability_threshold": 2,
+      "scalar_iteration_cost": 4,
+      "vector_body_cost": 5
+    },
+    {
+      "element": 3,
+      "final_form": "RVV",
+      "issue": 1,
+      "kernel": "u32_div_single",
+      "profitability_threshold": 8,
+      "scalar_iteration_cost": 4,
+      "vector_body_cost": 29
+    },
+    {
+      "element": 4,
+      "final_form": "scalar",
+      "issue": 1,
+      "kernel": "u32_div_single",
+      "profitability_threshold": 20,
+      "scalar_iteration_cost": 4,
+      "vector_body_cost": 37
+    },
+    {
+      "element": 0,
+      "final_form": "RVV",
+      "issue": 1,
+      "kernel": "u64_div_single",
+      "profitability_threshold": 2,
+      "scalar_iteration_cost": 4,
+      "vector_body_cost": 5
+    },
+    {
+      "element": 2,
+      "final_form": "RVV; vector shape changes at some trip counts",
+      "issue": 1,
+      "kernel": "u64_div_single",
+      "profitability_threshold": 4,
+      "scalar_iteration_cost": 4,
+      "vector_body_cost": 13
+    },
+    {
+      "element": 3,
+      "final_form": "scalar",
+      "issue": 1,
+      "kernel": "u64_div_single",
+      "profitability_threshold": 8,
+      "scalar_iteration_cost": 4,
+      "vector_body_cost": 17
+    },
+    {
+      "element": 0,
+      "final_form": "RVV",
+      "issue": 1,
+      "kernel": "u32_div_chain",
+      "profitability_threshold": 2,
+      "scalar_iteration_cost": 6,
+      "vector_body_cost": 7
+    },
+    {
+      "element": 2,
+      "final_form": "RVV",
+      "issue": 1,
+      "kernel": "u32_div_chain",
+      "profitability_threshold": 7,
+      "scalar_iteration_cost": 6,
+      "vector_body_cost": 39
+    },
+    {
+      "element": 3,
+      "final_form": "scalar",
+      "issue": 1,
+      "kernel": "u32_div_chain",
+      "profitability_threshold": 8,
+      "scalar_iteration_cost": 6,
+      "vector_body_cost": 55
+    }
+  ],
+  "schema": "saturn-int-divrem-selected-gcc-evidence-v1",
+  "scope_note": "These are compiler cost units and estimated compiler lanes, not target cycles or guaranteed active VL. Final forms are checked from emitted assembly; a rejected first mode can be followed by another mode.",
+  "selected_n8_profiles": [
+    {
+      "element_cost": 0,
+      "elf_sha256": "a93dc4a0fa7cde67c0941f37378a51c6f8c94ffe600f2ea01001c3265c5088d9",
+      "functions": {
+        "u32_div_chain": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        },
+        "u32_div_pair_independent": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        },
+        "u32_div_recurrence": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 7
+        },
+        "u32_div_single": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u32_rem_single": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u64_div_chain": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 8,
+          "scalar_divrem_ops": 0
+        },
+        "u64_div_pair_independent": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 8,
+          "scalar_divrem_ops": 0
+        },
+        "u64_div_recurrence": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 7
+        },
+        "u64_div_single": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        },
+        "u64_rem_single": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        }
+      },
+      "issue_cost": 1,
+      "qemu_pass": true,
+      "trip_count": 8
+    },
+    {
+      "element_cost": 0,
+      "elf_sha256": "d9d1a990897043055d04fa52cf61f204607aa10851019b5950a41225ce84e120",
+      "functions": {
+        "u32_div_chain": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        },
+        "u32_div_pair_independent": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        },
+        "u32_div_recurrence": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 7
+        },
+        "u32_div_single": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u32_rem_single": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u64_div_chain": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u64_div_pair_independent": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 8,
+          "scalar_divrem_ops": 0
+        },
+        "u64_div_recurrence": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 7
+        },
+        "u64_div_single": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        },
+        "u64_rem_single": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        }
+      },
+      "issue_cost": 4,
+      "qemu_pass": true,
+      "trip_count": 8
+    },
+    {
+      "element_cost": 2,
+      "elf_sha256": "d9fa0b37ceba209e31841a592165b25d15508e092ce42eaae56d6043fdc6496e",
+      "functions": {
+        "u32_div_chain": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        },
+        "u32_div_pair_independent": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        },
+        "u32_div_recurrence": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 7
+        },
+        "u32_div_single": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u32_rem_single": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u64_div_chain": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u64_div_pair_independent": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u64_div_recurrence": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 7
+        },
+        "u64_div_single": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 1,
+          "scalar_divrem_ops": 0
+        },
+        "u64_rem_single": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 1,
+          "scalar_divrem_ops": 0
+        }
+      },
+      "issue_cost": 1,
+      "qemu_pass": true,
+      "trip_count": 8
+    },
+    {
+      "element_cost": 3,
+      "elf_sha256": "8bcf2c0da33cfd9f19b32eba828f9c775c3549a807e1b1bc0f20007a53d327b7",
+      "functions": {
+        "u32_div_chain": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 16
+        },
+        "u32_div_pair_independent": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 4,
+          "scalar_divrem_ops": 0
+        },
+        "u32_div_recurrence": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 7
+        },
+        "u32_div_single": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u32_rem_single": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 2,
+          "scalar_divrem_ops": 0
+        },
+        "u64_div_chain": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 16
+        },
+        "u64_div_pair_independent": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 16
+        },
+        "u64_div_recurrence": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 7
+        },
+        "u64_div_single": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 8
+        },
+        "u64_rem_single": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 8
+        }
+      },
+      "issue_cost": 1,
+      "qemu_pass": true,
+      "trip_count": 8
+    },
+    {
+      "element_cost": 4,
+      "elf_sha256": "005396697f5c0d5ee6b18216978b0c7bd27e2e1a721e757b02858da6849b1bef",
+      "functions": {
+        "u32_div_chain": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 16
+        },
+        "u32_div_pair_independent": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 16
+        },
+        "u32_div_recurrence": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 7
+        },
+        "u32_div_single": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 8
+        },
+        "u32_rem_single": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 8
+        },
+        "u64_div_chain": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 16
+        },
+        "u64_div_pair_independent": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 16
+        },
+        "u64_div_recurrence": {
+          "assembly_fingerprint_matches_neutral": true,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 7
+        },
+        "u64_div_single": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 8
+        },
+        "u64_rem_single": {
+          "assembly_fingerprint_matches_neutral": false,
+          "rvv_divrem_ops": 0,
+          "scalar_divrem_ops": 8
+        }
+      },
+      "issue_cost": 1,
+      "qemu_pass": true,
+      "trip_count": 8
+    }
+  ],
+  "source_record": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/compiler-sensitivity-20261202.json",
+  "source_record_sha256": "173540b7cf56b9973411fcd3217977f4705db95a136a2c715a0059c5145012b0",
+  "source_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85"
+}

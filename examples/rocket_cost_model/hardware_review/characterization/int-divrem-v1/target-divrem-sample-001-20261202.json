@@ -1,0 +1,1458 @@
+{
+  "agfi": "agfi-012e92467d7d2149a",
+  "clean_shutdown": true,
+  "date": "2026-12-02",
+  "dlen_bits": 128,
+  "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+  "hardware_cycle_semantics_verified": false,
+  "image_id": "b9264b47f13dd6f61a9f8f0081c377b1760c2209f135a35f5ee0c4bdc4d3cb07",
+  "manifest_sha256": "489e3b6d86f8a08eb9e46daa690f63886f3d6155ef4ed221c56942ca474a63c3",
+  "performance_claim_allowed": false,
+  "protocol": {
+    "control_subtraction_diagnostic_only": true,
+    "iterations_per_sample": 512,
+    "kernel_count": 8,
+    "raw_cycles_primary": true,
+    "trials_per_kernel": 5
+  },
+  "sample": 1,
+  "schema": "saturn-divrem-target-result-v1",
+  "status": "correct-clean-shutdown",
+  "variants": {
+    "element2": {
+      "compiler_profile": "issue=1, element=2",
+      "elf_sha256": "50dc61831d1037bb367a81a68864e4f6705adcd43c160af0ac00011895542600",
+      "kernels": {
+        "u32_div_chain": {
+          "adjusted_cycles_per_sample": [
+            624137,
+            544296,
+            544288,
+            544294,
+            544311
+          ],
+          "control_cycles_per_sample": [
+            4636,
+            4631,
+            4627,
+            4633,
+            4636
+          ],
+          "median_adjusted_cycles_diagnostic": 544296,
+          "median_control_cycles_diagnostic": 4633,
+          "median_raw_cycles": 548927,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            628773,
+            548927,
+            548915,
+            548927,
+            548947
+          ],
+          "raw_max": 628773,
+          "raw_min": 548915
+        },
+        "u32_div_pair_independent": {
+          "adjusted_cycles_per_sample": [
+            544296,
+            544318,
+            544304,
+            544315,
+            544296
+          ],
+          "control_cycles_per_sample": [
+            4627,
+            4628,
+            4627,
+            4631,
+            4627
+          ],
+          "median_adjusted_cycles_diagnostic": 544304,
+          "median_control_cycles_diagnostic": 4627,
+          "median_raw_cycles": 548931,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            548923,
+            548946,
+            548931,
+            548946,
+            548923
+          ],
+          "raw_max": 548946,
+          "raw_min": 548923
+        },
+        "u32_div_single": {
+          "adjusted_cycles_per_sample": [
+            269864,
+            269895,
+            269852,
+            269880,
+            269896
+          ],
+          "control_cycles_per_sample": [
+            4630,
+            4628,
+            4627,
+            4628,
+            4627
+          ],
+          "median_adjusted_cycles_diagnostic": 269880,
+          "median_control_cycles_diagnostic": 4628,
+          "median_raw_cycles": 274508,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            274494,
+            274523,
+            274479,
+            274508,
+            274523
+          ],
+          "raw_max": 274523,
+          "raw_min": 274479
+        },
+        "u32_rem_single": {
+          "adjusted_cycles_per_sample": [
+            269849,
+            269909,
+            269852,
+            269866,
+            269877
+          ],
+          "control_cycles_per_sample": [
+            4631,
+            4627,
+            4628,
+            4627,
+            4628
+          ],
+          "median_adjusted_cycles_diagnostic": 269866,
+          "median_control_cycles_diagnostic": 4628,
+          "median_raw_cycles": 274493,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            274480,
+            274536,
+            274480,
+            274493,
+            274505
+          ],
+          "raw_max": 274536,
+          "raw_min": 274480
+        },
+        "u64_div_chain": {
+          "adjusted_cycles_per_sample": [
+            547385,
+            594487,
+            547356,
+            547354,
+            547368
+          ],
+          "control_cycles_per_sample": [
+            4628,
+            4630,
+            4628,
+            4630,
+            4628
+          ],
+          "median_adjusted_cycles_diagnostic": 547368,
+          "median_control_cycles_diagnostic": 4628,
+          "median_raw_cycles": 551996,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            552013,
+            599117,
+            551984,
+            551984,
+            551996
+          ],
+          "raw_max": 599117,
+          "raw_min": 551984
+        },
+        "u64_div_pair_independent": {
+          "adjusted_cycles_per_sample": [
+            547380,
+            547396,
+            547380,
+            547378,
+            564096
+          ],
+          "control_cycles_per_sample": [
+            4628,
+            4627,
+            4628,
+            4630,
+            4631
+          ],
+          "median_adjusted_cycles_diagnostic": 547380,
+          "median_control_cycles_diagnostic": 4628,
+          "median_raw_cycles": 552008,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            552008,
+            552023,
+            552008,
+            552008,
+            568727
+          ],
+          "raw_max": 568727,
+          "raw_min": 552008
+        },
+        "u64_div_single": {
+          "adjusted_cycles_per_sample": [
+            272946,
+            272948,
+            272951,
+            272923,
+            272949
+          ],
+          "control_cycles_per_sample": [
+            4630,
+            4628,
+            4627,
+            4628,
+            4627
+          ],
+          "median_adjusted_cycles_diagnostic": 272948,
+          "median_control_cycles_diagnostic": 4628,
+          "median_raw_cycles": 277576,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            277576,
+            277576,
+            277578,
+            277551,
+            277576
+          ],
+          "raw_max": 277578,
+          "raw_min": 277551
+        },
+        "u64_rem_single": {
+          "adjusted_cycles_per_sample": [
+            272924,
+            272940,
+            272924,
+            306777,
+            272939
+          ],
+          "control_cycles_per_sample": [
+            4628,
+            4627,
+            4628,
+            4636,
+            4628
+          ],
+          "median_adjusted_cycles_diagnostic": 272939,
+          "median_control_cycles_diagnostic": 4628,
+          "median_raw_cycles": 277567,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            277552,
+            277567,
+            277552,
+            311413,
+            277567
+          ],
+          "raw_max": 311413,
+          "raw_min": 277552
+        }
+      }
+    },
+    "element3": {
+      "compiler_profile": "issue=1, element=3",
+      "elf_sha256": "3c3d5affc388a978667751d61a7a254464ddeb3b7eccfbffd1adba54d1963c53",
+      "kernels": {
+        "u32_div_chain": {
+          "adjusted_cycles_per_sample": [
+            141374,
+            185758,
+            141350,
+            141341,
+            141377
+          ],
+          "control_cycles_per_sample": [
+            2582,
+            2583,
+            2582,
+            2586,
+            2582
+          ],
+          "median_adjusted_cycles_diagnostic": 141374,
+          "median_control_cycles_diagnostic": 2582,
+          "median_raw_cycles": 143956,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            143956,
+            188341,
+            143932,
+            143927,
+            143959
+          ],
+          "raw_max": 188341,
+          "raw_min": 143927
+        },
+        "u32_div_pair_independent": {
+          "adjusted_cycles_per_sample": [
+            547869,
+            547874,
+            547875,
+            547874,
+            547889
+          ],
+          "control_cycles_per_sample": [
+            2588,
+            2583,
+            2582,
+            2583,
+            2585
+          ],
+          "median_adjusted_cycles_diagnostic": 547874,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 550457,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            550457,
+            550457,
+            550457,
+            550457,
+            550474
+          ],
+          "raw_max": 550474,
+          "raw_min": 550457
+        },
+        "u32_div_single": {
+          "adjusted_cycles_per_sample": [
+            271914,
+            271907,
+            271913,
+            271941,
+            271916
+          ],
+          "control_cycles_per_sample": [
+            2582,
+            2583,
+            2585,
+            2586,
+            2582
+          ],
+          "median_adjusted_cycles_diagnostic": 271914,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 274498,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            274496,
+            274490,
+            274498,
+            274527,
+            274498
+          ],
+          "raw_max": 274527,
+          "raw_min": 274490
+        },
+        "u32_rem_single": {
+          "adjusted_cycles_per_sample": [
+            271913,
+            271924,
+            271910,
+            271914,
+            271893
+          ],
+          "control_cycles_per_sample": [
+            2595,
+            2579,
+            2586,
+            2582,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 271913,
+          "median_control_cycles_diagnostic": 2586,
+          "median_raw_cycles": 274496,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            274508,
+            274503,
+            274496,
+            274496,
+            274479
+          ],
+          "raw_max": 274508,
+          "raw_min": 274479
+        },
+        "u64_div_chain": {
+          "adjusted_cycles_per_sample": [
+            168454,
+            168514,
+            168454,
+            236667,
+            168452
+          ],
+          "control_cycles_per_sample": [
+            2583,
+            2585,
+            2583,
+            2582,
+            2585
+          ],
+          "median_adjusted_cycles_diagnostic": 168454,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 171037,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            171037,
+            171099,
+            171037,
+            239249,
+            171037
+          ],
+          "raw_max": 239249,
+          "raw_min": 171037
+        },
+        "u64_div_pair_independent": {
+          "adjusted_cycles_per_sample": [
+            275480,
+            275467,
+            275494,
+            275444,
+            275499
+          ],
+          "control_cycles_per_sample": [
+            2583,
+            2583,
+            2588,
+            2582,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 275480,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 278063,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            278063,
+            278050,
+            278082,
+            278026,
+            278085
+          ],
+          "raw_max": 278085,
+          "raw_min": 278026
+        },
+        "u64_div_single": {
+          "adjusted_cycles_per_sample": [
+            145975,
+            145933,
+            145948,
+            145950,
+            145937
+          ],
+          "control_cycles_per_sample": [
+            2585,
+            2586,
+            2585,
+            2586,
+            2585
+          ],
+          "median_adjusted_cycles_diagnostic": 145948,
+          "median_control_cycles_diagnostic": 2585,
+          "median_raw_cycles": 148533,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            148560,
+            148519,
+            148533,
+            148536,
+            148522
+          ],
+          "raw_max": 148560,
+          "raw_min": 148519
+        },
+        "u64_rem_single": {
+          "adjusted_cycles_per_sample": [
+            145926,
+            145935,
+            145926,
+            145939,
+            145926
+          ],
+          "control_cycles_per_sample": [
+            2583,
+            2582,
+            2583,
+            2585,
+            2583
+          ],
+          "median_adjusted_cycles_diagnostic": 145926,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 148509,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            148509,
+            148517,
+            148509,
+            148524,
+            148509
+          ],
+          "raw_max": 148524,
+          "raw_min": 148509
+        }
+      }
+    },
+    "issue4": {
+      "compiler_profile": "issue=4, element=0",
+      "elf_sha256": "cf2b1d9ed046c7e11eb0edafbe84d8cd8d7b2f4226cb3fda67b901c990da54ff",
+      "kernels": {
+        "u32_div_chain": {
+          "adjusted_cycles_per_sample": [
+            546342,
+            546327,
+            579192,
+            546327,
+            546360
+          ],
+          "control_cycles_per_sample": [
+            2588,
+            2589,
+            2588,
+            2589,
+            2585
+          ],
+          "median_adjusted_cycles_diagnostic": 546342,
+          "median_control_cycles_diagnostic": 2588,
+          "median_raw_cycles": 548930,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            548930,
+            548916,
+            581780,
+            548916,
+            548945
+          ],
+          "raw_max": 581780,
+          "raw_min": 548916
+        },
+        "u32_div_pair_independent": {
+          "adjusted_cycles_per_sample": [
+            546358,
+            589677,
+            546355,
+            546357,
+            546370
+          ],
+          "control_cycles_per_sample": [
+            2585,
+            2586,
+            2585,
+            2586,
+            2585
+          ],
+          "median_adjusted_cycles_diagnostic": 546358,
+          "median_control_cycles_diagnostic": 2585,
+          "median_raw_cycles": 548943,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            548943,
+            592263,
+            548940,
+            548943,
+            548955
+          ],
+          "raw_max": 592263,
+          "raw_min": 548940
+        },
+        "u32_div_single": {
+          "adjusted_cycles_per_sample": [
+            271906,
+            271925,
+            271923,
+            288533,
+            271909
+          ],
+          "control_cycles_per_sample": [
+            2585,
+            2586,
+            2585,
+            2586,
+            2585
+          ],
+          "median_adjusted_cycles_diagnostic": 271923,
+          "median_control_cycles_diagnostic": 2585,
+          "median_raw_cycles": 274508,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            274491,
+            274511,
+            274508,
+            291119,
+            274494
+          ],
+          "raw_max": 291119,
+          "raw_min": 274491
+        },
+        "u32_rem_single": {
+          "adjusted_cycles_per_sample": [
+            271897,
+            271912,
+            271910,
+            271920,
+            271909
+          ],
+          "control_cycles_per_sample": [
+            2586,
+            2585,
+            2586,
+            2585,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 271910,
+          "median_control_cycles_diagnostic": 2586,
+          "median_raw_cycles": 274496,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            274483,
+            274497,
+            274496,
+            274505,
+            274495
+          ],
+          "raw_max": 274505,
+          "raw_min": 274483
+        },
+        "u64_div_chain": {
+          "adjusted_cycles_per_sample": [
+            549402,
+            549406,
+            549417,
+            549403,
+            549417
+          ],
+          "control_cycles_per_sample": [
+            2586,
+            2582,
+            2586,
+            2585,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 549406,
+          "median_control_cycles_diagnostic": 2586,
+          "median_raw_cycles": 551988,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            551988,
+            551988,
+            552003,
+            551988,
+            552003
+          ],
+          "raw_max": 552003,
+          "raw_min": 551988
+        },
+        "u64_div_pair_independent": {
+          "adjusted_cycles_per_sample": [
+            551505,
+            551524,
+            551475,
+            551503,
+            551508
+          ],
+          "control_cycles_per_sample": [
+            2589,
+            2585,
+            2589,
+            2588,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 551505,
+          "median_control_cycles_diagnostic": 2588,
+          "median_raw_cycles": 554094,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            554094,
+            554109,
+            554064,
+            554091,
+            554094
+          ],
+          "raw_max": 554109,
+          "raw_min": 554064
+        },
+        "u64_div_single": {
+          "adjusted_cycles_per_sample": [
+            324274,
+            271908,
+            271940,
+            271940,
+            271924
+          ],
+          "control_cycles_per_sample": [
+            2585,
+            2586,
+            2585,
+            2586,
+            2585
+          ],
+          "median_adjusted_cycles_diagnostic": 271940,
+          "median_control_cycles_diagnostic": 2585,
+          "median_raw_cycles": 274525,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            326859,
+            274494,
+            274525,
+            274526,
+            274509
+          ],
+          "raw_max": 326859,
+          "raw_min": 274494
+        },
+        "u64_rem_single": {
+          "adjusted_cycles_per_sample": [
+            271923,
+            271903,
+            271923,
+            271938,
+            282466
+          ],
+          "control_cycles_per_sample": [
+            2586,
+            2585,
+            2586,
+            2585,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 271923,
+          "median_control_cycles_diagnostic": 2586,
+          "median_raw_cycles": 274509,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            274509,
+            274488,
+            274509,
+            274523,
+            285052
+          ],
+          "raw_max": 285052,
+          "raw_min": 274488
+        }
+      }
+    },
+    "parent": {
+      "compiler_profile": "issue=1, element=0",
+      "elf_sha256": "a06d9f14b27de98cac6eb15260cb2a771d1dc9381395d5ae8d485beafd1865c5",
+      "kernels": {
+        "u32_div_chain": {
+          "adjusted_cycles_per_sample": [
+            546345,
+            546329,
+            546333,
+            546339,
+            546333
+          ],
+          "control_cycles_per_sample": [
+            2582,
+            2586,
+            2582,
+            2603,
+            2582
+          ],
+          "median_adjusted_cycles_diagnostic": 546333,
+          "median_control_cycles_diagnostic": 2582,
+          "median_raw_cycles": 548915,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            548927,
+            548915,
+            548915,
+            548942,
+            548915
+          ],
+          "raw_max": 548942,
+          "raw_min": 548915
+        },
+        "u32_div_pair_independent": {
+          "adjusted_cycles_per_sample": [
+            546338,
+            546355,
+            546383,
+            546337,
+            546355
+          ],
+          "control_cycles_per_sample": [
+            2582,
+            2583,
+            2585,
+            2583,
+            2582
+          ],
+          "median_adjusted_cycles_diagnostic": 546355,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 548937,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            548920,
+            548938,
+            548968,
+            548920,
+            548937
+          ],
+          "raw_max": 548968,
+          "raw_min": 548920
+        },
+        "u32_div_single": {
+          "adjusted_cycles_per_sample": [
+            271943,
+            271897,
+            271915,
+            271914,
+            271910
+          ],
+          "control_cycles_per_sample": [
+            2585,
+            2583,
+            2582,
+            2583,
+            2582
+          ],
+          "median_adjusted_cycles_diagnostic": 271914,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 274497,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            274528,
+            274480,
+            274497,
+            274497,
+            274492
+          ],
+          "raw_max": 274528,
+          "raw_min": 274480
+        },
+        "u32_rem_single": {
+          "adjusted_cycles_per_sample": [
+            271896,
+            271926,
+            271896,
+            271897,
+            271911
+          ],
+          "control_cycles_per_sample": [
+            2583,
+            2585,
+            2583,
+            2582,
+            2583
+          ],
+          "median_adjusted_cycles_diagnostic": 271897,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 274479,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            274479,
+            274511,
+            274479,
+            274479,
+            274494
+          ],
+          "raw_max": 274511,
+          "raw_min": 274479
+        },
+        "u64_div_chain": {
+          "adjusted_cycles_per_sample": [
+            591228,
+            546341,
+            546337,
+            546358,
+            562795
+          ],
+          "control_cycles_per_sample": [
+            2586,
+            2582,
+            2586,
+            2582,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 546358,
+          "median_control_cycles_diagnostic": 2586,
+          "median_raw_cycles": 548940,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            593814,
+            548923,
+            548923,
+            548940,
+            565381
+          ],
+          "raw_max": 593814,
+          "raw_min": 548923
+        },
+        "u64_div_pair_independent": {
+          "adjusted_cycles_per_sample": [
+            551486,
+            551518,
+            551501,
+            583699,
+            551482
+          ],
+          "control_cycles_per_sample": [
+            2583,
+            2582,
+            2583,
+            2588,
+            2583
+          ],
+          "median_adjusted_cycles_diagnostic": 551501,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 554084,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            554069,
+            554100,
+            554084,
+            586287,
+            554065
+          ],
+          "raw_max": 586287,
+          "raw_min": 554065
+        },
+        "u64_div_single": {
+          "adjusted_cycles_per_sample": [
+            271954,
+            271923,
+            271906,
+            271905,
+            271936
+          ],
+          "control_cycles_per_sample": [
+            2582,
+            2583,
+            2582,
+            2583,
+            2582
+          ],
+          "median_adjusted_cycles_diagnostic": 271923,
+          "median_control_cycles_diagnostic": 2582,
+          "median_raw_cycles": 274506,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            274536,
+            274506,
+            274488,
+            274488,
+            274518
+          ],
+          "raw_max": 274536,
+          "raw_min": 274488
+        },
+        "u64_rem_single": {
+          "adjusted_cycles_per_sample": [
+            271925,
+            271943,
+            327769,
+            271909,
+            271940
+          ],
+          "control_cycles_per_sample": [
+            2583,
+            2582,
+            2583,
+            2582,
+            2583
+          ],
+          "median_adjusted_cycles_diagnostic": 271940,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 274523,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            274508,
+            274525,
+            330352,
+            274491,
+            274523
+          ],
+          "raw_max": 330352,
+          "raw_min": 274491
+        }
+      }
+    },
+    "scalar-control": {
+      "compiler_profile": "rv64gc, Rocket tune",
+      "elf_sha256": "2bf0623aa58443a74e5adf393336f07142c590409ce8eb3f636af4f90eba434b",
+      "kernels": {
+        "u32_div_chain": {
+          "adjusted_cycles_per_sample": [
+            141324,
+            141312,
+            141363,
+            141312,
+            141324
+          ],
+          "control_cycles_per_sample": [
+            2582,
+            2586,
+            2582,
+            2586,
+            2582
+          ],
+          "median_adjusted_cycles_diagnostic": 141324,
+          "median_control_cycles_diagnostic": 2582,
+          "median_raw_cycles": 143906,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            143906,
+            143898,
+            143945,
+            143898,
+            143906
+          ],
+          "raw_max": 143945,
+          "raw_min": 143898
+        },
+        "u32_div_pair_independent": {
+          "adjusted_cycles_per_sample": [
+            238577,
+            238587,
+            238552,
+            238593,
+            238552
+          ],
+          "control_cycles_per_sample": [
+            2583,
+            2586,
+            2583,
+            2586,
+            2583
+          ],
+          "median_adjusted_cycles_diagnostic": 238577,
+          "median_control_cycles_diagnostic": 2583,
+          "median_raw_cycles": 241160,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            241160,
+            241173,
+            241135,
+            241179,
+            241135
+          ],
+          "raw_max": 241179,
+          "raw_min": 241135
+        },
+        "u32_div_single": {
+          "adjusted_cycles_per_sample": [
+            80413,
+            80384,
+            80412,
+            80384,
+            80385
+          ],
+          "control_cycles_per_sample": [
+            2585,
+            2586,
+            2582,
+            2586,
+            2582
+          ],
+          "median_adjusted_cycles_diagnostic": 80385,
+          "median_control_cycles_diagnostic": 2585,
+          "median_raw_cycles": 82970,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            82998,
+            82970,
+            82994,
+            82970,
+            82967
+          ],
+          "raw_max": 82998,
+          "raw_min": 82967
+        },
+        "u32_rem_single": {
+          "adjusted_cycles_per_sample": [
+            80388,
+            80385,
+            80402,
+            80385,
+            80384
+          ],
+          "control_cycles_per_sample": [
+            2586,
+            2582,
+            2586,
+            2582,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 80385,
+          "median_control_cycles_diagnostic": 2586,
+          "median_raw_cycles": 82970,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            82974,
+            82967,
+            82988,
+            82967,
+            82970
+          ],
+          "raw_max": 82988,
+          "raw_min": 82967
+        },
+        "u64_div_chain": {
+          "adjusted_cycles_per_sample": [
+            168451,
+            168452,
+            168451,
+            168455,
+            168451
+          ],
+          "control_cycles_per_sample": [
+            2586,
+            2582,
+            2586,
+            2582,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 168451,
+          "median_control_cycles_diagnostic": 2586,
+          "median_raw_cycles": 171037,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            171037,
+            171034,
+            171037,
+            171037,
+            171037
+          ],
+          "raw_max": 171037,
+          "raw_min": 171034
+        },
+        "u64_div_pair_independent": {
+          "adjusted_cycles_per_sample": [
+            275451,
+            275416,
+            319576,
+            275416,
+            275451
+          ],
+          "control_cycles_per_sample": [
+            2586,
+            2583,
+            2586,
+            2583,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 275451,
+          "median_control_cycles_diagnostic": 2586,
+          "median_raw_cycles": 278037,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            278037,
+            277999,
+            322162,
+            277999,
+            278037
+          ],
+          "raw_max": 322162,
+          "raw_min": 277999
+        },
+        "u64_div_single": {
+          "adjusted_cycles_per_sample": [
+            145930,
+            145920,
+            145921,
+            145923,
+            145921
+          ],
+          "control_cycles_per_sample": [
+            2582,
+            2586,
+            2582,
+            2583,
+            2582
+          ],
+          "median_adjusted_cycles_diagnostic": 145921,
+          "median_control_cycles_diagnostic": 2582,
+          "median_raw_cycles": 148506,
+          "order_by_sample": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "raw_cycles_per_sample": [
+            148512,
+            148506,
+            148503,
+            148506,
+            148503
+          ],
+          "raw_max": 148512,
+          "raw_min": 148503
+        },
+        "u64_rem_single": {
+          "adjusted_cycles_per_sample": [
+            145927,
+            145921,
+            145920,
+            145942,
+            145920
+          ],
+          "control_cycles_per_sample": [
+            2586,
+            2582,
+            2586,
+            2582,
+            2586
+          ],
+          "median_adjusted_cycles_diagnostic": 145921,
+          "median_control_cycles_diagnostic": 2586,
+          "median_raw_cycles": 148506,
+          "order_by_sample": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "raw_cycles_per_sample": [
+            148513,
+            148503,
+            148506,
+            148524,
+            148506
+          ],
+          "raw_max": 148524,
+          "raw_min": 148503
+        }
+      }
+    }
+  },
+  "vlen_bits": 256,
+  "whole_boot_cycles_context_only": 4520745077,
+  "worker": "worker-2",
+  "worker_idle_postflight": true,
+  "workload_id": "integer-divrem-cost-sensitivity-v1"
+}

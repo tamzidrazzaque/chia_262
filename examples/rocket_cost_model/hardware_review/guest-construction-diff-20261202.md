@@ -2,8 +2,9 @@
 
 Status: bounded comparison by the designated hardware agent. No accepted
 image, driver, trigger, or base rootfs was modified; no RTL investigation or
-VLS/TSVC retry was performed. One distinct DIV/REM generic-C guest image was
-constructed; FireSim infrasetup then failed before worker dispatch.
+VLS/TSVC retry was performed. The first DIV/REM stage hit a FireSim deploy-source
+mismatch before dispatch; a later fresh generic-C stage completed both setup and
+workload execution successfully.
 
 ## Result
 
@@ -25,13 +26,14 @@ ran compiler-built kernels and has a capture manifest: scalar and Saturn-x1
 roles returned success, while the Rocket role returned status 2. This is
 partial execution evidence, not a fully successful three-role comparison.
 
-The current VLS and s2102 stages used separate pinned FireSim roots and
-stage-specific deploy makefrags; stride-176 and s116 used the shared Chipyard
-FireSim root. VLS and s2102 nevertheless used the same worker, AGFI and
-accepted driver and had different guest outcomes. The records show a guest
-payload/rootfs or task-specific difference, but they do not isolate which
-payload detail caused the panic. There is no evidence here to attribute the
-panic to compiler code, RAM size, bootbinary, or the FPGA image.
+The VLS sample 0 and s2102 stages used separate pinned FireSim roots and
+stage-specific deploy makefrags; stride-176, s116 and the successful DIV/REM
+sample used the shared Chipyard FireSim root. VLS and s2102 used the same worker,
+AGFI and accepted driver and had different guest outcomes. This is evidence
+against a single platform/boot-artifact explanation, but it does not isolate
+which payload or task detail caused the VLS/s116 panics. There is no evidence
+here to attribute those panics to compiler code, RAM size, bootbinary, or FPGA
+image.
 
 ## Reusable path
 
@@ -46,31 +48,40 @@ to a fresh manifest and validate the guest-dispatch marker and output capture.
 This recommendation reuses an observed execution path; it does not prove that
 all guest overlays will boot.
 
-## Fresh DIV/REM generic-C path check
+## Earlier DIV/REM stage-source mismatch (failed before dispatch)
 
-The distinct DIV/REM pilot reused the same `br-base.json`, accepted bootbinary,
-1-GiB rootfs setting and generic-C `run.sh` entrypoint. Its manager-verified
-five-ELF bundle passed intake; the guest image was constructed through the
-guarded named-image path and passed exact overlay and accepted-bootbinary
-hash verification. The host-init trigger check was a no-op, and all six
-protected trigger/host-init hashes were unchanged. This confirms the existing
-path can construct a new compiler-kernel guest without rebuilding the base.
+An earlier distinct DIV/REM stage reused the same base, bootbinary, rootfs size,
+and generic-C entrypoint. Image construction and verification passed, but its
+pinned isolated `deploy` checkout lacked `config_build_recipes.yaml`; guarded
+infrasetup failed before FPGA dispatch. This was a deploy-source completeness
+problem, separate from the Linux guest panic. Its stage was consumed and not
+retried. Preserve its receipts: plan `34291165…`, image receipt `d34e8da4…`,
+descriptor correction `6d9957c2…`, failure log `1ebd66c4…`, completion
+`f91c1a22…`, and idle postflight `323c9f4e…`.
 
-The run did not reach the worker. After a stage-specific descriptor path
-correction passed the exact imported adapter's resolver, guarded infrasetup
-failed while loading FireSim manager configuration because
-`config_build_recipes.yaml` was absent from the pinned isolated `deploy`
-checkout. There was no FPGA dispatch or guest boot. Worker 1 passed read-only
-postflight idle/no-reservation checks. The stage is consumed and was not
-retried. This is a FireSim deploy-source completeness problem, distinct from
-the earlier Linux guest panic; it neither confirms nor disproves the panic
-hypothesis. A future experiment needs a hash-pinned deploy source that already
-contains this config file. Do not copy an unverified file or rebuild the base
-to work around it.
+## Successful DIV/REM generic-C path validation
 
-Sanitized private-receipt identities: plan `34291165…`, image receipt
-`d34e8da4…`, final descriptor correction `6d9957c2…`, manager failure log
-`1ebd66c4…`, completion `f91c1a22…`, and idle postflight `323c9f4e…`.
+A later fresh stage used the shared FireSim root, the exact five-ELF
+manager-verified bundle, the same generic-C `run.sh` entrypoint and accepted
+base artifacts. Its stage/image IDs are `saturn-generic-c-b9264b47f13dd6f61a9f8f00`
+and `b9264b47f13dd6f61a9f8f0081c377b1760c2209f135a35f5ee0c4bdc4d3cb07`;
+rootfs SHA-256 is `c9336fcdaad01a0b0644898f319daf4b756b9f2320781efce3cd1d20dfb479ff`.
+The descriptor explicitly points at the shared `.../sims/firesim` tree, and
+its descriptor artifact-path receipt binds the accepted bootbinary and rootfs
+from that same deploy/workloads root. The guarded `infrasetup` and `runworkload`
+both completed successfully. All five roles passed their pre/post correctness
+oracles and yielded all 40 expected timing rows per role. UART confirms the
+workload collection completed and the guest shut down cleanly; read-only
+postflight found worker 2 idle. This proves that the generic-C path can build
+and execute these new compiler-generated kernels on the accepted platform.
+It does not explain or clear the distinct VLS/s116 panic, and it does not
+validate arbitrary future payloads without the same gates.
+
+The host-init trigger check was a no-op; all six protected trigger/host-init
+hashes were unchanged. Raw UART, manager logs, guest outputs and detailed
+receipts remain private outside Git. The sanitized workload result and
+methodological limitations are recorded in
+[`int-divrem-target-feedback-20261202.md`](int-divrem-target-feedback-20261202.md).
 
 Evidence inventory (private raw manager logs remain outside Git):
 

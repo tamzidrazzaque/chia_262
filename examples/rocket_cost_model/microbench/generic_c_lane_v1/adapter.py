@@ -63,6 +63,9 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     "saturn-generic-c-7e6b0f440c39a6208ee4a8d0",
     # Completed, single-role smoke; retain its result but do not rerun this ID.
     "saturn-generic-c-547734ff66c56414eef017f8",
+    # Completed DIV/REM hardware sample; preserve its installed descriptor for
+    # source-status verification only, never as permission to retry the task.
+    "saturn-generic-c-b9264b47f13dd6f61a9f8f00",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

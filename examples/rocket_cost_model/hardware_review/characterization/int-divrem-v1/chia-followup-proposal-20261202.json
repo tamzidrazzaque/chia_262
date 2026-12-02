@@ -1,0 +1,116 @@
+{
+  "created_at": "2026-12-02T20:36:50.283536Z",
+  "hypothesis": {
+    "claim": "The existing per-element arithmetic cost crosses different DIV/REM vectorization boundaries by width and dependence form. One target boot does not establish a final coefficient or a confirmed performance gain.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-divrem-sample-001-20261202.json",
+        "observation": "Five timing trials per kernel and variant completed on one correct, clean-shutdown Saturn boot. Element=3 scalarized several kernels whose raw cycles then closely matched scalar control; cycle-counter semantics remain unverified and this is not a confirmed performance claim.",
+        "revision": "sha256:2e72961123a52013e9b4a0904659989ea0f0a251d5c1c539bdbf8aff63fd5eee",
+        "uncertainty": "Single-boot compiler-generated measurements; no independent confirmation of rdcycle semantics. Do not convert hardware cycles to GCC cost units or select a final coefficient from this result alone."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/gcc-target-feedback-selected-20261202.json",
+        "observation": "Selected N=8 GCC cost records and exact QEMU-passing compiler sensitivity profiles show element=3 crosses different vectorization boundaries by width and dependence form; issue=4 generally leaves the tested DIV code vectorized.",
+        "revision": "sha256:b2da3530ce4dc70483d7447450805485bf21171fe4aacc9b2b13cf12a6ac5490",
+        "uncertainty": "Single-boot compiler-generated measurements; no independent confirmation of rdcycle semantics. Do not convert hardware cycles to GCC cost units or select a final coefficient from this result alone."
+      },
+      {
+        "kind": "assembly",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-codegen-summary-20261202.json",
+        "observation": "Disassembly of the exact measured role ELFs shows vector-to-scalar DIV changes for element=3 in u64 singles/pairs/chains and u32 chain, while u32 single/pair remain vectorized.",
+        "revision": "sha256:58bbf0927b29611d5e2a6ec7e1f4823c54b01d8b6f1e6b5dcc04172fee9f6fcd",
+        "uncertainty": "Single-boot compiler-generated measurements; no independent confirmation of rdcycle semantics. Do not convert hardware cycles to GCC cost units or select a final coefficient from this result alone."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+        "observation": "Prior direct-assembly Saturn measurements characterize dependent and independent vector/scalar DIV/REM; one sample per case and control-subtraction limitations prevent direct mapping to GCC units.",
+        "revision": "sha256:8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+        "uncertainty": "Single-boot compiler-generated measurements; no independent confirmation of rdcycle semantics. Do not convert hardware cycles to GCC cost units or select a final coefficient from this result alone."
+      }
+    ],
+    "falsification_conditions": [
+      "Independent target measurements fail to reproduce the observed ordering for the same binaries.",
+      "Cycle-counter validation shows that the recorded raw cycles cannot support the comparison.",
+      "Assembly checks show different hot-loop forms than those attributed to the measured binaries."
+    ],
+    "known_limits": [
+      "The compiler-generated target measurements come from one boot, with unverified cycle-counter semantics.",
+      "Some variants change loop shape as well as vectorization, so timing differences cannot isolate one cost coefficient.",
+      "Target cycles are not GCC cost units."
+    ]
+  },
+  "intervention": {
+    "controls": [
+      "Preserve the supplied ISA, flags, workloads, target, and binary identities.",
+      "Compare raw cycles as the primary measurement and retain control subtraction as diagnostic.",
+      "Check the measured binaries against the supplied assembly classifications across independent boots."
+    ],
+    "description": "Validate cycle-counter semantics and independently repeat the existing DIV/REM profile comparisons before proposing a coefficient change.",
+    "kind": "measurement-only",
+    "patch_sha256": null,
+    "scope": [
+      "Fixed FireSimREFV256D128RocketConfig target and pinned GCC revision",
+      "Existing parent, element-cost, issue-cost, and scalar-control binaries"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "codegen": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "correctness": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "hardware": {
+        "evidence": [],
+        "status": "not-run"
+      }
+    }
+  },
+  "mechanism": "integer-arithmetic",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "prediction": {
+    "code_generation": "Unchanged.",
+    "cost_records": [
+      "Unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Unchanged; the measurements should test whether the observed vector-to-scalar boundaries warrant later numeric tuning."
+  },
+  "proposal_id": "saturn-proposal-20261202t203650z-833b5b22",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "reasoning_history": [
+    {
+      "action": "drafted a measurement-only cost-model proposal",
+      "agent_id": "chia-codex-cost-model",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-divrem-sample-001-20261202.json\", \"sha256\": \"2e72961123a52013e9b4a0904659989ea0f0a251d5c1c539bdbf8aff63fd5eee\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/gcc-target-feedback-selected-20261202.json\", \"sha256\": \"b2da3530ce4dc70483d7447450805485bf21171fe4aacc9b2b13cf12a6ac5490\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-codegen-summary-20261202.json\", \"sha256\": \"58bbf0927b29611d5e2a6ec7e1f4823c54b01d8b6f1e6b5dcc04172fee9f6fcd\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json\", \"sha256\": \"8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/proposal-evidence-target-feedback-20261202.json\", \"manifest_sha256\": \"19e5fc34c346879cfd310f6f038ea547daf85248c9a638ccd014ec96868ad86f\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "rationale": "The compiler records and assembly identify real decision boundaries, while the single-boot target result is explicitly insufficient for a performance claim. Confirming the measurement is the next reviewable step before selecting any existing cost value.",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV semantics",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "vlen_bits": 256
+  }
+}
