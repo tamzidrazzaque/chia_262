@@ -123,9 +123,10 @@ claim.
 ## Local independent coefficient sensitivity
 
 Using the same checked-in fixed-trip source and working GCC 15.1 driver/cc1,
-I compiled a 3-by-3 grid (`issue=0..2`, `request=1..3`) without linking new
-executables. The machine-readable trace and per-profile assembly/dump hashes
-are in [`coefficient-grid-20261202.json`](coefficient-grid-20261202.json).
+I compiled a 3-by-3 grid (`issue=0..2`, `request=1..3`) and recorded kernel
+object hashes without linking new executables. The machine-readable trace,
+per-profile assembly/dump/object hashes, and QEMU identity cross-check are in
+[`coefficient-grid-20261202.json`](coefficient-grid-20261202.json).
 For this loop, estimated `cnunits=8`; one strided load and one strided store
 make each request-coefficient increment add 16 GCC body-cost units, while
 each issue-coefficient increment adds 2. The observed body formula is
@@ -137,7 +138,9 @@ for N=16; issue=2 gives cost 22 and threshold 24, so both counts stay scalar.
 Request=2 gives body cost 34 even at issue=0, which fails GCC's vector-cost/VF
 check for both counts. Request=3 raises it to 50. All profiles keep N=1/2/4
 scalar, and the nine configurations produce only three distinct assembly
-files. This confirms the cost controls are independently active and maps
-their local code-generation boundaries; the grid has no new correctness or
+files and three kernel-object hashes. Every profile's new object is byte-
+identical to one of the scalar/x2, Rocket/issue-only, or x1 objects that passed
+the prior 35-row QEMU protocol. This gives code-object identity with existing
+correctness evidence, but no new executable or QEMU run. The grid has no new
 hardware timing results. The original x1-vs-scalar target run is the only
 complete candidate comparison, and the newer x1 rows remain excluded.

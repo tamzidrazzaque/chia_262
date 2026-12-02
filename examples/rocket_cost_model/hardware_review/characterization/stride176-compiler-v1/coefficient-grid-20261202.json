@@ -43,21 +43,30 @@
     "threshold_note": "Thresholds are copied from GCC's RVVM1SI vectorizer dump and include prologue/outside accounting. For request costs >=2, GCC rejects the candidate at the vector-iteration-cost/VF check before a profitable runtime threshold is produced."
   },
   "profiles": [
-    {"issue": 0, "request": 1, "body_cost": 18, "n8": "vector", "n16": "vector", "assembly_sha256": "d4a34dfe4bc14ec9f4d2f3157c5c964e50845bc63f85ff337a398e2ee368e86b", "dump_sha256": "c2fd6bf00dd4f484f39f43687f4867ab336c22b7fe35ac86be556a6c24bfc1a7"},
-    {"issue": 0, "request": 2, "body_cost": 34, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "d33340158038c1371babaaed890bb6b5a63ed94128292d73b95f46771758ae01"},
-    {"issue": 0, "request": 3, "body_cost": 50, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "9c384e7851fbac55ef6f60cf084c58ac9298b16e45b8fd7bd8855783ccfd79a7"},
-    {"issue": 1, "request": 1, "body_cost": 20, "n8": "scalar", "n16": "vector", "assembly_sha256": "9a95f0fef536fde60f340b3c454b7e66a9f1942ff1814896f4b9224fd31d77b9", "dump_sha256": "18b50a36df1c79c06db0b7838be39b26616e4e50be4882f695bc804cfd7e571b"},
-    {"issue": 1, "request": 2, "body_cost": 36, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "e2c43f4406adce3c9c767cfed4fb17703ed55d5b60db0a0c7ddf22bea08b9479"},
-    {"issue": 1, "request": 3, "body_cost": 52, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "d7c6a5774010bc8e8edfc10e54fa3776adbba26782981e7d8651139a59c75369"},
-    {"issue": 2, "request": 1, "body_cost": 22, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "f48001a4f3f2fa4ea619005bff9455296b12d9178b4764696f5e681001e684fc"},
-    {"issue": 2, "request": 2, "body_cost": 38, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "9086fbfddae6bdfd299f2d45ed367b57811322b264821c0bc95697fa625d9ae0"},
-    {"issue": 2, "request": 3, "body_cost": 54, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "1b33684a39e4c30be60e0b3e7f4b6807e8732cf349753dc78ad6df37641de38f"}
+    {"issue": 0, "request": 1, "body_cost": 18, "n8": "vector", "n16": "vector", "kernel_object_sha256": "dca7d89413474e62fa7f6eb2cda46999eccb330eee5b2e6e216866a710361db8", "assembly_sha256": "d4a34dfe4bc14ec9f4d2f3157c5c964e50845bc63f85ff337a398e2ee368e86b", "dump_sha256": "c2fd6bf00dd4f484f39f43687f4867ab336c22b7fe35ac86be556a6c24bfc1a7"},
+    {"issue": 0, "request": 2, "body_cost": 34, "n8": "scalar", "n16": "scalar", "kernel_object_sha256": "66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "d33340158038c1371babaaed890bb6b5a63ed94128292d73b95f46771758ae01"},
+    {"issue": 0, "request": 3, "body_cost": 50, "n8": "scalar", "n16": "scalar", "kernel_object_sha256": "66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "9c384e7851fbac55ef6f60cf084c58ac9298b16e45b8fd7bd8855783ccfd79a7"},
+    {"issue": 1, "request": 1, "body_cost": 20, "n8": "scalar", "n16": "vector", "kernel_object_sha256": "c39fc1dc70da6bda286b6ccbf240b03dd139cc78a304bfce2a72a5bc90e9e7ad", "assembly_sha256": "9a95f0fef536fde60f340b3c454b7e66a9f1942ff1814896f4b9224fd31d77b9", "dump_sha256": "18b50a36df1c79c06db0b7838be39b26616e4e50be4882f695bc804cfd7e571b"},
+    {"issue": 1, "request": 2, "body_cost": 36, "n8": "scalar", "n16": "scalar", "kernel_object_sha256": "66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "e2c43f4406adce3c9c767cfed4fb17703ed55d5b60db0a0c7ddf22bea08b9479"},
+    {"issue": 1, "request": 3, "body_cost": 52, "n8": "scalar", "n16": "scalar", "kernel_object_sha256": "66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "d7c6a5774010bc8e8edfc10e54fa3776adbba26782981e7d8651139a59c75369"},
+    {"issue": 2, "request": 1, "body_cost": 22, "n8": "scalar", "n16": "scalar", "kernel_object_sha256": "66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "f48001a4f3f2fa4ea619005bff9455296b12d9178b4764696f5e681001e684fc"},
+    {"issue": 2, "request": 2, "body_cost": 38, "n8": "scalar", "n16": "scalar", "kernel_object_sha256": "66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "9086fbfddae6bdfd299f2d45ed367b57811322b264821c0bc95697fa625d9ae0"},
+    {"issue": 2, "request": 3, "body_cost": 54, "n8": "scalar", "n16": "scalar", "kernel_object_sha256": "66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "1b33684a39e4c30be60e0b3e7f4b6807e8732cf349753dc78ad6df37641de38f"}
   ],
+  "qemu_identity_crosscheck": {
+    "prior_screen": "candidates/saturn-memory-cost-profile-v1/same-compiler-profile-screen.json",
+    "passed_qemu_transcripts": {
+      "kernel_object_dca7d89413474e62fa7f6eb2cda46999eccb330eee5b2e6e216866a710361db8": {"role": "saturn_x1", "transcript_sha256": "9ca6419266a3ee6cf0781e4f2a03c5eca040eb4a7ad9c07a79791b3b85971d98"},
+      "kernel_object_c39fc1dc70da6bda286b6ccbf240b03dd139cc78a304bfce2a72a5bc90e9e7ad": {"role": "rocket_stock / saturn_issue_only", "transcript_sha256": "19f0ad2b34c823d1c662688ec0fe6b6aaa582b97320669b167afe8c504b60767"},
+      "kernel_object_66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922": {"role": "scalar / saturn_x2", "transcript_sha256": "6e2be0147c29cc45cbe1dcd6e1f9e34fc614ae688c008fb38dba99e1e0b16995"}
+    },
+    "interpretation": "All nine newly compiled kernel objects match one of these three previously QEMU-validated object hashes exactly. This is correctness evidence by byte identity with the prior validation, not a new QEMU run or a target timing result."
+  },
   "summary": {
     "all_profiles_keep_n1_n2_n4_scalar": true,
     "distinct_assembly_outputs": 3,
     "interpretation": "Request cost 2 is the smallest tested request-only setting that removes the N8/N16 vectorization seen at x1. Issue cost 1 removes N8 but retains N16; issue cost 2 removes both in this fixed-trip source.",
-    "correctness": "No new executables were linked or run. This screen does not establish correctness or performance for issue=2 or request=3 profiles.",
+    "correctness": "No new executables were linked or run; each newly compiled kernel object is byte-identical to a previously QEMU-validated profile object as recorded above.",
     "hardware": "No hardware runs used for this screen. Existing accepted-target data show x1's vector cases slower than the scalar ELF in one complete run; sample 7's x1 attempt failed and is excluded.",
     "limits": [
       "Compile-time fixed-trip synthetic kernel only; not evidence that a production workload changes.",
