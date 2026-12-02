@@ -7,8 +7,12 @@ HELDOUT_N ?= 128
 QEMU ?= qemu-riscv64
 QEMU_CPU ?= rv64,v=true,vlen=256,elen=64
 SYSROOT ?= $(shell $(RISCV_CC) -print-sysroot)
+TIMED_N ?= 64
+TIMING_ITERS ?= 512
+TIMING_REPEATS ?= 5
+TIMED_TUNE ?= saturn-refv256d128
 
-.PHONY: all heldout clean run
+.PHONY: all heldout clean run timed
 all:
 	@set -eu; for n in $(TRIP_COUNTS); do \
 	  mkdir -p $(OUT_DIR)/n$$n; \
@@ -55,6 +59,25 @@ run: all
 	    $(QEMU) -cpu $(QEMU_CPU) -L $(SYSROOT) $(OUT_DIR)/n$$n/$$variant; \
 	  done; \
 	done
+
+# Build a matched parent/candidate pair of the per-kernel rdcycle harness.
+# Supply the exact compiler drivers and their -B search paths explicitly.
+timed:
+	@test -n "$(PARENT_CC)" || (echo 'PARENT_CC is required' >&2; exit 2)
+	@test -n "$(CANDIDATE_CC)" || (echo 'CANDIDATE_CC is required' >&2; exit 2)
+	mkdir -p $(OUT_DIR)/timed-n$(TIMED_N)/parent $(OUT_DIR)/timed-n$(TIMED_N)/candidate
+	$(PARENT_CC) $(PARENT_BFLAGS) $(BASE_FLAGS) -mtune=$(TIMED_TUNE) \
+	  -DN=$(TIMED_N) -DTIMING_ITERS=$(TIMING_ITERS) \
+	  -DTIMING_REPEATS=$(TIMING_REPEATS) \
+	  -fopt-info-vec-all=$(OUT_DIR)/timed-n$(TIMED_N)/parent/vecinfo.txt \
+	  -fdump-tree-vect-details \
+	  -o $(OUT_DIR)/timed-n$(TIMED_N)/parent/timed_boundary timed_boundary.c -lm
+	$(CANDIDATE_CC) $(CANDIDATE_BFLAGS) $(BASE_FLAGS) -mtune=$(TIMED_TUNE) \
+	  -DN=$(TIMED_N) -DTIMING_ITERS=$(TIMING_ITERS) \
+	  -DTIMING_REPEATS=$(TIMING_REPEATS) \
+	  -fopt-info-vec-all=$(OUT_DIR)/timed-n$(TIMED_N)/candidate/vecinfo.txt \
+	  -fdump-tree-vect-details \
+	  -o $(OUT_DIR)/timed-n$(TIMED_N)/candidate/timed_boundary timed_boundary.c -lm
 
 clean:
 	rm -rf $(OUT_DIR)

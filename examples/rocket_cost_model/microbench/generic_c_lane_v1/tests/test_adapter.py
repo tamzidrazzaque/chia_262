@@ -185,12 +185,40 @@ class GenericCLaneTests(unittest.TestCase):
                                  "adjusted_cycles_per_call": f"{(raw-control)/4096:.3f}"})
         return out.getvalue()
 
+    def valid_arithmetic_boundary_stdout(self):
+        manifest = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v1")
+        out = io.StringIO()
+        out.write("\n".join(manifest["correctness"]["prefix_lines"]) + "\n")
+        writer = csv.writer(out, lineterminator="\n")
+        kernels = manifest["measurement"]["kernels"]
+        calls = manifest["measurement"]["calls_per_sample"]
+        for sample in range(manifest["measurement"]["trials_per_kernel"]):
+            for offset in range(len(kernels)):
+                index = (offset + sample) % len(kernels)
+                raw, control = 10000 + sample + index, 500
+                writer.writerow([kernels[index], sample, (sample + index) & 1,
+                                 calls, raw, control, raw - control])
+        return out.getvalue()
+
     def test_fixed_manifest_accepts_only_checked_in_contract(self):
         self.assertEqual(adapter.validate_manifest(adapter.fixed_manifest()), adapter.fixed_manifest())
+        arithmetic = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v1")
+        self.assertEqual(adapter.validate_manifest(arithmetic), arithmetic)
         changed = dict(adapter.fixed_manifest())
         changed["measurement"] = dict(changed["measurement"], calls_per_sample=1)
         with self.assertRaisesRegex(ValueError, "fixed"):
             adapter.validate_manifest(changed)
+
+    def test_arithmetic_boundary_stdout_is_complete_and_ordered(self):
+        manifest = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v1")
+        parsed = adapter.validate_cycle_stdout(self.valid_arithmetic_boundary_stdout(), manifest)
+        self.assertEqual(parsed["row_count"], 35)
+        self.assertTrue(parsed["raw_cycles_primary"])
+        self.assertTrue(parsed["adjusted_cycles_diagnostic_only"])
+        lines = self.valid_arithmetic_boundary_stdout().splitlines()
+        lines.pop()
+        with self.assertRaisesRegex(ValueError, "row count"):
+            adapter.validate_cycle_stdout("\n".join(lines), manifest)
 
     def test_tsvc_fixed_contract_and_runner_are_narrow(self):
         manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")

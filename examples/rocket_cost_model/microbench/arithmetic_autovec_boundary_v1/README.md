@@ -27,9 +27,33 @@ vectorizer remarks. `vdivu.vv` is a legal RVV unsigned vector divide; do not
 assume division remains scalar. The ISA is unchanged across variants.
 
 This is a code-generation and correctness screen, not a performance result.
-It has no target-cycle harness. Do not use QEMU runtime as performance
-evidence. Before any Saturn timing, bind compiler/cc1 and executable hashes,
-inspect assembly and vectorizer traces, validate scalar/vector outputs, and
-run a predeclared subset with repeated target-cycle measurements. Keep raw
-cycles and any control-adjusted figures separate. The held-out trip count
-must not be used to tune coefficients before evaluating the selected profile.
+`timed_boundary.c` wraps these same noinline kernels with a target `rdcycle`
+measurement harness. It runs the original correctness oracle, warms each
+kernel, then collects five samples of 512 invocations per kernel. It rotates
+kernel order and alternates treatment/control order. The treatment and control
+go through the same noinline measurement function and indirect-call loop; the
+control's function body is an empty `ret`. The harness records raw, control,
+and signed control-subtracted cycles. An ending `fence rw,rw`, volatile reads
+from both output arrays, and then the ending `rdcycle` form the same boundary
+for both paths. Raw cycles are primary; subtraction is diagnostic because an
+empty-call control does not model all interactions in the kernel.
+
+Build the matched same-source pair with the exact parent and candidate
+compiler drivers, recording their `-B` paths and hashes:
+
+```sh
+make timed \
+  PARENT_CC=/path/to/parent/xgcc \
+  CANDIDATE_CC=/path/to/candidate/xgcc \
+  PARENT_BFLAGS='-B/path/to/parent/gcc/ -B/path/to/toolchain/lib/gcc/riscv64-unknown-linux-gnu/15.1.0/ -B/path/to/toolchain/lib/' \
+  CANDIDATE_BFLAGS='-B/path/to/candidate/gcc/ -B/path/to/toolchain/lib/gcc/riscv64-unknown-linux-gnu/15.1.0/ -B/path/to/toolchain/lib/'
+```
+
+The matched N=64 pair passes QEMU correctness at VLEN256 and emits all 35
+expected measurement rows. The fixed manager contract is
+[`arithmetic-autovec-boundary-cycle-v1.json`](../generic_c_lane_v1/arithmetic-autovec-boundary-cycle-v1.json).
+QEMU `rdcycle` values are functional-only and must never be used as performance
+data. No Saturn timing has been collected yet. The private pair and transcripts
+are under `/scratch/trazzaque/Corey/vls-timed-saturn-make-target-r4-20261202/`.
+The N=128 held-out trip count must not be used to tune coefficients before
+evaluating the selected profile.

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "experiment": "mode-aware-vls-timed-pair-20261202",
+  "status": "matched-pair-built-and-qemu-correctness-passed-target-run-pending",
+  "source": {
+    "timed_harness": "examples/rocket_cost_model/microbench/arithmetic_autovec_boundary_v1/timed_boundary.c",
+    "timed_harness_sha256": "7096cc9ca520414d57c81b192d9bcbe02547101da679bfa356efb2b0de9ff267",
+    "kernel_source_included": "examples/rocket_cost_model/microbench/arithmetic_autovec_boundary_v1/bench.c",
+    "kernel_source_sha256": "22e2eca775739536ef2ec855a3ba9607272d28f111dce2d2d4631612764b789f",
+    "makefile_sha256": "413573826bbd4a4aadf8807c3ac549cdda9dd35ae26f70b9cc636a6362dedfa7",
+    "manager_contract": "examples/rocket_cost_model/microbench/generic_c_lane_v1/arithmetic-autovec-boundary-cycle-v1.json"
+  },
+  "build": {
+    "compiler_version": "GCC 15.1.0",
+    "parent_xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "parent_cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "candidate_xgcc_sha256": "8189c476ea25197c5ef695eb01c78f61e952f02d8dd072734abaed3250ef2446",
+    "candidate_cc1_sha256": "82698927d4e83c223029d9164a6907d7bea2f077211f4956b8224dfe096fe35c",
+    "source_date_and_profile": "Same timed_boundary.c translation unit and compiler options; parent uses the existing current-profile GCC, candidate uses the isolated mode-aware VLS prototype.",
+    "flags": [
+      "-O3",
+      "-static",
+      "-march=rv64gcv",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128",
+      "-DN=64",
+      "-DTIMING_ITERS=512",
+      "-DTIMING_REPEATS=5"
+    ]
+  },
+  "artifacts": {
+    "parent_elf_sha256": "2a4a753cd971e8863aa5c8d053ec1e9fb73f01772e741c079c90db2c92399cff",
+    "candidate_elf_sha256": "81e06bb80ca46ee32e6f4fd80becafc222687244a4a2b90ed040efefa111a600",
+    "private_directory": "/scratch/trazzaque/Corey/vls-timed-saturn-make-target-r4-20261202/timed-n64/"
+  },
+  "measurement_protocol": {
+    "kernels": ["fp_add", "fp_mul", "fp_fma", "fp_chain4", "int_add", "int_mul", "int_div"],
+    "samples_per_kernel": 5,
+    "kernel_invocations_per_sample": 512,
+    "control": "Same noinline measurement function and indirect-call loop; control body is an empty ret. Control/treatment order alternates and kernel order rotates.",
+    "boundary": "fence rw,rw before start; invoke the selected function 512 times; fence rw,rw; volatile reads from both output arrays; ending rdcycle.",
+    "interpretation": "Raw target cycles are primary; empty-call subtraction is diagnostic because it cannot model all kernel interactions. QEMU cycle output is functional-only."
+  },
+  "validation": {
+    "qemu_cpu": "rv64,v=true,vlen=256,elen=64",
+    "parent": "Correctness oracle passed and 35 CSV rows emitted; QEMU cycles excluded from timing. Transcript SHA-256 3f74b43cd026ca819c19516552ce1e1816ec571c663c21bd6ac8a15c734e60b7.",
+    "candidate": "Correctness oracle passed and 35 CSV rows emitted; QEMU cycles excluded from timing. Transcript SHA-256 23e71c443223cc7ea2b967f390ef931cb0ea2d7afa6e9871c3056a8a7a843d7d.",
+    "target_cycles_collected": false,
+    "hardware_dispatch": false
+  },
+  "limitations": [
+    "The instrumented ELF has different startup/main code from the uninstrumented codegen-only ELF; the candidate and control use the identical timed source and flags, while the hot kernel functions retain their respective VLS or VLA decisions.",
+    "The empty-loop control is not a pure overhead model; retain raw and adjusted cycles separately.",
+    "No performance result exists until both ELFs pass fresh preflight and run as a matched pair on the accepted Saturn image."
+  ]
+}

@@ -420,7 +420,48 @@ case held out. Any future target run needs a newly admissible exact
 image/stage path and fresh exclusive preflight; do not weaken the reviewed
 guard or substitute artifacts.
 
-#### Latest continuation state (14:53 UTC, 2026-12-02)
+#### Latest continuation state (15:26 UTC, 2026-12-02)
+
+- The local N=64 mode-aware VLS parent/candidate pair is rebuilt with a
+  corrected matched control: treatment and control now use the same noinline
+  measurement function, same indirect-call loop, fences, and volatile output
+  reads; the control body is a single `ret`. The previous draft used a `nop`
+  loop, so its binaries are preserved privately but superseded and must not be
+  staged. Current ELF SHA-256 values are parent
+  `2a4a753cd971e8863aa5c8d053ec1e9fb73f01772e741c079c90db2c92399cff` and
+  candidate `81e06bb80ca46ee32e6f4fd80becafc222687244a4a2b90ed040efefa111a600`.
+  Both pass the original correctness oracle under QEMU VLEN256 and emit all 35
+  expected rows; transcript hashes are in the fixed contract. QEMU cycle
+  values are excluded from performance evidence. The static disassembly
+  confirms the shared harness loads and calls the selected function pointer in
+  one identical loop body.
+- A fixed `arithmetic-autovec-boundary-cycle-v1` contract and narrow stdout
+  validator have been added to the reviewed generic-C lane. It binds the two
+  exact ELFs, compiler/harness identity, correctness prefix, 7-kernel/5-sample
+  row order, cycle arithmetic, and matching treatment/control row IDs. The
+  generic-C adapter regression suite passes 20 tests. This closes the earlier
+  manifest/validator admission gap locally; it does not yet create or admit a
+  manager stage.
+- The designated hardware coordinator performed read-only manager/worker
+  checks. It saw both workers running as instances but no FireSim, marshal, or
+  QEMU job, no reservation, and 7.3 GB / 44 GB free on workers 1 / 2. This is
+  not formal preflight. No worker state changed, no guest was built, and no
+  task was dispatched. The only admissible next step is to publish the exact
+  reviewed generic-C contract, then run fresh formal preflight and prepare the
+  guarded named workload image with the accepted bootbinary. Stop if FireMarshal
+  requests a prohibited base-image/trigger rebuild; do not broaden the guard.
+- Private current pair, vectorizer dumps, and QEMU transcripts:
+  `/scratch/trazzaque/Corey/vls-timed-saturn-make-target-r4-20261202/`.
+  Scratch has 47 GB available; home remains full. Keep new artifacts on
+  scratch. The prior timed binaries remain separate and must not be reused.
+- The canonical worktree is `/tmp/saturn-canonical` on
+  `codex/saturn-cost-model-implementation`. Current local changes are the
+  fixed timing harness, its generic-C contract/validator/test, and sanitized
+  provenance/docs. Commit and push after final hash/schema checks; then hand
+  the committed exact contract to the designated hardware coordinator for
+  fresh preflight and guarded stage preparation. No target-cycle result exists.
+
+#### Previous continuation state (14:53 UTC, 2026-12-02)
 
 - Local mode-aware VLS-unroll prototype is complete in
   [`saturn-mode-aware-vls-unroll-v1`](candidates/saturn-mode-aware-vls-unroll-v1/README.md).

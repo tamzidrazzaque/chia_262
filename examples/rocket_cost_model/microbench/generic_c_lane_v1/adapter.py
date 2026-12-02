@@ -34,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 MANIFEST_PATHS = {
     "reduction-cycle-v1": HERE / "reduction-cycle-v1.json",
     "memory-stride176-cycle-v1": HERE / "memory-stride176-cycle-v1.json",
+    "arithmetic-autovec-boundary-cycle-v1": HERE / "arithmetic-autovec-boundary-cycle-v1.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
@@ -217,6 +218,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     if manifest is None:
         manifest = fixed_manifest()
     manifest = validate_manifest(manifest)
+    if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v1":
+        return _validate_arithmetic_boundary_stdout(text, manifest)
     if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
                                     "tsvc-s31111-cycle-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
@@ -279,6 +282,49 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
                       adjusted_cycles=adjusted, **per_call)
         normalized.append(record)
     return {"rows": normalized, "row_count": len(normalized), "raw_cycles_primary": True,
+            "adjusted_cycles_diagnostic_only": True}
+
+
+def _validate_arithmetic_boundary_stdout(text: str, manifest: dict) -> dict:
+    """Validate the fixed arithmetic-kernel timing transcript and row order."""
+    lines = text.splitlines()
+    prefix = tuple(manifest["correctness"]["prefix_lines"])
+    if len(lines) < len(prefix) or tuple(lines[:len(prefix)]) != prefix:
+        raise ValueError("arithmetic correctness/protocol header differs from fixed contract")
+    measurement = manifest["measurement"]
+    columns = tuple(measurement["csv_columns"])
+    rows = list(csv.DictReader(lines[len(prefix) - 1:]))
+    kernels = tuple(measurement["kernels"])
+    trials = measurement["trials_per_kernel"]
+    calls = measurement["calls_per_sample"]
+    expected = []
+    for sample in range(trials):
+        for offset in range(len(kernels)):
+            kernel_index = (offset + sample) % len(kernels)
+            expected.append((kernels[kernel_index], sample,
+                             (sample + kernel_index) & 1))
+    if len(rows) != len(expected):
+        raise ValueError("arithmetic timing row count differs from fixed protocol")
+    normalized = []
+    for row, (kernel, sample, order) in zip(rows, expected, strict=True):
+        if set(row) != set(columns):
+            raise ValueError("arithmetic timing CSV columns differ from fixed protocol")
+        if (row["kernel"] != kernel or row["sample"] != str(sample)
+                or row["order"] != str(order) or row["iters"] != str(calls)):
+            raise ValueError("arithmetic timing row order or configuration is invalid")
+        try:
+            raw = int(row["raw_cycles"])
+            control = int(row["control_cycles"])
+            adjusted = int(row["adjusted_cycles"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("arithmetic cycle field is malformed") from exc
+        if raw <= 0 or control <= 0 or adjusted != raw - control:
+            raise ValueError("arithmetic cycle arithmetic is inconsistent")
+        normalized.append({"kernel": kernel, "sample": sample, "order": order,
+                           "calls": calls, "raw_cycles": raw,
+                           "control_cycles": control, "adjusted_cycles": adjusted})
+    return {"correctness_line": prefix[0], "rows": normalized,
+            "row_count": len(normalized), "raw_cycles_primary": True,
             "adjusted_cycles_diagnostic_only": True}
 
 
@@ -751,6 +797,17 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                                         rel_tol=1e-7, abs_tol=1e-12)
                            for value in checksums[1:])):
             raise ValueError("s31111 role full-array checksums differ")
+    if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v1":
+        records = list(results.values())
+        if len(records) != 2 or len({record["correctness_line"] for record in records}) != 1:
+            raise ValueError("arithmetic candidate pair did not pass the same correctness oracle")
+        row_ids = [
+            [(row["kernel"], row["sample"], row["order"], row["calls"])
+             for row in record["rows"]]
+            for record in records
+        ]
+        if row_ids[0] != row_ids[1]:
+            raise ValueError("arithmetic candidate pair has unmatched timing rows")
     probe_path = directory / "probe.txt"
     probe_hash_path = directory / "probe.sha256"
     probe_fields = probe_hash_path.read_text().split()
