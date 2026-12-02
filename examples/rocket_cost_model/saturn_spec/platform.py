@@ -20,18 +20,27 @@ ARTIFACTS = {'driver', 'driver_bundle', 'base_rootfs', 'base_bootbinary', 'linux
 
 
 def validate_source_status(status, source, allowed_workload=None):
-    if allowed_workload is not None and not re.fullmatch(
-            r'saturn-generic-c-[0-9a-f]{24}', allowed_workload):
+    if allowed_workload is None:
+        allowed_workloads = set()
+    elif isinstance(allowed_workload, str):
+        allowed_workloads = {allowed_workload}
+    elif isinstance(allowed_workload, (tuple, list, set, frozenset)):
+        allowed_workloads = set(allowed_workload)
+    else:
+        raise ValueError('invalid admitted generic workload names')
+    if any(not isinstance(name, str) or not re.fullmatch(
+            r'saturn-generic-c-[0-9a-f]{24}', name) for name in allowed_workloads):
         raise ValueError('invalid admitted generic workload name')
     for line in status.splitlines():
         # marshal install writes runtime descriptors/symlinks, never hardware code.
         if (source == 'sims/firesim' and line.startswith('?? ') and re.fullmatch(
                 r'deploy/workloads/saturn-spec-[0-9a-f]{24}(?:\.json|/[^\n]+)', line[3:])):
             continue
-        if (source == 'sims/firesim' and allowed_workload is not None
+        if (source == 'sims/firesim' and allowed_workloads
                 and line.startswith('?? ')
-                and re.fullmatch(r'deploy/workloads/' + re.escape(allowed_workload)
-                                 + r'(?:\.json|/[^\n]+)', line[3:])):
+                and any(re.fullmatch(r'deploy/workloads/' + re.escape(name)
+                                     + r'(?:\.json|/README)', line[3:])
+                        for name in allowed_workloads)):
             continue
         raise ValueError('hardware source pin/status changed')
 

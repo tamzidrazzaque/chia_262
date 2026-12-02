@@ -3,6 +3,37 @@
 Status: updated December 1, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### December 2 execution checkpoint
+
+The stride-176 profitability discrepancy is resolved: the detailed final
+`RVVM1SI` N=8 dump gives runtime thresholds 8 (Saturn x1), 12 (Rocket), and
+15 (issue-only coefficient 1), with vector body costs 18, 10, and 20. The
+issue-only profile is scalar at N=8 and vector at N=16. This threshold includes
+GCC's prologue/outside accounting; the earlier body-only ratio explanation was
+incomplete. In the one accepted-image boot, x1's N=8 and N=16 vector cases
+were slower than scalar; Rocket's role failed later at N=16 and remains an
+excluded partial result, with no RTL conclusion. See the sanitized
+[`vectorizer-threshold-trace.json`](hardware_review/characterization/stride176-compiler-v1/vectorizer-threshold-trace.json).
+CHIA was rerun with that corrected trace and now proposes issue coefficient 1
+as a local sensitivity, with hardware performance direction marked unknown.
+It is not approved as a general coefficient or application improvement.
+
+The TSVC `s116` fixed-contract adapter is implemented locally. It binds five
+role invocations to four unique static ELFs, fixed selectors/seed, a
+post-timing full-array hash, and a single positive target-cycle row. Adapter
+tests and bundle hash/ELF checks pass. No local RISC-V runtime emulator is
+available, so the new nontrivial-input output hashes are not runtime-verified;
+no FireSim run has been dispatched. A read-only manager audit established
+that the 470-path preflight failure is exactly one retained generic-C
+descriptor/README pair in addition to the 234 already allowed SPEC-generated
+pairs. The source-status validator now takes an exact list of admitted
+generic IDs; the retained descriptor is admitted by its exact ID only. A
+read-only formal preflight then passed with that exact retained ID and
+confirmed the worker idle on the accepted AGFI/driver/SDK/shell with about
+12.1 GB free. No TSVC stage exists yet; a new stage-specific preflight must
+allow only the retained ID plus that stage's exact generated name before any
+task can start.
+
 The matched compiler controls and local Stock/V4/width-only/V5 NAB comparison
 are complete. All variants pass the official NAB test under QEMU. V5 and
 width-only produce the same NAB ELF; V5 changes thresholds but adds no distinct

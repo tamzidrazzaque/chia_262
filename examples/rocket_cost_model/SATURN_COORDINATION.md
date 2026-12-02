@@ -8,15 +8,17 @@ run.
 ## Source of truth
 
 - Canonical branch: `codex/saturn-cost-model-implementation`
-- Primary worktree: `/tmp/saturn-cost-model-impl`
-- Canonical HEAD: `77c33514639fbe04b2fd9cced85e1bf3c0ee4c33`
-- Remote status at reconciliation: `origin/codex/saturn-cost-model-implementation`
-  equals canonical HEAD; the experiment updates currently in progress are
-  uncommitted in the primary worktree.
+- Primary worktree: `/tmp/saturn-canonical` (created from the published
+  canonical branch on 2026-12-01; the earlier path named below is not
+  registered in this checkout)
+- Canonical HEAD at reconciliation: `4e108b496e3d1a8789db47f3a06eb8ae1792af4e`
+- Remote status at worktree creation: `origin/codex/saturn-cost-model-implementation`
+  equaled canonical HEAD. Commit and push new reviewed work from this worktree.
 - Published predecessor: `origin/research/rocket-vector-cost-model` at
-  `3a24cb3` is 28 commits behind canonical. The local branch in
-  `/scratch/trazzaque/Corey` is at `5b023ff` and 66 commits behind canonical;
-  it has unrelated/unreviewed dirty edits. Commit `ee15df5` exists in
+  `3a24cb3` is 32 commits behind canonical. The local branch in
+  `/scratch/trazzaque/Corey` is at `5b023ff` and 70 commits behind canonical;
+  it has unrelated/unreviewed dirty edits. Preserve them in place. Commit
+  `ee15df5` exists in
   canonical history and is exactly 38 commits behind HEAD, but has no
   registered worktree. Do not merge or overwrite the stale scratch tree
   wholesale. Preserve it as an audit snapshot.
@@ -48,6 +50,10 @@ as part of routine coordination. Use the primary worktree for new source
 changes; retain build directories only when they hold provenance or results
 needed by an active experiment.
 
+Only the registered worktrees listed by `git worktree list` were verified in
+this session. Previously reported paths that are not registered remain
+untouched; re-audit them before future consolidation.
+
 ## Experiment status
 
 | Workstream | Status | Next gate |
@@ -61,8 +67,10 @@ needed by an active experiment.
 | NAB/MCF application feedback | MCF audit found the prior unalign-cost perturbation produced an ELF identical to its matched no-op build. Its historical cycle deltas are confounded by compiler epoch and are not evidence of a cost-model win. | Keep those results labeled exploratory/no-op. Resume application evaluation only for a hash-bound candidate with an actual codegen change and valid workload-cycle receipt. |
 | NAB x2 admission | Exact x2 ELF and QEMU correctness exist, but official `runcpu`/manager admission is incomplete; concurrent shared SPEC builds and a full licensed-toolchain filesystem were the reported gates. | Recheck shared build/storage state before any official validation. Do not rebuild or substitute the candidate ELF. |
 | FireSim | v006 infrasetup and one guarded workload run completed on the accepted Saturn image. The RVV probe passed at VLEN256; UART had one successful completion and clean shutdown; postflight is idle. Scalar and Saturn x1 each passed 35 rows. Rocket failed at N=16 trial 5 with status 2 and only 33 rows, so the overall three-role comparison is marked failed and Rocket partial rows are excluded. Raw logs remain private; sanitized summaries are in `hardware_review/characterization/stride176-compiler-v1/`. | Do not retry the Rocket case. Keep passing target timing preliminary because cycle-counter semantics are not independently certified. Proceed with the TSVC compatibility pilot when its measurement boundary is audited. |
-| Profiling | Existing workload profiles are not sufficient to assert dynamic hotness for MCF regions. | Use separate diagnostic binaries only when a concrete candidate/application question justifies profiling; preserve performance binaries. |
-| CHIA feedback | Review caught and fixed two missed integration gates: preparation's reference-output digest is now narrowly allowlisted only as a 64-hex hash, and proposal context is sanitized before model submission. Independent review confirmed both fixes; focused recovery/feedback tests pass. | Commit and preserve this integration as prior-work feedback machinery. |
+| TSVC-RVV `s116` pilot | The private overlay builds five fixed role invocations from four static ELF files. Stock and Saturn keep `s116` scalar; bypass emits a distinct SLP vector sequence; intrinsic uses the Saturn ELF with `s116_ref`. A nontrivial deterministic FP32 input and full-array hash are now compiled into the pilot. The fixed contract, exact selectors/seed, bundle hashes, and output parser are implemented and local adapter tests pass. Runtime equality is unverified because no local RISC-V runtime is installed; no target run occurred. | Resolve formal preflight, then execute one five-role pilot only after the worker is freshly admitted. Compare exact output hashes and positive per-kernel target cycles; keep held-out TSVC kernels outside calibration. |
+| FireSim admission (read-only check, 2026-12-02) | The prior 470 untracked paths are 234 already permitted generated SPEC descriptor/README pairs plus one retained generic-C descriptor/README pair. A fresh manager audit found exact ID `saturn-generic-c-cb34220b7c28cc2da0fd893c`; formal preflight passed with that exact retained ID. The worker reported idle on the accepted image, driver, SDK and shell, with about 12.1 GB free. The local verifier now also accepts a strictly validated explicit set of generic IDs, and tests reject unrelated IDs/paths. No manager state changed, no TSVC stage exists, and no task was dispatched. | Generate/review the TSVC stage plan, then rerun fresh formal preflight allowing only the retained ID plus the exact TSVC stage ID. No descriptor cleanup or broad wildcard. |
+| Profiling | Existing profiles still do not establish dynamic hotness for affected NAB regions. | Use separate diagnostic binaries only when a concrete candidate/application question justifies profiling; preserve performance binaries. |
+| CHIA feedback | The detailed final `RVVM1SI` N=8 trace resolves the issue-only boundary: vector body cost/threshold is Rocket 10/12, Saturn x1 18/8, issue-only 20/15; scalar iteration cost is 3. Issue-only is scalar at N=8 and vector at N=16. The body-only ratio missed GCC's prologue/outside threshold calculation. CHIA was rerun with this trace and proposed coefficient 1 as a sensitivity, with performance direction unknown. Schema validation passed; an independent second review is pending because the collaboration recorder hit a storage error. | Treat the proposal as a local sensitivity, not a calibrated model. Reproduce the decision with complete build argv provenance before applying further coefficients or hardware claims. |
 | Canonical regression tests | `299 passed` excluding `test_zstd_guest_archive.py` (environment lacked `ray`); focused profile/generic tests pass, including a stride-176 execution-receipt test. | Preserve the missing-`ray` limitation; do not install a dependency just for this pass. |
 
 ## Workload transition
@@ -73,13 +81,17 @@ is upstream TSVC-RVV at commit
 `70718d5eaf03e8112be95d1f7439f81278f13881`. Upstream remains untouched and no
 source is vendored in Git. An isolated private overlay built static Linux
 scalar, stock, Saturn, and bypass role ELFs with the incremental GCC;
-intrinsic references reuse Saturn. Three selected refs have a private
-`vl`-increment fix. For `s000`/`s1111`, stock, Saturn, and bypass emit identical
-vectorized C loops; scalar emits non-vector code. The explicit references use
-e32,m8 while compiler-generated loops use e32,m1. ABI/disassembly checks pass,
-but runtime selection, counter output, and correctness are still unverified.
-Do not move CHIA calibration until accepted-image cycle readback,
-timing-boundary audit, per-kernel correctness, and clean shutdown pass.
+intrinsic references reuse Saturn. Four 10-iteration role ELFs are now built
+and hash-bound in a private bundle; stock and Saturn keep `s116` scalar, while
+the bypass role emits an SLP vector block. The explicit `s116_ref` uses the
+Saturn ELF. Its dynamic VL loop is patched privately. The output-range audit
+passes, but the upstream all-ones initializer makes its aggregate checksum a
+weak correctness check. The coordinator is adding nontrivial inputs and a
+full output hash after the timing window. No runtime execution has passed yet.
+The accepted worker's formal preflight passed with the exact retained generic
+descriptor ID. The fixed TSVC adapter contract is now implemented and locally
+tested, but runtime correctness and the stage-specific preflight remain open.
+Do not dispatch until those gates pass.
 
 Use matched roles: scalar, stock GCC, Saturn-tuned GCC, profitability-bypass
 control, and individually audited RVV intrinsic reference. Bypass affects the
@@ -120,10 +132,21 @@ the hardware coordinator may dispatch tasks or alter worker state.
   generic C lane, then ran one v006 stride-176 task. It preserved the Rocket
   role failure, validated the scalar and Saturn x1 rows, and verified clean
   shutdown and worker-idle postflight. No retry was performed.
-- TSVC-RVV (`/root/tsvc_rvv_integration`, completed local pilot preparation):
-  audited upstream, built four role ELFs, and compared C loops with intrinsic
-  references in a private overlay. No runtime or hardware execution yet. See
-  `hardware_review/tsvc-rvv-pilot/` and the workload-transition section.
+- TSVC-RVV (`/root/tsvc_rvv_integration`, completed local build preparation):
+  audited upstream and built four role ELFs. Correctness remains pending; the
+  coordinator added exact-output-hash instrumentation and the fixed adapter.
+- Hardware readiness (`/root/firesim_coordinator_next`, completed read-only):
+  audited all 470 generated descriptor paths and passed formal preflight with
+  the one exact retained generic ID. No state changed and no task was
+  dispatched.
+- CHIA evidence review (`/root/chia_memory_feedback`, completed): confirmed
+  the existing proposal-only interface and need to include matched compiler
+  evidence alongside the stride-176 target record.
+- CHIA proposal review (`/root/chia_proposal_review`, completed first review):
+  correctly flagged missing detailed coefficient-1 threshold evidence. A
+  second review could not resume due collaboration storage exhaustion. The
+  corrected proposal is schema-validated but remains a sensitivity, not an
+  approved generalized coefficient.
 - Hardware coordinator: before dispatch, refresh the reviewed preflight, verify
   worker exclusivity, admitted hashes and capacity, and preserve all receipts.
 
@@ -135,13 +158,18 @@ SPEC output root, or FireSim worker.
 ## Immediate pending tasks
 
 1. Preserve the completed same-compiler profile GCC boundary screen and exact
-   N=1/2/4/8/16 results.
+   N=1/2/4/8/16 results, including the reconciled N=8 profitability thresholds.
 2. Preserve the partial stride-176 target result and Rocket failure separately;
    do not rerun without a new falsifiable hypothesis.
-3. Establish TSVC's accepted Linux ABI and cycle-counter smoke tests, audit
-   per-kernel timing boundaries, then run a small pilot and held-out set.
-4. Keep TSVC secondary until its compatibility/cycle gate passes; then make it
-   the primary CHIA calibration workload.
-5. Commit and push reviewed source, tests, profile definitions, summaries, and
+3. Complete independent bundle/adapter review and runtime validation for the
+   fixed TSVC `s116` contract; no target dispatch has occurred.
+4. Generate the private stage, then rerun formal source-status and live worker
+   preflight with only the retained and stage-specific exact IDs. Do not delete
+   generated descriptors or reuse the expired diagnostic receipt.
+5. Independently review CHIA's corrected issue-cost sensitivity and record
+   exact compile argv/profile hashes before implementing a parameter change.
+6. Keep TSVC secondary until its correctness/cycle gate passes; then make it
+   the primary CHIA calibration workload and reserve held-out kernels.
+7. Commit and push reviewed source, tests, profile definitions, summaries, and
    sanitized results. Never add licensed SPEC artifacts or raw private manager
    logs.

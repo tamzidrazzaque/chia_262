@@ -1,0 +1,200 @@
+{
+  "schema": "saturn-tsvc-rvv-fixed-bundle-v1",
+  "workload_id": "tsvc-s116-cycle-v1",
+  "source": {
+    "repository": "https://github.com/nthu-pllab/tsvc_rvv",
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_not_in_bundle": true,
+    "private_overlay_patch_sha256": "f95c95d025560c0b74ebc482564e025b397a67c7c0a204a58750da8f389d95c0",
+    "patched_source_sha256": {
+      "src/common.h": "c3e53628735f6ed6c79ff456bc66534c0fee1a00d8ee2ad468f4ffcc820ed3b5",
+      "src/common.c": "676296ed2c31417829eb2af94fc792d904adb9a350cf989e684efe34d97135e4",
+      "src/tsvc.c": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+      "src/tsvc_ref.c": "9eb8bc32e1e6d73797b6cf616c47f14e81f84df70c8b989188f778ab1c8510ba"
+    }
+  },
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a)",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=rocket or saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DTSVC_ITERATIONS=10",
+      "-DTSVC_S116_DIAGNOSTIC_INPUT"
+    ],
+    "role_flags": {
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "stock": [
+        "-mtune=rocket"
+      ],
+      "saturn": [
+        "-mtune=saturn-refv256d128"
+      ],
+      "bypass": [
+        "-mtune=saturn-refv256d128",
+        "VEC_BYPASS=1"
+      ]
+    }
+  },
+  "dimensions": {
+    "LEN_1D": 32000,
+    "selected_kernel": "s116",
+    "TSVC_ITERATIONS": 10,
+    "outer_iterations_per_invocation": 100,
+    "s116_outputs": 31995
+  },
+  "measurement": {
+    "counter": "rdcycle",
+    "raw_cycle_delta_primary": true,
+    "fence": "fence rw,rw plus memory clobber before start and stop CSR reads",
+    "stop_fence_included": true,
+    "scope": "selected kernel body, loop control and dummy calls; excludes initialization, checksum and post-run output hash",
+    "cycle_semantics_independently_verified": false,
+    "trials_per_role": 1,
+    "target_execution": "pending"
+  },
+  "correctness": {
+    "input": "after upstream initialization, set a[i] = 1.0f + ((i % 7)+1)*0.0078125f before BENCH_START in both s116 and s116_ref",
+    "same_seed": true,
+    "output_hash": "FNV-1a over exact FP32 bits of all LEN_1D entries in a[], computed after BENCH_STOP",
+    "required": "all role output hashes must match exactly; checksum is retained as secondary evidence",
+    "runtime_status": "pending; no emulator or target execution has run",
+    "selector": "s116"
+  },
+  "runner_contract": {
+    "fresh_process_per_case": true,
+    "order": [
+      "scalar",
+      "stock",
+      "saturn",
+      "bypass",
+      "intrinsic"
+    ],
+    "commands": {
+      "scalar": [
+        "s116",
+        "--init_mode=custom_seed=17"
+      ],
+      "stock": [
+        "s116",
+        "--init_mode=custom_seed=17"
+      ],
+      "saturn": [
+        "s116",
+        "--init_mode=custom_seed=17"
+      ],
+      "bypass": [
+        "s116",
+        "--init_mode=custom_seed=17"
+      ],
+      "intrinsic": [
+        "s116_ref",
+        "--init_mode=custom_seed=17"
+      ]
+    },
+    "intrinsic_elf_alias": "saturn",
+    "expected_rows": 5,
+    "clean_shutdown_required": true
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar",
+      "elf_sha256": "e3b5bac8ffedda83f7a689ca3202d457463cbb11e291d00b880182b7060ca206",
+      "selector": "s116",
+      "build_status": 0
+    },
+    "stock": {
+      "path": "programs/stock",
+      "elf_sha256": "a10e0b0590cd3ef67095867e695565b21616622dd7ffb44d55210065f21733d2",
+      "selector": "s116",
+      "build_status": 0
+    },
+    "saturn": {
+      "path": "programs/saturn",
+      "elf_sha256": "308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7",
+      "selector": "s116",
+      "build_status": 0
+    },
+    "bypass": {
+      "path": "programs/bypass",
+      "elf_sha256": "4d404f6a85ce48507f50d0f1d7f58a739e23c4546e58089d4a657dbe3d1adf5d",
+      "selector": "s116",
+      "build_status": 0
+    },
+    "intrinsic": {
+      "path": "programs/saturn",
+      "elf_sha256": "308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7",
+      "selector": "s116_ref",
+      "alias_of": "saturn",
+      "build_status": 0
+    }
+  },
+  "codegen": {
+    "selected_functions": {
+      "scalar.s116": {
+        "rvv_instructions": [],
+        "decision": "scalar"
+      },
+      "stock.s116": {
+        "rvv_instructions": [],
+        "decision": "scalar"
+      },
+      "saturn.s116": {
+        "rvv_instructions": [],
+        "decision": "scalar"
+      },
+      "bypass.s116": {
+        "rvv_instructions": [
+          "vsetivli",
+          "vid.v",
+          "vslide1up.vx",
+          "vfmv.v.f",
+          "vle32.v",
+          "vfslide1down.vf",
+          "vrgather.vv",
+          "vfmul.vv",
+          "vse32.v"
+        ],
+        "configuration": "e32,m1, VL=4 SLP plus scalar fifth update"
+      },
+      "saturn.s116_ref": {
+        "rvv_instructions": [
+          "vsetvli",
+          "vle32.v",
+          "vle32.v",
+          "vfmul.vv",
+          "vse32.v"
+        ],
+        "configuration": "e32,m8, dynamic AVL, actual runtime VL pending"
+      }
+    },
+    "interpretation": "Only the profitability-bypass C role changes the s116 codegen among the three compiler-generated roles; intrinsic reference is explicit source, not a cost-model decision."
+  },
+  "limits": [
+    "one target trial per case is a pilot only",
+    "cycle semantics remain unverified",
+    "the all-ones upstream s116 input is replaced only in this private diagnostic pilot",
+    "no application-wide inference or performance claim"
+  ]
+}

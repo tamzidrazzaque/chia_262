@@ -1,0 +1,120 @@
+{
+  "schema": "saturn-stride176-chia-feedback-v1",
+  "scope": "One compile-time fixed-trip, FP32 direct-strided load/add/store kernel; not an application result.",
+  "compiler_screen": {
+    "source": "microbench/memory_c_autovec_v1/results/compiler-comparison.json",
+    "matched_compiler_profile_screen": true,
+    "profiles": {
+      "x1": {
+        "indexed_setup_per_vector_op": 1,
+        "direct_strided_issue": 0,
+        "direct_strided_request": 1
+      },
+      "x2": {
+        "indexed_setup_per_vector_op": 1,
+        "direct_strided_issue": 0,
+        "direct_strided_request": 2
+      }
+    },
+    "trip_count_8": {
+      "estimated_vf": 8,
+      "scalar_iteration_cost": 3,
+      "x1_vector_iteration_cost": 18,
+      "x2_vector_iteration_cost": 34,
+      "x1_assembly": "RVV; vectorization accepted",
+      "x2_assembly": "scalar; vector rejected because 34/3 >= VF 8",
+      "x1_x2_exact_elf_identity": "not identical for fixed-trip candidate screen"
+    },
+    "trip_count_16": {
+      "x1_assembly": "RVV",
+      "x2_assembly": "scalar"
+    },
+    "trip_counts_1_2_4": {
+      "x1_assembly": "scalar",
+      "x2_assembly": "scalar"
+    },
+    "runtime_vl_note": "Estimated VF/cnunits are compile-time estimates; do not treat runtime active VL as compiler input.",
+    "correctness": {
+      "qemu_checkers_passed": 4,
+      "cases": 4,
+      "all_roles": "scalar, Rocket, x1, x2"
+    },
+    "codegen_details": "At N=8, x1 uses e32,m1 RVV strided loads/stores and vector add. Exact source, checker and compiler evidence are recorded in the referenced canonical comparison JSON.",
+    "issue_only_profile": {
+      "profile": {
+        "indexed_setup_per_vector_op": 1,
+        "direct_strided_issue": 1,
+        "direct_strided_request": 1
+      },
+      "n8": {
+        "final_scalable_vector_body_cost": 20,
+        "scalar_iteration_cost": 3,
+        "vector_prologue_cost": 4,
+        "vector_outside_cost": 4,
+        "runtime_profitability_threshold": 15,
+        "decision": "scalar"
+      },
+      "n16": {
+        "decision": "vectorized"
+      },
+      "final_assembly_identical_to_rocket": true,
+      "lesson": "The body-only 18/3 versus VF8 calculation omits prologue/outside-aware profitability thresholding; issue=1 raises threshold 8 to 15 and flips fixed N=8 to scalar."
+    }
+  },
+  "hardware_screen": {
+    "source": "stride176-compiler-v1/summary.json",
+    "target": "FireSimREFV256D128RocketConfig; accepted Saturn image; VLEN=256",
+    "valid_roles": [
+      "scalar",
+      "Saturn x1"
+    ],
+    "invalid_role": {
+      "role": "Rocket",
+      "status": 2,
+      "rows_before_failure": 33,
+      "failure": "n=16 trial=5; stderr combines correctness or cycle failure; do not infer RTL cause"
+    },
+    "x2_timing": "x2 ELF is byte-identical to scalar, so scalar rows serve as its exact executable proxy.",
+    "n8_median_raw_cycles_per_call": {
+      "scalar_x2": 39.006,
+      "saturn_x1": 109.02,
+      "x1_more_percent": 179.495
+    },
+    "n16_median_raw_cycles_per_call": {
+      "scalar_x2": 73.006,
+      "saturn_x1": 160.538,
+      "x1_more_percent": 119.897
+    },
+    "design": "4096 calls/sample; seven within-boot alternating raw/control trials; role order fixed scalar, Rocket, Saturn x1; one target run; raw rdcycle primary, control subtraction diagnostic only.",
+    "counter_semantics_independently_verified": false,
+    "scope_limit": "Hot fixed-address kernel only; no inference about full NAB/TSVC/application performance and no direct conversion from hardware cycles to GCC cost units."
+  },
+  "proposal_question": {
+    "request": "Have CHIA propose a small, falsifiable local sensitivity experiment. Keep estimated-lane request cost and per-vector-body issue/setup cost distinct; do not assume the cycle ratio maps to GCC cost units. Use the prior x1/x2 profitability boundary to select coefficient changes that can create distinct code, and predict the affected trip-count decisions before building.",
+    "required_controls": [
+      "x1 parent",
+      "x2 request-only change",
+      "issue-only profile at fixed request coefficient"
+    ],
+    "required_feedback": [
+      "actual VF/cnunits",
+      "GCC vector and scalar cost trace",
+      "profitability threshold",
+      "final assembly and ELF identity",
+      "QEMU correctness",
+      "target timing only for new distinct correct ELF",
+      "Final scalable-mode runtime profitability threshold, with raw dump hashes and explicit limits on missing exact argv provenance."
+    ],
+    "falsifiers": [
+      "coefficient perturbation does not alter cost trace/codegen",
+      "changed decision does not pass correctness",
+      "later valid timing does not improve against immediate parent"
+    ],
+    "prohibited_conclusions": [
+      "active runtime VL is known to GCC here",
+      "hardware cycles are GCC cost units",
+      "one hot kernel proves an application-wide improvement",
+      "Rocket status-2 failure proves an RTL fault"
+    ]
+  }
+}

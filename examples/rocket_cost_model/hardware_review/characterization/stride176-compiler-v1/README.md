@@ -28,6 +28,32 @@ vector instruction counts as a performance proxy and suggests the larger
 direct-strided request coefficient is directionally sensible for this kernel.
 It does not establish a generally calibrated coefficient.
 
+### Reconciled issue-only profitability trace
+
+A fresh read of the detailed `-fdump-tree-vect-details` records resolves the
+earlier apparent mismatch. For the final scalable `RVVM1SI` candidate at N=8,
+Rocket reports vector body cost 10 and runtime profitability threshold 12;
+Saturn x1 reports body cost 18 and threshold 8; the issue-only profile
+(`indexed_setup=1`, `direct_strided_issue=1`, `direct_strided_request=1`)
+reports body cost 20 and threshold 15. Scalar iteration cost is 3 in all
+three; vector prologue and outside costs are 4 in the x1 and issue-only
+records. Thus N=8 is vectorized by x1 at its threshold, but rejected by
+issue-only and Rocket. At N=16, the issue-only trace accepts vectorization.
+The issue-only and Rocket final assembly hashes are identical, while x1 is
+distinct. The simplified body ratio (`18/3` against VF=8) omitted GCC's
+prologue/outside-aware profitability threshold and did not explain the final
+decision.
+
+This makes coefficient 1 a meaningful sensitivity: it flips the N=8 codegen
+to scalar, which is consistent with the one-boot result that x1 was slower
+than scalar at N=8. It is still not proof that the coefficient is generally
+correct or that an even larger coefficient is useful. GCC costs are abstract
+heuristic units; the exact compile command was not preserved with the raw dump.
+Sanitized extracted records and raw-dump hashes are in
+[`vectorizer-threshold-trace.json`](vectorizer-threshold-trace.json). The
+ambiguous Rocket role status-2 failure remains separate; no RTL diagnosis is
+supported by these data.
+
 ## Target measurements
 
 Each passing role had 35 valid rows: five trip counts by seven alternating

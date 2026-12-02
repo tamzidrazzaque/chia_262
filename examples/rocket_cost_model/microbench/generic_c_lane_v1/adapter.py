@@ -34,9 +34,14 @@ HERE = Path(__file__).resolve().parent
 MANIFEST_PATHS = {
     "reduction-cycle-v1": HERE / "reduction-cycle-v1.json",
     "memory-stride176-cycle-v1": HERE / "memory-stride176-cycle-v1.json",
+    "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
 }
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
+# A prior, incomplete generic-C staging descriptor remains in the manager's
+# generated FireMarshal workload directory. Admit only this exact ID alongside
+# the current stage; do not broaden source-status checks to arbitrary names.
+RETAINED_GENERIC_WORKLOAD = "saturn-generic-c-cb34220b7c28cc2da0fd893c"
 SIM_PASS = re.compile(r"\*\*\* PASSED \*\*\* after ([0-9]+) cycles")
 REDUCTION_KERNELS = ("reduce_sum", "scalar_transfer_sum")
 KERNELS = REDUCTION_KERNELS  # retained for callers of the v1 reduction contract
@@ -113,20 +118,23 @@ def validate_manifest(value: object) -> dict:
         raise ValueError("manifest differs from its fixed generic C contract")
     if value["target"]["agfi"] != AGFI or value["target"]["driver_sha256"] != DRIVER_SHA:
         raise ValueError("manifest target does not match the accepted Saturn platform")
-    if value["measurement"]["hardware_cycle_semantics_verified"] is not False:
+    cycle_semantics_verified = value["measurement"].get(
+        "hardware_cycle_semantics_verified",
+        value["measurement"].get("cycle_semantics_independently_verified"))
+    if cycle_semantics_verified is not False:
         raise ValueError("cycle semantics are not verified; manifest cannot claim otherwise")
     return value
 
 
 def verify_bundle(bundle: Path) -> dict:
-    """Verify the exact three admitted ELFs and fixed manifest, without running them."""
+    """Verify the exact admitted ELF set and fixed manifest, without running them."""
     bundle = Path(bundle)
     names = regular_tree(bundle)
     raw_manifest = _strict_json(bundle / "manifest.json")
     manifest = validate_manifest(raw_manifest)
     expected_names = {"manifest.json", *(item["path"] for item in manifest["variants"].values())}
     if names != expected_names:
-        raise ValueError("bundle members differ from the three-ELF fixed allowlist")
+        raise ValueError("bundle members differ from the fixed ELF allowlist")
     for name, variant in manifest["variants"].items():
         binary = bundle / variant["path"]
         if sha256(binary) != variant["elf_sha256"]:
@@ -175,11 +183,14 @@ def _expected_prefix(manifest: dict) -> tuple[str, ...]:
             ",".join(measurement.get("csv_columns", REDUCTION_COLUMNS)))
 
 
-def validate_cycle_stdout(text: str, manifest: dict | None = None) -> dict:
+def validate_cycle_stdout(text: str, manifest: dict | None = None,
+                          selector: str | None = None) -> dict:
     """Validate the fixed correctness prefix, complete CSV and cycle arithmetic."""
     if manifest is None:
         manifest = fixed_manifest()
     manifest = validate_manifest(manifest)
+    if manifest["workload_id"] == "tsvc-s116-cycle-v1":
+        return _validate_tsvc_stdout(text, manifest, selector)
     lines = text.splitlines()
     prefix = _expected_prefix(manifest)
     if len(lines) < len(prefix) or tuple(lines[:len(prefix)]) != prefix:
@@ -242,6 +253,40 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None) -> dict:
             "adjusted_cycles_diagnostic_only": True}
 
 
+def _validate_tsvc_stdout(text: str, manifest: dict, selector: str | None = None) -> dict:
+    """Accept one selected TSVC timing row and the post-timing exact output hash."""
+    lines = text.splitlines()
+    expected_selector = selector or manifest["correctness"]["selector"]
+    if expected_selector not in {"s116", "s116_ref"}:
+        raise ValueError("TSVC selector is outside the fixed s116 contract")
+    escaped = re.escape(expected_selector)
+    rows = [line for line in lines if re.fullmatch(
+        r"\s*" + escaped + r"\s*\|\s*[0-9]+\s*\|\s*[-+0-9.eE]+\s*\|\s*[-+0-9a-fA-Fx.pP]+\s*", line)]
+    if len(rows) != 1:
+        raise ValueError("TSVC output must contain exactly one selected timing row")
+    fields = [field.strip() for field in rows[0].split("|")]
+    if len(fields) != 4 or fields[0] != expected_selector or not fields[1].isdigit():
+        raise ValueError("TSVC selector or cycle count is malformed")
+    cycles = int(fields[1])
+    if cycles <= 0:
+        raise ValueError("TSVC target cycle count must be positive")
+    try:
+        checksum = float(fields[2])
+        hex_checksum = float.fromhex(fields[3])
+    except ValueError as exc:
+        raise ValueError("TSVC checksum is malformed") from exc
+    if (not math.isfinite(checksum) or not math.isfinite(hex_checksum)
+            or not math.isclose(checksum, hex_checksum, rel_tol=1e-7, abs_tol=1e-12)):
+        raise ValueError("TSVC decimal and hexadecimal checksums disagree")
+    hashes = re.findall(r"^OUTPUT_HASH\|([^|\n]+)\|([0-9a-f]{16})$", text, re.MULTILINE)
+    if len(hashes) != 1 or hashes[0][0] != expected_selector:
+        raise ValueError("TSVC output must contain exactly one matching output hash")
+    return {"selector": expected_selector, "raw_cycles": cycles,
+            "checksum": fields[2], "hex_checksum": fields[3],
+            "output_hash": hashes[0][1], "checksum_value": checksum, "row_count": 1,
+            "raw_cycles_primary": True}
+
+
 def _ssh_args(site: dict) -> list[str]:
     return ["ssh", "-i", site["ssh_key"], "-o", "BatchMode=yes",
             "-o", "StrictHostKeyChecking=yes", "-o", "UserKnownHostsFile=" + site["known_hosts"],
@@ -256,7 +301,8 @@ def generic_guard(directory: Path, task: str):
         raise ValueError("unsupported generic native manager task")
     out = Path(directory).resolve()
     plan = verify_stage(out)
-    site = verify_platform(Path(plan["platform_path"]), allowed_workload=plan["name"])
+    site = verify_platform(Path(plan["platform_path"]),
+                           allowed_workload=[RETAINED_GENERIC_WORKLOAD, plan["name"]])
     image = _strict_json(out / "image-receipt.json")
     preflight = _strict_json(out / "preflight.json")
     if (image.get("image_id") != plan["image_id"]
@@ -358,13 +404,16 @@ def _runner(identity: dict) -> str:
     for name, item in manifest["variants"].items():
         program = WORKLOAD_ROOT + "/bundle/" + item["path"]
         work = WORKLOAD_ROOT + "/work/" + name
+        argv = manifest.get("runner_contract", {}).get("commands", {}).get(name, [])
         lines += [
             f"mkdir -p {shlex.quote(work)}",
             f"cp {shlex.quote(program)} {shlex.quote(work + '/program')}",
             f"chmod 500 {shlex.quote(work + '/program')}",
             f"printf '%s  %s\\n' {shlex.quote(item['elf_sha256'])} {shlex.quote(work + '/program')} | sha256sum -c - >/dev/null",
             "set +e",
-            f"(cd {shlex.quote(work)} && ./program) > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')} 2> {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}",
+            f"(cd {shlex.quote(work)} && ./program"
+            + (" " + " ".join(shlex.quote(arg) for arg in argv) if argv else "")
+            + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')} 2> {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}",
             "status=$?",
             "set -e",
             f"printf '%s\\n' \"$status\" > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.status')}",
@@ -389,7 +438,7 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     if type(sample) is not int or sample < 0:
         raise ValueError("sample must be a nonnegative integer")
     bundle_receipt = verify_bundle(bundle)
-    site = verify_platform(platform_path)
+    site = verify_platform(platform_path, allowed_workload=RETAINED_GENERIC_WORKLOAD)
     if (site["artifacts"]["driver"]["sha256"] != DRIVER_SHA
             or site["worker_id"] not in {"i-06397d31ea48ce801", "i-004583aa06559da95"}):
         raise ValueError("platform is outside the accepted two-worker Saturn lane")
@@ -497,7 +546,8 @@ def verify_stage(directory: Path) -> dict:
     """Offline integrity check for a staged descriptor; no FireMarshal command."""
     directory = Path(directory).resolve()
     plan = _strict_json(directory / "plan.json")
-    site = verify_platform(Path(plan["platform_path"]), allowed_workload=plan["name"])
+    site = verify_platform(Path(plan["platform_path"]),
+                           allowed_workload=[RETAINED_GENERIC_WORKLOAD, plan["name"]])
     if plan.get("state") != "staged-only-not-constructed":
         raise ValueError("generic lane stage must not claim image construction")
     if (_file_hashes(directory / "overlay") != plan["overlay_sha256"]
@@ -552,7 +602,7 @@ def verify_image(directory: Path, rootfs: Path, bootbinary: Path) -> dict:
 
 
 def validate_guest_result(directory: Path, identity: dict) -> dict:
-    """Validate all three exact binaries, stdout CSVs and per-program status."""
+    """Validate every admitted role binary, stdout protocol and process status."""
     directory = Path(directory)
     manifest = validate_manifest(fixed_manifest(identity["workload_id"]))
     if _strict_json(directory / "identity.json") != identity:
@@ -570,7 +620,11 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         if not digest_fields or digest_fields[0] != variant["elf_sha256"]:
             raise ValueError("guest executed the wrong ELF: " + name)
         stdout = (result_root / (name + ".stdout")).read_text()
-        results[name] = validate_cycle_stdout(stdout, manifest)
+        results[name] = validate_cycle_stdout(stdout, manifest,
+                                              selector=variant.get("selector"))
+    if manifest["workload_id"] == "tsvc-s116-cycle-v1":
+        if len({record["output_hash"] for record in results.values()}) != 1:
+            raise ValueError("TSVC per-role full-array output hashes differ")
     probe_path = directory / "probe.txt"
     probe_hash_path = directory / "probe.sha256"
     probe_fields = probe_hash_path.read_text().split()

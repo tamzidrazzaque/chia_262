@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/stride176-compiler-v1/summary.json",
+      "sha256": "d4765fec7d2dfaade0282cebcf8baa2e1b251a1235dc0c44dcb404414ab3dd1c",
+      "kind": "hardware-result",
+      "observation": "One FireSim boot: scalar and Saturn x1 each passed all 35 timing rows. At N=8 x1 measured 109.020 vs scalar 39.006 raw cycles/call (+179.495%); at N=16 160.538 vs 73.006 (+119.897%). The scalar ELF is byte-identical to x2.",
+      "uncertainty": "One fixed-order boot; rdcycle semantics remain uncertified. Rocket failed at N16 trial5 with 33 partial rows and an ambiguous correctness-or-cycle error. This hot microkernel does not establish application performance or GCC cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/stride176-compiler-v1/chia-feedback-evidence.json",
+      "sha256": "83ddc50702f37e30ef2b0ee3610e1bd5e155173360a8babfab20ecd2de5af6e8",
+      "kind": "compiler-dump",
+      "observation": "Matched GCC profiles at N=8 estimate VF=8: x1 predicts vector cost 18 vs scalar cost 3 and emits RVV; x2 predicts vector cost 34 and rejects vectorization. At N16 x1 emits RVV and x2 scalar; N1/2/4 both scalar. The distinct x1 vector decision measured slower in the single target boot.",
+      "uncertainty": "Cost values are compiler units; vector body costs are not hardware cycles. Runtime VL is not compiler input. A single fixed-trip kernel and one target boot do not establish general coefficients."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/stride176-compiler-v1/vectorizer-threshold-trace.json",
+      "sha256": "3ce3b2c8cf62113618d1819961b00d98c2e82de4126d7b3cc0149d7f746ed59a",
+      "kind": "compiler-dump",
+      "observation": "Final RVVM1SI N=8 traces: Rocket body 10 and threshold 12; Saturn x1 body 18 and threshold 8; issue-only body 20 and threshold 15. Issue-only remains scalar at N=8 and vectorizes N=16. The body-only cost ratio omitted GCC prologue/outside thresholding.",
+      "uncertainty": "Dump hashes bind extracted records, but exact compiler argv was not retained; threshold/cost are GCC units. Hardware evidence remains one boot, hot microkernel only."
+    }
+  ]
+}

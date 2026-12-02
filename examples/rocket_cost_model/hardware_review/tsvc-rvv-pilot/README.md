@@ -1,69 +1,75 @@
-# TSVC-RVV Saturn pilot: local build and codegen gate
+# TSVC-RVV Saturn pilot
 
-Upstream: [`nthu-pllab/tsvc_rvv`](https://github.com/nthu-pllab/tsvc_rvv),
-commit `70718d5eaf03e8112be95d1f7439f81278f13881`. The upstream checkout is
-untouched and no TSVC source or binaries are vendored here. Its UIUC/Polaris
-license remains with the private source overlay.
+The upstream checkout is [`nthu-pllab/tsvc_rvv`](https://github.com/nthu-pllab/tsvc_rvv)
+at `70718d5eaf03e8112be95d1f7439f81278f13881`. Upstream source, its
+UIUC/Polaris license, patched source, role ELFs, and raw build/run artifacts
+remain outside this repository. This record covers a single `s116` admission
+pilot, not the full suite.
 
-## Compiler and roles
+## Fixed `s116` comparison
 
-All role binaries use the same incremental GCC 15.1 build used by the memory
-profile screen: xgcc SHA-256
-`db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8`, cc1
-SHA-256 `89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0`.
-Common flags are static Linux linking, `-O3 -ffast-math`,
-`-march=rv64gcv_zvbb -mabi=lp64d -mrvv-vector-bits=scalable`,
-`SIMULATOR=1`, `USE_CYCLE`, `PREFAULT`, and `TSVC_ITERATIONS=1000`.
-Problem sizes remain upstream defaults: `LEN_1D=32000`, `LEN_2D=256`.
+The private overlay produces five test roles from four unique static RV64 ELF
+files. The intrinsic role shares the Saturn ELF and selects `s116_ref`.
 
-| Role | ELF SHA-256 | Role flags | Intended comparison |
-| --- | --- | --- | --- |
-| Scalar | `ba6afcf298d8ba8814cd6ef1aea724197ab03c5a787d0c83be2d84b3c28f9680` | `-mtune=rocket -fno-tree-loop-vectorize -fno-tree-slp-vectorize` | Scalar capability/performance control |
-| Stock GCC vector | `4c9969d8c8c86120f180f9c9fdb4e2d4d777c49c30f4c2cd42f5ec3110f07745` | `-mtune=rocket` | Generic vectorizer cost decisions |
-| Saturn GCC vector | `a58d080afa1e48c0ed067fe795ff9ab265e9798dbc9a1cc9f08e88add43102cf` | `-mtune=saturn-refv256d128` | Saturn tune and cost model |
-| Profitability bypass | `356afd4fcc6f556dec97b67b534dac76a0dab4390a80b40484b56eb0a37bcbe0` | Saturn tune, `VEC_BYPASS=1` | Cost-model profitability control; does not bypass legality |
-| Intrinsic reference | Saturn ELF above | Select `s000_ref`, `s1111_ref` | Explicit RVV reference; not assumed optimal |
+| Role | Selector | ELF SHA-256 | Local codegen |
+|---|---|---|---|
+| Scalar | `s116` | `e3b5bac8ffedda83f7a689ca3202d457463cbb11e291d00b880182b7060ca206` | Scalar |
+| Stock GCC | `s116` | `a10e0b0590cd3ef67095867e695565b21616622dd7ffb44d55210065f21733d2` | Scalar |
+| Saturn GCC | `s116` | `308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7` | Scalar |
+| Profitability bypass | `s116` | `4d404f6a85ce48507f50d0f1d7f58a739e23c4546e58089d4a657dbe3d1adf5d` | e32,m1 SLP, VL4 plus scalar tail |
+| RVV reference | `s116_ref` | same Saturn ELF | e32,m8 dynamic AVL |
 
-The first static Linux ABI smoke used a separate `TSVC_ITERATIONS=1` build. The
-five role binaries above are build artifacts only: they have not been executed
-under QEMU or on FireSim. Correctness, target cycle semantics, shutdown, and
-performance remain unverified.
+Compiler: GCC 15.1.0; xgcc `db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8`,
+cc1 `89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0`.
+Common target flags include `-O3 -ffast-math -march=rv64gcv_zvbb -mabi=lp64d
+-mrvv-vector-bits=scalable -DUSE_CYCLE -DPREFAULT -DTSVC_ITERATIONS=10`.
+The build also uses a private diagnostic-input macro that gives the FP32 array
+nontrivial deterministic values before timing.
 
-## Selected kernels and current compiler evidence
+Stock and Saturn make the same scalar decision for `s116`; the bypass role is
+the only compiler-generated variant that changes the implementation. The
+intrinsic is a separate explicit-vector reference, not evidence of a compiler
+cost-model decision. Thus this pilot separates capability from profitability:
+GCC can emit vector code when profitability is bypassed, but stock and Saturn
+both choose scalar for this loop.
 
-Calibration candidates are `s000` (contiguous FP32 add) and `s1111` (FP32
-arithmetic with a stride-2 output). Hold out `s242` and `s4115`; `s4115` is an
-indirect gather/reduction case. Intrinsic references were locally repaired in
-the private overlay because their original loop increment used `vl` before the
-body assigned it. That patch remains private and is not a validated correctness
-fix until runtime results agree.
+## Correctness and measurement protocol
 
-The scalar build emits no RVV in `s000` or `s1111`. Stock, Saturn, and bypass
-all vectorize both loops and have identical normalized loop assembly:
+The bundle manifest is
+[`generic_c_lane_v1/tsvc-s116-cycle-v1.json`](../../microbench/generic_c_lane_v1/tsvc-s116-cycle-v1.json).
+It fixes the role order, argv, four unique ELF hashes, exact target, and one
+`s116` row per process. Each role runs in a fresh process with the same custom
+seed. The private overlay replaces the weak all-ones `s116` input with a
+deterministic nontrivial FP32 pattern and hashes all 32,000 array elements
+after the timed region. The adapter requires exact output-hash agreement
+across all five roles, a finite checksum, one positive cycle delta, exact ELF
+identity, clean process status, and clean guest shutdown.
 
-- `s000`: e32,m1 contiguous load, vector add, contiguous store.
-- `s1111`: e32,m1, three contiguous loads, vector add/multiply/FMA, and
-  `vsse32.v` for the stride-2 store.
+The counter bracket includes the kernel body, loop control and TSVC dummy
+calls; initialization, checksum and full-array hash run outside it. The ending
+`fence rw,rw` is included. `rdcycle` semantics are still not independently
+certified, and this is one target trial per role, so any successful pilot is
+exploratory only.
 
-Thus these loops establish vectorization capability and a useful matched
-measurement pilot, but do not distinguish stock, Saturn, or bypass cost
-policies locally. Their target comparison will test whether the selected
-kernels are useful workloads, not validate a cost-model decision difference.
+**Status:** four role ELFs compile; static ELF and manifest checks pass; local
+codegen is recorded. No RISC-V runtime emulator is installed in the coordinator
+environment, so the nontrivial-input hashes have not yet been compared by
+runtime execution. No FireSim task has been dispatched. The reviewed manager
+preflight previously failed on one retained generated generic-C descriptor;
+the source-status validator now supports an exact, validated set of workload
+IDs, but the updated formal preflight has not yet been run. Therefore the
+bundle is staged for validation only and is not hardware-admitted.
 
-The explicit references use dynamic AVL and `vsetvli` with e32,m8. On VLEN=256,
-VLMAX is 64; the 32,000-element `s000_ref` and 16,000-element `s1111_ref` are
-multiples of 64, so 500 and 250 vector chunks are predicted per invocation.
-This follows RVV semantics and configured VLEN; it is not a runtime VL
-readback. `s000_ref` uses `vfadd.vf`; `s1111_ref` uses one `vfmul.vv`, four
-`vfmacc.vv`, and `vsse32.v` at an 8-byte stride. These source intrinsics bypass
-loop-vectorizer profitability costing, but backend lowering/register allocation
-still apply. They are comparison points, not known Saturn optima.
+## Next gates
 
-## Next validation gate
-
-Run the selected scalar, stock, Saturn, bypass, and audited intrinsic cases on
-the same accepted Saturn image after the current stride-176 target pilot. Verify
-per-kernel selection, counters, output/checksum agreement, serialization
-behavior, and clean shutdown before trusting cycle measurements. Keep raw task
-logs and licensed source artifacts private. Only after that compatibility gate
-should TSVC become the primary CHIA coefficient-calibration workload.
+1. Independently verify bundle member allowlist, hashes, selectors, command
+   generation and output parser; run available runtime correctness checks.
+2. Re-run formal read-only preflight using the exact retained descriptor ID
+   plus the newly staged workload ID. Do not delete generated descriptors or
+   broaden the source allowlist.
+3. Only after those gates pass, dispatch one five-role pilot batch on an
+   exclusively reserved compatible worker, preserve failures per role, and
+   verify clean shutdown/postflight.
+4. Use results to screen more TSVC kernels. Reserve `s242` and a memory kernel
+   as held-out cases before calibration; keep custom FP64/integer kernels as
+   complementary tests.

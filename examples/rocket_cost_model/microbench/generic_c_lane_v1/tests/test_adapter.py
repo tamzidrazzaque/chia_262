@@ -15,14 +15,29 @@ class GenericCLaneTests(unittest.TestCase):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
         admitted = "saturn-generic-c-" + "a" * 24
         validate_source_status("?? deploy/workloads/" + admitted + ".json\n"
-                               "?? deploy/workloads/" + admitted + "/config_runtime.yaml\n",
+                               "?? deploy/workloads/" + admitted + "/README\n",
                                "sims/firesim", allowed_workload=admitted)
+        with self.assertRaisesRegex(ValueError, "source pin/status"):
+            validate_source_status("?? deploy/workloads/" + admitted + "/unexpected.py\n",
+                                   "sims/firesim", allowed_workload=admitted)
         for path in (
                 "deploy/workloads/saturn-generic-c-" + "b" * 24 + ".json",
                 "deploy/workloads/unknown.json"):
             with self.assertRaisesRegex(ValueError, "source pin/status"):
                 validate_source_status("?? " + path + "\n", "sims/firesim",
                                        allowed_workload=admitted)
+        retained = "saturn-generic-c-" + "d" * 24
+        validate_source_status(
+            "?? deploy/workloads/" + admitted + ".json\n"
+            "?? deploy/workloads/" + admitted + "/README\n"
+            "?? deploy/workloads/" + retained + ".json\n"
+            "?? deploy/workloads/" + retained + "/README\n",
+            "sims/firesim", allowed_workload=[admitted, retained])
+        with self.assertRaisesRegex(ValueError, "source pin/status"):
+            validate_source_status("?? deploy/workloads/saturn-generic-c-" + "e" * 24 + ".json\n",
+                                   "sims/firesim", allowed_workload=[admitted, retained])
+        with self.assertRaisesRegex(ValueError, "invalid admitted generic"):
+            validate_source_status("", "sims/firesim", allowed_workload=[admitted, "other"])
         # Preserve the prior SPEC adapter allowlist without widening it.
         spec = "deploy/workloads/saturn-spec-" + "c" * 24 + ".json"
         validate_source_status("?? " + spec + "\n", "sims/firesim",
@@ -129,6 +144,44 @@ class GenericCLaneTests(unittest.TestCase):
         changed["measurement"] = dict(changed["measurement"], calls_per_sample=1)
         with self.assertRaisesRegex(ValueError, "fixed"):
             adapter.validate_manifest(changed)
+
+    def test_tsvc_fixed_contract_and_runner_are_narrow(self):
+        manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        runner = adapter._runner({"workload_id": "tsvc-s116-cycle-v1"})
+        self.assertIn("./program s116 --init_mode=custom_seed=17", runner)
+        self.assertIn("./program s116_ref --init_mode=custom_seed=17", runner)
+        self.assertEqual(runner.count("./program s116 --init_mode=custom_seed=17"), 4)
+        self.assertEqual(runner.count("./program s116_ref --init_mode=custom_seed=17"), 1)
+        altered = dict(manifest)
+        altered["runner_contract"] = dict(manifest["runner_contract"])
+        altered["runner_contract"]["commands"] = dict(manifest["runner_contract"]["commands"])
+        altered["runner_contract"]["commands"]["scalar"] = ["s000"]
+        with self.assertRaisesRegex(ValueError, "fixed"):
+            adapter.validate_manifest(altered)
+
+    def test_tsvc_stdout_requires_one_timing_row_and_exact_hash_record(self):
+        manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")
+        manifest = dict(manifest)
+        manifest["correctness"] = dict(manifest["correctness"], selector="s116")
+        stdout = "s116 | 123456 | 1.25 | 0x1.4p+0\nOUTPUT_HASH|s116|0123456789abcdef\n"
+        parsed = adapter.validate_cycle_stdout(stdout, manifest)
+        self.assertEqual(parsed["raw_cycles"], 123456)
+        self.assertEqual(parsed["output_hash"], "0123456789abcdef")
+        intrinsic = "s116_ref | 234567 | 1.25 | 0x1.4p+0\nOUTPUT_HASH|s116_ref|0123456789abcdef\n"
+        self.assertEqual(adapter.validate_cycle_stdout(intrinsic, manifest,
+                                                       selector="s116_ref")["selector"],
+                         "s116_ref")
+        invalid = (
+            "s116 | 0 | 1.25 | 0x1.4p+0\nOUTPUT_HASH|s116|0123456789abcdef\n",
+            "s116 | 123456 | nan | 0x1.4p+0\nOUTPUT_HASH|s116|0123456789abcdef\n",
+            stdout + "s116 | 123456 | 1.25 | 0x1.4p+0\n",
+            "s000 | 123456 | 1.25 | 0x1.4p+0\nOUTPUT_HASH|s000|0123456789abcdef\n",
+            "s116 | 123456 | 1.25 | 0x1.4p+0\n",
+        )
+        for text in invalid:
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(text, manifest)
 
     def test_stdout_accepts_exact_protocol_and_all_rows(self):
         result = adapter.validate_cycle_stdout(self.valid_stdout())
