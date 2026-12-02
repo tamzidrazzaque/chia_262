@@ -1,6 +1,6 @@
 # Hardware-aware GCC cost-model plan for the fixed Saturn target
 
-Status: updated December 1, 2026. Historical procedures and experiment records
+Status: updated December 2, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
 ### December 2 execution checkpoint
@@ -224,13 +224,20 @@ hashes.
    only correctness-passing cases contribute to preliminary timing summaries.
    Keep a machine-readable, provenance-bound characterization record for
    future agents.
-5. **Agentic optimization:** design a controlled structural-proposal and
-   numerical-calibration workflow around existing CHIA build/validation and
-   artifact machinery. Provide agents hardware evidence, RTL/GCC source
-   references, model formulas and tunable coefficients, prior results, and
-   failed hypotheses. Do not launch unrestricted patch generation before
-   isolated build, review, correctness, and measurement gates are established.
-   The initial lifecycle/evidence contract is
+5. **Agentic optimization:** reuse CHIA's existing numeric feedback lane and
+   structural proposal lane, but evaluate them as separate methods. Preserve
+   the original 28-parameter numerical search as the numeric-only baseline.
+   The current structural proposer is a V3-seeded, tool-free one-shot: it can
+   read hash-bound supplemental evidence, but it does not yet chain a reviewed
+   prior proposal through implementation outcomes into the next proposal.
+   Add that feedback only through an evaluation packet bound to the proposal,
+   patch/build hashes, full GCC cost trace and profitability threshold,
+   generated-code/ELF differences, correctness outcome, and parent/baseline
+   target cycles with limitations. Require CHIA to state whether its previous
+   prediction held and why the next experiment follows. Keep proposal-only
+   work distinct from autonomous search; no patch generation or hardware
+   dispatch comes from the model call. Existing isolation, review, correctness,
+   and measurement gates remain mandatory. The lifecycle/evidence contract is
    [saturn_structural_proposal.schema.json](saturn_structural_proposal.schema.json);
    it records proposals and review state but does not grant agents build,
    shell, or manager access.
