@@ -101,3 +101,21 @@ failure separately and do not retry or infer an RTL fault from this single
 case. Use the result to prioritize the x1-versus-x2 coefficient boundary in a
 future distinct experiment, after the TSVC runtime pilot establishes a
 reusable per-kernel cycle path.
+
+## Fresh worker-2 repeat (sample 7)
+
+The later `microbench-stride176-cycle-v1-007` stage is recorded separately in
+[`worker2-sample-7-partial-result.json`](worker2-sample-7-partial-result.json);
+it must not be pooled with the earlier complete scalar/x1 sample. The accepted
+image and VLEN-256 probe passed, UART recorded one PASS and clean shutdown, and
+worker-2 postflight was idle. Scalar completed all 35 rows. Rocket exited 132
+without rows. Saturn x1 stopped at N=8, trial 6, after 27/35 rows with the
+runner's combined “correctness or cycle failure” status. The source confirms
+that message can mean an output-check failure or a zero cycle delta; the raw
+stage evidence cannot distinguish them. Exclude all Rocket and x1 timings from
+this attempt. The scalar N=8 and N=16 raw medians match the earlier complete
+sample to 3 decimal places (39.006 and 73.006 cycles/call, respectively),
+using the same ELF hash. This is a limited scalar-control repeatability check;
+it does not validate `rdcycle` semantics. The repeat provides no new valid
+candidate-vs-parent comparison and supports no RTL diagnosis or performance
+claim.

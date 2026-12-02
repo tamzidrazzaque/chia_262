@@ -1,0 +1,174 @@
+{
+  "schema": "saturn-stride176-worker-repeat-v1",
+  "status": "partial-result; whole-task-correctness-failed",
+  "stage_id": "microbench-stride176-cycle-v1-007",
+  "image_id": "91817da2a7e5c6fca5ba6d5662f2c80bef5a55ea65a40d3056d5173e396e9fc1",
+  "sample": 7,
+  "target": {
+    "configuration": "FireSimREFV256D128RocketConfig",
+    "worker_id": "i-004583aa06559da95",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "platform_sha256": "91669c2b0d1e1a40ff956904debc3ed78f13aa24f4e9ab54b9533cf45e342e79"
+  },
+  "provenance": {
+    "workload_id": "memory-stride176-cycle-v1",
+    "manifest_sha256": "6fabcce7370775445ee98a8e62ce8f42cb222ebfb13be4c8ed1c9967ddb34a72",
+    "stage_plan_sha256": "887002faae4883e8edefb2960f0fcf1b8a6742c206c1bc7ec3aa5088e31b6f93",
+    "elf_sha256": {
+      "scalar_and_x2_exact": "db1e2edc417d9dbcd3d70151135ecf248110e4fe1dce0efc968201af669e9900",
+      "rocket_and_issue_only_exact": "b247e52bb0c9bb73e8e125471a365429a2c1cbdb15a25c27f07328cc1f83989a",
+      "saturn_x1": "e042c479fc8f8e427a0ee1942d23653411cce50a5da0f7aeacde0be6b9ffecc3"
+    },
+    "descriptor_bootbinary_correction": {
+      "receipt_sha256": "2ae0e05a5f98a1150f7920541801074d44e84376721a20082eca0e989cf0da20",
+      "descriptor_sha256_before": "e200431e6d1487f9410ddd3a8486bf13b3a8d330b6f9cc9fcb4f30e66d1f9abb",
+      "descriptor_sha256_after": "1d63382745d10cc6c7d35f7ddd902383e82a0bb3243f3922a07e34ce1444e114",
+      "common_bootbinary_reference": "../../../../../software/firemarshal/images/firechip/br-base/br-base-bin",
+      "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+      "copied_or_renamed_binary": false
+    },
+    "image": {
+      "receipt_sha256": "799ba272f24421fac64c85614658be50d910c4e484ca6494046db84af9d99a01",
+      "rootfs_sha256": "85063d3992eb9e76ee71e093fcdd268ba47f1ecb2b5dbc8a6d4241b07ce68fb0",
+      "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8"
+    }
+  },
+  "execution": {
+    "infrasetup_returncode": 0,
+    "infrasetup_receipt_sha256": "ffc38c1f4658b6291a8e3f5a2780f7e9ebab346f74a3c1927192b94247aaba6a",
+    "runworkload_returncode": 0,
+    "runworkload_receipt_sha256": "c3830181341947ce92317a34cb54cfd836c25462238a1965489e0db6ecd11b03",
+    "guest_job_status": 1,
+    "guest_collection_status": 1,
+    "postflight_receipt_sha256": "be627196ac4548c0b589e5bdc76365f998364b225964b654991da82b17b276ae",
+    "postflight_worker_idle": true,
+    "postflight_reservation_held": false,
+    "rvv_probe": {
+      "status": "passed",
+      "vlen_bits": 256,
+      "full_and_tail_checks": true,
+      "guest_binary_sha256": "9e9e129691612371146f48bbb3cdabe2a6320440c9cc9d8c6ab553e4e5661f7d",
+      "receipt_sha256": "5c5a2461ac79c79253c17f067c1169241afe5bc3fd1782726d503bae2d93cb35"
+    },
+    "uart": {
+      "passed_lines": 1,
+      "whole_boot_cycles": 4212011267,
+      "clean_shutdown": true,
+      "uart_sha256": "6c8b9b731cf0fd75859daf427623d3087fdfe351254267404c686be90fcda678"
+    }
+  },
+  "measurement": {
+    "counter": "rdcycle",
+    "raw_cycles_primary": true,
+    "calls_per_sample": 4096,
+    "trials_per_trip_count": 7,
+    "trip_counts": [1, 2, 4, 8, 16],
+    "scope": "Raw target cycles include the measurement loop, function call, sink load/add, and kernel body.",
+    "adjusted_cycles": "Control-subtracted diagnostic only; not used as the primary metric.",
+    "cycle_counter_semantics_independently_verified": false,
+    "cross_run_repeatability_established": false,
+    "performance_claim_allowed": false
+  },
+  "scalar_valid_rows": [
+    [1, 0, 0, 4096, 77891, 53287, 24604],
+    [1, 1, 1, 4096, 77847, 53282, 24565],
+    [1, 2, 0, 4096, 77847, 53265, 24582],
+    [1, 3, 1, 4096, 77847, 53265, 24582],
+    [1, 4, 0, 4096, 77847, 53265, 24582],
+    [1, 5, 1, 4096, 77847, 53265, 24582],
+    [1, 6, 0, 4096, 77847, 53265, 24582],
+    [2, 0, 0, 4096, 86039, 53265, 32774],
+    [2, 1, 1, 4096, 86039, 53265, 32774],
+    [2, 2, 0, 4096, 86039, 53265, 32774],
+    [2, 3, 1, 4096, 86039, 53266, 32773],
+    [2, 4, 0, 4096, 86039, 53265, 32774],
+    [2, 5, 1, 4096, 86039, 53266, 32773],
+    [2, 6, 0, 4096, 86039, 53265, 32774],
+    [4, 0, 0, 4096, 110615, 53265, 57350],
+    [4, 1, 1, 4096, 110615, 53266, 57349],
+    [4, 2, 0, 4096, 110615, 53265, 57350],
+    [4, 3, 1, 4096, 110615, 53265, 57350],
+    [4, 4, 0, 4096, 110615, 53265, 57350],
+    [4, 5, 1, 4096, 110655, 98750, 11905],
+    [4, 6, 0, 4096, 110615, 53269, 57346],
+    [8, 0, 0, 4096, 159767, 53265, 106502],
+    [8, 1, 1, 4096, 159767, 53266, 106501],
+    [8, 2, 0, 4096, 159767, 53265, 106502],
+    [8, 3, 1, 4096, 159767, 53266, 106501],
+    [8, 4, 0, 4096, 159767, 53265, 106502],
+    [8, 5, 1, 4096, 159767, 53266, 106501],
+    [8, 6, 0, 4096, 159767, 53265, 106502],
+    [16, 0, 0, 4096, 299031, 53265, 245766],
+    [16, 1, 1, 4096, 299034, 53265, 245769],
+    [16, 2, 0, 4096, 299034, 53265, 245769],
+    [16, 3, 1, 4096, 299031, 53266, 245765],
+    [16, 4, 0, 4096, 299031, 111720, 187311],
+    [16, 5, 1, 4096, 299166, 53300, 245866],
+    [16, 6, 0, 4096, 299051, 53265, 245786]
+  ],
+  "scalar_row_columns": [
+    "n", "trial", "raw-control-order", "repetitions", "raw_cycles", "control_cycles", "adjusted_cycles"
+  ],
+  "scalar_summary_raw_cycles": {
+    "1": {"median_per_call": 19.006, "min_per_call": 19.006, "max_per_call": 19.016},
+    "2": {"median_per_call": 21.006, "min_per_call": 21.006, "max_per_call": 21.006},
+    "4": {"median_per_call": 27.006, "min_per_call": 27.006, "max_per_call": 27.015},
+    "8": {"median_per_call": 39.006, "min_per_call": 39.006, "max_per_call": 39.006},
+    "16": {"median_per_call": 73.006, "min_per_call": 73.006, "max_per_call": 73.039}
+  },
+  "scalar_repeatability_check": {
+    "prior_complete_summary_sha256": "d4765fec7d2dfaade0282cebcf8baa2e1b251a1235dc0c44dcb404414ab3dd1c",
+    "same_elf_sha256": "db1e2edc417d9dbcd3d70151135ecf248110e4fe1dce0efc968201af669e9900",
+    "n8_median_raw_cycles_per_call": {"prior": 39.006, "sample_7": 39.006},
+    "n16_median_raw_cycles_per_call": {"prior": 73.006, "sample_7": 73.006},
+    "interpretation": "Scalar medians match to three decimals across the two boots. This supports repeatability of this scalar control under this protocol only; it does not validate rdcycle semantics or provide a candidate comparison."
+  },
+  "other_roles": {
+    "rocket": {
+      "elf_sha256": "b247e52bb0c9bb73e8e125471a365429a2c1cbdb15a25c27f07328cc1f83989a",
+      "exit_status": 132,
+      "stdout_rows": 0,
+      "exclusion": "No complete protocol output; no timing values are used."
+    },
+    "saturn-x1": {
+      "elf_sha256": "e042c479fc8f8e427a0ee1942d23653411cce50a5da0f7aeacde0be6b9ffecc3",
+      "exit_status": 2,
+      "observed_complete_rows": 27,
+      "expected_rows": 35,
+      "first_reported_failure": "n=8, trial=6",
+      "stderr": "correctness or cycle failure: n=8 trial=6",
+      "exclusion": "All x1 timing values, including the 27 prior rows, are excluded."
+    }
+  },
+  "failure_interpretation": {
+    "x1_harness_condition": "The harness emits the reported message when raw or control measure() returns zero.",
+    "measure_zero_cases": [
+      "sink differs from its expected value",
+      "post-timing destination array differs from expected contents",
+      "cycle stop value is not greater than cycle start value"
+    ],
+    "distinguishes_correctness_from_counter_failure": false,
+    "conclusion": "The preserved stdout/stderr/status cannot identify which measure() predicate failed; no more specific cause is inferred."
+  },
+  "aliases": {
+    "saturn-x2": "scalar (identical ELF)",
+    "saturn-issue-only": "rocket (identical ELF)"
+  },
+  "aggregate_success": false,
+  "limitations": [
+    "This worker-2 repeat is a separate one-run result; it is not pooled with the earlier worker-1 stage.",
+    "The three-role task failed collection because Rocket and Saturn x1 did not complete all rows.",
+    "Only the full, independently validated scalar rows are retained as timing values.",
+    "The raw rdcycle hardware semantics remain unverified; no performance claim or workload-level inference is supported.",
+    "Raw FireSim logs, UART, and full guest outputs remain private under the manager stage ID."
+  ],
+  "private_evidence_stage_id": "microbench-stride176-cycle-v1-007",
+  "evidence_receipt_sha256": {
+    "role_validation": "eb2872d8ebce36abef019c1c2b0e4c5330d2fe98f4148d4b6f7fc18a9c184600",
+    "rvv_probe_validation": "5c5a2461ac79c79253c17f067c1169241afe5bc3fd1782726d503bae2d93cb35",
+    "postflight": "be627196ac4548c0b589e5bdc76365f998364b225964b654991da82b17b276ae"
+  }
+}
