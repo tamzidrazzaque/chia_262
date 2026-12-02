@@ -176,3 +176,29 @@ manifest. Failed preliminary compiles made before adding the required
 `-DSIMULATOR` define are explicitly excluded from that manifest. No s2102
 runtime correctness or performance has been measured; request cost 0 remains
 a sensitivity endpoint, not a recommendation.
+
+### Full-TU stock / Saturn / bypass compiler screen
+
+Using the same pinned GCC binary, exact patched upstream source, flags and role
+builds as the fixed `s116` bundle, I rebuilt stock Rocket, Saturn tune, and
+profitability-bypass executables in an isolated scratch copy. Their ELF hashes
+match the already-admitted role binaries byte for byte. Across the complete
+source translation unit, stock and Saturn have identical sets of 109 source
+locations reported as vectorized. Bypass adds two locations: `s2102`'s inner
+1024-byte-stride FP32 zero-store loop (line 2261) and the four-element `test`
+reduction helper used by `s31111` (line 2328). It also changes `s116` into a
+vector/SPL body despite the loop-carried dependence; inspect the exact assembly
+and correctness gate rather than interpreting its vector count as a win.
+
+The generated `s2102` function contains no vector instructions in stock or
+Saturn and emits one `vsse32.v` under bypass. At the `test` helper, stock and
+Saturn already emit RVV using e32,mf2 with VL=2 and two loads; bypass changes to
+e32,m1 with VL=4, one load, extra vector initialization/copy/setup, and a
+reduction. Thus this short-reduction case is a code-shape change, not simply
+“scalar versus vector.” These source/assembly facts nominate `s2102` as a
+memory-cost boundary and `s31111` as a short-trip reduction boundary; neither
+has runtime correctness or performance evidence yet. The machine-readable
+summary is [`full-tu-screen-summary.json`](full-tu-screen-summary.json); large
+vectorizer dumps and ELF files remain on scratch under
+`/scratch/trazzaque/tsvc-kernel-screen-20261202/`; their SHA-256 manifest is
+`2d0d6a8891e227d0b5ff0dab741ad0d6e720d94a4e489ab33f8358c02322a878`.
