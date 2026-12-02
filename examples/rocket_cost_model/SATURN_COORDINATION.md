@@ -12,11 +12,12 @@ technical roadmap.
 
 ### Active checkpoint (Dec 2, 2026)
 
-#### Latest continuation state (13:10 UTC)
+#### Latest continuation state (13:17 UTC)
 
 - The s114 sensitivity and scope audit are published through `08c6440` on
   `origin/codex/saturn-cost-model-implementation`. The CHIA proposal review
-  and intervention-classification fix are published in `caca324`.
+  and intervention-classification fix are published in `caca324`; this
+  coordination update is published in `8d29a77`.
 - New local s114 coefficient sensitivity is recorded in
   [`s114-issue-request-sensitivity-20261202.json`](hardware_review/tsvc-rvv-pilot/s114-issue-request-sensitivity-20261202.json).
   At request=3, issue=3 yields vector-body cost 31 versus scalar iteration
@@ -53,6 +54,12 @@ technical roadmap.
   faithfully. Focused validation passed 28 tests. The original CHIA result is
   preserved unchanged as historical output; no compiler, queue, or worker
   state was changed.
+- A read-only filesystem check during this checkpoint found the home NFS
+  volume full (60 GiB used, 0 available) and scratch at 54 GiB available.
+  Targeted size inspection did not return directory totals. No research,
+  compiler, session, or hardware artifacts were removed. Keep new large
+  artifacts on scratch; do not write into home until space is recovered
+  through the approved archive-and-verify process.
 - The older checkpoint details below are retained as historical receipts;
   the continuation state above supersedes their older branch and worker-status
   snapshots.
