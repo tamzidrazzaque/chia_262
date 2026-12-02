@@ -1,5 +1,26 @@
 # Integer DIV/REM cost sensitivity kernels v1
 
+## Versioned counter-boundary and operand-distribution follow-up
+
+`timed_bench_v2.c` is a distinct timing build. It keeps these kernels and adds
+small and full-width unsigned input distributions in one ELF, uses
+`fence iorw,iorw` around `rdcycle`, fences and reads each output stream into a
+volatile sink before the stop read, then checks every output against the C
+oracle. A separate dependent integer loop must show broad 2x work scaling on
+the target. The QEMU run validates exact outputs only; its cycle-scaling
+receipt is not performance evidence.
+
+The fixed v2 bundle compares Rocket scalar, same-ISA/same-tune vectorization
+disabled, neutral parent, element3, and element4 profiles at N=8 and N=256.
+N=256 is a fresh local codegen holdout; hardware results remain pending. Exact
+ELF hashes and per-role flags are in
+[`integer-divrem-cost-sensitivity-v2.json`](../generic_c_lane_v1/integer-divrem-cost-sensitivity-v2.json).
+
+The current compiler hook also affects signed DIV/MOD. A small signed QEMU
+scope screen is recorded in
+[`signed-scope-screen-20261202.json`](../../hardware_review/characterization/int-divrem-v1/signed-scope-screen-20261202.json);
+it shows codegen changes but provides no target timing.
+
 These kernels exercise the Saturn-specific GCC DIV/REM statement-cost path
 with genuine compiler-generated RVV code. They complement the existing direct
 assembly latency/throughput suite; they do not convert its cycle counts into

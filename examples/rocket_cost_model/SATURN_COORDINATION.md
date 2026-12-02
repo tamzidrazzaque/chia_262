@@ -8,7 +8,110 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
+### Latest update (Dec 2, 2026, 21:56 UTC)
+
+- Canonical worktree `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, parent `64ad9d08a`; this update is
+  being validated for the next milestone commit. Do not edit the separate
+  dirty `/scratch/trazzaque/Corey` checkout.
+- The manager verifier was refreshed in isolated `/tmp` from the canonical
+  adapter. Focused manager tests passed 26/26, and fresh read-only preflight
+  passed both workers: worker 1's isolated lock and worker 2's shared-root
+  lock both verified the accepted AGFI, driver, shell, and SDK and reported
+  idle. No image, driver, bootbinary, base-rootfs, or FireSim source was
+  changed. Private preflight receipt hashes are held by the hardware agent.
+- A new DIV/REM v2 bundle is ready at
+  `/scratch/trazzaque/Corey/divrem-v2-bundle-final-20261202` (private; ten
+  static ELFs). Fixed manifest SHA-256 is
+  `089455fceb5c62f000c89250b286e72b784e2dba140b73d3ecadc9e15a07308f`.
+  It compares Rocket scalar, Saturn-tune scalar, neutral parent, element3,
+  and element4 at N=8 and N=256, each with small and full-width unsigned
+  operands. Existing exact GCC/cc1 binaries were used; no compiler rebuild.
+  All ten QEMU runs passed correctness, but their `rdcycle` scaling failed
+  and the harness emitted no timing rows. QEMU cycles are not performance
+  data.
+- DIV/REM v2 orders the `rdcycle` boundary with `fence iorw,iorw`, consumes
+  output streams before stopping, and has a known-work scaling gate. The gate
+  is only a broad sanity check; `hardware_cycle_semantics_verified` stays
+  false. The adapter now treats a clean target gate failure as a valid
+  correctness-only result (zero timing rows), rather than a guest failure.
+  It rejects contradictory status/ratios, malformed correctness receipts,
+  partial timing rows, and role groups with mixed gate outcomes. The 27-test
+  generic-C adapter suite passes; local bundle hash verification and all ten
+  QEMU transcripts pass through the updated parser.
+- CHIA was invoked twice through its supported proposer using the real V3
+  seed. The second proposal is numeric issue=1/element=4, with performance
+  direction unknown and no implementation patch. It explicitly retains
+  small-operand scope and competing early-out hypothesis in the evidence
+  packet. It is not approved or hardware-evaluated. Local N=256 and signed
+  checks are compiler/QEMU evidence only; no new performance claim.
+- The designated hardware coordinator has fresh preflight and exact bundle
+  receipts. They are refreshing the isolated manager verifier from this
+  commit and will then stage/dispatch only this bundle through the established
+  generic-C path, using both workers only if independent locks admit safely.
+  No task has been dispatched yet. Stop if the guarded stage requests a
+  protected rebuild. The next useful result is target counter-gate outcomes;
+  only passing roles produce timing rows. If target timing is produced, report
+  raw cycles as preliminary measurements and do not translate cycles into
+  GCC units.
+- Other prepared VLS, memory, reduction, TSVC, and s2102 artifacts remain
+  untouched. Cactu, MCF, NAB, and SPEC campaigns remain deferred.
+
 ## Source of truth
+
+### Latest update (Dec 2, 2026, 21:36 UTC)
+
+- Canonical worktree `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, HEAD `64ad9d08a` before this
+  update. The tree was clean at resume; new uncommitted research artifacts are
+  identified below. The dirty `/scratch/trazzaque/Corey` checkout is not the
+  canonical edit tree.
+- The exact source-status blocker is now understood. The manager's copied
+  generic-C verifier is stale and omits five exact retained descriptor IDs
+  from the current shared FireSim root. The source root HEAD and all protected
+  FireSim paths remain at accepted pins; only generated descriptor JSON/README
+  pairs are untracked. The current checked-in verifier admits those five IDs
+  while keeping per-ID path matching exact. Hardware coordinator is preparing
+  the current verifier in an isolated manager `/tmp` package, with no FireSim
+  source, lock, image, driver, bootbinary, or native adapter changes. Fresh
+  preflight has not yet been rerun; no dispatch is authorized until it passes.
+- The existing cycle wrapper's `fence rw,rw` does not explicitly order the
+  `cycle` CSR against memory/I/O: RISC-V classifies cycle-CSR reads as device
+  input. Historical target rows remain preliminary and unchanged. Any new
+  timed ELFs should use a versioned wrapper with CSR/memory ordering, explicit
+  observable result readback, and a known-work counter scaling check.
+- Independent RTL/GCC review found a plausible scalar/vector DIV confounder in
+  available Chipyard snapshot `f503763b0c702ac3c423e58d8cc9d0975796a8c2`:
+  Rocket `WithNHugeCores` sets scalar `divEarlyOut=true`, while Saturn's vector
+  divider constructs `MulDivParams` with default `divEarlyOut=false`. The
+  snapshot is not proven to match the AGFI. Existing low-magnitude operands
+  may favor scalar early-out; test matched full-width inputs before generalizing
+  element-cost results. See
+  [`hardware_review/int-divrem-operand-width-hypothesis-20261202.md`](hardware_review/int-divrem-operand-width-hypothesis-20261202.md).
+- New local-only validations, no target timing: signed N=8 e32/e64 DIV/MOD
+  passes QEMU; element4 changes these signed kernels from RVV to scalar because
+  the current hook is not unsigned-only. N=256 unsigned screening passes QEMU;
+  `u32_div_single` stays RVV at element0/3 but becomes scalar at element4. The
+  source and machine-readable receipts are under
+  `microbench/integer_divrem_cost_v1/signed_scope.c` and
+  `hardware_review/characterization/int-divrem-v1/`.
+- Existing CHIA proposer was invoked twice using the supported V3-seed path.
+  The revised numeric issue1/element4 proposal remains conditional, uses
+  performance direction `unknown`, and has no implementation patch or
+  hardware dispatch. It preserves the actual V3 parent rather than claiming
+  fabricated chaining from the earlier measurement-only proposal. Reviewer
+  requires N=8 full-width input evaluation, signed target scope check, and a
+  genuinely new N=256 target holdout. Proposal and review are in
+  `hardware_review/characterization/int-divrem-element4-followup-20261202/`.
+- Current assignments: `hardware_vls_pilot` owns isolated verifier refresh,
+  fresh preflight, counter-boundary validation, and any later hardware dispatch;
+  `adaptive_chia_review` completed the CHIA proposal/review; `intdiv_gcc_trace`
+  completed independent RTL/GCC/timing interpretation. No agent may dispatch
+  except the designated hardware coordinator. Keep VLS, s2102, s31111, memory,
+  and reduction artifacts untouched until a compatible admitted run is ready.
+- Storage snapshot at resume: `/scratch` about 33 GiB free; Home about 3.8 GiB
+  free. Do not create compiler builds; use the existing exact GCC and keep
+  generated binaries/logs in scratch.
 
 ### Latest update (Dec 2, 2026, 21:18 UTC)
 

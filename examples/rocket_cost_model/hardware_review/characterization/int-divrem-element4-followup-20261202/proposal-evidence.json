@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-divrem-sample-001-20261202.json",
+      "sha256": "2e72961123a52013e9b4a0904659989ea0f0a251d5c1c539bdbf8aff63fd5eee",
+      "kind": "hardware-result",
+      "observation": "One correct clean boot; role/kernel-specific raw samples. Counter semantics unverified; no performance claim.",
+      "uncertainty": "One-boot timing cannot establish performance; supplied compiler/codegen evidence is local and target-specific."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/gcc-target-feedback-selected-20261202.json",
+      "sha256": "b2da3530ce4dc70483d7447450805485bf21171fe4aacc9b2b13cf12a6ac5490",
+      "kind": "compiler-dump",
+      "observation": "N8 GCC cost traces expose remaining e32 vectorization boundary at element3.",
+      "uncertainty": "One-boot timing cannot establish performance; supplied compiler/codegen evidence is local and target-specific."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-codegen-summary-20261202.json",
+      "sha256": "58bbf0927b29611d5e2a6ec7e1f4823c54b01d8b6f1e6b5dcc04172fee9f6fcd",
+      "kind": "assembly",
+      "observation": "Measured ELF codegen classification for exact prior roles.",
+      "uncertainty": "One-boot timing cannot establish performance; supplied compiler/codegen evidence is local and target-specific."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/chia-followup-proposal-20261202.json",
+      "sha256": "3e6ec0a2afe7707fe2b52ae7a085bbde913737f723d78d722fd989ff7c8b2b48",
+      "kind": "prior-proposal",
+      "observation": "Previous actual CHIA proposal was measurement-only with null patch; not an implemented parent.",
+      "uncertainty": "One-boot timing cannot establish performance; supplied compiler/codegen evidence is local and target-specific."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/review-context.json",
+      "sha256": "d341940a1fb76a4ccfafc1e03566a21b6c5a460f8b75bdf55733195978ba5e8f",
+      "kind": "compiler-dump",
+      "observation": "Hash-bound extracted element4 local evidence and review candidate. Numeric selection is a hypothesis, not a measured gain.",
+      "uncertainty": "Unsigned tests only; signed-hook scope and N128 performance holdout limitations retained."
+    }
+  ]
+}

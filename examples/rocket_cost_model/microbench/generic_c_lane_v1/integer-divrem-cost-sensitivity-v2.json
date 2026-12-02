@@ -1,0 +1,461 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "integer-divrem-cost-sensitivity-v2",
+  "target": {
+    "arch": "rv64gcv",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "kernel_source": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+    "kernel_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+    "timed_harness": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c",
+    "timed_harness_sha256": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a"
+  },
+  "compiler": {
+    "version": "riscv64-unknown-linux-gnu-gcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "binary_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DTIMING_REPEATS=5",
+      "-DCOUNTER_WORK_ITERS=16384"
+    ]
+  },
+  "correctness": {
+    "initial_stdout_by_trip_count": {
+      "8": "integer-divrem-cost: pass N=8 checksum=00000002bd2153ec",
+      "256": "integer-divrem-cost: pass N=256 checksum=0000004e31729218"
+    },
+    "mode_checksums_by_trip_count": {
+      "8": {
+        "small": "00000002bd2153ec",
+        "full-width": "0000000401abadd0"
+      },
+      "256": {
+        "small": "0000004e31729218",
+        "full-width": "000000879b76ea00"
+      }
+    },
+    "same_mode_checksums_across_roles": true,
+    "pre_and_post_oracle_required": true,
+    "exit_status": 0
+  },
+  "qemu_validation": {
+    "version": "8.2.2",
+    "binary_sha256": "a1faa422a2d6fecefaab7debe3698ed34f0ee0901326346e67c62dc6a3b6fd06",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "all_roles_pass_exact_pre_timing_oracles": true,
+    "counter_scale_fails_in_qemu_and_therefore_timing_is_skipped": true,
+    "performance_data": false
+  },
+  "measurement": {
+    "protocol": "integer-divrem-cost-sensitivity-v2",
+    "counter": "rdcycle",
+    "hardware_cycle_semantics_verified": false,
+    "ordered_boundary": "fence iorw,iorw; rdcycle; fence iorw,iorw",
+    "completion": "fence iorw,iorw; scalar readback from each result stream; volatile sink; ordered stop timestamp",
+    "counter_scale_check": {
+      "iterations": [
+        16384,
+        32768
+      ],
+      "expected_checksums": [
+        "0599ae09c814983f",
+        "af4a122d254e2fc6"
+      ],
+      "accepted_target_cycle_ratio_min": 1.5,
+      "accepted_target_cycle_ratio_max": 2.5,
+      "required_target_status": "pass",
+      "scope": "Checks target counter progression and broad work scaling; does not calibrate cycles per operation."
+    },
+    "modes": [
+      "small",
+      "full-width"
+    ],
+    "kernels": [
+      "u32_div_single",
+      "u32_rem_single",
+      "u64_div_single",
+      "u64_rem_single",
+      "u32_div_pair_independent",
+      "u64_div_pair_independent",
+      "u32_div_chain",
+      "u64_div_chain"
+    ],
+    "trials_per_kernel_per_mode": 5,
+    "calls_per_sample_by_trip_count": {
+      "8": 512,
+      "256": 64
+    },
+    "alternating_control_order": true,
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "csv_columns": [
+      "mode",
+      "kernel",
+      "sample",
+      "order",
+      "iters",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles"
+    ]
+  },
+  "runner_contract": {
+    "commands": {},
+    "dispatch_not_in_adapter": true
+  },
+  "variants": {
+    "n8-rocket-scalar": {
+      "path": "programs/n8-rocket-scalar",
+      "selector": "n8-rocket-scalar",
+      "trip_count": 8,
+      "elf_sha256": "0b88fe1155bf15cc04df9b6bbfbe5616c48e042159cf6599d3c8cfaf3be2e259",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "Rocket scalar, rv64gc; vectorization disabled",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=8",
+        "-DTIMING_ITERS=512",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=0"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "initial_correctness": "integer-divrem-cost: pass N=8 checksum=00000002bd2153ec",
+        "small_input_precheck": "pass",
+        "full_width_input_precheck": "pass",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=327198,302518|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing": "not-run-under-qemu",
+        "stdout_sha256": "ae6ecb1f69c832166ee223668ab442079bd8ea92d186a289021e0d077daa88bc"
+      },
+      "calls_per_sample": 512
+    },
+    "n8-saturn-scalar": {
+      "path": "programs/n8-saturn-scalar",
+      "selector": "n8-saturn-scalar",
+      "trip_count": 8,
+      "elf_sha256": "e2e5a61eec378d8b551bc62f02e928bf03b9f47ef91c2deefa03152060a6e1d6",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "Saturn-tune scalar control, RVV ISA retained; vectorization disabled",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=8",
+        "-DTIMING_ITERS=512",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=0"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "initial_correctness": "integer-divrem-cost: pass N=8 checksum=00000002bd2153ec",
+        "small_input_precheck": "pass",
+        "full_width_input_precheck": "pass",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=329796,353377|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing": "not-run-under-qemu",
+        "stdout_sha256": "16351485cf61a4aad36c84fa0401ed69ab614cbcbea32b736baa3615813da276"
+      },
+      "calls_per_sample": 512
+    },
+    "n8-parent": {
+      "path": "programs/n8-parent",
+      "selector": "n8-parent",
+      "trip_count": 8,
+      "elf_sha256": "b1e8133d8232f582f2c69183ee6765e76a60c88e4a2dde0035af3e6cc252a7bf",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "Saturn neutral parent: issue=1, element=0",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=8",
+        "-DTIMING_ITERS=512",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=0"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "initial_correctness": "integer-divrem-cost: pass N=8 checksum=00000002bd2153ec",
+        "small_input_precheck": "pass",
+        "full_width_input_precheck": "pass",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=404352,301513|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing": "not-run-under-qemu",
+        "stdout_sha256": "c742fe2fecf37c276a5fb9c7702743774484829bb076172ab8ad8b118a3ef23c"
+      },
+      "calls_per_sample": 512
+    },
+    "n8-element3": {
+      "path": "programs/n8-element3",
+      "selector": "n8-element3",
+      "trip_count": 8,
+      "elf_sha256": "1365321863c49a7825ca3bbd32b379e0def57075d937a2b8aba13719ffe2ff95",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "Saturn numeric sensitivity: issue=1, element=3",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=8",
+        "-DTIMING_ITERS=512",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=3"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "initial_correctness": "integer-divrem-cost: pass N=8 checksum=00000002bd2153ec",
+        "small_input_precheck": "pass",
+        "full_width_input_precheck": "pass",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=326552,357918|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing": "not-run-under-qemu",
+        "stdout_sha256": "158c0541176c536986a0b70a9025bd98b421fd55e80847a312415e4759289cda"
+      },
+      "calls_per_sample": 512
+    },
+    "n8-element4": {
+      "path": "programs/n8-element4",
+      "selector": "n8-element4",
+      "trip_count": 8,
+      "elf_sha256": "201303118ea63fabd310b7572cb3f408a830ec8b4ae7e8b5a84f51efb9ec79f9",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "CHIA-proposed trial: issue=1, element=4",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=8",
+        "-DTIMING_ITERS=512",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=4"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "initial_correctness": "integer-divrem-cost: pass N=8 checksum=00000002bd2153ec",
+        "small_input_precheck": "pass",
+        "full_width_input_precheck": "pass",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=333468,327211|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing": "not-run-under-qemu",
+        "stdout_sha256": "0972b4ca47306cfcd3c12cab3ea4c5f9d9e17fe79e4786b1a6d307f89cda1776"
+      },
+      "calls_per_sample": 512
+    },
+    "n256-rocket-scalar": {
+      "path": "programs/n256-rocket-scalar",
+      "selector": "n256-rocket-scalar",
+      "trip_count": 256,
+      "elf_sha256": "c874bec996406ae211970a29d540e4a0e04a4b45519f548b542e7a3e28b7cadc",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "Rocket scalar, rv64gc; vectorization disabled",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=256",
+        "-DTIMING_ITERS=64",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=0"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "initial_correctness": "integer-divrem-cost: pass N=256 checksum=0000004e31729218",
+        "small_input_precheck": "pass",
+        "full_width_input_precheck": "pass",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=321976,275352|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing": "not-run-under-qemu",
+        "stdout_sha256": "46ec4bb90d2958f1e5afac831eed8e8829d5e589e483b99a3c6b58d22d670802"
+      },
+      "calls_per_sample": 64
+    },
+    "n256-saturn-scalar": {
+      "path": "programs/n256-saturn-scalar",
+      "selector": "n256-saturn-scalar",
+      "trip_count": 256,
+      "elf_sha256": "6c089966e0e8b243cfc670649d9441e864067e92cb2949eddb992ad225bcf570",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "Saturn-tune scalar control, RVV ISA retained; vectorization disabled",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=256",
+        "-DTIMING_ITERS=64",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=0"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "initial_correctness": "integer-divrem-cost: pass N=256 checksum=0000004e31729218",
+        "small_input_precheck": "pass",
+        "full_width_input_precheck": "pass",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=320180,332150|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing": "not-run-under-qemu",
+        "stdout_sha256": "287f354acfa6b1c6528b41f818e3b795f4e530d2b25a84ba18962ad73ff9dc81"
+      },
+      "calls_per_sample": 64
+    },
+    "n256-parent": {
+      "path": "programs/n256-parent",
+      "selector": "n256-parent",
+      "trip_count": 256,
+      "elf_sha256": "b84d7588209e19ce384b6dc46f4421a915401cccc3d9e9a2bb9b7c97c5db1ac0",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "Saturn neutral parent: issue=1, element=0",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=256",
+        "-DTIMING_ITERS=64",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=0"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "initial_correctness": "integer-divrem-cost: pass N=256 checksum=0000004e31729218",
+        "small_input_precheck": "pass",
+        "full_width_input_precheck": "pass",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=326056,292124|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing": "not-run-under-qemu",
+        "stdout_sha256": "5403723bd322beadb2406fd0eecca065b021c339dd1e00767ff5d4e12e7288e5"
+      },
+      "calls_per_sample": 64
+    },
+    "n256-element3": {
+      "path": "programs/n256-element3",
+      "selector": "n256-element3",
+      "trip_count": 256,
+      "elf_sha256": "69087943cdbc7623ab7ef93f9bbed349ece0f8c67e42c596217a8db5bcf46af5",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "Saturn numeric sensitivity: issue=1, element=3",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=256",
+        "-DTIMING_ITERS=64",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=3"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "initial_correctness": "integer-divrem-cost: pass N=256 checksum=0000004e31729218",
+        "small_input_precheck": "pass",
+        "full_width_input_precheck": "pass",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=304784,275492|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing": "not-run-under-qemu",
+        "stdout_sha256": "d7fa0d56995ddca16d5963fb86cfa8477e9f3d51e2734257f068237febf757be"
+      },
+      "calls_per_sample": 64
+    },
+    "n256-element4": {
+      "path": "programs/n256-element4",
+      "selector": "n256-element4",
+      "trip_count": 256,
+      "elf_sha256": "1743ba17de991f0238209aa60cffa8d0529d7c0c3b2bce0ad5ef56f722a2c16f",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "CHIA-proposed trial: issue=1, element=4",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=256",
+        "-DTIMING_ITERS=64",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=4"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "initial_correctness": "integer-divrem-cost: pass N=256 checksum=0000004e31729218",
+        "small_input_precheck": "pass",
+        "full_width_input_precheck": "pass",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=341083,301191|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing": "not-run-under-qemu",
+        "stdout_sha256": "1020fb943f779aee894d6c7801d266ed982025414abbef7b5631244540ad3f65"
+      },
+      "calls_per_sample": 64
+    }
+  }
+}

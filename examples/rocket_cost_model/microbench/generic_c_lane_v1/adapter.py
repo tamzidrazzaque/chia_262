@@ -38,6 +38,7 @@ MANIFEST_PATHS = {
     "memory-stride176-smoke-v1": HERE / "memory-stride176-smoke-v1.json",
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
+    "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
@@ -304,6 +305,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         return _validate_arithmetic_boundary_stdout(text, manifest)
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v1":
         return _validate_integer_divrem_stdout(text, manifest)
+    if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
+        return _validate_integer_divrem_v2_stdout(text, manifest, selector)
     if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
                                     "tsvc-s31111-cycle-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
@@ -411,6 +414,132 @@ def _validate_integer_divrem_stdout(text: str, manifest: dict) -> dict:
     return {"correctness_line": prefix[0], "post_oracle": True,
             "rows": normalized, "row_count": len(normalized),
             "raw_cycles_primary": True, "adjusted_cycles_diagnostic_only": True}
+
+
+def _validate_integer_divrem_v2_stdout(text: str, manifest: dict,
+                                       selector: str | None) -> dict:
+    """Validate the ordered-counter, readback, two-input DIV/REM protocol."""
+    if selector not in manifest["variants"]:
+        raise ValueError("DIV/REM v2 result is missing its fixed role selector")
+    variant = manifest["variants"][selector]
+    n = variant["trip_count"]
+    measurement = manifest["measurement"]
+    correctness = manifest["correctness"]
+    lines = text.splitlines()
+    expected_initial = correctness["initial_stdout_by_trip_count"][str(n)]
+    if len(lines) < 5 or lines[0] != expected_initial:
+        raise ValueError("DIV/REM v2 initial correctness banner differs from contract")
+
+    counter = re.fullmatch(
+        r"COUNTER_SCALE\|iterations=([0-9]+),([0-9]+)"
+        r"\|cycles=([0-9]+),([0-9]+)"
+        r"\|checksum=([0-9a-f]{16}),([0-9a-f]{16})\|(pass|fail)",
+        lines[1])
+    if not counter:
+        raise ValueError("DIV/REM v2 counter-scaling receipt is malformed")
+    iterations_a, iterations_b, cycles_a, cycles_b = map(
+        int, counter.groups()[:4])
+    checksum_a, checksum_b, counter_status = counter.groups()[4:]
+    check = measurement["counter_scale_check"]
+    expected_checksums = check["expected_checksums"]
+    if (iterations_a != check["iterations"][0]
+            or iterations_b != check["iterations"][1]
+            or checksum_a != expected_checksums[0]
+            or checksum_b != expected_checksums[1]
+            or cycles_a <= 0 or cycles_b <= 0):
+        raise ValueError("target rdcycle known-work receipt is invalid")
+
+    ratio_pass = 2 * cycles_b >= 3 * cycles_a and 2 * cycles_b <= 5 * cycles_a
+    if counter_status != ("pass" if ratio_pass else "fail"):
+        raise ValueError("target rdcycle scaling status contradicts measured cycles")
+    if not ratio_pass:
+        # A failed target sanity gate is a valid, correctness-only outcome. Keep
+        # the guest result and clean shutdown while ensuring no timing rows can
+        # be interpreted or compared.
+        if (lines[2:]
+                != ["MODE_PRECHECK|small|pass",
+                    "MODE_PRECHECK|full-width|pass",
+                    "COUNTER_GATE|fail|timing=not-run",
+                    "POST_ORACLE|pass"]):
+            raise ValueError("failed counter gate did not skip timing cleanly")
+        return {"correctness_line": expected_initial, "trip_count": n,
+                "post_oracle": True, "mode_checksums": {},
+                "counter_scale": {"iterations": [iterations_a, iterations_b],
+                                  "cycles": [cycles_a, cycles_b],
+                                  "status": "fail"},
+                "timing_valid": False, "rows": [], "row_count": 0,
+                "raw_cycles_primary": False,
+                "adjusted_cycles_diagnostic_only": True}
+
+    header = ",".join(measurement["csv_columns"])
+    if (lines[2] != f"PASS integer-divrem-cycle-v2,N={n}"
+            or lines[3] != header):
+        raise ValueError("DIV/REM v2 fixed timing header differs from contract")
+
+    modes = measurement["modes"]
+    kernels = measurement["kernels"]
+    trials = measurement["trials_per_kernel_per_mode"]
+    calls = variant["calls_per_sample"]
+    expected_checksums = correctness["mode_checksums_by_trip_count"][str(n)]
+    columns = tuple(measurement["csv_columns"])
+    normalized = []
+    mode_checksums = {}
+    row_index = 4
+    for mode_index, mode in enumerate(modes):
+        oracle = f"MODE_ORACLE|{mode}|pass|checksum={expected_checksums[mode]}"
+        if row_index >= len(lines) or lines[row_index] != oracle:
+            raise ValueError("DIV/REM v2 mode input oracle differs from contract")
+        mode_checksums[mode] = expected_checksums[mode]
+        row_index += 1
+        expected_rows = []
+        for sample in range(trials):
+            for offset in range(len(kernels)):
+                index = (offset + sample) % len(kernels)
+                expected_rows.append((mode, kernels[index], sample,
+                                      (sample + index + mode_index) & 1))
+        row_lines = lines[row_index:row_index + len(expected_rows)]
+        if len(row_lines) != len(expected_rows):
+            raise ValueError("DIV/REM v2 row count differs from contract")
+        rows = list(csv.DictReader([header, *row_lines]))
+        if len(rows) != len(expected_rows):
+            raise ValueError("DIV/REM v2 CSV parse failed")
+        for row, (expected_mode, kernel, sample, order) in zip(
+                rows, expected_rows, strict=True):
+            if set(row) != set(columns):
+                raise ValueError("DIV/REM v2 CSV columns differ from contract")
+            if (row["mode"] != expected_mode or row["kernel"] != kernel
+                    or row["sample"] != str(sample) or row["order"] != str(order)
+                    or row["iters"] != str(calls)):
+                raise ValueError("DIV/REM v2 row order/configuration is invalid")
+            try:
+                raw = int(row["raw_cycles"])
+                control = int(row["control_cycles"])
+                adjusted = int(row["adjusted_cycles"])
+            except (TypeError, ValueError) as exc:
+                raise ValueError("DIV/REM v2 cycle field is malformed") from exc
+            if raw <= 0 or control <= 0 or adjusted != raw - control:
+                raise ValueError("DIV/REM v2 cycle arithmetic is inconsistent")
+            normalized.append({"mode": expected_mode, "kernel": kernel,
+                               "sample": sample, "order": order,
+                               "calls": calls, "raw_cycles": raw,
+                               "control_cycles": control,
+                               "adjusted_cycles": adjusted})
+        row_index += len(expected_rows)
+        post = f"MODE_POST_ORACLE|{mode}|pass|checksum={expected_checksums[mode]}"
+        if row_index >= len(lines) or lines[row_index] != post:
+            raise ValueError("DIV/REM v2 post-timing oracle differs from contract")
+        row_index += 1
+    if row_index != len(lines) - 1 or lines[row_index] != "POST_ORACLE|pass":
+        raise ValueError("DIV/REM v2 completion/oracle trailer differs from contract")
+    return {"correctness_line": expected_initial, "trip_count": n,
+            "post_oracle": True, "mode_checksums": mode_checksums,
+            "counter_scale": {"iterations": [iterations_a, iterations_b],
+                              "cycles": [cycles_a, cycles_b],
+                              "status": counter_status},
+            "timing_valid": True, "rows": normalized,
+            "row_count": len(normalized),
+            "raw_cycles_primary": True,
+            "adjusted_cycles_diagnostic_only": True}
 
 
 def _validate_arithmetic_boundary_stdout(text: str, manifest: dict) -> dict:
@@ -1058,6 +1187,33 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                     for row in record["rows"]] for record in records]
         if any(ids != row_ids[0] for ids in row_ids[1:]):
             raise ValueError("DIV/REM roles have unmatched timing rows")
+    if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
+        if len(results) != len(manifest["variants"]):
+            raise ValueError("DIV/REM v2 role count differs from fixed contract")
+        roles_by_n = {}
+        for name, record in results.items():
+            n = manifest["variants"][name]["trip_count"]
+            roles_by_n.setdefault(n, []).append(record)
+        expected_roles = {"rocket-scalar", "saturn-scalar", "parent",
+                          "element3", "element4"}
+        for n, records in roles_by_n.items():
+            names = {name.split("-", 1)[1] for name in results
+                     if manifest["variants"][name]["trip_count"] == n}
+            if names != expected_roles or len(records) != len(expected_roles):
+                raise ValueError("DIV/REM v2 trip-count role set differs from contract")
+            timing_states = {record["timing_valid"] for record in records}
+            if len(timing_states) != 1:
+                raise ValueError("DIV/REM v2 roles disagree on counter gate outcome")
+            if not next(iter(timing_states)):
+                continue
+            row_ids = [[(row["mode"], row["kernel"], row["sample"],
+                         row["order"], row["calls"]) for row in record["rows"]]
+                       for record in records]
+            if any(ids != row_ids[0] for ids in row_ids[1:]):
+                raise ValueError("DIV/REM v2 roles have unmatched timing rows")
+            if len({canonical(record["mode_checksums"])
+                    for record in records}) != 1:
+                raise ValueError("DIV/REM v2 correctness differs across roles")
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         records = list(results.values())
         if len(records) != 2 or len({record["correctness_line"] for record in records}) != 1:

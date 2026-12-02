@@ -1,0 +1,37 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261202t212618z-ca9b2c12",
+  "proposal_sha256": "c4a099f41709f6e3baeb67989bc3d58e22204f3f3f37a76deef034cabc341b22",
+  "status": "reviewable-numeric-hypothesis-not-approved-for-dispatch",
+  "findings": [
+    "Actual CHIA model generated a numeric element4 trial, correctly preserving null patch and V3 parent.",
+    "Performance direction is unknown in the structured field; claim/falsification retains a conditional small-operand improvement hypothesis. Do not rewrite this as a confirmed or generic improvement.",
+    "Signed-scope caveat is explicit. Parent-supplied scalar early-out hypothesis is hash-bound in cited v2 context; generated prose does not explain that mechanism.",
+    "Generated record does not explicitly require the full-width distribution holdout; review requires it before any broader coefficient adoption.",
+    "Existing N128 is a target-performance holdout only, having already been compiler-screened.",
+    "Existing scalar-control has rv64gc/Rocket tune; add same-ISA/same-tune vectorization-disabled control when isolating cost selection.",
+    "Supplied local checker ELFs are not future timed-harness identities; bind final timed ELF before execution."
+  ],
+  "required_selectors": {
+    "primary": {
+      "roles": [
+        "parent",
+        "element3",
+        "element4"
+      ],
+      "kernel": "u32_div_single",
+      "trip_count": 8
+    },
+    "reference": {
+      "role": "scalar-control",
+      "kernel": "u32_div_single",
+      "trip_count": 8
+    },
+    "held_out_target": {
+      "kernel": "u32_div_single",
+      "trip_count": 128
+    },
+    "held_out_input_distribution": "New full-width unsigned operands at N8, frozen element4; correctness/codegen first, independently verified target timing before claims."
+  },
+  "hardware_dispatched": false
+}

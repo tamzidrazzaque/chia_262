@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261202t212618z-ca9b2c12",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-02T21:26:18.394378Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "Raising the existing Saturn DIV/REM per-element cost to 4 may improve the supplied small-operand unsigned N=8 kernels by making the remaining e32 DIV/REM sites scalar. This is a numeric hypothesis, not a validated performance gain or a proposed global default.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-divrem-sample-001-20261202.json",
+        "revision": "sha256:2e72961123a52013e9b4a0904659989ea0f0a251d5c1c539bdbf8aff63fd5eee",
+        "observation": "One correct clean boot; role/kernel-specific raw samples. Counter semantics unverified; no performance claim.",
+        "uncertainty": "One-boot timing cannot establish performance; supplied compiler/codegen evidence is local and target-specific."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/gcc-target-feedback-selected-20261202.json",
+        "revision": "sha256:b2da3530ce4dc70483d7447450805485bf21171fe4aacc9b2b13cf12a6ac5490",
+        "observation": "N8 GCC cost traces expose remaining e32 vectorization boundary at element3.",
+        "uncertainty": "One-boot timing cannot establish performance; supplied compiler/codegen evidence is local and target-specific."
+      },
+      {
+        "kind": "assembly",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-codegen-summary-20261202.json",
+        "revision": "sha256:58bbf0927b29611d5e2a6ec7e1f4823c54b01d8b6f1e6b5dcc04172fee9f6fcd",
+        "observation": "Measured ELF codegen classification for exact prior roles.",
+        "uncertainty": "One-boot timing cannot establish performance; supplied compiler/codegen evidence is local and target-specific."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/chia-followup-proposal-20261202.json",
+        "revision": "sha256:3e6ec0a2afe7707fe2b52ae7a085bbde913737f723d78d722fd989ff7c8b2b48",
+        "observation": "Previous actual CHIA proposal was measurement-only with null patch; not an implemented parent.",
+        "uncertainty": "One-boot timing cannot establish performance; supplied compiler/codegen evidence is local and target-specific."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/review-context-v2.json",
+        "revision": "sha256:d9f04a04c025f66e717c8234ba9c0d614f1698cc3fbe2e78a317d1ef1392f401",
+        "observation": "Element4 local evidence plus explicitly unverified competing scalar early-out/operand-distribution hypothesis. Scope is existing small-operand unsigned inputs; test full-width operand holdout before broader adoption.",
+        "uncertainty": "Parent-supplied source finding is not proven paired with accepted AGFI. Existing one-boot timing cannot identify generic DIV profitability; signed kernels and full-width distribution remain untested."
+      }
+    ],
+    "falsification_conditions": [
+      "The pinned compiler does not scalarize the predicted N=8 e32 DIV/REM sites.",
+      "Exact-output correctness fails.",
+      "After counter validation and independent target repeats, scalarized N=8 kernels show no improvement over the parent and element-3 profiles.",
+      "The existing N=128 holdout regresses enough to reject adoption for these kernels."
+    ],
+    "known_limits": [
+      "Existing target timings come from one boot with unverified cycle-counter semantics; element 4 has no supplied target timing.",
+      "The supplied inputs use small unsigned operands. Signed and full-width operands are untested.",
+      "The proposed coefficient reaches DIV/REM beyond the unsigned cases evaluated here."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Trial element cost 4 in the existing Saturn integer DIV/REM cost formula, keeping issue cost 1. Compare the already characterized parent and element-3 profiles on the supplied N=8 kernels and N=128 holdout; validate the counter before interpreting target timing.",
+    "scope": [
+      "Existing Saturn integer DIV/REM coefficient",
+      "Supplied small-operand unsigned kernels at N=8 and N=128"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep the fixed target, GCC revision, ISA, flags, scalable-vector semantics, inputs, and workloads.",
+      "Check final assembly and exact output for each compared binary.",
+      "Use raw cycles as the primary target measurement across independent boots."
+    ]
+  },
+  "prediction": {
+    "code_generation": "At N=8, element 4 scalarizes e32 single DIV/REM and independent-pair sites that remain vectorized at element 3; e64 sites already scalar at element 3 remain scalar.",
+    "cost_records": [
+      "For the selected N=8 u32 single-DIV record, vector body cost rises from 29 at element 3 to 37 at element 4, and the profitability threshold rises from 8 to 20.",
+      "The existing issue-cost coefficient remains 1."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The affected N=8 e32 sites are predicted to switch from RVV to scalar code; no broader decision is inferred."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "Compiler costs and assembly identify an e32 decision boundary at element 4. The one-boot timing and unverified counter do not establish that crossing it helps performance, so this trial is falsified by verified comparisons on the same supplied kernels.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-divrem-sample-001-20261202.json\", \"sha256\": \"2e72961123a52013e9b4a0904659989ea0f0a251d5c1c539bdbf8aff63fd5eee\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/gcc-target-feedback-selected-20261202.json\", \"sha256\": \"b2da3530ce4dc70483d7447450805485bf21171fe4aacc9b2b13cf12a6ac5490\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-codegen-summary-20261202.json\", \"sha256\": \"58bbf0927b29611d5e2a6ec7e1f4823c54b01d8b6f1e6b5dcc04172fee9f6fcd\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/chia-followup-proposal-20261202.json\", \"sha256\": \"3e6ec0a2afe7707fe2b52ae7a085bbde913737f723d78d722fd989ff7c8b2b48\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/review-context-v2.json\", \"sha256\": \"d9f04a04c025f66e717c8234ba9c0d614f1698cc3fbe2e78a317d1ef1392f401\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/proposal-evidence-v2.json\", \"manifest_sha256\": \"ce79fb9d5f37361b0e3b9c16b56b81fef27cbb7d5343e20d4374138041b65a1f\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "saturn-int-divrem-signed-local-screen-v1",
+  "date": "2026-12-02",
+  "scope": "Local compiler/codegen and QEMU correctness screen only; no Saturn target timing.",
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/signed_scope.c",
+    "sha256": "44561390c49c0db4ebb06e308ffe892e7db51215b43060d0351eaf85ae6d4cb3",
+    "trip_count": 8,
+    "types": ["int32_t", "int64_t"],
+    "operations": ["signed division", "signed remainder"],
+    "input_limitations": "Mixed-sign, small-magnitude operands; does not cover full-width or exceptional divide inputs."
+  },
+  "compiler": {
+    "version": "riscv64-unknown-linux-gnu-gcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "driver_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "common_flags": [
+      "-O3", "-static", "-fno-lto", "-march=rv64gcv", "-mtune=saturn-refv256d128",
+      "-mabi=lp64d", "-mrvv-vector-bits=scalable"
+    ],
+    "profiles": {
+      "element0": {"issue_cost": 1, "element_cost": 0},
+      "element4": {"issue_cost": 1, "element_cost": 4}
+    }
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "performance_data": false,
+    "roles": {
+      "element0": {
+        "exit_status": 0,
+        "stdout": "signed-divrem-pass N=8 checksum=0000000461f5f1e8",
+        "elf_sha256": "6a89c619636e206061de9f4061f62718b2a66b6c89e042a983f6d2b774ff8e30",
+        "disassembly_sha256": "f0741500d6f68548405060d8adae3ae894645109026dc7b1f43717a2967ce68e8"
+      },
+      "element4": {
+        "exit_status": 0,
+        "stdout": "signed-divrem-pass N=8 checksum=0000000461f5f1e8",
+        "elf_sha256": "8c399bab4f0977a9af10a8ee563afe6925f848fede9e1eccc30b4a9d3af5732d",
+        "disassembly_sha256": "da4ee96911e90ac6b0d9a5604cdeb1403fa821ed0f2297e9b4be560a7337e30b"
+      }
+    }
+  },
+  "codegen": {
+    "element0": {
+      "div32": "vsetivli AVL=4, SEW=32, LMUL=1; 2 vdiv.vv",
+      "rem32": "vsetivli AVL=4, SEW=32, LMUL=1; 2 vrem.vv",
+      "div64": "vsetivli AVL=2, SEW=64, LMUL=1; 4 vdiv.vv",
+      "rem64": "vsetivli AVL=2, SEW=64, LMUL=1; 4 vrem.vv"
+    },
+    "element4": {
+      "div32": "8 scalar divw; no RVV DIV",
+      "rem32": "8 scalar remw; no RVV REM",
+      "div64": "8 scalar div; no RVV DIV",
+      "rem64": "8 scalar rem; no RVV REM"
+    },
+    "interpretation": "The existing GIMPLE-code hook also reaches signed DIV/MOD and materially changes their vectorization decisions. The initial target evidence was unsigned-only, so signed target behavior remains unmeasured."
+  },
+  "artifacts": {
+    "private_build_directory": "/scratch/trazzaque/Corey/divrem-signed-scope-20261202",
+    "target_timing": "not-run",
+    "hardware_dispatch": false
+  }
+}

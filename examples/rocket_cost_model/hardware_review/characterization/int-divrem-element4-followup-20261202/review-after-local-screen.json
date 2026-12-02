@@ -1,0 +1,39 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261202t212618z-ca9b2c12",
+  "proposal_sha256": "c4a099f41709f6e3baeb67989bc3d58e22204f3f3f37a76deef034cabc341b22",
+  "status": "provisional-numeric-hypothesis; hardware-gated-by-counter-scale-and-admission",
+  "findings": [
+    "Actual CHIA model generated a numeric element4 trial, correctly preserving null patch and V3 parent.",
+    "Performance direction is unknown in the structured field; claim/falsification retains a conditional small-operand improvement hypothesis. Do not rewrite this as a confirmed or generic improvement.",
+    "The hook is not unsigned-only. New local N8 signed e32/e64 DIV/MOD screen passes QEMU; element4 changes signed vector instructions into scalar divw/remw/div/rem. This is compiler/correctness evidence only, not signed target timing.",
+    "Parent-supplied scalar early-out hypothesis is hash-bound in cited v2 context; checked source is not proven paired with the accepted AGFI.",
+    "Generated record does not explicitly require the full-width distribution holdout; review requires it before any broader coefficient adoption.",
+    "New N256 local screen passes QEMU and shows u32_div_single remains RVV at element0/3 but becomes scalar at element4. N256 is a fresh codegen holdout; target performance is not measured.",
+    "Existing scalar-control has rv64gc/Rocket tune; add same-ISA/same-tune vectorization-disabled control when isolating cost selection.",
+    "Supplied local checker ELFs are not future timed-harness identities; bind final timed ELF before execution."
+  ],
+  "required_selectors": {
+    "primary": {
+      "roles": [
+        "parent",
+        "element3",
+        "element4"
+      ],
+      "kernel": "u32_div_single",
+      "trip_count": 8
+    },
+    "reference": {
+      "role": "scalar-control",
+      "kernel": "u32_div_single",
+      "trip_count": 8
+    },
+    "held_out_target": {
+      "kernel": "u32_div_single",
+      "trip_count": 256
+    },
+    "held_out_input_distribution": "New full-width unsigned operands at N8, frozen element4; correctness/codegen first, independently verified target timing before claims.",
+    "signed_scope": "Local N8 screen is complete; add target timing for signed e32/e64 DIV/MOD before any broad profile adoption."
+  },
+  "hardware_dispatched": false
+}

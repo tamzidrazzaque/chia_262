@@ -345,6 +345,75 @@ class GenericCLaneTests(unittest.TestCase):
         runner = adapter._runner({"workload_id": "integer-divrem-cost-sensitivity-v1"})
         self.assertEqual(runner.count("./program"), len(manifest["variants"]))
 
+    def valid_integer_divrem_v2_stdout(self, manifest, selector):
+        variant = manifest["variants"][selector]
+        n = variant["trip_count"]
+        measurement = manifest["measurement"]
+        correctness = manifest["correctness"]
+        out = io.StringIO()
+        out.write(correctness["initial_stdout_by_trip_count"][str(n)] + "\n")
+        out.write("COUNTER_SCALE|iterations=16384,32768|cycles=100000,200000"
+                  "|checksum=0599ae09c814983f,af4a122d254e2fc6|pass\n")
+        out.write(f"PASS integer-divrem-cycle-v2,N={n}\n")
+        columns = measurement["csv_columns"]
+        out.write(",".join(columns) + "\n")
+        writer = csv.writer(out, lineterminator="\n")
+        kernels = measurement["kernels"]
+        calls = variant["calls_per_sample"]
+        for mode_index, mode in enumerate(measurement["modes"]):
+            checksum = correctness["mode_checksums_by_trip_count"][str(n)][mode]
+            out.write(f"MODE_ORACLE|{mode}|pass|checksum={checksum}\n")
+            for sample in range(measurement["trials_per_kernel_per_mode"]):
+                for offset in range(len(kernels)):
+                    index = (offset + sample) % len(kernels)
+                    order = (sample + index + mode_index) & 1
+                    raw, control = 10000 + sample + index, 500
+                    writer.writerow([mode, kernels[index], sample, order, calls,
+                                     raw, control, raw - control])
+            out.write(f"MODE_POST_ORACLE|{mode}|pass|checksum={checksum}\n")
+        out.write("POST_ORACLE|pass\n")
+        return out.getvalue()
+
+    def test_integer_divrem_v2_fixed_contract_and_stdout(self):
+        manifest = adapter.fixed_manifest("integer-divrem-cost-sensitivity-v2")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(len(manifest["variants"]), 10)
+        for selector in manifest["variants"]:
+            with self.subTest(selector=selector):
+                text = self.valid_integer_divrem_v2_stdout(manifest, selector)
+                parsed = adapter.validate_cycle_stdout(text, manifest, selector)
+                self.assertEqual(parsed["row_count"], 80)
+                self.assertTrue(parsed["raw_cycles_primary"])
+                self.assertTrue(parsed["counter_scale"]["status"] == "pass")
+        failed_scale = (
+            "COUNTER_SCALE|iterations=16384,32768|cycles=100000,100000"
+            "|checksum=0599ae09c814983f,af4a122d254e2fc6|fail")
+        failed_counter_transcript = "\n".join([
+            manifest["correctness"]["initial_stdout_by_trip_count"]["8"],
+            failed_scale,
+            "MODE_PRECHECK|small|pass",
+            "MODE_PRECHECK|full-width|pass",
+            "COUNTER_GATE|fail|timing=not-run",
+            "POST_ORACLE|pass",
+        ]) + "\n"
+        rejected = adapter.validate_cycle_stdout(
+            failed_counter_transcript, manifest, "n8-parent")
+        self.assertTrue(rejected["post_oracle"])
+        self.assertFalse(rejected["timing_valid"])
+        self.assertEqual(rejected["row_count"], 0)
+        selector = "n8-parent"
+        text = self.valid_integer_divrem_v2_stdout(manifest, selector)
+        bad_counter = text.replace("cycles=100000,200000",
+                                   "cycles=100000,100000", 1)
+        with self.assertRaisesRegex(ValueError, "status contradicts"):
+            adapter.validate_cycle_stdout(bad_counter, manifest, selector)
+        bad_mode_oracle = text.replace("MODE_ORACLE|full-width|pass|checksum=",
+                                       "MODE_ORACLE|full-width|fail|checksum=", 1)
+        with self.assertRaisesRegex(ValueError, "mode input oracle"):
+            adapter.validate_cycle_stdout(bad_mode_oracle, manifest, selector)
+        runner = adapter._runner({"workload_id": "integer-divrem-cost-sensitivity-v2"})
+        self.assertEqual(runner.count("./program"), len(manifest["variants"]))
+
     def test_tsvc_fixed_contract_and_runner_are_narrow(self):
         manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

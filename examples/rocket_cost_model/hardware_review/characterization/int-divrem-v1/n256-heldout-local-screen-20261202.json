@@ -1,0 +1,62 @@
+{
+  "schema": "saturn-int-divrem-tripcount-holdout-local-v1",
+  "date": "2026-12-02",
+  "purpose": "Fresh compiler/codegen and QEMU screen for N=256 before freezing a target-performance holdout.",
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+    "sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+    "trip_count": 256
+  },
+  "compiler": {
+    "version": "riscv64-unknown-linux-gnu-gcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "driver_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "flags": [
+      "-O3", "-static", "-fno-lto", "-march=rv64gcv", "-mtune=saturn-refv256d128",
+      "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-DN=256"
+    ],
+    "profiles": {
+      "element0": {"issue_cost": 1, "element_cost": 0},
+      "element3": {"issue_cost": 1, "element_cost": 3},
+      "element4": {"issue_cost": 1, "element_cost": 4}
+    }
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "performance_data": false,
+    "results": {
+      "element0": {
+        "exit_status": 0,
+        "stdout": "integer-divrem-cost: pass N=256 checksum=0000004e31729218",
+        "elf_sha256": "3720cb484916041e64d9c4fd23fc891f8e335f48f110012534a6053592a51de9",
+        "disassembly_sha256": "24f5255b8a15da4443707540be15f8041ecf2f7862d0b8a29dfcc6f5f809fa75"
+      },
+      "element3": {
+        "exit_status": 0,
+        "stdout": "integer-divrem-cost: pass N=256 checksum=0000004e31729218",
+        "elf_sha256": "5f7a45dc747f86af2ba13b2f68648ab4ab76c558b7f1ca8bcf155436e346534b",
+        "disassembly_sha256": "20df37a99a46e3f7cc1c98d1727628c1d5c5dba05b05fa6551f2570ca9747e1b"
+      },
+      "element4": {
+        "exit_status": 0,
+        "stdout": "integer-divrem-cost: pass N=256 checksum=0000004e31729218",
+        "elf_sha256": "e6843f1f08940bad54340115481c7bcbbe3f4a3011049d5c12709b60c2b984a6",
+        "disassembly_sha256": "9ba5c686c15b346556abf0146c6ceb63ed01e14d138c24cce3a1886522567955"
+      }
+    }
+  },
+  "codegen": {
+    "function": "u32_div_single",
+    "element0": "RVV vdivu.vv in a loop",
+    "element3": "RVV vdivu.vv in a loop",
+    "element4": "scalar divuw in a loop"
+  },
+  "hardware": {
+    "status": "not-run",
+    "performance_claim_allowed": false,
+    "artifact_directory": "/scratch/trazzaque/Corey/divrem-n256-heldout-20261202"
+  }
+}

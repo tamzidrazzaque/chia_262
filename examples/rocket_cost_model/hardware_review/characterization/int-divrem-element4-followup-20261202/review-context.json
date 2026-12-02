@@ -1,0 +1,482 @@
+{
+  "schema": "saturn-int-divrem-element4-review-context-v1",
+  "date": "2026-12-02",
+  "authorship": "Human-readable agent review input; not an implemented or evaluated CHIA proposal.",
+  "review_candidate": {
+    "classification": "numeric",
+    "issue_cost": 1,
+    "element_cost": 4,
+    "formula": "issue_cost + vect_nunits_for_cost(vectype) * element_cost",
+    "parameter_names": [
+      "riscv-saturn-int-div-issue-cost",
+      "riscv-saturn-int-div-element-cost"
+    ],
+    "implementation_patch_path": "examples/rocket_cost_model/candidates/saturn-int-divrem-cost-v1/saturn-int-divrem-cost-v1.patch",
+    "implementation_patch_sha256": "d3e0a869cdc393ac00cb8c952ee5e1c6291fbd5de557867acd8f98cf3f828617",
+    "scope_caveat": "The existing hook matches TRUNC_DIV_EXPR/TRUNC_MOD_EXPR without an unsigned-only guard. Evidence covers unsigned kernels only; no global default adoption is justified."
+  },
+  "local_evidence": {
+    "full_sensitivity_path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/compiler-sensitivity-20261202.json",
+    "full_sensitivity_sha256": "173540b7cf56b9973411fcd3217977f4705db95a136a2c715a0059c5145012b0",
+    "selected_profiles": [
+      {
+        "trip_count": 8,
+        "issue_cost": 1,
+        "element_cost": 0,
+        "elf_sha256": "a93dc4a0fa7cde67c0941f37378a51c6f8c94ffe600f2ea01001c3265c5088d9",
+        "qemu_pass": true,
+        "qemu_output": "integer-divrem-cost: pass N=8 checksum=00000002bd2153ec",
+        "functions": {
+          "u32_div_single": {
+            "normalized_instruction_sha256": "b666ad9aea2bea0a0db4f53fed4e8cbec3a5dfd7100535082b51c6d09b3e65e8",
+            "rvv_divrem_ops": 2,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u32_rem_single": {
+            "normalized_instruction_sha256": "1cebeddc131b7a616f8613711f4f749aee0d50ff4201548a2e639e620338b863",
+            "rvv_divrem_ops": 2,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_single": {
+            "normalized_instruction_sha256": "e8fe451a2d8e4740831c515392889c14a0736d12691df1b03897b3e76da3087c",
+            "rvv_divrem_ops": 4,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_rem_single": {
+            "normalized_instruction_sha256": "8196da349c109e81d07c425ac48d23486fae5dae5f2fa6fd32c2b87d21a91fa2",
+            "rvv_divrem_ops": 4,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u32_div_pair_independent": {
+            "normalized_instruction_sha256": "4c614cb397e958dbba147a69b3672d8afee6c4be8e3b36f04e8d8bb6252baed1",
+            "rvv_divrem_ops": 4,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_pair_independent": {
+            "normalized_instruction_sha256": "a2fffe794102886c82ee27dd791fe6ded6296c97999259731120a2dbef606a9d",
+            "rvv_divrem_ops": 8,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u32_div_chain": {
+            "normalized_instruction_sha256": "08340d484117c83b75dc07858feca6fb646cb30728b96d2e24738b032966ae63",
+            "rvv_divrem_ops": 4,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_chain": {
+            "normalized_instruction_sha256": "0a83064b21aa151925bab407fa126e8688140ae3448b670e9a555a6c7991a5c0",
+            "rvv_divrem_ops": 8,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u32_div_recurrence": {
+            "normalized_instruction_sha256": "a0d6a23cdf86211037a5afa1b34b207b221a9146d47038d1f5e2786ef86c9ed6",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 7,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_recurrence": {
+            "normalized_instruction_sha256": "e746bd86d00d630bacb43ea8bb3b95f3ec31b75d3d371c2eca0b1a026999a70a",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 7,
+            "assembly_fingerprint_matches_neutral": true
+          }
+        }
+      },
+      {
+        "trip_count": 8,
+        "issue_cost": 1,
+        "element_cost": 3,
+        "elf_sha256": "8bcf2c0da33cfd9f19b32eba828f9c775c3549a807e1b1bc0f20007a53d327b7",
+        "qemu_pass": true,
+        "qemu_output": "integer-divrem-cost: pass N=8 checksum=00000002bd2153ec",
+        "functions": {
+          "u32_div_single": {
+            "normalized_instruction_sha256": "62c75b73195863fb1915cd5e24bf5fc6e26f39af19e5d7e7604b0b0313025424",
+            "rvv_divrem_ops": 2,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_rem_single": {
+            "normalized_instruction_sha256": "9aa2c11e52d36c328c31590c8fa2b4db2843ece1b2a91ee21941baeb9f16aa8a",
+            "rvv_divrem_ops": 2,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_single": {
+            "normalized_instruction_sha256": "2f351e3ecc67efdd17a4595ebcfacb50512cdfa98fa2fb97a8c7548db7ee34c1",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 8,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_rem_single": {
+            "normalized_instruction_sha256": "471440a7422b3474bf4df3de0bd0482ba1fd03200d3ee1b4a1fd3b7af5656528",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 8,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_pair_independent": {
+            "normalized_instruction_sha256": "60253d92372f0921115a48b24e1853c245519c2dfb0a0025aa6989650fd40ead",
+            "rvv_divrem_ops": 4,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_pair_independent": {
+            "normalized_instruction_sha256": "738499047f62e6885a89392f71d40c95a2fff74bfc54a01cedd7fb0fb832fa51",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 16,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_chain": {
+            "normalized_instruction_sha256": "6511a9680875fd6923a636f8e2540ab0cbdb2e832bcb57c7bbb17b36c9e1fd92",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 16,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_chain": {
+            "normalized_instruction_sha256": "2beb6fa916cf6216befb6f12e6eaa48f1a8133c1f0e0e8694a6316124c05878b",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 16,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_recurrence": {
+            "normalized_instruction_sha256": "13e78b40d77e9ad0d8a75d29af4cd2c1540266acd1b132c2b8aa60f403fb22f1",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 7,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_recurrence": {
+            "normalized_instruction_sha256": "e746bd86d00d630bacb43ea8bb3b95f3ec31b75d3d371c2eca0b1a026999a70a",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 7,
+            "assembly_fingerprint_matches_neutral": true
+          }
+        }
+      },
+      {
+        "trip_count": 8,
+        "issue_cost": 1,
+        "element_cost": 4,
+        "elf_sha256": "005396697f5c0d5ee6b18216978b0c7bd27e2e1a721e757b02858da6849b1bef",
+        "qemu_pass": true,
+        "qemu_output": "integer-divrem-cost: pass N=8 checksum=00000002bd2153ec",
+        "functions": {
+          "u32_div_single": {
+            "normalized_instruction_sha256": "272d707fb8aec583f986e71bf831dfba3ec7f66c92b0a6a2737da3248ea2b50e",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 8,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_rem_single": {
+            "normalized_instruction_sha256": "66200c3bc00b296dcc1a02191a4d5ee49186e556d024442689f4d596182a898a",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 8,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_single": {
+            "normalized_instruction_sha256": "2f351e3ecc67efdd17a4595ebcfacb50512cdfa98fa2fb97a8c7548db7ee34c1",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 8,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_rem_single": {
+            "normalized_instruction_sha256": "471440a7422b3474bf4df3de0bd0482ba1fd03200d3ee1b4a1fd3b7af5656528",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 8,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_pair_independent": {
+            "normalized_instruction_sha256": "bc66449f2e0fa9582c183b110e3a91f58712f39fa722774c8d5c8aea307914e1",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 16,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_pair_independent": {
+            "normalized_instruction_sha256": "738499047f62e6885a89392f71d40c95a2fff74bfc54a01cedd7fb0fb832fa51",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 16,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_chain": {
+            "normalized_instruction_sha256": "771850a40378a70478a12afb0dc1aef9a93848645301a2c81c5f3fdb987ebc6f",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 16,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_chain": {
+            "normalized_instruction_sha256": "2beb6fa916cf6216befb6f12e6eaa48f1a8133c1f0e0e8694a6316124c05878b",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 16,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_recurrence": {
+            "normalized_instruction_sha256": "a0d6a23cdf86211037a5afa1b34b207b221a9146d47038d1f5e2786ef86c9ed6",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 7,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_recurrence": {
+            "normalized_instruction_sha256": "e746bd86d00d630bacb43ea8bb3b95f3ec31b75d3d371c2eca0b1a026999a70a",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 7,
+            "assembly_fingerprint_matches_neutral": true
+          }
+        }
+      },
+      {
+        "trip_count": 128,
+        "issue_cost": 1,
+        "element_cost": 0,
+        "elf_sha256": "4eaeb8549bd8c534cd36da4fd10159ab5a50f45f1ee71e138c62776e14b6f575",
+        "qemu_pass": true,
+        "qemu_output": "integer-divrem-cost: pass N=128 checksum=00000026d222489d",
+        "functions": {
+          "u32_div_single": {
+            "normalized_instruction_sha256": "cb6de7162cf71d7eb1a878486d55b53ce8ff8c2eafc4c7c4cad4b17355745890",
+            "rvv_divrem_ops": 1,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u32_rem_single": {
+            "normalized_instruction_sha256": "2855ffc2f99a4a347e86d6bbcf861ae7358af23ab82f857ca037e5a96458d4ca",
+            "rvv_divrem_ops": 1,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_single": {
+            "normalized_instruction_sha256": "990fdc16d1ead37536252dc2791a7d9957fb0a5e4787083a29a387204ef58ef0",
+            "rvv_divrem_ops": 1,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_rem_single": {
+            "normalized_instruction_sha256": "44037db6f1b0702dd05fb4debfe4d94131819a4afc9d76a93e4dc12376d4a3af",
+            "rvv_divrem_ops": 1,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u32_div_pair_independent": {
+            "normalized_instruction_sha256": "5f941edb0d19331ea9c4a46835bec2f4fe718938464fede3caa98c854edb7fd6",
+            "rvv_divrem_ops": 2,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_pair_independent": {
+            "normalized_instruction_sha256": "959e3d142742098b2b5ab4b5d982db8fc5e89ab9a22915962957d9f4ae26d128",
+            "rvv_divrem_ops": 2,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u32_div_chain": {
+            "normalized_instruction_sha256": "5145fac971400d1efec6867cd2ef25b3b278f9ffac6a42279dcae243ad39b072",
+            "rvv_divrem_ops": 2,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_chain": {
+            "normalized_instruction_sha256": "4ce9fa36c3f6a42f250fe30aa5b8481ad10a8c9e9ce60a88d2f694ae598b7f09",
+            "rvv_divrem_ops": 2,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u32_div_recurrence": {
+            "normalized_instruction_sha256": "74c3546db49e2ba8d3b5f00de7ac52cf9a2a407befae1389a07f6878b7255bc8",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_recurrence": {
+            "normalized_instruction_sha256": "51feb327f6b92c931513b2ecfca4087b6ad29618326646e47f5fdd9861ecb190",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": true
+          }
+        }
+      },
+      {
+        "trip_count": 128,
+        "issue_cost": 1,
+        "element_cost": 3,
+        "elf_sha256": "c5f164184543a1b0ce2eb9e77455d2a41280beb645c40a639c1c0484cea9aeb8",
+        "qemu_pass": true,
+        "qemu_output": "integer-divrem-cost: pass N=128 checksum=00000026d222489d",
+        "functions": {
+          "u32_div_single": {
+            "normalized_instruction_sha256": "cb6de7162cf71d7eb1a878486d55b53ce8ff8c2eafc4c7c4cad4b17355745890",
+            "rvv_divrem_ops": 1,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u32_rem_single": {
+            "normalized_instruction_sha256": "2855ffc2f99a4a347e86d6bbcf861ae7358af23ab82f857ca037e5a96458d4ca",
+            "rvv_divrem_ops": 1,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_single": {
+            "normalized_instruction_sha256": "ba6343d8285f25ffb1c6b529080e3a5191ccd758243201f33831cb98e00b18a1",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_rem_single": {
+            "normalized_instruction_sha256": "1cb8c738f7a05b122c8dc5aeaf21b58a5e4d306ae0f0ba5c3d2a8abbd9c28311",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_pair_independent": {
+            "normalized_instruction_sha256": "5f941edb0d19331ea9c4a46835bec2f4fe718938464fede3caa98c854edb7fd6",
+            "rvv_divrem_ops": 2,
+            "scalar_divrem_ops": 0,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_pair_independent": {
+            "normalized_instruction_sha256": "74ea488fd197ac3bff5a9531aa1b70b75d82b4718925d2274b34013b8963a1df",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 2,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_chain": {
+            "normalized_instruction_sha256": "0020c127f8b6dd967a61387b11fb847d69767965a9e0287cfa6eb8dff87c018a",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 2,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_chain": {
+            "normalized_instruction_sha256": "3439d53597c7a93b5b60383d4b1726dca7ce5913e9d97b85e46b9db59e5a8f99",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 2,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_recurrence": {
+            "normalized_instruction_sha256": "74c3546db49e2ba8d3b5f00de7ac52cf9a2a407befae1389a07f6878b7255bc8",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": true
+          },
+          "u64_div_recurrence": {
+            "normalized_instruction_sha256": "c55059fa83be58d7fc703c74237b97dace362ac3b63354e60446646ca72a436a",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": false
+          }
+        }
+      },
+      {
+        "trip_count": 128,
+        "issue_cost": 1,
+        "element_cost": 4,
+        "elf_sha256": "dd5332f16aa7f82a64b3e9dfca806fa4b35f18fb7a442bfc338aa84027c85508",
+        "qemu_pass": true,
+        "qemu_output": "integer-divrem-cost: pass N=128 checksum=00000026d222489d",
+        "functions": {
+          "u32_div_single": {
+            "normalized_instruction_sha256": "3a577dc5575686ae7b136b1adc1fc3b7663aadc0c7efab208b7f95cbd9892ba5",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_rem_single": {
+            "normalized_instruction_sha256": "51f277a35ddc474e4322e8b60c0d46cbe06edabf8de06a2adb000b3cdd81d41b",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_single": {
+            "normalized_instruction_sha256": "ba6343d8285f25ffb1c6b529080e3a5191ccd758243201f33831cb98e00b18a1",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_rem_single": {
+            "normalized_instruction_sha256": "1cb8c738f7a05b122c8dc5aeaf21b58a5e4d306ae0f0ba5c3d2a8abbd9c28311",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_pair_independent": {
+            "normalized_instruction_sha256": "394f018b0ea7ef45714c6cabb4d4c176ea003d2f8c4cef5d6e8a9b62e80bc17b",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 2,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_pair_independent": {
+            "normalized_instruction_sha256": "74ea488fd197ac3bff5a9531aa1b70b75d82b4718925d2274b34013b8963a1df",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 2,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_chain": {
+            "normalized_instruction_sha256": "73e16b7db38071f7d52b444e1b55f0b5edca74a11a5f8b166fd4bea58169aa80",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 2,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_chain": {
+            "normalized_instruction_sha256": "3439d53597c7a93b5b60383d4b1726dca7ce5913e9d97b85e46b9db59e5a8f99",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 2,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u32_div_recurrence": {
+            "normalized_instruction_sha256": "558ec620e0809318217fa6129c722d104854e38c84afd80d67cc19ce9cdc6610",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": false
+          },
+          "u64_div_recurrence": {
+            "normalized_instruction_sha256": "c55059fa83be58d7fc703c74237b97dace362ac3b63354e60446646ca72a436a",
+            "rvv_divrem_ops": 0,
+            "scalar_divrem_ops": 1,
+            "assembly_fingerprint_matches_neutral": false
+          }
+        }
+      }
+    ]
+  },
+  "assessment_of_previous_measurement_only_proposal": "Still unresolved as a measurement recommendation: existing one-boot evidence has unverified rdcycle semantics. It has no patch and is not an implemented parent. New local numeric hypotheses can be proposed without claiming confirmed target gains.",
+  "proposed_falsification": {
+    "primary": {
+      "roles": [
+        "parent",
+        "element3",
+        "element4"
+      ],
+      "kernel": "u32_div_single",
+      "trip_count": 8
+    },
+    "existing_reference": {
+      "role": "scalar-control",
+      "flags_note": "rv64gc, Rocket tune; not same-ISA/same-tune isolation"
+    },
+    "secondary": [
+      "u32_rem_single",
+      "u32_div_pair_independent"
+    ],
+    "performance_holdout": {
+      "trip_count": 128,
+      "kernel": "u32_div_single",
+      "caveat": "Already compiled and QEMU-screened; held out for target performance only."
+    },
+    "performance_direction_hypothesis": "element4 scalarizes N8 e32 single DIV/REM and improves relative to parent and element3; no exact speedup prediction.",
+    "failure_conditions": [
+      "No predicted scalar code in exact pinned compiler.",
+      "Any exact correctness failure.",
+      "Scalarization without improvement after verified measurement refutes this codegen-to-performance hypothesis.",
+      "N128 regression rejects global profile adoption."
+    ],
+    "gates": [
+      "Hash-bound exact ELF and compiler identities.",
+      "Final assembly and exact output validation.",
+      "Fresh accepted platform admission and independently verified counter boundary before performance claims.",
+      "No hardware dispatch is authorized by this proposal."
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "saturn-local-proposer-invocation-v1",
+  "working_directory": "/tmp/saturn-canonical",
+  "command": "/scratch/trazzaque/spec-loop/python-runtime/bin/python3.10 -m examples.rocket_cost_model.saturn_structural_proposer --seed-record examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/structural-proposal.json --out-dir /tmp/saturn-int-divrem-element4-followup-20261202-v2/saturn-structural-proposals --supplemental-evidence-manifest examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/proposal-evidence-v2.json",
+  "exit_code": 0,
+  "stdout": "/tmp/saturn-int-divrem-element4-followup-20261202-v2/saturn-structural-proposals/saturn-proposal-20261202t212618z-ca9b2c12.json",
+  "runtime": {
+    "python": "3.10.19",
+    "ray": "2.54.0",
+    "backend": "/tmp/saturn-canonical/chia/models/codex.py",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "hashes": {
+    "/tmp/saturn-int-divrem-element4-followup-20261202-v2/saturn-structural-proposals/saturn-proposal-20261202t212618z-ca9b2c12.json": "c4a099f41709f6e3baeb67989bc3d58e22204f3f3f37a76deef034cabc341b22",
+    "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/review-context-v2.json": "d9f04a04c025f66e717c8234ba9c0d614f1698cc3fbe2e78a317d1ef1392f401",
+    "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/proposal-evidence-v2.json": "ce79fb9d5f37361b0e3b9c16b56b81fef27cbb7d5343e20d4374138041b65a1f",
+    "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/review-v2.json": "52765ec6ebeaf7825b42c710c2279a1a9e37ec2bd888a2fa865313c226be907b"
+  },
+  "validation": "load_record passed; supplemental loader verified 5 exact artifact hashes",
+  "provenance": "Existing V3-seed proposer path; no --prior-evaluation; null patch preserved; no hardware/build/dispatch."
+}
