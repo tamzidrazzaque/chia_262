@@ -5,13 +5,23 @@ import copy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
+from examples.rocket_cost_model import saturn_boot_replay
 from examples.rocket_cost_model.saturn_boot_replay import diagnostic_runtime, diagnostic_time_limit
 from examples.rocket_cost_model.saturn_spec.execution import guard
 from examples.rocket_cost_model.saturn_spec.results import validate_completion
 
 
 class BootReplayTests(unittest.TestCase):
+    def test_stage_preflight_passes_only_the_plan_workload_id(self):
+        plan = {'platform': '/private/platform-lock.json',
+                'name': 'saturn-spec-' + 'a' * 24}
+        with mock.patch.object(saturn_boot_replay, 'preflight', return_value={'read_only': True}) as run:
+            result = saturn_boot_replay.stage_preflight(plan)
+        self.assertEqual(result, {'read_only': True})
+        run.assert_called_once_with(plan['platform'], allowed_workload=plan['name'])
+
     def test_only_diagnostic_trace_limit_and_suffix_change(self):
         original = {'tracing': {'enable': False}, 'target_config': {
             'plusarg_passthrough': '', 'default_hw_config': 'accepted'},

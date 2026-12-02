@@ -20,6 +20,11 @@ from examples.rocket_cost_model.saturn_manager_contract import install_descripto
 from examples.rocket_cost_model.saturn_run_watchdog import DiagnosticEnd, GuestFailure, run as watch_run
 
 
+def stage_preflight(plan):
+    """Preflight a staged SPEC workload using its exact generated descriptor ID."""
+    return preflight(plan['platform'], allowed_workload=plan['name'])
+
+
 def diagnostic_time_limit(value):
     """Validate a finite host-time budget for one exact-image diagnostic."""
     try:
@@ -87,7 +92,7 @@ def replay(stage, out, start_pc, end_pc, trace=True, raw_trace=False,
     codes = {}
     started = time.time()
     for task in ('infrasetup', 'runworkload'):
-        (out / 'preflight.json').write_text(json.dumps(preflight(plan['platform']), indent=2) + '\n')
+        (out / 'preflight.json').write_text(json.dumps(stage_preflight(plan), indent=2) + '\n')
         try:
             with guard(stage, task, diagnostic_audit=out, diagnostic_runtime=runtime):
                 with (out / (task + '.log')).open('w') as log:
