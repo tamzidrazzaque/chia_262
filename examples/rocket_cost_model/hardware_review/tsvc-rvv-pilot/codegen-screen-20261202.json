@@ -1,0 +1,96 @@
+{
+  "schema": "saturn-tsvc-codegen-screen-v1",
+  "date": "2026-12-02",
+  "scope": "read-only disassembly and saved GCC vectorizer diagnostics from existing full-TU screen ELFs; no rebuild, QEMU execution, or target timing",
+  "source": {
+    "repository": "https://github.com/nthu-pllab/tsvc_rvv",
+    "commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "translation_unit_sha256": "12bbe6214a53d2e30d021c654a2fe45ff8a1cdb8921671437820851cbb7f44c4",
+    "gcc_xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "flags": [
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "tuning_roles": ["stock GCC with -mtune=rocket", "Saturn GCC with -mtune=saturn-refv256d128", "Saturn GCC profitability bypass"]
+  },
+  "screen_elves": {
+    "stock": "a10e0b0590cd3ef67095867e695565b21616622dd7ffb44d55210065f21733d2",
+    "saturn": "308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7",
+    "profitability_bypass": "4d404f6a85ce48507f50d0f1d7f58a739e23c4546e58089d4a657dbe3d1adf5d"
+  },
+  "diagnostic_artifacts": {
+    "stock_vectorizer_log_sha256": "7ace7ff1ad1d9ff1d0e6f8dd2ebe4d04047490ae7debcb5a5a6c75bb17f7121d",
+    "saturn_request0_issue0_vectorizer_log_sha256": "cc3e390340340f4e3e60772db0bc30b113e79709c7e750799c25223ed80e9b95",
+    "saturn_request0_issue1_vectorizer_log_sha256": "3a2fbf5d92faa18863ba8d6821d834273da8c87144b417ec1421fdb26fbf1d20",
+    "raw_assembly_is_private": true,
+    "s1112_stock_assembly_sha256": "0649ff97d7e98edb464bf1480d44eaee5667f1909fbee4aeddbf4044e0da85e3",
+    "s1112_saturn_assembly_sha256": "baa4e02a450fd743043e5bcc1304a48871b075e1dbd486ae2a76440ce779ebc1",
+    "s1112_bypass_assembly_sha256": "3ab0c6dc475da3b63f91d00800a4c08e05c246c059fb000144b03940d20ca17e",
+    "s112_stock_assembly_sha256": "61f76c5ac1d7291af594fb70ebf08883dc8ef8d5dac1e0fe5db4a97dd90b50cb",
+    "s112_saturn_assembly_sha256": "bfd2b07805f04dd730b2b8ecb92329633066f210383d0deb3d21fe32a7323ebc",
+    "s112_bypass_assembly_sha256": "6bc4a0746ca29330af52c6e706de91e043363a3e76e3736afaf535c0d4c1ba0c"
+  },
+  "kernels": {
+    "s1112": {
+      "source": "src/tsvc.c:137-154",
+      "operation": "reverse traversal assigning a[i] = b[i] + 1.0f",
+      "trip_count": 32000,
+      "static_function_instruction_count": {"stock": 202, "saturn": 176, "profitability_bypass": 204},
+      "static_vector_instruction_count": {"stock": 29, "saturn": 24, "profitability_bypass": 29},
+      "steady_m1_loop": "same sequence in stock and Saturn: vl1re32.v, vrgather.vv, vfadd.vv, vrgather.vv, vs1r.v plus equivalent scalar loop control",
+      "cost_trace": {
+        "estimated_scalable_vf": {"m1": [4, 4], "mf2": [2, 2]},
+        "body_cost_stock_and_saturn": 5,
+        "prologue_cost_stock_and_saturn": 1,
+        "epilogue_cost_stock_and_saturn": 0,
+        "scalar_iteration_cost_stock_and_saturn": 3,
+        "profitability_threshold_stock": {"m1": 4, "mf2": 3},
+        "profitability_threshold_saturn": {"m1": 8, "mf2": 4}
+      },
+      "interpretation": "At VLEN256, e32,m1 VLMAX is 8 and 32000 is divisible by 8. The dominant loop body is unchanged; most static-count differences are in dormant tail paths. Do not treat function size or vector instruction count as a speedup.",
+      "runtime_correctness_receipt": null,
+      "target_timing_receipt": null,
+      "priority": "no-go for a dedicated performance slot"
+    },
+    "s112": {
+      "source": "src/tsvc.c:120-135",
+      "operation": "descending recurrence a[i+1] = a[i] + b[i], i=31998..0",
+      "dependence": "negative-distance anti-dependence is preserved by descending traversal; GCC VECT dump reports the dependence and accepts vectorization",
+      "reference": "s112_ref processes descending chunks; semantic suitability is source-audited but has no runtime correctness receipt",
+      "trip_count": 31999,
+      "static_function_instruction_count": {"stock": 182, "saturn": 174, "profitability_bypass": 182},
+      "static_vector_instruction_count": {"stock": 27, "saturn": 20, "profitability_bypass": 27},
+      "steady_m1_loop": "same sequence in stock, Saturn, and bypass: two vl1re32.v loads, two input vrgather.vv, vfadd.vv, output vrgather.vv, vs1r.v plus equivalent scalar loop control",
+      "cost_trace": {
+        "estimated_scalable_vf": {"m1": [4, 4], "mf2": [2, 2]},
+        "vector_body_cost_stock_and_saturn": 7,
+        "scalar_iteration_cost_stock_and_saturn": 4,
+        "m1_epilogue_cost_stock": 12,
+        "m1_epilogue_cost_saturn": 28,
+        "m1_profitability_threshold_stock": 4,
+        "m1_profitability_threshold_saturn": 8,
+        "mf2_epilogue_cost_stock": 4,
+        "mf2_epilogue_cost_saturn": 12,
+        "mf2_profitability_threshold_stock": 2,
+        "mf2_profitability_threshold_saturn": 4
+      },
+      "target_vlen_bits": 256,
+      "target_runtime_vl": "not captured; inferred VLMAX is 8 for e32,m1 and 4 for e32,mf2",
+      "tail": "31999 mod 8 is 7; assembly uses an e32,mf2 remainder path followed by scalar cleanup",
+      "interpretation": "The estimated epilogue differs, but the dominant hot loop is identical. The tail covers 7/31999 elements per pass, about 0.022%; no meaningful performance direction is established.",
+      "runtime_correctness_receipt": null,
+      "target_timing_receipt": null,
+      "priority": "no-go for a dedicated performance slot; retain as an expected-width/tail diagnostic"
+    }
+  },
+  "limitations": [
+    "Static instruction counts do not equal dynamic counts or cycles.",
+    "The saved VFs are compile-time scalable estimates, not observed runtime VL values.",
+    "Neither kernel has an independent runtime correctness receipt or target timing.",
+    "The bypass did not have a saved detailed per-kernel vectorizer dump.",
+    "Direct-strided coefficient changes do not alter these contiguous kernels."
+  ]
+}

@@ -288,6 +288,9 @@ Saturn). The static code differences do not change the dominant loop, and no
 runtime correctness or target timing receipt exists. Reuse this case for a
 future expected-width/tail-cost audit or a batched correctness diagnostic;
 prefer a hot-loop codegen change for the next standalone performance slot.
+Hashes, estimated costs, ELF identities, and explicit scope limitations are in
+the machine-readable
+[`codegen-screen-20261202.json`](hardware_review/tsvc-rvv-pilot/codegen-screen-20261202.json).
 
 Pilot the upstream [TSVC-RVV suite](https://github.com/nthu-pllab/tsvc_rvv) at
 commit `70718d5eaf03e8112be95d1f7439f81278f13881`. Preserve its license if

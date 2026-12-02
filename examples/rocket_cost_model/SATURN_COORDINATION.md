@@ -14,7 +14,7 @@ technical roadmap.
 - Primary worktree: `/tmp/saturn-canonical` (created from the published
   canonical branch on 2026-12-01; the earlier path named below is not
   registered in this checkout)
-- Canonical HEAD at last published checkpoint: `552fb55` on `origin/codex/saturn-cost-model-implementation`; the working tree contains the s31111 lane support and current live-stage status pending review/push.
+- Canonical HEAD at last published checkpoint: `fbb948c` on `origin/codex/saturn-cost-model-implementation`; sample-3 s2102 is active on worker 2.
 - Remote status at worktree creation: `origin/codex/saturn-cost-model-implementation`
   equaled canonical HEAD. Commit and push new reviewed work from this worktree.
 - Published predecessor: `origin/research/rocket-vector-cost-model` at
