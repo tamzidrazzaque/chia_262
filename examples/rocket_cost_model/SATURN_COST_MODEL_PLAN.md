@@ -18,7 +18,8 @@ milestone snapshots and should be read as historical where they disagree.
 | TSVC `s116` | Stopped through reviewed `stop_failed_guest` for exact sample-3 job `saturn-generic-c-c879884bcaefa91e5de3560c` on worker `i-06397d31ea48ce801`. Archived pre-stop UART SHA-256 `7cd073ca78a4202ffbb25ee06136408dd70bb0fdf4db6e49d91f6c0c0ce9c3e6`; failure record SHA-256 `b6fd043226f2ba107dbe07bf3c2e8a1dbf2670cbc84af14fd646df2453aaa946`. UART confirms panic at line 501, no workload launch/PASS/FAIL/job-exit. The later manager completion receipt (`084012dbc6842773996d22ad4c93749ba903dbf2f9dd3a2e48c0adf1d3b41f46`) has manager return code 0 only and is not guest correctness evidence. Reviewed post-stop remote check found no matching PID and worker idle, accepted image/driver/SDK/shell, free bytes 7,743,488,000. | Preserve the failed attempt. Do not retry or investigate its RTL/boot failure during this campaign. |
 | Stride-176 repeat | Fresh worker-2 sample 7 completed with a partial failed aggregate. The accepted image and bootbinary passed verification, guarded infrasetup/runworkload returned 0, the VLEN-256 RVV probe passed, UART recorded one PASS and clean shutdown, and postflight found worker 2 idle. Scalar passed all 35/35 rows; its N=8/N=16 medians match the earlier scalar control to three decimals (39.006/73.006 cycles per call). Rocket exited 132 with no rows; x1 exited 2 after 27/35 rows at N=8 trial 6. The runner uses one error for either failed output checks or a zero cycle delta, so the precise x1 failure is unknown. All Rocket/x1 partial cycles are excluded. The sanitized record is [`worker2-sample-7-partial-result.json`](hardware_review/characterization/stride176-compiler-v1/worker2-sample-7-partial-result.json). | Treat the scalar match as limited control repeatability only, not counter-semantic validation or a candidate comparison. Do not retry through the fixed three-role adapter without a new, reviewed admitted manifest. Worker 1 remains untouched. |
 | Stride-176 coefficient sensitivity | A fresh same-source/same-GCC 3x3 grid independently varied direct-strided issue (0–2) and request (1–3). Each request step adds 16 GCC body-cost units for the two memory ops at estimated `cnunits=8`; each issue step adds 2. At request=1, issue 0/1/2 yields N=8/16 vector decisions of both/boundary-at-16/neither; request=2 scalarizes N=8/16. Nine profiles produced three assembly fingerprints and three object hashes. Every object is byte-identical to a prior scalar/x2, Rocket/issue-only, or x1 object that passed the 35-row QEMU protocol. Hash-bound cost/decision data are in [`coefficient-grid-20261202.json`](hardware_review/characterization/stride176-compiler-v1/coefficient-grid-20261202.json). | The object identity carries prior kernel correctness evidence, but no new ELF/QEMU run or target timing was done. Use the prior valid scalar/x1 hardware result only as exploratory evidence; do not claim the coefficient grid itself improves performance. |
-| TSVC `s2102` | A separately named matched build initializes all 65,536 matrix elements nonzero and verifies both sum=256 and full identity-matrix FNV-1a `acd96c78c2c8fb25` after `BENCH_STOP`; scalar and request0 agree under QEMU. Exact receipt and ELF hashes are recorded below. No target timing exists. | Continue the fixed scalar/request0 pilot after safe worker-2 admission and fresh preflight. Request0 is a sensitivity endpoint, not a general recommendation. |
+| TSVC `s2102` | Matched scalar/request0 artifacts pass the full nonzero matrix oracle under QEMU. Stage/image checks pass; verified rootfs hash `3403c090…74727a8` uses the accepted baseboot `dbdf30ca…673eb8`. The image and descriptors were created, but no infrasetup or target execution occurred because the measure hook uses the original manager runtime tree rather than the isolated pinned FireSim tree. | Correct and verify the runtime descriptor/deploy path closure without rebuilding the compiler or changing the accepted image. Keep the current rootfs/stage evidence; no worker run until strict source/descriptor checks pass. |
+| Direct-strided coefficient screen | A new compile-only matched sweep on existing GCC 15.1 varied issue-only, request-only, and both controls over a one-op 1024-byte FP32 store analogue, two-op stride-176 load/add/store, and contiguous negative control at trip counts 8/32/256. Body-cost deltas are per operation: issue +1 adds 1; request +1 adds 8 estimated-lane units. Stride-176 baseline body cost 18: issue +1 raises cost/threshold to 20/15, scalarizing only N=8; request +1 raises cost to 34 and blocks vectorization at all tested Ns. Request=0 vectorizes the direct-store analogue; request=1/2 and issue-only do not. Contiguous code/cost is unchanged. Full record: [`direct-strided-cost-sensitivity-20261202`](hardware_review/characterization/direct-strided-cost-sensitivity-20261202/README.md), normalized receipt `result.json` SHA-256 `0787f58e59d45c4b84ed63efc1ea8e75a0d7132bca4d5a020c4b3787ce8f05da`; source SHA-256 `47879699f73ed4e513b27f9d7cf20ed4831843bfbacdba6c03c7464a5509cf1e`. | Compiler sensitivity only; no correctness executable, QEMU, or target timing. N=64 remains held out. Do not infer a preferred coefficient or cycles from these deltas. Use the exact s2102 target pilot to test the vector/scalar boundary. |
 | TSVC `s31111` reduction control | A separate diagnostic overlay checks the measured 32-element reduction against a volatile sequential scalar sum and hashes all inputs. Scalar, stock, Saturn, bypass and intrinsic-selector pass QEMU with result bits `0x4205e000`, input FNV `a7e1574711afa3a1`; receipt `hardware_review/tsvc-rvv-pilot/s31111-diagnostic-qemu-oracle.json` (SHA-256 `66289855…71b51af`). Saturn and intrinsic selector are the same ELF. | Keep correctness evidence; after worker-2 admission, measure only distinct codegen roles as an additional reduction candidate. |
 | NAB direct-strided x2 | Deferred. The exact historical candidate ELF and its official validation-bound intake/target receipts are unavailable. A different ELF cannot be called that candidate. If recovering it is not quick, the latest direction permits a separately identified fresh matched build from the existing working compiler/source, with new correctness and artifact identities; keep historical results separate. | Prefer the exact artifact if readily recovered; otherwise evaluate a fresh matched comparison under a new ID, and keep it off hardware until correctness, image and provenance gates pass. |
 | CHIA structural loop | A second proposal-only call was completed using CHIA's existing remote runtime and the hash-bound stride-176 grid, target limitations, memory characterization, GCC trace and s2102 local evidence. Record [`structural-followup-20261202t073657z-23123b82.json`](proposals/structural-followup-20261202t073657z-23123b82.json), SHA-256 `28395d7472fe1d6a99733cbd456906d60c0e5fbd5a2efd00d22480ff4b360a85`. CHIA proposed issue=1/request=2 as a *test profile* to delay short-trip direct-strided vectorization, predicting an improvement from the preliminary stride-176 result. This is not a validated performance claim: the only complete scalar-vs-x1 target result was one fixed-order run, its repeat failed for vector roles, and s2102 has no target timing. No patch was generated or applied; the current profile patch predates this proposal. | First complete a stronger exact-output oracle and matched s2102 request1/request0 target pilot if safely admissible. Compare the result to CHIA's prediction, including failure/uncertainty; then ask CHIA to revise its structural proposal using the actual outcome and cross-kernel sensitivity grid. Screen issue-only, request-only and pattern-conditioned alternatives on stride-176, s2102, and a held-out control before generalizing. Do not infer that request=0 or issue=1/request=2 is a universal recommendation. |
@@ -58,8 +59,15 @@ smaller setup sequence. A reduction descriptor could distinguish ordered vs
 unordered reduction, proven live lanes, vector mode, body vs epilogue phase,
 configuration transitions, materialization/copy operations and extraction
 count. First map existing GCC cost records to actual instructions to avoid
-double-counting. Candidate consumer: Saturn-local `add_stmt_cost()` and
-`finish_cost()` in `riscv-vector-costs.cc`, using record origin/phase from
+double-counting. An independent source audit found that the original V4
+group-streaming hook scales arithmetic `vector_stmt` costs without a reduction
+exclusion, while the later V5 patch adds `!vect_is_reduction(stmt_info)`.
+The s31111 ELFs use the reusable profile-interface compiler, but its exact
+applied structural patch lineage has not yet been tied to that source diff.
+This may be an already-fixed V4 issue or a live costing overlap; verify the
+exact source used and the trace at the epilogue before designing another charge.
+Candidate consumer: Saturn-local `add_stmt_cost()` and `finish_cost()` in
+`riscv-vector-costs.cc`, using record origin/phase from
 `vect_model_reduction_cost()` in `tree-vect-loop.cc`. This is an unimplemented
 hypothesis, not a CHIA-generated or target-validated model. Compare matched
 stock/current Saturn/cost-only Saturn/scalar/bypass on diagnostic s31111; keep
@@ -73,12 +81,17 @@ Worker 2's first source preflight correctly rejected one generated descriptor/
 README pair outside the exact allowlist. Recovery used a detached worktree at
 the accepted root and four submodule pins plus a copied lock changing only
 `chipyard_root`; strict source verification and fresh read-only preflight then
-passed. The original checkout and descriptor remain untouched. Worker 2 was
-idle with 48,471,339,008 bytes free. The fixed s2102 scalar/request0 pair has
-been reverified locally; its manager bundle is being staged and will receive a
-fresh pre-dispatch preflight. See live state in `SATURN_COORDINATION.md`. Worker
-1's s116 task was stopped using reviewed exact-task cleanup; its pre-stop UART
-is archived and idle postflight passed. Do not retry s116.
+passed. The original checkout and descriptor remain untouched. The fixed
+s2102 stage was hash-verified, and FireMarshal built a rootfs that passed image
+verification against the accepted baseboot. No infrasetup or worker execution
+occurred. The current blocker is source closure: the measure hook still
+directs FireMarshal/FireSim operations at the original checkout, whose status
+is not covered by the isolated preflight. Preserve the verified rootfs and
+both newly created stage descriptors; resolve and review the runtime path
+binding before any further image or worker operation. See live state in
+`SATURN_COORDINATION.md`. Worker 1's s116 task was stopped using reviewed
+exact-task cleanup; its pre-stop UART is archived and idle postflight passed.
+Do not retry s116.
 The reduction contract remains an
 optional future kernel: its historical exact ELF bundle/compiler are absent,
 so any later use must be a separately versioned matched rebuild. NAB remains
@@ -189,10 +202,13 @@ Develop and evaluate an agent-assisted, microarchitecture-informed GCC cost
 model for the **existing accepted FireSimREFV256D128RocketConfig image**. V4
 completed the first structural-model hardware experiment. The four-way
 Stock/V4/width-only/V5 comparison and current v6 FP suite are complete. The
-current stage is the TSVC-RVV target pilot, broader compiler-generated kernel
-screening, and a bounded stride-176 repeat, while closing one real CHIA
-proposal/evaluation/feedback cycle. Memory costing remains the first
-calibration focus; the design remains open to other Saturn mechanisms.
+current stage is the TSVC-RVV s2102 target pilot, s31111 reduction
+preparation, broader compiler-generated kernel screening, and a real CHIA
+proposal/evaluation/feedback cycle. The stride-176 repeat is closed for now;
+retain its initial comparison, scalar repeatability, failed vector roles, and
+coefficient grid as limited evidence, with no further retry. Memory costing
+remains the first calibration focus; the design remains open to other Saturn
+mechanisms.
 
 Continue from the completed Stock/V4/width-only/V5 local comparison, targeted
 FP characterization, the single stock-versus-width-only/V5-equivalent NAB
@@ -799,9 +815,12 @@ inspection of existing GCC support and separate controls. They follow the
 cost-model experiment. RTL modification, new hardware configurations and a
 complete cycle-accurate compiler simulator remain outside this plan.
 
-## Immediate work packages and exit criteria
+## Historical execution snapshot (preserved; superseded by current state above)
 
-Continue the current work without restarting completed comparisons or tasks.
+The following records the earlier compiler-comparison and characterization
+stage. Keep it as evidence; do not treat its task ordering as current marching
+orders. Current execution ownership and gates are in
+[`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
 The v6 target FP characterization is complete; report multiply by VL and
 independent-chain count, retain raw and adjusted cycles, and leave add/FMA
 failures documented without further debugging. The width-only NAB role-3
