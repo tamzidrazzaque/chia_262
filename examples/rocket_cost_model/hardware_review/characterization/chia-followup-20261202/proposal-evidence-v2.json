@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/active-memory-profile.json",
+      "sha256": "b178407a3ce8427229adf3b044a08a43cf9bb4341c303d29ea432347fcb95106",
+      "kind": "compiler-dump",
+      "observation": "The current Saturn model already has indexed setup plus direct-strided issue and estimated-lane request terms.",
+      "uncertainty": "The terms are abstract GCC units and not calibrated to target cycles."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/direct-strided-issue-candidate.json",
+      "sha256": "a6fdeea283763479640d2d237a14741f18a93ba1c50f1dc90aa5eb3e2e1f1f05",
+      "kind": "compiler-dump",
+      "observation": "The separate issue/request structure is implemented in the current candidate; repeating it is not a novel structural proposal.",
+      "uncertainty": "No target timing validates its values."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-cost-sensitivity-20261202/result.json",
+      "sha256": "0787f58e59d45c4b84ed63efc1ea8e75a0d7132bca4d5a020c4b3787ce8f05da",
+      "kind": "compiler-dump",
+      "observation": "A request coefficient change crosses s2102 from scalar stores to vsse32.v; an issue change can alter cost without altering code.",
+      "uncertainty": "This is compile-only sensitivity, not a hardware result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/chia-followup-context-v2.json",
+      "sha256": "73f37c1a7432d62ed23b8f3d7db944cb46b302f8075652bb7bb3c5890e8e3216",
+      "kind": "prior-proposal",
+      "observation": "The earlier reduction proposal failed its current-trace reachability check; s2102 has a real local profitability boundary and QEMU correctness but no target cycles.",
+      "uncertainty": "Historical reduction mismatch remains unexplained; s2102 hardware performance is unknown."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/saturn-struct-20261202t112516z-29142f8f.json",
+      "sha256": "70d4865a5a6c9693895de309051c1f527831aa36e6bfe8ea7c6eb2f6ca8e9023",
+      "kind": "prior-proposal",
+      "observation": "Prior CHIA proposal hypothesized a fold-left reduction body record and a diagnostic one-unit cost split.",
+      "uncertainty": "The current exact compiler trace does not contain the required fold-left body record."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/independent-review.json",
+      "sha256": "f4eb72cbeb2267089e4ce878eed9fb2d63a238175b5fe43fea980a250bcfa932",
+      "kind": "prior-proposal",
+      "observation": "Independent review required actual per-record attribution and found the proposed lower reduction cost had no hardware basis.",
+      "uncertainty": "This review predates current compiler reproduction."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cost-repro-current-profile.json",
+      "sha256": "9361deb4acbbaec9ad3d21ef0234d7dd34621862063d1693a4fae54645107d56",
+      "kind": "compiler-dump",
+      "observation": "Current profile compiler trace has body 3, scalar 2, VF2 and no fold-left body record.",
+      "uncertainty": "Does not reproduce the historical 4/2 gate and is not TSVC s31111."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/stride176-target-summary.json",
+      "sha256": "dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa",
+      "kind": "hardware-result",
+      "observation": "An exploratory stride176 hardware run showed scalar/x2 faster than x1 for that specific kernel.",
+      "uncertainty": "Single run; later vector repeat failed; do not use as s2102 prediction."
+    }
+  ]
+}

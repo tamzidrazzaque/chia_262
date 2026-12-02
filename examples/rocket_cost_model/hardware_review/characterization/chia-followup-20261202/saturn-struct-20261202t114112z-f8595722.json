@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-struct-20261202t114112z-f8595722",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-02T11:41:12.424784Z",
+  "proposer": {
+    "agent_id": "chia-codex-structural",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "active-vl",
+  "hypothesis": {
+    "claim": "For supported direct-strided vector memory on the fixed Saturn target, charging requests for every compile-time estimated lane can overprice an operation whose active lane count is provably smaller. The existing per-operation issue charge should remain separate.",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/active-memory-profile.json",
+        "revision": "sha256:b178407a3ce8427229adf3b044a08a43cf9bb4341c303d29ea432347fcb95106",
+        "observation": "The current Saturn model already has indexed setup plus direct-strided issue and estimated-lane request terms.",
+        "uncertainty": "The terms are abstract GCC units and not calibrated to target cycles."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-cost-sensitivity-20261202/result.json",
+        "revision": "sha256:0787f58e59d45c4b84ed63efc1ea8e75a0d7132bca4d5a020c4b3787ce8f05da",
+        "observation": "A request coefficient change crosses s2102 from scalar stores to vsse32.v; an issue change can alter cost without altering code.",
+        "uncertainty": "This is compile-only sensitivity, not a hardware result."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/chia-followup-context-v2.json",
+        "revision": "sha256:73f37c1a7432d62ed23b8f3d7db944cb46b302f8075652bb7bb3c5890e8e3216",
+        "observation": "The earlier reduction proposal failed its current-trace reachability check; s2102 has a real local profitability boundary and QEMU correctness but no target cycles.",
+        "uncertainty": "Historical reduction mismatch remains unexplained; s2102 hardware performance is unknown."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/stride176-target-summary.json",
+        "revision": "sha256:dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa",
+        "observation": "An exploratory stride176 hardware run showed scalar/x2 faster than x1 for that specific kernel.",
+        "uncertainty": "Single run; later vector repeat failed; do not use as s2102 prediction."
+      }
+    ],
+    "falsification_conditions": [
+      "The vectorizer cannot establish a smaller active-lane bound at any affected cost record.",
+      "A bounded active-lane count does not change the corresponding request cost while the issue cost stays fixed.",
+      "The affected lowering executes more memory requests than the proposed active-lane bound represents."
+    ],
+    "known_limits": [
+      "The supplied hardware result covers one hot stride-176 kernel and does not calibrate GCC cost units.",
+      "The compiled N=8, 32, and 256 sensitivity cases do not establish a partially active vector-body case.",
+      "No target timing establishes whether a changed vectorization decision improves performance."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "For supported direct-strided operations, use a statically proven active-lane bound for the existing request count when it is below the estimated lane count. Retain the estimated count when no tighter bound is available, and retain the existing once-per-vector-operation issue term.",
+    "scope": [
+      "Saturn direct-strided vectorizer cost records",
+      "Cases with a provable active-lane bound"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep the fixed target, source, ISA, flags, and workloads unchanged.",
+      "Hold indexed, contiguous, and unsupported direct-strided costs fixed.",
+      "Compare against the active memory profile with its existing issue and request coefficients."
+    ]
+  },
+  "prediction": {
+    "code_generation": "Existing full-lane cases should remain unchanged. A cost-bearing partial-lane site may change its profitability threshold or vector-versus-scalar choice.",
+    "cost_records": [
+      "At a proven partial-lane site, the direct-strided request count falls from estimated lanes to the proven active-lane bound.",
+      "The direct-strided issue record remains one per modeled vector-body operation."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Only a site near a profitability boundary is expected to change decision; a lower request cost alone does not guarantee vectorization."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-structural",
+      "action": "drafted a structural cost-model hypothesis",
+      "rationale": "The current model counts direct-strided requests using estimated lanes, while the hardware characterization reports behavior by active VL. Compile-only sensitivity shows that these costs can cross a vectorization boundary, making active-lane accounting a falsifiable structural distinction without treating target cycles as GCC cost units. [7, 9, 14]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/active-memory-profile.json\", \"sha256\": \"b178407a3ce8427229adf3b044a08a43cf9bb4341c303d29ea432347fcb95106\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/direct-strided-issue-candidate.json\", \"sha256\": \"a6fdeea283763479640d2d237a14741f18a93ba1c50f1dc90aa5eb3e2e1f1f05\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-cost-sensitivity-20261202/result.json\", \"sha256\": \"0787f58e59d45c4b84ed63efc1ea8e75a0d7132bca4d5a020c4b3787ce8f05da\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/chia-followup-context-v2.json\", \"sha256\": \"73f37c1a7432d62ed23b8f3d7db944cb46b302f8075652bb7bb3c5890e8e3216\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/saturn-struct-20261202t112516z-29142f8f.json\", \"sha256\": \"70d4865a5a6c9693895de309051c1f527831aa36e6bfe8ea7c6eb2f6ca8e9023\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/independent-review.json\", \"sha256\": \"f4eb72cbeb2267089e4ce878eed9fb2d63a238175b5fe43fea980a250bcfa932\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cost-repro-current-profile.json\", \"sha256\": \"9361deb4acbbaec9ad3d21ef0234d7dd34621862063d1693a4fae54645107d56\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/stride176-target-summary.json\", \"sha256\": \"dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/proposal-evidence-v2.json\", \"manifest_sha256\": \"fd790decbc0ec610f91080cb4f7bce9a8b028ebfb1e2abda5c603144a7d16398\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

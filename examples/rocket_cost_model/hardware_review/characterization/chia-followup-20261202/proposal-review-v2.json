@@ -1,0 +1,25 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-struct-20261202t114112z-f8595722",
+  "proposal_sha256": "f887ea9624f5407b2efd25d6f4fe7bd364c9a2a246f404600b5207ced9f0c200",
+  "proposal_schema_validation": "passed",
+  "evidence_manifest": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/proposal-evidence-v2.json",
+  "evidence_manifest_sha256": "fd790decbc0ec610f91080cb4f7bce9a8b028ebfb1e2abda5c603144a7d16398",
+  "proposal_context_sha256": "73f37c1a7432d62ed23b8f3d7db944cb46b302f8075652bb7bb3c5890e8e3216",
+  "assessment": "rejected-as-not-yet-actionable",
+  "novelty": "Active-lane request costing is conceptually distinct from the existing estimated-lane request and fixed issue terms; this is not a rediscovery of the current issue/request split.",
+  "reachability": "Not established. The evidence contains no GCC direct-strided cost record where active lanes are proven below cnunits or where an active-lane bound reaches the cost consumer. s2102 has trip count 256 and estimated VF 8, so the main-loop trip count is divisible by VF; its request=0 boundary does not demonstrate partial active lanes.",
+  "hardware_basis": "No target s2102 cycles are available. The stride-176 result is single-kernel exploratory evidence with a failed vector-role repeat and cannot ground an active-lane coefficient.",
+  "learning_from_prior": "The current-compiler reduction reproduction has no fold-left body record and does not reproduce the historical 4/2 gate. Therefore the reduction 4-to-3 change is declined for that case. This active-VL proposal avoids that unreachable reduction record, but it also lacks a demonstrated active-lane record and is not ready to implement.",
+  "decision": "Do not implement, build, or dispatch this proposal. Preserve it as a rejected CHIA hypothesis. Reconsider only after a GCC trace identifies a concrete direct-strided cost record with a proven active-lane bound below estimated cnunits and shows the bound can be passed to that consumer; evaluate s2102 timing separately before making any performance claim.",
+  "next_required_evidence": [
+    "A trace for a real source loop showing the direct-strided memory cost record, vector body or epilogue phase, cnunits, runtime/compile-time active-lane bound, and exact cost input.",
+    "A controlled codegen screen showing whether using that bound changes the cost and emitted executable while other model terms remain fixed.",
+    "For s2102, a valid target result for the matched scalar and request=0 executables; current evidence has QEMU correctness only."
+  ],
+  "execution_status": {
+    "compiler_modified": false,
+    "compiler_built": false,
+    "hardware_dispatched": false
+  }
+}

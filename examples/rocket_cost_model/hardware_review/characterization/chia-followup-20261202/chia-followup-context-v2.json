@@ -1,0 +1,32 @@
+{
+  "schema": "saturn-chia-followup-context-v2",
+  "purpose": "Distill a prior proposal falsification and a separate reachable memory-model sensitivity without converting either into target performance evidence.",
+  "reduction_hypothesis_outcome": {
+    "prior_proposal_id": "saturn-struct-20261202t112516z-29142f8f",
+    "prior_proposal_sha256": "70d4865a5a6c9693895de309051c1f527831aa36e6bfe8ea7c6eb2f6ca8e9023",
+    "independent_review_sha256": "f4eb72cbeb2267089e4ce878eed9fb2d63a238175b5fe43fea980a250bcfa932",
+    "current_profile_reproduction_sha256": "9361deb4acbbaec9ad3d21ef0234d7dd34621862063d1693a4fae54645107d56",
+    "assessment": "The proposed 4-to-3 fold-left body-cost experiment is not reachable for the cited current reduce_sum source/compiler trace: body cost 3, scalar iteration cost 2, estimated VF2, no fold-left body record; initial scalable candidate passes. The older 4/2/VF2 trace remains unexplained. Decline implementation for this case; do not infer that reductions broadly need no model change."
+  },
+  "memory_model_state": {
+    "existing_structure": "Direct-strided issue and estimated-lane request terms already exist. Do not rediscover this split or double-charge those records.",
+    "s2102_compile_boundary": {
+      "source_evidence_sha256": "a27bc39e3a3c98c79ccd2112944a0f2d8621826657a345bd875a508afc4ecf5f",
+      "request_cost_1": "Scalar store loop; vector body cost 9 vs estimated VF8.",
+      "request_cost_0": "Strided vector store; vector body cost 1, scalar iteration cost 1, estimated VF8.",
+      "issue_cost_1_at_request_0": "Cost rises to 2 but emitted object remains byte-identical to request0/issue0.",
+      "issue_cost_7_at_request_0": "Cost reaches 8 and returns to scalar code.",
+      "interpretation": "There is a real local compiler profitability/codegen boundary and the issue coefficient shows one cost change with no code change. These observations alone do not establish which side is faster on Saturn."
+    },
+    "correctness": {
+      "source_validation_sha256": "a15ab8496424faaec48e00634d261515f31d0a8fb4a9e8113c353527b8e814d3",
+      "full_matrix_oracle_sha256": "908d0803d0e37a8c2449e7972797ff47c09fae85400e586b157c6e56757d91de",
+      "status": "Request0 and scalar control match the full 65536-element output FNV hash acd96c78c2c8fb25; request0 also passes the separate QEMU checksum 256. These are local functional checks only."
+    },
+    "hardware_limits": [
+      "No valid Saturn target cycles for s2102 are present in this context.",
+      "Stride176 has only an exploratory accepted-image result with failed vector-role repeat; do not generalize it to s2102.",
+      "A future coefficient candidate should be selected only after inspecting the actual s2102 target timing and codegen/correctness receipts."
+    ]
+  }
+}

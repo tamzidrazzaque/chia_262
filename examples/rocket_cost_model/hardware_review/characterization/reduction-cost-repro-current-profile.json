@@ -1,0 +1,66 @@
+{
+  "schema": "saturn-reduction-cost-current-profile-repro-v1",
+  "status": "current-compiler-trace-does-not-reproduce-historical-4-over-2-vf2-gate",
+  "source": {
+    "path": "microbench/compiler_kernels_c/bench.c",
+    "sha256": "eeb4f4709e7f21885f3d9cafa2bb46d8d587d94b8ecf12ec035d6a225ca3498b",
+    "function": "reduce_sum",
+    "trip_count": 64
+  },
+  "compiler": {
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "flags": [
+      "-O3",
+      "-march=rv64gcv",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-fopt-info-vec-all",
+      "-fdump-tree-vect-details",
+      "-S"
+    ]
+  },
+  "saturn_initial_scalable_candidate": {
+    "estimated_vf": 2,
+    "body_cost": 3,
+    "scalar_iteration_cost": 2,
+    "prologue_cost": 4,
+    "epilogue_cost": 4,
+    "runtime_profitability_threshold": 8,
+    "body_records": [
+      {"kind": "vector_load", "count": 1, "region": "vect_body", "cost": 1},
+      {"kind": "vector_stmt", "count": 1, "region": "vect_body", "cost": 1},
+      {"kind": "scalar_stmt", "count": 1, "region": "vect_body", "cost": 1, "origin": "unknown in dump"}
+    ],
+    "reduction_record": {
+      "inside_cost": 0,
+      "prologue_cost": 1,
+      "epilogue_cost": 2,
+      "fold_left_body_record": false,
+      "vec_to_scalar_region": "vect_epilogue"
+    },
+    "initial_loop_decision": "The scalable VF2 candidate passes its initial cost analysis. GCC later prefers a fixed-width V16QI SLP/VLS loop because it can be unrolled."
+  },
+  "codegen": {
+    "rocket": "Scalable e64,m1 loop with runtime AVL, followed by vredsum.",
+    "saturn": "Fixed vsetivli AVL=2,e64,m1 loop with 16-byte pointer increments, followed by vredsum."
+  },
+  "historical_discrepancy": {
+    "historical_claim": "A separate earlier mixed-reduction diagnostic recorded vector-inside cost 4, scalar cost 2 and VF 2.",
+    "reproduced": false,
+    "cause": "Unknown. The earlier xgcc hash differed and the exact historical raw dump/invocation was not preserved; do not attribute the mismatch to compiler version or source changes without evidence."
+  },
+  "model_implication": "The proposed fold-left recurrence charge is not reachable in this current reduce_sum source/compiler trace. Do not implement the CHIA 4-to-3 sensitivity as a candidate for this case. This result is not a trace of TSVC s31111 and has no target timing.",
+  "raw_diagnostic_artifacts": {
+    "stored_outside_git": true,
+    "summary_sha256": "cd998a8b7954cfca3f48485c78e06a6aa604fb678d024f088335860177b6642e",
+    "raw_dump_hashes": {
+      "rocket_vect": "3036c3aee2fb31543c36d318bc9c095e915959e8e07f488e6ba1a234e8e774bd",
+      "saturn_vect": "733baf57df2aa0b986d6d342489ee4e88322066e3cd63762c91e46a822bd0a44",
+      "rocket_assembly": "5d3a6a8c11520386cf18f7b25a59e07735e8ad3113806aaa388bd1f9bfc53024",
+      "saturn_assembly": "092d52f6e9fdf0fb63c79ab73d33c624605bd7298c37a4211d34f53d816e33d0"
+    }
+  },
+  "correctness_or_hardware_execution": "none; compile diagnostics only"
+}
