@@ -48,8 +48,29 @@ over 64 elements the nominal group demand is therefore unchanged (32 groups)
 while the loop body executes half as many times. The VLS form sets VL once
 before its loop; the VLA form issues `vsetvli` inside each iteration and has
 additional dynamic-VL/pointer bookkeeping. These effects can offset the reduced
-branch/operation count. No FireSim task was launched and no performance claim
-is made.
+branch/operation count. No FireSim task has yet produced a performance result.
+
+## Matched timing pilot prepared
+
+A separate per-kernel `rdcycle` harness now builds both the current-profile
+parent and mode-aware candidate at N=64 with the same source, flags and
+measurement code. The timing helper is shared by treatment and control; the
+control makes an indirect call to an empty `ret` function, then uses the same
+fences and volatile reads of both output arrays. It collects five samples of
+512 calls for each of seven kernels, rotates kernel order and alternates the
+within-binary control/treatment order. Raw target cycles are primary; empty
+call subtraction is diagnostic only. The exact manifest, compiler and ELF
+hashes are in
+[`mode-aware-vls-timed-pair-20261202.json`](../../hardware_review/characterization/int-divrem-v1/mode-aware-vls-timed-pair-20261202.json).
+
+Both exact ELFs pass the correctness oracle under QEMU and produce the
+contract's 35 expected rows. The fixed generic-C manager contract and strict
+row validator are
+[`arithmetic-autovec-boundary-cycle-v1.json`](../../microbench/generic_c_lane_v1/arithmetic-autovec-boundary-cycle-v1.json).
+The adapter tests pass. The designated coordinator's read-only check found no
+active simulator job or reservation, but fresh formal preflight, stage/image
+construction and target execution are still pending. No QEMU cycles are
+performance data, and no Saturn result exists yet.
 
 ## Build and evidence
 
