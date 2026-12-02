@@ -15,9 +15,8 @@ technical roadmap.
 #### Latest continuation state (13:10 UTC)
 
 - The s114 sensitivity and scope audit are published through `08c6440` on
-  `origin/codex/saturn-cost-model-implementation`. This checkpoint adds a
-  CHIA proposal review and an intervention-classification fix; those edits are
-  pending publication.
+  `origin/codex/saturn-cost-model-implementation`. The CHIA proposal review
+  and intervention-classification fix are published in `caca324`.
 - New local s114 coefficient sensitivity is recorded in
   [`s114-issue-request-sensitivity-20261202.json`](hardware_review/tsvc-rvv-pilot/s114-issue-request-sensitivity-20261202.json).
   At request=3, issue=3 yields vector-body cost 31 versus scalar iteration
