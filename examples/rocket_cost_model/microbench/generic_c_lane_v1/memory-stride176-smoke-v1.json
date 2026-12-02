@@ -1,0 +1,97 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "memory-stride176-smoke-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "kernel_sha256": "286b3df792e69ede1738cb7e9c2c83abbf247608699c179f171e6d8961b81f05",
+    "cycle_harness_sha256": "985d662bf5e69f7a53f76db2307cc16b1865e009ac91bfd8614c09c2f77fa321",
+    "common_main_object_sha256": "1a82f350e9adf6b4a5e41258780f99c5ba6052a49736b5693086b5195db2a39f",
+    "provenance": "Exact previously correctness-passing scalar ELF from memory-stride176-cycle-v1; this smoke is a fresh guest/cycle/shutdown check, not a compiler comparison."
+  },
+  "build": {
+    "description": "Reuse the exact existing scalar ELF; no source or compiler rebuild.",
+    "historical_hardware_validation": "scalar passed 35/35 rows in the prior worker-2 partial batch; this fresh one-role smoke independently validates the guest path."
+  },
+  "qemu_validation": {
+    "status": "passed",
+    "passed_variants": [
+      "scalar"
+    ],
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "performance_data": false,
+    "historical_only": true
+  },
+  "correctness": {
+    "prefix_lines": [
+      "PASS memory-stride176-cycle-v1,repetitions=4096,trials=7,trip_counts=1|2|4|8|16",
+      "kernel,n,trial,order,repetitions,raw_cycles,control_cycles,adjusted_cycles,raw_cycles_per_call,control_cycles_per_call,adjusted_cycles_per_call"
+    ],
+    "exit_status": 0,
+    "trip_counts": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "kernel": "strided176_rw",
+    "stride_bytes": 176,
+    "checks": "pre-timing full destination array and per-call sink; post-timing full destination array"
+  },
+  "measurement": {
+    "protocol": "memory-stride176-cycle-v1",
+    "case_name": "strided176_rw",
+    "trip_counts": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "calls_per_sample": 4096,
+    "trials_per_kernel": 7,
+    "alternating_raw_control_order": true,
+    "counter": "rdcycle",
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "hardware_cycle_semantics_verified": false,
+    "csv_columns": [
+      "kernel",
+      "n",
+      "trial",
+      "order",
+      "repetitions",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles",
+      "raw_cycles_per_call",
+      "control_cycles_per_call",
+      "adjusted_cycles_per_call"
+    ]
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar",
+      "elf_sha256": "db1e2edc417d9dbcd3d70151135ecf248110e4fe1dce0efc968201af669e9900",
+      "role": "scalar",
+      "qemu_transcript_sha256": "6e2be0147c29cc45cbe1dcd6e1f9e34fc614ae688c008fb38dba99e1e0b16995"
+    }
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a)",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_main_object_sha256": "1a82f350e9adf6b4a5e41258780f99c5ba6052a49736b5693086b5195db2a39f",
+    "matched_kernel_object_sha256": {
+      "scalar": "66a15b8b323bfe73dfeb701ab3f6c86300a22294cae170a8244e7910a2148922"
+    }
+  }
+}

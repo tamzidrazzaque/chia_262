@@ -35,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 MANIFEST_PATHS = {
     "reduction-cycle-v1": HERE / "reduction-cycle-v1.json",
     "memory-stride176-cycle-v1": HERE / "memory-stride176-cycle-v1.json",
+    "memory-stride176-smoke-v1": HERE / "memory-stride176-smoke-v1.json",
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
@@ -47,6 +48,13 @@ RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
 # FireMarshal workload directory. Admit only these exact IDs alongside the
 # current stage; do not broaden source-status checks to arbitrary names.
 RETAINED_GENERIC_WORKLOAD = "saturn-generic-c-cb34220b7c28cc2da0fd893c"
+# This DIV/REM sample reached manager-side infrasetup but FireSim stopped
+# during configuration loading before any worker dispatch. Retain only its
+# descriptor and README for subsequent source-status checks; this does not
+# authorize retrying the consumed stage.
+RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
+    "saturn-generic-c-9741dba80fa4fdfcdbbeca50",
+)
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
     "saturn-generic-c-fcf973a8af3f06b85aef78c2",
@@ -80,7 +88,8 @@ def stage_workload_allowlist(workload_id: str, current_name: str | None = None) 
     """Admit retained generic state and exact prior/current generic stage IDs."""
     if workload_id not in MANIFEST_PATHS:
         raise ValueError("workload is not admitted by the generic C lane")
-    allowed = [RETAINED_GENERIC_WORKLOAD, *TSVC_RETRY_PRIOR_STAGE_IDS,
+    allowed = [RETAINED_GENERIC_WORKLOAD, *RETAINED_CONSUMED_GENERIC_STAGE_IDS,
+               *TSVC_RETRY_PRIOR_STAGE_IDS,
                *TSVC_ACTIVE_STAGE_IDS]
     if current_name is not None:
         if not re.fullmatch(r"saturn-generic-c-[0-9a-f]{24}", current_name):

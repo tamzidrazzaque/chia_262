@@ -53,14 +53,36 @@ class GenericCLaneTests(unittest.TestCase):
         current = "saturn-generic-c-" + "f" * 24
         self.assertEqual(
             adapter.stage_workload_allowlist("tsvc-s116-cycle-v1", current),
-            [adapter.RETAINED_GENERIC_WORKLOAD, *prior, *active, current])
+            [adapter.RETAINED_GENERIC_WORKLOAD,
+             *adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS, *prior, *active, current])
         self.assertEqual(
             adapter.stage_workload_allowlist("memory-stride176-cycle-v1"),
-            [adapter.RETAINED_GENERIC_WORKLOAD, *prior, *active])
+            [adapter.RETAINED_GENERIC_WORKLOAD,
+             *adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS, *prior, *active])
         with self.assertRaisesRegex(ValueError, "canonical generic workload"):
             adapter.stage_workload_allowlist("tsvc-s116-cycle-v1", "saturn-generic-c-anything")
         with self.assertRaisesRegex(ValueError, "not admitted"):
             adapter.stage_workload_allowlist("saturn-generic-c-unreviewed")
+
+    def test_consumed_divrem_stage_is_retained_only_for_source_status(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+        consumed = "saturn-generic-c-9741dba80fa4fdfcdbbeca50"
+        admitted = adapter.stage_workload_allowlist(
+            "integer-divrem-cost-sensitivity-v1")
+        self.assertEqual(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS, (consumed,))
+        self.assertIn(consumed, admitted)
+        validate_source_status(
+            "?? deploy/workloads/" + consumed + ".json\n"
+            "?? deploy/workloads/" + consumed + "/README\n",
+            "sims/firesim", allowed_workload=admitted)
+        with self.assertRaisesRegex(ValueError, "source pin/status"):
+            validate_source_status(
+                "?? deploy/workloads/" + consumed + "/unexpected.py\n",
+                "sims/firesim", allowed_workload=admitted)
+        with self.assertRaisesRegex(ValueError, "source pin/status"):
+            validate_source_status(
+                "?? deploy/workloads/saturn-generic-c-" + "0" * 24 + ".json\n",
+                "sims/firesim", allowed_workload=admitted)
 
     def test_platform_status_allows_only_this_generic_install(self):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
@@ -570,6 +592,16 @@ class GenericCLaneTests(unittest.TestCase):
         manifest["measurement"]["csv_columns"] = altered[:-1]
         with self.assertRaisesRegex(ValueError, "fixed"):
             adapter.validate_manifest(manifest)
+
+    def test_stride176_smoke_is_single_historical_scalar_elf(self):
+        manifest = adapter.fixed_manifest("memory-stride176-smoke-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {"scalar"})
+        self.assertEqual(manifest["variants"]["scalar"]["elf_sha256"],
+                         "db1e2edc417d9dbcd3d70151135ecf248110e4fe1dce0efc968201af669e9900")
+        result = adapter.validate_cycle_stdout(self.valid_stride_stdout(), manifest)
+        self.assertEqual(result["row_count"], 35)
+        self.assertFalse(manifest["measurement"]["hardware_cycle_semantics_verified"])
 
     def test_verify_image_binds_overlay_and_accepted_bootbinary(self):
         with tempfile.TemporaryDirectory() as temp:
