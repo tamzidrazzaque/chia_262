@@ -61,11 +61,13 @@ configuration transitions, materialization/copy operations and extraction
 count. First map existing GCC cost records to actual instructions to avoid
 double-counting. An independent source audit found that the original V4
 group-streaming hook scales arithmetic `vector_stmt` costs without a reduction
-exclusion, while the later V5 patch adds `!vect_is_reduction(stmt_info)`.
-The s31111 ELFs use the reusable profile-interface compiler, but its exact
-applied structural patch lineage has not yet been tied to that source diff.
-This may be an already-fixed V4 issue or a live costing overlap; verify the
-exact source used and the trace at the epilogue before designing another charge.
+exclusion, while V5 adds `!vect_is_reduction(stmt_info)`; the predicate is true
+for reduction-chain statements. The current s2102/s31111 profile-interface
+compiler is a memory-model build whose exact patch (`41b804ec…62b98c`) does not
+modify `riscv-vector-costs.cc` or contain the group-streaming hook, so the V4
+issue is not a live overlap in these ELFs. Any combined model must preserve the
+V5 reduction exclusion. First map the current GCC reduction cost records to
+instructions and distinguish existing lowering from new setup charges.
 Candidate consumer: Saturn-local `add_stmt_cost()` and `finish_cost()` in
 `riscv-vector-costs.cc`, using record origin/phase from
 `vect_model_reduction_cost()` in `tree-vect-loop.cc`. This is an unimplemented
