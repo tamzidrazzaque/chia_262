@@ -1,0 +1,46 @@
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -48,0 +49,3 @@
++
++/* Defined in riscv.cc.  Keep the model gated on the exact Saturn tune.  */
++extern bool riscv_use_native_gather_scatter_cost (void);
+@@ -1135,0 +1139,28 @@
++
++  /* Saturn routes vector integer DIV/REM through an iterative element unit.
++     Replace the generic vector_stmt charge with an independently tunable
++     vector issue term plus an estimated per-element service term.  The
++     neutral parameter defaults (issue=1, element=0) reproduce the current
++     Saturn integer vector_stmt cost of 1 exactly.  This estimate affects
++     vectorizer profitability only; it is not runtime VL or ISA semantics.  */
++  if (kind == vector_stmt && ::riscv_use_native_gather_scatter_cost ()
++      && stmt_info && stmt_info->stmt && vectype
++      && is_gimple_assign (stmt_info->stmt))
++    {
++      tree_code code = gimple_assign_rhs_code (stmt_info->stmt);
++      if (code == TRUNC_DIV_EXPR || code == TRUNC_MOD_EXPR)
++	{
++	  /* The Saturn target currently gives every integer vector statement
++	     unit cost in both VLA and VLS modes.  Keep the replacement neutral
++	     against that established baseline.  */
++	  if (stmt_cost == 1)
++	    {
++	      unsigned int estimated_elements = vect_nunits_for_cost (vectype);
++	      gcc_assert (estimated_elements > 0);
++	      stmt_cost = (param_riscv_saturn_int_div_issue_cost
++		   + estimated_elements
++		     * param_riscv_saturn_int_div_element_cost);
++	    }
++	}
++    }
++
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1259,0 +1260,8 @@
++-param=riscv-saturn-int-div-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_int_div_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement issue component for one Saturn vector integer DIV/REM statement, in GCC cost units.
++
++-param=riscv-saturn-int-div-element-cost=
++Common Joined UInteger Var(param_riscv_saturn_int_div_element_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Additional replacement cost per estimated element serviced by Saturn vector integer DIV/REM, in GCC cost units.
++
