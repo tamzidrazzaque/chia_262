@@ -1,0 +1,27 @@
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -973,7 +973,23 @@
+      sure that it is within the complete unrolling limit.  Even if the
+      number of iterations is small enough, the number of statements might
+      not be, which is why we need to estimate the number of statements too.  */
+-  unsigned int vls_vf = vect_vf_for_cost (loop_vinfo);
++  /* The current loop is the VLA candidate, but this heuristic estimates
++     how many iterations a fixed-width VLS candidate would execute.  Use the
++     target's minimum-width estimate for that VF, rather than its likely-VF
++     estimate for scalable costing: the latter can include extra scalable
++     capacity and undercount VLS iterations.  */
++  unsigned int vls_vf = vect_estimated_poly_value_for_cost
++    (LOOP_VINFO_VECT_FACTOR (loop_vinfo), POLY_VALUE_MIN);
++  if (vls_vf == 0)
++    /* Some targets may represent a scalable VF with no positive constant
++       lower bound.  Preserve the old estimate rather than divide by zero.  */
++    vls_vf = vect_vf_for_cost (loop_vinfo);
++  if (vls_vf == 0)
++    return;
++  if (dump_enabled_p ())
++    dump_printf_loc (MSG_NOTE, vect_location,
++		     "Estimated fixed-width VLS VF for unrolling = %u\n",
++		     vls_vf);
+   unsigned HOST_WIDE_INT unrolled_vls_niters
+     = LOOP_VINFO_INT_NITERS (loop_vinfo) / vls_vf;
+   if (unrolled_vls_niters > (unsigned int) param_max_completely_peel_times)

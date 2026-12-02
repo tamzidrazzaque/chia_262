@@ -1,0 +1,114 @@
+{
+  "experiment": "saturn-mode-aware-vls-unroll-v1",
+  "status": "local-codegen-and-correctness-screen-passed-no-hardware-timing",
+  "question": "Does estimating the VLS-unrolling threshold with the target minimum-width VF remove the current-profile Saturn VLS/VLA mode mismatch without changing tested Rocket code generation?",
+  "source": {
+    "benchmark": "examples/rocket_cost_model/microbench/arithmetic_autovec_boundary_v1/bench.c",
+    "sha256": "22e2eca775739536ef2ec855a3ba9607272d28f111dce2d2d4631612764b789f",
+    "modified_function": "riscv_vector::costs::record_potential_vls_unrolling",
+    "patch": "mode-aware-vls-unroll.patch",
+    "patch_sha256": "891c50d0ffd4ce29bfe81e0660ddb11174cbd30fe6f1f846cfd4f6da71bebd75",
+    "original_riscv_vector_costs_sha256": "8cd7b5f58fcdcbf8b7b13689faa9fafc15fa8adb8b4aec25f400baf9fb9e83bd",
+    "patched_riscv_vector_costs_sha256": "aaeaa0eaf7018e8de492951a150d09aa05480e3228d5da68a3a0f20f34646fe1"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0",
+    "base_pkgversion": "g1b306039a",
+    "candidate_pkgversion": "g1b306039a-vls-modeaware",
+    "target": "riscv64-unknown-linux-gnu",
+    "configuration": "disable-bootstrap, disable-multilib, C and LTO; lp64d; rv64gc default; ISA spec 20191213",
+    "candidate_xgcc_sha256": "8189c476ea25197c5ef695eb01c78f61e952f02d8dd072734abaed3250ef2446",
+    "candidate_cc1_sha256": "82698927d4e83c223029d9164a6907d7bea2f077211f4956b8224dfe096fe35c",
+    "flags": [
+      "-O3",
+      "-static",
+      "-march=rv64gcv",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-fopt-info-vec-all",
+      "-fdump-tree-vect-details"
+    ],
+    "tunes": [
+      "rocket",
+      "saturn-refv256d128"
+    ]
+  },
+  "hypothesis_and_change": {
+    "baseline": "The VLS-unrolling heuristic calls vect_vf_for_cost on a scalable candidate. Saturn's likely-VF hook returns coeff0+coeff1, while its fixed minimum-width VLS candidate uses the minimum-width VF. At int_div N=64 this estimates 16 VLS iterations instead of 32 and activates the default max-completely-peel-times=16 preference.",
+    "candidate": "Estimate the candidate VLS iteration count with vect_estimated_poly_value_for_cost(VF, POLY_VALUE_MIN). If the target gives zero, fall back to the prior likely estimate; if no positive VF is available, skip the heuristic. Emit the selected estimate in vectorizer diagnostics.",
+    "scope_note": "The hook is in the RISC-V vector cost path. The measured change occurs where the target minimum and likely estimates differ; generic Rocket's estimates coincide in the tested configuration. Other scalable-vector target configurations remain untested."
+  },
+  "matched_screen": {
+    "trip_counts": [
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "held_out_trip_count": 128,
+    "roles": [
+      "rocket",
+      "saturn-refv256d128"
+    ],
+    "candidate_compile_and_qemu_passes": 14,
+    "qemu": "QEMU 8.2.2, rv64 with V=true, VLEN=256, ELEN=64",
+    "candidate_qemu_output": "arithmetic-boundary: pass N=<trip count>",
+    "rocket_text_match_to_prior_control": {
+      "N=2,4,8,16,32,64": true
+    },
+    "saturn_hot_kernel_text_match_to_prior_control": {
+      "N=2,4,8,16": true,
+      "N=32": "All tested kernel functions match; main differs.",
+      "N=64": false
+    },
+    "saturn_n64_result": {
+      "old_mode": "VLS V16QI, VF2, vsetivli AVL=2, 32 loop iterations",
+      "new_mode": "VLA RVVM1DI, estimated VF4, runtime AVL; at QEMU VLEN256/e64/m1, VL=4 and 16 loop iterations",
+      "affected_kernel_functions": [
+        "fp_add",
+        "fp_mul",
+        "fp_fma",
+        "fp_chain4",
+        "int_add",
+        "int_mul",
+        "int_div"
+      ],
+      "candidate_rocket_and_saturn_elf_sha256": "436538e1c6bed22546b538fe51b2c98005b2712ff0ecc60b03fbc67bdda4e820",
+      "candidate_rocket_and_saturn_text_sha256": "c1afbf3fc0561b66d1e2a1d174b445524bbb73e9ecc051862e967745adde150c",
+      "old_saturn_elf_sha256": "d9bf75e36aa60e180660474515b9b2818587195c2a281761c3523a82d0f2e4fd",
+      "old_rocket_elf_sha256": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe"
+    },
+    "n128_holdout": "Both tunes compiled and passed QEMU correctness after the rule was frozen; no prior N=128 binary was used for calibration."
+  },
+  "cost_trace": {
+    "baseline_n64_saturn": {
+      "scalable_vf": 4,
+      "vls_candidate_vf": 2,
+      "heuristic_estimated_vls_iterations": 16,
+      "estimated_unrolled_vls_statements": 64,
+      "decision": "Preferring VLS loop because it can be unrolled"
+    },
+    "candidate_n64_saturn": {
+      "scalable_vf": 4,
+      "minimum_width_vls_vf": 2,
+      "estimated_vls_iterations": 32,
+      "max_completely_peel_times": 16,
+      "decision": "VLS unrolling heuristic is ineligible; VLA is selected"
+    },
+    "body_costs_unchanged": {
+      "vector_load_cost": 1,
+      "vector_division_cost": 1,
+      "vector_store_cost": 1,
+      "note": "Each shown data operation retains its existing GCC unit cost. The VLA and VLS aggregate loop costs differ by path; this experiment adds no opcode-specific DIV/REM service cost."
+    }
+  },
+  "limitations": [
+    "QEMU establishes functional correctness only, not Saturn performance.",
+    "No FireSim run or target-cycle measurement was performed.",
+    "For N=64, the mode change affects all seven benchmark kernels, not only DIV; the result is a broad VLS/VLA heuristic correction rather than a DIV-specific cost experiment.",
+    "The candidate has a distinct compiler pkgversion and binary hashes from historical builds. Rocket instruction-section identity and the N=64 candidate tune-pair ELF identity were checked; this is not a byte-for-byte whole-toolchain reproduction."
+  ],
+  "private_artifacts": "/scratch/trazzaque/Corey/gcc-vls-modeaware-candidate-20261202"
+}

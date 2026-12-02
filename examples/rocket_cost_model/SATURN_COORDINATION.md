@@ -419,3 +419,31 @@ if an exact admitted image path becomes available. Keep `s242` plus a memory
 case held out. Any future target run needs a newly admissible exact
 image/stage path and fresh exclusive preflight; do not weaken the reviewed
 guard or substitute artifacts.
+
+#### Latest continuation state (14:53 UTC, 2026-12-02)
+
+- Local mode-aware VLS-unroll prototype is complete in
+  [`saturn-mode-aware-vls-unroll-v1`](candidates/saturn-mode-aware-vls-unroll-v1/README.md).
+  It changes the VLS-unroll iteration estimate to the target `POLY_VALUE_MIN`
+  vectorization factor, with a zero-safe fallback/skip. The source patch,
+  evidence JSON, and review caveats are saved in that candidate directory.
+- The isolated GCC 15.1 build and 14 matched Rocket/Saturn tune binaries
+  passed build and QEMU correctness for N=2,4,8,16,32,64 and held-out N=128.
+  At N=64, Saturn now estimates VLS VF2 (32 iterations, above the default
+  peel limit 16), selects VLA instead of fixed VLS, and generates runtime-AVL
+  loops. This changes all seven kernel functions in the boundary microbench;
+  it is a broad mode-selection effect, not a DIV-only change. Rocket `.text`
+  matches its prior control at N=2–64; the two candidate N=64 tune-role ELFs
+  are identical. There are no target cycles or performance claims yet.
+- Private compiler outputs, vectorizer dumps, QEMU logs and assembly are on
+  scratch under
+  `/scratch/trazzaque/Corey/gcc-vls-modeaware-candidate-20261202/`.
+  The original shared GCC source/build, FPGA artifacts and worker state were
+  not modified. One initial isolated configure/build attempt failed because
+  the generated ISL include directory was missing; the corrected build passed.
+- Next: request a fresh read-only worker admission/preflight through the
+  designated hardware coordinator. If an exact accepted image and invocation-
+  cycle collection path are available, run one matched Saturn control/candidate
+  pilot; otherwise continue local mode/cost traces and keep this candidate
+  unevaluated. Do not start a DIV cost coefficient experiment until the
+  mode-selection candidate has target feedback or a clear admission blocker.
