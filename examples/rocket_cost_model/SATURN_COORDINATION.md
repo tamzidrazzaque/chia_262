@@ -10,6 +10,37 @@ technical roadmap.
 
 ## Source of truth
 
+### Latest update (Dec 2, 2026, 18:31 UTC)
+
+- The DIV/REM compiler sensitivity campaign is complete as a local decision
+  screen: neutral defaults match parent `.text` at N=2–128, and all 70
+  issue/element profiles pass QEMU. It remains uncalibrated; no nonzero
+  coefficient has been selected and historical DIV/REM hardware cycles were
+  not converted into GCC cost units.
+- A distinct generic-C target-cycle pilot is prepared from the fixed v1 DIV/REM
+  kernels. It admits five QEMU-validated, code-distinct static ELFs: scalar
+  control, neutral Saturn parent, issue=4, element=2, and element=3. The bundle
+  manifest SHA-256 is `489e3b6d…`; exact ELF hashes and commands are in
+  `microbench/generic_c_lane_v1/integer-divrem-cost-sensitivity-v1.json`.
+  The timed harness performs pre/post correctness oracles, 40 rows per role,
+  alternating raw/control order, and treats raw `rdcycle` as primary while
+  retaining subtraction as diagnostic only. QEMU cycle values are not
+  performance evidence. Hardware counter semantics remain unverified.
+- The local generic-C adapter suite passes 23 tests, and `verify_bundle()`
+  confirms the scratch bundle against the fixed manifest. The designated
+  hardware coordinator is verifying the current commit on the manager and
+  preparing a fresh unique stage plus read-only preflight on worker 1. No image
+  construction, task dispatch, or hardware timing has occurred for this pilot.
+  Do not retry the consumed VLS/TSVC stages or modify accepted platform
+  artifacts.
+- A bounded guest comparison is recorded in
+  `hardware_review/guest-construction-diff-20261202.md`: failed VLS/s116 and
+  generic-C lanes share the accepted base platform artifacts; their task
+  overlays differ. The generic-C route has reached kernel execution in the
+  stride-176 experiment, while the cause of pre-workload panics is unresolved.
+  Reuse that generic-C FireMarshal base/entrypoint for new distinct kernels;
+  do not retry failed VLS/s116 configurations or broaden this into RTL work.
+
 ### Latest update (Dec 2, 2026, 17:30 UTC)
 
 - The one fresh arithmetic-boundary pilot is complete and invalid as a

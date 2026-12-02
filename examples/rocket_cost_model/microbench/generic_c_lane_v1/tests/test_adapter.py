@@ -271,6 +271,42 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "row count"):
             adapter.validate_cycle_stdout("\n".join(lines), manifest)
 
+    def valid_integer_divrem_stdout(self, manifest=None):
+        manifest = manifest or adapter.fixed_manifest("integer-divrem-cost-sensitivity-v1")
+        out = io.StringIO()
+        out.write("\n".join(manifest["correctness"]["prefix_lines"]) + "\n")
+        writer = csv.writer(out, lineterminator="\n")
+        kernels = manifest["measurement"]["kernels"]
+        calls = manifest["measurement"]["calls_per_sample"]
+        for sample in range(manifest["measurement"]["trials_per_kernel"]):
+            for offset in range(len(kernels)):
+                index = (offset + sample) % len(kernels)
+                raw, control = 10000 + sample + index, 500
+                writer.writerow([kernels[index], sample, (sample + index) & 1,
+                                 calls, raw, control, raw - control])
+        out.write("POST_ORACLE|pass\n")
+        return out.getvalue()
+
+    def test_integer_divrem_fixed_contract_and_stdout(self):
+        manifest = adapter.fixed_manifest("integer-divrem-cost-sensitivity-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]),
+                         {"scalar-control", "parent", "issue4", "element2", "element3"})
+        parsed = adapter.validate_cycle_stdout(self.valid_integer_divrem_stdout(), manifest)
+        self.assertEqual(parsed["row_count"], 40)
+        self.assertTrue(parsed["raw_cycles_primary"])
+        self.assertTrue(parsed["adjusted_cycles_diagnostic_only"])
+        for malformed in (
+                self.valid_integer_divrem_stdout().replace("POST_ORACLE|pass\n", ""),
+                self.valid_integer_divrem_stdout().replace(
+                    "u32_div_single,0,0,512", "wrong_kernel,0,0,512", 1),
+                self.valid_integer_divrem_stdout().replace(
+                    "10000,500,9500", "0,500,-500", 1)):
+            with self.subTest(malformed=malformed[-60:]), self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(malformed, manifest)
+        runner = adapter._runner({"workload_id": "integer-divrem-cost-sensitivity-v1"})
+        self.assertEqual(runner.count("./program"), len(manifest["variants"]))
+
     def test_tsvc_fixed_contract_and_runner_are_narrow(self):
         manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

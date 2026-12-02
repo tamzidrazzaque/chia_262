@@ -23,3 +23,25 @@ Compile with a fixed `-DN`, `-O3 -march=rv64gcv -mabi=lp64d
 should keep issue cost at its neutral value 1 while varying the DIV/REM
 element cost, retaining vectorizer dumps and assembly. QEMU is functional
 validation only; target timing requires an admitted FireSim run.
+
+## Target-cycle pilot build
+
+[`timed_bench.c`](timed_bench.c) wraps these kernels in the existing generic-C
+`rdcycle` measurement pattern: one shared `noipa` indirect-call loop is used for
+both each treatment and an empty-call control, with fences around counter reads.
+It reports raw cycles as primary and control-subtracted cycles as diagnostic
+only. It performs the full correctness oracle before timing and a second oracle
+after timing. QEMU validates functionality and transcript shape; its cycle
+values are not performance data, and the manifest keeps hardware cycle
+semantics marked unverified.
+
+The fixed pilot contract is
+[`integer-divrem-cost-sensitivity-v1.json`](../generic_c_lane_v1/integer-divrem-cost-sensitivity-v1.json).
+At N=8 it admits five distinct static ELFs: scalar control, neutral Saturn
+parent (`issue=1, element=0`), issue-only (`issue=4, element=0`), and
+per-element settings 2 and 3. These points were selected because the local
+sensitivity matrix shows distinct generated code. They are exploratory model
+settings, not fitted coefficients. Each binary measures four single DIV/REM
+kernels and four independent-pair/dependent-chain kernels for five trials of
+512 calls. Singles are the calibration set; the pair and chain kernels are held
+out to observe generalization.

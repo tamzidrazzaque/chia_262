@@ -1,0 +1,165 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "integer-divrem-cost-sensitivity-v1",
+  "target": {
+    "arch": "rv64gcv",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "kernel_source": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+    "kernel_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+    "timed_harness": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench.c",
+    "timed_harness_sha256": "8d84ddc9b2dde94e280abd4e133f66b0e4d4bcae9680b1814a0e457621b5dc11"
+  },
+  "compiler": {
+    "version": "riscv64-unknown-linux-gnu-gcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "binary_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DN=8",
+      "-DTIMING_ITERS=512",
+      "-DTIMING_REPEATS=5"
+    ],
+    "role_flags": {
+      "scalar-control": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ],
+      "parent": [
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=0"
+      ],
+      "issue4": [
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-int-div-issue-cost=4",
+        "--param=riscv-saturn-int-div-element-cost=0"
+      ],
+      "element2": [
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=2"
+      ],
+      "element3": [
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=3"
+      ]
+    }
+  },
+  "correctness": {
+    "prefix_lines": [
+      "integer-divrem-cost: pass N=8 checksum=00000002bd2153ec",
+      "PASS integer-divrem-cycle-v1,N=8",
+      "kernel,sample,order,iters,raw_cycles,control_cycles,adjusted_cycles"
+    ],
+    "post_timing_oracle": "POST_ORACLE|pass",
+    "n": 8,
+    "exit_status": 0,
+    "same_oracle_all_roles": true
+  },
+  "qemu_validation": {
+    "version": "8.2.2",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "passed_variants": [
+      "scalar-control",
+      "parent",
+      "issue4",
+      "element2",
+      "element3"
+    ],
+    "performance_data": false
+  },
+  "measurement": {
+    "protocol": "integer-divrem-cost-sensitivity-v1",
+    "counter": "rdcycle",
+    "calls_per_sample": 512,
+    "trials_per_kernel": 5,
+    "kernels": [
+      "u32_div_single",
+      "u32_rem_single",
+      "u64_div_single",
+      "u64_rem_single",
+      "u32_div_pair_independent",
+      "u64_div_pair_independent",
+      "u32_div_chain",
+      "u64_div_chain"
+    ],
+    "alternating_control_order": true,
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "hardware_cycle_semantics_verified": false,
+    "csv_columns": [
+      "kernel",
+      "sample",
+      "order",
+      "iters",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles"
+    ]
+  },
+  "runner_contract": {
+    "commands": {}
+  },
+  "variants": {
+    "scalar-control": {
+      "path": "programs/scalar-control",
+      "elf_sha256": "2bf0623aa58443a74e5adf393336f07142c590409ce8eb3f636af4f90eba434b",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "rv64gc, Rocket tune",
+      "description": "RV64GC scalar compiler control; auto vectorization and SLP disabled",
+      "qemu_transcript_sha256": "97b38307c5b215b3bbe560f9a24e64debab3fec459f3ca6defe53d001e35fa78"
+    },
+    "parent": {
+      "path": "programs/parent",
+      "elf_sha256": "a06d9f14b27de98cac6eb15260cb2a771d1dc9381395d5ae8d485beafd1865c5",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "issue=1, element=0",
+      "description": "Saturn tune, neutral DIV/REM replacement parameters; .text-equivalent to the parent compiler",
+      "qemu_transcript_sha256": "06ae75de594afa439b6d4b3ba49ca6564ac649c23583e005b14ac5bb96dcaa52"
+    },
+    "issue4": {
+      "path": "programs/issue4",
+      "elf_sha256": "cf2b1d9ed046c7e11eb0edafbe84d8cd8d7b2f4226cb3fda67b901c990da54ff",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "issue=4, element=0",
+      "description": "Saturn tune, issue-only sensitivity",
+      "qemu_transcript_sha256": "29a932f4bb316fc317a14987751ed0736fcf737dbe3fd154580e5416e6366ca3"
+    },
+    "element2": {
+      "path": "programs/element2",
+      "elf_sha256": "50dc61831d1037bb367a81a68864e4f6705adcd43c160af0ac00011895542600",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "issue=1, element=2",
+      "description": "Saturn tune, moderate per-estimated-element sensitivity",
+      "qemu_transcript_sha256": "2d40aa5a85f3813f4896d3eb759951ad1fc1940f3564956f1c8728999effcb8d"
+    },
+    "element3": {
+      "path": "programs/element3",
+      "elf_sha256": "3c3d5affc388a978667751d61a7a254464ddeb3b7eccfbffd1adba54d1963c53",
+      "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "compiler_profile": "issue=1, element=3",
+      "description": "Saturn tune, higher per-estimated-element sensitivity",
+      "qemu_transcript_sha256": "94b220f92f158a65086807f7af21b7a52dd734189b838d6af7abd2f804145cfa"
+    }
+  }
+}

@@ -36,6 +36,7 @@ MANIFEST_PATHS = {
     "reduction-cycle-v1": HERE / "reduction-cycle-v1.json",
     "memory-stride176-cycle-v1": HERE / "memory-stride176-cycle-v1.json",
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
+    "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
@@ -63,6 +64,11 @@ TSVC_ACTIVE_STAGE_IDS = (
     "saturn-generic-c-c879884bcaefa91e5de3560c",
 )
 SIM_PASS = re.compile(r"\*\*\* PASSED \*\*\* after ([0-9]+) cycles")
+DIVREM_KERNELS = ("u32_div_single", "u32_rem_single", "u64_div_single", "u64_rem_single",
+                  "u32_div_pair_independent", "u64_div_pair_independent",
+                  "u32_div_chain", "u64_div_chain")
+DIVREM_COLUMNS = ("kernel", "sample", "order", "iters", "raw_cycles",
+                  "control_cycles", "adjusted_cycles")
 REDUCTION_KERNELS = ("reduce_sum", "scalar_transfer_sum")
 KERNELS = REDUCTION_KERNELS  # retained for callers of the v1 reduction contract
 REDUCTION_COLUMNS = ("kernel", "trial", "repetitions", "raw_cycles", "control_cycles",
@@ -275,6 +281,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     manifest = validate_manifest(manifest)
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         return _validate_arithmetic_boundary_stdout(text, manifest)
+    if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v1":
+        return _validate_integer_divrem_stdout(text, manifest)
     if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
                                     "tsvc-s31111-cycle-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
@@ -338,6 +346,50 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         normalized.append(record)
     return {"rows": normalized, "row_count": len(normalized), "raw_cycles_primary": True,
             "adjusted_cycles_diagnostic_only": True}
+
+
+def _validate_integer_divrem_stdout(text: str, manifest: dict) -> dict:
+    """Validate the fixed DIV/REM timing transcript, oracle and complete row matrix."""
+    lines = text.splitlines()
+    prefix = tuple(manifest["correctness"]["prefix_lines"])
+    if len(lines) < len(prefix) + 1 or tuple(lines[:len(prefix)]) != prefix:
+        raise ValueError("integer DIV/REM correctness/protocol header differs from fixed contract")
+    if lines[-1] != "POST_ORACLE|pass":
+        raise ValueError("integer DIV/REM post-timing oracle did not pass")
+    measurement = manifest["measurement"]
+    columns = tuple(measurement["csv_columns"])
+    kernels = tuple(measurement["kernels"])
+    trials = measurement["trials_per_kernel"]
+    calls = measurement["calls_per_sample"]
+    expected = []
+    for sample in range(trials):
+        for offset in range(len(kernels)):
+            index = (offset + sample) % len(kernels)
+            expected.append((kernels[index], sample, (sample + index) & 1))
+    rows = list(csv.DictReader(lines[len(prefix) - 1:-1]))
+    if len(rows) != len(expected):
+        raise ValueError("integer DIV/REM row count differs from fixed protocol")
+    normalized = []
+    for row, (kernel, sample, order) in zip(rows, expected, strict=True):
+        if set(row) != set(columns):
+            raise ValueError("integer DIV/REM CSV columns differ from fixed contract")
+        if (row["kernel"] != kernel or row["sample"] != str(sample)
+                or row["order"] != str(order) or row["iters"] != str(calls)):
+            raise ValueError("integer DIV/REM row order or configuration is invalid")
+        try:
+            raw = int(row["raw_cycles"])
+            control = int(row["control_cycles"])
+            adjusted = int(row["adjusted_cycles"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("integer DIV/REM cycle field is malformed") from exc
+        if raw <= 0 or control <= 0 or adjusted != raw - control:
+            raise ValueError("integer DIV/REM cycle arithmetic is inconsistent")
+        normalized.append({"kernel": kernel, "sample": sample, "order": order,
+                           "calls": calls, "raw_cycles": raw,
+                           "control_cycles": control, "adjusted_cycles": adjusted})
+    return {"correctness_line": prefix[0], "post_oracle": True,
+            "rows": normalized, "row_count": len(normalized),
+            "raw_cycles_primary": True, "adjusted_cycles_diagnostic_only": True}
 
 
 def _validate_arithmetic_boundary_stdout(text: str, manifest: dict) -> dict:
@@ -858,6 +910,17 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                                         rel_tol=1e-7, abs_tol=1e-12)
                            for value in checksums[1:])):
             raise ValueError("s31111 role full-array checksums differ")
+    if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v1":
+        records = list(results.values())
+        if len(records) != len(manifest["variants"]):
+            raise ValueError("DIV/REM role count differs from fixed contract")
+        if (not all(record["post_oracle"] for record in records)
+                or len({record["correctness_line"] for record in records}) != 1):
+            raise ValueError("DIV/REM roles did not pass the same pre/post correctness oracle")
+        row_ids = [[(row["kernel"], row["sample"], row["order"], row["calls"])
+                    for row in record["rows"]] for record in records]
+        if any(ids != row_ids[0] for ids in row_ids[1:]):
+            raise ValueError("DIV/REM roles have unmatched timing rows")
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         records = list(results.values())
         if len(records) != 2 or len({record["correctness_line"] for record in records}) != 1:

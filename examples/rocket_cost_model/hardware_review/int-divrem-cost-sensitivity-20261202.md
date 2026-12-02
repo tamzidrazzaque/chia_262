@@ -124,3 +124,25 @@ reachability control, not part of the vector DIV calibration set.
 All temporary assemblies, vectorizer dumps, executable profiles and complete
 QEMU transcripts remain on scratch under `divrem-kernel-sensitivity-20261202/`
 and `divrem-parent-neutral-suite-20261202/`; no licensed SPEC content is used.
+
+## Prepared target-cycle pilot (not yet measured)
+
+A separate fixed N=8 timing build now uses the same kernels and scalar oracle.
+Its exact source, compiler, flags, transcript contract and five distinct ELF
+hashes are frozen in
+[`integer-divrem-cost-sensitivity-v1.json`](../microbench/generic_c_lane_v1/integer-divrem-cost-sensitivity-v1.json).
+The roles are scalar control, neutral Saturn parent, issue-only 4, and element
+costs 2 and 3. These are sensitivity points chosen for code-generation
+differences; none is asserted to be faster. Four independent-operation or
+dependent-chain cases are held out from the single-op calibration cases.
+
+The timing wrapper uses one non-specialized indirect-call loop for treatment
+and empty control, fences around `rdcycle`, alternating control order, and a
+fresh oracle both before and after timing. It records five samples of 512 calls
+for each of eight cases. Raw target cycles remain primary; subtracting the
+empty control is diagnostic only because subtraction may distort small
+differences. All five binaries and the transcript protocol pass QEMU
+functional validation, but QEMU cycle counts are not timing evidence and
+hardware `rdcycle` semantics have not yet been independently verified.
+The bundle passes offline hash/allowlist verification. Manager-side staging
+and fresh preflight are pending; there are no target measurements yet.
