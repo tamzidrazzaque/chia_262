@@ -11,6 +11,20 @@ from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter
 
 
 class GenericCLaneTests(unittest.TestCase):
+    def test_tsvc_retry_allowlist_is_exact_and_bounded(self):
+        prior = adapter.TSVC_RETRY_PRIOR_STAGE_ID
+        current = "saturn-generic-c-" + "f" * 24
+        self.assertEqual(
+            adapter.stage_workload_allowlist("tsvc-s116-cycle-v1", current),
+            [adapter.RETAINED_GENERIC_WORKLOAD, prior, current])
+        self.assertEqual(
+            adapter.stage_workload_allowlist("memory-stride176-cycle-v1"),
+            [adapter.RETAINED_GENERIC_WORKLOAD])
+        with self.assertRaisesRegex(ValueError, "canonical generic workload"):
+            adapter.stage_workload_allowlist("tsvc-s116-cycle-v1", "saturn-generic-c-anything")
+        with self.assertRaisesRegex(ValueError, "not admitted"):
+            adapter.stage_workload_allowlist("saturn-generic-c-unreviewed")
+
     def test_platform_status_allows_only_this_generic_install(self):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
         admitted = "saturn-generic-c-" + "a" * 24
@@ -40,6 +54,18 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source pin/status"):
             validate_source_status("?? deploy/workloads/saturn-generic-c-" + "e" * 24 + ".json\n",
                                    "sims/firesim", allowed_workload=[admitted, retained])
+        prior = adapter.TSVC_RETRY_PRIOR_STAGE_ID
+        candidate = "saturn-generic-c-" + "f" * 24
+        exact = [adapter.RETAINED_GENERIC_WORKLOAD, prior, candidate]
+        validate_source_status(
+            "?? deploy/workloads/" + adapter.RETAINED_GENERIC_WORKLOAD + ".json\n"
+            "?? deploy/workloads/" + prior + ".json\n"
+            "?? deploy/workloads/" + candidate + ".json\n",
+            "sims/firesim", allowed_workload=exact)
+        with self.assertRaisesRegex(ValueError, "source pin/status"):
+            validate_source_status(
+                "?? deploy/workloads/saturn-generic-c-" + "9" * 24 + ".json\n",
+                "sims/firesim", allowed_workload=exact)
         with self.assertRaisesRegex(ValueError, "invalid admitted generic"):
             validate_source_status("", "sims/firesim", allowed_workload=[admitted, "other"])
         # Keep exactly manager-observed SPEC descriptors and reject an
@@ -244,8 +270,13 @@ class GenericCLaneTests(unittest.TestCase):
                        "manifest_sha256": adapter.sha256(manifest_path),
                        "elf_sha256": {k: v["elf_sha256"] for k, v in manifest["variants"].items()}}
             with mock.patch.object(adapter, "verify_bundle", return_value=receipt), \
-                 mock.patch.object(adapter, "verify_platform", return_value=site):
+                 mock.patch.object(adapter, "verify_platform", return_value=site) as platform_mock:
                 plan = adapter.stage(bundle, platform, root / "stage")
+            stage_ids = adapter.stage_workload_allowlist(manifest["workload_id"])
+            calls = platform_mock.call_args_list
+            self.assertEqual(calls[0].kwargs["allowed_workload"], stage_ids)
+            self.assertEqual(calls[1].kwargs["allowed_workload"], stage_ids + [plan["name"]])
+            self.assertEqual(len(calls), 2)
             staged_bundle = root / "stage/overlay/root/saturn-generic-c/bundle"
             self.assertEqual({p.relative_to(staged_bundle).as_posix()
                               for p in (staged_bundle / "programs").iterdir()},
@@ -333,8 +364,9 @@ class GenericCLaneTests(unittest.TestCase):
             platform_sha = "b" * 64
             identity = {"workload_id": "memory-stride176-cycle-v1",
                         "platform_sha256": platform_sha, "sample": 0}
+            stage_name = "saturn-generic-c-" + "f" * 24
             plan = {"schema": "saturn-generic-c-stage-v1", "state": "staged-only-not-constructed",
-                    "image_id": "f" * 64, "name": "saturn-generic-c-test",
+                    "image_id": "f" * 64, "name": stage_name,
                     "identity": identity, "worker_id": worker,
                     "platform_path": "/private/platform-lock.json",
                     "expected_bootbinary_sha256": "c" * 64,
@@ -342,7 +374,7 @@ class GenericCLaneTests(unittest.TestCase):
             plan_path = stage / "plan.json"
             plan_path.write_text(json.dumps(plan, indent=2) + "\n")
             rootfs, accepted_bootbinary = root / "rootfs.ext4", root / "base-boot.bin"
-            workload_bootbinary = root / "images" / "saturn-generic-c-test" / "saturn-generic-c-test-bin"
+            workload_bootbinary = root / "images" / stage_name / (stage_name + "-bin")
             workload_bootbinary.parent.mkdir(parents=True)
             rootfs.write_bytes(b"rootfs")
             accepted_bootbinary.write_bytes(b"accepted boot bytes")
@@ -439,8 +471,9 @@ class GenericCLaneTests(unittest.TestCase):
                     "worker_id": worker, "agfi": adapter.AGFI,
                     "driver_sha256": adapter.DRIVER_SHA, "vlen_bits": 256, "dlen_bits": 128,
                     "sample": 0, "nonce": "synthetic-test"}
+        stage_name = "saturn-generic-c-" + "f" * 24
         plan = {"schema": "saturn-generic-c-stage-v1", "state": "staged-only-not-constructed",
-                "image_id": "f" * 64, "name": "saturn-generic-c-test",
+                "image_id": "f" * 64, "name": stage_name,
                 "identity": identity,
                 "bundle": {"schema": "saturn-generic-c-intake-v1",
                     "workload_id": manifest["workload_id"], "manifest_sha256": "d" * 64,

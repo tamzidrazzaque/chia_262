@@ -42,12 +42,27 @@ RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
 # generated FireMarshal workload directory. Admit only this exact ID alongside
 # the current stage; do not broaden source-status checks to arbitrary names.
 RETAINED_GENERIC_WORKLOAD = "saturn-generic-c-cb34220b7c28cc2da0fd893c"
+TSVC_RETRY_PRIOR_STAGE_ID = "saturn-generic-c-94bde4a9e22932a054a016be"
 SIM_PASS = re.compile(r"\*\*\* PASSED \*\*\* after ([0-9]+) cycles")
 REDUCTION_KERNELS = ("reduce_sum", "scalar_transfer_sum")
 KERNELS = REDUCTION_KERNELS  # retained for callers of the v1 reduction contract
 REDUCTION_COLUMNS = ("kernel", "trial", "repetitions", "raw_cycles", "control_cycles",
                      "adjusted_cycles", "raw_cycles_per_call", "adjusted_cycles_per_call")
 CSV_COLUMNS = REDUCTION_COLUMNS  # retained for callers of the v1 reduction contract
+
+
+def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:
+    """Admit only retained generic state and the exact TSVC retry stage IDs."""
+    if workload_id not in MANIFEST_PATHS:
+        raise ValueError("workload is not admitted by the generic C lane")
+    allowed = [RETAINED_GENERIC_WORKLOAD]
+    if workload_id == "tsvc-s116-cycle-v1":
+        allowed.append(TSVC_RETRY_PRIOR_STAGE_ID)
+    if current_name is not None:
+        if not re.fullmatch(r"saturn-generic-c-[0-9a-f]{24}", current_name):
+            raise ValueError("current stage ID is not a canonical generic workload name")
+        allowed.append(current_name)
+    return allowed
 
 
 def sha256(path: Path) -> str:
@@ -301,8 +316,10 @@ def generic_guard(directory: Path, task: str):
         raise ValueError("unsupported generic native manager task")
     out = Path(directory).resolve()
     plan = verify_stage(out)
-    site = verify_platform(Path(plan["platform_path"]),
-                           allowed_workload=[RETAINED_GENERIC_WORKLOAD, plan["name"]])
+    site = verify_platform(
+        Path(plan["platform_path"]),
+        allowed_workload=stage_workload_allowlist(
+            plan["identity"]["workload_id"], plan["name"]))
     image = _strict_json(out / "image-receipt.json")
     preflight = _strict_json(out / "preflight.json")
     if (image.get("image_id") != plan["image_id"]
@@ -438,7 +455,10 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     if type(sample) is not int or sample < 0:
         raise ValueError("sample must be a nonnegative integer")
     bundle_receipt = verify_bundle(bundle)
-    site = verify_platform(platform_path, allowed_workload=RETAINED_GENERIC_WORKLOAD)
+    manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
+    site = verify_platform(
+        platform_path,
+        allowed_workload=stage_workload_allowlist(manifest["workload_id"]))
     if (site["artifacts"]["driver"]["sha256"] != DRIVER_SHA
             or site["worker_id"] not in {"i-06397d31ea48ce801", "i-004583aa06559da95"}):
         raise ValueError("platform is outside the accepted two-worker Saturn lane")
@@ -447,7 +467,6 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     if output == repo_root or repo_root in output.parents:
         raise ValueError("generated stage must be outside the source checkout")
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
-    manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
     identity = {
         "schema": "saturn-generic-c-run-v1", "workload_id": manifest["workload_id"],
         "manifest_sha256": bundle_receipt["manifest_sha256"],
@@ -458,6 +477,10 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     script = _runner(identity)
     image_id = hashlib.sha256((canonical(identity) + hashlib.sha256(script.encode()).hexdigest()).encode()).hexdigest()
     name = "saturn-generic-c-" + image_id[:24]
+    if manifest["workload_id"] == "tsvc-s116-cycle-v1":
+        verify_platform(
+            platform_path,
+            allowed_workload=stage_workload_allowlist(manifest["workload_id"], name))
     overlay = output / "overlay/root/saturn-generic-c"
     (overlay / "bundle/programs").mkdir(parents=True)
     shutil.copyfile(Path(bundle) / "manifest.json", overlay / "bundle/manifest.json")
@@ -550,8 +573,10 @@ def verify_stage(directory: Path) -> dict:
     """Offline integrity check for a staged descriptor; no FireMarshal command."""
     directory = Path(directory).resolve()
     plan = _strict_json(directory / "plan.json")
-    site = verify_platform(Path(plan["platform_path"]),
-                           allowed_workload=[RETAINED_GENERIC_WORKLOAD, plan["name"]])
+    site = verify_platform(
+        Path(plan["platform_path"]),
+        allowed_workload=stage_workload_allowlist(
+            plan["identity"]["workload_id"], plan["name"]))
     if plan.get("state") != "staged-only-not-constructed":
         raise ValueError("generic lane stage must not claim image construction")
     if (_file_hashes(directory / "overlay") != plan["overlay_sha256"]
