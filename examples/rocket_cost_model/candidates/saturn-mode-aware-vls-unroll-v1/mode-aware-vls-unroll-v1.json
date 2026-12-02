@@ -81,7 +81,12 @@
       "candidate_rocket_and_saturn_elf_sha256": "436538e1c6bed22546b538fe51b2c98005b2712ff0ecc60b03fbc67bdda4e820",
       "candidate_rocket_and_saturn_text_sha256": "c1afbf3fc0561b66d1e2a1d174b445524bbb73e9ecc051862e967745adde150c",
       "old_saturn_elf_sha256": "d9bf75e36aa60e180660474515b9b2818587195c2a281761c3523a82d0f2e4fd",
-      "old_rocket_elf_sha256": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe"
+      "old_rocket_elf_sha256": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe",
+      "microarchitecture_expectation": {
+        "e64_arithmetic": "At VLEN256 with DLEN128, VL2 nominally uses one execution group per vector operation; VL4 uses two. Across 64 elements, the nominal demand remains 32 group slots per arithmetic operation while loop iterations halve from 32 to 16.",
+        "iterative_division": "The vector DIV unit services elements iteratively, so fewer vector instructions do not imply fewer per-element divide cycles.",
+        "loop_overhead": "VLS sets VL once outside the loop; VLA emits vsetvli inside each iteration and adds dynamic-VL pointer/remaining-count work. This may offset reduced branch/operation count."
+      }
     },
     "n128_holdout": "Both tunes compiled and passed QEMU correctness after the rule was frozen; no prior N=128 binary was used for calibration.",
     "candidate_elf_sha256": {

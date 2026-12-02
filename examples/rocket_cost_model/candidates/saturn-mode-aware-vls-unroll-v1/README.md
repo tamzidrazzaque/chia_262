@@ -42,8 +42,14 @@ the rule was frozen.
 The mode change gives fewer vector-loop iterations at N=64, but it does not
 establish lower hardware cycles. A VL4 DIV still services four elements, and
 Saturn's vector DIV path is iterative; reduced instruction/branch count may
-not translate into a proportional cycle reduction. No FireSim task was
-launched and no performance claim is made.
+not translate into a proportional cycle reduction. For ordinary e64 arithmetic,
+VL2 gives one 128-bit execution group per vector operation, while VL4 needs two;
+over 64 elements the nominal group demand is therefore unchanged (32 groups)
+while the loop body executes half as many times. The VLS form sets VL once
+before its loop; the VLA form issues `vsetvli` inside each iteration and has
+additional dynamic-VL/pointer bookkeeping. These effects can offset the reduced
+branch/operation count. No FireSim task was launched and no performance claim
+is made.
 
 ## Build and evidence
 

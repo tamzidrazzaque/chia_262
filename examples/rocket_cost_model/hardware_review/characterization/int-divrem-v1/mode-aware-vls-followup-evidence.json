@@ -3,10 +3,10 @@
   "evidence": [
     {
       "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/mode-aware-vls-prototype-20261202.json",
-      "sha256": "374460a9eca9f12fd8126b07762579c8f545872790d6ac25b293904e10978015",
+      "sha256": "33536ca94c3db4b3729e3b905911bfb50ba941ad0477bd74f7a189fd1dcff44f",
       "kind": "compiler-dump",
-      "observation": "The patched GCC prototype changes Saturn N=64 from VLS VF2/AVL2 to VLA runtime AVL, and all 14 local Rocket/Saturn builds pass QEMU.",
-      "uncertainty": "No target cycles were collected; all seven kernels change mode together, so this does not isolate DIV latency or prove a performance benefit."
+      "observation": "The patched GCC prototype changes Saturn N=64 from VLS VF2/AVL2 to VLA runtime AVL. All 14 local Rocket/Saturn builds pass QEMU. VL4 halves loop iterations versus VL2 but nominal DLEN128 group demand per element is unchanged, and vsetvli moves inside the loop.",
+      "uncertainty": "No target cycles were collected; all seven kernels change mode together, dynamic setup may offset fewer iterations, and this does not isolate DIV latency or prove performance."
     },
     {
       "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
