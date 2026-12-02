@@ -14,7 +14,7 @@ technical roadmap.
 - Primary worktree: `/tmp/saturn-canonical` (created from the published
   canonical branch on 2026-12-01; the earlier path named below is not
   registered in this checkout)
-- Canonical HEAD before this status update: `0b8de5b` on `origin/codex/saturn-cost-model-implementation`. The s2102 attempt is closed as a bounded timeout with guest-runner outcome unknown; s31111 and any fresh generic-C image are blocked by the missing exact FireMarshal base artifact and the reviewed build guard. No hardware task was launched for the s114 work in this update.
+- Canonical HEAD at the start of this update: `065f7de` on `origin/codex/saturn-cost-model-implementation`; the worktree was clean and remote matched. Current live status was refreshed by the designated coordinator on Dec 2: no task or reservation is active. Worker 2 passed fresh read-only preflight on a clean isolated source lock; worker 1 is idle but formal source verification still rejects 482 untracked generated descriptor/README paths in the original checkout. Both workers report the accepted AGFI/driver/shell/SDK. s116 has no matching process and remains closed. The latest user direction authorizes one new bounded s2102 comparison with existing prepared artifacts if exact image/stage and per-role collection gates pass; its prior timeout remains a separate failed attempt. s31111 target image construction remains blocked by missing exact `br.bb66.img` and the reviewed guard; do not substitute or weaken it.
 - Remote status at worktree creation: `origin/codex/saturn-cost-model-implementation`
   equaled canonical HEAD. Commit and push new reviewed work from this worktree.
 - Published predecessor: `origin/research/rocket-vector-cost-model` at
@@ -73,9 +73,9 @@ untouched; re-audit them before future consolidation.
 | Compiler-kernel mixed suite | Corrected C division check passes QEMU. A matched existing GCC emits different reduction loops: Rocket uses scalable runtime AVL; Saturn uses fixed `e64,m1` AVL=2. GCC trace reports the first Saturn two-lane candidate is not profitable (`vector cost 4 / scalar cost 2 >= VF 2`), then emits a fixed-width SLP fallback. Scalar control now disables loop-to-`memcpy` formation. | Use the new seven-trial, 2,048-call target-cycle probe once the minimal generic intake is independently reviewed. |
 | NAB/MCF application feedback | MCF audit found the prior unalign-cost perturbation produced an ELF identical to its matched no-op build. Its historical cycle deltas are confounded by compiler epoch and are not evidence of a cost-model win. | Keep those results labeled exploratory/no-op. Resume application evaluation only for a hash-bound candidate with an actual codegen change and valid workload-cycle receipt. |
 | NAB x2 admission | Exact x2 ELF and QEMU correctness exist, but official `runcpu`/manager admission is incomplete; concurrent shared SPEC builds and a full licensed-toolchain filesystem were the reported gates. | Recheck shared build/storage state before any official validation. Do not rebuild or substitute the candidate ELF. |
-| FireSim | Worker 1's last admission attempt remains blocked by unrelated untracked workload descriptors. Worker 2's s2102 sample 3 was stopped at its 30-minute bound through the reviewed exact-task helper; idle postflight passed. Its UART reaches Linux `/init` and the FireMarshal S99run line immediately before it attempts `/firemarshal.sh`; that does not prove the generic workload runner started. No role output, correctness result, cycle row, or guest-runner exit was recovered. The separate s31111 stage passed `verify_stage`, but guarded image construction stopped before build because it requests missing `br.bb66.img` via `buildBaseImage`; no authorized guard path exists. No task was authorized or active as of this status update. | Preserve both failures. Do not retry s2102, change the guard, or substitute `br.7251`. Resume target work only through fresh exact preflight and a safe build path for a new manifest-bound guest image. |
+| FireSim | Current read-only check: worker 1 is idle at accepted platform artifacts, but formal source verification fails because its original checkout has 482 untracked generated descriptor/README paths (234 SPEC pairs and seven generic-C pairs), with no tracked source modifications; the coordinator is checking an isolated clean-source path without modifying that checkout. Worker 2's isolated lock (`platform-lock-worker2-s31111-sample001-v2.json`, SHA-256 `cf02c794…0361ad0`) passes source verification and fresh preflight; it is idle with about 46.27 GB free and no reservation. Sample 3's s2102 rootfs/image are verified and bound to its exact old overlay/plan, but its runner keeps both role outputs in guest files and emits only a final UART marker. The coordinator is checking whether a fresh runner-only overlay with identical ELFs can be built through the existing guarded s2102 `br-base` path without base-image construction or fixed-artifact changes. s31111 remains blocked by missing exact `br.bb66.img`; no task was dispatched. | Hardware coordinator owns both workers. Preserve sample 3. One new s2102 task is authorized only with a separately identified instrumented runner stage, identical ELF hashes, verified fresh image and preflight, and per-role result collection. If the guard blocks that overlay or the run again reaches an opaque timeout, stop. Do not retry s116, alter the guard, or substitute a base image. |
 | TSVC-RVV `s116` pilot | Retry-03 sample-3 panicked before workload launch and was stopped. UART archive is at `/home/ubuntu/cs262_compiler/saturn-spec-lane/failed-guest-archives/tsvc-s116-retry-03-sample-3-worker1/`; UART SHA `7cd073ca78a4202ffbb25ee06136408dd70bb0fdf4db6e49d91f6c0c0ce9c3e6`; failure receipt SHA `b6fd043226f2ba107dbe07bf3c2e8a1dbf2670cbc84af14fd646df2453aaa946`. Post-stop remote check found no matching PID and worker idle. A later manager `returncode: 0` completion receipt does not override the archived panic evidence. | Preserve the failed attempt. Do not retry or investigate the RTL failure in this campaign. |
-| TSVC-RVV `s2102` | Sample 3 reached the 30-minute bound with the exact FireSim driver still active. UART shows Linux initialization, `/init`, and guest `S99run`'s `launching firemarshal workload` message, emitted immediately before it attempts `/firemarshal.sh`. The generic runner does not print a startup marker to UART: it records identity/probe data in the guest filesystem and redirects per-role output to files. Therefore the quiet UART cannot establish whether `run.sh` started. No role output/checksum, collection/PASS/FAIL, job-exit, or target-cycle evidence was recovered before stop. The reviewed diagnostic stop archived UART at `/home/ubuntu/cs262_compiler/saturn-spec-lane/failed-guest-archives/tsvc-s2102-cycle-v1-sample-003-worker2-timeout-20261202` (UART SHA-256 `d8f0124e83072d8582b6f476298b5382d5d0a5a09663e9e50fedd0ec40bb6012`; failure receipt SHA-256 `b20bf8f45fa2e51c48e4f06733914251d15683cedf38dfd057eaa03b455347af`). The manager later returned code 0, but its completion receipt (`8891c2f8bc3ba88bbcd510aee58a02cb92a05cc8f37a2a033cb45a0d7acbd7ae`) contains no workload results and does not override the timeout. Worker 2 exact-driver absence and idle postflight passed; accepted AGFI/driver/shell/SDK verified. | Preserve as a bounded timeout with outcome unknown at the guest runner boundary; no performance or correctness rows, no retry. Use s31111 only after its own admission and correctness gates pass. |
+| TSVC-RVV `s2102` | Sample 3 reached the 30-minute bound with the exact driver active. UART shows Linux init and S99run dispatch immediately before its attempt to run `/firemarshal.sh`; the generic runner does not emit a UART startup marker. No per-role output/checksum, result row or target-cycle evidence was recovered, so guest-runner start remains unknown. The exact attempt was stopped and idle postflight passed. Private archive: `/home/ubuntu/cs262_compiler/saturn-spec-lane/failed-guest-archives/tsvc-s2102-cycle-v1-sample-003-worker2-timeout-20261202` (UART SHA-256 `d8f0124e83072d8582b6f476298b5382d5d0a5a09663e9e50fedd0ec40bb6012`; failure receipt SHA-256 `b20bf8f45fa2e51c48e4f06733914251d15683cedf38dfd057eaa03b455347af`). Manager rc=0 is not workload evidence. The existing request=1 parent and request=0 candidate pass the nonzero full-matrix QEMU oracle; request=0 emits `vsse32.v` while request=1 remains scalar. | Previous sample remains a timeout, not a result. One new bounded comparison is authorized by the Dec 2 user direction if the existing exact stage/image and per-role collection path pass fresh gates. Hardware coordinator is checking this now. If the new attempt has the same opaque timeout, stop. |
 | TSVC-RVV `s31111` | Separate diagnostic source epoch passes the post-timing reduction oracle for scalar, stock, Saturn, bypass and intrinsic selector under QEMU. No target timing yet; Saturn/intrinsic selector share an ELF. Worker 1 has no safe admitted source path. Worker-2 stage passes `verify_stage`, but guest image construction is blocked because the pinned FireMarshal recipe requests missing `br.bb66.img`; the exact build action is prohibited by the reviewed guard, and no exact prior artifact exists. No image, installed descriptor, or worker task was created. | Preserve the stage and failure receipt. Do not relax the guard or substitute another base image. Continue local/compiler analysis; resume hardware only if an exact accepted artifact or separately reviewed safe build path becomes available. |
 | FireSim admission (read-only check, 2026-12-02) | The 470 untracked paths were 234 existing SPEC descriptor/README pairs plus one retained generic-C descriptor/README pair. Their exact SPEC IDs are pinned in `saturn_spec/spec_workload_allowlist.json` (SHA-256 `f38f73a79ea6ce7027cc4444ede6a9c835f7b7122047598f1e1cbedc53619759`). The source-status check admits only those exact SPEC IDs, the exact retained generic-C ID, explicitly supplied stage IDs, and only JSON descriptor/README files. Formal stage-specific preflight passed with the exact retained and TSVC stage IDs: worker idle, accepted image/driver/SDK/shell, about 12.14 GB free. One guest build passed image verification. The single guarded run then failed before the workload launch marker with a Linux kernel panic; no TSVC output/cycle evidence exists. Watchdog stopped the exact driver and idle postflight passed. | Preserve the failed attempt. Do not repeat the same consumed task; only a fresh, guarded sample after current preflight can retry. Avoid expanded boot debugging. |
 | Profiling | Existing profiles still do not establish dynamic hotness for affected NAB regions. | Use separate diagnostic binaries only when a concrete candidate/application question justifies profiling; preserve performance binaries. |
@@ -209,13 +209,55 @@ When an agent resumes after compaction, it must read this file, check current
 or hardware task. Do not let parallel agents share a compiler build directory,
 SPEC output root, or FireSim worker.
 
-## Immediate pending tasks
+## Current assignments and immediate pending tasks
+
+- Coordinator (`/root`): compiler/artifact receipt checks, integrate CHIA and
+  screening reviews, maintain roadmap/coordination, and publish reviewed
+  sanitized milestones.
+- Hardware coordinator (`/root/nabx2_admission`, active): owns worker 1 and 2
+  state, investigates a clean isolated worker-1 source path, and may run the
+  single newly authorized s2102 comparison only after exact artifact,
+  collection, and fresh preflight gates pass. No other agent may dispatch.
+- Reduction trace reproduction (`/root/reduction_trace_repro`, active):
+  read-only compile diagnostic to reproduce the mixed-reduction aggregate
+  cost with the exact current profile compiler; no GCC rebuild or hardware.
+- CHIA proposal follow-up (`/root/chia_feedback_next`, complete): produced
+  schema-valid proposal `saturn-struct-20261202t112516z-29142f8f`
+  (SHA-256 `70d4865a…e8a9023`), a conditional reduction-phase hypothesis.
+  Its hash-verified independent review is
+  `hardware_review/characterization/chia-followup-20261202/independent-review.json`.
+  It is novel versus memory costing, but not a measured-feedback
+  iteration because the preceding direct-strided proposal was rejected before
+  implementation/performance evaluation. Independent reviewer verified its
+  cited hashes and flagged that the mixed-reduction xgcc (`1acb8400…ae2b3`)
+  differs from the current profile compiler (`db7a73f2…34b9a8`) and that the
+  aggregate four-unit cost has not been attributed to a fold-left record.
+  Treat its `4→3` perturbation as diagnostic only; hardware direction is
+  unknown and lowering the cost has no hardware rationale yet.
+- Compiler screen and alternative-model review: completed this update. Existing
+  TSVC scans identify no new ready-made hot-loop candidate; s1112/s112 steady
+  loops are unchanged. Reduction-plan costing is the strongest distinct local
+  structural hypothesis, now proposed by CHIA but not implemented or timed.
+- s2102 observability: coordinator confirmed the old image is bound to sample 3
+  and emits only a final collection marker. A runner-only change can add
+  per-role markers without altering timed ELFs/boundaries. The coordinator is
+  checking two focused test edge cases in a fresh private source copy; no
+  rootfs build or task dispatch has started. Exact `br-base.img` and accepted
+  bootbinary are present; only the existing guarded s2102 path may build the
+  new overlay, with base/driver/AGFI unchanged.
+
+No FireSim task is currently active. Keep the former s116/s2102 attempts and
+their raw receipts private and separate from any new sample.
 
 1. Keep s116 stopped and closed. Preserve its panic evidence; do not retry or
    investigate its RTL failure in this campaign.
-2. Keep s2102 closed as a timeout with guest-runner outcome unknown. Preserve
-   the raw UART/receipt; there are no correctness or performance rows and no
-   retry is planned.
+2. Preserve s2102 sample 3 as a timeout with guest-runner outcome unknown; it
+   has no correctness/performance rows. The latest user direction authorizes
+   one new sample using the same scalar/request0 ELFs and a separately staged
+   runner-only progress/output change, but only if the existing guarded s2102
+   br-base path supports it without a base-image build or fixed-artifact
+   change, and fresh stage/image/preflight checks pass. If it repeats the
+   opaque timeout, stop further s2102 attempts.
 3. Keep s31111 locally validated but target-blocked. Do not modify
    `guarded-marshal.py`, build or substitute a FireMarshal base image, reuse
    s2102's overlay, or launch a task without a fresh exact platform/image gate.

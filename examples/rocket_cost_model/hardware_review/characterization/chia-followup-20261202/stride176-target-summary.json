@@ -1,0 +1,857 @@
+{
+  "artifacts": {
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "accepted_fpga_image_id": "agfi-012e92467d7d2149a",
+    "benchmark_binary_sha256": "710562cc129fea126332d149828bbb2818dd32c0e015b3dac3b963a02afd769c",
+    "guest_rootfs_sha256": "313df67e9e6ab27b6f3f18366c74c5b298bf94ead24a87ad160aad4053472a50"
+  },
+  "build_provenance": {
+    "compiler": "riscv64-unknown-linux-gnu-gcc (gc891d8dc23e) 13.2.0",
+    "compiler_executable_sha256": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+    "target_triple": "riscv64-unknown-linux-gnu",
+    "command": "riscv64-unknown-linux-gnu-gcc -O2 -static -fno-tree-vectorize -fno-tree-slp-vectorize -march=rv64gcv_zvbb -mabi=lp64d -o saturn-memory-nab-stride176 memory_nab_stride176.c memory_nab_stride176.S",
+    "sources": {
+      "memory_nab_stride176.c": "dc8b932478ffa775e3d56cce0676856daa63862f064c1a5c05ed734721c20786",
+      "memory_nab_stride176.S": "ec41dc9efcd7e1c427f69c300df1d2fa3087f84825c00a3484711b04ee0692a2",
+      "Makefile": "9ba56f89d3da0a54983c4cec78b174c876871debc7e11728d6499bc93084de98"
+    },
+    "qemu_binary_sha256": "bd3c61d74104a16e5bc8ebebe8c1a8d3b47f07478cc8128b792ea45fe8b9b852",
+    "qemu_validation_relationship": "The QEMU binary is a separate GCC 15.1.0 build, compiled with -mrvv-vector-bits=scalable; it is not the target-run ELF. The target-run ELF passed its own FireSim correctness checks."
+  },
+  "cases": [
+    {
+      "adjusted_cycles": {
+        "cv_percent": 4.8824,
+        "mad": 6.0,
+        "max": 113156.0,
+        "median": 100000.0,
+        "min": 99963.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 4.8824,
+        "mad": 6e-05,
+        "max": 1.13156,
+        "median": 1.0,
+        "min": 0.99963,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 4.8824,
+        "mad": 6e-05,
+        "max": 1.13156,
+        "median": 1.0,
+        "min": 0.99963,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "scalar",
+      "matched_control_cycles": {
+        "cv_percent": 0.0071,
+        "mad": 3.0,
+        "max": 200053.0,
+        "median": 200016.0,
+        "min": 200013.0,
+        "n": 7
+      },
+      "operation": "load",
+      "pattern": "scalar_strided",
+      "raw_cycles": {
+        "cv_percent": 1.6468,
+        "mad": 6.0,
+        "max": 313172.0,
+        "median": 300019.0,
+        "min": 300013.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 1.6468,
+        "mad": 6e-05,
+        "max": 3.13172,
+        "median": 3.00019,
+        "min": 3.00013,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 1.6468,
+        "mad": 6e-05,
+        "max": 3.13172,
+        "median": 3.00019,
+        "min": 3.00013,
+        "n": 7
+      },
+      "vl": 1
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 2.4053,
+        "mad": 4.0,
+        "max": 212857.0,
+        "median": 200014.0,
+        "min": 200001.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 2.4053,
+        "mad": 2e-05,
+        "max": 1.064285,
+        "median": 1.00007,
+        "min": 1.000005,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 2.4053,
+        "mad": 4e-05,
+        "max": 2.12857,
+        "median": 2.00014,
+        "min": 2.00001,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "scalar",
+      "matched_control_cycles": {
+        "cv_percent": 0.0038,
+        "mad": 0.0,
+        "max": 200032.0,
+        "median": 200012.0,
+        "min": 200012.0,
+        "n": 7
+      },
+      "operation": "load",
+      "pattern": "scalar_strided",
+      "raw_cycles": {
+        "cv_percent": 1.2078,
+        "mad": 4.0,
+        "max": 412869.0,
+        "median": 400030.0,
+        "min": 400022.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 1.2078,
+        "mad": 2e-05,
+        "max": 2.064345,
+        "median": 2.00015,
+        "min": 2.00011,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 1.2078,
+        "mad": 4e-05,
+        "max": 4.12869,
+        "median": 4.0003,
+        "min": 4.00022,
+        "n": 7
+      },
+      "vl": 2
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 2.0917,
+        "mad": 6.0,
+        "max": 413676.0,
+        "median": 400006.0,
+        "min": 384740.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 2.0917,
+        "mad": 1.5e-05,
+        "max": 1.03419,
+        "median": 1.000015,
+        "min": 0.96185,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 2.0917,
+        "mad": 6e-05,
+        "max": 4.13676,
+        "median": 4.00006,
+        "min": 3.8474,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "scalar",
+      "matched_control_cycles": {
+        "cv_percent": 2.8546,
+        "mad": 0.0,
+        "max": 215284.0,
+        "median": 200012.0,
+        "min": 200012.0,
+        "n": 7
+      },
+      "operation": "load",
+      "pattern": "scalar_strided",
+      "raw_cycles": {
+        "cv_percent": 0.8581,
+        "mad": 6.0,
+        "max": 613688.0,
+        "median": 600024.0,
+        "min": 600015.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 0.8581,
+        "mad": 1.5e-05,
+        "max": 1.53422,
+        "median": 1.50006,
+        "min": 1.500037,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 0.8581,
+        "mad": 6e-05,
+        "max": 6.13688,
+        "median": 6.00024,
+        "min": 6.00015,
+        "n": 7
+      },
+      "vl": 4
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 3.4904,
+        "mad": 6.0,
+        "max": 760239.0,
+        "median": 700029.0,
+        "min": 700023.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 3.4904,
+        "mad": 6e-05,
+        "max": 7.60239,
+        "median": 7.00029,
+        "min": 7.00023,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 3.4904,
+        "mad": 6e-05,
+        "max": 7.60239,
+        "median": 7.00029,
+        "min": 7.00023,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "m1",
+      "matched_control_cycles": {
+        "cv_percent": 0.001,
+        "mad": 0.0,
+        "max": 200016.0,
+        "median": 200013.0,
+        "min": 200010.0,
+        "n": 7
+      },
+      "operation": "load",
+      "pattern": "vlse32",
+      "raw_cycles": {
+        "cv_percent": 2.7268,
+        "mad": 6.0,
+        "max": 960252.0,
+        "median": 900045.0,
+        "min": 900036.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 2.7268,
+        "mad": 6e-05,
+        "max": 9.60252,
+        "median": 9.00045,
+        "min": 9.00036,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 2.7268,
+        "mad": 6e-05,
+        "max": 9.60252,
+        "median": 9.00045,
+        "min": 9.00036,
+        "n": 7
+      },
+      "vl": 1
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 1.2166,
+        "mad": 3.0,
+        "max": 720469.0,
+        "median": 700045.0,
+        "min": 700039.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 1.2166,
+        "mad": 1.5e-05,
+        "max": 3.602345,
+        "median": 3.500225,
+        "min": 3.500195,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 1.2166,
+        "mad": 3e-05,
+        "max": 7.20469,
+        "median": 7.00045,
+        "min": 7.00039,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "m1",
+      "matched_control_cycles": {
+        "cv_percent": 0.0018,
+        "mad": 3.0,
+        "max": 200019.0,
+        "median": 200016.0,
+        "min": 200010.0,
+        "n": 7
+      },
+      "operation": "load",
+      "pattern": "vlse32",
+      "raw_cycles": {
+        "cv_percent": 0.9479,
+        "mad": 3.0,
+        "max": 920488.0,
+        "median": 900058.0,
+        "min": 900055.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 0.9479,
+        "mad": 1.5e-05,
+        "max": 4.60244,
+        "median": 4.50029,
+        "min": 4.500275,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 0.9479,
+        "mad": 3e-05,
+        "max": 9.20488,
+        "median": 9.00058,
+        "min": 9.00055,
+        "n": 7
+      },
+      "vl": 2
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 0.5762,
+        "mad": 14.0,
+        "max": 1213452.0,
+        "median": 1200071.0,
+        "min": 1200057.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 0.5762,
+        "mad": 3.5e-05,
+        "max": 3.03363,
+        "median": 3.000177,
+        "min": 3.000142,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 0.5762,
+        "mad": 0.00014,
+        "max": 12.13452,
+        "median": 12.00071,
+        "min": 12.00057,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "m1",
+      "matched_control_cycles": {
+        "cv_percent": 0.001,
+        "mad": 0.0,
+        "max": 200016.0,
+        "median": 200013.0,
+        "min": 200010.0,
+        "n": 7
+      },
+      "operation": "load",
+      "pattern": "vlse32",
+      "raw_cycles": {
+        "cv_percent": 0.4941,
+        "mad": 8.0,
+        "max": 1413465.0,
+        "median": 1400081.0,
+        "min": 1400073.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 0.4941,
+        "mad": 1.9e-05,
+        "max": 3.533663,
+        "median": 3.500202,
+        "min": 3.500183,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 0.4941,
+        "mad": 8e-05,
+        "max": 14.13465,
+        "median": 14.00081,
+        "min": 14.00073,
+        "n": 7
+      },
+      "vl": 4
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 13.2104,
+        "mad": 3.0,
+        "max": 136796.0,
+        "median": 100005.0,
+        "min": 100001.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 13.2104,
+        "mad": 3e-05,
+        "max": 1.36796,
+        "median": 1.00005,
+        "min": 1.00001,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 13.2104,
+        "mad": 3e-05,
+        "max": 1.36796,
+        "median": 1.00005,
+        "min": 1.00001,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "scalar",
+      "matched_control_cycles": {
+        "cv_percent": 0.001,
+        "mad": 0.0,
+        "max": 200017.0,
+        "median": 200014.0,
+        "min": 200011.0,
+        "n": 7
+      },
+      "operation": "store",
+      "pattern": "scalar_strided",
+      "raw_cycles": {
+        "cv_percent": 4.5545,
+        "mad": 4.0,
+        "max": 336807.0,
+        "median": 300022.0,
+        "min": 300018.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 4.5545,
+        "mad": 4e-05,
+        "max": 3.36807,
+        "median": 3.00022,
+        "min": 3.00018,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 4.5545,
+        "mad": 4e-05,
+        "max": 3.36807,
+        "median": 3.00022,
+        "min": 3.00018,
+        "n": 7
+      },
+      "vl": 1
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 3.0044,
+        "mad": 3.0,
+        "max": 216090.0,
+        "median": 200011.0,
+        "min": 200005.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 3.0044,
+        "mad": 1.5e-05,
+        "max": 1.08045,
+        "median": 1.000055,
+        "min": 1.000025,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 3.0044,
+        "mad": 3e-05,
+        "max": 2.1609,
+        "median": 2.00011,
+        "min": 2.00005,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "scalar",
+      "matched_control_cycles": {
+        "cv_percent": 0.001,
+        "mad": 0.0,
+        "max": 200011.0,
+        "median": 200008.0,
+        "min": 200005.0,
+        "n": 7
+      },
+      "operation": "store",
+      "pattern": "scalar_strided",
+      "raw_cycles": {
+        "cv_percent": 1.5104,
+        "mad": 3.0,
+        "max": 416095.0,
+        "median": 400019.0,
+        "min": 400013.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 1.5104,
+        "mad": 1.5e-05,
+        "max": 2.080475,
+        "median": 2.000095,
+        "min": 2.000065,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 1.5104,
+        "mad": 3e-05,
+        "max": 4.16095,
+        "median": 4.00019,
+        "min": 4.00013,
+        "n": 7
+      },
+      "vl": 2
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 1.6168,
+        "mad": 5.0,
+        "max": 413797.0,
+        "median": 400007.0,
+        "min": 399998.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 1.6168,
+        "mad": 1.2e-05,
+        "max": 1.034493,
+        "median": 1.000018,
+        "min": 0.999995,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 1.6168,
+        "mad": 5e-05,
+        "max": 4.13797,
+        "median": 4.00007,
+        "min": 3.99998,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "scalar",
+      "matched_control_cycles": {
+        "cv_percent": 0.0016,
+        "mad": 3.0,
+        "max": 200014.0,
+        "median": 200011.0,
+        "min": 200005.0,
+        "n": 7
+      },
+      "operation": "store",
+      "pattern": "scalar_strided",
+      "raw_cycles": {
+        "cv_percent": 1.0809,
+        "mad": 5.0,
+        "max": 613808.0,
+        "median": 600021.0,
+        "min": 600009.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 1.0809,
+        "mad": 1.3e-05,
+        "max": 1.53452,
+        "median": 1.500053,
+        "min": 1.500023,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 1.0809,
+        "mad": 5e-05,
+        "max": 6.13808,
+        "median": 6.00021,
+        "min": 6.00009,
+        "n": 7
+      },
+      "vl": 4
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 0.7175,
+        "mad": 3.0,
+        "max": 713326.0,
+        "median": 699998.0,
+        "min": 699995.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 0.7175,
+        "mad": 3e-05,
+        "max": 7.13326,
+        "median": 6.99998,
+        "min": 6.99995,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 0.7175,
+        "mad": 3e-05,
+        "max": 7.13326,
+        "median": 6.99998,
+        "min": 6.99995,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "m1",
+      "matched_control_cycles": {
+        "cv_percent": 0.0018,
+        "mad": 3.0,
+        "max": 200027.0,
+        "median": 200021.0,
+        "min": 200018.0,
+        "n": 7
+      },
+      "operation": "store",
+      "pattern": "vsse32",
+      "raw_cycles": {
+        "cv_percent": 0.5582,
+        "mad": 3.0,
+        "max": 913344.0,
+        "median": 900022.0,
+        "min": 900016.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 0.5582,
+        "mad": 3e-05,
+        "max": 9.13344,
+        "median": 9.00022,
+        "min": 9.00016,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 0.5582,
+        "mad": 3e-05,
+        "max": 9.13344,
+        "median": 9.00022,
+        "min": 9.00016,
+        "n": 7
+      },
+      "vl": 1
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 0.9475,
+        "mad": 3.0,
+        "max": 717641.0,
+        "median": 700026.0,
+        "min": 700021.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 0.9475,
+        "mad": 1.5e-05,
+        "max": 3.588205,
+        "median": 3.50013,
+        "min": 3.500105,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 0.9475,
+        "mad": 3e-05,
+        "max": 7.17641,
+        "median": 7.00026,
+        "min": 7.00021,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "m1",
+      "matched_control_cycles": {
+        "cv_percent": 0.0024,
+        "mad": 3.0,
+        "max": 200027.0,
+        "median": 200021.0,
+        "min": 200015.0,
+        "n": 7
+      },
+      "operation": "store",
+      "pattern": "vsse32",
+      "raw_cycles": {
+        "cv_percent": 0.7374,
+        "mad": 6.0,
+        "max": 917659.0,
+        "median": 900050.0,
+        "min": 900042.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 0.7374,
+        "mad": 3e-05,
+        "max": 4.588295,
+        "median": 4.50025,
+        "min": 4.50021,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 0.7374,
+        "mad": 6e-05,
+        "max": 9.17659,
+        "median": 9.0005,
+        "min": 9.00042,
+        "n": 7
+      },
+      "vl": 2
+    },
+    {
+      "adjusted_cycles": {
+        "cv_percent": 0.5464,
+        "mad": 12518.0,
+        "max": 1812841.0,
+        "median": 1800006.0,
+        "min": 1786363.0,
+        "n": 7
+      },
+      "adjusted_cycles_per_active_element": {
+        "cv_percent": 0.5464,
+        "mad": 0.031295,
+        "max": 4.532102,
+        "median": 4.500015,
+        "min": 4.465908,
+        "n": 7
+      },
+      "adjusted_cycles_per_vector_op_iteration": {
+        "cv_percent": 0.5464,
+        "mad": 0.12518,
+        "max": 18.12841,
+        "median": 18.00006,
+        "min": 17.86363,
+        "n": 7
+      },
+      "element_width_bits": 32,
+      "eligible_repeats": 7,
+      "iterations_per_repeat": 100000,
+      "lmul": "m1",
+      "matched_control_cycles": {
+        "cv_percent": 2.5548,
+        "mad": 6.0,
+        "max": 213669.0,
+        "median": 200018.0,
+        "min": 200009.0,
+        "n": 7
+      },
+      "operation": "store",
+      "pattern": "vsse32",
+      "raw_cycles": {
+        "cv_percent": 0.3373,
+        "mad": 8.0,
+        "max": 2012850.0,
+        "median": 2000032.0,
+        "min": 2000024.0,
+        "n": 7
+      },
+      "raw_cycles_per_active_element": {
+        "cv_percent": 0.3373,
+        "mad": 2e-05,
+        "max": 5.032125,
+        "median": 5.00008,
+        "min": 5.00006,
+        "n": 7
+      },
+      "raw_cycles_per_vector_op_iteration": {
+        "cv_percent": 0.3373,
+        "mad": 8e-05,
+        "max": 20.1285,
+        "median": 20.00032,
+        "min": 20.00024,
+        "n": 7
+      },
+      "vl": 4
+    }
+  ],
+  "correctness": {
+    "case_count": 12,
+    "controller_exit_status": 0,
+    "csv_rows": 96,
+    "eligible_repeats": 84,
+    "firesim_passed": true,
+    "guest_exit_status": 0,
+    "postflight_worker_idle": true,
+    "repeat_attempts": 84,
+    "repeat_failures": 0,
+    "skipped_repeats": 0,
+    "warmup_passes": 12,
+    "warmup_rows": 12
+  },
+  "run_id": "2026-12-01--18-08-55-saturn-spec-710562cc129fea126332d149-nabstr176003",
+  "schema": "saturn-memory-microbench-characterization-v1",
+  "scope": {
+    "element_width_bits": 32,
+    "hot_address_and_single_destination_limit": "The 192-word region is reused for every inner iteration, with fixed lane offsets 0, 44, 88, and 132 words. Each RVV load iteration writes the same v8 destination; stores reuse the same source and addresses. This is a small hot-address loop, not a streaming-memory or independent-register throughput test.",
+    "not_tested": [
+      "contiguous",
+      "indexed",
+      "segmented",
+      "streaming or cache-miss memory"
+    ],
+    "route_comparison_limit": "RVV cases issue one vector strided memory instruction per loop iteration. Scalar cases issue VL scalar word loads/stores at fixed offsets. They compare complete instruction routes, including their different per-lane instruction counts; they do not isolate a single hardware primitive.",
+    "scalar_cases": [
+      "scalar-strided load",
+      "scalar-strided store"
+    ],
+    "stride_bytes": 176,
+    "tested_access_pattern": "strided",
+    "vector_cases": [
+      "vlse32 load",
+      "vsse32 store"
+    ],
+    "vector_lmul": "m1",
+    "vl_values": [
+      1,
+      2,
+      4
+    ]
+  },
+  "status": "preliminary_exploratory",
+  "timing": {
+    "metrics": "Raw measured cycles, matched no-memory control cycles, adjusted cycles = raw - matched control. Per-operation normalization is cycles per loop iteration (one vector memory op for RVV path, VL scalar memory ops for scalar path); per-element normalization divides by VL.",
+    "source": "FireSim target user-mode rdcycle",
+    "whole_run_target_cycles": {
+      "classification": "context_only_not_workload_measurement",
+      "value": 3770962967
+    }
+  },
+  "workload": "NAB-shaped e32 fixed-stride memory microbenchmark"
+}

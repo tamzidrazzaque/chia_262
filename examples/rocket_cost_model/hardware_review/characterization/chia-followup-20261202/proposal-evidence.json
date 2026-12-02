@@ -1,0 +1,61 @@
+{
+  "evidence": [
+    {
+      "kind": "compiler-dump",
+      "observation": "Current coefficient interface already includes indexed setup and direct-strided issue/request terms; this artifact is the exact implemented model, not a proposal.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/active-memory-profile.json",
+      "sha256": "b178407a3ce8427229adf3b044a08a43cf9bb4341c303d29ea432347fcb95106",
+      "uncertainty": "No coefficients are calibrated to cycles; direct-strided request uses compile-time cnunits."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Existing Saturn direct-strided candidate already separates per-body issue from cnunits-scaled requests and replaces the scalar surrogate on supported direct-strided IFNs.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/direct-strided-issue-candidate.json",
+      "sha256": "a6fdeea283763479640d2d237a14741f18a93ba1c50f1dc90aa5eb3e2e1f1f05",
+      "uncertainty": "This model is locally implemented; include it to prevent novelty rediscovery. Cost units are abstract."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "One accepted-image boot found scalar/x2-identical faster than Saturn x1 at N8/N16 in this hot kernel; the later vector-role repeat failed.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/stride176-target-summary.json",
+      "sha256": "dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa",
+      "uncertainty": "Single-run fixed-order evidence; no stable vector repeat and no general coefficient calibration."
+    },
+    {
+      "kind": "correctness",
+      "observation": "The 32-element FP32 reduction has a post-timing oracle; scalar, stock, Saturn, bypass and intrinsic selector pass QEMU.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/s31111-qemu-oracle.json",
+      "sha256": "662898554f2f28d82ebfa20e5050191784fc6da9af2aa13bae56d4d7d71b51af",
+      "uncertainty": "QEMU only; target cycles unavailable because exact FireMarshal base image is missing and guarded buildBaseImage is prohibited."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Prior CHIA proposal repeated the existing fixed issue/request split after its evidence omitted the active implementation.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/prior-s114-proposal-review.json",
+      "sha256": "582984738e030f78779310c472f10631d3982fd9f07a74c852a5dc1cefb0a6d4",
+      "uncertainty": "No hardware performance outcome exists for the previous proposal; only a novelty review is available."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "This context explicitly distinguishes current model, s2102 infrastructure timeout, s31111 image blocker and the no-result status of prior CHIA proposal.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/followup-context.json",
+      "sha256": "0da7da3b8dce3f8c6d0ab44aa13fd674d3a6c66aa8247cb1e0f6e486db6207f8",
+      "uncertainty": "These events do not constitute hardware performance feedback for the proposed reduction model."
+    },
+    {
+      "kind": "gcc-source",
+      "observation": "GCC reduction record origins and phases differ; mixed reduction probe has a documented vector-cost4/scalar-cost2/VF2 rejection before fixed-width SLP fallback.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/reduction-cost-context.json",
+      "sha256": "28085f2abbc3f6f2304fce70ff1cbca962a30d390887937a385f90e5696a7aa1",
+      "uncertainty": "Exact phase-aware boundary for s31111 is not yet traced; distinguish that kernel from the mixed probe."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "s2102 has no recoverable generic-runner result and s31111 has no image or target run.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/failed-run-and-image-gate.json",
+      "sha256": "b9a5a7e0e4e54d8d5aed5e60dc9e9ccf6fbde6266929b2a87f107979606350c6",
+      "uncertainty": "Infrastructure-only status; not compiler outcome or performance evidence."
+    }
+  ],
+  "schema_version": 1
+}

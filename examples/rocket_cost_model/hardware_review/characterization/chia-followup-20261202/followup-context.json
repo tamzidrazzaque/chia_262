@@ -1,0 +1,69 @@
+{
+  "active_memory_cost_model": {
+    "artifact": "active-memory-profile.json",
+    "existing_direct_strided_issue_candidate": {
+      "artifact": "direct-strided-issue-candidate.json",
+      "candidate_id": "saturn-vlen256-direct-strided-issue-v1",
+      "patch_sha256": "796925048c5bea5a331675acda9536653826fd99119fbafeb0f80ef962f32fc5",
+      "sha256": "a6fdeea283763479640d2d237a14741f18a93ba1c50f1dc90aa5eb3e2e1f1f05"
+    },
+    "patch_sha256": "41b804ec8ce47e095294299580441e0eeb757fcd1541bade02b1eeaae962b98c",
+    "profile": {
+      "direct_strided_issue": 0,
+      "direct_strided_request": 1,
+      "indexed_setup_per_vector_op": 1
+    },
+    "semantics": "Indexed setup is one per modeled vector-body operation; direct-strided issue is one per modeled vector-body iteration for supported e32 IFNs; direct-strided request multiplies estimated GCC cnunits. These are GCC heuristic units, not cycles or runtime active-lane counts.",
+    "sha256": "b178407a3ce8427229adf3b044a08a43cf9bb4341c303d29ea432347fcb95106",
+    "source": "examples/rocket_cost_model/candidates/saturn-memory-cost-profile-v1/cost-profile-model.json"
+  },
+  "genuine_followup_requirements": [
+    "Do not propose the existing fixed issue plus cnunits-scaled direct-strided request split, or a parameter retuning of it, as a novel structural model.",
+    "If proposing reduction costing, identify a distinct GCC-reachable cost consumer and show what additional representation is required without double charging existing vec_to_scalar, vector_stmt, setup, or epilogue records.",
+    "Use the current GCC consumer and recorded codegen boundary in reduction-cost-context.json. Distinguish s31111 codegen/correctness from the separate mixed-reduction GCC profitability trace.",
+    "Predict an explicit local codegen/profitability boundary that can be checked by a future cost-only diagnostic; do not invent target performance. If the available trace is insufficient to specify a numeric crossover, say so and give the exact local trace needed before implementation.",
+    "Set performance_direction to unknown because no valid target timing exists for this hypothesis."
+  ],
+  "previous_chia_proposal": {
+    "claim": "On the fixed Saturn target, profitability for supported direct-strided vector loads is better represented by a fixed vector-route cost plus active-element request demand than by the current lane-scaled scalar-load surrogate.",
+    "intervention": "Test a Saturn-only direct-strided cost with separate fixed route and active-element terms. Treat coefficients as sensitivity parameters and compare vectorizer decisions across the existing s114 request-cost boundary.",
+    "lineage_status": "Review-informed successor only. No patch or target result exists for the previous proposal, so this is not performance-outcome feedback.",
+    "mechanism": "indexed-strided-memory",
+    "performance_direction": "unknown",
+    "proposal_id": "saturn-struct-20261202t104237z-012babdb",
+    "review_assessment": "not-established",
+    "review_reason": "The proposed fixed vector-route term maps to the existing issue-cost record, and its estimated-element demand maps to existing cnunits request-cost records. The proposal does not define a separate GCC cost consumer or algebraically distinct rule. Relative to its declared V3 parent it would be a structural addition, but that exact structure already exists in the project direct-strided issue-v1 candidate layered over the request-cost split. Implementing it as stated would duplicate existing controls. The CHIA evidence manifest omitted that prototype, so this is a rediscovery under incomplete proposal context.",
+    "sha256": "b637eae740fa13c1d6414567335b8b078fa5a11a41fdc9bf00ef053a72433bb2"
+  },
+  "purpose": "Provide current implementation and outcome boundaries to prevent another direct-strided issue/request rediscovery.",
+  "s2102": {
+    "correctness_result_from_target": false,
+    "facts": [
+      "No role output/checksum, collection, guest-runner exit, or target cycles recovered.",
+      "The guest S99run message indicates it reached the dispatch line and attempted /firemarshal.sh; it does not prove the generic run.sh began.",
+      "Manager return code 0 is not a workload result."
+    ],
+    "performance_feedback": false,
+    "status": "bounded infrastructure timeout; guest-runner outcome unknown",
+    "use": "Infrastructure-only context; do not treat as a scalar/vector comparison or use it to update any coefficient."
+  },
+  "s31111": {
+    "codegen": "Stock and Saturn diagnostic reduction helpers use e32,mf2 VL2 with two vector loads, vfadd.vv, vfredusum.vs and vfmv.f.s. Profitability-bypass emits e32,m1 VL4 with extra vector setup/copy before reduction. This is codegen evidence, not a timing result.",
+    "oracle_artifact": "s31111-qemu-oracle.json",
+    "oracle_sha256": "662898554f2f28d82ebfa20e5050191784fc6da9af2aa13bae56d4d7d71b51af",
+    "status": "local QEMU correctness passed; target blocked before guest image creation",
+    "target_blocker": "The exact pinned FireMarshal base artifact br.bb66.img is absent; guarded buildBaseImage has no allowed path. No guest image, target task, or cycles exist.",
+    "use": "Candidate reduction workload and correctness evidence only; no target performance inference."
+  },
+  "schema": "saturn-chia-review-informed-followup-context-v1",
+  "stride176": {
+    "artifact": "stride176-target-summary.json",
+    "limitations": [
+      "one hot-kernel boot; fixed-order roles; cycles/call include wrapper/sink overhead",
+      "repeat had failed vector roles; scalar repeatability is not a candidate comparison",
+      "not a general coefficient calibration or application result"
+    ],
+    "observed": "One accepted-image boot: scalar/x2-identical raw median cycles/call at N8/N16 = 39.006/73.006; Saturn x1 vector = 109.020/160.538. Scalar repeat matched earlier control to 3 decimals; vector roles failed in the later repeat and all those partial cycles are excluded.",
+    "sha256": "dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa"
+  }
+}

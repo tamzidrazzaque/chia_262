@@ -1,0 +1,28 @@
+{
+  "schema": "saturn-structural-proposal-review-v1",
+  "proposal_id": "saturn-struct-20261202t112516z-29142f8f",
+  "proposal_sha256": "70d4865a5a6c9693895de309051c1f527831aa36e6bfe8ea7c6eb2f6ca8e9023",
+  "reviewer": "independent read-only compiler/model review",
+  "review_status": "conditional-investigation-only",
+  "evidence_integrity": {
+    "cited_evidence_files": 8,
+    "all_exist": true,
+    "all_hashes_match": true
+  },
+  "assessment": {
+    "novelty": "Distinct from the existing indexed/direct-strided memory issue/request model. It correctly avoids globally increasing vec_to_scalar and double-charging extraction.",
+    "threshold_arithmetic": "The GCC heuristic comparison is arithmetically correct: 4/2 >= VF2 rejects the initial loop-vector candidate; a hypothetical 3/2 passes that gate only. Later vectorizer checks and final lowering remain unknown.",
+    "record_attribution": "The mixed-reduction screen reports aggregate vector-inside cost 4 but does not establish that any part is a fold-left body record. This is the proposal's first falsification condition and must be resolved before implementing the proposed charge replacement.",
+    "compiler_provenance": "The cited mixed-reduction screen uses xgcc SHA prefix 1acb8400 and is not from the current profile compiler xgcc SHA db7a73f2. Reproduce detailed diagnostics under the intended compiler/model parent before treating the 4/2 gate as attributable to this patch.",
+    "hardware_direction": "The proposed 4-to-3 cost decrease has no hardware rationale. Saturn accumulator-fold and recurrence behavior could imply greater cost, not lower cost. Treat minus one only as a boundary-sensitivity diagnostic, not a candidate coefficient or optimization recommendation.",
+    "implementation_scope": "Origin/phase-sensitive cost is technically plausible but needs explicit handling through the GCC cost-record path. Confirm stmt_info and vect_body/vect_epilogue metadata suffice, and preserve ordinary Rocket/non-Saturn behavior; it may require generic cost-record plumbing rather than a simple RISC-V weight edit.",
+    "performance_and_feedback": "Performance direction is unknown. The earlier direct-strided CHIA proposal was rejected before implementation or target evaluation, so this call is a context-aware successor proposal but not measured-outcome feedback or a completed CHIA optimization iteration."
+  },
+  "recommended_next_steps": [
+    "Reproduce the mixed-reduction detailed GCC dump with the exact intended xgcc and model parent.",
+    "Attribute all four vector-inside units by cost kind, count, region, mode, and body/epilogue phase; verify whether a fold-left body record is present.",
+    "If present, screen a neutral origin/phase split and local plus/minus-one sensitivity while preserving aggregate parent cost; verify emitted code and correctness.",
+    "Select a hardware direction only from a defensible Saturn mechanism hypothesis and a distinct correctness-passing executable; do not infer a performance result from the threshold crossing."
+  ],
+  "no_patch_build_or_hardware_dispatch": true
+}

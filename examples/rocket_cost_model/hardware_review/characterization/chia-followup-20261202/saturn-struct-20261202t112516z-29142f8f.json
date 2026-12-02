@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-struct-20261202t112516z-29142f8f",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-02T11:25:16.501897Z",
+  "proposer": {
+    "agent_id": "chia-codex-structural",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "reduction",
+  "hypothesis": {
+    "claim": "A Saturn reduction descriptor that distinguishes fold-left body recurrence, seed, and return work from ordinary epilogue reduction and extraction may expose a profitability decision that the shared vec_to_scalar cost cannot represent. This hypothesis is incomplete until the mixed-reduction probe's four vector-inside units are attributed to individual records.",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/active-memory-profile.json",
+        "revision": "sha256:b178407a3ce8427229adf3b044a08a43cf9bb4341c303d29ea432347fcb95106",
+        "observation": "Current coefficient interface already includes indexed setup and direct-strided issue/request terms; this artifact is the exact implemented model, not a proposal.",
+        "uncertainty": "No coefficients are calibrated to cycles; direct-strided request uses compile-time cnunits."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/direct-strided-issue-candidate.json",
+        "revision": "sha256:a6fdeea283763479640d2d237a14741f18a93ba1c50f1dc90aa5eb3e2e1f1f05",
+        "observation": "Existing Saturn direct-strided candidate already separates per-body issue from cnunits-scaled requests and replaces the scalar surrogate on supported direct-strided IFNs.",
+        "uncertainty": "This model is locally implemented; include it to prevent novelty rediscovery. Cost units are abstract."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/stride176-target-summary.json",
+        "revision": "sha256:dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa",
+        "observation": "One accepted-image boot found scalar/x2-identical faster than Saturn x1 at N8/N16 in this hot kernel; the later vector-role repeat failed.",
+        "uncertainty": "Single-run fixed-order evidence; no stable vector repeat and no general coefficient calibration."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/s31111-qemu-oracle.json",
+        "revision": "sha256:662898554f2f28d82ebfa20e5050191784fc6da9af2aa13bae56d4d7d71b51af",
+        "observation": "The 32-element FP32 reduction has a post-timing oracle; scalar, stock, Saturn, bypass and intrinsic selector pass QEMU.",
+        "uncertainty": "QEMU only; target cycles unavailable because exact FireMarshal base image is missing and guarded buildBaseImage is prohibited."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/prior-s114-proposal-review.json",
+        "revision": "sha256:582984738e030f78779310c472f10631d3982fd9f07a74c852a5dc1cefb0a6d4",
+        "observation": "Prior CHIA proposal repeated the existing fixed issue/request split after its evidence omitted the active implementation.",
+        "uncertainty": "No hardware performance outcome exists for the previous proposal; only a novelty review is available."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/followup-context.json",
+        "revision": "sha256:0da7da3b8dce3f8c6d0ab44aa13fd674d3a6c66aa8247cb1e0f6e486db6207f8",
+        "observation": "This context explicitly distinguishes current model, s2102 infrastructure timeout, s31111 image blocker and the no-result status of prior CHIA proposal.",
+        "uncertainty": "These events do not constitute hardware performance feedback for the proposed reduction model."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/reduction-cost-context.json",
+        "revision": "sha256:28085f2abbc3f6f2304fce70ff1cbca962a30d390887937a385f90e5696a7aa1",
+        "observation": "GCC reduction record origins and phases differ; mixed reduction probe has a documented vector-cost4/scalar-cost2/VF2 rejection before fixed-width SLP fallback.",
+        "uncertainty": "Exact phase-aware boundary for s31111 is not yet traced; distinguish that kernel from the mixed probe."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/failed-run-and-image-gate.json",
+        "revision": "sha256:b9a5a7e0e4e54d8d5aed5e60dc9e9ccf6fbde6266929b2a87f107979606350c6",
+        "observation": "s2102 has no recoverable generic-runner result and s31111 has no image or target run.",
+        "uncertainty": "Infrastructure-only status; not compiler outcome or performance evidence."
+      }
+    ],
+    "falsification_conditions": [
+      "The mixed-reduction probe has no fold-left body record within its four vector-inside units.",
+      "An origin-tagged one-unit reduction in eligible body cost does not move the recorded initial VF2 comparison from 4/2 to 3/2 under otherwise identical conditions.",
+      "The proposed descriptor cannot replace existing reduction records without charging the same work twice."
+    ],
+    "known_limits": [
+      "The supplied trace does not attribute the four vector-inside units to individual reduction records, so the proposed local boundary is conditional.",
+      "The 4/2/VF2 boundary belongs to a separate mixed-reduction probe, not s31111; later profitability checks and the final SLP decision are unknown.",
+      "s31111 has QEMU correctness and codegen evidence only. Its exact br.bb66.img base image is absent, so no target result exists.",
+      "s2102 is an infrastructure timeout with unknown generic-runner outcome and no performance feedback.",
+      "The single-boot stride-176 result and failed vector repeat cannot calibrate reduction costs or predict performance."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "At GCC's vect_model_reduction_cost in tree-vect-loop.cc, identify fold-left recurrence, seed, and return records by origin and phase. Carry that identity through the target add_stmt_cost and finish_cost path in riscv-vector-costs.cc; the generic cost API cannot be assumed to provide it already. Replace the corresponding existing costs rather than adding charges, and retain ordinary epilogue reduction and extraction costs.",
+    "scope": [
+      "Saturn reduction cost records",
+      "The separate mixed-reduction probe's initial VF2 loop-profitability comparison"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep the pinned target, ISA, flags, workloads, and active memory profile fixed.",
+      "Preserve the total reduction cost at a neutral setting, then use a one-GCC-unit body-cost perturbation solely to test the recorded boundary.",
+      "Leave indexed setup and direct-strided issue/request records unchanged."
+    ]
+  },
+  "prediction": {
+    "code_generation": "At neutral total cost, the mixed probe still rejects the initial two-lane loop candidate and emits its recorded 16-byte fixed-width SLP loop. If an eligible fold-left body record exists and a diagnostic one-unit reduction changes vector-inside cost from 4 to 3, that initial rejection is removed; later checks may still select the SLP fallback. No corresponding boundary is established for s31111.",
+    "cost_records": [
+      "Neutral: eligible reduction records gain origin/phase attribution while aggregate vector-inside cost remains 4 and scalar-iteration cost remains 2.",
+      "Diagnostic perturbation, conditional on an eligible body record: fold-left body contribution and vector-inside total decrease by one GCC unit, from 4 to 3; ordinary epilogue extraction/setup and memory records retain their costs."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The diagnostic predicts a change at the initial loop-candidate gate because 3/2 < VF2, versus the recorded rejection at 4/2 >= VF2. It does not predict whether the loop is ultimately selected or the SLP fallback disappears."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-structural",
+      "action": "drafted a structural cost-model hypothesis",
+      "rationale": "The active profile already implements the direct-strided issue/request split, and the prior proposal was rejected for repeating it [5, 6, 9]. The distinct potential consumer is vect_model_reduction_cost in tree-vect-loop.cc: fold-left body vec_to_scalar records and ordinary epilogue reduction/extraction records represent different work. The RISC-V target add_stmt_cost and finish_cost path preserves cost regions, but an origin/phase tag is needed to distinguish those records reliably [11]. The separate mixed probe supplies a falsifiable 4/2/VF2 gate; record attribution must be established before this conditional hypothesis is treated as a complete model. s31111 and s2102 supply no target performance update [8, 10, 12].",
+      "feedback": "Prior proposal review identified a duplicate of the existing direct-strided issue/request split; this successor focuses on a distinct reduction-phase consumer. No implementation, target performance result, or measured feedback exists for the prior hypothesis. s2102 has local cost/codegen/QEMU evidence but its hardware run timed out before workload results; s31111 has QEMU correctness/codegen only and no image/target run. Bound inputs: {\"prior_proposal_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"raw_model_output_sha256\": \"6061de7a62d1264214df1bd43ea26dd8e30d6a751544854c575c6bc0b246bf3d\", \"request_packet_sha256\": \"5990afafb441ce32cdaa8f7b12149bf38263dcb8841d0e2646fa64fd88815eb1\", \"supplemental_manifest_sha256\": \"95b845a42a862a2914a9f392cf917edc70603ee59ca22044953cfb2dd61d7419\"}",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "available_codegen_boundary": {
+    "kernel_scope": "Separate compiler-kernel mixed reduction probe; do not attribute these costs to TSVC s31111.",
+    "required_caution": "This threshold is a baseline compiler decision, not a measured performance boundary; adding a phase-aware category must be traced to see whether it changes the rejected loop candidate, SLP fallback, or neither.",
+    "rocket_control": {
+      "epilogue_cost": 4,
+      "prologue_cost": 4,
+      "scalar_iteration_cost": 2,
+      "threshold": 18,
+      "vector_inside_cost": 3,
+      "vector_outside_cost": 8
+    },
+    "saturn_candidate": {
+      "decision": "reject initial two-lane loop candidate because 4/2 >= VF2; compiler then retries fixed-width SLP and emits 16-byte vector loop.",
+      "epilogue_cost": 5,
+      "prologue_cost": 4,
+      "scalar_iteration_cost": 2,
+      "vector_inside_cost": 4,
+      "vf": 2
+    },
+    "source": "examples/rocket_cost_model/microbench/compiler_kernels_c/results/target-qemu-initial-screen.md:65-77"
+  },
+  "consumers": [
+    {
+      "detail": "Fold-left reductions record vec_to_scalar in vect_body as a reduction-like operation; ordinary horizontal reduction records vector work and extraction in vect_epilogue. These have different semantics despite sharing extraction-related cost names.",
+      "function": "vect_model_reduction_cost",
+      "source": "gcc/tree-vect-loop.cc:5347-5504"
+    },
+    {
+      "detail": "Target costs multiply record count by unit cost and preserve body/prologue/epilogue region; a proposal must bind any added cost to the actual record origin/phase and not charge full recurrence again to an epilogue extraction.",
+      "functions": [
+        "riscv_vector::costs::add_stmt_cost",
+        "finish_cost"
+      ],
+      "source": "gcc/config/riscv/riscv-vector-costs.cc:1255-1306"
+    },
+    {
+      "detail": "Current vec_to_scalar default 1 is overloaded: fold-left body records can stand for whole reduction work; ordinary epilogue can already record reduction vector work plus extraction. A global weight change cannot represent both.",
+      "source": "examples/rocket_cost_model/hardware_review/parameters/vec_to_scalar.md:15-23"
+    }
+  ],
+  "gcc_source_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "proposal_constraints": [
+    "A novel reduction descriptor needs a distinct cost consumer/data path; simply changing vec_to_scalar or adding a global reduction charge is not novel and risks double charging.",
+    "Do not claim a numeric GCC cost from Saturn hardware cycles; none exist for these reduction cases.",
+    "A codegen hypothesis should predict a local threshold or explicit unchanged-code outcome, distinguish the mixed-probe threshold from s31111, and include a falsification condition."
+  ],
+  "s31111_codegen": {
+    "input_oracle": "32 exactly representable FP32 values; direct post-BENCH_STOP scalar oracle result bits 0x4205e000, input FNV a7e1574711afa3a1; all distinct role ELFs pass QEMU.",
+    "role_shapes": "Normal Stock/Saturn test helper: e32,mf2 VL2, two vector loads, vfadd.vv, vfredusum.vs, vfmv.f.s. Bypass: e32,m1 VL4, extra vsetvli/setup/copy before vfredusum.vs. Intrinsic selector aliases Saturn ELF.",
+    "source": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/s31111-diagnostic-qemu-oracle.json",
+    "target": "No Saturn target correctness or cycles; image construction blocked on missing exact br.bb66.img and guarded buildBaseImage action."
+  },
+  "schema": "saturn-reduction-cost-consumer-context-v1",
+  "scope": "Source/codegen-derived hypothesis only; no target timing."
+}

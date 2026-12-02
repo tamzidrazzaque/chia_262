@@ -1,0 +1,21 @@
+{
+  "s2102": {
+    "available_result": null,
+    "failure_receipt_sha256": "b20bf8f45fa2e51c48e4f06733914251d15683cedf38dfd057eaa03b455347af",
+    "interpretation": "S99run emitted the dispatch-line message and attempted /firemarshal.sh; generic runner start cannot be determined. No workload stdout/stderr/checksum/pass/fail/job-exit/cycles recovered.",
+    "performance_feedback_allowed": false,
+    "status": "bounded-timeout-unknown-runner-outcome",
+    "task_id": "saturn-generic-c-79643177d82437e7adefa9c4",
+    "uart_sha256": "d8f0124e83072d8582b6f476298b5382d5d0a5a09663e9e50fedd0ec40bb6012",
+    "worker": "worker2"
+  },
+  "s31111_target": {
+    "action": "Do not alter guard, build base artifact, substitute br.7251, or treat QEMU as performance.",
+    "guard_status": "no authorized path; fail-closed",
+    "missing_exact_artifact": "br.bb66.img",
+    "requested_action": "FireMarshal buildBaseImage",
+    "status": "blocked-before-image-build",
+    "target_run_or_cycles": false
+  },
+  "schema": "saturn-chia-failed-run-context-v1"
+}

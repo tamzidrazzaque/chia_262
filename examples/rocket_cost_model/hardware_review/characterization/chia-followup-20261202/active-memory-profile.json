@@ -1,0 +1,142 @@
+{
+  "schema": "saturn-gcc-structural-patch-v1",
+  "status": "built-locally-and-same-compiler-screened-target-timing-pending",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "model_id": "saturn-memory-cost-profile-v1",
+  "model_version": 1,
+  "scope": "Saturn-only vectorizer memory-cost coefficient interface",
+  "target_tune": "saturn-refv256d128",
+  "rationale": "Expose bounded compiler-cost coefficients for the reviewed indexed setup-per-vector-op and direct-strided issue/request records so coefficients can be swept through compiler invocation options after one GCC rebuild.",
+  "hardware_hypothesis": "Existing memory characterization motivates distinguishing indexed per-vector-op setup from direct-strided estimated requests; the e32 direct-strided issue count is an explicit exploratory per-vector-op term. Coefficients remain GCC cost units and are not calibrated from target cycles.",
+  "coefficient_semantics": {
+    "indexed_setup_per_vector_op": {
+      "gcc_param": "riscv-saturn-indexed-setup-per-vector-op-cost",
+      "default": 1,
+      "count": 1,
+      "location": "vect_body",
+      "frequency": "once per modeled vector-body operation; not a loop preheader",
+      "base": "existing gather/scatter cost; load/store respective"
+    },
+    "direct_strided_issue": {
+      "gcc_param": "riscv-saturn-direct-strided-issue-cost",
+      "default": 0,
+      "count": 1,
+      "location": "vect_body",
+      "frequency": "once per modeled vector-body operation; not a loop preheader",
+      "scope": "supported e32 direct-strided IFN per vector-body iteration"
+    },
+    "direct_strided_request": {
+      "gcc_param": "riscv-saturn-direct-strided-request-cost",
+      "default": 1,
+      "count": "cnunits estimated lanes",
+      "base": "existing scalar load/store cost"
+    }
+  },
+  "fixed_costs": {
+    "indexed_request": "existing factor 2 times gather/scatter cost; not profile-controlled",
+    "unsupported_direct_strided_fallback": "may lower through indexed vector offsets and then uses indexed setup/request accounting"
+  },
+  "profile_examples": {
+    "x1": {
+      "indexed_setup_per_vector_op": 1,
+      "direct_strided_issue": 0,
+      "direct_strided_request": 1
+    },
+    "x2": {
+      "indexed_setup_per_vector_op": 1,
+      "direct_strided_issue": 0,
+      "direct_strided_request": 2
+    }
+  },
+  "hardware_units_note": "No hardware cycle-to-GCC-cost conversion is claimed.",
+  "parent_chain": [
+    {
+      "candidate": "saturn-indexed-memory-split-v1",
+      "patch": "flattened-indexed-memory-setup1.patch",
+      "sha256": "9ee6418f10ce5fced4eb9bc3bbba93c72731dc81e64928561ca1f6c6de99e09a"
+    },
+    {
+      "candidate": "saturn-vlen256-direct-strided-split-v1",
+      "patch": "strided-memory-split.patch",
+      "sha256": "535ef2a952dda615f40e4173995a7ff3e3dde4a5409482267583aaaa6f4f90de"
+    },
+    {
+      "candidate": "saturn-vlen256-direct-strided-issue-v1",
+      "patch": "strided-issue-v1.patch",
+      "sha256": "796925048c5bea5a331675acda9536653826fd99119fbafeb0f80ef962f32fc5"
+    }
+  ],
+  "source": {
+    "archive": "gcc-1b306039ac49f8ad91ca71d3de3150a3c9fa792a.tar.gz",
+    "archive_sha256": "b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+    "pristine_riscv_cc_sha256": "9c1ba4428cf65b884ae5b19e7d267760f77d5f22db5eac02a85df3ce31304f4f"
+  },
+  "patch": "flattened-saturn-memory-cost-profile-v1.patch",
+  "patch_sha256": "41b804ec8ce47e095294299580441e0eeb757fcd1541bade02b1eeaae962b98c",
+  "files": [
+    {
+      "path": "gcc/config/riscv/riscv-cores.def",
+      "before_sha256": "d7324f5ab00d84f14aa9840fb899e049d98f53c902afe6798d63b016a963bd62",
+      "after_sha256": "932ff7724aedc06c1b441d6a39c5655f67822205a163c991512d4be301e59b92"
+    },
+    {
+      "path": "gcc/config/riscv/riscv.cc",
+      "before_sha256": "9c1ba4428cf65b884ae5b19e7d267760f77d5f22db5eac02a85df3ce31304f4f",
+      "after_sha256": "92921ee00d1f9e45e77d03945509db90c777c5e2516ddcdd05546b68652daa38"
+    },
+    {
+      "path": "gcc/params.opt",
+      "before_sha256": "e8e0f9dc5412a92872ebee20434059bbe8a5f04dff1a396aaba231dedea23856",
+      "after_sha256": "92687fb5684dc9f4b383c747564d52c0a5c1c4a0dcb559d47264c1363716b8dc"
+    },
+    {
+      "path": "gcc/target.def",
+      "before_sha256": "9494862bfa19556ba19ae2a5de45967a760ee214d133e54d3bfd87aeed51f4aa",
+      "after_sha256": "333db20234e4e519c79da7da751acd157cb8799791d99c6b7452cc104be49530"
+    },
+    {
+      "path": "gcc/target.h",
+      "before_sha256": "79fc25167f6d09272bec5682f790aede966a4299b844149abd1b76582cc6e376",
+      "after_sha256": "a195f721f8892e5be89fecd36454e1fdef5a7c7aac1dce7de9e5edb538a8e30c"
+    },
+    {
+      "path": "gcc/targhooks.cc",
+      "before_sha256": "758e1ce5f084b8b7c2ba8f8b8a2b0f7a534ef1741f62e4d57b706147484f1dc4",
+      "after_sha256": "281fedcc2fdb4368a39984c8b35b1d50ed4bd8b58437336d90e25e03f378a16e"
+    },
+    {
+      "path": "gcc/targhooks.h",
+      "before_sha256": "f3fb0aef15807206a1ae50ff272a05c59452e863063bf5e58c0729257cbb9d56",
+      "after_sha256": "14c7dade66ad7053d9d932b3f8841779999d8980ca4565504588e3c8a07fbd71"
+    },
+    {
+      "path": "gcc/tree-vect-stmts.cc",
+      "before_sha256": "d9f0f701eda00b1b95cfeed29ea610735d8f4da5bd74a625d333521fc5c5695a",
+      "after_sha256": "39bd17db86915829599a0c69c529f4160f08cf28ffde1a085cfdf8d0f2dadfc0"
+    },
+    {
+      "path": "gcc/tree-vectorizer.cc",
+      "before_sha256": "5e30450fa7cff023c049b346571bddbd78bf1b184e2a8ab702e071d49cf81264",
+      "after_sha256": "1d4d7a160e4afd548d65609b96f063eeab491f90649060b45ea670cd480f13f5"
+    },
+    {
+      "path": "gcc/tree-vectorizer.h",
+      "before_sha256": "5ddbbcdf4743668021055b596052eadfcf765a32121e37a4a6fbdf09b29443bf",
+      "after_sha256": "84ef2588c5564dbe085ce9058993926acbd34c8215aec240d8f5c7d36d4781ba"
+    }
+  ],
+  "review": {
+    "status": "independent-source-review-passed",
+    "reviewer": "independent Codex review agent",
+    "reviewed_patch_sha256": "41b804ec8ce47e095294299580441e0eeb757fcd1541bade02b1eeaae962b98c"
+  },
+  "build_gate": {
+    "status": "incremental-build-and-local-screen-passed",
+    "gcc_build": true,
+    "same_compiler_profile_screen": true,
+    "qemu_correctness": true,
+    "spec_build_or_validation": false,
+    "hardware_run": false,
+    "note": "Existing configured GCC 15.1 tree rebuilt incrementally; no duplicate source/build tree. Same-compiler stride-176 screen and QEMU pass; FireSim target timing pending."
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "schema": "saturn-tsvc-s31111-postbench-oracle-v1",
+  "status": "local-qemu-functional-oracle-passed-all-distinct-roles",
+  "workload": {
+    "suite": "TSVC-RVV",
+    "kernel": "s31111 short 32-element FP32 sum reduction",
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "upstream_translation_unit_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "diagnostic_source_epoch": "private overlay with post-BENCH_STOP scalar result oracle",
+    "diagnostic_source_sha256": {
+      "src/common.c": "596c35ad247b56aaef89e6d9774e7a974e5244caa886cfa9d8886889da0d5eba",
+      "src/common.h": "ad4b94588df960cfa7f155749f81bcf9c17575fac508dfa9f078b94355d92966",
+      "src/tsvc.c": "21ec91fbbc9e087a9b819b27588462ee982751131e8f29fb899cb3118b5df47e",
+      "src/tsvc_ref.c": "38097850a22916e3dcf2c12e7ed913bbad9d98107ca5603f7f2fcf8b37ece678"
+    },
+    "selected_input": {
+      "argv": ["--init_mode=custom_seed=17"],
+      "override": "a[i] = 1.0f + ((((i * 7) % 23) + 1) * 2^-8), i=0..31, before BENCH_START",
+      "input_elements_hashed": 32,
+      "input_fnv1a64": "a7e1574711afa3a1",
+      "expected_sum": 33.46875,
+      "expected_f32_bits": "4205e000",
+      "exactness_basis": "Each input is an exactly representable binary fraction; all 32 positive values sum exactly in binary32, independent of reduction order."
+    },
+    "oracle": {
+      "placement": "after BENCH_STOP",
+      "reference": "volatile sequential scalar accumulation over a[0..31]",
+      "comparison": "bitwise binary32 result comparison against the timed reduction result",
+      "failure_behavior": "exit status 91 and diagnostic on mismatch",
+      "observable_scope": "s31111 writes no array elements; the diagnostic exposes and checks its scalar reduction result, which the upstream dummy sink otherwise discards. The printed TSVC checksum remains the unchanged full-array checksum and is not the reduction oracle."
+    },
+    "benchmark_build_setting": "-DTSVC_ITERATIONS=10; s31111 uses BENCH_ITERS(2000,1), hence 20,000 loop iterations per invocation",
+    "warmup": "PREFAULT calls the selected function once before the measured invocation; both calls emitted and passed the post-benchmark oracle."
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 experimental xgcc/cc1",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_support_objects": "Built in the isolated stock-flag build and reused for Saturn/bypass; role-specific main translation unit was rebuilt for each role. The scalar role was built separately with loop and SLP vectorization disabled for tsvc.c.",
+    "base_flags": ["-O3", "-march=rv64gcv_zvbb", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-ffast-math", "-DUSE_CYCLE", "-DPREFAULT", "-DTSVC_ITERATIONS=10", "-DSIMULATOR"],
+    "tune_by_role": {"scalar": "rocket", "stock_gcc": "rocket", "saturn_gcc": "saturn-refv256d128", "profitability_bypass": "saturn-refv256d128"},
+    "additional_flags_by_role": {
+      "scalar": ["-fno-tree-loop-vectorize", "-fno-tree-slp-vectorize"],
+      "profitability_bypass": ["-fvect-cost-model=unlimited", "--param=vect-max-version-for-alias-checks=1000"]
+    }
+  },
+  "qemu": {
+    "version": "qemu-riscv64 version 9.2.0",
+    "binary_sha256": "f5b10a6030590d2d519444ff332a9f12a1d7ae7570a92ec443e034e62ed0bb5f",
+    "cpu_argument": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "performance_interpretation": "QEMU rdcycle values in stdout are emulated and excluded; this record establishes functional correctness only. It is a separate QEMU version from the earlier 8.2.2 checksum screen."
+  },
+  "roles": {
+    "scalar": {
+      "selector": "s31111",
+      "elf_sha256": "1856260c0ac006fb6484b3681983933fc3471d9593cd97e58a472a2381b325c4",
+      "exit_status": 0,
+      "oracle_records": 2,
+      "oracle_result_bits": "4205e000",
+      "input_fnv1a64": "a7e1574711afa3a1",
+      "stdout_sha256": "c288e67e682519a3af0ae6afe63f454f40cbc4b286b427217cf7a99d66fa62e6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stock_gcc": {
+      "selector": "s31111",
+      "elf_sha256": "f1e0187d36e7f558b059c90e92c83c52827c28f5787983bc86e359ebac25ce3a",
+      "exit_status": 0,
+      "oracle_records": 2,
+      "oracle_result_bits": "4205e000",
+      "input_fnv1a64": "a7e1574711afa3a1",
+      "stdout_sha256": "de2669ef1f8ac49b11c946a0354ec7a4ff29ae85ec82df2634217fba85ec2a77",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "saturn_gcc": {
+      "selector": "s31111",
+      "elf_sha256": "14a0f6acd7a3d01faad39670c569ca108319dea253dfeffee5140b3a3bf4670a",
+      "exit_status": 0,
+      "oracle_records": 2,
+      "oracle_result_bits": "4205e000",
+      "input_fnv1a64": "a7e1574711afa3a1",
+      "stdout_sha256": "8762b0ae127b2abd40a1b7b6e0789510e71d41258792f3f5acb53d3204972569",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "profitability_bypass": {
+      "selector": "s31111",
+      "elf_sha256": "33e03fe2b381ab6430fdd3358745d8c4e0fc31705aa1fd9071b7e12c680540b8",
+      "exit_status": 0,
+      "oracle_records": 2,
+      "oracle_result_bits": "4205e000",
+      "input_fnv1a64": "a7e1574711afa3a1",
+      "stdout_sha256": "a98d98315965cbe59e7aaf42490f30bbd96c6b743c7bc9ef3b611137d9429122",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "intrinsic_reference": {
+      "selector": "s31111_ref",
+      "elf_sha256": "14a0f6acd7a3d01faad39670c569ca108319dea253dfeffee5140b3a3bf4670a",
+      "alias_of": "saturn_gcc ELF; no duplicate ELF or build",
+      "exit_status": 0,
+      "oracle_records": 2,
+      "oracle_result_bits": "4205e000",
+      "input_fnv1a64": "a7e1574711afa3a1",
+      "stdout_sha256": "d0d57474e65b9a539202e23ad03d2c01f2fd5dffb838595ae483617871c24910",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "codegen_observation": {
+    "scalar_test_helper": "Scalar FP loads/adds; no RVV.",
+    "stock_and_saturn_test_helper": "e32,mf2 VL=2; two vector loads, vfadd.vv, vfredusum.vs, vfmv.f.s. Their helper code is instruction-equivalent in this diagnostic build.",
+    "profitability_bypass_test_helper": "e32,m1 VL=4 with extra vsetvli/setup/copy operations before vfredusum.vs.",
+    "intrinsic_reference": "Saturn ELF selector s31111_ref uses explicit e32,m8 load/reduction; shares Saturn ELF and is reported as a role alias.",
+    "measurement_limit": "These are generated-code distinctions only; no target cycles or performance result."
+  },
+  "limitations": [
+    "The oracle and deterministic input are diagnostic-only changes in a private overlay; this ELF epoch is not the prior TSVC pilot artifact epoch.",
+    "QEMU correctness does not establish Saturn hardware correctness or performance.",
+    "The checksum returned by upstream remains a full-array sum; the new independent oracle separately checks the complete 32-element reduction result and hashes every consumed input element."
+  ]
+}
