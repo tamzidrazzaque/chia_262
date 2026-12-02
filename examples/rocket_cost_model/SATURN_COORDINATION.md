@@ -3,7 +3,10 @@
 This file is the single coordination record for Saturn cost-model work. Update
 it when the source-of-truth branch, active experiment, worker assignment, or
 handoff changes. Resuming agents should read it before editing or launching a
-run.
+run. Standing research and engineering guidance is in
+[`SATURN_RESEARCH_CHARTER.md`](SATURN_RESEARCH_CHARTER.md); read it on every
+resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
+technical roadmap.
 
 ## Source of truth
 
@@ -11,7 +14,7 @@ run.
 - Primary worktree: `/tmp/saturn-canonical` (created from the published
   canonical branch on 2026-12-01; the earlier path named below is not
   registered in this checkout)
-- Canonical HEAD at last published checkpoint: `f734375` on `origin/codex/saturn-cost-model-implementation`; this file is being updated with the December 2 compiler sensitivity result.
+- Canonical HEAD at last published checkpoint: `6fc740c` on `origin/codex/saturn-cost-model-implementation`; this file is being updated with the December 2 s2102/s31111 results and current stop/admission decisions.
 - Remote status at worktree creation: `origin/codex/saturn-cost-model-implementation`
   equaled canonical HEAD. Commit and push new reviewed work from this worktree.
 - Published predecessor: `origin/research/rocket-vector-cost-model` at
@@ -69,8 +72,10 @@ untouched; re-audit them before future consolidation.
 | Compiler-kernel mixed suite | Corrected C division check passes QEMU. A matched existing GCC emits different reduction loops: Rocket uses scalable runtime AVL; Saturn uses fixed `e64,m1` AVL=2. GCC trace reports the first Saturn two-lane candidate is not profitable (`vector cost 4 / scalar cost 2 >= VF 2`), then emits a fixed-width SLP fallback. Scalar control now disables loop-to-`memcpy` formation. | Use the new seven-trial, 2,048-call target-cycle probe once the minimal generic intake is independently reviewed. |
 | NAB/MCF application feedback | MCF audit found the prior unalign-cost perturbation produced an ELF identical to its matched no-op build. Its historical cycle deltas are confounded by compiler epoch and are not evidence of a cost-model win. | Keep those results labeled exploratory/no-op. Resume application evaluation only for a hash-bound candidate with an actual codegen change and valid workload-cycle receipt. |
 | NAB x2 admission | Exact x2 ELF and QEMU correctness exist, but official `runcpu`/manager admission is incomplete; concurrent shared SPEC builds and a full licensed-toolchain filesystem were the reported gates. | Recheck shared build/storage state before any official validation. Do not rebuild or substitute the candidate ELF. |
-| FireSim | Two fresh read-only polls around 07:48 UTC found the same worker-1 FireSim PID active and its host CPU counters increasing (2,051 user, 174 system ticks over ~12 s); UART age advanced 10,675→10,698 s, but still reports `kernel_panic=true`, `workload_launched=false`, and no guest completion/pass/fail. Host simulator work is not guest progress, and this interface exposes no simulator-cycle counter. Worker 2's last successful postflight was idle after stride-176 sample 7; a newer `verify_platform()` preflight stopped before contacting it because protected Chipyard/Rocket/Saturn/FireSim source pins/status differed from the lock, so current idle state/capacity are unknown. No staging or dispatch occurred. | Preserve worker 1 under existing policy and do not restart/debug it. Do not weaken the source-pin guard; resolve the worker-2 checkout/lock mismatch safely before staging exact admitted hashes. |
-| TSVC-RVV `s116` pilot | The private overlay builds five fixed role invocations from four static ELFs. Stock/Saturn keep `s116` scalar; bypass emits distinct SLP; intrinsic uses the Saturn ELF with `s116_ref`. Retry-03 sample-3 passed stage/image/preflight and infrasetup; the last read-only guest-health snapshot found a panic before workload launch, stale UART, no cycle result and no completion receipt. | Keep current evidence and task intact under the existing timeout policy. Do not call this a benchmark pass or infer progress from log growth; no restart or RTL-debug effort. |
+| FireSim | Worker 1's s116 guest panicked before launch; the exact task was stopped using reviewed cleanup, archived, and worker-idle postflight passed. Worker 2 source preflight correctly rejects one generated descriptor/README pair outside the exact allowlist before worker contact. Pinned source and submodule HEADs match and are clean. | Keep s116 stopped. Establish an isolated detached worktree at accepted pins and copied lock for strict source verification plus fresh read-only worker-2 preflight. Do not alter the live checkout/allowlist or dispatch before preflight passes. |
+| TSVC-RVV `s116` pilot | Retry-03 sample-3 panicked before workload launch and was stopped. UART archive is at `/home/ubuntu/cs262_compiler/saturn-spec-lane/failed-guest-archives/tsvc-s116-retry-03-sample-3-worker1/`; UART SHA `7cd073ca78a4202ffbb25ee06136408dd70bb0fdf4db6e49d91f6c0c0ce9c3e6`; failure receipt SHA `b6fd043226f2ba107dbe07bf3c2e8a1dbf2670cbc84af14fd646df2453aaa946`. Post-stop remote check found no matching PID and worker idle. A later manager `returncode: 0` completion receipt does not override the archived panic evidence. | Preserve the failed attempt. Do not retry or investigate the RTL failure in this campaign. |
+| TSVC-RVV `s2102` | Matched scalar/request0 artifacts pass a nonzero full-matrix oracle under QEMU; no target measurement yet. The fixed two-role contract and private bundle are ready for review/staging. | Prioritize one correctness-gated target pilot once worker 2 passes strict preflight on an isolated pinned worktree. |
+| TSVC-RVV `s31111` | Separate diagnostic source epoch passes the post-timing reduction oracle for scalar, stock, Saturn, bypass and intrinsic selector under QEMU. No target timing yet; Saturn/intrinsic selector share an ELF. | Keep correctness evidence; measure only distinct codegen roles after s2102 admission. |
 | FireSim admission (read-only check, 2026-12-02) | The 470 untracked paths were 234 existing SPEC descriptor/README pairs plus one retained generic-C descriptor/README pair. Their exact SPEC IDs are pinned in `saturn_spec/spec_workload_allowlist.json` (SHA-256 `f38f73a79ea6ce7027cc4444ede6a9c835f7b7122047598f1e1cbedc53619759`). The source-status check admits only those exact SPEC IDs, the exact retained generic-C ID, explicitly supplied stage IDs, and only JSON descriptor/README files. Formal stage-specific preflight passed with the exact retained and TSVC stage IDs: worker idle, accepted image/driver/SDK/shell, about 12.14 GB free. One guest build passed image verification. The single guarded run then failed before the workload launch marker with a Linux kernel panic; no TSVC output/cycle evidence exists. Watchdog stopped the exact driver and idle postflight passed. | Preserve the failed attempt. Do not repeat the same consumed task; only a fresh, guarded sample after current preflight can retry. Avoid expanded boot debugging. |
 | Profiling | Existing profiles still do not establish dynamic hotness for affected NAB regions. | Use separate diagnostic binaries only when a concrete candidate/application question justifies profiling; preserve performance binaries. |
 | CHIA feedback | The detailed final `RVVM1SI` N=8 trace resolves the issue-only boundary: vector body cost/threshold is Rocket 10/12, Saturn x1 18/8, issue-only 20/15; scalar iteration cost is 3. Issue-only is scalar at N=8 and vector at N=16. The body-only ratio missed GCC's prologue/outside threshold calculation. CHIA proposed coefficient 1 as a local sensitivity; predicted performance remains unknown. A workflow audit found numeric CHIA feedback already consumes completed cycle receipts, but the structural proposer is a one-shot V3-seeded proposal and does not ingest its previous proposal outcome. | Preserve the 28-parameter numeric search as baseline. The next structural-loop increment should accept only a reviewed, hash-bound prior proposal plus an evaluation packet (patch/build hashes, complete GCC trace/threshold, codegen/ELF delta, correctness, parent/baseline cycles and limitations), then require CHIA to judge its prediction and justify the next hypothesis. Do not call the existing proposal flow autonomous optimization. |
@@ -110,7 +115,7 @@ and fixed sizes; custom C kernels remain necessary for FP64, integer, stride and
 short-trip boundaries. Freeze `s242` plus one memory kernel as held-out tests.
 Full transition details are in `SATURN_COST_MODEL_PLAN.md`.
 
-The local TSVC shortlist remains narrow. Keep `s116` as the first
+The local TSVC shortlist remains narrow. `s116` was the first
 cost-discrimination candidate: GCC rejects loop vectorization for dependence;
 stock/Saturn reject SLP at cost 19 vs scalar 9; bypass emits e32,m1 SLP at
 VL4 plus a scalar fifth update. `s000` (contiguous FP32 add) and `s1111`
@@ -121,9 +126,9 @@ coefficient to 0 changes the 256-trip, 1024-byte-stride FP32 inner loop from
 scalar stores to `vsse32.v`; coefficients 1 and 2 keep it scalar. Cost 0 is
 not yet hardware-justified, especially given the preliminary slowdown at
 stride 176. See the machine-readable screen in the TSVC pilot directory. The
-older `local-codegen.json` documents s000/s1111, not the s116 bundle. Keep
-`s116` as the first runtime/counter validation; if that lane works, measure
-the s2102 sensitivity as an additional decision-discrimination workload.
+older `local-codegen.json` documents s000/s1111, not the s116 bundle. The
+s116 runtime attempt is stopped after its pre-workload kernel panic; do not
+retry it. Continue with s2102 and s31111 after safe worker admission.
 
 ## Agent assignments
 
@@ -169,10 +174,8 @@ the hardware coordinator may dispatch tasks or alter worker state.
   second review could not resume due collaboration storage exhaustion. The
   corrected proposal is schema-validated but remains a sensitivity, not an
   approved generalized coefficient.
-- Current s2102 lane implementation (`/root/nabx2_admission`, in progress):
-  isolated worktree only; add the fixed two-role scalar/request0 s2102
-  contract and tests. The same agent owns read-only worker-1 health checks;
-  do not alter the current run while implementing the lane.
+- s2102 lane implementation (`/root/nabx2_admission`, complete): the fixed
+  two-role scalar/request0 contract and tests are ready; no staging/dispatch.
 - CHIA evidence/proposal (`/root/chia_end2end_path`, completed): assembled
   hash-bound evidence and completed a proposal-only call through the manager's
   existing runtime. The sanitized proposal is saved in `proposals/`; no patch,
@@ -182,12 +185,11 @@ the hardware coordinator may dispatch tasks or alter worker state.
   separate SIMD versus iterative arithmetic costs, with falsifiable screens
   and generalization risks. Use as hypotheses, not accepted model changes.
 - Hardware ownership: `/root/nabx2_admission` is the designated FireSim
-  coordinator for this s2102 pilot after its adapter work is reviewed. It must
-  obtain fresh worker-2 preflight, preserve worker-1 exclusivity, and dispatch
-  only the exact admitted scalar/request0 artifacts. Preflight is currently
-  blocked before worker contact by source pin/status drift (manager Chipyard,
-  Rocket Chip, Saturn, FireSim, and FireSim F2 submodule). It made no changes
-  and dispatched nothing.
+  coordinator for the s2102 pilot. It stopped s116 using reviewed exact-task
+  cleanup and verified worker 1 idle. It is now assessing a detached worker-2
+  source worktree at exact accepted pins plus a copied lock, leaving the live
+  checkout and unallowlisted descriptor untouched. It may run fresh read-only
+  preflight after source checks, but must not stage/dispatch until that passes.
 
 When an agent resumes after compaction, it must read this file, check current
 `git status`, and report its exact files and hashes before starting any build
@@ -196,16 +198,17 @@ SPEC output root, or FireSim worker.
 
 ## Immediate pending tasks
 
-1. Keep the current s116 task/evidence intact, but classify its guest as
-   panicked before workload launch; manager output growth is not execution
-   progress. Do not restart or spend time on boot/RTL diagnosis.
-2. Finish the isolated s2102 fixed-contract adapter and tests. Stage only the
+1. Preserve the stopped s116 task evidence and verify worker-1 idle postflight.
+   Do not retry or investigate the RTL failure.
+2. Review the isolated s2102 fixed-contract adapter and tests. Stage only the
    Saturn request=1 parent and distinct request=0 candidate; bind exact ELF,
    compiler, source, flags, checksum, run order and output collection.
-3. The designated hardware coordinator should preflight worker 2 and dispatch
-   the bounded s2102 comparison only when the adapter and full correctness gate
-   pass. Worker 1 remains untouched. Reject partial/failed cycles and preserve
-   each attempt.
+3. Establish worker-2 admission using a detached clean source worktree at the
+   accepted pins and a copied lock changing only `chipyard_root`; do not alter
+   the live checkout or allowlist. Run strict source verification and fresh
+   read-only preflight before staging. Then dispatch the bounded s2102
+   comparison only when adapter and correctness gates pass. Reject partial or
+   failed cycles and preserve every attempt.
 4. Treat the completed CHIA proposal as a falsifiable hypothesis, not a
    recommendation. Compare issue-only, request-only and pattern-conditioned
    alternatives across stride-176, s2102, and a held-out access/trip case.
