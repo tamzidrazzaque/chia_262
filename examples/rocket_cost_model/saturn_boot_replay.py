@@ -37,12 +37,12 @@ def diagnostic_time_limit(value):
 
 
 def classify_boot_state(uart):
-    """Classify UART evidence without treating manager dispatch as guest execution."""
+    """Classify UART evidence without treating init's dispatch marker as job completion."""
     if b'Kernel panic' in uart:
         return 'kernel_panic'
     if b'launching firemarshal workload' in uart:
-        return 'manager_launch_marker_seen'
-    return 'no_manager_launch_marker'
+        return 'guest_init_dispatch_marker_seen'
+    return 'no_guest_init_dispatch_marker'
 
 
 def diagnostic_runtime(original, start_pc, end_pc, suffix, trace=True, raw_trace=False):
@@ -136,8 +136,8 @@ def replay(stage, out, start_pc, end_pc, trace=True, raw_trace=False,
     with tarfile.open(out / 'worker-evidence.tar') as archive:
         uart = archive.extractfile('uartlog').read()
         trace_names = [member.name for member in archive.getmembers() if member.name.startswith('TRACEFILE')]
-    # FireMarshal's launch message is a manager-side dispatch marker, not
-    # evidence that Linux booted or that the workload process executed.
+    # Guest S99run prints its marker immediately before invoking /firemarshal.sh;
+    # that does not prove the benchmark runner started or completed.
     state = classify_boot_state(uart)
     result = {**provenance, 'status': state, 'manager_returncodes': codes,
               'trace_files': trace_names, 'evidence_sha256': sha(out / 'worker-evidence.tar')}

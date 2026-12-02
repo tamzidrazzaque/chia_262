@@ -35,9 +35,9 @@ print(json.dumps({'matching_driver_pids':matched,'uart_age_seconds':age,
  'kernel_oops':b'Unable to handle kernel' in data or b'Internal error:' in data,
  'simulation_failed':b'*** FAILED ***' in data,
  'simulation_passed':b'*** PASSED ***' in data,
- # This is emitted by the manager before FireMarshal dispatch.  It says
- # nothing about guest boot or whether the workload process actually ran.
- 'manager_launch_marker_seen':b'launching firemarshal workload' in data,
+ # Guest S99run prints this immediately before invoking /firemarshal.sh.
+ # It proves init reached dispatch, not that the benchmark run.sh executed.
+ 'guest_init_dispatch_marker_seen':b'launching firemarshal workload' in data,
  'job_exit_seen':b'SATURN_SPEC_JOB_EXIT=' in data}))
 '''
 
