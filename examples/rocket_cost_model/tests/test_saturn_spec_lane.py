@@ -159,7 +159,7 @@ def staged(incoming, tmp_path, monkeypatch):
                     'rvv_probe': probe, 'native_manager_adapter': adapter, 'driver_bundle': bundle,
                     'runtime_template': runtime, 'base_bootbinary': probe, 'base_rootfs': probe}.items()}}
     write(platform, site)
-    monkeypatch.setattr(s, 'verify_platform', lambda path: site)
+    monkeypatch.setattr(s, 'verify_platform', lambda path, **_kwargs: site)
     snapshot = b.intake(root, tmp_path / 'verified', b.sha(root / 'manifest.json'), 'r', 'o')
     out = tmp_path / 'staging'
     plan = s.stage(snapshot, platform, out, 'baseline', 0)
@@ -351,18 +351,24 @@ def test_no_dispatch_or_build_cli():
 
 
 def test_source_status_only_allows_named_runtime_installs():
-    from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
-    validate_source_status('?? deploy/workloads/saturn-spec-' + 'a' * 24 + '.json\n', 'sims/firesim')
+    from examples.rocket_cost_model.saturn_spec.platform import validate_source_status, _spec_workload_names
+    admitted = sorted(_spec_workload_names())[0]
+    validate_source_status('?? deploy/workloads/' + admitted + '.json\n', 'sims/firesim')
     for status in [' M sim/src/main/scala/Changed.scala\n', '?? sim/new.scala\n',
-                   '?? deploy/workloads/unknown.json\n']:
+                   '?? deploy/workloads/unknown.json\n',
+                   '?? deploy/workloads/saturn-spec-' + 'a' * 24 + '.json\n',
+                   '?? deploy/workloads/' + admitted + '/unexpected.py\n']:
         with pytest.raises(ValueError): validate_source_status(status, 'sims/firesim')
+    fresh = 'saturn-spec-' + 'a' * 24
+    validate_source_status('?? deploy/workloads/' + fresh + '.json\n', 'sims/firesim',
+                           allowed_workload=fresh)
 
 
 def test_execution_guard_refuses_unconstructed_guest(staged, monkeypatch):
     from examples.rocket_cost_model.saturn_spec import execution
     guard = execution.guard
     out, _, site = staged
-    monkeypatch.setattr(execution, "verify_platform", lambda path: site)
+    monkeypatch.setattr(execution, "verify_platform", lambda path, **_kwargs: site)
     # Fails locally before any SSH or manager command is possible.
     with pytest.raises(FileNotFoundError):
         with guard(out, 'runworkload'):
@@ -407,7 +413,7 @@ def test_native_guard_records_real_task_and_prevents_reuse(collected, staged, mo
     from examples.rocket_cost_model.saturn_spec import execution
     out, image, _, preflight, _, _ = collected
     _, plan, site = staged
-    monkeypatch.setattr(execution, 'verify_platform', lambda path: site)
+    monkeypatch.setattr(execution, 'verify_platform', lambda path, **_kwargs: site)
     write(out / 'image-receipt.json', b.read_json(image))
     pf = b.read_json(preflight); pf['checked_at'] = time.time(); write(out / 'preflight.json', pf)
     image_data = b.read_json(image)

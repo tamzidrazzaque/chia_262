@@ -461,7 +461,11 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     overlay = output / "overlay/root/saturn-generic-c"
     (overlay / "bundle/programs").mkdir(parents=True)
     shutil.copyfile(Path(bundle) / "manifest.json", overlay / "bundle/manifest.json")
+    copied_program_paths = set()
     for variant in manifest["variants"].values():
+        if variant["path"] in copied_program_paths:
+            continue
+        copied_program_paths.add(variant["path"])
         destination = overlay / "bundle" / variant["path"]
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path(bundle) / variant["path"], destination)

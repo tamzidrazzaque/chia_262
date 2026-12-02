@@ -54,7 +54,7 @@ def replay(stage, out, start_pc, end_pc, trace=True, raw_trace=False,
     host_time_limit_seconds = diagnostic_time_limit(host_time_limit_seconds)
     stage, out = Path(stage).resolve(), Path(out).resolve()
     plan = verify_stage(stage)
-    site = verify_platform(plan['platform'])
+    site = verify_platform(plan['platform'], allowed_workload=plan['name'])
     image = read_json(stage / 'image-receipt.json')
     for field in ('rootfs', 'bootbinary'):
         if sha(image[field]) != image[field + '_sha256']:

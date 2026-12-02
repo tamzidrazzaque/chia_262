@@ -54,11 +54,14 @@ exploratory only.
 **Status:** four role ELFs compile; static ELF and manifest checks pass; local
 codegen is recorded. No RISC-V runtime emulator is installed in the coordinator
 environment, so the nontrivial-input hashes have not yet been compared by
-runtime execution. No FireSim task has been dispatched. The reviewed manager
-preflight previously failed on one retained generated generic-C descriptor;
-the source-status validator now supports an exact, validated set of workload
-IDs, but the updated formal preflight has not yet been run. Therefore the
-bundle is staged for validation only and is not hardware-admitted.
+runtime execution. The result hashes provide cross-role differential checking,
+not an independent known-answer oracle. Earlier formal preflight passed with
+the exact retained generic-C descriptor. A clean manager worktree received the
+private bundle, but offline staging found a duplicate-copy bug because the
+intrinsic role aliases the Saturn ELF. The incomplete private stage is
+preserved; it has no plan or workload descriptor. No image build or FireSim
+task has been dispatched. A deduplicating stage fix is committed separately
+before creating a new stage and running exact-ID preflight.
 
 ## Next gates
 

@@ -33,6 +33,8 @@ def main():
     p = sub.add_parser('preflight')
     p.add_argument('--platform', required=True, type=Path)
     p.add_argument('--out', required=True, type=Path)
+    p.add_argument('--allow-generated-workload', action='append', default=[],
+                   help='exact generated FireMarshal workload ID admitted for this stage')
     p = sub.add_parser('verify-image')
     for name in ('stage', 'rootfs', 'bootbinary', 'out'):
         p.add_argument('--' + name, required=True, type=Path)
@@ -50,7 +52,7 @@ def main():
         print(json.dumps(stage(a.snapshot, a.platform, a.out, a.phase, a.sample, a.scratch_mib,
                                cycle_wrapper=a.cycle_wrapper), indent=2))
     elif a.command == 'preflight':
-        value = preflight(a.platform)
+        value = preflight(a.platform, allowed_workload=a.allow_generated_workload)
         with a.out.open('x') as f:
             f.write(json.dumps(value, indent=2) + '\n')
         print(a.out)

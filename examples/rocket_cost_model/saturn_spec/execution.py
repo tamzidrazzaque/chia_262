@@ -35,7 +35,7 @@ def guard(directory, task, *, diagnostic_audit=None, diagnostic_runtime=None):
         if audit.resolve() == out.resolve() or Path(diagnostic_runtime).resolve().parent != audit.resolve():
             raise ValueError('diagnostic audit must be separate from the original stage')
     plan = verify_stage(out)
-    site = verify_platform(plan['platform'])
+    site = verify_platform(plan['platform'], allowed_workload=plan['name'])
     image = read_json(out / 'image-receipt.json')
     preflight = read_json(audit / 'preflight.json')
     if image.get('image_id') != plan['image_id'] or image.get('plan_sha256') != sha(out / 'plan.json') \

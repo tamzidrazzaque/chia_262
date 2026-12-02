@@ -23,16 +23,21 @@ role invocations to four unique static ELFs, fixed selectors/seed, a
 post-timing full-array hash, and a single positive target-cycle row. Adapter
 tests and bundle hash/ELF checks pass. No local RISC-V runtime emulator is
 available, so the new nontrivial-input output hashes are not runtime-verified;
-no FireSim run has been dispatched. A read-only manager audit established
-that the 470-path preflight failure is exactly one retained generic-C
-descriptor/README pair in addition to the 234 already allowed SPEC-generated
-pairs. The source-status validator now takes an exact list of admitted
-generic IDs; the retained descriptor is admitted by its exact ID only. A
-read-only formal preflight then passed with that exact retained ID and
+no TSVC FireSim run has been dispatched. A read-only manager audit established
+that the 470-path preflight failure was one retained generic-C descriptor/README
+pair in addition to 234 existing SPEC-generated pairs. Their exact IDs are
+pinned by SHA-256 in
+[`saturn_spec/spec_workload_allowlist.json`](saturn_spec/spec_workload_allowlist.json).
+The source-status validator admits only those observed IDs, exact stage IDs,
+and each descriptor JSON plus README; other IDs/files are rejected. The
+retained generic descriptor is admitted by its exact ID only. A read-only
+formal preflight then passed with that exact retained ID and
 confirmed the worker idle on the accepted AGFI/driver/SDK/shell with about
-12.1 GB free. No TSVC stage exists yet; a new stage-specific preflight must
-allow only the retained ID plus that stage's exact generated name before any
-task can start.
+12.1 GB free. An offline TSVC stage attempt later failed while copying the
+intrinsic role's aliased Saturn ELF and was preserved without a plan or
+workload descriptor. After the deduplicating fix, a new stage-specific
+preflight must allow only the retained ID plus that stage's exact generated
+name before any task can start.
 
 The matched compiler controls and local Stock/V4/width-only/V5 NAB comparison
 are complete. All variants pass the official NAB test under QEMU. V5 and

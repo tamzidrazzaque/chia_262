@@ -17,7 +17,7 @@ def verify_historical_cleanup_stage(directory):
     """Admit cleanup when only the mutable platform-lock snapshot has drifted."""
     out = Path(directory)
     plan = read_json(out / 'plan.json')
-    site = verify_platform(plan['platform'])
+    site = verify_platform(plan['platform'], allowed_workload=plan['name'])
     identity = plan['identity']
     if sha(plan['platform']) == identity['platform_sha256']:
         return verify_stage(out)

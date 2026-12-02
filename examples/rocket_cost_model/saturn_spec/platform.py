@@ -17,6 +17,23 @@ PINS = {'.': '19a07f6b8d4d1db81f5561d9aeceb2cdc43407fe', 'sims/firesim': 'b7927e
         'sims/firesim/platforms/f2/aws-fpga-firesim-f2': SDK}
 ARTIFACTS = {'driver', 'driver_bundle', 'base_rootfs', 'base_bootbinary', 'linux_config',
              'busybox_config', 'native_manager_adapter', 'rvv_probe', 'runtime_template', 'readelf', 'objdump'}
+SPEC_WORKLOAD_ALLOWLIST = Path(__file__).with_name('spec_workload_allowlist.json')
+SPEC_WORKLOAD_ALLOWLIST_SHA256 = 'f38f73a79ea6ce7027cc4444ede6a9c835f7b7122047598f1e1cbedc53619759'
+
+
+def _spec_workload_names():
+    if SPEC_WORKLOAD_ALLOWLIST.is_symlink() or sha(SPEC_WORKLOAD_ALLOWLIST) != SPEC_WORKLOAD_ALLOWLIST_SHA256:
+        raise ValueError('generated SPEC workload allowlist changed')
+    document = read_json(SPEC_WORKLOAD_ALLOWLIST)
+    names = document.get('workload_ids')
+    if (document.get('schema') != 'saturn-spec-generated-workload-allowlist-v1'
+            or document.get('source_revision') != '77f6839eda4767479de0d89b369a12cc8b911857'
+            or not isinstance(names, list) or len(names) != 234
+            or names != sorted(set(names))
+            or any(not isinstance(name, str)
+                   or not re.fullmatch(r'saturn-spec-[0-9a-f]{24}', name) for name in names)):
+        raise ValueError('generated SPEC workload allowlist is malformed')
+    return set(names)
 
 
 def validate_source_status(status, source, allowed_workload=None):
@@ -29,18 +46,22 @@ def validate_source_status(status, source, allowed_workload=None):
     else:
         raise ValueError('invalid admitted generic workload names')
     if any(not isinstance(name, str) or not re.fullmatch(
-            r'saturn-generic-c-[0-9a-f]{24}', name) for name in allowed_workloads):
+            r'saturn-(?:generic-c|spec)-[0-9a-f]{24}', name) for name in allowed_workloads):
         raise ValueError('invalid admitted generic workload name')
+    spec_workloads = _spec_workload_names() | {
+        name for name in allowed_workloads if name.startswith('saturn-spec-')}
+    generic_workloads = {name for name in allowed_workloads if name.startswith('saturn-generic-c-')}
     for line in status.splitlines():
-        # marshal install writes runtime descriptors/symlinks, never hardware code.
-        if (source == 'sims/firesim' and line.startswith('?? ') and re.fullmatch(
-                r'deploy/workloads/saturn-spec-[0-9a-f]{24}(?:\.json|/[^\n]+)', line[3:])):
+        # Only the exact manager-observed SPEC generated IDs and exact current
+        # stage IDs may contribute their descriptor and FireMarshal README.
+        if (source == 'sims/firesim' and line.startswith('?? ') and any(
+                re.fullmatch(r'deploy/workloads/' + re.escape(name) + r'(?:\.json|/README)', line[3:])
+                for name in spec_workloads)):
             continue
-        if (source == 'sims/firesim' and allowed_workloads
+        if (source == 'sims/firesim' and generic_workloads
                 and line.startswith('?? ')
-                and any(re.fullmatch(r'deploy/workloads/' + re.escape(name)
-                                     + r'(?:\.json|/README)', line[3:])
-                        for name in allowed_workloads)):
+                and any(re.fullmatch(r'deploy/workloads/' + re.escape(name) + r'(?:\.json|/README)',
+                                     line[3:]) for name in generic_workloads)):
             continue
         raise ValueError('hardware source pin/status changed')
 

@@ -230,7 +230,7 @@ def stage(snapshot, platform_path, output, phase, sample, scratch_mib=1024, diag
 def verify_stage(directory):
     out = Path(directory)
     p = read_json(out / 'plan.json')
-    site = verify_platform(p['platform'])
+    site = verify_platform(p['platform'], allowed_workload=p['name'])
     if sha(p['platform']) != p['identity']['platform_sha256'] \
             or files_hashes(out / 'overlay') != p['overlay_sha256'] \
             or sha(out / 'workload.json') != p['workload_sha256'] \

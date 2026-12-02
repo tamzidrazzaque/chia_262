@@ -20,9 +20,13 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source pin/status"):
             validate_source_status("?? deploy/workloads/" + admitted + "/unexpected.py\n",
                                    "sims/firesim", allowed_workload=admitted)
+        from examples.rocket_cost_model.saturn_spec.platform import _spec_workload_names
+        spec_names = sorted(_spec_workload_names())
+        admitted_spec = spec_names[0]
         for path in (
                 "deploy/workloads/saturn-generic-c-" + "b" * 24 + ".json",
-                "deploy/workloads/unknown.json"):
+                "deploy/workloads/unknown.json",
+                "deploy/workloads/saturn-spec-" + "c" * 24 + ".json"):
             with self.assertRaisesRegex(ValueError, "source pin/status"):
                 validate_source_status("?? " + path + "\n", "sims/firesim",
                                        allowed_workload=admitted)
@@ -38,10 +42,25 @@ class GenericCLaneTests(unittest.TestCase):
                                    "sims/firesim", allowed_workload=[admitted, retained])
         with self.assertRaisesRegex(ValueError, "invalid admitted generic"):
             validate_source_status("", "sims/firesim", allowed_workload=[admitted, "other"])
-        # Preserve the prior SPEC adapter allowlist without widening it.
-        spec = "deploy/workloads/saturn-spec-" + "c" * 24 + ".json"
+        # Keep exactly manager-observed SPEC descriptors and reject an
+        # unobserved SPEC ID unless the verifier is given that staged name.
+        spec = "deploy/workloads/" + admitted_spec + ".json"
         validate_source_status("?? " + spec + "\n", "sims/firesim",
                                allowed_workload=admitted)
+        observed_manager_status = "\n".join(
+            line for name in spec_names
+            for line in ("?? deploy/workloads/" + name + ".json",
+                         "?? deploy/workloads/" + name + "/README"))
+        validate_source_status(observed_manager_status + "\n" +
+                               "?? deploy/workloads/" + adapter.RETAINED_GENERIC_WORKLOAD + ".json\n"
+                               "?? deploy/workloads/" + adapter.RETAINED_GENERIC_WORKLOAD + "/README\n",
+                               "sims/firesim", allowed_workload=adapter.RETAINED_GENERIC_WORKLOAD)
+        fresh_spec = "saturn-spec-" + "f" * 24
+        with self.assertRaisesRegex(ValueError, "source pin/status"):
+            validate_source_status("?? deploy/workloads/" + fresh_spec + ".json\n",
+                                   "sims/firesim")
+        validate_source_status("?? deploy/workloads/" + fresh_spec + ".json\n",
+                               "sims/firesim", allowed_workload=fresh_spec)
         with self.assertRaisesRegex(ValueError, "invalid admitted generic"):
             validate_source_status("", "sims/firesim", allowed_workload="saturn-generic-c-test")
 
@@ -182,6 +201,60 @@ class GenericCLaneTests(unittest.TestCase):
         for text in invalid:
             with self.subTest(text=text), self.assertRaises(ValueError):
                 adapter.validate_cycle_stdout(text, manifest)
+
+    def test_tsvc_stage_copies_unique_elfs_and_keeps_five_selector_runs(self):
+        import yaml
+        manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bundle = root / "bundle"
+            (bundle / "programs").mkdir(parents=True)
+            manifest_path = bundle / "manifest.json"
+            manifest_path.write_text(json.dumps(manifest))
+            for name in {item["path"] for item in manifest["variants"].values()}:
+                (bundle / name).write_bytes(name.encode())
+            platform = root / "platform.json"
+            platform.write_text("{}\n")
+            runtime = root / "runtime.yaml"
+            runtime.write_text(yaml.safe_dump({"run_farm": {}, "metasimulation": {},
+                                               "target_config": {}, "workload": {}}))
+            boot, probe, driver_tar = root / "boot.bin", root / "probe", root / "driver.tar"
+            boot.write_bytes(b"accepted boot")
+            probe.write_bytes(b"RVV probe")
+            driver_tar.write_bytes(b"driver bundle")
+            chipyard = root / "chipyard"
+            chia = root / "chia_262"
+            runtime_policy = chia / "chia/firesim/runtime_policy.py"
+            runtime_policy.parent.mkdir(parents=True)
+            runtime_policy.write_text("# reviewed policy\n")
+            native = root / "native-adapter.py"
+            native.write_text("'config_runtime_saturn_gate.yaml'\n'config_hwdb.yaml'\n"
+                              "system_known_hosts='/home/ubuntu/.ssh/known_hosts'\n")
+            site = {"worker_id": "i-06397d31ea48ce801", "chipyard_root": str(chipyard),
+                    "worker_ip": "192.0.2.10", "known_hosts": str(root / "known_hosts"),
+                    "artifacts": {"driver": {"sha256": adapter.DRIVER_SHA},
+                                  "base_bootbinary": {"path": str(boot),
+                                                      "sha256": adapter.sha256(boot)},
+                                  "runtime_template": {"path": str(runtime)},
+                                  "rvv_probe": {"path": str(probe)},
+                                  "driver_bundle": {"path": str(driver_tar)},
+                                  "native_manager_adapter": {"path": str(native)}}}
+            receipt = {"schema": "saturn-generic-c-intake-v1",
+                       "workload_id": manifest["workload_id"],
+                       "manifest_sha256": adapter.sha256(manifest_path),
+                       "elf_sha256": {k: v["elf_sha256"] for k, v in manifest["variants"].items()}}
+            with mock.patch.object(adapter, "verify_bundle", return_value=receipt), \
+                 mock.patch.object(adapter, "verify_platform", return_value=site):
+                plan = adapter.stage(bundle, platform, root / "stage")
+            staged_bundle = root / "stage/overlay/root/saturn-generic-c/bundle"
+            self.assertEqual({p.relative_to(staged_bundle).as_posix()
+                              for p in (staged_bundle / "programs").iterdir()},
+                             {"programs/scalar", "programs/stock", "programs/saturn",
+                              "programs/bypass"})
+            runner = (root / "stage/overlay/root/saturn-generic-c/run.sh").read_text()
+            self.assertEqual(runner.count("./program s116 --init_mode=custom_seed=17"), 4)
+            self.assertEqual(runner.count("./program s116_ref --init_mode=custom_seed=17"), 1)
+            self.assertEqual(plan["bundle"]["workload_id"], "tsvc-s116-cycle-v1")
 
     def test_stdout_accepts_exact_protocol_and_all_rows(self):
         result = adapter.validate_cycle_stdout(self.valid_stdout())
