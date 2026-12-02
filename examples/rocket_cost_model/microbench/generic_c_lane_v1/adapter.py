@@ -7,6 +7,7 @@ FireMarshal descriptor and guarded native-manager adapter for later review.
 
 from __future__ import annotations
 
+import ast
 import csv
 from contextlib import contextmanager
 import hashlib
@@ -100,17 +101,52 @@ def stage_plan_sha256(plan: dict) -> str:
 def bind_native_manager_firesim_root(source: str, firesim_dir: str) -> str:
     """Bind the copied native manager to the exact admitted FireSim checkout.
 
-    The accepted native adapter defaults to the shared ``/home/ray/firesim``
-    checkout. Generic stage admission and descriptor installation instead use
-    the pinned platform's ``chipyard_root/sims/firesim``. Require the known
-    source layout, then rewrite only its root constant; an unfamiliar adapter
-    fails before a stage directory is created.
+    The accepted native adapter may use either a FIRESIM_DIR constant or a
+    deploy-root ``Path`` assignment. Generic stage admission and descriptor
+    installation use the pinned platform's ``chipyard_root/sims/firesim``.
+    Recognize only those exact layouts, then rewrite only the root expression;
+    an unfamiliar adapter fails before a stage directory is created. In the
+    production path, verify_platform also requires the locked adapter hash.
     """
     root_line = 'FIRESIM_DIR = "/home/ray/firesim"'
     deploy_line = 'DEPLOY_DIR = f"{FIRESIM_DIR}/deploy"'
-    if source.count(root_line) != 1 or source.count(deploy_line) != 1:
+    if source.count(root_line) == 1 and source.count(deploy_line) == 1:
+        return source.replace(root_line, "FIRESIM_DIR = " + repr(firesim_dir))
+
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError("accepted native adapter FireSim root layout changed") from exc
+    roots = []
+    for node in ast.walk(tree):
+        targets = node.targets if isinstance(node, ast.Assign) else (
+            [node.target] if isinstance(node, ast.AnnAssign) else [])
+        if any(isinstance(target, ast.Name) and target.id == "root"
+               for target in targets):
+            roots.append(node)
+    if len(roots) != 1:
         raise ValueError("accepted native adapter FireSim root layout changed")
-    return source.replace(root_line, "FIRESIM_DIR = " + repr(firesim_dir))
+    node = roots[0]
+    value = node.value
+    if (not isinstance(node, ast.Assign) or len(node.targets) != 1
+            or not isinstance(value, ast.Call)
+            or not isinstance(value.func, ast.Name) or value.func.id != "Path"
+            or len(value.args) != 1 or value.keywords
+            or not isinstance(value.args[0], ast.Constant)
+            or not isinstance(value.args[0].value, str)):
+        raise ValueError("accepted native adapter FireSim root layout changed")
+    original = Path(value.args[0].value)
+    if original.parts[-3:] != ("sims", "firesim", "deploy"):
+        raise ValueError("accepted native adapter FireSim root layout changed")
+    lines = source.splitlines(keepends=True)
+    line = lines[node.lineno - 1]
+    if (node.lineno != node.end_lineno or node.col_offset != 0
+            or line[node.end_col_offset:].strip()):
+        raise ValueError("accepted native adapter FireSim root layout changed")
+    newline = "\n" if line.endswith("\n") else ""
+    lines[node.lineno - 1] = (
+        "root = Path(" + repr(firesim_dir) + ") / 'deploy'" + newline)
+    return "".join(lines)
 
 
 def fixed_manifest(workload_id: str = "reduction-cycle-v1") -> dict:

@@ -34,6 +34,20 @@ These reports establish source-derived resource limits and testable hypotheses. 
 5. [Memory system](memory.md)
 6. [Compiler implications and trial methodology](compiler-implications.md)
 
+## Current structural follow-ups (Dec 2, 2026)
+
+The current campaign continues beyond the initial 28-parameter review. The
+latest evidence-grounded composition and compiler-screen proposal is
+[`composition-and-open-hypotheses-20261202.md`](composition-and-open-hypotheses-20261202.md).
+Independent source reviews cover [iterative DIV/REM costing](int-divrem-cost-review-20261202.md),
+[reduction phases and extraction](reduction-cost-research-20261202.md), and
+[segmented memory costing](memory-segmented-cost-research-20261202.md). These
+reports propose local compiler experiments and their falsifiers; none claims
+new target performance. The current [TSVC compiler opportunity ranking](compiler-opportunities-20261202.md)
+puts correctness-ready s2102, s114, and s31111 code-shape contrasts ahead of
+the likely dormant s122 tail. See the live
+[coordination state](../SATURN_COORDINATION.md) for hardware availability.
+
 ## Findings that change our approach
 
 ### The resource map is more informative than widths

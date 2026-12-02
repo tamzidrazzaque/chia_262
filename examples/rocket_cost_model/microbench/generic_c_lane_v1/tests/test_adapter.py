@@ -25,6 +25,26 @@ class GenericCLaneTests(unittest.TestCase):
                 adapter.bind_native_manager_firesim_root(
                     unexpected, "/pinned/chipyard/sims/firesim")
 
+    def test_native_manager_deploy_path_binding_is_exact_and_fail_closed(self):
+        source = ("from pathlib import Path\n"
+                  "root=Path('/source/chipyard/sims/firesim/deploy')\n"
+                  "os.chdir(root)\n"
+                  "sys.path.insert(0,str(root))\n"
+                  "runpy.run_path(str(root/'firesim'),run_name='__main__')\n")
+        bound = adapter.bind_native_manager_firesim_root(
+            source, "/pinned/chipyard/sims/firesim")
+        self.assertIn("root = Path('/pinned/chipyard/sims/firesim') / 'deploy'", bound)
+        self.assertIn("os.chdir(root)", bound)
+        self.assertIn("sys.path.insert(0,str(root))", bound)
+        self.assertIn("root/'firesim'", bound)
+        for unexpected in (
+                source.replace("/source/chipyard/sims/firesim/deploy", "/other/deploy"),
+                source + "root = Path('/duplicate/sims/firesim/deploy')\n",
+                source.replace("root=Path(", "root = resolve(Path(")):
+            with self.assertRaisesRegex(ValueError, "FireSim root layout changed"):
+                adapter.bind_native_manager_firesim_root(
+                    unexpected, "/pinned/chipyard/sims/firesim")
+
     def test_tsvc_retry_allowlist_is_exact_and_bounded(self):
         prior = adapter.TSVC_RETRY_PRIOR_STAGE_IDS
         active = adapter.TSVC_ACTIVE_STAGE_IDS

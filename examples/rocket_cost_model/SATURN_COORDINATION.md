@@ -10,6 +10,60 @@ technical roadmap.
 
 ## Source of truth
 
+### Latest update (Dec 2, 2026, 16:51 UTC)
+
+- The research goal remains active and broader than VLS. Only VLS hardware
+  evaluation is temporarily blocked. Its prepared local candidate/artifacts and
+  the consumed r5 receipt remain preserved; no retry is authorized by this
+  status update.
+- The earlier `~/.ssh/aws_ec2_id_ed25519` path was absent. The user then supplied
+  `~/.ssh/saturn-manager.pem`; the designated coordinator connected using only
+  that identity with `IdentitiesOnly=yes`, `BatchMode=yes`, and strict host-key
+  checking. The observed host fingerprint matched the recorded
+  `SHA256:u0sG2Ieo5O8CDVshnLRm3sYP5DeMH7Jjnc7Ep8KKVSs`.
+- Read-only manager inspection confirmed the platform lock's pinned FireSim
+  root and exact accepted adapter hash. The adapter uses
+  `root=Path(.../sims/firesim/deploy)`, which differed from the previous
+  fail-closed binder's constant layout. No remote files were modified. The
+  local binder now supports this exact AST shape while platform verification
+  still pins the adapter content hash; the full 22-test generic-lane suite
+  passes. The manager's `main` checkout is stale and lacks the current
+  `saturn_spec` package, so the designated coordinator copied the exact
+  checked-in read-only preflight modules and acceptance records into a unique
+  `/tmp` package. Fresh worker-2 preflight passed: idle, no reservation,
+-  accepted AGFI/driver/shell/SDK, 45.18 GB free. Its private receipt SHA-256
+  is `ed7d804d60abe91e26d711f916074e94bf4c8750873a680f6a349661031ee768`.
+  The existing v2 arithmetic-boundary intake archive and extracted bundle are
+  hash-valid, with both parent/candidate ELFs matching the fixed manifest. The
+  consumed r5 stage remains untouched and will not be reused.
+- A fresh stage is not yet created: the pinned worker source contains one
+  untracked generic descriptor `saturn-generic-c-e17cd238679d890cb1772dae`
+  that is absent from the canonical allowlist and from existing stage plans.
+  The preflight explicitly allowed only this descriptor to validate worker
+  idleness/source state. The current stage policy correctly rejects unknown
+  workload state; a bounded provenance check is underway. Do not add it to the
+  allowlist or dispatch until its origin is established. Worker 2 remains idle.
+- Independent source reviews are complete for integer DIV/REM, reductions,
+  and segmented memory. Reports are
+  [`hardware_review/int-divrem-cost-review-20261202.md`](hardware_review/int-divrem-cost-review-20261202.md),
+  [`hardware_review/reduction-cost-research-20261202.md`](hardware_review/reduction-cost-research-20261202.md),
+  and [`hardware_review/memory-segmented-cost-research-20261202.md`](hardware_review/memory-segmented-cost-research-20261202.md).
+  The compiler-opportunity screen is
+  [`hardware_review/compiler-opportunities-20261202.md`](hardware_review/compiler-opportunities-20261202.md).
+  The coordinator has synthesized their cost composition. No new target run or
+  performance claim is present.
+- The new technical synthesis is
+  [`hardware_review/composition-and-open-hypotheses-20261202.md`](hardware_review/composition-and-open-hypotheses-20261202.md).
+  It proposes residual accounting for segmented service and opcode-specific
+  iterative DIV/REM costing, rejects an unsupported global reduction transfer
+  coefficient change, and identifies the need for mixed-operation data before
+  fitting overlap. This is a proposal, not an implementation or performance
+  result.
+- The detailed reduction review is preserved at
+  [`hardware_review/reduction-cost-research-20261202.md`](hardware_review/reduction-cost-research-20261202.md)
+  (SHA-256 `a811f4f0749d962113f14a524f70c610a11626e118667555347ca6864e01ab4d`).
+  Its key conclusions are summarized in the synthesis.
+
 ### Active checkpoint (Dec 2, 2026)
 
 #### Latest continuation state (16:05 UTC)
