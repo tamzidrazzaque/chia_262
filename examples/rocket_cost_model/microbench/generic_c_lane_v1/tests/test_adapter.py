@@ -69,12 +69,17 @@ class GenericCLaneTests(unittest.TestCase):
         consumed = "saturn-generic-c-9741dba80fa4fdfcdbbeca50"
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
-        self.assertEqual(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS, (consumed,))
+        self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(consumed, admitted)
-        validate_source_status(
-            "?? deploy/workloads/" + consumed + ".json\n"
-            "?? deploy/workloads/" + consumed + "/README\n",
-            "sims/firesim", allowed_workload=admitted)
+        for retained in adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS:
+            validate_source_status(
+                "?? deploy/workloads/" + retained + ".json\n"
+                "?? deploy/workloads/" + retained + "/README\n",
+                "sims/firesim", allowed_workload=admitted)
+            with self.assertRaisesRegex(ValueError, "source pin/status"):
+                validate_source_status(
+                    "?? deploy/workloads/" + retained + "/unexpected.py\n",
+                    "sims/firesim", allowed_workload=admitted)
         with self.assertRaisesRegex(ValueError, "source pin/status"):
             validate_source_status(
                 "?? deploy/workloads/" + consumed + "/unexpected.py\n",

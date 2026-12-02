@@ -48,12 +48,20 @@ RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
 # FireMarshal workload directory. Admit only these exact IDs alongside the
 # current stage; do not broaden source-status checks to arbitrary names.
 RETAINED_GENERIC_WORKLOAD = "saturn-generic-c-cb34220b7c28cc2da0fd893c"
-# This DIV/REM sample reached manager-side infrasetup but FireSim stopped
-# during configuration loading before any worker dispatch. Retain only its
-# descriptor and README for subsequent source-status checks; this does not
-# authorize retrying the consumed stage.
+# Exact generated descriptors from consumed or superseded generic-C stages.
+# This list permits only their descriptor and README during source-status
+# checks; it does not authorize rebuilding or retrying any listed stage.
 RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     "saturn-generic-c-9741dba80fa4fdfcdbbeca50",
+    # Arithmetic boundary guest panicked before its workload launch; no timing.
+    "saturn-generic-c-5f675ed8800c27c3e965e14e",
+    # Prior stride-176 partial aggregate; scalar rows passed, vector roles failed.
+    "saturn-generic-c-91817da2a7e5c6fca5ba6d56",
+    # This fresh smoke image was built under the isolated source root, but
+    # FireMarshal installed its descriptor in the shared root; never dispatch it.
+    "saturn-generic-c-5d058af58fd5fb4d803d8d07",
+    # Historical generated descriptor retained only to permit strict source audit.
+    "saturn-generic-c-7e6b0f440c39a6208ee4a8d0",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
