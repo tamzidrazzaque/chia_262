@@ -186,7 +186,7 @@ class GenericCLaneTests(unittest.TestCase):
         return out.getvalue()
 
     def valid_arithmetic_boundary_stdout(self):
-        manifest = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v1")
+        manifest = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v2")
         out = io.StringIO()
         out.write("\n".join(manifest["correctness"]["prefix_lines"]) + "\n")
         writer = csv.writer(out, lineterminator="\n")
@@ -202,15 +202,17 @@ class GenericCLaneTests(unittest.TestCase):
 
     def test_fixed_manifest_accepts_only_checked_in_contract(self):
         self.assertEqual(adapter.validate_manifest(adapter.fixed_manifest()), adapter.fixed_manifest())
-        arithmetic = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v1")
+        arithmetic = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v2")
         self.assertEqual(adapter.validate_manifest(arithmetic), arithmetic)
+        with self.assertRaisesRegex(ValueError, "not admitted"):
+            adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v1")
         changed = dict(adapter.fixed_manifest())
         changed["measurement"] = dict(changed["measurement"], calls_per_sample=1)
         with self.assertRaisesRegex(ValueError, "fixed"):
             adapter.validate_manifest(changed)
 
     def test_arithmetic_boundary_stdout_is_complete_and_ordered(self):
-        manifest = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v1")
+        manifest = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v2")
         parsed = adapter.validate_cycle_stdout(self.valid_arithmetic_boundary_stdout(), manifest)
         self.assertEqual(parsed["row_count"], 35)
         self.assertTrue(parsed["raw_cycles_primary"])

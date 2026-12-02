@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 MANIFEST_PATHS = {
     "reduction-cycle-v1": HERE / "reduction-cycle-v1.json",
     "memory-stride176-cycle-v1": HERE / "memory-stride176-cycle-v1.json",
-    "arithmetic-autovec-boundary-cycle-v1": HERE / "arithmetic-autovec-boundary-cycle-v1.json",
+    "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
@@ -218,7 +218,7 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     if manifest is None:
         manifest = fixed_manifest()
     manifest = validate_manifest(manifest)
-    if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v1":
+    if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         return _validate_arithmetic_boundary_stdout(text, manifest)
     if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
                                     "tsvc-s31111-cycle-v1"}:
@@ -797,7 +797,7 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                                         rel_tol=1e-7, abs_tol=1e-12)
                            for value in checksums[1:])):
             raise ValueError("s31111 role full-array checksums differ")
-    if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v1":
+    if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         records = list(results.values())
         if len(records) != 2 or len({record["correctness_line"] for record in records}) != 1:
             raise ValueError("arithmetic candidate pair did not pass the same correctness oracle")

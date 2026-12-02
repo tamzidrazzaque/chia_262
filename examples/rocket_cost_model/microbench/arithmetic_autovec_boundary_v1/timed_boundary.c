@@ -71,7 +71,9 @@ consume_output (unsigned index)
   timing_sink ^= *(volatile uint64_t *) &iy[index];
 }
 
-NOINLINE static uint64_t
+/* noipa is required in addition to noinline: otherwise GCC can clone the
+   helper for the known empty-control case and optimize away its call loop. */
+__attribute__ ((noipa)) static uint64_t
 measure_case (const kernel_case *test, unsigned sample)
 {
   order_memory ();
@@ -91,7 +93,7 @@ main (void)
   if (arithmetic_boundary_correctness_main () != 0)
     return 1;
 
-  printf ("PASS arithmetic-autovec-boundary-v1,N=%u\n", (unsigned) N);
+  printf ("PASS arithmetic-autovec-boundary-v2,N=%u\n", (unsigned) N);
   printf ("kernel,sample,order,iters,raw_cycles,control_cycles,adjusted_cycles\n");
 
   const unsigned count = sizeof (kernels) / sizeof (kernels[0]);

@@ -49,9 +49,12 @@ make timed \
   CANDIDATE_BFLAGS='-B/path/to/candidate/gcc/ -B/path/to/toolchain/lib/gcc/riscv64-unknown-linux-gnu/15.1.0/ -B/path/to/toolchain/lib/'
 ```
 
-The matched N=64 pair passes QEMU correctness at VLEN256 and emits all 35
-expected measurement rows. The fixed manager contract is
-[`arithmetic-autovec-boundary-cycle-v1.json`](../generic_c_lane_v1/arithmetic-autovec-boundary-cycle-v1.json).
+The corrected matched N=64 pair uses `noipa` on the shared measurement helper
+so the compiler cannot specialize away the control loop. Disassembly confirms
+both paths use the same retained indirect-call loop. The pair passes QEMU
+correctness at VLEN256 and emits all 35 expected rows. The fixed manager
+contract is
+[`arithmetic-autovec-boundary-cycle-v2.json`](../generic_c_lane_v1/arithmetic-autovec-boundary-cycle-v2.json).
 QEMU `rdcycle` values are functional-only and must never be used as performance
 data. No Saturn timing has been collected yet. The private pair and transcripts
 are under `/scratch/trazzaque/Corey/vls-timed-saturn-make-target-r4-20261202/`.

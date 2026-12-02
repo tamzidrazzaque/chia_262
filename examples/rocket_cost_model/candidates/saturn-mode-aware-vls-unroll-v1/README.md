@@ -59,18 +59,19 @@ control makes an indirect call to an empty `ret` function, then uses the same
 fences and volatile reads of both output arrays. It collects five samples of
 512 calls for each of seven kernels, rotates kernel order and alternates the
 within-binary control/treatment order. Raw target cycles are primary; empty
-call subtraction is diagnostic only. The exact manifest, compiler and ELF
-hashes are in
-[`mode-aware-vls-timed-pair-20261202.json`](../../hardware_review/characterization/int-divrem-v1/mode-aware-vls-timed-pair-20261202.json).
+call subtraction is diagnostic only. An independent review found that the
+first v1 build allowed GCC to specialize the helper and remove the control
+loop. That pair was not sent to hardware; its adjusted cycles are invalid as
+an overhead estimate. The v2 source marks the shared helper `noipa`, and its
+generated ELFs retain the same indirect-call loop for treatment and control.
+The exact v2 manifest, compiler and ELF hashes are in
+[`mode-aware-vls-timed-pair-20261202-r5.json`](../../hardware_review/characterization/int-divrem-v1/mode-aware-vls-timed-pair-20261202-r5.json).
 
-Both exact ELFs pass the correctness oracle under QEMU and produce the
-contract's 35 expected rows. The fixed generic-C manager contract and strict
-row validator are
-[`arithmetic-autovec-boundary-cycle-v1.json`](../../microbench/generic_c_lane_v1/arithmetic-autovec-boundary-cycle-v1.json).
-The adapter tests pass. The designated coordinator's read-only check found no
-active simulator job or reservation, but fresh formal preflight, stage/image
-construction and target execution are still pending. No QEMU cycles are
-performance data, and no Saturn result exists yet.
+The fixed manager contract and strict row validator are
+[`arithmetic-autovec-boundary-cycle-v2.json`](../../microbench/generic_c_lane_v1/arithmetic-autovec-boundary-cycle-v2.json).
+The v1 contract and binaries remain preserved as superseded evidence. The
+designated coordinator confirmed that no image build or dispatch occurred for
+v1. No QEMU cycles are performance data, and no Saturn result exists yet.
 
 ## Build and evidence
 

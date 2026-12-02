@@ -420,46 +420,46 @@ case held out. Any future target run needs a newly admissible exact
 image/stage path and fresh exclusive preflight; do not weaken the reviewed
 guard or substitute artifacts.
 
-#### Latest continuation state (15:26 UTC, 2026-12-02)
+#### Latest continuation state (15:39 UTC, 2026-12-02)
 
-- The local N=64 mode-aware VLS parent/candidate pair is rebuilt with a
-  corrected matched control: treatment and control now use the same noinline
-  measurement function, same indirect-call loop, fences, and volatile output
-  reads; the control body is a single `ret`. The previous draft used a `nop`
-  loop, so its binaries are preserved privately but superseded and must not be
-  staged. Current ELF SHA-256 values are parent
-  `2a4a753cd971e8863aa5c8d053ec1e9fb73f01772e741c079c90db2c92399cff` and
-  candidate `81e06bb80ca46ee32e6f4fd80becafc222687244a4a2b90ed040efefa111a600`.
-  Both pass the original correctness oracle under QEMU VLEN256 and emit all 35
-  expected rows; transcript hashes are in the fixed contract. QEMU cycle
-  values are excluded from performance evidence. The static disassembly
-  confirms the shared harness loads and calls the selected function pointer in
-  one identical loop body.
-- A fixed `arithmetic-autovec-boundary-cycle-v1` contract and narrow stdout
-  validator have been added to the reviewed generic-C lane. It binds the two
-  exact ELFs, compiler/harness identity, correctness prefix, 7-kernel/5-sample
-  row order, cycle arithmetic, and matching treatment/control row IDs. The
-  generic-C adapter regression suite passes 20 tests. This closes the earlier
-  manifest/validator admission gap locally; it does not yet create or admit a
-  manager stage.
-- The designated hardware coordinator performed read-only manager/worker
-  checks. It saw both workers running as instances but no FireSim, marshal, or
-  QEMU job, no reservation, and 7.3 GB / 44 GB free on workers 1 / 2. This is
-  not formal preflight. No worker state changed, no guest was built, and no
-  task was dispatched. The only admissible next step is to publish the exact
-  reviewed generic-C contract, then run fresh formal preflight and prepare the
-  guarded named workload image with the accepted bootbinary. Stop if FireMarshal
-  requests a prohibited base-image/trigger rebuild; do not broaden the guard.
-- Private current pair, vectorizer dumps, and QEMU transcripts:
-  `/scratch/trazzaque/Corey/vls-timed-saturn-make-target-r4-20261202/`.
-  Scratch has 47 GB available; home remains full. Keep new artifacts on
-  scratch. The prior timed binaries remain separate and must not be reused.
-- The canonical worktree is `/tmp/saturn-canonical` on
-  `codex/saturn-cost-model-implementation`. Current local changes are the
-  fixed timing harness, its generic-C contract/validator/test, and sanitized
-  provenance/docs. Commit and push after final hash/schema checks; then hand
-  the committed exact contract to the designated hardware coordinator for
-  fresh preflight and guarded stage preparation. No target-cycle result exists.
+- The first manager-ready timing pair (r4) is preserved but superseded before
+  hardware. Independent assembly review found `measure_case.constprop` for the
+  known empty-control object; that clone removed the control loop/call, so its
+  subtraction was invalid. The designated coordinator stopped before any image
+  build or dispatch, preserved the private r4 stage as superseded, and verified
+  worker 2 idle with no reservation. Accepted rootfs, bootbinary, and driver
+  hashes were unchanged.
+- Corrected r5 marks the shared timing helper `noipa`. Parent and candidate
+  disassembly each contain one `measure_case` function and the retained
+  512-iteration indirect `jalr` loop; there is no `constprop` clone. Both r5
+  ELFs pass the N=64 correctness oracle under QEMU and the v2 parser accepts
+  all 35 rows. The exact pair is parent
+  `f527a62c54ba08382583d308416fb73efa3ada8196cb0c90247614d03b4b1ef2` and
+  candidate `a356946231e2844be21ca10e073663ff2d9d2fbe595955b633953817de525c23`.
+  QEMU cycles are functional-only. The v2 contract binds these ELFs and the
+  validator checks exact row count/order/cycle arithmetic. All 20 generic-C
+  adapter tests pass, both captured QEMU transcripts pass the v2 validator,
+  and the generated run shell passes `sh -n`.
+- The exact private v2 bundle passed local intake verification. Contract hash
+  is `dd2b79794513f4d646cbac2db0b3eb255d2d18cf2f137ad3895435005248cf6f`;
+  archive SHA-256 is
+  `3e3fc18faed6279c08770fb18e888687a59f405cade80628db3bb2239bde6473`.
+  Runner SHA-256 is
+  `73fabb7bb796f6def7e8b17dbcf42fc3d4beaa91580fcfc8ab911e436b71e2df`.
+- The existing designated hardware coordinator is to verify/pull the v2
+  commit, intake the exact private bundle, run fresh formal preflight, and
+  stage only this named workload through the existing guards. No new image
+  build, dispatch, or target cycles are recorded for r5 yet. Stop if any
+  guarded step requests a base-image/trigger rebuild; preserve the accepted
+  bootbinary and driver.
+- Private current pair, disassembly, vectorizer dumps, and QEMU transcripts:
+  `/scratch/trazzaque/Corey/vls-timed-saturn-make-target-r5-20261202/`.
+  The superseded r4 artifacts remain separately under the r4 path. Scratch has
+  47 GB available; home remains full. Keep large artifacts on scratch.
+- Canonical worktree: `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`. Commit `108dbf6` is the current
+  pushed parent; v2 source, contract, provenance and status corrections are
+  local pending commit/push. No target-cycle result exists.
 
 #### Previous continuation state (14:53 UTC, 2026-12-02)
 

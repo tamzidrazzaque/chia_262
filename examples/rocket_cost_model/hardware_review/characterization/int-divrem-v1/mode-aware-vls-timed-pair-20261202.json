@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "experiment": "mode-aware-vls-timed-pair-20261202",
-  "status": "matched-pair-built-and-qemu-correctness-passed-target-run-pending",
+  "status": "superseded-before-hardware-after-review-found-control-loop-specialization",
   "source": {
     "timed_harness": "examples/rocket_cost_model/microbench/arithmetic_autovec_boundary_v1/timed_boundary.c",
     "timed_harness_sha256": "7096cc9ca520414d57c81b192d9bcbe02547101da679bfa356efb2b0de9ff267",
@@ -50,6 +50,7 @@
     "hardware_dispatch": false
   },
   "limitations": [
+    "Independent disassembly review found GCC created a measure_case.constprop clone for the known control_kernel and removed the control loop and no-op call. The treatment and control therefore did not share the effective path; adjusted cycles are invalid as an overhead estimate. Raw values are QEMU-only here, and neither ELF was dispatched to hardware. The v2 harness adds noipa and is separately hash-bound.",
     "The instrumented ELF has different startup/main code from the uninstrumented codegen-only ELF; the candidate and control use the identical timed source and flags, while the hot kernel functions retain their respective VLS or VLA decisions.",
     "The empty-loop control is not a pure overhead model; retain raw and adjusted cycles separately.",
     "No performance result exists until both ELFs pass fresh preflight and run as a matched pair on the accepted Saturn image."
