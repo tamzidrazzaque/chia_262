@@ -19,6 +19,11 @@ files. The intrinsic role shares the Saturn ELF and selects `s116_ref`.
 | Profitability bypass | `s116` | `4d404f6a85ce48507f50d0f1d7f58a739e23c4546e58089d4a657dbe3d1adf5d` | e32,m1 SLP, VL4 plus scalar tail |
 | RVV reference | `s116_ref` | same Saturn ELF | e32,m8 dynamic AVL |
 
+The older `local-codegen.json` in this directory is a separate `s000`/`s1111`
+screen with different ELF hashes. It is not provenance for the `s116` role
+bundle above; use the bundle manifest and private `s116` pilot records for
+those identities.
+
 Compiler: GCC 15.1.0; xgcc `db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8`,
 cc1 `89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0`.
 Common target flags include `-O3 -ffast-math -march=rv64gcv_zvbb -mabi=lp64d
@@ -53,26 +58,26 @@ exploratory only.
 
 **Status:** four role ELFs compile; static ELF and manifest checks pass; local
 codegen is recorded. No RISC-V runtime emulator is installed in the coordinator
-environment, so the nontrivial-input hashes have not yet been compared by
-runtime execution. The result hashes provide cross-role differential checking,
-not an independent known-answer oracle. Earlier formal preflight passed with
-the exact retained generic-C descriptor. A clean manager worktree received the
-private bundle, but offline staging found a duplicate-copy bug because the
-intrinsic role aliases the Saturn ELF. The incomplete private stage is
-preserved; it has no plan or workload descriptor. No image build or FireSim
-task has been dispatched. A deduplicating stage fix is committed separately
-before creating a new stage and running exact-ID preflight.
+environment, so the nontrivial-input outputs have not been runtime-validated.
+The hashes provide cross-role differential checking, not an independent
+known-answer oracle. Exact-ID preflight, the deduplicated stage, and guest image
+verification passed. The one guarded FireSim attempt panicked during early
+Linux initialization before the runner launch marker. No selector ran, so no
+TSVC output hashes or target-cycle measurements exist. The watchdog stopped
+the exact driver; postflight found the worker idle and protected platform
+hashes unchanged. This is a pre-workload boot failure and does not implicate
+the kernel, compiler, or ELF. Keep raw UART and manager logs private.
 
 ## Next gates
 
-1. Independently verify bundle member allowlist, hashes, selectors, command
-   generation and output parser; run available runtime correctness checks.
-2. Re-run formal read-only preflight using the exact retained descriptor ID
-   plus the newly staged workload ID. Do not delete generated descriptors or
-   broaden the source allowlist.
-3. Only after those gates pass, dispatch one five-role pilot batch on an
-   exclusively reserved compatible worker, preserve failures per role, and
-   verify clean shutdown/postflight.
-4. Use results to screen more TSVC kernels. Reserve `s242` and a memory kernel
-   as held-out cases before calibration; keep custom FP64/integer kernels as
+1. Continue local TSVC screening and inspect any existing emulator available
+   for executing the exact ELF bundle; do not infer target performance from it.
+2. The consumed pilot cannot be retried in place. A new attempt requires a
+   fresh guarded stage/sample, exact-ID preflight, and worker-idle confirmation.
+   Limit this to one retry; if early Linux boot fails again, stop hardware
+   attempts and report that TSVC timing remains unavailable.
+3. If the pilot launches, retain per-role correctness and cycle failures
+   separately, then validate output hashes, clean shutdown, and postflight.
+4. Only after a valid pilot, screen more TSVC kernels. Reserve `s242` and a
+   memory kernel as held-out cases; keep custom FP64/integer kernels as
    complementary tests.

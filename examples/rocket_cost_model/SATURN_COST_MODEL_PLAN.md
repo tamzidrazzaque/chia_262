@@ -22,8 +22,13 @@ The TSVC `s116` fixed-contract adapter is implemented locally. It binds five
 role invocations to four unique static ELFs, fixed selectors/seed, a
 post-timing full-array hash, and a single positive target-cycle row. Adapter
 tests and bundle hash/ELF checks pass. No local RISC-V runtime emulator is
-available, so the new nontrivial-input output hashes are not runtime-verified;
-no TSVC FireSim run has been dispatched. A read-only manager audit established
+available, so the nontrivial-input outputs remain unverified. The guest built
+and passed image verification, but the one guarded FireSim run panicked during
+early Linux initialization before the TSVC runner launched. No selector, output
+hash, or cycle row was produced. Watchdog stopped the exact driver; postflight
+found the worker idle and platform hashes unchanged. This is a consumed
+pre-workload boot failure, not evidence against TSVC or the compiler. A
+read-only manager audit established
 that the 470-path preflight failure was one retained generic-C descriptor/README
 pair in addition to 234 existing SPEC-generated pairs. Their exact IDs are
 pinned by SHA-256 in
@@ -33,11 +38,13 @@ and each descriptor JSON plus README; other IDs/files are rejected. The
 retained generic descriptor is admitted by its exact ID only. A read-only
 formal preflight then passed with that exact retained ID and
 confirmed the worker idle on the accepted AGFI/driver/SDK/shell with about
-12.1 GB free. An offline TSVC stage attempt later failed while copying the
+12.1 GB free. The first offline TSVC stage attempt failed while copying the
 intrinsic role's aliased Saturn ELF and was preserved without a plan or
-workload descriptor. After the deduplicating fix, a new stage-specific
-preflight must allow only the retained ID plus that stage's exact generated
-name before any task can start.
+workload descriptor. The deduplicating fix passed stage verification with four
+ELFs/five selectors; fresh preflight passed using the exact retained ID plus
+the staged ID. There is no target correctness or cycle evidence for TSVC yet.
+Do not expand into RTL/platform debugging. Any retry must use a fresh guarded
+sample after fresh preflight, and should stop after one further boot failure.
 
 The matched compiler controls and local Stock/V4/width-only/V5 NAB comparison
 are complete. All variants pass the official NAB test under QEMU. V5 and
