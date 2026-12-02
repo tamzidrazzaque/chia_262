@@ -12,7 +12,7 @@ technical roadmap.
 
 ### Active checkpoint (Dec 2, 2026)
 
-#### Latest continuation state (13:28 UTC)
+#### Latest continuation state (13:38 UTC)
 
 - The s114 sensitivity and scope audit are published through `08c6440` on
   `origin/codex/saturn-cost-model-implementation`. The CHIA proposal review
@@ -68,6 +68,17 @@ technical roadmap.
   compiler, session, or hardware artifacts were removed. Keep new large
   artifacts on scratch; do not write into home until space is recovered
   through the approved archive-and-verify process.
+- A narrower follow-up measured `~/.codex/sessions` at 13 GiB and identified
+  32 December child-agent rollout logs over 100 MiB (8,543,853,406 logical
+  bytes; 7,824,769,024 allocated bytes). Their session metadata identifies
+  them as children of this research thread or its nested s114 review; the main
+  conversation is excluded. A mode-0700 scratch archive and manifest were
+  created outside Git. The archive passed zstd integrity, SHA-256 checks for
+  all 32 source logs, and `tar --compare` against the originals. Its SHA-256
+  is `c4533b6be2a9c3ace88c6d036938f7ccf7ca80c9ba813b6c9dcb5118a355a3df`.
+  Originals remain in home pending explicit approval of the exact cleanup
+  list; no home space has been reclaimed yet. The private manifest is in the
+  scratch storage-backup directory.
 - The older checkpoint details below are retained as historical receipts;
   the continuation state above supersedes their older branch and worker-status
   snapshots.
