@@ -10,13 +10,15 @@ technical roadmap.
 
 ## Source of truth
 
-### Latest update (Dec 2, 2026, 18:31 UTC)
+### Latest update (Dec 2, 2026, 19:04 UTC)
 
 - The DIV/REM compiler sensitivity campaign is complete as a local decision
   screen: neutral defaults match parent `.text` at N=2–128, and all 70
   issue/element profiles pass QEMU. It remains uncalibrated; no nonzero
   coefficient has been selected and historical DIV/REM hardware cycles were
-  not converted into GCC cost units.
+  not converted into GCC cost units. The exact two-file source delta is now
+  preserved at `candidates/saturn-int-divrem-cost-v1/`; this is explicitly a
+  vector-side replacement cost, with scalar-equivalent adjustment still open.
 - A distinct generic-C target-cycle pilot is prepared from the fixed v1 DIV/REM
   kernels. It admits five QEMU-validated, code-distinct static ELFs: scalar
   control, neutral Saturn parent, issue=4, element=2, and element=3. The bundle
@@ -27,12 +29,19 @@ technical roadmap.
   retaining subtraction as diagnostic only. QEMU cycle values are not
   performance evidence. Hardware counter semantics remain unverified.
 - The local generic-C adapter suite passes 23 tests, and `verify_bundle()`
-  confirms the scratch bundle against the fixed manifest. The designated
-  hardware coordinator is verifying the current commit on the manager and
-  preparing a fresh unique stage plus read-only preflight on worker 1. No image
-  construction, task dispatch, or hardware timing has occurred for this pilot.
-  Do not retry the consumed VLS/TSVC stages or modify accepted platform
-  artifacts.
+  confirms the scratch bundle against the fixed manifest. Commit `66cbd3401`
+  and all five ELF hashes were verified on the manager. Worker 1 passed fresh
+  read-only preflight; workload-image construction completed and matched the
+  staged overlay and accepted bootbinary. Three descriptor checks exposed
+  path-root ambiguity; the final stage-receipted correction passed the exact
+  imported adapter's resolver and hash checks. Guarded infrasetup then stopped
+  before FPGA/worker dispatch because the pinned FireSim deploy checkout lacks
+  `config_build_recipes.yaml` (private manager log SHA
+  `1ebd66c4…`, completion SHA `f91c1a22…`). No workload launch or target timing
+  occurred. Read-only postflight confirms worker 1 idle/no reservation (SHA
+  `323c9f4e…`). The stage is consumed; do not retry it or alter the accepted
+  platform. A future attempt needs an already-supported, hash-pinned FireSim
+  source tree with the required config file, without creating a new base image.
 - A bounded guest comparison is recorded in
   `hardware_review/guest-construction-diff-20261202.md`: failed VLS/s116 and
   generic-C lanes share the accepted base platform artifacts; their task

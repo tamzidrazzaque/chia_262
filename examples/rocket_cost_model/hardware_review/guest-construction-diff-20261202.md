@@ -1,8 +1,9 @@
 # Guest construction comparison for pre-workload panics (2026-12-02)
 
-Status: bounded, read-only comparison by the designated hardware agent. No
-worker, task, descriptor, accepted image, or driver was modified. No retry or
-RTL investigation was performed.
+Status: bounded comparison by the designated hardware agent. No accepted
+image, driver, trigger, or base rootfs was modified; no RTL investigation or
+VLS/TSVC retry was performed. One distinct DIV/REM generic-C guest image was
+constructed; FireSim infrasetup then failed before worker dispatch.
 
 ## Result
 
@@ -44,6 +45,32 @@ requiring a full TSVC guest composition. Bind each new payload and executable
 to a fresh manifest and validate the guest-dispatch marker and output capture.
 This recommendation reuses an observed execution path; it does not prove that
 all guest overlays will boot.
+
+## Fresh DIV/REM generic-C path check
+
+The distinct DIV/REM pilot reused the same `br-base.json`, accepted bootbinary,
+1-GiB rootfs setting and generic-C `run.sh` entrypoint. Its manager-verified
+five-ELF bundle passed intake; the guest image was constructed through the
+guarded named-image path and passed exact overlay and accepted-bootbinary
+hash verification. The host-init trigger check was a no-op, and all six
+protected trigger/host-init hashes were unchanged. This confirms the existing
+path can construct a new compiler-kernel guest without rebuilding the base.
+
+The run did not reach the worker. After a stage-specific descriptor path
+correction passed the exact imported adapter's resolver, guarded infrasetup
+failed while loading FireSim manager configuration because
+`config_build_recipes.yaml` was absent from the pinned isolated `deploy`
+checkout. There was no FPGA dispatch or guest boot. Worker 1 passed read-only
+postflight idle/no-reservation checks. The stage is consumed and was not
+retried. This is a FireSim deploy-source completeness problem, distinct from
+the earlier Linux guest panic; it neither confirms nor disproves the panic
+hypothesis. A future experiment needs a hash-pinned deploy source that already
+contains this config file. Do not copy an unverified file or rebuild the base
+to work around it.
+
+Sanitized private-receipt identities: plan `34291165…`, image receipt
+`d34e8da4…`, final descriptor correction `6d9957c2…`, manager failure log
+`1ebd66c4…`, completion `f91c1a22…`, and idle postflight `323c9f4e…`.
 
 Evidence inventory (private raw manager logs remain outside Git):
 
