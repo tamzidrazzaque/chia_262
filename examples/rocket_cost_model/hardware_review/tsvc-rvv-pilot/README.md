@@ -255,3 +255,23 @@ summary is [`full-tu-screen-summary.json`](full-tu-screen-summary.json); large
 vectorizer dumps and ELF files remain on scratch under
 `/scratch/trazzaque/tsvc-kernel-screen-20261202/`; their SHA-256 manifest is
 `2d0d6a8891e227d0b5ff0dab741ad0d6e720d94a4e489ab33f8358c02322a878`.
+
+### s31111 reduction correctness oracle
+
+The original pilot's printed TSVC checksum only sums the unchanged input array;
+it did not verify the reduction result passed to the no-op `dummy()` sink. A
+separate diagnostic source epoch now uses deterministic exact dyadic values
+for the 32 consumed FP32 elements. After `BENCH_STOP`, it performs a volatile
+sequential scalar reference sum, bit-compares the result to the last timed
+reduction, and hashes all 32 input elements. Scalar, stock, Saturn, bypass,
+and the `s31111_ref` intrinsic selector all pass under QEMU with result bits
+`0x4205e000`, expected sum `33.46875`, and input FNV64
+`a7e1574711afa3a1`. Each execution prints two identical oracle records because
+`PREFAULT` runs one warm-up invocation before the measured call.
+
+The full receipt, including source/compiler/QEMU/ELF hashes, is
+[`s31111-diagnostic-qemu-oracle.json`](s31111-diagnostic-qemu-oracle.json).
+The Saturn and intrinsic selectors share one ELF, so they are not separate
+compiler artifacts. These QEMU results establish functional behavior only;
+the displayed QEMU `rdcycle` values are not target timings. This kernel is a
+secondary reduction candidate, not a substitute for the s2102 memory pilot.
