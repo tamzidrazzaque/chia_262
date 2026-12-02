@@ -57,11 +57,12 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     "saturn-generic-c-5f675ed8800c27c3e965e14e",
     # Prior stride-176 partial aggregate; scalar rows passed, vector roles failed.
     "saturn-generic-c-91817da2a7e5c6fca5ba6d56",
-    # This fresh smoke image was built under the isolated source root, but
-    # FireMarshal installed its descriptor in the shared root; never dispatch it.
+    # Superseded isolated-root smoke descriptor; never dispatch it.
     "saturn-generic-c-5d058af58fd5fb4d803d8d07",
     # Historical generated descriptor retained only to permit strict source audit.
     "saturn-generic-c-7e6b0f440c39a6208ee4a8d0",
+    # Completed, single-role smoke; retain its result but do not rerun this ID.
+    "saturn-generic-c-547734ff66c56414eef017f8",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
