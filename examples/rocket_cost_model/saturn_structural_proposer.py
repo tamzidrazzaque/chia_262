@@ -13,6 +13,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -304,12 +305,16 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
             or re.fullmatch(r'[a-f0-9]{64}', correctness['reference_output_sha256']) is None:
         raise ValueError('prior evaluation correctness evidence is invalid')
     cycles = packet['cycles']
-    if not isinstance(cycles, dict) or set(cycles) != {
+    base_cycle_fields = {
             'candidate_cycles', 'baseline_cycles', 'candidate_receipt_sha256',
             'baseline_receipt_sha256', 'candidate_receipt_path', 'baseline_receipt_path',
-            'candidate_role', 'baseline_role'} \
-            or any(type(cycles[key]) is not int or cycles[key] <= 0 for key in
-                   ('candidate_cycles', 'baseline_cycles')):
+            'candidate_role', 'baseline_role'}
+    if not isinstance(cycles, dict) or set(cycles) not in (
+            base_cycle_fields, base_cycle_fields | {'trip_count'}) \
+            or any(type(cycles[key]) not in (int, float) or not math.isfinite(cycles[key])
+                   or cycles[key] <= 0 for key in ('candidate_cycles', 'baseline_cycles')) \
+            or ('trip_count' in cycles and
+                (type(cycles['trip_count']) is not int or cycles['trip_count'] <= 0)):
         raise ValueError('prior evaluation requires measured candidate and baseline cycle receipts')
     if any(not isinstance(cycles[key], str) or not cycles[key] for key in
            ('candidate_role', 'baseline_role')):
@@ -348,7 +353,104 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
         if not isinstance(receipt, dict):
             raise ValueError(f'{role} receipt must be a JSON object')
         role_selector = cycles[role + '_role']
-        if receipt.get('schema') == 'saturn-generic-c-result-v1':
+        if receipt.get('schema') == 'saturn-stride176-compiler-target-result-v1':
+            if 'trip_count' not in cycles:
+                raise ValueError('stride176 evaluation requires an explicit trip_count')
+            measurement = receipt.get('measurement')
+            correctness_record = receipt.get('correctness_and_collection')
+            roles_record = receipt.get('roles')
+            provenance = receipt.get('provenance')
+            target_record = receipt.get('target')
+            trip_counts = measurement.get('trip_counts') if isinstance(measurement, dict) else None
+            if not isinstance(measurement, dict) or measurement.get('counter') != 'rdcycle' \
+                    or measurement.get('raw_cycles_primary') is not True \
+                    or type(measurement.get('trials_per_trip_count')) is not int \
+                    or measurement['trials_per_trip_count'] <= 0 \
+                    or type(measurement.get('calls_per_sample')) is not int \
+                    or measurement['calls_per_sample'] <= 0 \
+                    or not isinstance(trip_counts, list) or not trip_counts \
+                    or any(type(value) is not int or value <= 0 for value in trip_counts) \
+                    or len(set(trip_counts)) != len(trip_counts) \
+                    or cycles['trip_count'] not in trip_counts \
+                    or not isinstance(measurement.get('metric'), str) or not measurement['metric'] \
+                    or not isinstance(measurement.get('repeat_scope'), str) or not measurement['repeat_scope']:
+                raise ValueError('stride176 receipt lacks the selected trip-count cycle protocol')
+            if not isinstance(correctness_record, dict) or correctness_record.get('clean_shutdown') is not True:
+                raise ValueError('stride176 receipt lacks correctness-passing clean shutdown')
+            if not isinstance(roles_record, dict) or not isinstance(provenance, dict) \
+                    or not isinstance(provenance.get('elf_sha256'), dict) \
+                    or not isinstance(provenance.get('captured_stdout_sha256'), dict):
+                raise ValueError('stride176 receipt lacks role ELF and output provenance')
+            role_result = roles_record.get(role_selector)
+            if not isinstance(role_result, dict) or not isinstance(role_result.get('rows'), list):
+                raise ValueError(f'{role} stride176 role selector is absent')
+            if len(role_result['rows']) != len(trip_counts) or any(
+                    not isinstance(row, dict) or type(row.get('n')) is not int
+                    for row in role_result['rows']) \
+                    or len({row['n'] for row in role_result['rows']}) != len(trip_counts) \
+                    or {row['n'] for row in role_result['rows']} != set(trip_counts):
+                raise ValueError(f'{role} stride176 receipt has incomplete or duplicate trip-count rows')
+            matches = [row for row in role_result['rows'] if row['n'] == cycles['trip_count']]
+            if len(matches) != 1:
+                raise ValueError(f'{role} stride176 receipt lacks exactly one selected trip-count row')
+            cycles_value = matches[0].get('median_raw_cycles_per_call')
+            if type(cycles_value) not in (int, float) or not math.isfinite(cycles_value) \
+                    or cycles_value <= 0 or cycles_value != cycles[role + '_cycles']:
+                raise ValueError(f'{role} stride176 raw cycles differ from evaluation packet')
+            if role_selector == 'scalar_and_x2_exact':
+                status_field, rows_field = 'scalar_status', 'scalar_valid_rows'
+            elif role_selector == 'saturn_x1':
+                status_field, rows_field = 'saturn_x1_status', 'saturn_x1_valid_rows'
+            elif role_selector == 'rocket':
+                status_field, rows_field = 'rocket_status', 'rocket_rows_before_failure'
+            else:
+                status_field = rows_field = None
+            if status_field and (type(correctness_record.get(status_field)) is not int
+                    or correctness_record[status_field] != 0
+                    or type(correctness_record.get(rows_field)) is not int
+                    or correctness_record[rows_field] !=
+                    len(measurement['trip_counts']) * measurement['trials_per_trip_count']):
+                raise ValueError(f'{role} stride176 role did not pass all correctness/output rows')
+            if not status_field and (type(role_result.get('status')) is not int
+                    or role_result['status'] != 0
+                    or type(role_result.get('valid_rows')) is not int
+                    or role_result['valid_rows'] !=
+                    len(measurement['trip_counts']) * measurement['trials_per_trip_count']):
+                raise ValueError(f'{role} stride176 role did not pass all correctness/output rows')
+            elf_hash = provenance['elf_sha256'].get(role_selector)
+            expected_elf = packet['codegen_delta']['candidate_elf_sha256' if role == 'candidate'
+                                                   else 'baseline_elf_sha256']
+            stdout_hash = provenance['captured_stdout_sha256'].get(role_selector)
+            if elf_hash != expected_elf or not isinstance(stdout_hash, str) \
+                    or re.fullmatch(r'[a-f0-9]{64}', stdout_hash) is None:
+                raise ValueError(f'{role} stride176 role ELF/output hash differs from evidence')
+            if not isinstance(provenance.get('workload_id'), str) \
+                    or re.fullmatch(r'[a-z0-9][a-z0-9._-]{2,63}', provenance['workload_id']) is None \
+                    or not isinstance(target_record, dict) \
+                    or not isinstance(target_record.get('agfi'), str) \
+                    or re.fullmatch(r'agfi-[a-f0-9]{17}', target_record['agfi']) is None \
+                    or target_record.get('configuration') != prior.get('target', {}).get('config') \
+                    or type(target_record.get('vlen_bits')) is not int or target_record['vlen_bits'] != 256 \
+                    or type(target_record.get('dlen_bits')) is not int or target_record['dlen_bits'] != 128 \
+                    or not isinstance(target_record.get('driver_sha256'), str) \
+                    or re.fullmatch(r'[a-f0-9]{64}', target_record['driver_sha256']) is None \
+                    or not isinstance(receipt.get('status'), str) \
+                    or not receipt['status'].startswith(('partial-target-result-correct',
+                                                         'target-result-correct')):
+                raise ValueError(f'{role} stride176 receipt lacks workload, image, or run status')
+            receipts[role] = {'receipt': receipt, 'identity': {
+                'workload': provenance['workload_id'], 'image_id': target_record['agfi'],
+                'configuration': target_record['configuration'],
+                'vlen_bits': target_record.get('vlen_bits'),
+                'dlen_bits': target_record.get('dlen_bits'),
+                'driver_sha256': target_record['driver_sha256'],
+                'protocol': measurement['counter'], 'metric': measurement.get('metric'),
+                'calls_per_sample': measurement['calls_per_sample'],
+                'trials_per_trip_count': measurement['trials_per_trip_count'],
+                'trip_counts': tuple(trip_counts),
+                'repeat_scope': measurement['repeat_scope'],
+                'role': role_selector}}
+        elif receipt.get('schema') == 'saturn-generic-c-result-v1':
             if receipt.get('status') != 'correct-clean-shutdown' or receipt.get('clean_shutdown') is not True:
                 raise ValueError(f'{role} generic receipt lacks clean correctness and shutdown')
             target = receipt.get('target_cycles', {}).get(role_selector)
@@ -393,7 +495,10 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
     baseline_identity = receipts['baseline']['identity']
     candidate_identity = receipts['candidate']['identity']
     for field in ('workload_sha256', 'workload', 'benchmark', 'size', 'input_id',
-                  'platform_sha256', 'worker_id', 'phase', 'protocol', 'cycle_wrapper_sha256'):
+                  'platform_sha256', 'worker_id', 'phase', 'protocol', 'cycle_wrapper_sha256',
+                  'image_id', 'configuration', 'vlen_bits', 'dlen_bits', 'driver_sha256',
+                  'metric', 'calls_per_sample', 'trials_per_trip_count', 'trip_counts',
+                  'repeat_scope'):
         if field in baseline_identity or field in candidate_identity:
             if baseline_identity.get(field) != candidate_identity.get(field):
                 raise ValueError(f'paired receipts differ in {field}')
@@ -404,7 +509,14 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
         generic_pair = all(item['receipt'].get('schema') == 'saturn-generic-c-result-v1'
                            for item in receipts.values())
         if not generic_pair:
-            raise ValueError('paired receipts use different target cycle counters')
+            stride_pair = all(item['receipt'].get('schema') == 'saturn-stride176-compiler-target-result-v1'
+                              for item in receipts.values())
+            if not stride_pair:
+                raise ValueError('paired receipts use different target cycle counters')
+    if cycles['candidate_role'] == cycles['baseline_role'] \
+            or packet['codegen_delta']['baseline_elf_sha256'] == \
+            packet['codegen_delta']['candidate_elf_sha256']:
+        raise ValueError('performance comparison cannot use aliased roles or identical ELF binaries')
     if not isinstance(packet['limitations'], list) or not packet['limitations'] \
             or any(not isinstance(item, str) or not item.strip() for item in packet['limitations']):
         raise ValueError('prior evaluation must state measurement limitations')

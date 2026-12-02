@@ -88,7 +88,211 @@ def evaluation_packet(prior_path):
     }
 
 
+def stride176_result():
+    role_hashes = {'scalar_and_x2_exact': 'e' * 64, 'saturn_x1': 'f' * 64,
+                   'rocket': '9' * 64}
+    return {
+        'schema': 'saturn-stride176-compiler-target-result-v1',
+        'status': 'partial-target-result-correct-scalar-and-x1-rocket-failed',
+        'target': {'configuration': 'FireSimREFV256D128RocketConfig',
+                   'agfi': 'agfi-012e92467d7d2149a', 'driver_sha256': '8' * 64,
+                   'vlen_bits': 256, 'dlen_bits': 128},
+        'provenance': {'workload_id': 'memory-stride176-cycle-v1',
+                       'elf_sha256': role_hashes,
+                       'captured_stdout_sha256': {key: 'a' * 64 for key in role_hashes}},
+        'measurement': {'counter': 'rdcycle', 'raw_cycles_primary': True,
+                        'calls_per_sample': 4096, 'trials_per_trip_count': 7,
+                        'trip_counts': [1, 2, 4, 8, 16],
+                        'metric': 'raw target cycles per kernel call',
+                        'repeat_scope': 'seven alternating raw/control trials within one FireSim run'},
+        'correctness_and_collection': {
+            'clean_shutdown': True, 'scalar_status': 0, 'scalar_valid_rows': 35,
+            'saturn_x1_status': 0, 'saturn_x1_valid_rows': 35,
+            'rocket_status': 2, 'rocket_rows_before_failure': 33},
+        'roles': {
+            'scalar_and_x2_exact': {'rows': [
+                {'n': n, 'median_raw_cycles_per_call': 39.006 if n == 8 else 73.006}
+                for n in [1, 2, 4, 8, 16]]},
+            'saturn_x1': {'rows': [
+                {'n': n, 'median_raw_cycles_per_call': 109.02 if n == 8 else 160.538}
+                for n in [1, 2, 4, 8, 16]]},
+            'rocket': {'rows': []},
+        },
+    }
+
+
+def stride176_packet(prior_path, result_path):
+    packet = evaluation_packet(prior_path)
+    packet['cycles'].update(candidate_cycles=109.02, baseline_cycles=39.006,
+        candidate_receipt_path=result_path.name, baseline_receipt_path=result_path.name,
+        candidate_receipt_sha256=structural._sha256(result_path),
+        baseline_receipt_sha256=structural._sha256(result_path),
+        candidate_role='saturn_x1', baseline_role='scalar_and_x2_exact', trip_count=8)
+    packet['codegen_delta'].update(candidate_elf_sha256='f' * 64,
+                                   baseline_elf_sha256='e' * 64)
+    return packet
+
+
 class StructuralProposerTests(unittest.TestCase):
+    def test_followup_accepts_stride176_selected_trip_and_distinct_roles(self):
+        with TemporaryDirectory() as temp:
+            prior_path = Path(temp) / 'prior.json'
+            prior_path.write_text(SEED.read_text())
+            result_path = Path(temp) / 'stride176-result.json'
+            result_path.write_text(json.dumps(stride176_result()))
+            packet_path = Path(temp) / 'evaluation.json'
+            packet_path.write_text(json.dumps(stride176_packet(prior_path, result_path)))
+            output = structural.propose(prior_path, Path(temp) / 'saturn-structural-proposals',
+                lambda *_: followup_draft(), prior_evaluation_path=packet_path)
+            self.assertEqual(structural.load_record(output)['parent_proposal_id'],
+                             json.loads(prior_path.read_text())['proposal_id'])
+
+    def test_stride176_rejects_wrong_trip_count(self):
+        with TemporaryDirectory() as temp:
+            prior_path = Path(temp) / 'prior.json'
+            prior_path.write_text(SEED.read_text())
+            result_path = Path(temp) / 'stride176-result.json'
+            result_path.write_text(json.dumps(stride176_result()))
+            packet = stride176_packet(prior_path, result_path)
+            packet['cycles']['trip_count'] = 32
+            packet_path = Path(temp) / 'evaluation.json'
+            packet_path.write_text(json.dumps(packet))
+            with self.assertRaisesRegex(ValueError, 'selected trip-count cycle protocol'):
+                structural.propose(prior_path, Path(temp) / 'saturn-structural-proposals',
+                    lambda *_: self.fail('model called'), prior_evaluation_path=packet_path)
+
+    def test_stride176_rejects_failed_selected_role_status(self):
+        with TemporaryDirectory() as temp:
+            prior_path = Path(temp) / 'prior.json'
+            prior_path.write_text(SEED.read_text())
+            result = stride176_result()
+            result['correctness_and_collection']['saturn_x1_status'] = 2
+            result['correctness_and_collection']['saturn_x1_valid_rows'] = 33
+            result_path = Path(temp) / 'stride176-result.json'
+            result_path.write_text(json.dumps(result))
+            packet_path = Path(temp) / 'evaluation.json'
+            packet_path.write_text(json.dumps(stride176_packet(prior_path, result_path)))
+            with self.assertRaisesRegex(ValueError, 'did not pass all correctness/output rows'):
+                structural.propose(prior_path, Path(temp) / 'saturn-structural-proposals',
+                    lambda *_: self.fail('model called'), prior_evaluation_path=packet_path)
+
+    def test_stride176_rejects_failed_rocket_partial_rows(self):
+        with TemporaryDirectory() as temp:
+            prior_path = Path(temp) / 'prior.json'
+            prior_path.write_text(SEED.read_text())
+            result_path = Path(temp) / 'stride176-result.json'
+            result_path.write_text(json.dumps(stride176_result()))
+            packet = stride176_packet(prior_path, result_path)
+            packet['cycles'].update(candidate_role='rocket', candidate_cycles=1)
+            packet['codegen_delta']['candidate_elf_sha256'] = '9' * 64
+            packet_path = Path(temp) / 'evaluation.json'
+            packet_path.write_text(json.dumps(packet))
+            with self.assertRaisesRegex(ValueError, 'incomplete or duplicate trip-count rows'):
+                structural.propose(prior_path, Path(temp) / 'saturn-structural-proposals',
+                    lambda *_: self.fail('model called'), prior_evaluation_path=packet_path)
+
+    def test_stride176_rejects_aliased_role_elfs(self):
+        with TemporaryDirectory() as temp:
+            prior_path = Path(temp) / 'prior.json'
+            prior_path.write_text(SEED.read_text())
+            result = stride176_result()
+            result['provenance']['elf_sha256']['x2'] = 'e' * 64
+            result['provenance']['captured_stdout_sha256']['x2'] = 'b' * 64
+            result['roles']['x2'] = {'status': 0, 'valid_rows': 35,
+                                     'rows': result['roles']['scalar_and_x2_exact']['rows']}
+            result_path = Path(temp) / 'stride176-result.json'
+            result_path.write_text(json.dumps(result))
+            packet = stride176_packet(prior_path, result_path)
+            packet['cycles'].update(candidate_role='x2', candidate_cycles=39.006)
+            packet['codegen_delta']['candidate_elf_sha256'] = 'e' * 64
+            packet_path = Path(temp) / 'evaluation.json'
+            packet_path.write_text(json.dumps(packet))
+            with self.assertRaisesRegex(ValueError, 'aliased roles or identical ELF'):
+                structural.propose(prior_path, Path(temp) / 'saturn-structural-proposals',
+                    lambda *_: self.fail('model called'), prior_evaluation_path=packet_path)
+
+    def test_stride176_rejects_tampered_summary(self):
+        with TemporaryDirectory() as temp:
+            prior_path = Path(temp) / 'prior.json'
+            prior_path.write_text(SEED.read_text())
+            result_path = Path(temp) / 'stride176-result.json'
+            result_path.write_text(json.dumps(stride176_result()))
+            packet = stride176_packet(prior_path, result_path)
+            result_path.write_text(result_path.read_text() + ' ')
+            packet_path = Path(temp) / 'evaluation.json'
+            packet_path.write_text(json.dumps(packet))
+            with self.assertRaisesRegex(ValueError, 'receipt content hash mismatch'):
+                structural.propose(prior_path, Path(temp) / 'saturn-structural-proposals',
+                    lambda *_: self.fail('model called'), prior_evaluation_path=packet_path)
+
+    def test_stride176_rejects_malformed_counts_status_rows_and_output_hash(self):
+        mutations = [
+            ('bool exit status', lambda r: r['correctness_and_collection'].__setitem__('saturn_x1_status', True),
+             'did not pass all correctness/output rows'),
+            ('duplicate trip counts', lambda r: r['measurement'].__setitem__('trip_counts', [1, 2, 4, 8, 8]),
+             'selected trip-count cycle protocol'),
+            ('boolean row n', lambda r: r['roles']['saturn_x1']['rows'][0].__setitem__('n', True),
+             'incomplete or duplicate trip-count rows'),
+            ('extra row', lambda r: r['roles']['saturn_x1']['rows'].append(
+                dict(r['roles']['saturn_x1']['rows'][0])), 'incomplete or duplicate trip-count rows'),
+            ('bad stdout hash', lambda r: r['provenance']['captured_stdout_sha256'].__setitem__(
+                'saturn_x1', 'not-a-digest'), 'ELF/output hash'),
+            ('bad AGFI', lambda r: r['target'].__setitem__('agfi', 'not-an-agfi'),
+             'workload, image, or run status'),
+        ]
+        for label, mutate, expected in mutations:
+            with self.subTest(label=label), TemporaryDirectory() as temp:
+                prior_path = Path(temp) / 'prior.json'
+                prior_path.write_text(SEED.read_text())
+                result = stride176_result()
+                mutate(result)
+                result_path = Path(temp) / 'stride176-result.json'
+                result_path.write_text(json.dumps(result))
+                packet_path = Path(temp) / 'evaluation.json'
+                packet_path.write_text(json.dumps(stride176_packet(prior_path, result_path)))
+                with self.assertRaisesRegex(ValueError, expected):
+                    structural.propose(prior_path, Path(temp) / 'saturn-structural-proposals',
+                        lambda *_: self.fail('model called'), prior_evaluation_path=packet_path)
+
+    def test_stride176_requires_matching_driver_and_measurement_protocol(self):
+        mutations = [
+            ('calls_per_sample', lambda r: r['measurement'].__setitem__('calls_per_sample', 2048)),
+            ('trials_per_trip_count', lambda r: (
+                r['measurement'].__setitem__('trials_per_trip_count', 6),
+                r['correctness_and_collection'].__setitem__('scalar_valid_rows', 30),
+                r['correctness_and_collection'].__setitem__('saturn_x1_valid_rows', 30))),
+            ('trip_counts', lambda r: (
+                r['measurement'].__setitem__('trip_counts', [1, 2, 4, 8]),
+                r['roles']['scalar_and_x2_exact'].__setitem__(
+                    'rows', r['roles']['scalar_and_x2_exact']['rows'][:4]),
+                r['roles']['saturn_x1'].__setitem__('rows', r['roles']['saturn_x1']['rows'][:4]),
+                r['correctness_and_collection'].__setitem__('scalar_valid_rows', 28),
+                r['correctness_and_collection'].__setitem__('saturn_x1_valid_rows', 28))),
+            ('metric', lambda r: r['measurement'].__setitem__('metric', 'other scope')),
+            ('repeat_scope', lambda r: r['measurement'].__setitem__('repeat_scope', 'other run scope')),
+            ('driver_sha256', lambda r: r['target'].__setitem__('driver_sha256', '7' * 64)),
+        ]
+        for field, mutate in mutations:
+            with self.subTest(field=field), TemporaryDirectory() as temp:
+                prior_path = Path(temp) / 'prior.json'
+                prior_path.write_text(SEED.read_text())
+                candidate = stride176_result()
+                baseline = stride176_result()
+                mutate(baseline)
+                candidate_path = Path(temp) / 'candidate-summary.json'
+                baseline_path = Path(temp) / 'baseline-summary.json'
+                candidate_path.write_text(json.dumps(candidate))
+                baseline_path.write_text(json.dumps(baseline))
+                packet = stride176_packet(prior_path, candidate_path)
+                packet['cycles'].update(candidate_receipt_path=candidate_path.name,
+                    baseline_receipt_path=baseline_path.name,
+                    baseline_receipt_sha256=structural._sha256(baseline_path))
+                packet_path = Path(temp) / 'evaluation.json'
+                packet_path.write_text(json.dumps(packet))
+                with self.assertRaisesRegex(ValueError, f'differ in {field}'):
+                    structural.propose(prior_path, Path(temp) / 'saturn-structural-proposals',
+                        lambda *_: self.fail('model called'), prior_evaluation_path=packet_path)
+
     def test_followup_is_bound_to_prior_and_requires_outcome_assessment(self):
         with TemporaryDirectory() as temp:
             out_dir = Path(temp) / 'saturn-structural-proposals'
