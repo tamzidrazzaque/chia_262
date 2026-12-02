@@ -136,7 +136,7 @@ def replay(stage, out, start_pc, end_pc, trace=True, raw_trace=False,
     with tarfile.open(out / 'worker-evidence.tar') as archive:
         uart = archive.extractfile('uartlog').read()
         trace_names = [member.name for member in archive.getmembers() if member.name.startswith('TRACEFILE')]
-    # Guest S99run prints its marker immediately before invoking /firemarshal.sh;
+    # Guest S99run prints its marker immediately before attempting /firemarshal.sh;
     # that does not prove the benchmark runner started or completed.
     state = classify_boot_state(uart)
     result = {**provenance, 'status': state, 'manager_returncodes': codes,
