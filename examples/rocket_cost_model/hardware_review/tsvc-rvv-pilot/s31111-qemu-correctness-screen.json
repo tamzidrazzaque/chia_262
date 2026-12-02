@@ -1,0 +1,70 @@
+{
+  "schema": "saturn-tsvc-qemu-checksum-screen-v1",
+  "status": "five-existing-role-invocations-passed-local-qemu-checksum",
+  "workload": {
+    "suite": "TSVC-RVV",
+    "kernel": "s31111 short sum reduction",
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "source_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "seed": 17,
+    "benchmark_iterations": 10,
+    "normal_selector": "s31111",
+    "intrinsic_selector": "s31111_ref",
+    "checksum": "16046.5498",
+    "checksum_hex": "0x1.f57466p+13",
+    "correctness_limit": "Role checksums agree; this is not element-by-element validation."
+  },
+  "emulator": {
+    "kind": "QEMU user-mode",
+    "version": "qemu-riscv64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu_argument": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "counter": "rdcycle due to -DUSE_CYCLE; stdout still labels the field InstCount",
+    "performance_interpretation": "QEMU-emulated cycle values are not FireSim target timing and are not used here."
+  },
+  "roles": {
+    "scalar": {
+      "selector": "s31111",
+      "elf_sha256": "e3b5bac8ffedda83f7a689ca3202d457463cbb11e291d00b880182b7060ca206",
+      "exit_status": 0,
+      "stdout_sha256": "ca2fc37661f31b1a69e849e98be0d5aaf05710f2a39169adcbc5b69502554606"
+    },
+    "stock_gcc": {
+      "selector": "s31111",
+      "elf_sha256": "a10e0b0590cd3ef67095867e695565b21616622dd7ffb44d55210065f21733d2",
+      "exit_status": 0,
+      "stdout_sha256": "6ccf1883c374de0e5fcd59a6b9929eb860c9ef3d4a11eeb7879ab20fe5ea936b"
+    },
+    "saturn_gcc": {
+      "selector": "s31111",
+      "elf_sha256": "308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7",
+      "exit_status": 0,
+      "stdout_sha256": "99ff08a2aecddc7047d38c6dc24510d88fb80774ef05683e3a4a4c0b546b5819"
+    },
+    "profitability_bypass": {
+      "selector": "s31111",
+      "elf_sha256": "4d404f6a85ce48507f50d0f1d7f58a739e23c4546e58089d4a657dbe3d1adf5d",
+      "exit_status": 0,
+      "stdout_sha256": "259e8114d7019a0f5e00194bc3376be098b17a0bd57510f7abaa08576eeea99e"
+    },
+    "intrinsic_reference": {
+      "selector": "s31111_ref",
+      "elf_sha256": "308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7",
+      "alias_of": "saturn_gcc ELF; different selector in private patched TSVC reference source",
+      "exit_status": 0,
+      "stdout_sha256": "c42fb7c96747196ea88c9bcd5e5f31bcc2d48f569ce4f8b11520fff5c391dee3"
+    }
+  },
+  "codegen_lead": {
+    "source_screen": "full-tu-screen-summary.json",
+    "summary_sha256": "2d0d6a8891e227d0b5ff0dab741ad0d6e720d94a4e489ab33f8358c02322a878",
+    "observation": "Stock/Saturn compiler-generated code uses an e32,mf2 VL=2 short-reduction shape; bypass changes the helper to e32,m1 VL=4 with one load, additional setup/copy and a reduction. The intrinsic uses e32,m8 reduction.",
+    "target_measurement": "none"
+  },
+  "limitations": [
+    "No FireSim target correctness or cycles have been collected for this kernel.",
+    "The QEMU rdcycle values are emulated and excluded from performance claims.",
+    "Checksum agreement does not prove identical output elements or numerical behavior on hardware.",
+    "The explicit intrinsic is a comparison point and is not assumed optimal for Saturn."
+  ]
+}

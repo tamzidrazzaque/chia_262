@@ -1,0 +1,160 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-s2102-cycle-v1",
+  "source": {
+    "repository": "https://github.com/nthu-pllab/tsvc_rvv",
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_not_in_bundle": true,
+    "private_overlay_patch_sha256": "f95c95d025560c0b74ebc482564e025b397a67c7c0a204a58750da8f389d95c0",
+    "patched_source_sha256": {
+      "src/common.h": "c3e53628735f6ed6c79ff456bc66534c0fee1a00d8ee2ad468f4ffcc820ed3b5",
+      "src/common.c": "35f83cd21529e56ea9680fa34262e10cbb7ea0b6981a9ab585cd914043769163",
+      "src/tsvc.c": "e3f8849893e2bf6098bd092ec070a26dd6ac912e1125193307448882afcf7b2f",
+      "src/tsvc_ref.c": "9eb8bc32e1e6d73797b6cf616c47f14e81f84df70c8b989188f778ab1c8510ba",
+      "src/dummy.c": "47daf172ad6e95217f7f4d68129933c1d3304a7e3416ebc414455d74629401bd"
+    },
+    "local_full_matrix_oracle_patch_sha256": "bb42c4e1696eb7c169ce5cb38591c243a4d42e1e98c4650d16eef3ddd8940ddf"
+  },
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a)",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "profile_patch_sha256": "41b804ec8ce47e095294299580441e0eeb757fcd1541bade02b1eeaae962b98c",
+    "matched_build_validation_receipt_sha256": "a15ab8496424faaec48e00634d261515f31d0a8fb4a9e8113c353527b8e814d3",
+    "profile_defaults": {
+      "indexed_setup": 1,
+      "strided_issue": 0,
+      "strided_request": 1
+    },
+    "profile_defaults_source": "checked-in flattened profile patch identified by profile_patch_sha256",
+    "common_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-DSIMULATOR",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DTSVC_ITERATIONS=10",
+      "-DTSVC_S116_DIAGNOSTIC_INPUT"
+    ],
+    "profile_parameters": {
+      "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+      "riscv-saturn-direct-strided-issue-cost": 0
+    },
+    "role_parameters": {
+      "scalar-control": {
+        "riscv-saturn-direct-strided-request-cost": 1
+      },
+      "request0": {
+        "riscv-saturn-direct-strided-request-cost": 0
+      }
+    },
+    "role_build_flags": {
+      "scalar-control": "common_flags; profile defaults setup=1, issue=0, request=1",
+      "request0": "common_flags; --param=riscv-saturn-direct-strided-request-cost=0"
+    }
+  },
+  "measurement": {
+    "counter": "rdcycle",
+    "result_field": "cycle_delta",
+    "compile_macro": "-DUSE_CYCLE",
+    "printed_header_label": "InstCount",
+    "printed_header_is_stale": true,
+    "hardware_cycle_semantics_verified": false,
+    "disassembly_tool_sha256": "5e73c29f00343ca94f5f68e7e5617946545a2dc8d4bf1d62647babb315a0f73b",
+    "disassembly_assertion": "Both admitted s2102 functions contain exactly two rdcycle instructions, at BENCH_START and BENCH_STOP; checksum follows BENCH_STOP.",
+    "counter_semantics_verified_by_source_and_disassembly": true,
+    "target_execution": "pending",
+    "qemu_values_are_performance_data": false,
+    "disassembly_comparison": "Normalized instruction sequence from first to second rdcycle is identical to each corresponding original s2102 ELF after excluding absolute data/code addresses."
+  },
+  "correctness": {
+    "selector": "s2102",
+    "seed": 17,
+    "matrix": "256x256 float matrix initialized to zeros with 256 diagonal ones; checksum sums all entries after BENCH_STOP",
+    "expected_sum": 256,
+    "oracle_limit": "Full-array bitwise hash plus sum validates this deterministic output; it is not a mathematical proof against hash collision.",
+    "exit_status": 0,
+    "initial_matrix": "Before BENCH_START, set each aa[i][j] to (1 + ((i*256+j) mod 31))/32; all 65,536 entries are nonzero.",
+    "initial_matrix_fnv1a_le_f32": "2ddb1f41b54fc3e5",
+    "expected_output_hash_algorithm": "64-bit FNV-1a over little-endian bytes of every IEEE-754 binary32 aa[i][j], row-major, after BENCH_STOP.",
+    "expected_output_hash": "acd96c78c2c8fb25"
+  },
+  "runner_contract": {
+    "fresh_process_per_case": true,
+    "order": [
+      "scalar-control",
+      "request0"
+    ],
+    "commands": {
+      "scalar-control": [
+        "s2102",
+        "--init_mode=custom_seed=17"
+      ],
+      "request0": [
+        "s2102",
+        "--init_mode=custom_seed=17"
+      ]
+    },
+    "expected_rows": 2,
+    "clean_shutdown_required": true
+  },
+  "variants": {
+    "scalar-control": {
+      "path": "programs/scalar-control",
+      "elf_sha256": "c213663030289e2196c7cf40e624127a245b010ad2744c685afab416af7d17d1",
+      "role": "default Saturn profile; scalar stores in s2102",
+      "selector": "s2102",
+      "profile": {
+        "indexed_setup": 1,
+        "strided_issue": 0,
+        "strided_request": 1
+      },
+      "build_receipt": {
+        "request_cost": 1,
+        "compile_flags": "-static -O3 -ffast-math -march=rv64gcv_zvbb -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -DSIMULATOR -DUSE_CYCLE -DPREFAULT -DTSVC_ITERATIONS=10 -DTSVC_S116_DIAGNOSTIC_INPUT --param=riscv-saturn-direct-strided-request-cost=1",
+        "qemu_exit_status": 0,
+        "qemu_stdout_sha256": "1ce45a92b7d1124ee76ea2cc888eea25e61c505e02ba5da3c2058da87924b831",
+        "qemu_stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296"
+      }
+    },
+    "request0": {
+      "path": "programs/request0",
+      "elf_sha256": "1dcb7bf4b46aaa5d2a9453897a67e67019ca89d405a35b98f0fa649dd85a05b3",
+      "role": "Saturn tuned request-cost-0 candidate; vector strided store in s2102",
+      "selector": "s2102",
+      "profile": {
+        "indexed_setup": 1,
+        "strided_issue": 0,
+        "strided_request": 0
+      },
+      "build_receipt": {
+        "request_cost": 0,
+        "compile_flags": "-static -O3 -ffast-math -march=rv64gcv_zvbb -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -DSIMULATOR -DUSE_CYCLE -DPREFAULT -DTSVC_ITERATIONS=10 -DTSVC_S116_DIAGNOSTIC_INPUT --param=riscv-saturn-direct-strided-request-cost=0",
+        "qemu_exit_status": 0,
+        "qemu_stdout_sha256": "81d6f4018c5e71d3af8bf49e1b2b5b643cb949ca20c21d936da8e22accaf50ef",
+        "qemu_stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296"
+      }
+    }
+  },
+  "qemu_validation": {
+    "status": "both matched builds exited 0 and passed exact sum and full-matrix hash",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "performance_data": false
+  }
+}

@@ -230,6 +230,49 @@ class GenericCLaneTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 adapter.validate_cycle_stdout(text, manifest)
 
+    def test_s2102_contract_is_exact_two_role_rdcycle_sum_oracle(self):
+        manifest = adapter.fixed_manifest("tsvc-s2102-cycle-v1")
+        self.assertEqual(set(manifest["variants"]), {"scalar-control", "request0"})
+        self.assertEqual(manifest["correctness"]["selector"], "s2102")
+        self.assertEqual(manifest["correctness"]["seed"], 17)
+        self.assertEqual(manifest["measurement"]["counter"], "rdcycle")
+        self.assertEqual(manifest["measurement"]["result_field"], "cycle_delta")
+        self.assertEqual(manifest["runner_contract"]["order"],
+                         ["scalar-control", "request0"])
+        self.assertEqual(manifest["runner_contract"]["commands"], {
+            "scalar-control": ["s2102", "--init_mode=custom_seed=17"],
+            "request0": ["s2102", "--init_mode=custom_seed=17"]})
+        runner = adapter._runner({"workload_id": "tsvc-s2102-cycle-v1"})
+        self.assertEqual(runner.count("./program s2102 --init_mode=custom_seed=17"), 2)
+        self.assertNotEqual(manifest["variants"]["scalar-control"]["elf_sha256"],
+                            manifest["variants"]["request0"]["elf_sha256"])
+        parsed = adapter.validate_cycle_stdout(
+            "s2102 | 123456 | 256 | 0x1p+8\nOUTPUT_HASH|s2102|acd96c78c2c8fb25\n",
+                                               manifest)
+        self.assertEqual(parsed["cycle_delta"], 123456)
+        self.assertEqual(parsed["counter"], "rdcycle")
+        self.assertEqual(parsed["checksum_value"], 256)
+        self.assertEqual(parsed["output_hash"], "acd96c78c2c8fb25")
+        for invalid in (
+                "s000 | 123456 | 256 | 0x1p+8\nOUTPUT_HASH|s000|acd96c78c2c8fb25\n",
+                "s2102 | 123456 | 255 | 0x1.fcp+7\nOUTPUT_HASH|s2102|acd96c78c2c8fb25\n",
+                "s2102 | 123456 | 256 | 0x1.fcp+7\nOUTPUT_HASH|s2102|acd96c78c2c8fb25\n",
+                "s2102 | 0 | 256 | 0x1p+8\nOUTPUT_HASH|s2102|acd96c78c2c8fb25\n",
+                "s2102 | 123456 | 256 | 0x1p+8\n",
+                "s2102 | 123456 | 256 | 0x1p+8\nOUTPUT_HASH|s2102|0000000000000000\n",
+                "s2102 | 123456 | 256 | 0x1p+8\nOUTPUT_HASH|s2102|acd96c78c2c8fb25\nOUTPUT_HASH|s2102|acd96c78c2c8fb25\n",
+                "s2102 | 123456 | 256 | 0x1p+8\nOUTPUT_HASH|s2102|acd96c78c2c8fb25\ns2102 | 2 | 256 | 0x1p+8\nOUTPUT_HASH|s2102|acd96c78c2c8fb25\n"):
+            with self.subTest(stdout=invalid), self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(invalid, manifest)
+        for alter in ("remove-role", "wrong-hash"):
+            changed = json.loads(json.dumps(manifest))
+            if alter == "remove-role":
+                del changed["variants"]["request0"]
+            else:
+                changed["variants"]["request0"]["elf_sha256"] = "0" * 64
+            with self.subTest(alter=alter), self.assertRaisesRegex(ValueError, "fixed"):
+                adapter.validate_manifest(changed)
+
     def test_tsvc_stage_copies_unique_elfs_and_keeps_five_selector_runs(self):
         import yaml
         manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")

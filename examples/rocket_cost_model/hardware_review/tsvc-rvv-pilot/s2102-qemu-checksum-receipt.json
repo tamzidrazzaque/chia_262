@@ -1,0 +1,58 @@
+{
+  "schema": "saturn-tsvc-qemu-correctness-receipt-v1",
+  "status": "local-qemu-checksum-check-only",
+  "workload": {
+    "suite": "TSVC-RVV",
+    "selector": "s2102",
+    "upstream_revision": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "source_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "input": "--init_mode=custom_seed=17",
+    "expected_checksum": 256,
+    "expected_checksum_basis": "s2102 clears a 256x256 matrix and writes one to each of its 256 diagonal elements before checksum; the scalar, stock, Saturn and bypass runs all returned 256 (0x1p+8). This is a known-answer derivation from the selected loop semantics, not a bytewise independent output oracle."
+  },
+  "emulator": {
+    "kind": "QEMU user-mode",
+    "version": "qemu-riscv64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu_argument": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "compiled_bench_counter": "rdcycle because these ELFs were built with -DUSE_CYCLE; `InstCount` is a stale output-column label",
+    "qemu_emulated_rdcycle_used_as_performance_metric": false
+  },
+  "runs": {
+    "scalar": {
+      "elf_sha256": "e3b5bac8ffedda83f7a689ca3202d457463cbb11e291d00b880182b7060ca206",
+      "exit_status": 0,
+      "checksum": 256,
+      "stdout_sha256": "c229132455b544523a3af18263add349d7f38692a3f910b2925d2a16ac863376",
+      "stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296"
+    },
+    "stock_gcc": {
+      "elf_sha256": "a10e0b0590cd3ef67095867e695565b21616622dd7ffb44d55210065f21733d2",
+      "exit_status": 0,
+      "checksum": 256,
+      "stdout_sha256": "b52481dfa45aa4a0e9c1c36b04a706bb18ab545f00993798f7f7e59f7235c4a4",
+      "stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296"
+    },
+    "saturn_gcc": {
+      "elf_sha256": "308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7",
+      "exit_status": 0,
+      "checksum": 256,
+      "stdout_sha256": "3f403bc2b9ef5365d97a0380bf7588ce53267bdd5ea149ff89798a2bad42f470",
+      "stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296"
+    },
+    "profitability_bypass": {
+      "elf_sha256": "4d404f6a85ce48507f50d0f1d7f58a739e23c4546e58089d4a657dbe3d1adf5d",
+      "exit_status": 0,
+      "checksum": 256,
+      "stdout_sha256": "3445b767512497de5b2c38584577193b040da68237680b3d0d24362da9981def",
+      "stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296"
+    }
+  },
+  "interpretation": [
+    "This is one local QEMU run per existing ELF, not FireSim timing.",
+    "All four executables exited successfully and agreed on the expected scalar checksum.",
+    "The agreement is a useful functional screen but is not a full element-by-element oracle and does not prove equivalence of the explicit intrinsic reference.",
+    "The printed numeric field is an emulated QEMU rdcycle delta, despite its stale `InstCount` label; QEMU cycle values are not FireSim performance measurements.",
+    "These runs validate existing role ELFs. They do not validate the request-cost-0 profile ELF, which has not been built as a full executable."
+  ]
+}

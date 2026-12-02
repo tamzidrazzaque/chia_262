@@ -1,0 +1,12 @@
+{
+  "evidence": [
+    {
+      "kind": "hardware-result",
+      "observation": "A hash-bound coefficient grid, preliminary stride176 target result, and independent memory microbenchmarks expose direct-strided profitability and request-pattern behavior; s2102 request_cost=0 demonstrates an actual generated strided-store decision and passes only a local QEMU checksum screen.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/structural-followup-20261202/summary.json",
+      "sha256": "95a8fdae608c68bca5907b38db901b01dd82b39709715cf8e7e7ca9c9dde1e5f",
+      "uncertainty": "Stride176 has one fixed-order target task and an incomplete non-pooled repeat. The s2102 candidate has no FireSim timing. The microbenchmarks are hot-memory experiments and their cycles are not GCC cost units."
+    }
+  ],
+  "schema_version": 1
+}

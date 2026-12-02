@@ -1,0 +1,80 @@
+{
+  "schema": "saturn-tsvc-s2102-request0-local-validation-v1",
+  "status": "built-and-qemu-checksum-passed; target-run-not-yet-admitted",
+  "source": {
+    "repository": "https://github.com/nthu-pllab/tsvc_rvv",
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "private_overlay_patch_sha256": "f95c95d025560c0b74ebc482564e025b397a67c7c0a204a58750da8f389d95c0",
+    "tsvc_c_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "common_c_sha256": "676296ed2c31417829eb2af94fc792d904adb9a350cf989e684efe34d97135e4",
+    "common_h_sha256": "c3e53628735f6ed6c79ff456bc66534c0fee1a00d8ee2ad468f4ffcc820ed3b5",
+    "dummy_c_sha256": "47daf172ad6e95217f7f4d68129933c1d3304a7e3416ebc414455d74629401bd",
+    "tsvc_ref_c_sha256": "9eb8bc32e1e6d73797b6cf616c47f14e81f84df70c8b989188f778ab1c8510ba"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a)",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "compile_flags": [
+      "-static", "-O3", "-ffast-math", "-march=rv64gcv_zvbb", "-mabi=lp64d",
+      "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable", "-DSIMULATOR",
+      "-DUSE_CYCLE", "-DPREFAULT", "-DTSVC_ITERATIONS=10",
+      "-DTSVC_S116_DIAGNOSTIC_INPUT",
+      "--param=riscv-saturn-direct-strided-request-cost=0"
+    ],
+    "other_cost_profile_parameters": {
+      "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+      "riscv-saturn-direct-strided-issue-cost": 0,
+      "riscv-saturn-direct-strided-request-cost": 0
+    },
+    "profile_parameter_defaults_source": "The checked-in flattened profile patch declares defaults setup=1, issue=0, request=1; this build explicitly overrides request to 0, leaving effective issue=0 and setup=1.",
+    "profile_patch_sha256": "41b804ec8ce47e095294299580441e0eeb757fcd1541bade02b1eeaae962b98c",
+    "build_directory": "/scratch/trazzaque/Corey/tsvc-s2102-request0-20261202",
+    "build_method": "Fresh copy of the existing private TSVC pilot overlay; existing Makefile target tsvc_vec; separate output suffix _s2102_req0; copied role ELF/source tree was not modified."
+  },
+  "artifact": {
+    "path_outside_repository": "/scratch/trazzaque/Corey/tsvc-s2102-request0-20261202/bin/GNU_rvv/tsvc_vec_s2102_req0",
+    "elf_sha256": "c514f81255e41ae42e73592d3db35ae35fe2591965b9765b8d1c790ab02f8ef1",
+    "size_bytes": 1103056,
+    "assembly": {
+      "function": "s2102",
+      "vector_store": "one vsse32.v in the 1024-byte-stride inner loop",
+      "configuration": "vsetvli e32,m1 for the vector setup and e8,mf4 for the large byte stride",
+      "diagonal_store": "scalar fsw remains",
+      "interpretation": "Confirms the expected request-cost-0 codegen boundary. Static codegen evidence is not evidence that this implementation is faster."
+    }
+  },
+  "matched_parent": {
+    "role": "Saturn GCC with the default direct-strided request coefficient",
+    "elf_sha256": "308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7",
+    "effective_profile_parameters": {
+      "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+      "riscv-saturn-direct-strided-issue-cost": 0,
+      "riscv-saturn-direct-strided-request-cost": 1
+    },
+    "s2102_codegen": "scalar sw in the 1024-byte-stride inner loop; no vsse32.v",
+    "qemu_receipt": "s2102-qemu-checksum-receipt.json"
+  },
+  "qemu_validation": {
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "version": "qemu-riscv64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+    "cpu_argument": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "argv": [
+      "/tmp/qemu-download/extracted/usr/bin/qemu-riscv64-static",
+      "-cpu", "rv64,v=true,vlen=256,elen=64,zvbb=true",
+      "/scratch/trazzaque/Corey/tsvc-s2102-request0-20261202/bin/GNU_rvv/tsvc_vec_s2102_req0",
+      "s2102", "--init_mode=custom_seed=17"
+    ],
+    "exit_status": 0,
+    "checksum": 256,
+    "stdout_sha256": "a4905daa93f194c1fcc3b5557a3e8aecb0699bbb5efa51e93ebcb2fc8e71048c",
+    "stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296",
+    "stderr_note": "QEMU warning: vector version unspecified, defaulting to v1.0.",
+    "limits": [
+      "Checksum-level functional screen, not element-by-element validation.",
+      "Not a FireSim/target run and not performance evidence.",
+      "These binaries are compiled with -DUSE_CYCLE, so the printed numeric field is rdcycle despite the stale InstCount label; QEMU-emulated cycles are not target timing.",
+      "No independent audited s2102_ref comparison was included."
+    ]
+  }
+}

@@ -35,6 +35,7 @@ MANIFEST_PATHS = {
     "reduction-cycle-v1": HERE / "reduction-cycle-v1.json",
     "memory-stride176-cycle-v1": HERE / "memory-stride176-cycle-v1.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
+    "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
 }
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
@@ -215,7 +216,7 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     if manifest is None:
         manifest = fixed_manifest()
     manifest = validate_manifest(manifest)
-    if manifest["workload_id"] == "tsvc-s116-cycle-v1":
+    if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
     lines = text.splitlines()
     prefix = _expected_prefix(manifest)
@@ -280,11 +281,14 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
 
 
 def _validate_tsvc_stdout(text: str, manifest: dict, selector: str | None = None) -> dict:
-    """Accept one selected TSVC timing row and the post-timing exact output hash."""
+    """Accept one selected TSVC timing row and its fixed post-timing oracle."""
     lines = text.splitlines()
     expected_selector = selector or manifest["correctness"]["selector"]
-    if expected_selector not in {"s116", "s116_ref"}:
-        raise ValueError("TSVC selector is outside the fixed s116 contract")
+    accepted_selectors = (
+        {"s116", "s116_ref"} if manifest["workload_id"] == "tsvc-s116-cycle-v1"
+        else {"s2102"})
+    if expected_selector not in accepted_selectors:
+        raise ValueError("TSVC selector is outside the fixed workload contract")
     escaped = re.escape(expected_selector)
     rows = [line for line in lines if re.fullmatch(
         r"\s*" + escaped + r"\s*\|\s*[0-9]+\s*\|\s*[-+0-9.eE]+\s*\|\s*[-+0-9a-fA-Fx.pP]+\s*", line)]
@@ -304,6 +308,20 @@ def _validate_tsvc_stdout(text: str, manifest: dict, selector: str | None = None
     if (not math.isfinite(checksum) or not math.isfinite(hex_checksum)
             or not math.isclose(checksum, hex_checksum, rel_tol=1e-7, abs_tol=1e-12)):
         raise ValueError("TSVC decimal and hexadecimal checksums disagree")
+    if manifest["workload_id"] == "tsvc-s2102-cycle-v1":
+        if checksum != manifest["correctness"]["expected_sum"]:
+            raise ValueError("s2102 full-matrix sum differs from the fixed oracle")
+        hashes = re.findall(r"^OUTPUT_HASH\|([^|\n]+)\|([0-9a-f]{16})$", text,
+                            re.MULTILINE)
+        if len(hashes) != 1 or hashes[0][0] != expected_selector:
+            raise ValueError("s2102 output must contain one full-matrix hash")
+        if hashes[0][1] != manifest["correctness"]["expected_output_hash"]:
+            raise ValueError("s2102 full-matrix hash differs from the fixed identity oracle")
+        return {"selector": expected_selector, "cycle_delta": cycles,
+                "counter": "rdcycle", "checksum": fields[2],
+                "hex_checksum": fields[3], "checksum_value": checksum,
+                "output_hash": hashes[0][1],
+                "row_count": 1, "raw_cycles_primary": True}
     hashes = re.findall(r"^OUTPUT_HASH\|([^|\n]+)\|([0-9a-f]{16})$", text, re.MULTILINE)
     if len(hashes) != 1 or hashes[0][0] != expected_selector:
         raise ValueError("TSVC output must contain exactly one matching output hash")
@@ -488,7 +506,7 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     script = _runner(identity)
     image_id = hashlib.sha256((canonical(identity) + hashlib.sha256(script.encode()).hexdigest()).encode()).hexdigest()
     name = "saturn-generic-c-" + image_id[:24]
-    if manifest["workload_id"] == "tsvc-s116-cycle-v1":
+    if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1"}:
         verify_platform(
             platform_path,
             allowed_workload=stage_workload_allowlist(manifest["workload_id"], name))
@@ -665,6 +683,11 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
     if manifest["workload_id"] == "tsvc-s116-cycle-v1":
         if len({record["output_hash"] for record in results.values()}) != 1:
             raise ValueError("TSVC per-role full-array output hashes differ")
+    if manifest["workload_id"] == "tsvc-s2102-cycle-v1":
+        if len(results) != 2 or {record["selector"] for record in results.values()} != {"s2102"}:
+            raise ValueError("s2102 requires exactly two fixed selector roles")
+        if len({record["output_hash"] for record in results.values()}) != 1:
+            raise ValueError("s2102 per-role full-matrix output hashes differ")
     probe_path = directory / "probe.txt"
     probe_hash_path = directory / "probe.sha256"
     probe_fields = probe_hash_path.read_text().split()

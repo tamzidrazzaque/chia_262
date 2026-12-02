@@ -173,9 +173,61 @@ strided vector sequence uses e32,m1 to configure and e8,mf4 for the large
 stride, then emits one `vsse32.v`; the diagonal FP store remains scalar.
 The raw compiler dumps are preserved on scratch and hashed by the external
 manifest. Failed preliminary compiles made before adding the required
-`-DSIMULATOR` define are explicitly excluded from that manifest. No s2102
-runtime correctness or performance has been measured; request cost 0 remains
-a sensitivity endpoint, not a recommendation.
+`-DSIMULATOR` define are explicitly excluded from that manifest. A later local
+QEMU checksum check ran the existing scalar, stock, Saturn and bypass role
+ELFs under VLEN256 with seed 17. All four exited 0 and returned the expected
+`s2102` checksum 256; exact ELF, emulator, command, stdout and stderr hashes
+are in [`s2102-qemu-checksum-receipt.json`](s2102-qemu-checksum-receipt.json).
+This is checksum-level functional screening, not per-element comparison,
+request-cost-0 ELF validation, target correctness or performance. These ELFs
+were compiled with `-DUSE_CYCLE`, and disassembly confirms their benchmark
+bracket reads `rdcycle`; the printed `InstCount` label is stale. QEMU-emulated
+cycle values are not FireSim performance evidence. No s2102 target cycles have
+been measured; request cost 0 remains a sensitivity endpoint, not a
+recommendation.
+
+### Request-cost-zero candidate validation
+
+A separately named request-cost-zero executable was built in a fresh copy of
+the overlay, leaving the shared pilot tree and its fixed role ELFs untouched.
+The build used the existing GCC 15.1 driver/frontend and existing source; no
+compiler rebuild was needed. The candidate's `s2102` function contains one
+`vsse32.v` in the 1024-byte-stride loop, while stock and normal Saturn retain
+scalar stores. Its checksum is 256 under QEMU with seed 17. Artifact identity,
+compile flags, exact QEMU argv, exit code and output hashes are in
+[`s2102-request0-local-validation.json`](s2102-request0-local-validation.json).
+
+This makes the request-cost-zero profile locally correctness-ready for the
+next gate, but it remains an intentionally aggressive endpoint: the
+preliminary stride-176 target data found scalar faster than vector at two
+short trips. The high-information target comparison is one scalar-code
+executable against this distinct request-zero `vsse32.v` executable, with
+matched selector/input/correctness and workload-cycle collection. This tests
+the decision on s2102; it does not calibrate a universal coefficient. Do not
+schedule separate target runs for profiles whose function/ELF aliases an
+already represented role.
+
+### s2102 nonzero-input full-matrix oracle
+
+Before target admission, the pair was rebuilt in an isolated copy with the
+same deterministic, nonzero 256x256 input matrix for both roles. Initialization
+finishes before `BENCH_START`. After `BENCH_STOP`, the runner hashes all
+65,536 FP32 output elements in row-major order. An independent calculation for
+the required identity matrix gives FNV-1a `acd96c78c2c8fb25`; both scalar
+control and request-cost-zero QEMU runs match that hash and sum=256. The
+post-timing full-array check does not alter the measured instruction sequence:
+each rebuilt role's normalized timed sequence, including both `rdcycle`
+instructions, matches its prior role. The new ELF hashes and build/QEMU
+provenance are recorded in
+[`s2102-nonzero-full-matrix-oracle-validation.json`](s2102-nonzero-full-matrix-oracle-validation.json).
+
+The rebuilt ELF pair supersedes the initial zero-input binaries for target
+work. Its fixed two-role contract is
+[`tsvc-s2102-cycle-v1.json`](../microbench/generic_c_lane_v1/tsvc-s2102-cycle-v1.json)
+(SHA-256 `495078dbda03f0ce0bde35c6da880ba1fb8684666a0bfbcf3f2af4dcc2892225`).
+This validates correctness under QEMU only; the first F2 run remains an
+exploratory target pilot, and the hardware `rdcycle` values are not yet
+independently calibrated.
 
 ### Full-TU stock / Saturn / bypass compiler screen
 
@@ -196,8 +248,9 @@ Saturn already emit RVV using e32,mf2 with VL=2 and two loads; bypass changes to
 e32,m1 with VL=4, one load, extra vector initialization/copy/setup, and a
 reduction. Thus this short-reduction case is a code-shape change, not simply
 “scalar versus vector.” These source/assembly facts nominate `s2102` as a
-memory-cost boundary and `s31111` as a short-trip reduction boundary; neither
-has runtime correctness or performance evidence yet. The machine-readable
+memory-cost boundary and `s31111` as a short-trip reduction boundary.
+The four existing `s2102` role ELFs have checksum-level QEMU evidence as
+described above, but no target correctness or performance evidence. The machine-readable
 summary is [`full-tu-screen-summary.json`](full-tu-screen-summary.json); large
 vectorizer dumps and ELF files remain on scratch under
 `/scratch/trazzaque/tsvc-kernel-screen-20261202/`; their SHA-256 manifest is

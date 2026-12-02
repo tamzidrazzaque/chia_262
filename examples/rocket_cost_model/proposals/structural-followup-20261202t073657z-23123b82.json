@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-struct-20261202t073657z-23123b82",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-02T07:36:57.470292Z",
+  "proposer": {
+    "agent_id": "chia-codex-structural",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "For supported direct-strided RVV memory operations on the fixed Saturn target, a lane-scaled scalar surrogate can select the vector route too early for short trips. A separate per-vector issue cost and per-active-element request cost should move the vector-versus-scalar crossover toward longer trips.",
+    "evidence": [
+      {
+        "kind": "rtl",
+        "locator": "hardware_review/memory.md; Saturn mem/AddrGen.scala:42-72 and mem/TLInterface.scala:39-51",
+        "revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+        "observation": "Unit-stride requests can consume up to 128 useful bits per request; ordinary indexed/non-unit accesses progress one element per ordinary request. This is a structural useful-payload distinction, not a cycle ratio.",
+        "uncertainty": "Cache/coherence, translation, outstanding requests, alignment, and backpressure affect service time; no dynamic workload frequency is inferred."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "GCC gcc/tree-vect-stmts.cc:9479-9485,11603-11612; gcc/config/riscv/riscv-vector-costs.cc:1255-1294",
+        "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+        "observation": "Native gather/strided IFN consumers currently record a lane-scaled scalar load/store surrogate; direct-strided lowering is selected later using direct_internal_fn_supported_p. V3 shares that predicate between cost classification and lowering.",
+        "uncertainty": "The shared vector gather/scatter category also receives generic remapped gather/scatter records; all such callers need lowering audit before a native-IFN-only claim."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/structural-followup-20261202/summary.json",
+        "revision": "sha256:95a8fdae608c68bca5907b38db901b01dd82b39709715cf8e7e7ca9c9dde1e5f",
+        "observation": "A hash-bound coefficient grid, preliminary stride176 target result, and independent memory microbenchmarks expose direct-strided profitability and request-pattern behavior; s2102 request_cost=0 demonstrates an actual generated strided-store decision and passes only a local QEMU checksum screen.",
+        "uncertainty": "Stride176 has one fixed-order target task and an incomplete non-pooled repeat. The s2102 candidate has no FireSim timing. The microbenchmarks are hot-memory experiments and their cycles are not GCC cost units."
+      }
+    ],
+    "falsification_conditions": [
+      "With identical controls, the proposed costs do not move the N8 and N16 direct-strided decisions from vector to scalar.",
+      "A complete, repeatable target comparison shows the vector route faster at those trip counts.",
+      "The new costs affect indexed, contiguous, or unsupported direct-strided lowerings.",
+      "The resulting executable fails the same correctness checks."
+    ],
+    "known_limits": [
+      "The stride-176 timing comparison is one fixed-order target task; its separate repeat is incomplete.",
+      "The kernel reuses hot addresses and does not establish full-workload performance.",
+      "Target cycles do not calibrate GCC cost units.",
+      "The s2102 vector-store candidate has local code generation and checksum evidence but no target timing."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "As a structural sensitivity test, cost supported direct-strided operations as one exploratory issue unit per vector operation plus two exploratory request units per estimated active element. Keep the two terms separately attributable.",
+    "scope": [
+      "GCC revision 1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "FireSimREFV256D128RocketConfig with -mtune=saturn-refv256d128",
+      "Supported direct-strided vectorizer cost records and their vector-versus-scalar decisions"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare against the same fixed-target compiler with direct-strided issue=0 and request=1.",
+      "Include issue=1, request=1 and issue=0, request=2 to isolate each term.",
+      "Hold source, ISA, flags, scalable-vector semantics, inputs, and runtime fixed."
+    ]
+  },
+  "prediction": {
+    "code_generation": "In the supplied stride-176 compiler probe, N8 and N16 select the scalar route under issue=1, request=2, while the baseline selects RVV.",
+    "cost_records": [
+      "The probe's direct-strided body cost rises from 18 at issue=0, request=1 to 36 at issue=1, request=2.",
+      "Indexed and contiguous cost records remain unchanged."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Delay direct-strided vectorization at the tested short trip counts without forcing scalar code at every trip count."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-structural",
+      "action": "drafted a structural cost-model hypothesis",
+      "rationale": "The supplied compiler grid shows that request and issue terms independently move the crossover, and its issue=1, request=2 profile selects scalar at N8 and N16. The preliminary target comparison favors the scalar route at those counts. The separate terms make that crossover testable without treating measured cycles as compiler cost units.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/structural-followup-20261202/summary.json\", \"sha256\": \"95a8fdae608c68bca5907b38db901b01dd82b39709715cf8e7e7ca9c9dde1e5f\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/structural-followup-20261202/proposal-evidence.json\", \"manifest_sha256\": \"3fe43816b953992b1f28fe2dfee73db7624b2c4b65ed4ceea623c758f11d567e\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

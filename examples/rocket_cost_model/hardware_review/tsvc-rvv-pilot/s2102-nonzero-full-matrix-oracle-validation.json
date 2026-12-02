@@ -1,0 +1,85 @@
+{
+  "schema": "saturn-s2102-nonzero-full-matrix-oracle-local-v1",
+  "scope": "private scratch QEMU correctness only; no FireSim or hardware performance result",
+  "source": {
+    "upstream_identity": "existing tsvc_rvv patched pilot source",
+    "original_src_common_c_sha256": "676296ed2c31417829eb2af94fc792d904adb9a350cf989e684efe34d97135e4",
+    "original_src_tsvc_c_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "patched_src_common_c_sha256": "35f83cd21529e56ea9680fa34262e10cbb7ea0b6981a9ab585cd914043769163",
+    "patched_src_tsvc_c_sha256": "e3f8849893e2bf6098bd092ec070a26dd6ac912e1125193307448882afcf7b2f",
+    "overlay_patch_sha256": "bb42c4e1696eb7c169ce5cb38591c243a4d42e1e98c4650d16eef3ddd8940ddf",
+    "common_h_sha256": "c3e53628735f6ed6c79ff456bc66534c0fee1a00d8ee2ad468f4ffcc820ed3b5",
+    "dummy_c_sha256": "47daf172ad6e95217f7f4d68129933c1d3304a7e3416ebc414455d74629401bd",
+    "tsvc_ref_c_sha256": "9eb8bc32e1e6d73797b6cf616c47f14e81f84df70c8b989188f778ab1c8510ba"
+  },
+  "initialization": {
+    "placement": "initialise_arrays(\"s2102\"), before BENCH_START",
+    "formula": "aa[i][j] = (1 + ((i*256+j) mod 31))/32 for 0<=i,j<256",
+    "entries": 65536,
+    "nonzero_entries": 65536,
+    "fnv1a_le_f32_sha256_style_value": "2ddb1f41b54fc3e5"
+  },
+  "post_timing_oracle": {
+    "placement": "time_function after vector_func returns; BENCH_STOP has executed; outside measured interval",
+    "algorithm": "64-bit FNV-1a over each aa[i][j] IEEE-754 binary32 bytes in little-endian order, row-major",
+    "expected_final_identity_hash": "acd96c78c2c8fb25",
+    "expected_sum": 256,
+    "observed_hashes": {
+      "scalar-control": "acd96c78c2c8fb25",
+      "request0": "acd96c78c2c8fb25"
+    }
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a)",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "profile_patch_sha256": "41b804ec8ce47e095294299580441e0eeb757fcd1541bade02b1eeaae962b98c",
+    "common_flags": "-static -O3 -ffast-math -march=rv64gcv_zvbb -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -DSIMULATOR -DUSE_CYCLE -DPREFAULT -DTSVC_ITERATIONS=10 -DTSVC_S116_DIAGNOSTIC_INPUT",
+    "other_profile_parameters": {
+      "indexed_setup": 1,
+      "strided_issue": 0
+    },
+    "role_request_parameters": {
+      "scalar-control": 1,
+      "request0": 0
+    }
+  },
+  "roles": {
+    "scalar-control": {
+      "baseline_elf_sha256": "308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7",
+      "instrumented_elf_sha256": "c213663030289e2196c7cf40e624127a245b010ad2744c685afab416af7d17d1",
+      "timed_instruction_count_including_rdcycle_boundaries": 46,
+      "normalized_timed_sequence_matches_baseline": true,
+      "normalized_timed_sequence_sha256": "4ed827813bddeb0fdeaebe97a57d77daf10fb058be6b2f8f04e9acd7aa334282"
+    },
+    "request0": {
+      "baseline_elf_sha256": "c514f81255e41ae42e73592d3db35ae35fe2591965b9765b8d1c790ab02f8ef1",
+      "instrumented_elf_sha256": "1dcb7bf4b46aaa5d2a9453897a67e67019ca89d405a35b98f0fa649dd85a05b3",
+      "timed_instruction_count_including_rdcycle_boundaries": 53,
+      "normalized_timed_sequence_matches_baseline": true,
+      "normalized_timed_sequence_sha256": "7ec19dc2b2d9305c9292716cd4a66b3f720900b63e846d980e793c4536cc8074"
+    }
+  },
+  "qemu": {
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "exit_statuses": {
+      "scalar-control": 0,
+      "request0": 0
+    },
+    "stdout_sha256": {
+      "scalar-control": "1ce45a92b7d1124ee76ea2cc888eea25e61c505e02ba5da3c2058da87924b831",
+      "request0": "81d6f4018c5e71d3af8bf49e1b2b5b643cb949ca20c21d936da8e22accaf50ef"
+    },
+    "stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296",
+    "performance_values_are_not_target_measurements": true
+  },
+  "objdump": {
+    "binary_sha256": "5e73c29f00343ca94f5f68e7e5617946545a2dc8d4bf1d62647babb315a0f73b",
+    "timed_loop_comparison": "instruction sequence matches per role after canonicalizing absolute linked addresses; boundaries include both rdcycle instructions"
+  },
+  "limitations": [
+    "Hash collision is theoretically possible; checksum is secondary evidence.",
+    "QEMU cycle values are emulated and are not performance evidence."
+  ]
+}
