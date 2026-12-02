@@ -10,6 +10,33 @@ technical roadmap.
 
 ## Source of truth
 
+### Latest update (Dec 2, 2026, 17:16 UTC)
+
+- The user-supplied SSH invocation succeeds:
+  `ssh -i ~/.ssh/saturn-manager.pem -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes ubuntu@34.200.34.20`.
+  The manager responded as `ip-192-168-1-124`. This verifies connectivity;
+  it does not by itself establish current worker availability.
+- The fresh generic-C stage failed closed before `infrasetup`: its installed
+  descriptor names a nonexistent workload-specific `-bin` bootbinary. The
+  accepted `br-base-bin` is a regular file and matches the image-receipt SHA
+  (`dbdf30ca…`). The rootfs path and SHA also match the receipt
+  (`10ddb2af…`). This is a descriptor reference defect, not evidence of an
+  image, rootfs, or ELF mismatch. The designated hardware coordinator has
+  been asked to apply only the previously reviewed `common_bootbinary`
+  correction to a fresh stage, with exact hash checks, fresh preflight, one
+  guarded attempt, and postflight. No hardware task has yet been dispatched.
+- A DIV/REM candidate build attempt exposed that its purported isolated GCC
+  copies were hard links to the VLS build tree. The stopped attempt shared
+  5,530 inodes (3.846 GB logical); configure/generated state is now
+  inconsistent. The original `cc1` and `xgcc` still match their recorded VLS
+  hashes. Do not incrementally build in that tree or restore files without a
+  known pre-attempt snapshot. No kernel, QEMU, or hardware run used this
+  candidate. Detailed audit and inode/hash manifests remain at
+  `/scratch/trazzaque/Corey/research-arithmetic-20261202/`.
+- Subsequent GCC candidates must use a real independent copy or verified
+  copy-on-write clone and prove distinct inodes before configuration/build.
+  This does not block source analysis or cost-model hypothesis development.
+
 ### Latest update (Dec 2, 2026, 17:04 UTC)
 
 - The research goal remains active and broader than VLS. The prepared local
