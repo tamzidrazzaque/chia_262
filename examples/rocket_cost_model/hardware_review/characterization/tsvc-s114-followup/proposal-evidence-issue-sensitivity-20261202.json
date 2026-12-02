@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json",
+      "sha256": "74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8",
+      "kind": "compiler-dump",
+      "observation": "At fixed direct-strided request cost 3, issue cost 3 produces s114 VF8 vector body cost 31 and RVV code; issue cost 4 raises cost to 32 and GCC rejects at equality 32/4 >= 8, producing scalar-only code. Issue cost 5 costs 33 but emits the same ELF as issue 4. Full-array QEMU correctness passes for issue 3/4 and is reused for issue 5 by exact ELF identity.",
+      "uncertainty": "No FireSim timing exists. QEMU counters are not performance. The issue hook has 10 direct-strided e32 loop sites in the translation unit; only s114 changes the opt-info vectorization status, but other instruction-level differences were not fully audited. The result is a compiler sensitivity, not a coefficient recommendation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/summary.json",
+      "sha256": "9a80bc9d8e4bb8e77b8708772a7e417511e8511311a3fdb7cb1a5ba239e8b239",
+      "kind": "compiler-dump",
+      "observation": "With issue cost 0, the earlier s114 screen keeps vector code at request costs 1-3 and scalarizes at request cost 4; the full-array QEMU oracle passed for scalar, stock, request 1 and request 4.",
+      "uncertainty": "This is a different parameter axis from the new fixed-request issue screen. There is no target timing, and the source mixes strided and contiguous operations over triangular trip counts."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/direct-strided-issue-candidate.json",
+      "sha256": "a6fdeea283763479640d2d237a14741f18a93ba1c50f1dc90aa5eb3e2e1f1f05",
+      "kind": "gcc-source",
+      "observation": "The existing direct-strided prototype already separates a fixed e32 vector-body issue record from estimated-cnunits request records, replacing scalar load/store lane surrogates on the guarded native direct-strided path.",
+      "uncertainty": "Its NAB candidate showed no object-code effect at the tested issue setting; the s114 screen establishes a different reachable GCC decision but does not show whether its emitted vector version is faster."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/stride176-compiler-v1/coefficient-grid-20261202.json",
+      "sha256": "d4231228016c8693bb698af2b2757648128880334964052c7bdee8fc0de5c683",
+      "kind": "compiler-dump",
+      "observation": "The stride-176 and direct-store screens show issue and request terms have different per-operation sensitivities; request changes multiple estimated-lane units, while issue changes a fixed unit per direct-strided operation. A contiguous negative control was invariant.",
+      "uncertainty": "The coefficient grid is compile-only and its target repeat did not yield valid vector-role timings. Its scalar repeat is limited exploratory evidence and does not rank coefficient values."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/chia-proposal-review.json",
+      "sha256": "582984738e030f78779310c472f10631d3982fd9f07a74c852a5dc1cefb0a6d4",
+      "kind": "prior-proposal",
+      "observation": "Independent review rejected the earlier CHIA fixed-route plus active-element proposal as an algebraic rediscovery of the existing issue/request coefficients; it also corrected active-elements wording to compile-time estimated lanes.",
+      "uncertainty": "The rejection was based on incomplete evidence supplied to CHIA. The new screen addresses a separate issue-coefficient boundary but does not establish structural novelty or measured performance."
+    }
+  ]
+}

@@ -12,11 +12,12 @@ technical roadmap.
 
 ### Active checkpoint (Dec 2, 2026)
 
-#### Latest continuation state (12:48 UTC)
+#### Latest continuation state (13:10 UTC)
 
-- Canonical HEAD before this update is `7ec4355` (published on
-  `origin/codex/saturn-cost-model-implementation`); the worktree was clean
-  before the local s114 receipt and documentation edits below.
+- The s114 sensitivity and scope audit are published through `08c6440` on
+  `origin/codex/saturn-cost-model-implementation`. This checkpoint adds a
+  CHIA proposal review and an intervention-classification fix; those edits are
+  pending publication.
 - New local s114 coefficient sensitivity is recorded in
   [`s114-issue-request-sensitivity-20261202.json`](hardware_review/tsvc-rvv-pilot/s114-issue-request-sensitivity-20261202.json).
   At request=3, issue=3 yields vector-body cost 31 versus scalar iteration
@@ -37,8 +38,25 @@ technical roadmap.
   described below; no newer availability is claimed.
 - The s116, s2102 and stride-176 closure decisions are unchanged. No retry or
   RTL investigation was performed.
-- The prior coordination snapshot listed `ded0a512a141358a8b1f17003f96d4b4bb2e582d`;
-  the canonical branch has since advanced to `7ec4355` before this update.
+- A third tool-free CHIA proposal call (`gpt-6-sol`, high reasoning) consumed
+  the hash-verified issue-sensitivity packet. Its generated record and an
+  independent review are preserved under
+  [`tsvc-s114-followup`](hardware_review/characterization/tsvc-s114-followup/).
+  The proposal arithmetic and citations check out, but it recommends a
+  coefficient screen largely overlapping prior stride-176 results and is
+  mislabeled `structural`: it changes existing coefficients and adds no cost
+  representation. Classify it as numeric calibration, leave it unimplemented,
+  and do not treat it as performance evidence or a structural-optimization
+  result.
+- The mismatch exposed a proposer bug: the adapter hardcoded all proposals as
+  structural. The local adapter now requires an explicit `structural`,
+  `numeric`, or `measurement-only` intervention class and records it
+  faithfully. Focused validation passed 28 tests. The original CHIA result is
+  preserved unchanged as historical output; no compiler, queue, or worker
+  state was changed.
+- The older checkpoint details below are retained as historical receipts;
+  the continuation state above supersedes their older branch and worker-status
+  snapshots.
 - s116 is closed after reviewed exact-task cleanup; preserve the panic record
   and do not retry or investigate its RTL failure.
 - The sole authorized s2102 retry ended before image creation or FireSim

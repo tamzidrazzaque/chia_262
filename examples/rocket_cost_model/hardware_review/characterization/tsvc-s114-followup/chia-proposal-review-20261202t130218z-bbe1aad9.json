@@ -1,0 +1,23 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-struct-20261202t130218z-bbe1aad9",
+  "proposal_sha256": "fa64be36e8b25c65cec069312650c3a6c072a707f5984bb9ef03d4e0c7564ce8",
+  "reviewer": "independent compiler/cost-model reviewer",
+  "recommendation": "revise; do not accept as a structural proposal",
+  "review": {
+    "citations": "All five supplemental evidence hashes match the checked-in artifacts.",
+    "cost_arithmetic": "The predicted cost arithmetic is consistent with the cited records: s114 request=1/issue=1,2 yields body costs 13/14; request=3/issue=3,4 yields 31/32 and equality rejects at 32/4 >= 8. Stride-176 request=1/issue=1,2 gives body costs 20/22, with scalar cost 3 and minimum profitable iteration thresholds 15/24 respectively; observed decisions are issue1 N8 scalar/N16 vector and issue2 both scalar.",
+    "classification": "The intervention changes existing issue/request coefficients and adds no cost representation. The record's kind=structural is therefore semantically false; classify as numeric coefficient calibration (or measurement-only only if compiling already-defined profiles without selecting values).",
+    "question_scope": "The request=1 issue=1/2 cross-kernel screen and request=3 issue=3/4 s114 boundary are separate questions and should be stated separately, with a clear primary question and per-profile decision criteria.",
+    "information_gain": "The stride-176 qualitative boundary is already represented in coefficient-grid-20261202; existing compiler screens already establish x1 and x2 decision changes. The proposed issue=2/s114 profile extension is testable but adds limited information without target measurement.",
+    "performance": "No Saturn timing supports choosing scalar or vector code; the proposal correctly leaves direction unknown."
+  },
+  "methodology_finding": {
+    "issue": "saturn_structural_proposer.py hardcodes intervention.kind to structural and omits the kind from the model output contract, so a coefficient calibration proposal is mislabeled as structural.",
+    "action": "Update the proposal contract and validator to require an explicit intervention kind (structural, numeric, or measurement-only), persist that value, and test each valid class plus invalid values. Keep this generated proposal unchanged as historical raw output and attach this review rather than silently rewriting the model's result."
+  },
+  "limits": [
+    "This is a review of proposal semantics, compiler-cost arithmetic, and experimental information gain; it is not target performance evidence.",
+    "No compiler build, workload run, or FireSim dispatch was performed for this proposal review."
+  ]
+}

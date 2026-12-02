@@ -24,6 +24,7 @@ def draft():
         'falsification_conditions': ['The affected selectors lower to the same cost path.'],
         'known_limits': ['The seed contains no dynamic hotness data for NAB slides.'],
         'intervention': {
+            'kind': 'structural',
             'description': 'Distinguish slide progress from register gather in vectorizer costing.',
             'scope': ['Fixed Saturn tune only'],
             'controls': ['Keep ISA and scalable-vector semantics unchanged'],
@@ -456,6 +457,23 @@ class StructuralProposerTests(unittest.TestCase):
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
             self.assertEqual(output.parent.stat().st_mode & 0o777, 0o700)
 
+    def test_records_numeric_intervention_without_mislabelling_it_structural(self):
+        with TemporaryDirectory() as temp:
+            proposal = draft()
+            proposal['intervention']['kind'] = 'numeric'
+            output = structural.propose(SEED, Path(temp) / 'saturn-structural-proposals',
+                                        lambda *_: proposal)
+            record = structural.load_record(output)
+            self.assertEqual(record['intervention']['kind'], 'numeric')
+            self.assertIn('numeric cost-model proposal',
+                          record['reasoning_history'][0]['action'])
+
+    def test_accepts_measurement_only_intervention_kind(self):
+        proposal = draft()
+        proposal['intervention']['kind'] = 'measurement-only'
+        self.assertEqual(structural._validate_draft(proposal, 5)['intervention']['kind'],
+                         'measurement-only')
+
     def test_rejects_modified_v3_patch_binding(self):
         with TemporaryDirectory() as temp:
             candidate = Path(temp) / 'candidate'
@@ -503,7 +521,11 @@ class StructuralProposerTests(unittest.TestCase):
             structural._validate_draft(invalid, 5)
         invalid = draft()
         invalid['intervention']['patch_sha256'] = 'a' * 64
-        with self.assertRaisesRegex(ValueError, 'only description'):
+        with self.assertRaisesRegex(ValueError, 'kind, description, scope, and controls'):
+            structural._validate_draft(invalid, 5)
+        invalid = draft()
+        invalid['intervention']['kind'] = 'calibration-ish'
+        with self.assertRaisesRegex(ValueError, 'intervention kind must be'):
             structural._validate_draft(invalid, 5)
 
     def test_never_overwrites_existing_output(self):

@@ -1,10 +1,10 @@
-"""Generate one evidence-bound structural Saturn proposal, without execution.
+"""Generate one evidence-bound Saturn cost-model proposal, without execution.
 
 This lane is intentionally separate from ``saturn_feedback_proposer``. It
 reads a reviewed structural record, asks CHIA's tool-free Codex backend for one
-falsifiable proposal, validates that proposal against the checked-in schema,
-and writes it to a private directory. It never builds, queues, or dispatches
-compiler or hardware work.
+falsifiable proposal, validates its intervention class against the checked-in
+schema, and writes it to a private directory. It never builds, queues, or
+dispatches compiler or hardware work.
 """
 
 from __future__ import annotations
@@ -235,8 +235,10 @@ def _validate_draft(draft: Any, evidence_count: int) -> dict:
             raise ValueError(f'{key} must be an array of strings')
     intervention = draft['intervention']
     if not isinstance(intervention, dict) or set(intervention) != {
-            'description', 'scope', 'controls'}:
-        raise ValueError('intervention must provide only description, scope, and controls')
+            'kind', 'description', 'scope', 'controls'}:
+        raise ValueError('intervention must provide kind, description, scope, and controls')
+    if intervention['kind'] not in ('structural', 'numeric', 'measurement-only'):
+        raise ValueError('intervention kind must be structural, numeric, or measurement-only')
     if not isinstance(intervention['description'], str) or len(intervention['description']) < 10:
         raise ValueError('intervention description is too short')
     for key in ('scope', 'controls'):
@@ -524,7 +526,7 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
 
 
 def codex_structural_draft(packet: dict, model: str | None = None) -> dict:
-    """Ask CHIA Codex for a bounded JSON draft with no tools or filesystem access."""
+    """Ask CHIA Codex for a bounded intervention-classified draft, without tools."""
     from examples.rocket_cost_model.saturn_feedback_proposer import read
 
     from chia.models.codex import CodexLLM
@@ -544,16 +546,20 @@ def codex_structural_draft(packet: dict, model: str | None = None) -> dict:
             ephemeral=True,
             retries=1,
             system_message=(
-                'Propose one falsifiable structural GCC cost-model hypothesis using only the '
+                'Propose one falsifiable Saturn GCC cost-model action using only the '
                 'supplied sanitized evidence. Do not use tools, read files, run commands, or '
                 'access network services. Do not generate patches, edit compiler source, change '
-                'ISA/flags/workloads/target, or recommend hardware dispatch. Return only the '
-                'requested JSON fields. Cite evidence only by the supplied integer indices.'
+                'ISA/flags/workloads/target, or recommend hardware dispatch. Classify the '
+                'intervention accurately: structural changes the cost representation or a '
+                'reachable cost consumer; numeric changes existing coefficients; measurement-only '
+                'collects evidence without selecting or changing model values. Do not label a '
+                'coefficient sweep structural. Return only the requested JSON fields. Cite evidence '
+                'only by the supplied integer indices.'
             ),
         )
         result = llm.prompt(json.dumps(packet, sort_keys=True), tools=[])
         if not result.success:
-            raise RuntimeError('CHIA Codex structural proposal failed')
+            raise RuntimeError('CHIA Codex cost-model proposal failed')
         return json.loads(result.result)
 
 
@@ -581,7 +587,7 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
     draft = _validate_draft(draft, len(evidence_catalog))
     created = created_at or datetime.now(timezone.utc)
     created_text = created.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
-    safe_id = 'saturn-struct-' + created.strftime('%Y%m%dt%H%M%Sz') + '-' + uuid.uuid4().hex[:8]
+    safe_id = 'saturn-proposal-' + created.strftime('%Y%m%dt%H%M%Sz') + '-' + uuid.uuid4().hex[:8]
     evidence = [evidence_catalog[index]
                 for index in dict.fromkeys(draft['evidence_indices'])]
     rationale = draft['rationale']
@@ -590,7 +596,7 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
         'proposal_id': safe_id,
         'parent_proposal_id': seed['proposal_id'],
         'created_at': created_text,
-        'proposer': {'agent_id': 'chia-codex-structural', 'model': model,
+        'proposer': {'agent_id': 'chia-codex-cost-model', 'model': model,
                      'reasoning_effort': 'high'},
         'target': seed['target'],
         'mechanism': draft['mechanism'],
@@ -601,7 +607,7 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
             'known_limits': draft['known_limits'],
         },
         'intervention': {
-            'kind': 'structural',
+            'kind': draft['intervention']['kind'],
             'description': draft['intervention']['description'],
             'scope': draft['intervention']['scope'],
             'patch_sha256': None,
@@ -616,8 +622,8 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
             },
         },
         'reasoning_history': [{
-            'agent_id': 'chia-codex-structural',
-            'action': 'drafted a structural cost-model hypothesis',
+            'agent_id': 'chia-codex-cost-model',
+            'action': 'drafted a ' + draft['intervention']['kind'] + ' cost-model proposal',
             'rationale': rationale,
             'feedback': (('Seed evidence hashes: ' + json.dumps(bindings, sort_keys=True)
                           + '; prior V3 status: ' + local['status']) if outcome is None else
@@ -684,7 +690,7 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
     selected_model = model or json.loads(
         Path(__file__).with_name('saturn_proposer_model.json').read_text())['model']
     packet = {
-        'goal': 'Propose the next hardware-informed structural compiler-cost hypothesis for the fixed Saturn target.',
+        'goal': 'Propose the next evidence-grounded Saturn cost-model action and classify whether it changes model structure, tunes existing values, or only collects measurements.',
         'fixed_target': seed['target'],
         'prior_proposal': seed,
         'v3_local_validation': local,
@@ -700,7 +706,10 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
                 'known_limits', 'intervention', 'prediction', 'rationale',
             ],
             'evidence_indices': 'indices into prior_proposal.hypothesis.evidence only',
-            'intervention': {'description': 'string', 'scope': ['string'], 'controls': ['string']},
+            'intervention': {
+                'kind': ['structural', 'numeric', 'measurement-only'],
+                'description': 'string', 'scope': ['string'], 'controls': ['string'],
+            },
             'prediction': {
                 'cost_records': ['string'], 'vectorizer_decision': 'string',
                 'code_generation': 'string',

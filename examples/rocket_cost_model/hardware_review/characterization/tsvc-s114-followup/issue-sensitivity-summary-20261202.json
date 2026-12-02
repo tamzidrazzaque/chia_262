@@ -1,0 +1,59 @@
+{
+  "schema": "saturn-s114-issue-sensitivity-summary-v1",
+  "purpose": "Evidence packet for a CHIA follow-up on the already implemented direct-strided issue/request model; compile/codegen/correctness only, no performance result.",
+  "detailed_record": {
+    "path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/s114-issue-request-sensitivity-20261202.json",
+    "sha256": "471b158e89f5b2380e23d549cc5243440475c6aadfd6ed81cf61cdb80c0b3dde"
+  },
+  "experimental_identity": {
+    "source_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "kernel": "TSVC-RVV s114, tsvc.c:214:31",
+    "compiler_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "isa": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vector_semantics": "scalable",
+    "tune": "saturn-refv256d128",
+    "request_cost": 3,
+    "tested_issue_costs": [3, 4, 5]
+  },
+  "compiler_result": {
+    "issue_3": {
+      "vector_body_cost": 31,
+      "scalar_iteration_cost": 4,
+      "estimated_vf": 8,
+      "vectorization": "accepted; final s114 contains e32,m1 vlse32.v/vle32.v/vfadd.vv/vse32.v and a scalar fallback"
+    },
+    "issue_4": {
+      "vector_body_cost": 32,
+      "scalar_iteration_cost": 4,
+      "estimated_vf": 8,
+      "boundary": "32/4 >= 8; vector candidate rejected and s114 is scalar-only"
+    },
+    "issue_5": {
+      "vector_body_cost": 33,
+      "codegen": "byte-identical ELF to issue=4; no additional QEMU run"
+    },
+    "request_term": "At the selected VF8 trial the strided-load request record contributes 8 estimated cost lanes x request coefficient 3 = 24; this is not runtime VL, active-mask population, or a measured transaction count.",
+    "issue_term": "One direct-strided issue record adds the configured issue coefficient once (3, 4, or 5)."
+  },
+  "correctness": {
+    "qemu": "8.2.2; rv64,v=true,vlen=256,elen=64; seed 17; functional validation only",
+    "issue_3": "exit 0; all 65,536 aa FP32 output bits match s114_ref by FNV-1a d749dbf1df3a9309",
+    "issue_4": "exit 0; all 65,536 aa FP32 output bits match s114_ref by FNV-1a d749dbf1df3a9309",
+    "issue_5": "same ELF SHA-256 as issue=4; correctness inherited by exact binary identity",
+    "performance": "not measured; QEMU instruction counts and emulated cycles are excluded"
+  },
+  "scope": {
+    "issue_records": "The full vectorizer dump contains 104 repeated cost records across 10 function/loop sites due to mode trials.",
+    "decision_diff": "A matched full-translation-unit opt-info summary changes vectorization status only at s114 between issue=3 and issue=4.",
+    "limit": "The report comparison does not prove instruction-level identity in the other functions; the full executable assembly has not been audited. The global coefficient remains a compiler-wide treatment for guarded e32 direct-strided consumers.",
+    "conclusion": "This establishes that the existing fixed issue coefficient can independently move a reachable profitability boundary at fixed request cost. It does not establish that scalar or vector code is faster, or that either coefficient value is suitable beyond this compiler decision."
+  },
+  "prior_model_review": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/chia-proposal-review.json",
+    "sha256": "582984738e030f78779310c472f10631d3982fd9f07a74c852a5dc1cefb0a6d4",
+    "observation": "The earlier CHIA proposal's fixed-route and estimated-element terms mapped to existing issue/request records and were rejected as duplicate model structure under incomplete prior context. Use this screen to avoid rediscovering those existing coefficients; ask for a genuinely distinct reachable representation or a clearly bounded calibration proposal."
+  },
+  "next_decision_question": "Given the existing issue-plus-estimated-lane-request representation, its independent s114 boundary, the s2102/stride-176 compiler sensitivities, and the prior duplicate-proposal review, what is the next distinct, reachable cost representation or cross-kernel coefficient experiment with highest information gain? State a falsifiable GCC decision/codegen prediction and explicit evidence limits; do not infer performance direction without target timing."
+}

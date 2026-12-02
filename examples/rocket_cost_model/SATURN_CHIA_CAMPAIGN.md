@@ -68,16 +68,19 @@ transport. Do not describe the migration as complete until a real Chia task
 has passed on the configured workers. `chia.models.codex.CodexLLM` is already
 available; the proposal-only mode below reuses it.
 
-## Separate structural proposal trial
+## Evidence-bound cost-model proposal lane
 
 `saturn_structural_proposer.py` is a separate, proposal-only lane. It validates
 the checked-in V3 record and patch/local-validation hash bindings, sends the sanitized V3
 record to CHIA's existing tool-free Codex backend, restricts model citations
 to evidence already present in that record, and validates the resulting
-proposal with `saturn_structural_proposal.schema.json`. It writes one new
-private proposal record with all implementation gates set to `not-run`. It
-does not edit the numeric candidate queue, build a compiler, or dispatch a
-manager task.
+proposal with `saturn_structural_proposal.schema.json`. The proposal must state
+whether its intervention is `structural` (changes the cost representation or a
+reachable cost consumer), `numeric` (changes existing coefficient values), or
+`measurement-only` (collects evidence without selecting model values). It
+writes a private proposal record with all implementation gates set to
+`not-run`. It does not edit the numeric candidate queue, build a compiler, or
+dispatch a manager task.
 
 An optional `--supplemental-evidence-manifest` can add hash-pinned JSON from
 the checked-in `hardware_review/characterization/` subtree to the proposal
@@ -109,7 +112,7 @@ independently rebuild the compiler or re-prove binary provenance. Proposal
 generation does not authorize a build or hardware measurement. The existing
 numeric feedback controller remains independent.
 
-The structural proposer also accepts an optional `--prior-evaluation` JSON
+The proposal lane also accepts an optional `--prior-evaluation` JSON
 packet for a reviewed proposal that already has an implementation patch. This
 is a bounded follow-up path: it binds the evaluation to the exact proposal and
 patch hashes, requires GCC trace and codegen evidence, correctness status,
@@ -148,3 +151,17 @@ runtime-VL phrasing: GCC sees compile-time estimated lanes (`cnunits`), not the
 microbenchmark's actual VL1/2/4. It also distinguishes a per-vector-body
 operation term from one-time loop setup. The proposal remains unimplemented;
 all validation gates are `not-run`, and no queue or hardware task was changed.
+
+A third proposal-only call used `gpt-6-sol` with the s114 issue/request
+sensitivity and prior duplicate-proposal review in its evidence manifest.
+CHIA proposed a cross-kernel coefficient screen, correctly avoiding a new-term
+claim, but the generated record was incorrectly labeled `structural` by the
+adapter. Independent review verified its cited hashes and cost arithmetic and
+recommended treating it as numeric calibration with limited new information:
+the stride-176 boundary is already screened and no target performance is
+established. Preserve the generated record and review at
+`hardware_review/characterization/tsvc-s114-followup/`; the local adapter now
+requires an explicit `structural`, `numeric`, or `measurement-only` class and
+stores that class rather than hardcoding it. This is not a structural
+optimization or performance result. Do not repeat the proposed profile screen
+until its information gain beyond existing screens is made explicit.
