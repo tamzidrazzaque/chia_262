@@ -197,6 +197,7 @@ class GenericCLaneTests(unittest.TestCase):
                                    for name, item in manifest["variants"].items()}}), \
                  mock.patch.object(adapter, "verify_platform", return_value=site):
                 plan = adapter.stage(bundle, platform_path, root / "stage")
+            self.assertEqual(plan["platform"], plan["platform_path"])
             wrapper = root / "stage/native-manager-staged.py"
             source = wrapper.read_text()
             compile(source, str(wrapper), "exec")
@@ -213,6 +214,13 @@ class GenericCLaneTests(unittest.TestCase):
             plan_path.write_text(json.dumps(tampered_plan, indent=2) + "\n")
             with mock.patch.object(adapter, "verify_platform", return_value=site):
                 with self.assertRaisesRegex(ValueError, "manager FireSim root"):
+                    adapter.verify_stage(root / "stage")
+            plan_path.write_text(original_plan)
+            tampered_platform = json.loads(original_plan)
+            tampered_platform["platform"] = str(root / "different-platform.json")
+            plan_path.write_text(json.dumps(tampered_platform, indent=2) + "\n")
+            with mock.patch.object(adapter, "verify_platform", return_value=site):
+                with self.assertRaisesRegex(ValueError, "platform aliases differ"):
                     adapter.verify_stage(root / "stage")
             plan_path.write_text(original_plan)
             runtime_policy.unlink()

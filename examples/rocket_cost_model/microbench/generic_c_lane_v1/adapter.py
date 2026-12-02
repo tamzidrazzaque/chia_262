@@ -796,7 +796,11 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
         "schema": "saturn-generic-c-stage-v1", "state": "staged-only-not-constructed",
         "image_id": image_id, "name": name, "identity": identity,
         "bundle": bundle_receipt, "platform_sha256": identity["platform_sha256"],
-        "worker_id": site["worker_id"], "platform_path": str(Path(platform_path).resolve()),
+        "worker_id": site["worker_id"],
+        # Keep the reviewed manager-side FireMarshal guard's common platform
+        # key while retaining the explicit generic-lane platform_path name.
+        "platform": str(Path(platform_path).resolve()),
+        "platform_path": str(Path(platform_path).resolve()),
         "firesim_dir": firesim_dir,
         "expected_bootbinary_sha256": site["artifacts"]["base_bootbinary"]["sha256"],
         "overlay_sha256": _file_hashes(output / "overlay"),
@@ -819,6 +823,8 @@ def verify_stage(directory: Path) -> dict:
         Path(plan["platform_path"]),
         allowed_workload=stage_workload_allowlist(
             plan["identity"]["workload_id"], plan["name"]))
+    if plan.get("platform") != plan.get("platform_path"):
+        raise ValueError("generic stage platform aliases differ")
     expected_firesim_dir = str(Path(site["chipyard_root"]).resolve() / "sims/firesim")
     if plan.get("firesim_dir") != expected_firesim_dir:
         raise ValueError("staged manager FireSim root differs from the pinned source root")
