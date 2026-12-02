@@ -12,11 +12,11 @@ from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter
 
 class GenericCLaneTests(unittest.TestCase):
     def test_tsvc_retry_allowlist_is_exact_and_bounded(self):
-        prior = adapter.TSVC_RETRY_PRIOR_STAGE_ID
+        prior = adapter.TSVC_RETRY_PRIOR_STAGE_IDS
         current = "saturn-generic-c-" + "f" * 24
         self.assertEqual(
             adapter.stage_workload_allowlist("tsvc-s116-cycle-v1", current),
-            [adapter.RETAINED_GENERIC_WORKLOAD, prior, current])
+            [adapter.RETAINED_GENERIC_WORKLOAD, *prior, current])
         self.assertEqual(
             adapter.stage_workload_allowlist("memory-stride176-cycle-v1"),
             [adapter.RETAINED_GENERIC_WORKLOAD])
@@ -54,13 +54,13 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source pin/status"):
             validate_source_status("?? deploy/workloads/saturn-generic-c-" + "e" * 24 + ".json\n",
                                    "sims/firesim", allowed_workload=[admitted, retained])
-        prior = adapter.TSVC_RETRY_PRIOR_STAGE_ID
+        prior = adapter.TSVC_RETRY_PRIOR_STAGE_IDS
         candidate = "saturn-generic-c-" + "f" * 24
-        exact = [adapter.RETAINED_GENERIC_WORKLOAD, prior, candidate]
+        exact = [adapter.RETAINED_GENERIC_WORKLOAD, *prior, candidate]
         validate_source_status(
             "?? deploy/workloads/" + adapter.RETAINED_GENERIC_WORKLOAD + ".json\n"
-            "?? deploy/workloads/" + prior + ".json\n"
-            "?? deploy/workloads/" + candidate + ".json\n",
+            + "".join("?? deploy/workloads/" + name + ".json\n" for name in prior)
+            + "?? deploy/workloads/" + candidate + ".json\n",
             "sims/firesim", allowed_workload=exact)
         with self.assertRaisesRegex(ValueError, "source pin/status"):
             validate_source_status(

@@ -68,6 +68,40 @@ the exact driver; postflight found the worker idle and protected platform
 hashes unchanged. This is a pre-workload boot failure and does not implicate
 the kernel, compiler, or ELF. Keep raw UART and manager logs private.
 
+### `s2102` request-cost sensitivity screen
+
+A fresh local GCC compile against the current upstream overlay found a useful
+profitability boundary in the inner `j` loop of `s2102` (`aa[j][i] = 0`,
+FP32, 256 iterations, 1024-byte stride). With indexed setup=1 and direct
+strided issue=0 held fixed, direct-strided request cost 0 emits `vsse32.v`;
+cost 1 and cost 2 retain scalar `sw` stores. The corresponding vector body
+costs are 1, 9, and 17 against scalar iteration cost 1 and estimated VF 8.
+At request cost 0, GCC reports a profitability threshold of 7. The detailed
+machine-readable record is
+[`s2102-cost-sensitivity.json`](s2102-cost-sensitivity.json).
+
+This is a locally reproduced compiler decision, not a performance result.
+Cost 0 is an intentionally aggressive sensitivity endpoint, not a justified
+hardware coefficient. The prior stride-176 FireSim result measured the x1
+strided-vector variant as slower than the scalar-identical-x2 executable in
+one boot. Validate correctness and measure `s2102` before using this boundary
+to make a cost-model recommendation.
+
+### Follow-up admission attempt
+
+The original `s116` guarded attempt failed during early Linux initialization
+before the workload launched. A separate fresh stage/sample passed bundle,
+stage, image, and fresh platform verification; however, guarded `infrasetup`
+failed before FireSim task dispatch because the manager command sourced
+`sourceme-manager.sh` from the wrong working directory. That left the FireSim
+Python environment inactive and raised `ModuleNotFoundError` for
+`mypy_boto3_ec2`. The worker was idle afterward. This attempt produced no
+TSVC output or target cycles and does not count as workload evidence. Keep the
+consumed stage and its receipt; do not retry it in place or bypass the guard.
+The already-installed correction is to source the script from the pinned
+`chipyard-saturn-19a07f6/sims/firesim` directory; any new attempt requires a
+fresh stage and fresh exact-ID preflight.
+
 ## Next gates
 
 1. Continue local TSVC screening and inspect any existing emulator available

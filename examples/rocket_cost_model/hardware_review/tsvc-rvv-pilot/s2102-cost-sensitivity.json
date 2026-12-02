@@ -1,0 +1,67 @@
+{
+  "schema": "saturn-tsvc-vector-cost-sensitivity-v1",
+  "status": "local-codegen-only-no-runtime-or-cycle-result",
+  "kernel": "TSVC-RVV s2102 inner j loop at tsvc.c:2261",
+  "source": {
+    "upstream_revision": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "overlay_source_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "flags": [
+      "-O3", "-ffast-math", "-march=rv64gcv_zvbb", "-mabi=lp64d",
+      "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable",
+      "-DUSE_CYCLE", "-DPREFAULT", "-DTSVC_ITERATIONS=10",
+      "-DTSVC_S116_DIAGNOSTIC_INPUT"
+    ],
+    "profile_parameters": {
+      "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+      "riscv-saturn-direct-strided-issue-cost": 0
+    }
+  },
+  "loop": {
+    "operation": "aa[j][i] = 0.0",
+    "element_type": "FP32",
+    "trip_count": 256,
+    "byte_stride": 1024,
+    "estimated_vector_factor": 8,
+    "notes": "The loop is the inner j loop of s2102; surrounding i and benchmark loops remain present."
+  },
+  "screen": [
+    {
+      "direct_strided_request_cost": 0,
+      "vector_body_cost": 1,
+      "scalar_iteration_cost": 1,
+      "vector_factor": 8,
+      "profitability_threshold": 7,
+      "decision": "vectorized",
+      "object_sha256": "8fa1cf33df65121afe3c1faaeb9554724fe18624722a42c655cf401e2f661c19",
+      "assembly_evidence": "s2102 contains vsetvli e32,m1 and, before vsse32.v, vsetvli e8,mf4; byte stride is generated from 1024. No measured VL/cycles."
+    },
+    {
+      "direct_strided_request_cost": 1,
+      "vector_body_cost": 9,
+      "scalar_iteration_cost": 1,
+      "vector_factor": 8,
+      "decision": "scalar; vector cost 9 >= factor 8",
+      "object_sha256": "16a10e6b6fe3e0ae6d8f7a99ebd61680b108cb362289ed253633fc465218413d",
+      "assembly_evidence": "s2102 inner loop uses scalar sw and increments its address by 1024 bytes."
+    },
+    {
+      "direct_strided_request_cost": 2,
+      "vector_body_cost": 17,
+      "scalar_iteration_cost": 1,
+      "vector_factor": 8,
+      "decision": "scalar; vector cost 17 >= factor 8",
+      "object_sha256": "bf3d241d433404d2f4d8efdd75c36ca40a3312e0a677d8fb237d38e64b7851d4",
+      "assembly_evidence": "s2102 inner loop uses scalar sw and increments its address by 1024 bytes."
+    }
+  ],
+  "interpretation": [
+    "The request coefficient alone crosses a real GCC profitability boundary on this exact source and compiler: 0 emits a strided vector store, while 1 and 2 retain scalar stores.",
+    "Coefficient 0 is a sensitivity endpoint, not a hardware-justified recommendation. The existing stride-176 hardware result warns that vectorizing strided stores can be slower; s2102 must be correctness-checked and measured before selecting a profile.",
+    "No runtime correctness, target cycles, application performance, or cost-unit calibration is established by this local compile screen."
+  ]
+}
