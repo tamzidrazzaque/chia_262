@@ -97,6 +97,22 @@ def stage_plan_sha256(plan: dict) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def bind_native_manager_firesim_root(source: str, firesim_dir: str) -> str:
+    """Bind the copied native manager to the exact admitted FireSim checkout.
+
+    The accepted native adapter defaults to the shared ``/home/ray/firesim``
+    checkout. Generic stage admission and descriptor installation instead use
+    the pinned platform's ``chipyard_root/sims/firesim``. Require the known
+    source layout, then rewrite only its root constant; an unfamiliar adapter
+    fails before a stage directory is created.
+    """
+    root_line = 'FIRESIM_DIR = "/home/ray/firesim"'
+    deploy_line = 'DEPLOY_DIR = f"{FIRESIM_DIR}/deploy"'
+    if source.count(root_line) != 1 or source.count(deploy_line) != 1:
+        raise ValueError("accepted native adapter FireSim root layout changed")
+    return source.replace(root_line, "FIRESIM_DIR = " + repr(firesim_dir))
+
+
 def fixed_manifest(workload_id: str = "reduction-cycle-v1") -> dict:
     """Read one of the checked-in fixed contracts; callers cannot supply policy."""
     try:
@@ -584,6 +600,9 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     if (site["artifacts"]["driver"]["sha256"] != DRIVER_SHA
             or site["worker_id"] not in {"i-06397d31ea48ce801", "i-004583aa06559da95"}):
         raise ValueError("platform is outside the accepted two-worker Saturn lane")
+    firesim_dir = str(Path(site["chipyard_root"]).resolve() / "sims/firesim")
+    adapter = Path(site["artifacts"]["native_manager_adapter"]["path"]).read_text()
+    adapter = bind_native_manager_firesim_root(adapter, firesim_dir)
     output = Path(output).resolve()
     repo_root = HERE.parents[3]
     if output == repo_root or repo_root in output.parents:
@@ -648,7 +667,6 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     (output / "config_hwdb.yaml").write_text(yaml.safe_dump(hwdb, sort_keys=False))
     # Reuse the accepted native manager adapter, but bind it to this immutable
     # stage and the accepted known_hosts file exactly as the SPEC staging lane does.
-    adapter = Path(site["artifacts"]["native_manager_adapter"]["path"]).read_text()
     chia_root = Path(site["chipyard_root"]).resolve().parent / "chia_262"
     runtime_policy = chia_root / "chia/firesim/runtime_policy.py"
     if runtime_policy.is_symlink() or not runtime_policy.is_file():
@@ -679,6 +697,7 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
         "image_id": image_id, "name": name, "identity": identity,
         "bundle": bundle_receipt, "platform_sha256": identity["platform_sha256"],
         "worker_id": site["worker_id"], "platform_path": str(Path(platform_path).resolve()),
+        "firesim_dir": firesim_dir,
         "expected_bootbinary_sha256": site["artifacts"]["base_bootbinary"]["sha256"],
         "overlay_sha256": _file_hashes(output / "overlay"),
         "workload_sha256": sha256(output / "workload.json"),
@@ -700,6 +719,9 @@ def verify_stage(directory: Path) -> dict:
         Path(plan["platform_path"]),
         allowed_workload=stage_workload_allowlist(
             plan["identity"]["workload_id"], plan["name"]))
+    expected_firesim_dir = str(Path(site["chipyard_root"]).resolve() / "sims/firesim")
+    if plan.get("firesim_dir") != expected_firesim_dir:
+        raise ValueError("staged manager FireSim root differs from the pinned source root")
     if plan.get("state") != "staged-only-not-constructed":
         raise ValueError("generic lane stage must not claim image construction")
     if (_file_hashes(directory / "overlay") != plan["overlay_sha256"]

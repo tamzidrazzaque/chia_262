@@ -11,6 +11,20 @@ from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter
 
 
 class GenericCLaneTests(unittest.TestCase):
+    def test_native_manager_firesim_root_binding_is_exact_and_fail_closed(self):
+        source = ('FIRESIM_DIR = "/home/ray/firesim"\n'
+                  'DEPLOY_DIR = f"{FIRESIM_DIR}/deploy"\n')
+        bound = adapter.bind_native_manager_firesim_root(
+            source, "/pinned/chipyard/sims/firesim")
+        self.assertIn('FIRESIM_DIR = \'/pinned/chipyard/sims/firesim\'', bound)
+        self.assertIn('DEPLOY_DIR = f"{FIRESIM_DIR}/deploy"', bound)
+        for unexpected in (source.replace("/home/ray/firesim", "/other/root"),
+                           source + 'FIRESIM_DIR = "/home/ray/firesim"\n',
+                           source.replace('DEPLOY_DIR = f"{FIRESIM_DIR}/deploy"', "")):
+            with self.assertRaisesRegex(ValueError, "FireSim root layout changed"):
+                adapter.bind_native_manager_firesim_root(
+                    unexpected, "/pinned/chipyard/sims/firesim")
+
     def test_tsvc_retry_allowlist_is_exact_and_bounded(self):
         prior = adapter.TSVC_RETRY_PRIOR_STAGE_IDS
         active = adapter.TSVC_ACTIVE_STAGE_IDS
@@ -117,6 +131,8 @@ class GenericCLaneTests(unittest.TestCase):
             manager_adapter = root / "native-adapter.py"
             manager_adapter.write_text(
                 "'config_runtime_saturn_gate.yaml'\n'config_hwdb.yaml'\n"
+                'FIRESIM_DIR = "/home/ray/firesim"\n'
+                'DEPLOY_DIR = f"{FIRESIM_DIR}/deploy"\n'
                 "system_known_hosts='/home/ubuntu/.ssh/known_hosts'\n")
             site = {"worker_id": "i-06397d31ea48ce801", "chipyard_root": str(chipyard),
                     "worker_ip": "192.0.2.10", "known_hosts": str(root / "known_hosts"),
@@ -142,8 +158,20 @@ class GenericCLaneTests(unittest.TestCase):
             source = wrapper.read_text()
             compile(source, str(wrapper), "exec")
             self.assertIn("sys.path.insert(0, " + repr(str(chia.resolve())) + ")", source)
+            self.assertIn(str(chipyard.resolve() / "sims/firesim"), source)
+            self.assertNotIn("/home/ray/firesim", source)
+            self.assertEqual(plan["firesim_dir"], str(chipyard.resolve() / "sims/firesim"))
             self.assertEqual(plan["chia_runtime_policy_path"], str(runtime_policy.resolve()))
             self.assertEqual(plan["chia_runtime_policy_sha256"], adapter.sha256(runtime_policy))
+            plan_path = root / "stage/plan.json"
+            original_plan = plan_path.read_text()
+            tampered_plan = json.loads(original_plan)
+            tampered_plan["firesim_dir"] = str(root / "different-fireSim-root")
+            plan_path.write_text(json.dumps(tampered_plan, indent=2) + "\n")
+            with mock.patch.object(adapter, "verify_platform", return_value=site):
+                with self.assertRaisesRegex(ValueError, "manager FireSim root"):
+                    adapter.verify_stage(root / "stage")
+            plan_path.write_text(original_plan)
             runtime_policy.unlink()
             with mock.patch.object(adapter, "verify_platform", return_value=site), \
                  mock.patch.object(adapter, "verify_bundle", return_value=plan["bundle"]):
@@ -428,6 +456,8 @@ class GenericCLaneTests(unittest.TestCase):
             runtime_policy.write_text("# reviewed policy\n")
             native = root / "native-adapter.py"
             native.write_text("'config_runtime_saturn_gate.yaml'\n'config_hwdb.yaml'\n"
+                              'FIRESIM_DIR = "/home/ray/firesim"\n'
+                              'DEPLOY_DIR = f"{FIRESIM_DIR}/deploy"\n'
                               "system_known_hosts='/home/ubuntu/.ssh/known_hosts'\n")
             site = {"worker_id": "i-06397d31ea48ce801", "chipyard_root": str(chipyard),
                     "worker_ip": "192.0.2.10", "known_hosts": str(root / "known_hosts"),

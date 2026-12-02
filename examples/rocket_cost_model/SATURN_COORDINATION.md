@@ -32,6 +32,18 @@ technical roadmap.
   only. Its 14 QEMU cases, including held-out N=128, are functional evidence;
   they do not establish a Saturn performance improvement. The prior r4 harness
   remains superseded because compiler specialization removed its control loop.
+- A local correction now makes the generic-C staged adapter bind its copied
+  `FIRESIM_DIR` to the admitted platform's `chipyard_root/sims/firesim`, the
+  same checkout used by descriptor installation and the worker guard. It fails
+  before stage creation if the accepted adapter source layout is unexpected;
+  the generated root is recorded in the plan and rechecked. The focused lane
+  suite passes 21/21 tests. This verifies the stage-generation contract with
+  synthetic fixtures, not the private manager's exact adapter file; that
+  source-content check must pass during a fresh stage before any new admission.
+- No new manager or worker operation was attempted. This shell has no
+  accessible manager SSH identity, so remote adapter inspection and a fresh
+  formal worker preflight remain outstanding. The consumed r5 stage remains
+  unusable, and no target-cycle result exists.
 - Home NFS remains at 346 MiB free. The 14 completed child-session logs have a
   verified archive at
   `/scratch/trazzaque/Corey/storage-backup/codex-subagents-2026-12-02-r2/`;
