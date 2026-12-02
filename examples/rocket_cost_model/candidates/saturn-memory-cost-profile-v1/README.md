@@ -80,6 +80,13 @@ configuration has not yet been wired to load these profile files; receipts
 must record the exact profile hash and compiler arguments when that integration
 is added.
 
+Invoke the driver with `-B` pointing at the matching configured GCC build
+directory and its matching `cc1`. A driver used without the matching build
+prefix can resolve another frontend and fail to recognize these options;
+verify them with `-Q --help=params` through the exact command used for the
+build before compiling a candidate. No rebuild is needed when only coefficient
+values change.
+
 ## Validation status
 
 - Parent patch chain applied in order to the pinned archive source.
