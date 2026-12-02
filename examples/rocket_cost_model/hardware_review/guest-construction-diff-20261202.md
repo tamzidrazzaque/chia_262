@@ -26,14 +26,21 @@ ran compiler-built kernels and has a capture manifest: scalar and Saturn-x1
 roles returned success, while the Rocket role returned status 2. This is
 partial execution evidence, not a fully successful three-role comparison.
 
-The VLS sample 0 and s2102 stages used separate pinned FireSim roots and
-stage-specific deploy makefrags; stride-176, s116 and the successful DIV/REM
-sample used the shared Chipyard FireSim root. VLS and s2102 used the same worker,
-AGFI and accepted driver and had different guest outcomes. This is evidence
-against a single platform/boot-artifact explanation, but it does not isolate
-which payload or task detail caused the VLS/s116 panics. There is no evidence
-here to attribute those panics to compiler code, RAM size, bootbinary, or FPGA
-image.
+The VLS attempts had two different source-root outcomes. Sample 0 installed
+the descriptor under the pinned worker-2 tree, but its FireSim task used the
+shared deploy checkout; that mixed-root setup failed before guest launch because
+the workload-specific bootbinary path did not resolve. Sample 1 explicitly used
+the pinned FireSim tree consistently, completed infrasetup, then panicked in the
+guest before workload dispatch. The successful DIV/REM task instead used the
+shared root consistently, with its descriptor binder resolving both rootfs and
+bootbinary from that same root. Thus, the consistent-root path addresses the
+sample-0 missing-bootbinary class of failure. It does not explain or fix the
+sample-1 guest panic. The s2102 record used the same worker, AGFI and accepted
+driver as VLS but reached its guest dispatch marker. These different outcomes
+show that platform/boot artifacts alone do not explain the failures, but do not
+isolate which payload or task detail caused the VLS/s116 panics. There is no
+evidence here to attribute those panics to compiler code, RAM size, bootbinary,
+or FPGA image.
 
 ## Reusable path
 
