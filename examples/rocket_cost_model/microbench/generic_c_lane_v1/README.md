@@ -4,6 +4,15 @@ This lane admits only exact static ELF files from fixed contracts: `reduction-cy
 
 `adapter.py` provides offline bundle validation, stage generation, stage integrity verification, image admission (`verify_image` checks every overlay byte plus the accepted bootbinary), and result validation. Its generic native guard validates this lane’s plan/image/preflight and holds the accepted worker lease; it does not call the SPEC-only stage verifier. `stage()` writes a private FireMarshal workload/config descriptor and a guarded native manager adapter. It does **not** invoke FireMarshal, create an image, dispatch a worker task, or change manager/worker state. Output must be outside the source checkout. The accepted native adapter is hash-checked, then its copied FireSim root is rebound to the platform lock's pinned `chipyard_root/sims/firesim`. The binder accepts the prior `FIRESIM_DIR`/`DEPLOY_DIR` constant layout and the manager-verified `root = Path(.../sims/firesim/deploy)` layout; the production platform verifier still requires the exact accepted source-adapter hash. An unknown layout fails before stage creation. The generated wrapper and root are hash-bound in the stage plan; the accepted source adapter itself is unchanged. Local tests now cover both layouts. Manager-side fresh preflight and FireSim execution remain pending.
 
+After FireMarshal constructs a workload image and `verify_image()` admits its
+rootfs/bootbinary, call `bind_installed_generic_descriptor(stage_dir)` before
+preflight. It computes the two common artifact paths relative to the exact
+workload-directory base used by `generic_guard`, verifies both file hashes,
+changes only those descriptor fields, and writes a stage-local receipt binding
+the prior/final descriptor hashes to the plan and image receipt. Do not hand
+edit a fixed count of `../` components; the original and pinned manager roots
+can differ in directory depth.
+
 ## Fixed admission and measurement contract
 
 - Workloads: `reduction-cycle-v1`; kernels `reduce_sum` and `scalar_transfer_sum`; `memory-stride176-cycle-v1`; and the selected TSVC `s116` pilot.

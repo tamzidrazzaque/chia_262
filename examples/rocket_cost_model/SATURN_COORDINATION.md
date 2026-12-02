@@ -43,8 +43,14 @@ technical roadmap.
   `1ebd66c4…`, completion SHA `f91c1a22…`). No workload launch or target timing
   occurred. Read-only postflight confirms worker 1 idle/no reservation (SHA
   `323c9f4e…`). The stage is consumed; do not retry it or alter the accepted
-  platform. A future attempt needs an already-supported, hash-pinned FireSim
-  source tree with the required config file, without creating a new base image.
+  platform. Both manager FireSim trees are at `b7927ea…`; the complete tree
+  contains this gitignored generated YAML at SHA `acfbeb8f…`, while the pinned
+  tree lacks it. The file has no absolute paths or credential-like keys. A
+  fresh stage may restore only this exact same-commit file by exclusive create
+  with a source/target hash receipt; do not overwrite or copy other manager
+  state. A new local helper now binds generated descriptor paths from exact
+  image receipts instead of hand-counting parent traversals; its focused suite
+  passes 24 tests. A new stage is required before any further attempt.
 - A bounded guest comparison is recorded in
   `hardware_review/guest-construction-diff-20261202.md`: failed VLS/s116 and
   generic-C lanes share the accepted base platform artifacts; their task

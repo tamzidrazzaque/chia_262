@@ -615,6 +615,52 @@ class GenericCLaneTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "accepted bootbinary"):
                     adapter.verify_image(stage, rootfs, root / "other-boot.bin")
 
+    def test_descriptor_artifact_paths_bind_exact_image_from_workload_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            workload_name = "saturn-generic-c-" + "a" * 24
+            workloads = root / "deploy/workloads"
+            descriptor = workloads / (workload_name + ".json")
+            resolution_base = workloads / workload_name
+            resolution_base.mkdir(parents=True)
+            rootfs = root / "chipyard/software/firemarshal/images/firechip" / (workload_name + ".img")
+            bootbinary = root / "chipyard/software/firemarshal/images/firechip/br-base/br-base-bin"
+            rootfs.parent.mkdir(parents=True)
+            bootbinary.parent.mkdir(parents=True)
+            rootfs.write_bytes(b"stage rootfs")
+            bootbinary.write_bytes(b"accepted bootbinary")
+            installed = {"benchmark_name": workload_name, "workloads": [],
+                         "common_rootfs": "wrong.img", "common_bootbinary": "wrong-bin",
+                         "unrelated": "preserved"}
+            original_bytes = (json.dumps(installed, indent=2) + "\n").encode()
+            descriptor.write_bytes(original_bytes)
+            image = {"schema_version": 1, "image_id": "a" * 64,
+                     "rootfs": str(rootfs), "rootfs_sha256": adapter.sha256(rootfs),
+                     "bootbinary": str(bootbinary),
+                     "bootbinary_sha256": adapter.sha256(bootbinary)}
+            receipt_path = root / "descriptor-artifact-paths.json"
+            receipt = adapter.bind_installed_descriptor_artifacts(
+                descriptor, resolution_base, image, receipt_path,
+                "b" * 64, "c" * 64)
+            updated = json.loads(descriptor.read_text())
+            self.assertEqual(updated["unrelated"], "preserved")
+            for key, field in (("common_rootfs", "rootfs"),
+                               ("common_bootbinary", "bootbinary")):
+                resolved = (resolution_base / updated[key]).resolve()
+                self.assertEqual(resolved, Path(image[field]).resolve())
+                self.assertEqual(adapter.sha256(resolved), image[field + "_sha256"])
+            self.assertEqual(receipt["descriptor_before_sha256"],
+                             hashlib.sha256(original_bytes).hexdigest())
+            self.assertEqual(json.loads(receipt_path.read_text()), receipt)
+
+            before = adapter.sha256(descriptor)
+            bad_image = dict(image, rootfs_sha256="0" * 64)
+            with self.assertRaisesRegex(ValueError, "artifact changed"):
+                adapter.bind_installed_descriptor_artifacts(
+                    descriptor, resolution_base, bad_image, root / "bad-receipt.json",
+                    "b" * 64, "c" * 64)
+            self.assertEqual(adapter.sha256(descriptor), before)
+
     def test_generic_guard_wraps_infrasetup_and_runworkload_with_lease(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

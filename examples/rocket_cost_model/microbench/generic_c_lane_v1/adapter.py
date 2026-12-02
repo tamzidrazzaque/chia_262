@@ -866,6 +866,116 @@ def verify_image(directory: Path, rootfs: Path, bootbinary: Path) -> dict:
             "overlay_sha256": plan["overlay_sha256"]}
 
 
+def bind_installed_descriptor_artifacts(descriptor_path: Path, resolution_base: Path,
+                                        image: dict, receipt_path: Path,
+                                        plan_sha256: str,
+                                        image_receipt_sha256: str) -> dict:
+    """Bind the generated FireMarshal descriptor to exact, verified image files.
+
+    FireMarshal resolves common_rootfs/common_bootbinary relative to the
+    workload directory. Generate those strings from the actual manager paths
+    instead of guessing a fixed number of parent traversals. Only those two
+    fields are changed; the receipt captures both the prior and resulting
+    descriptor hashes and the target artifact identities.
+    """
+    descriptor_path = Path(descriptor_path)
+    resolution_base = Path(resolution_base).resolve()
+    receipt_path = Path(receipt_path)
+    if descriptor_path.is_symlink() or not descriptor_path.is_file():
+        raise ValueError("installed workload descriptor must be a regular file")
+    if receipt_path.exists() or receipt_path.is_symlink():
+        raise ValueError("descriptor artifact-path receipt already exists")
+    if not all(re.fullmatch(r"[0-9a-f]{64}", value)
+               for value in (plan_sha256, image_receipt_sha256)):
+        raise ValueError("malformed stage or image receipt hash")
+    if image.get("schema_version") != 1:
+        raise ValueError("unsupported generic image receipt")
+
+    installed = _strict_json(descriptor_path)
+    if (not isinstance(installed, dict)
+            or installed.get("benchmark_name") != descriptor_path.stem
+            or installed.get("workloads") not in ([], None)):
+        raise ValueError("unexpected installed generic workload descriptor")
+    before_sha256 = sha256(descriptor_path)
+    artifact_records = {}
+    for key, field in (("common_rootfs", "rootfs"),
+                       ("common_bootbinary", "bootbinary")):
+        raw_target = Path(image[field])
+        if raw_target.is_symlink() or not raw_target.is_file():
+            raise ValueError("image receipt artifact is not a regular file: " + field)
+        target = raw_target.resolve()
+        if (not target.is_file()
+                or sha256(target) != image[field + "_sha256"]):
+            raise ValueError("image receipt artifact changed: " + field)
+        relative = os.path.relpath(target, start=resolution_base)
+        resolved = (resolution_base / relative).resolve()
+        if resolved != target:
+            raise ValueError("generated descriptor path does not resolve to image " + field)
+        installed[key] = relative
+        artifact_records[field] = {
+            "descriptor_field": key, "relative_path": relative,
+            "resolved_path": str(target), "sha256": image[field + "_sha256"],
+        }
+
+    # Avoid overwriting a descriptor changed since it was read. Replace only
+    # the exact manager-generated file and preserve its existing permissions.
+    mode = stat.S_IMODE(descriptor_path.stat().st_mode)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=descriptor_path.parent,
+                                     prefix="." + descriptor_path.name + ".", delete=False) as stream:
+        temp_path = Path(stream.name)
+        stream.write(json.dumps(installed, indent=2) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    try:
+        os.chmod(temp_path, mode)
+        if sha256(descriptor_path) != before_sha256:
+            raise ValueError("installed descriptor changed concurrently")
+        os.replace(temp_path, descriptor_path)
+    finally:
+        if temp_path.exists():
+            temp_path.unlink()
+
+    after_sha256 = sha256(descriptor_path)
+    receipt = {
+        "schema": "saturn-generic-c-descriptor-artifacts-v1",
+        "image_id": image["image_id"], "plan_sha256": plan_sha256,
+        "image_receipt_sha256": image_receipt_sha256,
+        "descriptor_path": str(descriptor_path.resolve()),
+        "descriptor_before_sha256": before_sha256,
+        "descriptor_after_sha256": after_sha256,
+        "resolution_base": str(resolution_base), "artifacts": artifact_records,
+    }
+    with receipt_path.open("x", encoding="utf-8") as stream:
+        json.dump(receipt, stream, indent=2)
+        stream.write("\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    return receipt
+
+
+def bind_installed_generic_descriptor(directory: Path) -> dict:
+    """Bind the manager-installed descriptor to this verified stage image."""
+    directory = Path(directory).resolve()
+    plan = verify_stage(directory)
+    image_path = directory / "image-receipt.json"
+    image = _strict_json(image_path)
+    verified = verify_image(directory, Path(image["rootfs"]), Path(image["bootbinary"]))
+    if verified != image:
+        raise ValueError("generic image receipt differs from verified image artifacts")
+    site = verify_platform(
+        Path(plan["platform_path"]),
+        allowed_workload=stage_workload_allowlist(
+            plan["identity"]["workload_id"], plan["name"]))
+    workload_dir = (Path(site["chipyard_root"]).resolve()
+                    / "sims/firesim/deploy/workloads")
+    descriptor_path = workload_dir / (plan["name"] + ".json")
+    resolution_base = workload_dir / plan["name"]
+    return bind_installed_descriptor_artifacts(
+        descriptor_path, resolution_base, image,
+        directory / "descriptor-artifact-paths.json",
+        sha256(directory / "plan.json"), sha256(image_path))
+
+
 def validate_guest_result(directory: Path, identity: dict) -> dict:
     """Validate every admitted role binary, stdout protocol and process status."""
     directory = Path(directory)
