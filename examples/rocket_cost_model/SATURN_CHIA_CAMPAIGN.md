@@ -109,6 +109,22 @@ independently rebuild the compiler or re-prove binary provenance. Proposal
 generation does not authorize a build or hardware measurement. The existing
 numeric feedback controller remains independent.
 
+The structural proposer also accepts an optional `--prior-evaluation` JSON
+packet for a reviewed proposal that already has an implementation patch. This
+is a bounded follow-up path: it binds the evaluation to the exact proposal and
+patch hashes, requires GCC trace and codegen evidence, correctness status,
+selected baseline/candidate roles, and hash-verified cycle receipts. The model
+must assess the previous prediction as confirmed, refuted, or inconclusive and
+explain how that outcome motivates its next hypothesis. SPEC receipts retain
+their cycle-wrapper and workload identity checks. The generic TSVC C receipt
+path validates its role-selected cycle values and ELF hashes, clean status and
+shutdown, workload/image IDs, and timing scope. That schema does not expose an
+input ID, platform digest, or wrapper digest, so the follow-up packet cannot
+independently establish those finer identities. Missing fields are recorded as
+limitations rather than inferred. This remains proposal generation only: it
+does not apply patches, tune coefficients, build, or dispatch hardware, and is
+not an autonomous optimization loop.
+
 One proposal-only model call has completed using the existing
 Python/Ray/CHIA environment and
 the hash-bound `memory-scalar-v1/proposal-evidence.json` manifest. The resulting

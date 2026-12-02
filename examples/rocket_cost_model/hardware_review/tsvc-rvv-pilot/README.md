@@ -147,3 +147,32 @@ existing generated files without admitting arbitrary workload names.
 4. Only after a valid pilot, screen more TSVC kernels. Reserve `s242` and a
    memory kernel as held-out cases; keep custom FP64/integer kernels as
    complementary tests.
+
+
+### December 2 retry-03 status and fresh s2102 assembly replay
+
+The fresh retry-03 sample-3 stage passed exact bundle/image validation, image
+verification, protected-component hash checks, fresh worker preflight, and
+FireMarshal `infrasetup`. The guarded FireSim `runworkload` is currently still
+active on its reserved worker; the manager process holds the worker lease and
+continues to append log output. No completion receipt or per-role cycles are
+available yet. This is a running attempt, not a success. It supersedes the
+older “one retry” wording above; do not interrupt or reuse this consumed stage.
+The other compatible worker passed an idle preflight, but the old NAB x2
+candidate is not admitted for hardware: official `runcpu` validation and the
+manager intake/target-cycle receipts are missing.
+
+A fresh compile-only replay of `s2102` used the exact current upstream source
+and existing GCC binary, with six cases: stock Rocket; Saturn request cost
+0/1/2 at issue cost 0; and request cost 0 at issue cost 1/7. It reproduces
+the table in `s2102-cost-sensitivity.json`: request 0 crosses to `vsse32.v`,
+request 1 and 2 retain scalar `sw`; issue 1 raises cost/threshold but leaves
+this function's assembly byte-identical to request 0/issue 0; issue 7 reaches
+the scalar decision and matches request 1/issue 0. Stock remains scalar. The
+strided vector sequence uses e32,m1 to configure and e8,mf4 for the large
+stride, then emits one `vsse32.v`; the diagonal FP store remains scalar.
+The raw compiler dumps are preserved on scratch and hashed by the external
+manifest. Failed preliminary compiles made before adding the required
+`-DSIMULATOR` define are explicitly excluded from that manifest. No s2102
+runtime correctness or performance has been measured; request cost 0 remains
+a sensitivity endpoint, not a recommendation.

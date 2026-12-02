@@ -257,6 +257,160 @@ def _validate_draft(draft: Any, evidence_count: int) -> dict:
     return draft
 
 
+def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[dict, str]:
+    """Load a compact evaluation packet bound to the selected prior record."""
+    try:
+        packet_bytes = path.read_bytes()
+        packet = json.loads(packet_bytes)
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError('prior evaluation must be readable JSON') from error
+    if not isinstance(packet, dict) or set(packet) != {
+            'schema_version', 'prior_proposal_id', 'prior_proposal_sha256',
+            'patch_sha256', 'compiler_sha256', 'build_sha256', 'gcc_trace',
+            'codegen_delta', 'correctness', 'cycles', 'limitations'}:
+        raise ValueError('prior evaluation has unexpected or missing fields')
+    if packet['schema_version'] != 1 or packet['prior_proposal_id'] != prior['proposal_id']:
+        raise ValueError('prior evaluation does not reference the selected proposal')
+    if packet['prior_proposal_sha256'] != _sha256(prior_path):
+        raise ValueError('prior evaluation proposal hash does not match the selected record')
+    if packet['patch_sha256'] != prior.get('intervention', {}).get('patch_sha256'):
+        raise ValueError('prior evaluation patch hash does not match the selected proposal')
+    for field in ('prior_proposal_sha256', 'patch_sha256', 'compiler_sha256', 'build_sha256'):
+        if not isinstance(packet[field], str) or re.fullmatch(r'[a-f0-9]{64}', packet[field]) is None:
+            raise ValueError(f'prior evaluation {field} must be a SHA-256 digest')
+    trace = packet['gcc_trace']
+    if not isinstance(trace, dict) or set(trace) != {
+            'sha256', 'body_cost', 'scalar_iteration_cost', 'profitability_threshold',
+            'vectorizer_decision'}:
+        raise ValueError('prior evaluation requires a complete GCC trace and threshold')
+    if not isinstance(trace['sha256'], str) or re.fullmatch(r'[a-f0-9]{64}', trace['sha256']) is None \
+            or any(type(trace[key]) is not int or trace[key] < 0 for key in
+                   ('body_cost', 'scalar_iteration_cost', 'profitability_threshold')) \
+            or not isinstance(trace['vectorizer_decision'], str) or not trace['vectorizer_decision']:
+        raise ValueError('prior evaluation GCC trace fields are invalid')
+    delta = packet['codegen_delta']
+    if not isinstance(delta, dict) or set(delta) != {
+            'baseline_elf_sha256', 'candidate_elf_sha256', 'summary'}:
+        raise ValueError('prior evaluation requires a codegen and ELF delta')
+    for field in ('baseline_elf_sha256', 'candidate_elf_sha256'):
+        if not isinstance(delta[field], str) or re.fullmatch(r'[a-f0-9]{64}', delta[field]) is None:
+            raise ValueError('prior evaluation ELF fields must be SHA-256 digests')
+    if not isinstance(delta['summary'], str) or not delta['summary'].strip():
+        raise ValueError('prior evaluation codegen delta summary is required')
+    correctness = packet['correctness']
+    if not isinstance(correctness, dict) or set(correctness) != {'status', 'reference_output_sha256'} \
+            or correctness['status'] != 'passed' \
+            or not isinstance(correctness['reference_output_sha256'], str) \
+            or re.fullmatch(r'[a-f0-9]{64}', correctness['reference_output_sha256']) is None:
+        raise ValueError('prior evaluation correctness evidence is invalid')
+    cycles = packet['cycles']
+    if not isinstance(cycles, dict) or set(cycles) != {
+            'candidate_cycles', 'baseline_cycles', 'candidate_receipt_sha256',
+            'baseline_receipt_sha256', 'candidate_receipt_path', 'baseline_receipt_path',
+            'candidate_role', 'baseline_role'} \
+            or any(type(cycles[key]) is not int or cycles[key] <= 0 for key in
+                   ('candidate_cycles', 'baseline_cycles')):
+        raise ValueError('prior evaluation requires measured candidate and baseline cycle receipts')
+    if any(not isinstance(cycles[key], str) or not cycles[key] for key in
+           ('candidate_role', 'baseline_role')):
+        raise ValueError('prior evaluation requires exact baseline and candidate role selectors')
+    from examples.rocket_cost_model.saturn_spec.staging import CYCLE_PROTOCOL
+
+    receipts = {}
+    packet_root = path.resolve().parent
+    for role in ('candidate', 'baseline'):
+        path_field = role + '_receipt_path'
+        digest_field = role + '_receipt_sha256'
+        relative = cycles[path_field]
+        if not isinstance(relative, str) or not relative or '\\' in relative:
+            raise ValueError('prior evaluation receipt path must be relative POSIX path')
+        receipt_path = Path(relative)
+        if receipt_path.is_absolute() or any(part in ('', '.', '..') for part in receipt_path.parts):
+            raise ValueError('unsafe prior evaluation receipt path')
+        unresolved = packet_root
+        for part in receipt_path.parts:
+            unresolved = unresolved / part
+            if unresolved.is_symlink():
+                raise ValueError('prior evaluation receipt path must not traverse symlinks')
+        try:
+            resolved = unresolved.resolve(strict=True)
+            resolved.relative_to(packet_root)
+        except (OSError, ValueError) as error:
+            raise ValueError('prior evaluation receipt path escapes its packet directory') from error
+        if not resolved.is_file() or resolved.suffix != '.json':
+            raise ValueError('prior evaluation receipt must be a regular JSON file')
+        if not isinstance(cycles[digest_field], str) or _sha256(resolved) != cycles[digest_field]:
+            raise ValueError(f'{role} receipt content hash mismatch')
+        try:
+            receipt = json.loads(resolved.read_text())
+        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+            raise ValueError(f'{role} receipt is not valid JSON') from error
+        if not isinstance(receipt, dict):
+            raise ValueError(f'{role} receipt must be a JSON object')
+        role_selector = cycles[role + '_role']
+        if receipt.get('schema') == 'saturn-generic-c-result-v1':
+            if receipt.get('status') != 'correct-clean-shutdown' or receipt.get('clean_shutdown') is not True:
+                raise ValueError(f'{role} generic receipt lacks clean correctness and shutdown')
+            target = receipt.get('target_cycles', {}).get(role_selector)
+            elf_hash = receipt.get('variant_elf_sha256', {}).get(role_selector)
+            if not isinstance(target, dict) or type(target.get('raw_cycles')) is not int \
+                    or target['raw_cycles'] != cycles[role + '_cycles']:
+                raise ValueError(f'{role} generic receipt cycles differ from evaluation packet')
+            expected_elf = packet['codegen_delta']['candidate_elf_sha256' if role == 'candidate'
+                                                   else 'baseline_elf_sha256']
+            if elf_hash != expected_elf:
+                raise ValueError(f'{role} generic receipt ELF hash differs from codegen evidence')
+            if not isinstance(receipt.get('workload_id'), str) or not receipt['workload_id'] \
+                    or not isinstance(receipt.get('image_id'), str) or not receipt['image_id'] \
+                    or not isinstance(receipt.get('timing_scope'), str) \
+                    or not receipt['timing_scope'].startswith('microbenchmark target rdcycle'):
+                raise ValueError(f'{role} generic receipt lacks workload, platform, or cycle protocol identity')
+            receipts[role] = {'receipt': receipt, 'identity': {
+                'workload': receipt['workload_id'], 'platform_sha256': receipt['image_id'],
+                'worker_id': receipt.get('worker_id'),
+                'protocol': receipt['timing_scope'], 'role': role_selector}}
+        else:
+            if receipt.get('status') != 'correct' or receipt.get('backend') != 'fpga':
+                raise ValueError(f'{role} receipt is not a correctness-passing target receipt')
+            if receipt.get('workload_invocation_target_cycles') != cycles[role + '_cycles'] \
+                    or type(receipt.get('workload_invocation_target_cycles')) is not int \
+                    or receipt['workload_invocation_target_cycles'] <= 0:
+                raise ValueError(f'{role} receipt workload cycles differ from evaluation packet')
+            identity = receipt.get('identity')
+            if not isinstance(identity, dict) or identity.get('role') != role_selector:
+                raise ValueError(f'{role} receipt role differs from selected role')
+            expected_elf = packet['codegen_delta']['candidate_elf_sha256' if role == 'candidate'
+                                                   else 'baseline_elf_sha256']
+            if receipt.get('executable_sha256') != expected_elf:
+                raise ValueError(f'{role} receipt ELF hash differs from codegen evidence')
+            wrapper_sha = identity.get('cycle_wrapper_sha256')
+            if identity.get('protocol') != CYCLE_PROTOCOL \
+                    or not isinstance(wrapper_sha, str) or re.fullmatch(r'[a-f0-9]{64}', wrapper_sha) is None \
+                    or receipt.get('cycle_wrapper_sha256') != wrapper_sha \
+                    or receipt.get('target_cycle_counter') != 'rdcycle':
+                raise ValueError(f'{role} receipt lacks validated cycle-wrapper protocol identity')
+            receipts[role] = {'receipt': receipt, 'identity': identity}
+    baseline_identity = receipts['baseline']['identity']
+    candidate_identity = receipts['candidate']['identity']
+    for field in ('workload_sha256', 'workload', 'benchmark', 'size', 'input_id',
+                  'platform_sha256', 'worker_id', 'phase', 'protocol', 'cycle_wrapper_sha256'):
+        if field in baseline_identity or field in candidate_identity:
+            if baseline_identity.get(field) != candidate_identity.get(field):
+                raise ValueError(f'paired receipts differ in {field}')
+    if receipts['baseline']['receipt'].get('target_cycle_counter') != \
+            receipts['candidate']['receipt'].get('target_cycle_counter'):
+        # The generic-C schema encodes rdcycle in timing_scope rather than a
+        # separate target_cycle_counter field.
+        generic_pair = all(item['receipt'].get('schema') == 'saturn-generic-c-result-v1'
+                           for item in receipts.values())
+        if not generic_pair:
+            raise ValueError('paired receipts use different target cycle counters')
+    if not isinstance(packet['limitations'], list) or not packet['limitations'] \
+            or any(not isinstance(item, str) or not item.strip() for item in packet['limitations']):
+        raise ValueError('prior evaluation must state measurement limitations')
+    return packet, hashlib.sha256(packet_bytes).hexdigest()
+
+
 def codex_structural_draft(packet: dict, model: str | None = None) -> dict:
     """Ask CHIA Codex for a bounded JSON draft with no tools or filesystem access."""
     from examples.rocket_cost_model.saturn_feedback_proposer import read
@@ -293,8 +447,25 @@ def codex_structural_draft(packet: dict, model: str | None = None) -> dict:
 
 def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
                 model: str, created_at: datetime | None = None,
-                evidence_catalog: list[dict] | None = None) -> dict:
+                evidence_catalog: list[dict] | None = None,
+                outcome: dict | None = None) -> dict:
     evidence_catalog = evidence_catalog or seed['hypothesis']['evidence']
+    if outcome is not None:
+        if not isinstance(draft, dict) or set(draft) != {
+                'prior_prediction_assessment', 'outcome_reasoning', *(
+                    'mechanism', 'claim', 'evidence_indices', 'falsification_conditions',
+                    'known_limits', 'intervention', 'prediction', 'rationale')}:
+            raise ValueError('follow-up draft must assess the prior prediction and justify the next hypothesis')
+        if draft['prior_prediction_assessment'] not in ('confirmed', 'refuted', 'inconclusive'):
+            raise ValueError('prior prediction assessment must be confirmed, refuted, or inconclusive')
+        if not isinstance(draft['outcome_reasoning'], str) or len(draft['outcome_reasoning'].strip()) < 20:
+            raise ValueError('follow-up outcome reasoning is required')
+        reasoning = draft['outcome_reasoning']
+        if '\n' in reasoning or '\r' in reasoning or re.search(
+                r'(?:^|\s)/(?:home|scratch|tmp|mnt|nscratch)/|[A-Za-z]:\\', reasoning):
+            raise ValueError('follow-up outcome reasoning must be a bounded path-free summary')
+        draft = {key: value for key, value in draft.items()
+                 if key not in ('prior_prediction_assessment', 'outcome_reasoning')}
     draft = _validate_draft(draft, len(evidence_catalog))
     created = created_at or datetime.now(timezone.utc)
     created_text = created.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
@@ -336,8 +507,11 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
             'agent_id': 'chia-codex-structural',
             'action': 'drafted a structural cost-model hypothesis',
             'rationale': rationale,
-            'feedback': ('Seed evidence hashes: ' + json.dumps(bindings, sort_keys=True)
-                         + '; prior V3 status: ' + local['status']),
+            'feedback': (('Seed evidence hashes: ' + json.dumps(bindings, sort_keys=True)
+                          + '; prior V3 status: ' + local['status']) if outcome is None else
+                         ('Prior evaluation sha256: ' + outcome['packet_sha256']
+                          + '; prediction assessed ' + outcome['assessment'] + ': '
+                          + outcome['reasoning'])),
             'revision': 'No patch was generated; proposal awaits source review.',
         }],
     }
@@ -372,8 +546,21 @@ def validate_output_dir(path: Path) -> Path:
 
 def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             model: str | None = None,
-            supplemental_evidence_manifest: Path | None = None) -> Path:
-    seed, local, bindings = load_v3_seed(seed_path)
+            supplemental_evidence_manifest: Path | None = None,
+            prior_evaluation_path: Path | None = None) -> Path:
+    outcome = None
+    if prior_evaluation_path is None:
+        seed, local, bindings = load_v3_seed(seed_path)
+    else:
+        seed_path = seed_path.resolve()
+        seed = load_record(seed_path)
+        if seed.get('intervention', {}).get('patch_sha256') is None:
+            raise ValueError('follow-up requires a prior proposal bound to an implemented patch')
+        evaluation, evaluation_hash = load_prior_evaluation(prior_evaluation_path, seed, seed_path)
+        local = {'status': seed['lifecycle']['stage']}
+        bindings = {'prior_proposal_sha256': _sha256(seed_path),
+                    'evaluation_sha256': evaluation_hash}
+        outcome = {'packet': evaluation, 'packet_sha256': evaluation_hash}
     out_dir = validate_output_dir(out_dir)
     evidence_catalog = list(seed['hypothesis']['evidence'])
     packet_artifacts = []
@@ -409,6 +596,16 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             },
         },
     }
+    if outcome is not None:
+        packet['prior_evaluation'] = outcome['packet']
+        packet['prior_prediction'] = seed['prediction']
+        packet['prior_hypothesis'] = seed['hypothesis']
+        packet['output_contract']['fields'] = [
+            'prior_prediction_assessment', 'outcome_reasoning',
+            *packet['output_contract']['fields']]
+        packet['output_contract']['prior_prediction_assessment'] = ['confirmed', 'refuted', 'inconclusive']
+        packet['output_contract']['outcome_reasoning'] = (
+            'Explain how the evaluation supports the assessment and why the next hypothesis follows.')
     if supplemental_evidence_manifest is not None:
         packet['supplemental_evidence'] = {
             'artifacts': packet_artifacts,
@@ -424,7 +621,9 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
         )
     draft = generate(packet, selected_model)
     record = make_record(seed, local, bindings, draft, selected_model,
-                         evidence_catalog=evidence_catalog)
+                         evidence_catalog=evidence_catalog,
+                         outcome=({**outcome, 'assessment': draft.get('prior_prediction_assessment'),
+                                   'reasoning': draft.get('outcome_reasoning')} if outcome else None))
     out_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     if out_dir.stat().st_mode & 0o077:
         raise PermissionError('structural proposal output directory must be private (mode 0700)')
@@ -459,9 +658,12 @@ def main() -> None:
     parser.add_argument(
         '--supplemental-evidence-manifest', type=Path,
         help='Optional repo-relative, SHA-256-bound characterization evidence manifest')
+    parser.add_argument('--prior-evaluation', type=Path,
+                        help='Hash-bound evaluation packet for a reviewed prior proposal')
     args = parser.parse_args()
     result = propose(args.seed_record, args.out_dir, model=args.model,
-                     supplemental_evidence_manifest=args.supplemental_evidence_manifest)
+                     supplemental_evidence_manifest=args.supplemental_evidence_manifest,
+                     prior_evaluation_path=args.prior_evaluation)
     print(result)
 
 

@@ -11,9 +11,15 @@
     "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aa2be473266e90df59d0ad72334b9a8",
     "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
     "flags": [
-      "-O3", "-ffast-math", "-march=rv64gcv_zvbb", "-mabi=lp64d",
-      "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable",
-      "-DUSE_CYCLE", "-DPREFAULT", "-DTSVC_ITERATIONS=10",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DTSVC_ITERATIONS=10",
       "-DTSVC_S116_DIAGNOSTIC_INPUT"
     ],
     "profile_parameters": {
@@ -102,5 +108,152 @@
     "Upstream supplies an explicit RVV s2102_ref using contiguous row clears plus strided diagonal stores, so the later kernel-level comparison can include a legal alternative with different loop organization.",
     "Coefficient 0 is a sensitivity endpoint, not a hardware-justified recommendation. The existing stride-176 hardware result warns that vectorizing strided stores can be slower; s2102 must be correctness-checked and measured before selecting a profile.",
     "No runtime correctness, target cycles, application performance, or cost-unit calibration is established by this local compile screen."
-  ]
+  ],
+  "assembly_replay": {
+    "status": "compile-only; no runtime correctness or target timing",
+    "source_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "compiler_xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "raw_artifact_manifest_sha256": "f32e99d17ef4fe47af9834f6425088e00a1ac216d02cdf49d6167b55d912926b",
+    "raw_artifacts_preserved_outside_git": true,
+    "common_flags": [
+      "-O3",
+      "-DSIMULATOR",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=<case>",
+      "-mrvv-vector-bits=scalable",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DTSVC_ITERATIONS=10",
+      "-DTSVC_S116_DIAGNOSTIC_INPUT",
+      "-fdump-tree-vect-details",
+      "-fopt-info-vec-all",
+      "-S"
+    ],
+    "kernel": "s2102 source loop at tsvc.c:2261; 256 FP32 stores, 1024-byte stride; diagonal FP32 store remains scalar",
+    "cases": [
+      {
+        "case": "stock_rocket",
+        "tune": "rocket",
+        "request": null,
+        "issue": null,
+        "vector_body_cost": 5,
+        "scalar_iteration_cost": 1,
+        "vector_factor": 4,
+        "threshold": null,
+        "decision": "scalar; cost 5 >= VF 4",
+        "assembly_sha256": "3cf714078c6c4bb62fa17d9825afee730de89c12a192b00d7024e9d47cf413c8",
+        "s2102_assembly_sha256": "3c565c5216dcd500402b8fb741c2381fb08e84d756eec5b4b772fcc8e3219fda",
+        "instructions": {
+          "vsse32_v": 0,
+          "scalar_sw": 1,
+          "scalar_fsw": 1,
+          "vsetvli": 0
+        }
+      },
+      {
+        "case": "saturn_req0_issue0",
+        "tune": "saturn-refv256d128",
+        "request": 0,
+        "issue": 0,
+        "vector_body_cost": 1,
+        "scalar_iteration_cost": 1,
+        "vector_factor": 8,
+        "threshold": 7,
+        "decision": "strided vector store",
+        "assembly_sha256": "825a05325a64c9250fa6e1a9bee6b9a5924ce916463d31bfae9bdd66e4b1cae3",
+        "s2102_assembly_sha256": "93b1c8d7a28a887e3e8d1c749032438f52271e7cec7b0e71642400b29ecad1fa",
+        "instructions": {
+          "vsse32_v": 1,
+          "scalar_sw": 0,
+          "scalar_fsw": 1,
+          "vsetvli": 3
+        }
+      },
+      {
+        "case": "saturn_req1_issue0",
+        "tune": "saturn-refv256d128",
+        "request": 1,
+        "issue": 0,
+        "vector_body_cost": 9,
+        "scalar_iteration_cost": 1,
+        "vector_factor": 8,
+        "threshold": null,
+        "decision": "scalar; cost 9 >= VF 8",
+        "assembly_sha256": "100f209d51d9ecb9a528d1c02fd954565fcbb409ef76fad60b3e678a32da8a92",
+        "s2102_assembly_sha256": "9fbbdb8ce2e1aff20f41294ccbb025ec19b168de4ac015963c218e109ff85a3d",
+        "instructions": {
+          "vsse32_v": 0,
+          "scalar_sw": 1,
+          "scalar_fsw": 1,
+          "vsetvli": 0
+        }
+      },
+      {
+        "case": "saturn_req2_issue0",
+        "tune": "saturn-refv256d128",
+        "request": 2,
+        "issue": 0,
+        "vector_body_cost": 17,
+        "scalar_iteration_cost": 1,
+        "vector_factor": 8,
+        "threshold": null,
+        "decision": "scalar; cost 17 >= VF 8",
+        "assembly_sha256": "ae4543c9e4fb1b921c1eb981582c335cf781a7f084bee29a143a2b7fd60898a6",
+        "s2102_assembly_sha256": "fcaaeff0dd7203511a6f2290456d200e309da17687d994e762005afac558b49b",
+        "instructions": {
+          "vsse32_v": 0,
+          "scalar_sw": 1,
+          "scalar_fsw": 1,
+          "vsetvli": 0
+        }
+      },
+      {
+        "case": "saturn_req0_issue1",
+        "tune": "saturn-refv256d128",
+        "request": 0,
+        "issue": 1,
+        "vector_body_cost": 2,
+        "scalar_iteration_cost": 1,
+        "vector_factor": 8,
+        "threshold": 8,
+        "decision": "strided vector store; function assembly identical to req0/issue0",
+        "assembly_sha256": "825a05325a64c9250fa6e1a9bee6b9a5924ce916463d31bfae9bdd66e4b1cae3",
+        "s2102_assembly_sha256": "93b1c8d7a28a887e3e8d1c749032438f52271e7cec7b0e71642400b29ecad1fa",
+        "instructions": {
+          "vsse32_v": 1,
+          "scalar_sw": 0,
+          "scalar_fsw": 1,
+          "vsetvli": 3
+        }
+      },
+      {
+        "case": "saturn_req0_issue7",
+        "tune": "saturn-refv256d128",
+        "request": 0,
+        "issue": 7,
+        "vector_body_cost": 8,
+        "scalar_iteration_cost": 1,
+        "vector_factor": 8,
+        "threshold": null,
+        "decision": "scalar; function assembly identical to req1/issue0",
+        "assembly_sha256": "100f209d51d9ecb9a528d1c02fd954565fcbb409ef76fad60b3e678a32da8a92",
+        "s2102_assembly_sha256": "9fbbdb8ce2e1aff20f41294ccbb025ec19b168de4ac015963c218e109ff85a3d",
+        "instructions": {
+          "vsse32_v": 0,
+          "scalar_sw": 1,
+          "scalar_fsw": 1,
+          "vsetvli": 0
+        }
+      }
+    ],
+    "interpretation": [
+      "Exact source and compiler replay confirms the request-cost boundary in generated s2102 assembly: cost 0 emits one vsse32.v; cost 1 and 2 emit scalar sw.",
+      "The issue-cost sweep is independently visible in GCC traces: issue=1 raises vector body cost from 1 to 2 and threshold 7 to 8 without changing s2102 assembly; issue=7 reaches cost 8 and matches the scalar request=1 assembly.",
+      "Stock Rocket costs vector body 5 against VF4 and also keeps scalar code.",
+      "These compile-only results reproduce a decision, not runtime correctness or a Saturn performance win."
+    ],
+    "raw_artifact_manifest_excludes_failed_preliminary_compile": true
+  }
 }
