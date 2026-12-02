@@ -10,6 +10,42 @@ technical roadmap.
 
 ## Source of truth
 
+### Latest update (Dec 2, 2026, 21:18 UTC)
+
+The overarching research goal remains active; the DIV/REM pilot is an intermediate
+result only.
+
+- Canonical worktree: `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, HEAD `07d3df73a`. The tree was
+  clean at resume. Do not use the dirty `/scratch/trazzaque/Corey` repository
+  as the canonical edit tree.
+- The successful generic-C path remains the current known-good guest route.
+  Fresh manager admission is not yet restored: a read-only preflight through the
+  available manager-side `saturn_spec` verifier rejected the hardware source
+  status before dispatch. This must be resolved without relaxing source checks.
+  The exact manager SSH form remains
+  `ssh -i ~/.ssh/saturn-manager.pem -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes ubuntu@34.200.34.20`.
+- Latest recorded stage-specific postflights found worker 1 idle at 20:02 UTC
+  and worker 2 idle at 20:21 UTC; these are not fresh admissions. No dispatch
+  until the designated hardware coordinator obtains a current passing preflight.
+- Focused assignments: `hardware_vls_pilot` owns the source-status diagnosis,
+  fresh preflight, cycle-counter validation, and (only after admission) one
+  correctness-gated DIV/REM repeat plus the element=4/larger-trip-count batch;
+  `intdiv_gcc_trace` analyzes the actual target/compiler/assembly differences
+  and falsifiable hypotheses; `adaptive_chia_review` reviews the target outcome
+  and proposes a substantive evidence-grounded CHIA model revision. Only the
+  hardware coordinator may dispatch. The coordinator leaves the second worker
+  unused unless a separately admitted independent experiment is ready.
+- Next sequence after admission: counter semantics control; repeat baseline and
+  element=3; test N=8 e32 single-DIV element=4 plus a larger held-out trip count;
+  then evaluate existing VLS/VLA, memory and reduction candidates through the
+  same generic-C path. TSVC batch evaluation follows after per-kernel timing and
+  correctness are verified. Do not retry consumed stages or rebuild the
+  accepted image/driver/bootbinary/base rootfs.
+- Storage snapshot at this update: `/scratch` has about 33 GiB available and
+  Home about 3.8 GiB. Preserve existing builds and results; put new large
+  private artifacts on scratch and avoid redundant compiler builds.
+
 ### Latest update (Dec 2, 2026, 20:51 UTC)
 
 - The generic-C lane now has a successful end-to-end hardware smoke on worker 1
