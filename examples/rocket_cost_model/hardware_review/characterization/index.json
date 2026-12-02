@@ -124,6 +124,32 @@
       "local_gcc_candidate": "candidates/saturn-indexed-memory-split-v1/",
       "local_candidate_status": "matched synthetic/NAB QEMU checks and official SPEC test harness validation passed; flattened full-candidate manifest absent; no FireSim candidate timing",
       "spec_harness_receipt": "candidates/saturn-indexed-memory-split-v1/spec-harness-validation.json"
+    },
+    {
+      "id": "stride176-compiler-v1",
+      "status": "partial-target-result-correct-scalar-and-x1-rocket-failed",
+      "summary": "stride176-compiler-v1/summary.json",
+      "summary_sha256": "871f278b0567092bad214b67523c21c2dff9e26e60219923df1d960aefe4fac0",
+      "readme": "stride176-compiler-v1/README.md",
+      "characterized": [
+        "same-compiler scalar/Rocket/Saturn x1 compiler decisions at trip counts 1/2/4/8/16",
+        "actual target rdcycle for scalar and Saturn x1 roles",
+        "176-byte FP32 direct-strided load/add/store"
+      ],
+      "correctness": {
+        "scalar_valid_rows": 35,
+        "saturn_x1_valid_rows": 35,
+        "rocket_valid_rows": 0,
+        "rocket_failure": "N=16 trial 5; role status 2 and only 33/35 rows"
+      },
+      "decision_use": "Exploratory hardware feedback: Saturn x1 vectorized N=8 and N=16 and had higher median raw cycles/call than the scalar/x2-identical ELF. This is not application performance or a calibrated GCC cost unit.",
+      "limits": [
+        "one target run; seven within-run repeats, no cross-run variability estimate",
+        "counter semantics not independently verified",
+        "whole three-role task failed; incomplete Rocket measurements excluded",
+        "hot microkernel and raw cycles include call/sink overhead",
+        "raw UART, manager console, and FireSim logs remain private"
+      ]
     }
   ]
 }

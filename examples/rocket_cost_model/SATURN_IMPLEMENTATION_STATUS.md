@@ -7,6 +7,27 @@ storage; this report records only sanitized identities and aggregate findings.
 
 ## Current progress: December 1, 2026
 
+## Stride-176 compiler decision / FireSim pilot
+
+The same-compiler fixed-trip screen and target pilot are complete. At trip
+counts 1, 2, 4, 8, and 16, Saturn x1 emits scalar code through N=4 and RVV at
+N=8/16; the direct-strided x2 profile stays scalar and its ELF is byte-identical
+to the scalar control. Rocket-tuned GCC emits RVV only at N=16.
+
+On the accepted VLEN256/DLEN128 image, one FireSim run produced 35 valid rows
+each for scalar and Saturn x1. Their median raw `rdcycle` per call was 39.006
+vs. 109.020 at N=8 (+179.5% for x1) and 73.006 vs. 160.538 at N=16 (+119.9%).
+The x1 RVV choices were slower in this hot 176-byte-stride microkernel. This is
+useful preliminary feedback for the x1/x2 profitability boundary, not an
+application result or a calibrated coefficient. Seven trials occurred inside
+one boot; cycle semantics have not been independently certified. The raw
+three-role task failed overall because Rocket exited status 2 at N=16, trial 5
+after 33/35 rows. Those partial Rocket rows are excluded, and no retry was
+performed. The guest had one successful UART completion, clean shutdown, a
+passing VLEN256 probe, and idle worker postflight. See
+[`hardware_review/characterization/stride176-compiler-v1/`](hardware_review/characterization/stride176-compiler-v1/)
+for sanitized measurements; raw logs remain private.
+
 ## TSVC-RVV workload transition audit and smoke preparation
 
 An independent source audit examined upstream

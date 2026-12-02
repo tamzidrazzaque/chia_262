@@ -1,0 +1,102 @@
+{
+  "schema": "saturn-stride176-compiler-target-result-v1",
+  "status": "partial-target-result-correct-scalar-and-x1-rocket-failed",
+  "target": {
+    "configuration": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "worker_id": "i-06397d31ea48ce801"
+  },
+  "provenance": {
+    "workload_id": "memory-stride176-cycle-v1",
+    "stage_plan_sha256": "11a9004f5f120cd2a1db090d5446c998c7bc52ec8c5642719e44f37d3c49a735",
+    "capture_manifest_sha256": "77b49444a642db00abc3a10612d53e1612b4921ee823f290fd09c1b724f704da",
+    "manifest_sha256": "6fabcce7370775445ee98a8e62ce8f42cb222ebfb13be4c8ed1c9967ddb34a72",
+    "source_sha256": {
+      "fixed_strided_boundary.c": "286b3df792e69ede1738cb7e9c2c83abbf247608699c179f171e6d8961b81f05",
+      "cycle_boundary_main.c": "985d662bf5e69f7a53f76db2307cc16b1865e009ac91bfd8614c09c2f77fa321",
+      "same_compiler_profile_screen.json": "00891cc3aeeac90852b4eb32ae3449ed3bb5c8715d1f181154cf14200781efba"
+    },
+    "elf_sha256": {
+      "scalar_and_x2_exact": "db1e2edc417d9dbcd3d70151135ecf248110e4fe1dce0efc968201af669e9900",
+      "rocket": "b247e52bb0c9bb73e8e125471a365429a2c1cbdb15a25c27f07328cc1f83989a",
+      "saturn_x1": "e042c479fc8f8e427a0ee1942d23653411cce50a5da0f7aeacde0be6b9ffecc3"
+    },
+    "captured_stdout_sha256": {
+      "scalar": "d9702c20211c321d109ed17500c52c734c814829e536ace2cf5f1ec23216581d",
+      "rocket": "56cc9f71354469718421cfc521cdcdb8b40ba38043d681375e94eb5f6dc66293",
+      "saturn_x1": "ff2be242805da7ec327f95fce9fd22819a7568e6f7978ab775ff7585b8d3843c"
+    }
+  },
+  "measurement": {
+    "counter": "rdcycle",
+    "raw_cycles_primary": true,
+    "cycle_counter_semantics_independently_verified": false,
+    "calls_per_sample": 4096,
+    "trials_per_trip_count": 7,
+    "trip_counts": [1, 2, 4, 8, 16],
+    "metric": "raw target cycles per kernel call; call loop, call overhead, sink load/add, and function body are included",
+    "adjusted_cycles": "no-op-subtracted diagnostic only; not used for primary comparisons",
+    "target_task_runs": 1,
+    "repeat_scope": "seven alternating raw/control trials within one FireSim run"
+  },
+  "correctness_and_collection": {
+    "rvv_probe": "passed; VLEN=256",
+    "uart_pass_count": 1,
+    "clean_shutdown": true,
+    "postflight_idle": true,
+    "scalar_status": 0,
+    "scalar_valid_rows": 35,
+    "saturn_x1_status": 0,
+    "saturn_x1_valid_rows": 35,
+    "rocket_status": 2,
+    "rocket_rows_before_failure": 33,
+    "rocket_first_failure": "n=16, trial=5; harness reported correctness or cycle failure",
+    "job_status": 1,
+    "collection_status": 1,
+    "full_three_role_comparison_valid": false,
+    "retry_performed": false
+  },
+  "roles": {
+    "scalar_and_x2_exact": {
+      "codegen": "scalar for all tested trip counts; x2 exact ELF is byte-identical to scalar",
+      "rows": [
+        {"n": 1, "median_raw_cycles_per_call": 19.006, "min": 19.006, "max": 19.017, "median_adjusted_diagnostic": 6.001},
+        {"n": 2, "median_raw_cycles_per_call": 21.006, "min": 21.006, "max": 21.007, "median_adjusted_diagnostic": 8.001},
+        {"n": 4, "median_raw_cycles_per_call": 27.006, "min": 27.006, "max": 38.615, "median_adjusted_diagnostic": 14.001},
+        {"n": 8, "median_raw_cycles_per_call": 39.006, "min": 39.006, "max": 39.006, "median_adjusted_diagnostic": 26.001},
+        {"n": 16, "median_raw_cycles_per_call": 73.006, "min": 73.006, "max": 84.552, "median_adjusted_diagnostic": 60.001}
+      ]
+    },
+    "saturn_x1": {
+      "codegen": "scalar for n=1,2,4; RVV for n=8,16",
+      "rows": [
+        {"n": 1, "median_raw_cycles_per_call": 19.006, "min": 19.006, "max": 19.013, "median_adjusted_diagnostic": 5.999},
+        {"n": 2, "median_raw_cycles_per_call": 21.006, "min": 21.006, "max": 21.007, "median_adjusted_diagnostic": 8.0},
+        {"n": 4, "median_raw_cycles_per_call": 27.006, "min": 27.006, "max": 39.907, "median_adjusted_diagnostic": 14.0},
+        {"n": 8, "median_raw_cycles_per_call": 109.02, "min": 109.02, "max": 120.373, "median_adjusted_diagnostic": 96.013},
+        {"n": 16, "median_raw_cycles_per_call": 160.538, "min": 160.036, "max": 169.204, "median_adjusted_diagnostic": 147.531}
+      ]
+    },
+    "rocket": {
+      "codegen": "scalar for n=1,2,4,8; RVV for n=16",
+      "usable_timing_rows": 0,
+      "exclusion": "the role exited before all 35 rows; do not use partial data"
+    }
+  },
+  "pairwise_readout": {
+    "n8_saturn_x1_vs_scalar_percent_more_raw_cycles": 179.495,
+    "n16_saturn_x1_vs_scalar_percent_more_raw_cycles": 119.897,
+    "interpretation": "In this one-run hot 176-byte-stride kernel, the x1 cost profile's RVV choices at n=8 and n=16 were slower than the scalar/x2-identical executable. This is preliminary hardware feedback, not an application result, confirmed speedup/regression, or GCC-cost-unit calibration."
+  },
+  "limits": [
+    "one target run; seven within-run trials do not establish cross-run repeatability",
+    "the whole three-role task failed because Rocket did not complete all cases",
+    "raw cycles include call loop and sink overhead; control subtraction is diagnostic only",
+    "cycle counter semantics have not been independently certified",
+    "hot fixed-address synthetic kernel; no inference about full NAB performance",
+    "raw manager, UART, and FireSim logs remain private"
+  ]
+}

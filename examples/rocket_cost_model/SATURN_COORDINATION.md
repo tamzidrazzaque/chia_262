@@ -52,7 +52,7 @@ needed by an active experiment.
 
 | Workstream | Status | Next gate |
 |---|---|---|
-| Memory C autovectorization kernels | Local correctness passed: 60/60 runtime-count cases and 4/4 fixed-trip checkers. The matched profile-interface GCC screen passed QEMU for scalar, Rocket, Saturn x1, issue-only and x2. At stride 176, x1 selects RVV at N=8/16; Rocket at N=16; x2 remains scalar; issue-only is byte-identical to Rocket. Only three distinct ELFs exist. | Complete fixed-contract review and run one actual FireSim `rdcycle` pilot on the three distinct ELFs. |
+| Memory C autovectorization kernels | Local correctness passed: 60/60 runtime-count cases and 4/4 fixed-trip checkers. The matched profile-interface GCC screen passed QEMU for scalar, Rocket, Saturn x1, issue-only and x2. At stride 176, x1 selects RVV at N=8/16; Rocket at N=16; x2 remains scalar; issue-only is byte-identical to Rocket. Only three distinct ELFs exist. The single FireSim run produced 35/35 valid rows each for scalar and Saturn x1; Rocket failed at N=16, trial 5, so its partial data are excluded. Sanitized measurements show x1 median raw cycles/call about 2.79x scalar at N=8 and 2.20x at N=16, one boot only. | Preserve the candidate slowdown as preliminary evidence; use it to guide the next cost sensitivity experiment. Counter semantics and cross-run reproducibility remain open. |
 | Memory cost profile | Three bounded profile coefficients are available through one reusable rebuilt GCC driver/frontend. Existing configured GCC 15.1 tree was incrementally rebuilt; profile tests pass 6/6. Independent review verified charge sites, tune gates, patch and postimage hashes. Same-compiler cost trace and assembly show x1 N=8 vector cost 18 vs scalar iteration cost 3; x2 vector cost 34 and stays scalar. These are GCC cost units, not cycles. | Complete stride-176 target pilot; do not dispatch duplicate issue-only or x2 ELFs. |
 | FP/memory hand-written characterization | Existing direct-assembly measurements are already recorded. Do not repeat equivalent microbenchmarks. Their cycles describe the recorded hot microbenchmarks, not GCC cost units or whole applications. | Reuse measurements to choose targeted compiler-generated cases. |
 | Data-movement C kernels | QEMU correctness passed; stock Rocket/Saturn generated code is identical for the current C kernels. They do not exercise register-only slide/gather operations. | Keep as negative-control evidence; use existing assembly results for slide/gather unless a C compiler decision can be shown to differ. |
@@ -60,10 +60,10 @@ needed by an active experiment.
 | Compiler-kernel mixed suite | Corrected C division check passes QEMU. A matched existing GCC emits different reduction loops: Rocket uses scalable runtime AVL; Saturn uses fixed `e64,m1` AVL=2. GCC trace reports the first Saturn two-lane candidate is not profitable (`vector cost 4 / scalar cost 2 >= VF 2`), then emits a fixed-width SLP fallback. Scalar control now disables loop-to-`memcpy` formation. | Use the new seven-trial, 2,048-call target-cycle probe once the minimal generic intake is independently reviewed. |
 | NAB/MCF application feedback | MCF audit found the prior unalign-cost perturbation produced an ELF identical to its matched no-op build. Its historical cycle deltas are confounded by compiler epoch and are not evidence of a cost-model win. | Keep those results labeled exploratory/no-op. Resume application evaluation only for a hash-bound candidate with an actual codegen change and valid workload-cycle receipt. |
 | NAB x2 admission | Exact x2 ELF and QEMU correctness exist, but official `runcpu`/manager admission is incomplete; concurrent shared SPEC builds and a full licensed-toolchain filesystem were the reported gates. | Recheck shared build/storage state before any official validation. Do not rebuild or substitute the candidate ELF. |
-| FireSim | The exact stride-176 three-ELF bundle and reused rootfs are hash-verified. v001–v004 pre-dispatch preparation issues are preserved. v005 passed wrapper, stage, image, overlay, boot, and fresh-preflight review; two task invocations failed before FireSim dispatch (toolchain activation under `nounset`; then a wrong installed-boot path assumption). v006 corrected the exact installed `common_bootbinary` path binding; wrapper, stage, image, all seven overlay paths, accepted boot hash, and fresh preflight independently passed review. Its guarded infrasetup is now active in FireSim's infrastructure-copy phase; no workload has started. | Let infrasetup finish; inspect its receipt. Refresh idle preflight, then run only the one reviewed stride-176 workload task. Preserve raw logs privately. |
+| FireSim | v006 infrasetup and one guarded workload run completed on the accepted Saturn image. The RVV probe passed at VLEN256; UART had one successful completion and clean shutdown; postflight is idle. Scalar and Saturn x1 each passed 35 rows. Rocket failed at N=16 trial 5 with status 2 and only 33 rows, so the overall three-role comparison is marked failed and Rocket partial rows are excluded. Raw logs remain private; sanitized summaries are in `hardware_review/characterization/stride176-compiler-v1/`. | Do not retry the Rocket case. Keep passing target timing preliminary because cycle-counter semantics are not independently certified. Proceed with the TSVC compatibility pilot when its measurement boundary is audited. |
 | Profiling | Existing workload profiles are not sufficient to assert dynamic hotness for MCF regions. | Use separate diagnostic binaries only when a concrete candidate/application question justifies profiling; preserve performance binaries. |
 | CHIA feedback | Review caught and fixed two missed integration gates: preparation's reference-output digest is now narrowly allowlisted only as a 64-hex hash, and proposal context is sanitized before model submission. Independent review confirmed both fixes; focused recovery/feedback tests pass. | Commit and preserve this integration as prior-work feedback machinery. |
-| Canonical regression tests | Prior recorded run: `299 passed` excluding `test_zstd_guest_archive.py` (environment lacked `ray`). Current system Python directly passed 45 CHIA feedback/recovery tests, 2 compiler diagnostic tests, 5 profile tests and 6 generic adapter tests. | Preserve the missing-`ray` limitation; do not install a dependency just for this pass. |
+| Canonical regression tests | `299 passed` excluding `test_zstd_guest_archive.py` (environment lacked `ray`); focused profile/generic tests pass, including a stride-176 execution-receipt test. | Preserve the missing-`ray` limitation; do not install a dependency just for this pass. |
 
 ## Workload transition
 
@@ -116,11 +116,10 @@ the hardware coordinator may dispatch tasks or alter worker state.
   bounded `rdcycle` harness and QEMU correctness screen; no dispatch.
 - CHIA review (`/root/chia_dirty_review`, completed): confirmed both sanitizer
   fixes and 26 focused tests; no remaining issue.
-- Hardware (`/root/firesim_coordinator`, active): extended the generic C lane
-  to a fixed stride-176 contract, generic task guard, and image verifier. It
-  independently verified v006 and started the single guarded infrasetup; that
-  task is in FireSim's infrastructure-copy phase. It has been told to stop
-  after infrasetup and await fresh preflight and review before workload launch.
+- Hardware (`/root/firesim_coordinator`, completed): extended and verified the
+  generic C lane, then ran one v006 stride-176 task. It preserved the Rocket
+  role failure, validated the scalar and Saturn x1 rows, and verified clean
+  shutdown and worker-idle postflight. No retry was performed.
 - TSVC-RVV (`/root/tsvc_rvv_integration`, completed local pilot preparation):
   audited upstream, built four role ELFs, and compared C loops with intrinsic
   references in a private overlay. No runtime or hardware execution yet. See
@@ -137,12 +136,12 @@ SPEC output root, or FireSim worker.
 
 1. Preserve the completed same-compiler profile GCC boundary screen and exact
    N=1/2/4/8/16 results.
-2. Construct and run the reviewed stride-176 stage after saving a fresh
-   preflight receipt; verify correctness, cycles, shutdown and worker postflight.
-3. Prioritize actual stride-176 target-cycle timing and preserve failures
-   separately. Do not wait for official SPEC admission.
-4. Establish TSVC's accepted Linux ABI and cycle-counter smoke tests, then
-   finalize a small per-kernel pilot and held-out set.
+2. Preserve the partial stride-176 target result and Rocket failure separately;
+   do not rerun without a new falsifiable hypothesis.
+3. Establish TSVC's accepted Linux ABI and cycle-counter smoke tests, audit
+   per-kernel timing boundaries, then run a small pilot and held-out set.
+4. Keep TSVC secondary until its compatibility/cycle gate passes; then make it
+   the primary CHIA calibration workload.
 5. Commit and push reviewed source, tests, profile definitions, summaries, and
    sanitized results. Never add licensed SPEC artifacts or raw private manager
    logs.

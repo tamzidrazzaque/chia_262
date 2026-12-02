@@ -95,6 +95,23 @@ of changed loops easy to interpret. These limits make a controlled loop suite a
 better next development workload, while larger workloads remain reserved for
 later validation.
 
+The matched compiler-generated stride-176 boundary pilot now has an exploratory
+target result. Saturn x1's RVV selections at N=8/16 measured median raw
+`rdcycle` of 109.020/160.538 cycles per call, versus 39.006/73.006 for the
+scalar executable (x2 is byte-identical to scalar); these are +179.5% and
++119.9% in one hot-kernel run. The scalar and Saturn x1 each passed all 35
+rows. Rocket failed at N=16 trial 5, so its partial rows are excluded and the
+full three-role task is marked failed. The worker shut down cleanly and passed
+idle postflight. Counter semantics remain uncertified; this is not an
+application result or calibrated GCC-cost mapping. Details and variability are
+in the sanitized [stride-176 record](hardware_review/characterization/stride176-compiler-v1/README.md).
+
+This result supports investigating the direct-strided cost boundary before
+promoting TSVC. It does not change the workload-transition gate: TSVC becomes
+the primary CHIA calibration workload only after its Linux ABI, per-kernel
+correctness, cycle counter and measurement boundary, and clean shutdown have
+passed on the accepted image.
+
 Pilot the upstream [TSVC-RVV suite](https://github.com/nthu-pllab/tsvc_rvv) at
 commit `70718d5eaf03e8112be95d1f7439f81278f13881`. Preserve its license if
 vendored. First prove its Linux ABI, accepted-image `cycle` counter, per-kernel
