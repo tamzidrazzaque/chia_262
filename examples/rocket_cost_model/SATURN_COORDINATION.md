@@ -12,11 +12,31 @@ technical roadmap.
 
 ### Active checkpoint (Dec 2, 2026)
 
-#### Latest continuation state (12:32 UTC)
+#### Latest continuation state (12:48 UTC)
 
-- Canonical HEAD is `ded0a512a141358a8b1f17003f96d4b4bb2e582d`, pushed to
-  `origin/codex/saturn-cost-model-implementation`; the worktree was clean before
-  this continuation update.
+- Canonical HEAD before this update is `7ec4355` (published on
+  `origin/codex/saturn-cost-model-implementation`); the worktree was clean
+  before the local s114 receipt and documentation edits below.
+- New local s114 coefficient sensitivity is recorded in
+  [`s114-issue-request-sensitivity-20261202.json`](hardware_review/tsvc-rvv-pilot/s114-issue-request-sensitivity-20261202.json).
+  At request=3, issue=3 yields vector-body cost 31 versus scalar iteration
+  cost 4 for the selected estimated VF8 trial; issue=4 raises body cost to 32
+  and GCC rejects at `32/4 >= 8`, changing the final s114 loop from RVV plus
+  scalar fallback to scalar-only. Issue=5 costs 33 but emits the exact same
+  ELF as issue=4. Issue=3 and issue=4 pass the existing full-array QEMU oracle
+  against `s114_ref`; issue=5 correctness is reused only by byte-identical
+  ELF. This is compiler decision/correctness evidence, not hardware timing or
+  evidence that scalar or vector is faster. The parameter may affect other
+  direct-strided e32 sites, so broader translation-unit effects remain open.
+- Private build commands, full dumps, disassembly and QEMU output are
+  preserved at `/scratch/trazzaque/Corey/tsvc-s114-issue-request-sensitivity-20261202-r1/`;
+  hashes are recorded in the JSON. No hardware worker was touched. The last
+  worker availability snapshot remains the 12:18 UTC read-only preflight
+  described below; no newer availability is claimed.
+- The s116, s2102 and stride-176 closure decisions are unchanged. No retry or
+  RTL investigation was performed.
+- The prior coordination snapshot listed `ded0a512a141358a8b1f17003f96d4b4bb2e582d`;
+  the canonical branch has since advanced to `7ec4355` before this update.
 - s116 is closed after reviewed exact-task cleanup; preserve the panic record
   and do not retry or investigate its RTL failure.
 - The sole authorized s2102 retry ended before image creation or FireSim
