@@ -1,0 +1,57 @@
+{
+  "schema": "saturn-chia-structural-proposal-review-v1",
+  "proposal_id": "saturn-struct-20261202t104237z-012babdb",
+  "proposal_sha256": "b637eae740fa13c1d6414567335b8b078fa5a11fdc9bf00ef053a72433bb2",
+  "review_scope": "Novelty and operational meaning of the proposed direct-strided fixed-route plus active-element request representation.",
+  "evidence": {
+    "proposal_input_manifest": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/proposal-evidence-at-call.json",
+    "proposal_input_manifest_sha256": "54e00ede315f8c46d413d3a2e5944972e48d2fa0c09a74b97ae33d0d6153928c",
+    "existing_direct_strided_model": "examples/rocket_cost_model/candidates/saturn-vlen256-direct-strided-split-v1/README.md",
+    "existing_model_summary": "The direct-strided hook already separates a fixed per-vector-body issue record from estimated-lane request records. The request categories replace the scalar-load/store surrogate on the guarded native direct-strided path. At neutral request multiplier, the split preserves the parent's scalar-lane cost.",
+    "already_implemented_candidate": {
+      "candidate_id": "saturn-vlen256-direct-strided-issue-v1 layered on saturn-vlen256-direct-strided-split-v1",
+      "readme_path": "examples/rocket_cost_model/candidates/saturn-vlen256-direct-strided-issue-v1/README.md",
+      "readme_sha256": "0ae24f935d87cb75e177485895f3092d00de8302006cb128a70eae0fbd50258c",
+      "manifest_path": "examples/rocket_cost_model/candidates/saturn-vlen256-direct-strided-issue-v1/manifest.json",
+      "manifest_sha256": "a6fdeea283763479640d2d237a14741f18a93ba1c50f1dc90aa5eb3e2e1f1f05",
+      "issue_patch_sha256": "796925048c5bea5a331675acda9536653826fd99119fbafeb0f80ef962f32fc5",
+      "parent_request_patch_sha256": "535ef2a952dda615f40e4173995a7ff3e3dde4a5409482267583aaaa6f4f90de",
+      "local_validation_path": "examples/rocket_cost_model/candidates/saturn-vlen256-direct-strided-issue-v1/local-validation.json",
+      "local_validation_sha256": "58c1f36420f04f55c56e30649a7a76b4b8f2b56ad31515035641e829295717b7",
+      "neutral_feature_description": "One e32 Saturn-only issue cost per modeled vector-body iteration plus cnunits-scaled direct-strided request cost; request category replaces scalar load/store surrogate on the guarded supported native direct-strided path."
+    },
+    "proposal_input_summary_snapshot": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/proposal-summary-at-call.json",
+    "proposal_input_summary_snapshot_sha256": "fec492d549e0cddbacdc597092544e199720a35124101ae94e9b3a924245a115",
+    "current_receipt_path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/s114-qemu-full-array-correctness.json",
+    "current_receipt_sha256": "00a76af123ed603d03f8194f53f970c9ca702858caaf451b68e7b80e7f44cce1",
+    "current_summary_path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/summary.json",
+    "current_summary_sha256": "9a80bc9d8e4bb8e77b8708772a7e417511e8511311a3fdb7cb1a5ba239e8b239",
+    "current_proposal_manifest_path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/proposal-evidence.json",
+    "current_proposal_manifest_sha256": "7357a40da38f03c981ce10c9f7987d663f71cf272940435575d858f77da2ad4a",
+    "proposal_input_resolved_manifest": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/proposal-evidence-at-call-resolved.json",
+    "proposal_input_resolved_manifest_sha256": "7c259433a6c296083f9c445bdbabf4e8834c01dca15535dbaacbaf9537e200db"
+  },
+  "assessment": {
+    "novelty": "not-established",
+    "reason": "The proposed fixed vector-route term maps to the existing issue-cost record, and its estimated-element demand maps to existing cnunits request-cost records. The proposal does not define a separate GCC cost consumer or algebraically distinct rule. Relative to its declared V3 parent it would be a structural addition, but that exact structure already exists in the project direct-strided issue-v1 candidate layered over the request-cost split. Implementing it as stated would duplicate existing controls. The CHIA evidence manifest omitted that prototype, so this is a rediscovery under incomplete proposal context.",
+    "terminology_correction": "Use estimated compiler lanes (GCC cnunits), not active elements: this cost site does not know runtime VL or mask population.",
+    "double_charge_risk": "Do not layer a new route/request charge on top of the current direct-strided categories or scalar-lane surrogate. The existing hook replaces that surrogate for the guarded native path.",
+    "performance_direction": "unknown; no Saturn timing was collected for s114 or this proposal."
+  },
+  "next_discriminating_local_screen": [
+    "Compare fixed-only, request-only, and combined controls on s114 using the existing GCC VECT cost records and normalized assembly.",
+    "Include a contiguous or indexed negative control to verify path scope.",
+    "Include a second element width or trip-count shape and record cnunits, VF, profitability thresholds, and selected code.",
+    "Reject novelty if the proposed rule reduces algebraically to existing issue/request coefficients or changes no reachable cost consumer."
+  ],
+  "decision": "Do not implement this proposal as a new structural model or count it as a proposal-to-measurement-to-feedback iteration. Preserve the output and critique as CHIA process evidence. Before the next CHIA proposal, provide the active direct-strided candidate and parameter-interface records and require an explicit comparison against already implemented mechanisms. A later proposal must predict a distinct GCC decision and identify a separately reachable cost consumer before implementation.",
+  "limitations": [
+    "This is a model/code-path novelty review, not an independent target performance review.",
+    "The input proposal was generated by CHIA and stored privately; this sanitized record preserves its hash and conclusion, not the private raw output.",
+    "The novelty miss may reflect incomplete proposal context: its evidence manifest did not include the existing direct-strided issue/request prototype.",
+    "The suggested sensitivity screen has not been run.",
+    "The s114 target comparison remains blocked by the exact FireMarshal base-image gate; no worker was dispatched.",
+    "The checked-in correctness receipt was re-serialized after the proposal call without changing its data. The proposal-call manifest and summary snapshots preserve the original input hashes; current summary and manifest bind the current receipt serialization.",
+    "The original proposal-call summary and manifest bytes are preserved as snapshots; the earlier serialized sanitized receipt itself is not recoverable byte-for-byte. Its recorded field values are unchanged in the current re-serialized receipt, but only the current receipt hash is reproducible."
+  ]
+}

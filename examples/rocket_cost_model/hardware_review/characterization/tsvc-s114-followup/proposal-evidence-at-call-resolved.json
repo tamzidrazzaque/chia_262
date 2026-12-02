@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/proposal-summary-at-call.json",
+      "sha256": "fec492d549e0cddbacdc597092544e199720a35124101ae94e9b3a924245a115",
+      "kind": "compiler-dump",
+      "observation": "A real GCC request-cost boundary on TSVC s114 changes the selected loop from an RVV strided-load/contiguous-load/add/store body at costs 1\u20133 to scalar load/add/store at cost 4. Four roles pass a post-BENCH_STOP full-array FNV comparison against the explicit reference under QEMU.",
+      "uncertainty": "No target timing exists. The scalar checksum reduction itself is vectorized differently across roles, and s114 mixes strided and contiguous traffic over a triangular trip-count distribution."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/memory-v1/summary.json",
+      "sha256": "6e9409f2109bb43c88b2ad70abe8e0eb74173b09239ee8047330804dec330add",
+      "kind": "microbenchmark",
+      "observation": "The accepted-image memory suite has direct Saturn VL1/2/4 measurements for contiguous, strided, and indexed RVV memory operations; the record retains correctness-passing raw and control-adjusted cycles.",
+      "uncertainty": "Hot fixed-address measurements from a single boot are not s114 throughput or GCC cost units; they should constrain relative mechanism hypotheses only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/memory-scalar-v1/summary.json",
+      "sha256": "071753b85e1d1ca015b3ea1eea863e84de0c91fd7c6c53d3fac52b3e851b5c28",
+      "kind": "microbenchmark",
+      "observation": "A separate accepted-image scalar-control run measures scalar and vector unit/strided/indexed e64 memory forms under a shared test protocol, showing that scalar and vector requests use distinct target paths.",
+      "uncertainty": "It is a one-boot hot-address screen with subtraction, fence, and single-destination limits; its cycle values must not be substituted for s114 behavior."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/nab-stride176-v1/summary.json",
+      "sha256": "dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa",
+      "kind": "microbenchmark",
+      "observation": "The accepted-image e32 scalar-versus-vector byte-stride screen has a correctness-passing VL1/2/4 result for fixed 176-byte strides; it is closer in element width to s114 than the e64 screen.",
+      "uncertainty": "It uses a much smaller fixed stride and a hot single-destination body; it does not predict the mixed 1024-byte-stride triangular TSVC kernel."
+    }
+  ]
+}

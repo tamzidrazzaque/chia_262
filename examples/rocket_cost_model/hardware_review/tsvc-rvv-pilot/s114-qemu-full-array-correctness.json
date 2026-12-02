@@ -1,0 +1,139 @@
+{
+  "schema": "tsvc-s114-qemu-full-array-correctness-v1",
+  "purpose": "Correctness-only validation of the request-cost code-generation boundary; not hardware timing.",
+  "source": {
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "upstream_tsvc_c_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "upstream_tsvc_ref_c_sha256": "9eb8bc32e1e6d73797b6cf616c47f14e81f84df70c8b989188f778ab1c8510ba",
+    "diagnostic_tsvc_c_sha256": "ec55cd875799141f8ca2aa9cd194e503e2b9305c0d0f68d20be112711fa0d7f0",
+    "diagnostic_common_c_sha256": "8fb2ad50216529c63a67abd2c39e38e646d0c69bfd409db9adc8d04334243e85",
+    "diagnostic_common_h_sha256": "f6822ea1daef4942682bc236fbf0dd2e0dbb4032b0b7588b3b1ced7d4709c2f7",
+    "instrumentation": "A private diagnostic copy hashes all 256x256 aa FP32 bit patterns in row-major byte order after the selected function returns and after BENCH_STOP. Upstream source and uninstrumented candidate artifacts were not modified.",
+    "diff_sha256": {
+      "tsvc_c": "a21d0c1db407283aa450c8cc01396903bc6217641128cdf1b773fe4354aeb75b",
+      "common_c": "47051e18ad1446616d6857302f90788108407a071bed703c00513a60ad824533",
+      "common_h": "2264ff1adc6ecda0d89e12f35e5423d105ebb9030c137b7a4f0ec7e8c9c5cfbd"
+    }
+  },
+  "compiler": {
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-DSIMULATOR",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DTSVC_ITERATIONS=10",
+      "-DTSVC_S116_DIAGNOSTIC_INPUT"
+    ],
+    "issue_cost": 0
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "binary_sha256": "a1faa422a2d6fecefaab7debe3698ed34f0ee0901326346e67c62dc6a3b6fd06",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "seed": 17,
+    "selectors": [
+      "s114",
+      "s114_ref"
+    ],
+    "output_dimensions": [
+      256,
+      256
+    ],
+    "hash": "64-bit FNV-1a over each FP32 element's raw 32-bit value, emitted after BENCH_STOP"
+  },
+  "checks": [
+    {
+      "role": "scalar",
+      "request_cost": null,
+      "role_flags": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "elf_sha256": "3093a99805a5e5d3292205e202e1d95aed430edd3d8ed932b4d3be89e9fd0b06",
+      "build_log_sha256": "b7d782dd0fad869da3917c4c105274555fb0f026252c68ccaca4344283e9f730",
+      "qemu_stdout_sha256": "df094a33db228f506f95068082f17e0d3a769f3eaaadfea2ca76fd9ad933b768",
+      "qemu_exit_status": 0,
+      "s114_aggregate_checksum": "49316.2109",
+      "s114_ref_aggregate_checksum": "49316.2109",
+      "s114_full_array_fnv1a64": "d749dbf1df3a9309",
+      "s114_ref_full_array_fnv1a64": "d749dbf1df3a9309"
+    },
+    {
+      "role": "stock_gcc",
+      "request_cost": null,
+      "role_flags": [
+        "-mtune=rocket"
+      ],
+      "elf_sha256": "d0ebbe3159805197f03df649d8f557757a42f0c064f3facf599b55288cc331a6",
+      "build_log_sha256": "874b971536d9a15088b920fa9b70ec4b7fdca093ceba70ee63f79b6df14cf34a",
+      "qemu_stdout_sha256": "d14be982f68d6698ad4263eae5e942b8e97c9e15243ed331698e6f090a2f50bc",
+      "qemu_exit_status": 0,
+      "s114_aggregate_checksum": "49316.3828",
+      "s114_ref_aggregate_checksum": "49316.3828",
+      "s114_full_array_fnv1a64": "d749dbf1df3a9309",
+      "s114_ref_full_array_fnv1a64": "d749dbf1df3a9309"
+    },
+    {
+      "role": "saturn_request1",
+      "request_cost": 1,
+      "role_flags": [
+        "-mtune=saturn-refv256d128"
+      ],
+      "elf_sha256": "069fa4938911e9dd3c68bc60854c7b7f87f84924483c269677a9c86c3a1de5cb",
+      "build_log_sha256": "bdcf73e17bdcdcced82837fdf4190954d9ce1c472cc8768e42c459b497b13911",
+      "qemu_stdout_sha256": "f3ded12ec93a624ec7ad59013195bf20fa19a10abadbf3bb094debb651f1edca",
+      "qemu_exit_status": 0,
+      "s114_aggregate_checksum": "49316.3828",
+      "s114_ref_aggregate_checksum": "49316.3828",
+      "s114_full_array_fnv1a64": "d749dbf1df3a9309",
+      "s114_ref_full_array_fnv1a64": "d749dbf1df3a9309"
+    },
+    {
+      "role": "saturn_request4",
+      "request_cost": 4,
+      "role_flags": [
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-direct-strided-request-cost=4"
+      ],
+      "elf_sha256": "4e556e6c72cab984cb51e5204b4ca9f2dbd6116b67928f2bdf70256fdddd1fa5",
+      "build_log_sha256": "1310a4e99fed550638d532072a7bbf6a853accac27c977e782cc3ff07e7387f3",
+      "qemu_stdout_sha256": "ca18b3b0db21ad9f1286e9cd4964ec80d6dd9e439e9eaa81ba71e32214c1b734",
+      "qemu_exit_status": 0,
+      "s114_aggregate_checksum": "49316.3828",
+      "s114_ref_aggregate_checksum": "49316.3828",
+      "s114_full_array_fnv1a64": "d749dbf1df3a9309",
+      "s114_ref_full_array_fnv1a64": "d749dbf1df3a9309"
+    }
+  ],
+  "aggregate_checksum_observation": {
+    "scalar": "49316.2109",
+    "stock_gcc": "49316.3828",
+    "saturn_request1": "49316.3828",
+    "saturn_request4": "49316.3828",
+    "explanation": "All roles have the same full-array FNV. Disassembly shows scalar's sum2d checksum routine uses scalar flw/fadd.s while the other three use vector vle32.v/vfadd.vv; the changed checksum is a checksum-reduction-order difference, not an aa output mismatch.",
+    "sum2d_disassembly_sha256": {
+      "scalar": "d659024d94bb70c9ad57d7765db75434a0bf2141f8f359c4a249c9d91e4bcb71",
+      "stock_gcc": "038aba01a3cc572366de6b7e8209449b32dd4ca101bda9347148d37747ffa365",
+      "saturn_request1": "ab5d9c545fd5c417581decf529a6299b289ffbf8331f46ef0b3e5e6b2d02bef2",
+      "saturn_request4": "ac807d10ebb83b7ef857c7ef27804c378928e50090987fb66e004d86e5371530"
+    }
+  },
+  "result": "All four roles (scalar, stock GCC, Saturn request=1 and Saturn request=4) match the explicit s114_ref implementation over the full aa array for seed 17. FNV is the cross-role correctness oracle; the suite's aggregate sum differs because its checksum reduction is compiled differently.",
+  "limits": [
+    "FNV-1a is a compact equality check, not a collision-proof proof.",
+    "This diagnostic build is distinct from the uninstrumented performance candidates.",
+    "QEMU is functional validation only; its instruction counts and emulated cycles are not Saturn performance.",
+    "Do not require equal aggregate TSVC sums across compiler roles for s114; use the post-BENCH_STOP full-array oracle because sum2d itself has different scalar/vector reductions.",
+    "No FireSim worker was dispatched."
+  ]
+}

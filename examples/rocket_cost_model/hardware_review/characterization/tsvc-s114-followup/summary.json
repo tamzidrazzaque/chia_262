@@ -1,0 +1,83 @@
+{
+  "schema": "saturn-tsvc-s114-codegen-qemu-evidence-v1",
+  "experiment_id": "tsvc-s114-direct-strided-request-boundary-v1",
+  "purpose": "Hash-bound local compiler decision and QEMU correctness evidence for selecting a possible Saturn target comparison; no performance result.",
+  "workload": {
+    "suite": "TSVC-RVV",
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "kernel": "s114",
+    "source_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "reference": "s114_ref",
+    "shape": "LEN_2D=256; triangular inner-loop total is 32,640 iterations per complete pass",
+    "memory_ops": "e32 load of aa[j][i] at 1024-byte stride; contiguous e32 load of bb[i][j]; contiguous e32 store to aa[i][j]"
+  },
+  "compiler": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "isa": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vector_semantics": "scalable",
+    "tune_control": "saturn-refv256d128 for request profiles; Rocket tune for stock/scalar controls",
+    "issue_cost": 0,
+    "request_costs": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "codegen": {
+    "request_cost_1_to_3": "GCC emits a vector loop with vsetvli e32,m1; vlse32.v; vle32.v; vfadd.vv; vse32.v. The selected scalable VF estimate is [4,4].",
+    "request_cost_4": "The candidate fails GCC's vector profitability test (vector cost 36, scalar iteration cost 4, VF 8: 36/4 >= 8), so the selected function is scalar flw/flw/fadd.s/fsw.",
+    "stock_gcc": "Stock Rocket-tuned compilation also emits the RVV body, with a scalar path for short inner trips; the Saturn request=1 lowering has a different prologue/fallback decision.",
+    "scalar_control": "Both loop vectorizers disabled; scalar load/add/store loop.",
+    "screen_record": {
+      "path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/s114-direct-strided-codegen-screen.json",
+      "sha256": "7ea37da9e4fa125da6b66369f2320243e1977c40e1cd35c5396980699fc1a530"
+    }
+  },
+  "qemu_correctness": {
+    "record_path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/s114-qemu-full-array-correctness.json",
+    "record_sha256": "00a76af123ed603d03f8194f53f970c9ca702858caaf451b68e7b80e7f44cce1",
+    "seed": 17,
+    "runtime": "QEMU 8.2.2, VLEN256, ELEN64; correctness only",
+    "four_roles": {
+      "scalar": "QEMU exit 0; s114 and s114_ref full-array FNV-1a both d749dbf1df3a9309",
+      "stock_gcc": "QEMU exit 0; s114 and s114_ref full-array FNV-1a both d749dbf1df3a9309",
+      "saturn_request1": "QEMU exit 0; s114 and s114_ref full-array FNV-1a both d749dbf1df3a9309",
+      "saturn_request4": "QEMU exit 0; s114 and s114_ref full-array FNV-1a both d749dbf1df3a9309"
+    },
+    "important_checksum_caveat": "All four roles have identical aa output bits, but TSVC's floating sum checksum is 49316.2109 for the scalar role and 49316.3828 for vector-enabled roles. Disassembly shows the checksum's sum2d uses scalar flw/fadd.s in the scalar build and vector vle32.v/vfadd.vv in the other builds. Cross-role validation must use the full-array oracle, not exact equality of the aggregate sum."
+  },
+  "hardware_context": {
+    "target": "FireSimREFV256D128RocketConfig, VLEN256, DLEN128, accepted AGFI agfi-012e92467d7d2149a",
+    "memory_v1_summary": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/memory-v1/summary.json",
+      "sha256": "6e9409f2109bb43c88b2ad70abe8e0eb74173b09239ee8047330804dec330add"
+    },
+    "scalar_vector_control_summary": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/memory-scalar-v1/summary.json",
+      "sha256": "071753b85e1d1ca015b3ea1eea863e84de0c91fd7c6c53d3fac52b3e851b5c28"
+    },
+    "e32_stride176_summary": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/nab-stride176-v1/summary.json",
+      "sha256": "dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa"
+    },
+    "interpretation_limit": "These existing microbenchmarks establish distinct scalar/vector paths and request behavior, but their cycles are not GCC cost units and do not determine s114's winner. s114 mixes one nonunit load with contiguous load/store and a variable triangular trip count."
+  },
+  "status": {
+    "correctness": "QEMU full-array FNV passed for scalar, stock, Saturn request=1 and request=4 against s114_ref.",
+    "target_performance": "not measured",
+    "hardware_dispatch": "none",
+    "fresh_guest_image": "blocked by the missing exact FireMarshal br.bb66.img artifact and the existing guarded-marshal policy's lack of a buildBaseImage allow path; do not substitute br.7251 or bypass the guard",
+    "next_discriminating_measurement": "If an exact accepted guest build path is reviewed and becomes available, compare stock, Saturn request=1, request=4 and scalar on the same deterministic s114 full-array oracle; report workload-cycle counts, not QEMU counts."
+  },
+  "limits": [
+    "No Saturn timing or performance direction is established.",
+    "FNV-1a hashes every aa FP32 bit but is not collision-proof.",
+    "The request=4 profile is a sensitivity endpoint, not a recommended coefficient.",
+    "QEMU InstCount and emulated cycles are not performance evidence.",
+    "The QEMU diagnostic adds a post-BENCH_STOP full-array hash; diagnostic ELF hashes are distinct from uninstrumented performance candidates."
+  ]
+}
