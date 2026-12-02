@@ -109,6 +109,24 @@ commutative/associative. Its address/register assembly may vary with global
 layout and code size, so only the vectorization report—not byte identity—is used
 as that control.
 
+### Scalar fallback accounting remains asymmetric
+
+Tracing the same pinned GCC 15.1 source found an important limitation in the
+candidate interpretation. `tree-vect-loop.cc::vect_compute_single_scalar_iteration_cost`
+walks the original scalar loop and records each operation as `scalar_stmt`
+with its `stmt_info` (source lines 1669–1737). The RISC-V `costs::add_stmt_cost`
+first obtains the scalar builtin cost, but calls `adjust_stmt_cost` only when a
+`vectype` is present (`config/riscv/riscv-vector-costs.cc:1303–1334`). The
+scalar fallback uses no vector type, so the new TRUNC_DIV/MOD replacement hook
+does not change its scalar DIV/REM charge. Consequently, this patch changes the
+vector alternative while leaving the scalar alternative at GCC's generic
+scalar-statement weight. The observed vectorization boundaries are genuine
+responses to that controlled one-sided experiment, but they do not establish
+an accurate scalar-versus-vector cost ratio. A future calibrated model must
+either add an explicitly traced scalar service term or define the vector term
+relative to this existing scalar baseline. Do not infer which side is
+hardware-faithful from the current threshold crossings.
+
 ## Research decision
 
 Keep this candidate as a sensitivity instrument; do not select a nonzero element

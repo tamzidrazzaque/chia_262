@@ -17,8 +17,11 @@ technical roadmap.
   issue/element profiles pass QEMU. It remains uncalibrated; no nonzero
   coefficient has been selected and historical DIV/REM hardware cycles were
   not converted into GCC cost units. The exact two-file source delta is now
-  preserved at `candidates/saturn-int-divrem-cost-v1/`; this is explicitly a
-  vector-side replacement cost, with scalar-equivalent adjustment still open.
+  preserved at `candidates/saturn-int-divrem-cost-v1/`; it is a vector-side
+  replacement cost. Source tracing confirms the scalar fallback stays at
+  generic `scalar_stmt` weight because the target adjustment is only called
+  with a vector type. The observed profitability boundaries are one-sided
+  sensitivity, not a calibrated scalar/vector cost ratio.
 - A distinct generic-C target-cycle pilot is prepared from the fixed v1 DIV/REM
   kernels. It admits five QEMU-validated, code-distinct static ELFs: scalar
   control, neutral Saturn parent, issue=4, element=2, and element=3. The bundle

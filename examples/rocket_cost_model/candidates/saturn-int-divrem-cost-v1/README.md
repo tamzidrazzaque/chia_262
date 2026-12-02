@@ -34,6 +34,10 @@ screen across e32/e64, DIV/REM, independent pairs, dependent chains, and trip
 counts passes QEMU and identifies actual vectorization/code-shape boundaries.
 Those results justify further target measurement but do not select a
 coefficient. Historical direct-assembly cycles were not mapped into GCC cost
-units. The scalar-equivalent adjustment path has not been established, so this
-candidate should be treated as vector-side costing sensitivity, not a proven
-fair scalar-versus-vector cost calibration.
+units. GCC's scalar-iteration estimator records original operations as
+`scalar_stmt`, while the current target adjustment hook is called only when a
+vector type is present. Thus the scalar DIV/REM alternative retains its generic
+scalar weight. The tested profitability boundaries are real but one-sided;
+this candidate is vector-side cost sensitivity, not a proven fair
+scalar-versus-vector cost calibration. See the source trace in
+[`int-divrem-cost-sensitivity-20261202.md`](../../hardware_review/int-divrem-cost-sensitivity-20261202.md).
