@@ -129,7 +129,7 @@
       "id": "stride176-compiler-v1",
       "status": "partial-target-result-correct-scalar-and-x1-rocket-failed",
       "summary": "stride176-compiler-v1/summary.json",
-      "summary_sha256": "871f278b0567092bad214b67523c21c2dff9e26e60219923df1d960aefe4fac0",
+      "summary_sha256": "d4765fec7d2dfaade0282cebcf8baa2e1b251a1235dc0c44dcb404414ab3dd1c",
       "readme": "stride176-compiler-v1/README.md",
       "characterized": [
         "same-compiler scalar/Rocket/Saturn x1 compiler decisions at trip counts 1/2/4/8/16",

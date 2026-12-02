@@ -6,8 +6,7 @@
     "vlen_bits": 256,
     "dlen_bits": 128,
     "agfi": "agfi-012e92467d7d2149a",
-    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
-    "worker_id": "i-06397d31ea48ce801"
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
   },
   "provenance": {
     "workload_id": "memory-stride176-cycle-v1",
@@ -40,7 +39,9 @@
     "metric": "raw target cycles per kernel call; call loop, call overhead, sink load/add, and function body are included",
     "adjusted_cycles": "no-op-subtracted diagnostic only; not used for primary comparisons",
     "target_task_runs": 1,
-    "repeat_scope": "seven alternating raw/control trials within one FireSim run"
+    "repeat_scope": "seven alternating raw/control trials within one FireSim run",
+    "role_execution_order": ["scalar", "rocket", "saturn_x1"],
+    "cross_role_order_balanced": false
   },
   "correctness_and_collection": {
     "rvv_probe": "passed; VLEN=256",
@@ -93,6 +94,7 @@
   },
   "limits": [
     "one target run; seven within-run trials do not establish cross-run repeatability",
+    "role order was fixed rather than balanced across executables",
     "the whole three-role task failed because Rocket did not complete all cases",
     "raw cycles include call loop and sink overhead; control subtraction is diagnostic only",
     "cycle counter semantics have not been independently certified",

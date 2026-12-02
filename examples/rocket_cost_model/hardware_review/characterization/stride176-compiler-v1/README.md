@@ -49,6 +49,8 @@ hash is identical; no duplicate target run was needed. The small N=1–4
 differences are absent at the reported precision because both code paths remain
 scalar. The N=8/16 measurements show this particular Saturn x1 vector code is
 not profitable for this short, hot, widely strided kernel in this run.
+Executables ran in fixed order (scalar, Rocket, Saturn x1); role order was not
+balanced, which is another reason to treat these as exploratory.
 
 The Rocket-tuned role exited with status 2 at N=16, trial 5 after producing 33
 of 35 rows. Its harness combines sink correctness and nonzero-cycle checks, so
