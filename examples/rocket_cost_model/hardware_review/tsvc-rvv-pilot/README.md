@@ -79,6 +79,10 @@ costs are 1, 9, and 17 against scalar iteration cost 1 and estimated VF 8.
 At request cost 0, GCC reports a profitability threshold of 7. The detailed
 machine-readable record is
 [`s2102-cost-sensitivity.json`](s2102-cost-sensitivity.json).
+On the matched role builds, scalar, stock GCC, and Saturn request-cost=1 all
+use scalar stores; the profitability-bypass build emits a strided vector
+store. The coefficient=0 compile confirms the normal cost model can move this
+decision without disabling legality or changing the ISA.
 
 This is a locally reproduced compiler decision, not a performance result.
 Cost 0 is an intentionally aggressive sensitivity endpoint, not a justified

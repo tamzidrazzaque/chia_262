@@ -36,6 +36,14 @@
     "semantic_relation": "The reference reorders the work relative to s2102 but should leave the same zero matrix with ones on the diagonal before each checksum; this has not yet been runtime-validated on the target.",
     "performance_claim": "none; the intrinsic reference is a comparison point, not assumed Saturn-optimal"
   },
+  "matched_role_codegen": {
+    "scalar": "scalar stores",
+    "stock_gcc": "scalar stores; no RVV opcode in s2102",
+    "saturn_gcc_request_cost_1": "scalar stores; same decision as stock in this loop",
+    "saturn_gcc_request_cost_0": "RVV strided store; only local cost term changed",
+    "profitability_bypass": "RVV strided store; vectorization capability exists even when normal profitability rejects",
+    "explicit_rvv": "upstream s2102_ref exists and reorganizes the algorithm; separate semantic/performance comparison"
+  },
   "screen": [
     {
       "direct_strided_request_cost": 0,
