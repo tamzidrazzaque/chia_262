@@ -51,6 +51,9 @@ TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-fcf973a8af3f06b85aef78c2",
     # Exact stage retained after retry-02 failed before FireSim dispatch.
     "saturn-generic-c-5db4ccb17fb7056291628f8c",
+    # Preserved s2102 sample-002 descriptor; infrasetup failed and the guest
+    # workload was never dispatched. Admit its source status without retrying it.
+    "saturn-generic-c-e17cd238679d890cb1772dae",
 )
 # Exact TSVC stages remain present in the shared FireSim source checkout while
 # other fixed generic-C contracts are staged. Keep these names admitted for

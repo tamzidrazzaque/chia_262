@@ -49,6 +49,7 @@ class GenericCLaneTests(unittest.TestCase):
         prior = adapter.TSVC_RETRY_PRIOR_STAGE_IDS
         active = adapter.TSVC_ACTIVE_STAGE_IDS
         self.assertIn("saturn-generic-c-5db4ccb17fb7056291628f8c", prior)
+        self.assertIn("saturn-generic-c-e17cd238679d890cb1772dae", prior)
         current = "saturn-generic-c-" + "f" * 24
         self.assertEqual(
             adapter.stage_workload_allowlist("tsvc-s116-cycle-v1", current),

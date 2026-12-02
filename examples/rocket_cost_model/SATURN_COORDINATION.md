@@ -10,12 +10,13 @@ technical roadmap.
 
 ## Source of truth
 
-### Latest update (Dec 2, 2026, 16:51 UTC)
+### Latest update (Dec 2, 2026, 17:04 UTC)
 
-- The research goal remains active and broader than VLS. Only VLS hardware
-  evaluation is temporarily blocked. Its prepared local candidate/artifacts and
-  the consumed r5 receipt remain preserved; no retry is authorized by this
-  status update.
+- The research goal remains active and broader than VLS. The prepared local
+  candidate/artifacts and consumed r5 receipt remain preserved. Manager access
+  has been restored through the user-supplied identity; fresh worker-2
+  preflight passes. A new stage is being prepared, with no build or dispatch
+  yet.
 - The earlier `~/.ssh/aws_ec2_id_ed25519` path was absent. The user then supplied
   `~/.ssh/saturn-manager.pem`; the designated coordinator connected using only
   that identity with `IdentitiesOnly=yes`, `BatchMode=yes`, and strict host-key
@@ -36,13 +37,24 @@ technical roadmap.
   The existing v2 arithmetic-boundary intake archive and extracted bundle are
   hash-valid, with both parent/candidate ELFs matching the fixed manifest. The
   consumed r5 stage remains untouched and will not be reused.
-- A fresh stage is not yet created: the pinned worker source contains one
-  untracked generic descriptor `saturn-generic-c-e17cd238679d890cb1772dae`
-  that is absent from the canonical allowlist and from existing stage plans.
-  The preflight explicitly allowed only this descriptor to validate worker
-  idleness/source state. The current stage policy correctly rejects unknown
-  workload state; a bounded provenance check is underway. Do not add it to the
-  allowlist or dispatch until its origin is established. Worker 2 remains idle.
+- The untracked descriptor `saturn-generic-c-e17cd238679d890cb1772dae` is now
+  identified as the preserved s2102 sample-002 failed-infrasetup stage. Its
+  stage plan, all overlay hashes, workload descriptor, and image receipt match;
+  it has no runworkload receipt and is not a successful guest run. The exact ID
+  is added to the bounded retained-stage allowlist with an explicit no-retry
+  comment. No remote file changed. The full 22-test lane suite still passes.
+  The existing arithmetic-boundary v2 bundle is intact and distinct from the
+  consumed r5 stage. A fresh stage-only plan has been created and
+  `verify_stage()` passed. It binds sample 1, image ID
+  `5f675ed8800c27c3e965e14ea98222dd5aee07cb34bb29246708631163c7150e`, the
+  accepted v2 manifest and parent/candidate ELF hashes, and the pinned worker-2
+  FireSim root. Plan SHA-256 is
+  `003f9a2f262de4bf48e1800971a9822f68bc7d383c0a2e28a79d456a60736d50`.
+  The manager wrapper imports its guard from the exact copied `/tmp` package;
+  keep that copy intact through this pilot. No image or runworkload receipt is
+  present yet. The designated coordinator is obtaining fresh preflight and
+  proceeding with the single guarded parent/candidate pilot; no old stage is
+  reused.
 - Independent source reviews are complete for integer DIV/REM, reductions,
   and segmented memory. Reports are
   [`hardware_review/int-divrem-cost-review-20261202.md`](hardware_review/int-divrem-cost-review-20261202.md),
