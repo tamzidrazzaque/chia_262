@@ -29,11 +29,12 @@ technical roadmap.
   The first clean-archive build exposed that the candidate's `riscv.cc` also
   depends on the existing Saturn GCC patch layer. It failed at compile time
   because target-cost enum and hook declarations were absent; it produced no
-  compiler. The corrected source overlays the eight matching existing Saturn
-  baseline files (`target.def`, `target.h`, `targhooks.cc/.h`,
-  `tree-vect-stmts.cc`, `tree-vectorizer.cc/.h`, and `riscv-cores.def`) plus
-  the three hash-pinned DIV/REM candidate files. Files were freshly extracted
-  or copied, not hard-linked. Configure passes with a separately built ISL
+  compiler. The corrected source overlays eight existing Saturn baseline
+  files whose contents differ from the upstream archive (`target.def`,
+  `target.h`, `targhooks.cc/.h`, `tree-vect-stmts.cc`,
+  `tree-vectorizer.cc/.h`, and `riscv-cores.def`) plus the three hash-pinned
+  DIV/REM candidate files. Files were freshly extracted or copied, not
+  hard-linked. Configure passes with a separately built ISL
   0.24 prefix. A fresh `make -j8 all-gcc` is running in
   `/scratch/trazzaque/Corey/gcc-saturn-divrem-clean-20261202/build-fullsource/`;
   no candidate compiler or kernel result exists yet. Leave the old VLS build
@@ -666,3 +667,39 @@ guard or substitute artifacts.
   credentials were mounted and no proposal record was generated. Resume via
   the configured CHIA/Codex environment when available; do not bypass it by
   synthesizing a proposal.
+
+
+#### DIV/REM sensitivity and guest-path comparison (2026-12-02)
+
+- The clean isolated GCC candidate was checked against its known-good parent on
+  the new integer DIV/REM kernel suite. At neutral issue=1/element=0, assembled
+  `.text` is identical for N=2,4,8,16,32,64,128; both compiler variants pass
+  the QEMU output oracle at every N. The 70-profile sensitivity grid (issue
+  0/1/2/4, element 0..4, two combined settings; e32/e64 single DIV/REM,
+  independent pairs, dependent chains, and scalar recurrence) also passes all
+  QEMU checks. This is codegen/correctness evidence only. No coefficient has
+  been selected and no new target timing is claimed. See
+  `hardware_review/int-divrem-cost-sensitivity-20261202.md` and its compact
+  machine-readable record. The complete compiler dumps, assembly, ELFs and
+  QEMU outputs remain on scratch.
+- The hook's tested slope is one estimated 8-lane factor per e32 DIV/REM
+  statement and one 4-lane factor per e64 statement; dependent and independent
+  operations currently receive identical per-statement charges. The scalar
+  quotient recurrence remains non-vectorized due to a non-associative reduction.
+  Follow-up target comparisons should retain single-operation e32/e64 kernels
+  as calibration and independent-pair/dependent-chain kernels as held out. Do
+  not infer cycles or GCC units from each other.
+- A bounded read-only audit compared failed VLS and s116 guests with s2102 and
+  the prior generic-C stride-176 path. The accepted base rootfs, `br-base-bin`,
+  Linux/BusyBox config, initramfs, and AGFI match in the inspected receipts;
+  the task rootfs overlays differ. VLS/s116 panicked before workload dispatch,
+  while s2102 reached its dispatch marker (complete result receipt not found)
+  and generic-C stride-176 executed/captured scalar and Saturn-x1 roles
+  (Rocket control status 2). These records do not isolate the panic cause. All
+  use a 1-GiB rootfs disk size; no guest-RAM-size difference was found. Reuse
+  the exercised generic-C FireMarshal base/entrypoint for future generated
+  kernels when a fresh stage is admitted; do not retry VLS as-is. Details are in
+  `hardware_review/guest-construction-diff-20261202.md`.
+- The read-only hardware agent is complete. No hardware task, image, driver,
+  worker, or descriptor changed during this work. The prior VLS failure remains
+  closed, and all conclusions about its panic are unresolved.
