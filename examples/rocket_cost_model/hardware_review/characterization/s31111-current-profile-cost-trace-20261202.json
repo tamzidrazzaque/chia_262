@@ -1,0 +1,80 @@
+{
+  "schema": "saturn-tsvc-s31111-current-profile-trace-v1",
+  "status": "compile-only-source-exact-no-target-timing",
+  "source": {
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "diagnostic_tsvc_c_sha256": "21ec91fbbc9e087a9b819b27588462ee982751131e8f29fb899cb3118b5df47e",
+    "kernel": "s31111",
+    "helper": "test(real_t *A)",
+    "helper_loop_trip_count": 4,
+    "s31111_outer_iterations": 20000,
+    "test_calls_in_source_body": 8,
+    "input_elements": 32
+  },
+  "compiler": {
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_flags": [
+      "-O3", "-march=rv64gcv_zvbb", "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable", "-ffast-math", "-DUSE_CYCLE",
+      "-DPREFAULT", "-DTSVC_ITERATIONS=10", "-DSIMULATOR"
+    ],
+    "tunes_compared": ["rocket", "saturn-refv256d128"]
+  },
+  "loop_vectorizer_trace": {
+    "source_location": "src/tsvc.c:2328-2330",
+    "first_scalable_mode": "RVVM1SF",
+    "estimated_vf": 4,
+    "reduction_cost_record": {
+      "inside_cost": 0,
+      "prologue_cost": 1,
+      "epilogue_cost": 2,
+      "fold_left_body_record": false,
+      "vec_to_scalar_region": "epilogue"
+    },
+    "cost_breakdown": {
+      "vector_body": 3,
+      "vector_prologue": 4,
+      "vector_epilogue": 4,
+      "scalar_iteration": 2,
+      "calculated_minimum_trip_count": 6
+    },
+    "decision": "Loop vectorization rejected because the known trip count 4 is below the minimum profitable trip count 6. The next scalable candidate at estimated VF2 also rejects, with threshold 8."
+  },
+  "later_codegen": {
+    "helper_test": {
+      "opt_info": "basic block part vectorized using 8 byte vectors",
+      "assembly": [
+        "vsetivli zero,2,e32,mf2",
+        "vle32.v x2", "vle32.v x2", "vfadd.vv",
+        "vfredusum.vs", "vfmv.f.s"
+      ],
+      "rocket_saturn_normalized_instruction_sequences_identical": true,
+      "normalized_sequence_sha256": "feb79f3a021be9936292dc332cd9e1faa41895b98504edeee58c31cbbe007f5a"
+    },
+    "s31111_hot_outer_body": {
+      "opt_info": "basic block part vectorized using 16 byte vectors at source line 2353",
+      "loop_vectorizer_outer_loop": "not vectorized; GCC reports the loop contains function calls/data references that cannot be analyzed",
+      "assembly_effect": "test calls are inlined; the 32 FP32 inputs are processed as 8 e32,m1 vector loads, 7 vector adds, and one vector reduction per outer iteration, followed by the dummy call",
+      "outer_loop_trip_count": 20000,
+      "rocket_saturn_normalized_instruction_sequences_identical": true,
+      "normalized_function_instruction_count": 115,
+      "normalized_sequence_sha256": "6cf26aae132c50dc2c5620628acba404dfd442b9ae615e75185a7d096bcc92a3"
+    }
+  },
+  "interpretation": {
+    "cost_model_implication": "The proposed fold-left loop-body charge has no corresponding body record in this exact s31111 trace. The loop-vectorizer candidate is rejected, while later basic-block SLP/inlining emits the RVV code. A loop-reduction-cost change alone is therefore not shown to control this kernel's final implementation.",
+    "stock_vs_saturn": "The matched Rocket and Saturn s31111 function instruction sequences are identical after local-label normalization. This is a codegen null result, not a timing result.",
+    "correctness": "The existing exact s31111 QEMU oracle remains applicable; this compile-only trace did not execute the binaries.",
+    "hardware": "No FireSim task, cycle measurement, or performance claim."
+  },
+  "raw_private_artifact_hashes": {
+    "saturn_full_translation_unit_assembly_sha256": "808475915a81c06da0034515fddd030ab83973d210050b310341450a2986e1f3",
+    "saturn_vect_dump_sha256": "41baa14a48ccf3e1b4b5b55eedf2e7f4b684d71eae56020929b6726f125b427c",
+    "saturn_opt_info_sha256": "49319903efb289fd2c366878abb27113fa2d54a55ed701006ee9b77793a10748",
+    "rocket_full_translation_unit_assembly_sha256": "6032c6083a8014145736788d708007decaa851b9b55b3f7b8c75665d7768fb93",
+    "rocket_opt_info_sha256": "d132bb468a406a9597512119252d3cd7a1efad8795fbf42862e0d2ea3619db0c",
+    "raw_artifacts_stored_outside_git": true
+  }
+}
