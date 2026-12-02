@@ -152,6 +152,25 @@
     "qemu_limit": "QEMU is used only for functional comparison. Its printed instruction counts and emulated cycle data are excluded from performance evidence.",
     "next_step": "Use this exact GCC boundary as CHIA feedback and compare issue sensitivity on another already-correct direct-strided kernel or a held-out trip/stride. Do not infer a coefficient recommendation or dispatch to hardware without a fresh admissible image/stage and coordinator preflight."
   },
+  "translation_unit_scope_audit": {
+    "method": "Counted direct-strided issue-cost records by nearest GCC loop-analysis function/location in the full tsvc.c vectorizer dump; compared all vectorized/not-vectorized summary lines from the matched issue=3 and issue=4 full-translation-unit opt-info logs.",
+    "distinct_function_loop_sites": 10,
+    "issue_cost_record_occurrences_across_mode_trials": 104,
+    "sites": [
+      {"function": "s2101", "location": "tsvc.c:2238:27", "trace_occurrences": 32},
+      {"function": "s171", "location": "tsvc.c:822:27", "trace_occurrences": 16},
+      {"function": "s1232", "location": "tsvc.c:1169:31", "trace_occurrences": 12},
+      {"function": "s257", "location": "tsvc.c:1644:31", "trace_occurrences": 12},
+      {"function": "s111", "location": "tsvc.c:86:27", "trace_occurrences": 8},
+      {"function": "s2102", "location": "tsvc.c:2261:31", "trace_occurrences": 8},
+      {"function": "s114", "location": "tsvc.c:214:31", "trace_occurrences": 4},
+      {"function": "s1111", "location": "tsvc.c:106:27", "trace_occurrences": 4},
+      {"function": "s1115", "location": "tsvc.c:260:31", "trace_occurrences": 4},
+      {"function": "s128", "location": "tsvc.c:579:27", "trace_occurrences": 4}
+    ],
+    "observed_vectorization_summary_change": "Only s114 changes from 'loop vectorized using variable length vectors' to 'not vectorized: unsupported data-type' in the GCC opt-info summary when issue rises 3 to 4 at request=3.",
+    "limit": "This audits GCC vectorization-summary decisions, not every instruction-level difference across the whole executable. Other loops receive the issue cost; no claim is made that their assembly is all identical. Counts are repeated compiler mode trials, not executed operations."
+  },
   "private_raw_artifacts": {
     "directory": "/scratch/trazzaque/Corey/tsvc-s114-issue-request-sensitivity-20261202-r1",
     "files": [

@@ -26,8 +26,10 @@ technical roadmap.
   ELF as issue=4. Issue=3 and issue=4 pass the existing full-array QEMU oracle
   against `s114_ref`; issue=5 correctness is reused only by byte-identical
   ELF. This is compiler decision/correctness evidence, not hardware timing or
-  evidence that scalar or vector is faster. The parameter may affect other
-  direct-strided e32 sites, so broader translation-unit effects remain open.
+  evidence that scalar or vector is faster. A full vectorizer-trace scope scan
+  finds 104 repeated issue-cost records over 10 function/loop sites; the
+  vectorization-summary diff changes only s114. This does not establish that
+  all other instruction streams are identical, which were not fully audited.
 - Private build commands, full dumps, disassembly and QEMU output are
   preserved at `/scratch/trazzaque/Corey/tsvc-s114-issue-request-sensitivity-20261202-r1/`;
   hashes are recorded in the JSON. No hardware worker was touched. The last
