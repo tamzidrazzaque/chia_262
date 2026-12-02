@@ -265,6 +265,30 @@ the primary CHIA calibration workload only after its Linux ABI, per-kernel
 correctness, cycle counter and measurement boundary, and clean shutdown have
 passed on the accepted image.
 
+A broader disassembly of the existing full-TU screen found that `s1112` has a
+smaller Saturn function body in static instruction counts (176 versus 202 for
+stock), but the steady `e32,m1` loop instruction sequence is the same. With
+VLEN256, its 32,000-element extent is divisible by the eight-lane m1 VLMAX, so
+the differing tail paths are not exercised in the dominant loop. Saved GCC
+traces estimate identical body/prologue/epilogue costs for stock and Saturn;
+both are well beyond the profitability threshold. No independent s1112 runtime
+correctness or target timing receipt exists. Do not prioritize s1112 as a
+performance candidate based on static counts alone. Preserve it as a useful
+screening example that motivates examining hot-loop code and dynamic trip
+counts, not whole-function size.
+
+The existing `s112` screen is a more useful expected-width/tail diagnostic,
+but not a dedicated performance candidate yet. Its descending recurrence
+`a[i+1] = a[i] + b[i]` has a negative-distance anti-dependence preserved by
+the reverse traversal. Stock and Saturn both vectorize the same steady m1
+loop; at VLEN256, the 31,999-element extent leaves a seven-element tail that
+uses an mf2 path and scalar cleanup. GCC's estimated m1/mf2 body costs match,
+while the reported scalar epilogue estimates differ (12 stock versus 28
+Saturn). The static code differences do not change the dominant loop, and no
+runtime correctness or target timing receipt exists. Reuse this case for a
+future expected-width/tail-cost audit or a batched correctness diagnostic;
+prefer a hot-loop codegen change for the next standalone performance slot.
+
 Pilot the upstream [TSVC-RVV suite](https://github.com/nthu-pllab/tsvc_rvv) at
 commit `70718d5eaf03e8112be95d1f7439f81278f13881`. Preserve its license if
 vendored. First prove its Linux ABI, accepted-image `cycle` counter, per-kernel

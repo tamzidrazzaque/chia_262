@@ -273,6 +273,104 @@ class GenericCLaneTests(unittest.TestCase):
             with self.subTest(alter=alter), self.assertRaisesRegex(ValueError, "fixed"):
                 adapter.validate_manifest(changed)
 
+    def test_s31111_fixed_contract_keeps_intrinsic_as_unique_elf_alias(self):
+        manifest = adapter.fixed_manifest("tsvc-s31111-cycle-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {
+            "scalar", "stock_gcc", "saturn_gcc", "profitability_bypass",
+            "intrinsic_reference"})
+        self.assertEqual(len({v["path"] for v in manifest["variants"].values()}), 4)
+        intrinsic = manifest["variants"]["intrinsic_reference"]
+        saturn = manifest["variants"]["saturn_gcc"]
+        self.assertEqual(intrinsic["path"], saturn["path"])
+        self.assertEqual(intrinsic["elf_sha256"], saturn["elf_sha256"])
+        self.assertEqual(intrinsic["alias_of"], "saturn_gcc")
+        runner = adapter._runner({"workload_id": manifest["workload_id"]})
+        self.assertEqual(runner.count("./program s31111 --init_mode=custom_seed=17"), 4)
+        self.assertEqual(runner.count("./program s31111_ref --init_mode=custom_seed=17"), 1)
+
+    def test_s31111_stdout_requires_two_exact_oracles_and_one_timing_row(self):
+        manifest = adapter.fixed_manifest("tsvc-s31111-cycle-v1")
+        expected = "S31111_ORACLE result_bits=4205e000 expected_bits=4205e000 input_fnv64=a7e1574711afa3a1"
+
+        def stdout(selector="s31111", cycles="123456", checksum="16063.9346",
+                   hex_checksum="0x1.f5ff7ap+13", first=None, second=None, extra=""):
+            if first is None:
+                first = selector + " | " + expected
+            if second is None:
+                second = expected
+            return (first + "\n" + second + "\n" + cycles + " | " + checksum
+                    + " | " + hex_checksum + "\n" + extra)
+
+        parsed = adapter.validate_cycle_stdout(stdout(), manifest)
+        self.assertEqual(parsed["raw_cycles"], 123456)
+        self.assertEqual(parsed["oracle_record_count"], 2)
+        self.assertEqual(parsed["oracle_result_bits"], "4205e000")
+        intrinsic = adapter.validate_cycle_stdout(stdout(selector="s31111_ref"), manifest,
+                                                  selector="s31111_ref")
+        self.assertEqual(intrinsic["selector"], "s31111_ref")
+
+        invalid = (
+            stdout(second=""),
+            stdout(extra=expected + "\n"),
+            stdout(first="s31111 | S31111_ORACLE result_bits=4205e001 expected_bits=4205e000 input_fnv64=a7e1574711afa3a1"),
+            stdout(second="S31111_ORACLE result_bits=4205e000 expected_bits=4205e000 input_fnv64=0000000000000000"),
+            stdout(selector="s000"),
+            stdout(cycles="0"),
+            stdout(cycles="nan"),
+            stdout(checksum="nan"),
+            stdout(hex_checksum="0x1.0p+0"),
+            stdout(extra="123457 | 16063.9346 | 0x1.f5ff7ap+13\n"),
+        )
+        for text in invalid:
+            with self.subTest(stdout=text), self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(text, manifest)
+
+        changed = json.loads(json.dumps(manifest))
+        changed["correctness"]["expected_result_bits"] = "00000000"
+        with self.assertRaisesRegex(ValueError, "fixed"):
+            adapter.validate_manifest(changed)
+
+    def test_s31111_guest_result_validates_five_roles_and_oracles(self):
+        manifest = adapter.fixed_manifest("tsvc-s31111-cycle-v1")
+        oracle = "S31111_ORACLE result_bits=4205e000 expected_bits=4205e000 input_fnv64=a7e1574711afa3a1"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            identity = {"workload_id": manifest["workload_id"], "sample": 0}
+            (root / "identity.json").write_text(json.dumps(identity))
+            (root / "job.status").write_text("0\n")
+            (root / "collection.status").write_text("0\n")
+            (root / "cpuinfo.txt").write_text("processor : 0\n")
+            (root / "uname.txt").write_text("Linux test\n")
+            (root / "variants").mkdir()
+            for index, (role, variant) in enumerate(manifest["variants"].items()):
+                result = root / "variants"
+                (result / (role + ".status")).write_text("0\n")
+                (result / (role + ".elf.sha256")).write_text(variant["elf_sha256"] + "  program\n")
+                selector = variant["selector"]
+                stdout = (selector + " | " + oracle + "\n" + oracle + "\n"
+                          + str(1000 + index) + " | 16063.9346 | 0x1.f5ff7ap+13\n")
+                (result / (role + ".stdout")).write_text(stdout)
+            (root / "probe.txt").write_text("RVV probe passed\n")
+            (root / "probe.sha256").write_text("a" * 64 + "  rvv-probe\n")
+            parsed = adapter.validate_guest_result(root, identity)
+            self.assertEqual(set(parsed["guest_results"]), set(manifest["variants"]))
+            self.assertEqual(len(parsed["guest_results"]), 5)
+
+            wrong = root / "variants" / "intrinsic_reference.stdout"
+            valid_intrinsic = wrong.read_text()
+            wrong.write_text(valid_intrinsic.replace(
+                "16063.9346 | 0x1.f5ff7ap+13",
+                "16064.0 | 0x1.f600000000000p+13", 1))
+            with self.assertRaisesRegex(ValueError, "checksums differ"):
+                adapter.validate_guest_result(root, identity)
+
+            wrong.write_text(valid_intrinsic)
+            wrong.write_text(wrong.read_text().replace("result_bits=4205e000",
+                                                       "result_bits=4205e001", 1))
+            with self.assertRaisesRegex(ValueError, "oracle"):
+                adapter.validate_guest_result(root, identity)
+
     def test_tsvc_stage_copies_unique_elfs_and_keeps_five_selector_runs(self):
         import yaml
         manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")

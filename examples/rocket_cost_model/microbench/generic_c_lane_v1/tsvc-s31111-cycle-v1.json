@@ -1,0 +1,177 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-s31111-cycle-v1",
+  "source": {
+    "repository": "https://github.com/nthu-pllab/tsvc_rvv",
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_not_in_bundle": true,
+    "upstream_translation_unit_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "diagnostic_source_epoch_sha256": {
+      "src/common.c": "596c35ad247b56aaef89e6d9774e7a974e5244caa886cfa9d8886889da0d5eba",
+      "src/common.h": "ad4b94588df960cfa7f155749f81bcf9c17575fac508dfa9f078b94355d92966",
+      "src/tsvc.c": "21ec91fbbc9e087a9b819b27588462ee982751131e8f29fb899cb3118b5df47e",
+      "src/tsvc_ref.c": "38097850a22916e3dcf2c12e7ed913bbad9d98107ca5603f7f2fcf8b37ece678"
+    }
+  },
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a)",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_flags": [
+      "-static",
+      "-O3",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-ffast-math",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DTSVC_ITERATIONS=10",
+      "-DSIMULATOR"
+    ],
+    "role_flags": {
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "stock_gcc": [
+        "-mtune=rocket"
+      ],
+      "saturn_gcc": [
+        "-mtune=saturn-refv256d128"
+      ],
+      "profitability_bypass": [
+        "-mtune=saturn-refv256d128",
+        "-fvect-cost-model=unlimited",
+        "--param=vect-max-version-for-alias-checks=1000"
+      ],
+      "intrinsic_reference": [
+        "-mtune=saturn-refv256d128",
+        "explicit TSVC intrinsic selector s31111_ref"
+      ]
+    }
+  },
+  "measurement": {
+    "protocol": "tsvc-s31111-cycle-v1",
+    "counter": "rdcycle",
+    "result_field": "raw_cycles",
+    "printed_header_label": "InstCount",
+    "printed_header_is_stale": true,
+    "hardware_cycle_semantics_verified": false,
+    "trials_per_role": 1,
+    "scope": "selected s31111 invocation; diagnostic reduction check occurs after BENCH_STOP",
+    "qemu_values_are_performance_data": false,
+    "target_execution": "pending"
+  },
+  "correctness": {
+    "selector": "s31111",
+    "selectors": [
+      "s31111",
+      "s31111_ref"
+    ],
+    "seed": 17,
+    "selected_input": "a[i] = 1.0f + ((((i * 7) % 23) + 1) * 2^-8), i=0..31, before BENCH_START",
+    "input_elements_hashed": 32,
+    "expected_sum": 33.46875,
+    "expected_result_bits": "4205e000",
+    "expected_input_fnv1a64": "a7e1574711afa3a1",
+    "oracle_records_per_process": 2,
+    "oracle_semantics": "One record follows the selected selector prefix and one is the PREFAULT warm-up record; each reports a volatile scalar FP32 sum after BENCH_STOP and hashes all 32 input elements.",
+    "checksum_semantics": "The TSVC table checksum is the unchanged full-array checksum and is secondary; the reduction oracle is the direct s31111 result."
+  },
+  "dimensions": {
+    "LEN_1D": 32000,
+    "LEN_2D": 256,
+    "selected_kernel": "s31111",
+    "TSVC_ITERATIONS": 10,
+    "reduction_elements": 32,
+    "outer_iterations_per_invocation": 20000
+  },
+  "qemu_validation": {
+    "status": "all five logical roles passed exact local oracle",
+    "version": "9.2.0",
+    "binary_sha256": "f5b10a6030590d2d519444ff332a9f12a1d7ae7570a92ec443e034e62ed0bb5f",
+    "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "performance_data": false,
+    "evidence_receipt_sha256": "662898554f2f28d82ebfa20e5050191784fc6da9af2aa13bae56d4d7d71b51af"
+  },
+  "runner_contract": {
+    "fresh_process_per_case": true,
+    "order": [
+      "scalar",
+      "stock_gcc",
+      "saturn_gcc",
+      "profitability_bypass",
+      "intrinsic_reference"
+    ],
+    "commands": {
+      "scalar": [
+        "s31111",
+        "--init_mode=custom_seed=17"
+      ],
+      "stock_gcc": [
+        "s31111",
+        "--init_mode=custom_seed=17"
+      ],
+      "saturn_gcc": [
+        "s31111",
+        "--init_mode=custom_seed=17"
+      ],
+      "profitability_bypass": [
+        "s31111",
+        "--init_mode=custom_seed=17"
+      ],
+      "intrinsic_reference": [
+        "s31111_ref",
+        "--init_mode=custom_seed=17"
+      ]
+    },
+    "intrinsic_elf_alias": "saturn_gcc",
+    "expected_rows": 5,
+    "clean_shutdown_required": true
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar",
+      "elf_sha256": "1856260c0ac006fb6484b3681983933fc3471d9593cd97e58a472a2381b325c4",
+      "selector": "s31111",
+      "build_status": 0
+    },
+    "stock_gcc": {
+      "path": "programs/stock_gcc",
+      "elf_sha256": "f1e0187d36e7f558b059c90e92c83c52827c28f5787983bc86e359ebac25ce3a",
+      "selector": "s31111",
+      "build_status": 0
+    },
+    "saturn_gcc": {
+      "path": "programs/saturn_gcc",
+      "elf_sha256": "14a0f6acd7a3d01faad39670c569ca108319dea253dfeffee5140b3a3bf4670a",
+      "selector": "s31111",
+      "build_status": 0
+    },
+    "profitability_bypass": {
+      "path": "programs/profitability_bypass",
+      "elf_sha256": "33e03fe2b381ab6430fdd3358745d8c4e0fc31705aa1fd9071b7e12c680540b8",
+      "selector": "s31111",
+      "build_status": 0
+    },
+    "intrinsic_reference": {
+      "path": "programs/saturn_gcc",
+      "elf_sha256": "14a0f6acd7a3d01faad39670c569ca108319dea253dfeffee5140b3a3bf4670a",
+      "selector": "s31111_ref",
+      "alias_of": "saturn_gcc",
+      "build_status": 0
+    }
+  }
+}

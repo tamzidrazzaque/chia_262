@@ -36,6 +36,7 @@ MANIFEST_PATHS = {
     "memory-stride176-cycle-v1": HERE / "memory-stride176-cycle-v1.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
+    "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
 }
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
@@ -216,7 +217,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     if manifest is None:
         manifest = fixed_manifest()
     manifest = validate_manifest(manifest)
-    if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1"}:
+    if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
+                                    "tsvc-s31111-cycle-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
     lines = text.splitlines()
     prefix = _expected_prefix(manifest)
@@ -284,6 +286,8 @@ def _validate_tsvc_stdout(text: str, manifest: dict, selector: str | None = None
     """Accept one selected TSVC timing row and its fixed post-timing oracle."""
     lines = text.splitlines()
     expected_selector = selector or manifest["correctness"]["selector"]
+    if manifest["workload_id"] == "tsvc-s31111-cycle-v1":
+        return _validate_s31111_stdout(lines, manifest, expected_selector)
     accepted_selectors = (
         {"s116", "s116_ref"} if manifest["workload_id"] == "tsvc-s116-cycle-v1"
         else {"s2102"})
@@ -328,6 +332,49 @@ def _validate_tsvc_stdout(text: str, manifest: dict, selector: str | None = None
     return {"selector": expected_selector, "raw_cycles": cycles,
             "checksum": fields[2], "hex_checksum": fields[3],
             "output_hash": hashes[0][1], "checksum_value": checksum, "row_count": 1,
+            "raw_cycles_primary": True}
+
+
+def _validate_s31111_stdout(lines: list[str], manifest: dict, selector: str) -> dict:
+    """Validate the s31111 post-BENCH_STOP result oracle and timing tuple."""
+    correctness = manifest["correctness"]
+    if selector not in correctness["selectors"]:
+        raise ValueError("s31111 selector is outside the fixed workload contract")
+    oracle = ("S31111_ORACLE result_bits=" + correctness["expected_result_bits"]
+              + " expected_bits=" + correctness["expected_result_bits"]
+              + " input_fnv64=" + correctness["expected_input_fnv1a64"])
+    selected_oracle = re.compile(r"\s*" + re.escape(selector) + r"\s*\|\s*"
+                                 + re.escape(oracle))
+    selected_records = [line for line in lines if selected_oracle.fullmatch(line)]
+    bare_records = [line for line in lines if line == oracle]
+    all_records = [line for line in lines if "S31111_ORACLE" in line]
+    if len(selected_records) != 1 or len(bare_records) != 1 or len(all_records) != 2:
+        raise ValueError("s31111 requires exactly two expected oracle records")
+
+    # The oracle prints between the selector label and time_function's normal
+    # cycle/checksum tuple, so s31111's numeric timing row is unlabeled.
+    row_pattern = re.compile(
+        r"\s*([0-9]+)\s*\|\s*([-+0-9.eE]+)\s*\|\s*([-+0-9a-fA-Fx.pP]+)\s*")
+    rows = [match for line in lines if (match := row_pattern.fullmatch(line))]
+    if len(rows) != 1:
+        raise ValueError("s31111 output must contain exactly one timing row")
+    cycles = int(rows[0].group(1))
+    if cycles <= 0:
+        raise ValueError("s31111 target cycle count must be positive")
+    try:
+        checksum = float(rows[0].group(2))
+        hex_checksum = float.fromhex(rows[0].group(3))
+    except ValueError as exc:
+        raise ValueError("s31111 checksum is malformed") from exc
+    if (not math.isfinite(checksum) or not math.isfinite(hex_checksum)
+            or not math.isclose(checksum, hex_checksum, rel_tol=1e-7, abs_tol=1e-12)):
+        raise ValueError("s31111 decimal and hexadecimal checksums disagree")
+    return {"selector": selector, "raw_cycles": cycles,
+            "checksum": rows[0].group(2), "hex_checksum": rows[0].group(3),
+            "checksum_value": checksum,
+            "oracle_result_bits": correctness["expected_result_bits"],
+            "input_fnv1a64": correctness["expected_input_fnv1a64"],
+            "oracle_record_count": len(all_records), "row_count": 1,
             "raw_cycles_primary": True}
 
 
@@ -506,7 +553,8 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     script = _runner(identity)
     image_id = hashlib.sha256((canonical(identity) + hashlib.sha256(script.encode()).hexdigest()).encode()).hexdigest()
     name = "saturn-generic-c-" + image_id[:24]
-    if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1"}:
+    if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
+                                    "tsvc-s31111-cycle-v1"}:
         verify_platform(
             platform_path,
             allowed_workload=stage_workload_allowlist(manifest["workload_id"], name))
@@ -688,6 +736,21 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             raise ValueError("s2102 requires exactly two fixed selector roles")
         if len({record["output_hash"] for record in results.values()}) != 1:
             raise ValueError("s2102 per-role full-matrix output hashes differ")
+    if manifest["workload_id"] == "tsvc-s31111-cycle-v1":
+        if set(results) != set(manifest["variants"]) or len(results) != 5:
+            raise ValueError("s31111 requires its five fixed selector roles")
+        if {record["selector"] for record in results.values()} != {"s31111", "s31111_ref"}:
+            raise ValueError("s31111 selector set differs from the fixed contract")
+        if (len({record["oracle_result_bits"] for record in results.values()}) != 1
+                or len({record["input_fnv1a64"] for record in results.values()}) != 1):
+            raise ValueError("s31111 role oracle results differ")
+        checksums = [record["checksum_value"] for record in results.values()]
+        reference_checksum = checksums[0]
+        if (not all(math.isfinite(value) for value in checksums)
+                or not all(math.isclose(value, reference_checksum,
+                                        rel_tol=1e-7, abs_tol=1e-12)
+                           for value in checksums[1:])):
+            raise ValueError("s31111 role full-array checksums differ")
     probe_path = directory / "probe.txt"
     probe_hash_path = directory / "probe.sha256"
     probe_fields = probe_hash_path.read_text().split()
