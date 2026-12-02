@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/mode-aware-vls-prototype-20261202.json",
+      "sha256": "374460a9eca9f12fd8126b07762579c8f545872790d6ac25b293904e10978015",
+      "kind": "compiler-dump",
+      "observation": "The patched GCC prototype changes Saturn N=64 from VLS VF2/AVL2 to VLA runtime AVL, and all 14 local Rocket/Saturn builds pass QEMU.",
+      "uncertainty": "No target cycles were collected; all seven kernels change mode together, so this does not isolate DIV latency or prove a performance benefit."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+      "sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+      "kind": "hardware-result",
+      "observation": "The existing direct-assembly DIV/REM suite has one accepted-target Saturn run with 54 of 54 correctness-passing cases and raw/no-op-adjusted rdcycle data.",
+      "uncertainty": "There is only one sample per case, no repeat-variability estimate, and control subtraction may distort trends; cycles are not GCC cost units."
+    }
+  ]
+}

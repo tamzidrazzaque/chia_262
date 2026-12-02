@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "candidate": "examples/rocket_cost_model/candidates/saturn-mode-aware-vls-unroll-v1/mode-aware-vls-unroll-v1.json",
+  "candidate_record_sha256": "d965a65084a3391755c5ace78ae9b057be20eb1a49f5256337e2e30891cf295b",
+  "type": "manual-structural-prototype-result",
+  "observation": {
+    "hypothesis": "The likely scalable VF was incorrectly reused as the fixed-VLS iteration divisor in GCC's known-trip-count VLS preference heuristic.",
+    "intervention": "Use the RISC-V target POLY_VALUE_MIN estimate for the VLS candidate VF, with a guarded fallback to the existing likely VF.",
+    "screen": "GCC 15.1 patched compiler built independently. Fourteen Rocket/Saturn tune binaries at N=2,4,8,16,32,64 and held-out N=128 compiled and passed the QEMU correctness oracle.",
+    "n64_mode_change": "Saturn changed from VLS VF2 at AVL2 (32 loop iterations) to scalable RVVM1DI with runtime AVL (VL4 and 16 loop iterations at VLEN256/e64/m1). All seven arithmetic kernel functions changed loop mode. Candidate Rocket and Saturn N=64 ELFs were byte-identical; tested Rocket .text matches its prior control at N=2–64.",
+    "cost_accounting": "The generic vector DIV statement remains cost 1. Loads and stores retain their existing costs. This experiment changes the mode-selection heuristic, not arithmetic service costing.",
+    "performance": "No candidate target cycles or performance comparison were collected. QEMU and fewer vector-loop iterations are not timing evidence."
+  },
+  "interpretation_limits": [
+    "The N=64 mode correction affects add, multiply, FMA, and DIV kernels together, so it does not isolate DIV costing.",
+    "On Saturn, a VL4 DIV may still serialize four element services through the iterative unit; halving loop iterations does not imply halved cycles.",
+    "Minimum-width and likely estimates have only been checked for this Saturn profile and the Rocket tune control; other scalable target configurations need separate validation.",
+    "The prior direct DIV/REM characterization has one sample per case and must not be translated directly into GCC cost units."
+  ],
+  "next_question": "Given the mode-correction codegen result and existing DIV/REM hardware evidence, which next experiment best separates loop-control overhead from iterative per-element DIV service, and is there sufficient evidence for a distinct opcode-specific GCC cost model before target timing of this candidate?"
+}

@@ -447,3 +447,14 @@ guard or substitute artifacts.
   pilot; otherwise continue local mode/cost traces and keep this candidate
   unevaluated. Do not start a DIV cost coefficient experiment until the
   mode-selection candidate has target feedback or a clear admission blocker.
+- Designated read-only admission check is assigned to
+  `/root/hardware_vls_pilot`; it has not reported a fresh preflight or launched
+  a task yet. The canonical tree remains clean at `c741bf1` before adding the
+  follow-up CHIA evidence packet.
+- The sanitized CHIA follow-up manifest now carries the prototype record and
+  prior DIV/REM hardware summary. The proposal call could not run from host
+  Python because Ray is absent. The existing `trazzaque-spec-chia:local` image
+  has Ray 2.54 but does not contain the Codex CLI required by `CodexLLM`; no
+  credentials were mounted and no proposal record was generated. Resume via
+  the configured CHIA/Codex environment when available; do not bypass it by
+  synthesizing a proposal.

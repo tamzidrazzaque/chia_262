@@ -26,7 +26,10 @@
       "-mabi=lp64d",
       "-mrvv-vector-bits=scalable",
       "-fopt-info-vec-all",
-      "-fdump-tree-vect-details"
+      "-fdump-tree-vect-details",
+      "-DN=<trip count>",
+      "-mtune=<role>",
+      "-lm"
     ],
     "tunes": [
       "rocket",
@@ -80,7 +83,47 @@
       "old_saturn_elf_sha256": "d9bf75e36aa60e180660474515b9b2818587195c2a281761c3523a82d0f2e4fd",
       "old_rocket_elf_sha256": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe"
     },
-    "n128_holdout": "Both tunes compiled and passed QEMU correctness after the rule was frozen; no prior N=128 binary was used for calibration."
+    "n128_holdout": "Both tunes compiled and passed QEMU correctness after the rule was frozen; no prior N=128 binary was used for calibration.",
+    "candidate_elf_sha256": {
+      "rocket": {
+        "2": "b80fbc97f09c244aad0853f7b53f5d77d6e682fb839c302e1151623c57344e22",
+        "4": "89bf14339df63c1454d9f5997a17e673daa2a9f0bb5cbb26b1ed51e73862708e",
+        "8": "0bfde88af5bd09dcc02798612b68d2406d30d336b5ab01e1b7208c58987d0086",
+        "16": "134bcfdfa45b5f0d6b17cc836632b42020eca409051de4f84737cee1b1244934",
+        "32": "e11b167f3fa8db3ab6c304d40e4d54bdc13b5a9d1c395b3f9b5a8ceeffd6cae3",
+        "64": "436538e1c6bed22546b538fe51b2c98005b2712ff0ecc60b03fbc67bdda4e820",
+        "128": "bb3efa51e822d7c34279cc03e8a984ef43012c8a6cdcbed3bff4cbdd57256a5c"
+      },
+      "saturn-refv256d128": {
+        "2": "b80fbc97f09c244aad0853f7b53f5d77d6e682fb839c302e1151623c57344e22",
+        "4": "1b4dd17b222b6ecc267f445a16b742829942c901d2dafaaef19c2998e0764eee",
+        "8": "0bfde88af5bd09dcc02798612b68d2406d30d336b5ab01e1b7208c58987d0086",
+        "16": "134bcfdfa45b5f0d6b17cc836632b42020eca409051de4f84737cee1b1244934",
+        "32": "514fc09c68e50a88110f211f9dfb480c548a1c19452e86834b8daf1371790a54",
+        "64": "436538e1c6bed22546b538fe51b2c98005b2712ff0ecc60b03fbc67bdda4e820",
+        "128": "2d269d9cd3cf38f83f7ca74356c9f266df0d7bff149055cf0153a728ecae1839"
+      }
+    },
+    "prior_control_elf_sha256": {
+      "rocket": {
+        "2": "a1cfe183a4cfad0e441ca9e10db515dfaf242cc7e7e1f249320a22c2ab1c9445",
+        "4": "d87f3efee95e518d4d527566899053c0d550e710b9ffef37890dacb715aab2ad",
+        "8": "2518f2b57f776f54d870616c174db53e7f79d1f2be3ac857da7b7307418de44d",
+        "16": "b5c4c1fe20cb1fe0029ed8dacedd4113414ae52d0a49179d383d29f4d9a26634",
+        "32": "611dd74f36b4aad31e57e76e3bdf497853cd651de93773d8fa5d552a1dede0ff",
+        "64": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe",
+        "128": null
+      },
+      "saturn-refv256d128": {
+        "2": "a1cfe183a4cfad0e441ca9e10db515dfaf242cc7e7e1f249320a22c2ab1c9445",
+        "4": "fb70a3f543bcbb0ce9322b8bd93bda652b4058830ce5db965b1eaa3bd4abe394",
+        "8": "2518f2b57f776f54d870616c174db53e7f79d1f2be3ac857da7b7307418de44d",
+        "16": "b5c4c1fe20cb1fe0029ed8dacedd4113414ae52d0a49179d383d29f4d9a26634",
+        "32": "0a4f680d11b523cff6aff7137a7581f05a82fa7072a49f6409b0c879f26d9fcf",
+        "64": "d9bf75e36aa60e180660474515b9b2818587195c2a281761c3523a82d0f2e4fd",
+        "128": null
+      }
+    }
   },
   "cost_trace": {
     "baseline_n64_saturn": {
