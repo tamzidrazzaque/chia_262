@@ -1,0 +1,36 @@
+{
+  "schema": "saturn-active-lane-request-cost-consumer-audit-v1",
+  "status": "current-hook-consumes-estimated-lanes-not-active-vl",
+  "gcc": {
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "source_archive_sha256": "b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+    "modified_riscv_cc_sha256": "92921ee00d1f9e45e77d03945509db90c777c5e2516ddcdd05546b68652daa38",
+    "modified_tree_vect_stmts_cc_sha256": "39bd17db86915829599a0c69c529f4160f08cf28ffde1a085cfdf8d0f2dadfc0"
+  },
+  "call_sites": [
+    {
+      "file": "gcc/tree-vect-stmts.cc",
+      "lines": "9491-9502",
+      "operation": "direct-strided vector store",
+      "behavior": "Computes cnunits = vect_nunits_for_cost(vectype), records issue once, then records request cost with count cnunits. No active-VL or tail-lane value is passed at this point."
+    },
+    {
+      "file": "gcc/tree-vect-stmts.cc",
+      "lines": "11640-11660",
+      "operation": "direct-strided vector load",
+      "behavior": "Computes cnunits = vect_nunits_for_cost(vectype), records request cost with count cnunits and issue once. No active-VL or tail-lane value is passed at this point."
+    },
+    {
+      "file": "gcc/config/riscv/riscv.cc",
+      "lines": "12601-12611",
+      "operation": "target cost mapping",
+      "behavior": "Maps each request-cost record to the configured request coefficient times scalar load/store cost. The target hook receives a cost category and vector type, not per-iteration remaining trip count."
+    }
+  ],
+  "interpretation": {
+    "supported": "The current implementation charges a fixed estimated-lane request cost per vector-body operation. A compile-time or runtime partial final VL is not represented by the current request-cost call interface.",
+    "not_established": "This source audit does not show that an active-lane replacement would improve GCC's decision or Saturn performance. It does not quantify target service demand for partial VL.",
+    "implementation_implication": "An active-lane model would need a reachable loop/phase-aware input or a different aggregate loop-cost formulation; changing only the existing RISC-V coefficient hook cannot access the remaining trip count. Scope and compatibility of such a vectorizer change remain unproven."
+  },
+  "hardware_evidence_limit": "No valid s2102 target timing exists. The sample-4 image build was blocked before dispatch."
+}
