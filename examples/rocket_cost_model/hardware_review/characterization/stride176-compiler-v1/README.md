@@ -85,6 +85,10 @@ partial rows are excluded. The full three-role task and collection are marked
 failed; the successful scalar and Saturn x1 rows are still retained as
 individually validated observations. UART showed one successful completion
 and clean shutdown, the VLEN-256 probe passed, and worker postflight was idle.
+A later read-only audit of the preserved raw stderr confirmed only the combined
+correctness/counter validation message; stdout contains a PASS banner and no
+explicit expected-versus-actual mismatch. Therefore, a specific Rocket
+correctness failure is not established.
 
 ## Limits and next use
 
