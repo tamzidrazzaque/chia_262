@@ -167,6 +167,42 @@
       "inference": "Because 32000 is divisible by 8, the Saturn e32,mf2 cleanup path in static assembly is likely not taken for the standard n1=n3=1 case, assuming the e32,m1 main loop runs at VLMAX. Static assembly and the checksum do not prove dynamic branch behavior.",
       "dynamic_path_execution_measured": false
     },
-    "provenance_limit": "The diagnostic objects and dumps are content-hash recorded and use the recorded xgcc/cc1 binaries, but the exact diagnostic compile command/option file was not archived. Treat the trace as screening evidence; reproduce and archive the exact invocation before using these thresholds as a repeatable result. Pilot10 ELF build logs are separately hash recorded."
+    "provenance_limit": "Resolved for the s122 vectorizer trace by the hash-recorded local reproduction below. The full commands and raw trace files remain private on scratch; no source or binary data was added to Git.",
+    "trace_reproduction": {
+      "private_artifact_directory": "/scratch/trazzaque/Corey/tsvc-s122-trace-repro-20261202-r1",
+      "source_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+      "compiler_xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+      "compiler_cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+      "command_files_sha256": {
+        "stock": "8c7d969e19352c019cdb5c37ccb62d0035d8b9ab315db55421d0994c151f2fad",
+        "saturn": "db77749f2da6b72b8e77532e0d928b4e1d8bd7b042a801de207f7f37dcd41f07"
+      },
+      "invocation_shape": "Recorded xgcc and -B prefixes; -static -O3 -march=rv64gcv -DSIMULATOR -ffast-math -march=rv64gcv_zvbb -mabi=lp64d -mtune=rocket (stock) or saturn-refv256d128 (Saturn) -mrvv-vector-bits=scalable -DUSE_CYCLE -DPREFAULT -DTSVC_ITERATIONS=10 -DTSVC_S116_DIAGNOSTIC_INPUT -fdump-tree-vect-details -fopt-info-vec-all=<role>.vecinfo -c <tsvc.c> -o <role>.o.",
+      "reproduced_cost_block_sequences": {
+        "stock": {
+          "previous_count": 12,
+          "reproduced_count": 12,
+          "normalized_sequences_identical": true
+        },
+        "saturn": {
+          "previous_count": 9,
+          "reproduced_count": 9,
+          "normalized_sequences_identical": true
+        }
+      },
+      "object_identity": {
+        "stock_sha256": "24b479bbf895341487e4eb3bfaf0eef920b7270bb289ac49f1ed0aa1dfc6ee2b",
+        "matches_previous_diagnostic_object": true,
+        "saturn_sha256": "16a10e6b6fe3e0ae6d8f7a99ebd61680b108cb362289ed253633fc465218413d"
+      },
+      "reproduced_vect_dump_sha256": {
+        "stock": "6bc8fe2111ba932ecf5f00adebc3b26d9efd650ff8fb62cafb23d3bdcf56de16",
+        "saturn": "cbee1cc221d00d69df7cf0d88bc23a3a6d80a40685e4a054bd4d010ea8a44a45"
+      },
+      "reproduced_vecinfo_sha256": {
+        "stock": "b7478d16c31156ceedf378470e0b4167208e0d8dcb827b1f358ac51f8fc4c09d",
+        "saturn": "bfa3c98f81481da128722ed32e2890ba417855ec5c3fc83f60623b1ab8107594"
+      }
+    }
   }
 }

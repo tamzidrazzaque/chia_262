@@ -12,18 +12,18 @@ technical roadmap.
 
 ### Active checkpoint (Dec 2, 2026)
 
-#### Latest continuation state (12:18 UTC)
+#### Latest continuation state (12:32 UTC)
 
-- Canonical HEAD is `3f7f8d45f6b3553cf00f38559d8de6fd7ce344e5`, pushed to
-  `origin/codex/saturn-cost-model-implementation`; the worktree was clean at
-  the start of this continuation.
+- Canonical HEAD is `ded0a512a141358a8b1f17003f96d4b4bb2e582d`, pushed to
+  `origin/codex/saturn-cost-model-implementation`; the worktree was clean before
+  this continuation update.
 - s116 is closed after reviewed exact-task cleanup; preserve the panic record
   and do not retry or investigate its RTL failure.
 - The sole authorized s2102 retry ended before image creation or FireSim
   dispatch: the reviewed guard rejected FireMarshal's request to build
   `br.a7a9.img`. Preserve its failure receipt and sample-3 timeout separately.
   Do not edit the guard, substitute a base image, or retry.
-- The designated coordinator's latest read-only checks found both workers
+- The last read-only worker checks at 12:18 UTC found both workers
   idle and unreserved. Worker 1 passes isolated source admission at accepted
   pins but has no initialized FireMarshal submodule, exact `br.bb66.img`, or
   stage/image for s31111. Worker 2 is idle with 46.25 GB free; its current
@@ -41,7 +41,7 @@ technical roadmap.
   cleanup loop (205 versus 168 static instructions). Hash-bound compiler dumps
   show both use scalable estimated VF [4,4]; a representative SLP trial models
   stock with epilogue cost 11/thresholds 4 and 5, Saturn with cost 19/thresholds
-  8 and 8 (the dumps include multiple mode trials). The exact diagnostic compile command was not archived; reproduce it before treating these thresholds as repeatable. For the standard 32,000
+  8 and 8 (the dumps include multiple mode trials). A hash-recorded rerun reproduced all 12 stock and 9 Saturn s122 cost blocks and byte-identical objects; command files and full dumps remain private on scratch. The roadmap now treats s2102 as closed; there is no remaining retry authorization. For the standard 32,000
   iterations, VLEN256 e32,m1 VLMAX is 8 and the extent is divisible by 8, so
   the mf2 path is likely dormant if the main loop runs at VLMAX; this is an
   inference, not dynamic path evidence. Record:
@@ -56,7 +56,7 @@ technical roadmap.
 - No FireSim workload is active. Continue with local compiler screening and structural model work that does not require an image build; treat s122 as a low-priority codegen observation unless a full-array-validated non-unit-stride case makes its narrower tail path reachable. Do not repeat
   s116, s2102, or stride-176 attempts.
 
-- The preceding checkpoint began at canonical commit `607b344`; its compiler-trace work was committed and pushed through `3f7f8d4`. The s2102 and s31111 state below is retained as a historical detailed receipt; the latest continuation summary above supersedes any conflicting instruction in that older narrative.
+- The preceding checkpoint began at canonical commit `607b344`; its compiler-trace work was committed and pushed through `3f7f8d4`, and the s122 screen was published at `ded0a51`. The s2102 and s31111 state below is retained as a historical detailed receipt; the latest continuation summary above supersedes any conflicting instruction in that older narrative.
 - The authorized fresh s2102 sample-4 runner stage was prepared offline with the exact sample-3 scalar/request0 ELF hashes and a runner-only observability change. Its focused source-copy tests pass 20/20 (27 subtests); generated shell passes `sh -n`; other workload runners are unchanged. The single guarded image-build attempt stopped before image creation or dispatch because FireMarshal requested `br.a7a9.img` via prohibited `buildBaseImage`. Private failure receipt SHA-256 `0f6176bf74004d263203d1afcbf5805ef292a1c67587398cdc361aa962fb90b1`. Stage verification passed; accepted source pins and protected base hashes remained unchanged. Worker 2 post-build read-only preflight passed idle with no reservation, accepted AGFI/driver/shell/SDK, and 46.25 GB free (receipt SHA-256 `abb3312fe80d27889d5dccaa01b8cb724cb4508ec98c5620dd5a7db3558e5c94`). Do not alter the guard, substitute a base image, or retry. Preserve sample 3 separately.
 - A current-profile compile-trace reproduction of the CHIA reduction proposal is now recorded in [`reduction-cost-repro-current-profile.json`](hardware_review/characterization/reduction-cost-repro-current-profile.json). For `reduce_sum` the current compiler reports body 3, scalar iteration 2, estimated VF2, no fold-left body record; the scalable candidate initially passes, before later fixed-width SLP/VLS selection. The historical 4/2/VF2 trace was not reproduced and its cause remains unknown. Decline the proposed 4→3 cost for this case; this is not a result for TSVC s31111.
 - Worker 1 admission mismatch is resolved through an already-existing isolated clean source copy, not by changing the shared checkout. The shared checkout's 482 untracked paths are exactly the 234 pinned SPEC descriptor/README pairs and seven generic-C pairs; all source pins are otherwise clean. The isolated worker-1 source lock passes fresh preflight at the accepted pins; worker 1 is idle, no reservation is held, and 7.74 GB is free. There is no worker-1-bound stage or image ready to run. Keep the shared source checkout untouched and stage any future job through the isolated lane.
