@@ -1,0 +1,179 @@
+{
+  "schema": "saturn-current-profile-divmode-diagnosis-v1",
+  "date": "2026-12-02",
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/arithmetic_autovec_boundary_v1/bench.c",
+    "sha256": "22e2eca775739536ef2ec855a3ba9607272d28f111dce2d2d4631612764b789f",
+    "loop": "int_div at line 48",
+    "trip_count": 64,
+    "operation": "unsigned uint64_t division"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0",
+    "package_revision": "g1b306039a",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "riscv_cc_sha256": "92921ee00d1f9e45e77d03945509db90c777c5e2516ddcdd05546b68652daa38",
+    "riscv_vector_costs_cc_sha256": "8cd7b5f58fcdcbf8b7b13689faa9fafc15fa8adb8b4aec25f400baf9fb9e83bd",
+    "tree_vectorizer_h_sha256": "84ef2588c5564dbe085ce9058993926acbd34c8215aec240d8f5c7d36d4781ba",
+    "params_opt_sha256": "92687fb5684dc9f4b383c747564d52c0a5c1c4a0dcb559d47264c1363716b8dc",
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-march=rv64gcv",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DN=64",
+      "-fopt-info-vec-all",
+      "-fdump-tree-vect-details"
+    ],
+    "role_flags": {
+      "scalar": ["-mtune=rocket", "-fno-tree-vectorize", "-fno-tree-slp-vectorize"],
+      "rocket": ["-mtune=rocket"],
+      "saturn": ["-mtune=saturn-refv256d128"]
+    }
+  },
+  "reproduction": {
+    "reproduced_existing_elf_hashes_exactly": true,
+    "private_artifacts": "/scratch/trazzaque/Corey/intdiv-current-profile-repro-20261202/",
+    "builds_overwrote_prior_artifacts": false
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "results": {
+      "scalar": "arithmetic-boundary: pass N=64",
+      "rocket": "arithmetic-boundary: pass N=64",
+      "saturn": "arithmetic-boundary: pass N=64"
+    },
+    "interpretation": "functional correctness only; no timing claim"
+  },
+  "roles": {
+    "scalar": {
+      "elf_sha256": "2ef38e4e64b29dbc38846d183c5046d147d3f1750f5aeb94e0ea93634200eda9"
+    },
+    "rocket": {
+      "elf_sha256": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe",
+      "selected_mode": "RVVM1DI scalable VLA",
+      "estimated_vf": 2,
+      "emitted_vtype": "e64,m1",
+      "emitted_avl": "remaining trip count",
+      "expected_full_vl_at_vlen256": 4,
+      "expected_full_vector_iterations": 16,
+      "int_div_vector_body_cost": 5,
+      "int_div_scalar_iteration_cost": 4,
+      "prologue_cost": 1,
+      "vector_outside_cost": 1,
+      "profitability_threshold": 2
+    },
+    "saturn": {
+      "elf_sha256": "d9bf75e36aa60e180660474515b9b2818587195c2a281761c3523a82d0f2e4fd",
+      "selected_mode": "V16QI fixed-width VLS",
+      "estimated_vf_for_scalable_candidate": 4,
+      "fixed_vls_vf": 2,
+      "emitted_vtype": "e64,m1",
+      "emitted_avl": 2,
+      "expected_vector_iterations": 32,
+      "scalable_candidate_vector_body_cost": 5,
+      "scalable_candidate_scalar_iteration_cost": 4,
+      "scalable_candidate_prologue_cost": 1,
+      "scalable_candidate_vector_outside_cost": 1,
+      "vls_vector_body_cost": 4,
+      "vls_scalar_iteration_cost": 4,
+      "vls_prologue_and_outside_cost": 0,
+      "profitability_threshold": 2,
+      "trace_selection_reason": "VLS loop preferred because it can be unrolled; estimated unrolled statement count 64"
+    }
+  },
+  "trip_count_sweep": [
+    {
+      "n": 2,
+      "qemu": ["pass", "pass", "pass"],
+      "rocket_int_div": "fixed AVL2; 1 vdivu.vv; no branch",
+      "saturn_int_div": "fixed AVL2; 1 vdivu.vv; no branch",
+      "elf_sha256": {
+        "scalar": "550cc9f4e8ae9eeb769057dd3fadadcbb4f86e237b0a4e6b0ce9a61342de607c",
+        "rocket": "a1cfe183a4cfad0e441ca9e10db515dfaf242cc7e7e1f249320a22c2ab1c9445",
+        "saturn": "a1cfe183a4cfad0e441ca9e10db515dfaf242cc7e7e1f249320a22c2ab1c9445"
+      }
+    },
+    {
+      "n": 4,
+      "qemu": ["pass", "pass", "pass"],
+      "rocket_int_div": "fixed AVL2; 2 vdivu.vv; no branch",
+      "saturn_int_div": "fixed AVL2; 2 vdivu.vv; no branch",
+      "elf_sha256": {
+        "scalar": "eb4a2296a258d3742cc0fcec218c062dbca1abe0434111dc3a37eab9567df6c4",
+        "rocket": "d87f3efee95e518d4d527566899053c0d550e710b9ffef37890dacb715aab2ad",
+        "saturn": "fb70a3f543bcbb0ce9322b8bd93bda652b4058830ce5db965b1eaa3bd4abe394"
+      }
+    },
+    {
+      "n": 8,
+      "qemu": ["pass", "pass", "pass"],
+      "rocket_int_div": "fixed AVL2; 4 vdivu.vv; no branch",
+      "saturn_int_div": "fixed AVL2; 4 vdivu.vv; no branch",
+      "elf_sha256": {
+        "scalar": "3f263db914e723d8d25e4b137fbc39c2a3ce1da0eef13bff105205e95a94e5bb",
+        "rocket": "2518f2b57f776f54d870616c174db53e7f79d1f2be3ac857da7b7307418de44d",
+        "saturn": "2518f2b57f776f54d870616c174db53e7f79d1f2be3ac857da7b7307418de44d"
+      }
+    },
+    {
+      "n": 16,
+      "qemu": ["pass", "pass", "pass"],
+      "rocket_int_div": "fixed AVL2; 8 vdivu.vv; no branch",
+      "saturn_int_div": "fixed AVL2; 8 vdivu.vv; no branch",
+      "elf_sha256": {
+        "scalar": "eefe3c34920fda87f2b57d1282d83cf8558eb764aeaf435ec1fedf04ae854887",
+        "rocket": "b5c4c1fe20cb1fe0029ed8dacedd4113414ae52d0a49179d383d29f4d9a26634",
+        "saturn": "b5c4c1fe20cb1fe0029ed8dacedd4113414ae52d0a49179d383d29f4d9a26634"
+      }
+    },
+    {
+      "n": 32,
+      "qemu": ["pass", "pass", "pass"],
+      "rocket_int_div": "fixed AVL2; 16 vdivu.vv; no branch",
+      "saturn_int_div": "fixed AVL2; 16 vdivu.vv; no branch",
+      "elf_sha256": {
+        "scalar": "5dce952acafc5491cabbb4a15f2b7a813de22b828b61dd1c62f78598080a1575",
+        "rocket": "611dd74f36b4aad31e57e76e3bdf497853cd651de93773d8fa5d552a1dede0ff",
+        "saturn": "0a4f680d11b523cff6aff7137a7581f05a82fa7072a49f6409b0c879f26d9fcf"
+      }
+    },
+    {
+      "n": 64,
+      "qemu": ["pass", "pass", "pass"],
+      "rocket_int_div": "scalable AVL from remaining count; one vdivu.vv loop",
+      "saturn_int_div": "fixed AVL2; one vdivu.vv loop",
+      "elf_sha256": {
+        "scalar": "2ef38e4e64b29dbc38846d183c5046d147d3f1750f5aeb94e0ea93634200eda9",
+        "rocket": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe",
+        "saturn": "d9bf75e36aa60e180660474515b9b2818587195c2a281761c3523a82d0f2e4fd"
+      }
+    }
+  ],
+  "vls_unroll_control": {
+    "compiler_parameter": "max-completely-peel-times",
+    "default_value": 16,
+    "diagnostic_value": 15,
+    "n": 64,
+    "saturn_default_selected_mode": "V16QI VLS VF2",
+    "saturn_parameter_15_selected_mode": "RVVM1DI scalable VLA VF4",
+    "parameter_15_qemu": "pass N=64",
+    "parameter_15_elf_sha256": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe",
+    "rocket_default_elf_sha256": "3e2e7699a28c39abae737a956c24829ce666a90f2eff279f9a1e3289ba00d5fe",
+    "source_mechanism": "record_potential_vls_unrolling computes LOOP_VINFO_INT_NITERS / vect_vf_for_cost(loop_vinfo) on the scalable candidate and skips the heuristic when that exceeds param_max_completely_peel_times. better_main_loop_than_p then prefers VLS if the unroll heuristic is active.",
+    "boundary_arithmetic": "Saturn's estimated scalable VF is 4, so 64/4=16 is eligible at the default threshold. Rocket's estimated VF is 2, so 64/2=32 is not. The fixed VLS candidate has VF2, which implies 32 vector iterations for N=64.",
+    "interpretation": "Strong evidence that the VLS choice is gated by the unroll threshold and Saturn's likely-VF estimate. It exposes a mode-aware estimate mismatch; it does not establish a performance regression or prove the selected mode is slower."
+  },
+  "interpretation": {
+    "observed_codegen_difference": "Rocket uses scalable RVVM1DI with runtime AVL; Saturn uses fixed VLS mode at AVL2. Both emit vdivu.vv.",
+    "likely_selection_path": "The Saturn cost-estimation hook evaluates the likely scalable VF polynomial as coeffs[0]+coeffs[1] (4) rather than the default coeffs[0] (2). At N=64 this makes the VLS-unrolling heuristic pass its default threshold; the parameter-15 control selects VLA and matches the Rocket ELF.",
+    "attribution_limit": "This is a compiler-parameter control of the VLS selection threshold, not a source-level width-hook ablation. Saturn and Rocket tune selection also sets a distinct vector-cost profile.",
+    "cost_model_gap": "Both builds charge the vector divide as one generic vector_stmt cost unit. The current trace does not establish a profitable alternative or a numeric GCC cost.",
+    "performance_status": "No FireSim target timing was collected. QEMU correctness does not establish speed.",
+    "unroll_caveat": "The compiler trace's estimated unrolled statement count is a selection heuristic; the emitted Saturn function still contains a loop and is not fully unrolled."
+  },
+  "next_step": "Prototype a mode-aware VLS-unrolling estimate that keeps fixed VLS VF separate from scalable likely VF; locally validate N=2–64 and held-out N=128. Then prototype DIV/REM-specific costing against integer add/multiply controls before any target dispatch."
+}

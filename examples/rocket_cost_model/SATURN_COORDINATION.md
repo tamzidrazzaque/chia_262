@@ -12,6 +12,56 @@ technical roadmap.
 
 ### Active checkpoint (Dec 2, 2026)
 
+#### Latest continuation state (14:10 UTC)
+
+- The current-profile integer DIV/REM diagnosis is published in
+  [`current-profile-divmode-diagnosis-20261202.md`](hardware_review/characterization/int-divrem-v1/current-profile-divmode-diagnosis-20261202.md)
+  with a machine-readable record beside it. The `int_div` N=64 binaries were
+  reproduced using the existing GCC 15.1 compiler and matched all three
+  previously recorded ELF hashes exactly. All three pass the QEMU functional
+  check at VLEN256; no target timing was collected.
+- The trace shows a meaningful code-shape difference: Rocket selects scalable
+  `RVVM1DI` at estimated VF2; Saturn's width estimate gives the scalable
+  candidate VF4, then GCC's known-trip-count VLS heuristic selects fixed
+  `V16QI` VF2. The selected Saturn binary emits AVL2 and loops twice as often
+  as Rocket at VLEN256. Both emit `vdivu.vv` and charge it as one generic
+  `vector_stmt` unit. The trace's “can be unrolled” estimate is not a fully
+  unrolled final loop.
+- A matched local N=2/4/8/16/32/64 screen is now complete; all 18 scalar,
+  Rocket and Saturn builds pass QEMU. N=128 remains held out. Both vector
+  profiles use fixed AVL2 for `int_div` through N=32; the mode difference
+  appears at N=64, where Rocket uses a scalable loop and Saturn a fixed-AVL2
+  loop. At N<=32, the `int_div` assembly is straight-line with N/2 vector
+  divisions. Machine-readable identities and details are in the diagnosis
+  JSON. The private compile log and artifacts are at
+  `/scratch/trazzaque/Corey/intdiv-vla-sweep-20261202/`.
+- A bounded GCC parameter control (`--param=max-completely-peel-times=15`)
+  on the Saturn N=64 role selects scalable VLA instead of fixed VLS, passes
+  QEMU, and produces the exact Rocket ELF hash. GCC's default is 16. Saturn's
+  width estimate gives scalable VF4, so `64/4=16` activates its VLS-unrolling
+  heuristic; Rocket VF2 gives `64/2=32`, so it does not. The fixed VLS mode
+  is VF2, which would need 32 iterations. This strongly identifies a
+  mode-estimation mismatch in the heuristic, not a performance regression.
+  The next structural prototype should keep scalable likely VF separate from
+  fixed VLS VF in that estimate, then recheck N=2–64 plus held-out N=128.
+- This is compiler/codegen evidence, not a performance result. Existing
+  iterative DIV/REM measurements motivate testing opcode-specific costing,
+  but do not determine GCC units or a coefficient. Next: prototype a
+  mode-aware VLS estimate that uses fixed VLS VF separately from scalable
+  likely VF, then locally validate the full trip-count screen including
+  held-out N=128. Evaluate DIV/REM costing afterward with integer add/multiply
+  controls.
+- The reproduction, trip-count screen, command lines, QEMU logs, full dumps
+  and disassembly are in `/scratch/trazzaque/Corey/intdiv-current-profile-repro-20261202/`
+  and `/scratch/trazzaque/Corey/intdiv-vla-sweep-20261202/`.
+  Earlier artifacts were not overwritten. No FireSim worker was touched;
+  worker availability remains the older snapshot below, not a fresh check.
+- Home remains full; new experimental files were kept on scratch. Do not
+  remove archived session originals or research artifacts without the
+  requested approval. The canonical research worktree remains
+  `/tmp/saturn-canonical` on
+  `codex/saturn-cost-model-implementation`.
+
 #### Latest continuation state (13:38 UTC)
 
 - The s114 sensitivity and scope audit are published through `08c6440` on
