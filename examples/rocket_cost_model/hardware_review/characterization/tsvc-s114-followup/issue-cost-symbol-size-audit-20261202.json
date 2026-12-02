@@ -1,0 +1,47 @@
+{
+  "comparison": {
+    "direct_strided_request_cost": 3,
+    "issue3": "request3_issue3",
+    "issue4": "request3_issue4",
+    "issue5": "request3_issue5",
+    "primary_kernel_symbols": 143,
+    "reference_kernel_symbols": 139,
+    "s114_disassembled_instructions": {
+      "issue3": 102,
+      "issue4": 62
+    },
+    "s114_symbol_bytes": {
+      "issue3": 316,
+      "issue4": 206
+    },
+    "symbols_with_different_size_issue3_to_issue4": [
+      "s114"
+    ],
+    "tsvc_function_symbols": 282,
+    "whole_elf_sha256": {
+      "request3_issue3": "4d6cc0da2cc27677a0376ffdeb893bedfe8171c386293c352ee6b5ba57cd3cfc",
+      "request3_issue4": "4e556e6c72cab984cb51e5204b4ca9f2dbd6116b67928f2bdf70256fdddd1fa5",
+      "request3_issue5": "4e556e6c72cab984cb51e5204b4ca9f2dbd6116b67928f2bdf70256fdddd1fa5"
+    }
+  },
+  "date_utc": "2026-12-02",
+  "experiment": "s114 request=3 issue=3/4/5 linked-function-size audit",
+  "interpretation": {
+    "confirmed": "Only s114 changed in function-symbol size (316 to 206 bytes; 102 to 62 disassembled instructions). Issue4 and issue5 are byte-identical whole executables.",
+    "not_proven": "Same symbol sizes do not prove identical instruction streams. The s114 size change shifts linked addresses and causes many raw binary/disassembly differences in calls and address references.",
+    "performance": "No target timing; size and static instruction count are not performance evidence.",
+    "prior_decision_evidence": "The matched GCC vectorization-summary diff reports only s114 changing vectorization status. This audit does not upgrade that into proof that all other instruction streams are identical."
+  },
+  "limitations": [
+    "Linked ELF comparison only; no relocation-normalized object-file comparison was available in this audit.",
+    "Does not analyze dynamic path execution, runtime VL, or instruction hotness.",
+    "No cost recommendation follows from this record."
+  ],
+  "private_artifacts": {
+    "disassembly_directory": "/scratch/trazzaque/Corey/s114-issue34-full-disassembly-20261202",
+    "elf_directory": "/scratch/trazzaque/Corey/tsvc-s114-issue-request-sensitivity-20261202-r1/bin/GNU_rvv",
+    "tool": "GNU objdump (GNU Binutils) 2.47.20260726"
+  },
+  "schema_version": 1,
+  "source_sensitivity_receipt": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/s114-issue-request-sensitivity-20261202.json"
+}

@@ -12,7 +12,7 @@ technical roadmap.
 
 ### Active checkpoint (Dec 2, 2026)
 
-#### Latest continuation state (13:17 UTC)
+#### Latest continuation state (13:28 UTC)
 
 - The s114 sensitivity and scope audit are published through `08c6440` on
   `origin/codex/saturn-cost-model-implementation`. The CHIA proposal review
@@ -38,6 +38,14 @@ technical roadmap.
   described below; no newer availability is claimed.
 - The s116, s2102 and stride-176 closure decisions are unchanged. No retry or
   RTL investigation was performed.
+- A bounded linked-ELF symbol-size audit of the existing s114 issue=3/4/5
+  executables found 282 TSVC function symbols; only `s114` changed size from
+  issue=3 to issue=4 (316 to 206 bytes, 102 to 62 disassembled instructions).
+  Issue=4 and issue=5 remain byte-identical. This does not prove same-size
+  functions have identical instruction streams; the `s114` shrink shifts link
+  addresses and raw call/address references. Record:
+  [`issue-cost-symbol-size-audit-20261202.json`](hardware_review/characterization/tsvc-s114-followup/issue-cost-symbol-size-audit-20261202.json).
+  No target performance implication follows.
 - A third tool-free CHIA proposal call (`gpt-6-sol`, high reasoning) consumed
   the hash-verified issue-sensitivity packet. Its generated record and an
   independent review are preserved under
