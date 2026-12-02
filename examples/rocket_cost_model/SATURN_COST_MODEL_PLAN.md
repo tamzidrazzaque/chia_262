@@ -33,13 +33,22 @@ coefficient is a better performance predictor:
 The CHIA issue=1/request=2 proposal is a falsifiable candidate profile, not a
 general recommendation. Its current source scope is narrower than the proposal
 wording suggests: the issue term is e32-only, while the request term applies to
-supported direct-strided records at other widths too. The proposal's predicted
-improvement is not confirmed; the stride-176 repeat produced no valid vector
-timings and s2102 has no target result yet.
+supported direct-strided records at other widths too. The exact s2102 pilot
+manifest instead compares parent request=1 scalar code against request=0
+vector code. Under issue=1/request=2, s2102 is also predicted to remain scalar,
+so that CHIA profile would not create a distinct s2102 treatment. The s2102
+pilot therefore challenges the scalar-versus-vector decision and informs
+CHIA's next proposal; it is not a direct performance test of issue=1/request=2.
+That proposal's predicted improvement remains unconfirmed: the stride-176
+repeat produced no valid vector timings and s2102 has no target result yet.
 
-Worker 2 is idle after stride-176 sample 7 (latest read-only preflight found
-48.47 GB free and no reservation); worker 1 continues the separate s116
-attempt. The reduction contract remains an
+Worker 2's last successful postflight, after stride-176 sample 7, found it
+idle with 48.47 GB free. A newer preflight stopped before contacting worker 2
+because the manager's protected Chipyard/Rocket/Saturn/FireSim source pins and
+status differed from the lock; current idle state and capacity are therefore
+unverified and no s2102 staging/dispatch has occurred. Worker 1 continues the
+separate s116 driver task, but its guest is panicked before workload launch.
+The reduction contract remains an
 optional future kernel: its historical exact ELF bundle/compiler are absent,
 so any later use must be a separately versioned matched rebuild. NAB remains
 deferred rather than blocking TSVC. No new Codex
