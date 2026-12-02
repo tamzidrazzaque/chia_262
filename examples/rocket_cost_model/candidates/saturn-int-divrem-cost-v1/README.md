@@ -40,4 +40,5 @@ vector type is present. Thus the scalar DIV/REM alternative retains its generic
 scalar weight. The tested profitability boundaries are real but one-sided;
 this candidate is vector-side cost sensitivity, not a proven fair
 scalar-versus-vector cost calibration. See the source trace in
-[`int-divrem-cost-sensitivity-20261202.md`](../../hardware_review/int-divrem-cost-sensitivity-20261202.md).
+[`int-divrem-cost-sensitivity-20261202.md`](../../hardware_review/int-divrem-cost-sensitivity-20261202.md). The exact compiler/build-to-hardware ELF identity is recorded in
+[`compiler-build-readiness-20261202.json`](../../hardware_review/characterization/int-divrem-v1/compiler-build-readiness-20261202.json).

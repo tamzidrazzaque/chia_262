@@ -10,7 +10,7 @@ technical roadmap.
 
 ## Source of truth
 
-### Latest update (Dec 2, 2026, 20:39 UTC)
+### Latest update (Dec 2, 2026, 20:51 UTC)
 
 - The generic-C lane now has a successful end-to-end hardware smoke on worker 1
   and a successful five-role DIV/REM pilot on worker 2. The smoke exercised the
@@ -33,6 +33,16 @@ technical roadmap.
   conservative. It did not implement a model change, dispatch a job, or select
   a coefficient. The proposal and critical reading are preserved with the
   DIV/REM evidence.
+- Compiler/build readiness is confirmed for this C experiment. The isolated GCC
+  15.1 compiler is xgcc SHA-256 `7138d76a…d3b9f5`, cc1 SHA-256
+  `86ff9ab7…16ad4ace`, with the candidate patch SHA-256
+  `d3e0a869…f3f828617`. The initial full build attempt failed on an unresolved
+  Saturn gather-cost symbol; the subsequent retry/install logs have no link or
+  make error markers, and the installed driver hash matches xgcc. All five
+  locally QEMU-passing role ELF hashes exactly match those dispatched on F2.
+  Sanitized identity receipt:
+  `hardware_review/characterization/int-divrem-v1/compiler-build-readiness-20261202.json`.
+  Earlier hard-link-cloned candidate build trees remain unsafe and untouched.
 - Current stage postflights report worker 1 idle at 20:02 UTC and worker 2
   idle at 20:21 UTC; a read-only process check found no active FireSim task.
   A fresh preflight attempt with the existing manager-side `saturn_spec`

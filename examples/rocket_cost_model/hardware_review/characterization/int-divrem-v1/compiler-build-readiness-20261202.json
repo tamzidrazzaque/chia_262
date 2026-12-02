@@ -1,0 +1,93 @@
+{
+  "build_evidence": {
+    "compiler_operational_evidence": "Five N=8 DIV/REM role ELFs were built by this exact xgcc; all passed QEMU and their ELF SHA-256 values exactly match the five hardware-tested role ELFs.",
+    "initial_all_gcc_attempt": "failed at link with undefined reference to riscv_use_native_gather_scatter_cost",
+    "install_log_sha256": "df7c9560e8d6d63e0690cfbb31b4d888067d4178e496547622f44ff385942cc6",
+    "installed_compiler_matches_built_xgcc": true,
+    "retry_log_has_link_or_make_errors": false,
+    "retry_log_sha256": "38f1abc63e60eaf6e1734531d89621133961dd38f5454d4a28084befcca7cb2b"
+  },
+  "date": "2026-12-02",
+  "experiment": "saturn-int-divrem-cost-v1",
+  "gcc": {
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "installed_driver_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "patch_sha256": "d3e0a869cdc393ac00cb8c952ee5e1c6291fbd5de557867acd8f98cf3f828617",
+    "source_identity_checks": {
+      "riscv.cc_sha256": "7e243646c75a5a66ae25cf35723b4bb01cd00d7a1f2fed01e863038c4b2848c3",
+      "riscv_vector_costs.cc_sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
+      "source_and_executable_files_independent_inodes": true
+    },
+    "source_overlay_files": [
+      "params.opt",
+      "target.def",
+      "target.h",
+      "targhooks.cc",
+      "targhooks.h",
+      "tree-vect-stmts.cc",
+      "tree-vectorizer.cc",
+      "tree-vectorizer.h",
+      "config/riscv/riscv-cores.def",
+      "config/riscv/riscv-vector-costs.cc",
+      "config/riscv/riscv.cc"
+    ],
+    "upstream_source_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "version": "riscv64-unknown-linux-gnu-gcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "xgcc_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5"
+  },
+  "limits": [
+    "This proves the isolated GCC C compiler used for this experiment is operational and produced the exact locally validated and target-tested ELFs.",
+    "The initial link failure is preserved; the retry/install logs and exact artifact hashes establish subsequent operational use, not a claim that every GCC language target or full compiler testsuite passed.",
+    "The earlier hard-link-cloned divrem-candidate build trees remain unsafe and were not used; do not rebuild or repair them.",
+    "No accepted FireSim FPGA, driver, bootbinary, or base rootfs was modified."
+  ],
+  "roles": {
+    "element2": {
+      "build_target_elf_hash_matches": true,
+      "elf_sha256": "50dc61831d1037bb367a81a68864e4f6705adcd43c160af0ac00011895542600",
+      "qemu_correctness_passed": true,
+      "target_elf_sha256": "50dc61831d1037bb367a81a68864e4f6705adcd43c160af0ac00011895542600"
+    },
+    "element3": {
+      "build_target_elf_hash_matches": true,
+      "elf_sha256": "3c3d5affc388a978667751d61a7a254464ddeb3b7eccfbffd1adba54d1963c53",
+      "qemu_correctness_passed": true,
+      "target_elf_sha256": "3c3d5affc388a978667751d61a7a254464ddeb3b7eccfbffd1adba54d1963c53"
+    },
+    "issue4": {
+      "build_target_elf_hash_matches": true,
+      "elf_sha256": "cf2b1d9ed046c7e11eb0edafbe84d8cd8d7b2f4226cb3fda67b901c990da54ff",
+      "qemu_correctness_passed": true,
+      "target_elf_sha256": "cf2b1d9ed046c7e11eb0edafbe84d8cd8d7b2f4226cb3fda67b901c990da54ff"
+    },
+    "parent": {
+      "build_target_elf_hash_matches": true,
+      "elf_sha256": "a06d9f14b27de98cac6eb15260cb2a771d1dc9381395d5ae8d485beafd1865c5",
+      "qemu_correctness_passed": true,
+      "target_elf_sha256": "a06d9f14b27de98cac6eb15260cb2a771d1dc9381395d5ae8d485beafd1865c5"
+    },
+    "scalar-control": {
+      "build_target_elf_hash_matches": true,
+      "elf_sha256": "2bf0623aa58443a74e5adf393336f07142c590409ce8eb3f636af4f90eba434b",
+      "qemu_correctness_passed": true,
+      "target_elf_sha256": "2bf0623aa58443a74e5adf393336f07142c590409ce8eb3f636af4f90eba434b"
+    }
+  },
+  "schema": "saturn-gcc-build-readiness-v1",
+  "target_build_summary": {
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DN=8",
+      "-DTIMING_ITERS=512",
+      "-DTIMING_REPEATS=5"
+    ],
+    "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "source_sha256": "8d84ddc9b2dde94e280abd4e133f66b0e4d4bcae9680b1814a0e457621b5dc11",
+    "timed_kernel_source_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85"
+  }
+}
