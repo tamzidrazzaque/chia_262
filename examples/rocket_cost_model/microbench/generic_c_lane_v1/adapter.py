@@ -45,6 +45,8 @@ RETAINED_GENERIC_WORKLOAD = "saturn-generic-c-cb34220b7c28cc2da0fd893c"
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
     "saturn-generic-c-fcf973a8af3f06b85aef78c2",
+    # Exact stage retained after retry-02 failed before FireSim dispatch.
+    "saturn-generic-c-5db4ccb17fb7056291628f8c",
 )
 SIM_PASS = re.compile(r"\*\*\* PASSED \*\*\* after ([0-9]+) cycles")
 REDUCTION_KERNELS = ("reduce_sum", "scalar_transfer_sum")

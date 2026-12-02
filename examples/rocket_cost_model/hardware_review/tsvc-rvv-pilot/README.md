@@ -114,6 +114,26 @@ The already-installed correction is to source the script from the pinned
 `chipyard-saturn-19a07f6/sims/firesim` directory; any new attempt requires a
 fresh stage and fresh exact-ID preflight.
 
+### December 2 retry-02 status
+
+The retry-02 environment sourcing succeeded, but guarded `infrasetup` stopped
+before FireSim dispatch. The installed FireSim workload descriptor was invalid
+JSON: after its closing object it contained the two literal bytes `\` and `n`
+(rather than a newline). The strict descriptor check rejected it with
+`JSONDecodeError: Extra data`; no FireSim task, guest workload, correctness
+hash, or target-cycle row was produced. The pinned FireMarshal installer
+serializes this descriptor with `json.dump` and does not append this suffix,
+so the post-generation writer remains unidentified. Keep the descriptor and
+failed-stage evidence; do not weaken JSON validation or edit this consumed
+stage in place.
+
+A live read-only preflight after the failure passed for the TSVC worker: idle,
+accepted image/driver/SDK, and about 9.9 GB free; no manager-side FireSim,
+FireMarshal, or QEMU process was running. A fresh sample is required for any
+further attempt. Its exact generated descriptor ID is now included in the
+bounded historical-source allowlist so a subsequent stage can validate the
+existing generated files without admitting arbitrary workload names.
+
 ## Next gates
 
 1. Continue local TSVC screening and inspect any existing emulator available
