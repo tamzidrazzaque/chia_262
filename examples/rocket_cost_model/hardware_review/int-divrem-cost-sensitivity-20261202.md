@@ -93,9 +93,10 @@ DIV, the `N=8` e32/e64 body cost goes `4, 5, 6, 8` for issue costs `0, 1, 2, 4`;
 for a two-DIV chain it goes `5, 7, 9, 13`. Thus the term is applied per vector
 statement. It rarely changes vector-versus-scalar classification by itself in
 this grid, but it can change selected vector shape. One clear example is the
-`N=4` e64 dependent chain: issue 1 emits a VL2 configuration and four chained
-`vdivu.vv` instructions across two unrolled chains; issue 4 selects VL4 with
-fewer vector DIV instructions in the main block plus an explicit tail check.
+`N=4` e64 dependent chain: issue 1 emits a VL2 configuration and four
+`vdivu.vv` instructions in the function; issue 4 selects VL4 with two
+`vdivu.vv` instructions in the main block plus an explicit returned-VL/tail
+check.
 That is a code-generation sensitivity observation, not a performance prediction.
 
 The dependent and independent forms receive the same per-statement formula.
