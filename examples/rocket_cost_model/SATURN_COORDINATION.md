@@ -25,13 +25,17 @@ technical roadmap.
 - The DIV/REM build incident is isolated from all further compilation. A new
   source tree was extracted from verified GCC 15.1.0 archive revision
   `1b306039ac49f8ad91ca71d3de3150a3c9fa792a` (archive SHA
-  `b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad`),
-  with the three hash-pinned candidate source files copied as independent
-  inodes. A full regular-file scan found zero shared inodes with the
-  contaminated `build2` tree; the source came from fresh tar extraction, and
-  the three overlaid patch files each have link count 1. Configure passes
-  using a separately built ISL 0.24 prefix. A fresh `make -j8 all-gcc`
-  is running in `/scratch/trazzaque/Corey/gcc-saturn-divrem-clean-20261202/`;
+  `b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad`).
+  The first clean-archive build exposed that the candidate's `riscv.cc` also
+  depends on the existing Saturn GCC patch layer. It failed at compile time
+  because target-cost enum and hook declarations were absent; it produced no
+  compiler. The corrected source overlays the eight matching existing Saturn
+  baseline files (`target.def`, `target.h`, `targhooks.cc/.h`,
+  `tree-vect-stmts.cc`, `tree-vectorizer.cc/.h`, and `riscv-cores.def`) plus
+  the three hash-pinned DIV/REM candidate files. Files were freshly extracted
+  or copied, not hard-linked. Configure passes with a separately built ISL
+  0.24 prefix. A fresh `make -j8 all-gcc` is running in
+  `/scratch/trazzaque/Corey/gcc-saturn-divrem-clean-20261202/build-fullsource/`;
   no candidate compiler or kernel result exists yet. Leave the old VLS build
   tree untouched.
 - The intended DIV/REM screen remains a neutral-default identity check, then
