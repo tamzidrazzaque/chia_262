@@ -85,7 +85,11 @@ Cost 0 is an intentionally aggressive sensitivity endpoint, not a justified
 hardware coefficient. The prior stride-176 FireSim result measured the x1
 strided-vector variant as slower than the scalar-identical-x2 executable in
 one boot. Validate correctness and measure `s2102` before using this boundary
-to make a cost-model recommendation.
+to make a cost-model recommendation. Upstream also provides `s2102_ref`, which
+clears rows contiguously and writes the diagonal with a strided RVV store. It
+reorders the source algorithm, so treat it as a separate legal alternative and
+verify its full-array checksum before comparing performance; do not assume the
+intrinsic version is optimal for Saturn.
 
 ### Follow-up admission attempt
 

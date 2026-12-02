@@ -29,6 +29,13 @@
     "estimated_vector_factor": 8,
     "notes": "The loop is the inner j loop of s2102; surrounding i and benchmark loops remain present."
   },
+  "explicit_rvv_reference": {
+    "selector": "s2102_ref",
+    "available_upstream": true,
+    "strategy": "Clear rows with contiguous FP32 vector stores, then write diagonal ones with a constant-stride FP32 vector store.",
+    "semantic_relation": "The reference reorders the work relative to s2102 but should leave the same zero matrix with ones on the diagonal before each checksum; this has not yet been runtime-validated on the target.",
+    "performance_claim": "none; the intrinsic reference is a comparison point, not assumed Saturn-optimal"
+  },
   "screen": [
     {
       "direct_strided_request_cost": 0,
@@ -61,6 +68,7 @@
   ],
   "interpretation": [
     "The request coefficient alone crosses a real GCC profitability boundary on this exact source and compiler: 0 emits a strided vector store, while 1 and 2 retain scalar stores.",
+    "Upstream supplies an explicit RVV s2102_ref using contiguous row clears plus strided diagonal stores, so the later kernel-level comparison can include a legal alternative with different loop organization.",
     "Coefficient 0 is a sensitivity endpoint, not a hardware-justified recommendation. The existing stride-176 hardware result warns that vectorizing strided stores can be slower; s2102 must be correctness-checked and measured before selecting a profile.",
     "No runtime correctness, target cycles, application performance, or cost-unit calibration is established by this local compile screen."
   ]
