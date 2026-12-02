@@ -66,16 +66,39 @@
     },
     {
       "direct_strided_request_cost": 2,
+      "direct_strided_issue_cost": 0,
       "vector_body_cost": 17,
       "scalar_iteration_cost": 1,
       "vector_factor": 8,
       "decision": "scalar; vector cost 17 >= factor 8",
       "object_sha256": "bf3d241d433404d2f4d8efdd75c36ca40a3312e0a677d8fb237d38e64b7851d4",
       "assembly_evidence": "s2102 inner loop uses scalar sw and increments its address by 1024 bytes."
+    },
+    {
+      "direct_strided_request_cost": 0,
+      "direct_strided_issue_cost": 1,
+      "vector_body_cost": 2,
+      "scalar_iteration_cost": 1,
+      "vector_factor": 8,
+      "profitability_threshold": 8,
+      "decision": "vectorized; exact object equals request=0, issue=0",
+      "object_sha256": "8fa1cf33df65121afe3c1faaeb9554724fe18624722a42c655cf401e2f661c19",
+      "assembly_evidence": "The issue coefficient changes the GCC body cost but not emitted code at this point."
+    },
+    {
+      "direct_strided_request_cost": 0,
+      "direct_strided_issue_cost": 7,
+      "vector_body_cost": 8,
+      "scalar_iteration_cost": 1,
+      "vector_factor": 8,
+      "decision": "scalar; vector cost 8 >= factor 8",
+      "object_sha256": "16a10e6b6fe3e0ae6d8f7a99ebd61680b108cb362289ed253633fc465218413d",
+      "assembly_evidence": "The emitted s2102 object is byte-identical to request=1, issue=0 and uses scalar sw stores."
     }
   ],
   "interpretation": [
     "The request coefficient alone crosses a real GCC profitability boundary on this exact source and compiler: 0 emits a strided vector store, while 1 and 2 retain scalar stores.",
+    "Holding request=0 while changing only the issue coefficient provides an independent boundary: issue=1 changes the body cost (1 to 2) and threshold (7 to 8) but leaves the object byte-identical; issue=7 raises body cost to the VF8 rejection boundary and produces scalar code.",
     "Upstream supplies an explicit RVV s2102_ref using contiguous row clears plus strided diagonal stores, so the later kernel-level comparison can include a legal alternative with different loop organization.",
     "Coefficient 0 is a sensitivity endpoint, not a hardware-justified recommendation. The existing stride-176 hardware result warns that vectorizing strided stores can be slower; s2102 must be correctness-checked and measured before selecting a profile.",
     "No runtime correctness, target cycles, application performance, or cost-unit calibration is established by this local compile screen."

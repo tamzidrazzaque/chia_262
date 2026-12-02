@@ -79,6 +79,10 @@ costs are 1, 9, and 17 against scalar iteration cost 1 and estimated VF 8.
 At request cost 0, GCC reports a profitability threshold of 7. The detailed
 machine-readable record is
 [`s2102-cost-sensitivity.json`](s2102-cost-sensitivity.json).
+The issue coefficient is independently observable: at request=0, issue=1
+raises body cost from 1 to 2 and the threshold from 7 to 8 without changing
+the object; issue=7 raises body cost to 8 and crosses the VF=8 rejection
+boundary, yielding scalar code.
 On the matched role builds, scalar, stock GCC, and Saturn request-cost=1 all
 use scalar stores; the profitability-bypass build emits a strided vector
 store. The coefficient=0 compile confirms the normal cost model can move this
