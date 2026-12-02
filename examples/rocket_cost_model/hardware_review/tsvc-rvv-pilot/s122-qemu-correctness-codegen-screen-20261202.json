@@ -1,0 +1,172 @@
+{
+  "schema": "saturn-tsvc-s122-local-correctness-codegen-screen-v1",
+  "date": "2026-12-02",
+  "scope": "Existing full-suite role ELFs were run under QEMU for s122 and s122_ref, then disassembled. This is functional and static-code evidence only; QEMU cycle output is excluded from performance claims.",
+  "source": {
+    "repository": "https://github.com/nthu-pllab/tsvc_rvv",
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "tsvc_c_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "common_c_sha256": "676296ed2c31417829eb2af94fc792d904adb9a350cf989e684efe34d97135e4",
+    "role_manifest_sha256": "23b9020665432b04d1b4d73ffa1663a3034468755a2941cb00e747386173c73d",
+    "arguments": "The suite's main function passes n1=1,n3=1 for s122 and s122_ref. This validates the standard suite case, not general non-unit strides.",
+    "overlay_tsvc_ref_c_sha256": "9eb8bc32e1e6d73797b6cf616c47f14e81f84df70c8b989188f778ab1c8510ba"
+  },
+  "compiler": {
+    "version": "15.1.0",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_flags_from_pilot10_build_log": [
+      "-static",
+      "-O3",
+      "-march=rv64gcv",
+      "-DSIMULATOR",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=role-specific",
+      "-mrvv-vector-bits=scalable",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DTSVC_ITERATIONS=10",
+      "-DTSVC_S116_DIAGNOSTIC_INPUT"
+    ]
+  },
+  "build_record": {
+    "pilot10_audit_sha256": "ce0c4e296be17400b62b94d382aa60380887497d94aed8b0b6c540c7e6b0fe70",
+    "private_diagnostic_patch_sha256": "f95c95d025560c0b74ebc482564e025b397a67c7c0a204a58750da8f389d95c0",
+    "stock_build_log_sha256": "b0d92e417edac153854b486f88900b95ba88171f69a00cace9a47e0419d393e8",
+    "saturn_build_log_sha256": "1e31b879f401fb4816ef07102394b5348a5d8db6d9d83ba3d2764fcad0816a59",
+    "scalar_build_log_sha256": "39b2c3838393b230853bd23612e127ece42d1aed245ee1f2be0b5f308d83091c",
+    "bypass_build_log_sha256": "2d7fe26d7c4528d3a7e1c5633046147091b697d447367a0e4344a7b2dc051f0c",
+    "compile_time_cost_model_bypass": "Only the bypass role adds -fvect-cost-model=unlimited and --param=vect-max-version-for-alias-checks=1000; other roles use the flags recorded in their private build logs."
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "binary_sha256": "a1faa422a2d6fecefaab7debe3698ed34f0ee0901326346e67c62dc6a3b6fd06",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "command_shape": "qemu-riscv64 -cpu rv64,v=true,vlen=256,elen=64 ROLE_ELF s122 s122_ref --init_mode=custom_seed=17",
+    "timing_policy": "The binary was built with USE_CYCLE, while the printed column label remains InstCount. QEMU-produced values are emulated cycle reads and are intentionally not interpreted as target timing or dynamic instruction counts."
+  },
+  "roles": {
+    "scalar": {
+      "elf_sha256": "e3b5bac8ffedda83f7a689ca3202d457463cbb11e291d00b880182b7060ca206",
+      "exit_status": 0,
+      "s122_checksum": "175734.781",
+      "s122_ref_checksum": "175734.781",
+      "stdout_sha256": "40b6c02cc1a1b357c939d6d2e20d20f62dcf8d8a01e5575f2372a903047ffeb5",
+      "stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296"
+    },
+    "stock": {
+      "elf_sha256": "a10e0b0590cd3ef67095867e695565b21616622dd7ffb44d55210065f21733d2",
+      "exit_status": 0,
+      "s122_checksum": "175734.781",
+      "s122_ref_checksum": "175734.781",
+      "stdout_sha256": "f3164f4714ce802c979b5c54471f31a27aa58a50d0aad3d7a2d5900094523c78",
+      "stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296"
+    },
+    "saturn": {
+      "elf_sha256": "308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7",
+      "exit_status": 0,
+      "s122_checksum": "175734.781",
+      "s122_ref_checksum": "175734.781",
+      "stdout_sha256": "921a4ae6c93fbb8a4dcf83409183e901148ec1932a3360f5b23bf528f5c69038",
+      "stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296"
+    },
+    "profitability_bypass": {
+      "elf_sha256": "4d404f6a85ce48507f50d0f1d7f58a739e23c4546e58089d4a657dbe3d1adf5d",
+      "exit_status": 0,
+      "s122_checksum": "175734.781",
+      "s122_ref_checksum": "175734.781",
+      "stdout_sha256": "76b58636692bcf4ce2d1201f7fc4eda0513d36d517c674cc5049b42532371d9c",
+      "stderr_sha256": "f4df794040d7f5d7b9d0a96db17537d79f5b5e3b96fd66d4aaf5b7d5c5592296"
+    }
+  },
+  "static_codegen": {
+    "stock": {
+      "function_instruction_count": 168,
+      "vector_opcode_counts": {
+        "vsetvli": 1,
+        "vid.v": 1,
+        "vrsub.vx": 1,
+        "vl1re32.v": 2,
+        "vrgather.vv": 1,
+        "vfadd.vv": 1,
+        "vs1r.v": 1
+      },
+      "summary": "One e32,m1 vector path uses whole-register loads, vrgather, vfadd, and whole-register store, followed by scalar cleanup."
+    },
+    "saturn": {
+      "function_instruction_count": 205,
+      "vector_opcode_counts": {
+        "vsetvli": 2,
+        "vid.v": 2,
+        "vrsub.vx": 2,
+        "vl1re32.v": 2,
+        "vle32.v": 2,
+        "vrgather.vv": 2,
+        "vfadd.vv": 2,
+        "vs1r.v": 1,
+        "vse32.v": 1
+      },
+      "summary": "The e32,m1 path remains and the function adds a statically present e32,mf2 vector cleanup path with element loads/stores, vrgather, and vfadd before scalar cleanup."
+    },
+    "assembly_sha256_private": {
+      "stock": "f1beda37f92cdf60d3044224ce83a21f42d02d45864c88255e847ceff12aecc1",
+      "saturn": "cf8af99175a5cd9b48e3764d76a27a57044ce0bf7c6f8773c372b277565a9d97"
+    },
+    "interpretation": "This is a real static code-generation difference: Saturn emits an additional conditional e32,mf2 tail loop using element loads/stores, gather, and add. With the standard 32000-element extent and VLEN256, that path is likely dormant when the e32,m1 main loop runs at VL8; no dynamic path trace or target timing was collected."
+  },
+  "result": {
+    "correctness": "All four existing role ELFs exited successfully; each s122 checksum matched its same-binary explicit intrinsic s122_ref checksum exactly at the standard n1=1,n3=1 arguments and seed 17.",
+    "performance": "No target measurement. QEMU cycle values excluded.",
+    "next_step": "Do not prioritize the standard s122 case for target timing: its distinctive narrower-vector path is likely inactive for the standard extent, and aggregate checksum validation does not cover non-unit n3. A separate argument-controlled, full-array-oracle variant would be needed to test that path. Keep the already screened s114 direct-strided case ahead of s122 when an exact admitted target image path becomes available."
+  },
+  "private_raw_artifacts": "/scratch/trazzaque/Corey/tsvc-s122-diagnostic-20261202",
+  "compiler_trace": {
+    "diagnostic_build_artifacts": {
+      "stock_object_sha256": "24b479bbf895341487e4eb3bfaf0eef920b7270bb289ac49f1ed0aa1dfc6ee2b",
+      "stock_vect_dump_sha256": "1c940dde3adbd649a72f2072332f62e3483e8c03aa331ab0c709cbeb0f692c81",
+      "stock_vecinfo_dump_sha256": "7835d6aafe7868a748932256fc2eaa05bcfa6ca4606c633d58de2342ee8c84bb",
+      "saturn_object_sha256": "16a10e6b6fe3e0ae6d8f7a99ebd61680b108cb362289ed253633fc465218413d",
+      "saturn_vect_dump_sha256": "f69ca680e3bc9815d42b103942dcbb9ec84b478f52f4bd7eb9ed12531b47f839",
+      "saturn_vecinfo_dump_sha256": "835afe443c654563d1388c59f09ae74a4e45c346b693b52271c839546621ac1c"
+    },
+    "loop": "Inner s122 loop at overlaid tsvc.c:413:30; it walks a[i] by n3 and adds b[LEN_1D-k], with k incremented each iteration.",
+    "vectorization": {
+      "stock_and_saturn_main_estimated_vf": "[4,4] scalable polynomial units for the float vector type; this is GCC compile-time lane metadata, not the runtime VL.",
+      "outer_loop": "The loop at line 410 is not vectorized because the loop nest contains consecutive inner loops.",
+      "secondary_statement": "A later loop/statement at line 415 is not vectorized because the trip count cannot be computed."
+    },
+    "representative_slp_cost_trace": {
+      "stock": {
+        "vector_body_cost": 5,
+        "vector_epilogue_cost": 11,
+        "scalar_iteration_cost": 4,
+        "calculated_minimum_iterations": 1,
+        "runtime_profitability_threshold": 4,
+        "static_profitability_threshold": 5,
+        "epilogue_scalar_iterations_assumed": 2
+      },
+      "saturn": {
+        "vector_body_cost": 5,
+        "vector_epilogue_cost": 19,
+        "scalar_iteration_cost": 4,
+        "calculated_minimum_iterations": 4,
+        "runtime_profitability_threshold": 8,
+        "static_profitability_threshold": 8,
+        "epilogue_scalar_iterations_assumed": 4
+      },
+      "qualification": "The vectorizer dump includes multiple vector-mode and epilogue trials with different thresholds. These values identify one representative SLP trial for each role; do not treat one threshold as the unique cost for every generated path."
+    },
+    "standard_case_tail_path_inference": {
+      "runtime_vlen_bits": 256,
+      "element_width_bits": 32,
+      "e32_m1_vlmax": 8,
+      "standard_loop_iterations": 32000,
+      "divisible_by_vlmax": true,
+      "inference": "Because 32000 is divisible by 8, the Saturn e32,mf2 cleanup path in static assembly is likely not taken for the standard n1=n3=1 case, assuming the e32,m1 main loop runs at VLMAX. Static assembly and the checksum do not prove dynamic branch behavior.",
+      "dynamic_path_execution_measured": false
+    },
+    "provenance_limit": "The diagnostic objects and dumps are content-hash recorded and use the recorded xgcc/cc1 binaries, but the exact diagnostic compile command/option file was not archived. Treat the trace as screening evidence; reproduce and archive the exact invocation before using these thresholds as a repeatable result. Pilot10 ELF build logs are separately hash recorded."
+  }
+}
