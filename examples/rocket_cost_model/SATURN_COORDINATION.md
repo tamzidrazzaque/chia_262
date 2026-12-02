@@ -12,6 +12,34 @@ technical roadmap.
 
 ### Active checkpoint (Dec 2, 2026)
 
+#### Latest continuation state (16:05 UTC)
+
+- The corrected r5 mode-aware VLS timing bundle passed private intake and a
+  fresh worker-2 preflight. Its guarded guest build used the existing accepted
+  base image and bootbinary; the host-init check was a no-op. The reviewed
+  descriptor correction was verified in the isolated worker-2 source tree.
+- The single guarded infrasetup attempt failed before simulation because the
+  FireSim wrapper ran from the shared deploy root while the admitted descriptor
+  and source guard were bound to the isolated worker-2 root. Rsync then could
+  not find the workload bootbinary in the shared-root descriptor. No
+  `runworkload`, guest workload, or target-cycle measurement occurred.
+- Postflight confirmed worker 2 idle, with no reservation or simulator. The
+  constructed rootfs remains in its rsync directory, and both descriptors were
+  left untouched. No protected image, driver, bootbinary, or trigger helper was
+  rebuilt or modified. Do not retry this consumed stage; a future attempt needs
+  a separately reviewed runner/source-root contract and fresh admission.
+- The local mode-aware VLS candidate remains correctness- and codegen-qualified
+  only. Its 14 QEMU cases, including held-out N=128, are functional evidence;
+  they do not establish a Saturn performance improvement. The prior r4 harness
+  remains superseded because compiler specialization removed its control loop.
+- Home NFS remains at 346 MiB free. The 14 completed child-session logs have a
+  verified archive at
+  `/scratch/trazzaque/Corey/storage-backup/codex-subagents-2026-12-02-r2/`;
+  originals remain untouched pending approval of that exact cleanup list.
+  The key historical NAB/MCF summary numbers are already in
+  `SATURN_ADAPTIVE_RESULTS_2026-11-28.md`; their home result files total only
+  about 38 MiB, so they are not a material storage recovery path.
+
 #### Latest continuation state (14:10 UTC)
 
 - The current-profile integer DIV/REM diagnosis is published in
