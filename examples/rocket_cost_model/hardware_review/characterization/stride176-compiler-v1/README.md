@@ -119,3 +119,25 @@ using the same ELF hash. This is a limited scalar-control repeatability check;
 it does not validate `rdcycle` semantics. The repeat provides no new valid
 candidate-vs-parent comparison and supports no RTL diagnosis or performance
 claim.
+
+## Local independent coefficient sensitivity
+
+Using the same checked-in fixed-trip source and working GCC 15.1 driver/cc1,
+I compiled a 3-by-3 grid (`issue=0..2`, `request=1..3`) without linking new
+executables. The machine-readable trace and per-profile assembly/dump hashes
+are in [`coefficient-grid-20261202.json`](coefficient-grid-20261202.json).
+For this loop, estimated `cnunits=8`; one strided load and one strided store
+make each request-coefficient increment add 16 GCC body-cost units, while
+each issue-coefficient increment adds 2. The observed body formula is
+`18 + 2*issue + 16*(request - 1)`; scalar iteration cost stays 3.
+
+At request=1, issue=0 gives body cost 18 and vectorizes N=8/16 (threshold 8);
+issue=1 gives cost 20, rejects N=8 at threshold 15, and retains vector code
+for N=16; issue=2 gives cost 22 and threshold 24, so both counts stay scalar.
+Request=2 gives body cost 34 even at issue=0, which fails GCC's vector-cost/VF
+check for both counts. Request=3 raises it to 50. All profiles keep N=1/2/4
+scalar, and the nine configurations produce only three distinct assembly
+files. This confirms the cost controls are independently active and maps
+their local code-generation boundaries; the grid has no new correctness or
+hardware timing results. The original x1-vs-scalar target run is the only
+complete candidate comparison, and the newer x1 rows remain excluded.

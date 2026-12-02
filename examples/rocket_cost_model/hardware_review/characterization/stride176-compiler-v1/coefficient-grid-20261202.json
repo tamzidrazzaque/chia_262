@@ -1,0 +1,69 @@
+{
+  "schema": "saturn-stride176-local-cost-sensitivity-v1",
+  "status": "compile-and-assembly-screen-only",
+  "source": "microbench/memory_c_autovec_v1/src/fixed_strided_boundary.c",
+  "source_sha256": "286b3df792e69ede1738cb7e9c2c83abbf247608699c179f171e6d8961b81f05",
+  "compiler": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "archive_sha256": "b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+    "driver_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "profile_patch_sha256": "41b804ec8ce47e095294299580441e0eeb757fcd1541bade02b1eeaae962b98c",
+    "build_tree_driver_support": "The in-tree xgcc was invoked with -B pointing at its build/gcc directory and -isystem pointing at build/gcc/include; cc1 was resolved from that same build tree."
+  },
+  "flags": [
+    "-O3", "-march=rv64gcv_zvbb", "-mabi=lp64d",
+    "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable",
+    "-fvect-cost-model=dynamic", "-fno-lto"
+  ],
+  "held_constant": {
+    "indexed_setup_per_vector_op_cost": 1,
+    "trip_counts": [1, 2, 4, 8, 16],
+    "element": "uint32_t",
+    "stride_bytes": 176,
+    "estimated_vf_for_primary_e32_m1_candidate": 8
+  },
+  "parameter_names": {
+    "issue": "riscv-saturn-direct-strided-issue-cost",
+    "request": "riscv-saturn-direct-strided-request-cost",
+    "fixed_setup": "riscv-saturn-indexed-setup-per-vector-op-cost"
+  },
+  "raw_artifact_location": "/scratch/trazzaque/Corey/stride176-parameter-screen-20261202 (assembly files and full GCC vectorizer dumps retained outside Git)",
+  "cost_trace": {
+    "formula_observed_for_this_loop": "vector body cost = 18 + 2*direct_strided_issue_cost + 16*(direct_strided_request_cost - 1)",
+    "basis": "One strided load and one strided store each add the request coefficient once per estimated lane (cnunits=8); each adds the issue coefficient once per vector-body operation. Remaining body terms are unchanged.",
+    "request_increment_delta": 16,
+    "issue_increment_delta": 2,
+    "scalar_iteration_cost": 3,
+    "thresholds_when_request_cost_is_1": {
+      "issue_0": 8,
+      "issue_1": 15,
+      "issue_2": 24
+    },
+    "threshold_note": "Thresholds are copied from GCC's RVVM1SI vectorizer dump and include prologue/outside accounting. For request costs >=2, GCC rejects the candidate at the vector-iteration-cost/VF check before a profitable runtime threshold is produced."
+  },
+  "profiles": [
+    {"issue": 0, "request": 1, "body_cost": 18, "n8": "vector", "n16": "vector", "assembly_sha256": "d4a34dfe4bc14ec9f4d2f3157c5c964e50845bc63f85ff337a398e2ee368e86b", "dump_sha256": "c2fd6bf00dd4f484f39f43687f4867ab336c22b7fe35ac86be556a6c24bfc1a7"},
+    {"issue": 0, "request": 2, "body_cost": 34, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "d33340158038c1371babaaed890bb6b5a63ed94128292d73b95f46771758ae01"},
+    {"issue": 0, "request": 3, "body_cost": 50, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "9c384e7851fbac55ef6f60cf084c58ac9298b16e45b8fd7bd8855783ccfd79a7"},
+    {"issue": 1, "request": 1, "body_cost": 20, "n8": "scalar", "n16": "vector", "assembly_sha256": "9a95f0fef536fde60f340b3c454b7e66a9f1942ff1814896f4b9224fd31d77b9", "dump_sha256": "18b50a36df1c79c06db0b7838be39b26616e4e50be4882f695bc804cfd7e571b"},
+    {"issue": 1, "request": 2, "body_cost": 36, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "e2c43f4406adce3c9c767cfed4fb17703ed55d5b60db0a0c7ddf22bea08b9479"},
+    {"issue": 1, "request": 3, "body_cost": 52, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "d7c6a5774010bc8e8edfc10e54fa3776adbba26782981e7d8651139a59c75369"},
+    {"issue": 2, "request": 1, "body_cost": 22, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "f48001a4f3f2fa4ea619005bff9455296b12d9178b4764696f5e681001e684fc"},
+    {"issue": 2, "request": 2, "body_cost": 38, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "9086fbfddae6bdfd299f2d45ed367b57811322b264821c0bc95697fa625d9ae0"},
+    {"issue": 2, "request": 3, "body_cost": 54, "n8": "scalar", "n16": "scalar", "assembly_sha256": "8e6585c358613dfd0d72bb7ccbf9863576ac460f055507508c8741871822d14f", "dump_sha256": "1b33684a39e4c30be60e0b3e7f4b6807e8732cf349753dc78ad6df37641de38f"}
+  ],
+  "summary": {
+    "all_profiles_keep_n1_n2_n4_scalar": true,
+    "distinct_assembly_outputs": 3,
+    "interpretation": "Request cost 2 is the smallest tested request-only setting that removes the N8/N16 vectorization seen at x1. Issue cost 1 removes N8 but retains N16; issue cost 2 removes both in this fixed-trip source.",
+    "correctness": "No new executables were linked or run. This screen does not establish correctness or performance for issue=2 or request=3 profiles.",
+    "hardware": "No hardware runs used for this screen. Existing accepted-target data show x1's vector cases slower than the scalar ELF in one complete run; sample 7's x1 attempt failed and is excluded.",
+    "limits": [
+      "Compile-time fixed-trip synthetic kernel only; not evidence that a production workload changes.",
+      "Estimated VF/cnunits are not runtime active VL.",
+      "GCC cost units are not hardware cycles.",
+      "No coefficient recommendation follows from this sensitivity grid alone."
+    ]
+  }
+}
