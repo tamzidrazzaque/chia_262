@@ -1,5 +1,47 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 16:34 UTC)
+
+Canonical branch `codex/saturn-cost-model-implementation`, worktree
+`/tmp/saturn-canonical`, HEAD `5e6d11e08` before this documentation update.
+The numeric CHIA proposal/evaluation binding change is pushed. The structural
+proposer has 33 passing tests; the generic-C lane has 39 passing tests.
+
+- **s114 issue-boundary sample 002, worker 2:** existing manager adapter PID
+  3972216 and FireSim PID 1414661 remain active; stage
+  `tsvc-s114-direct-strided-cycle-v1-worker2-sample002-20261203`, image
+  `8ae1b947…`. At 16:34 UTC the worker heartbeat read
+  1,349,552,569,536 cycles / 22,578 simulated seconds. The UART reached
+  `S99run` and FireSim's exact status reports the simulation still running.
+  Its guest runner executes five correctness-gated roles sequentially and
+  stores role output inside the guest until FireMarshal collection at clean
+  exit. No per-role result, correctness receipt, cycle summary, completion, or
+  postflight exists yet. The advancing heartbeat confirms simulator progress,
+  not workload completion or performance.
+- **s2102 request-boundary sample 002, worker 1:** existing manager adapter PID
+  3992254 and FireSim PID 931078 remain active; stage
+  `tsvc-s2102-request0-worker1-sample002-20261203`, image `cbac8d4c…`. At
+  16:34 UTC the worker heartbeat read 1,079,760,667,694 cycles / 18,079
+  simulated seconds. UART reached `S99run`; FireSim reports the task still
+  running. Its two correctness-gated roles write results inside the guest
+  until clean exit. No correctness, target-cycle, completion, or postflight
+  receipt exists. This is simulator progress only.
+- Both current worker filesystems remain available: 23 GB free on worker 1
+  and 28 GB free on worker 2. The prior receipt-bound cleanup manifests and
+  active images are preserved. No worker state was changed in this checkpoint.
+- No new CHIA proposal was issued while the current s114/s2102 results remain
+  unavailable. The existing DIV/REM proposal reviews and hash-bound evidence
+  chain remain committed; the numeric CHIA follow-up interface requires exact
+  candidate values in evaluation receipts. Two attempted independent source
+  surveys could not read files because their shell-host executable was
+  unavailable; they made no changes. Main-coordinator shell access works.
+- Next: continue monitoring these exact two tasks without restarting them.
+  When either completes, validate all role outputs, expected cycle rows,
+  counter-scale gates, clean shutdown and fresh idle postflight before using
+  its measurements in CHIA or dispatching reduction-cycle-v2. Keep local
+  evidence analysis moving, but do not infer performance from heartbeat,
+  elapsed simulation time, or the growing manager status log.
+
 ### Live execution checkpoint (Dec 3, 2026, 16:16 UTC)
 
 Canonical worktree `/tmp/saturn-canonical`, branch
