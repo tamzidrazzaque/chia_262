@@ -8,7 +8,58 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Current continuation checkpoint (Dec 3, 2026, 07:15 UTC)
+### Current continuation checkpoint (Dec 3, 2026, 08:22 UTC)
+
+- Canonical checkout is `/tmp/saturn-canonical` on
+  `codex/saturn-cost-model-implementation`, based on pushed commit `a19a722ce`;
+  it was clean before recording this checkpoint. The charter remains standing
+  guidance. Continue to treat this file as live state and the plan as roadmap.
+- TSVC `s31111` sample 001 is complete as a **timeout with no workload result**.
+  The fresh worker2 stage/image passed guarded construction and admission on
+  accepted AGFI/driver. The guest reached `/init` and S99run, but after 1,910 s
+  no per-role output or completion marker appeared. The exact task was stopped
+  using the reviewed FireSim kill path; manager cleanup returned 0, then rsync
+  reported no result directory. Do not describe this as workload success,
+  correctness, a kernel panic, or a cost-model result. See
+  [`tsvc-s31111-sample001-timeout-20261203.json`](hardware_review/characterization/tsvc-s31111-sample001-timeout-20261203.json).
+- Worker2 postflight passed at 08:08 UTC: idle, no reservation, accepted AGFI
+  and driver, 30,980,829,184 bytes free; postflight SHA-256
+  `730980b7…09015f7e`. No manager FireSim/QEMU process remained in the
+  read-only process check at 08:10 UTC. Worker1's current preflight confirms capacity remains low, so avoid large
+  staging there.
+- Fresh formal read-only preflight passed both workers at 08:18 UTC using the
+  exact current verifier modules and exact observed descriptor IDs. Worker1
+  receipt SHA-256 `6d590c06…e42a106c` reports idle, accepted AGFI/driver/
+  shell/SDK and 3,363,471,360 free bytes. Worker2 receipt SHA-256
+  `69c6ead4…f0772cba` reports idle with the same accepted components and
+  30,980,796,416 free bytes. Source status contained only the two known exact
+  descriptor IDs per pinned tree. Re-run preflight immediately before future
+  dispatch. Receipts remain in the manager's private preflight area.
+- The generic-C verifier now retains worker2's exact s31111 timeout descriptor
+  `saturn-generic-c-056e8a376589f9758de2aa6b` for source-status verification
+  only. A focused test accepts that exact JSON/README pair while rejecting an
+  arbitrary ID and extra workload-tree files; all 33 generic-C lane tests pass.
+  This does not authorize reuse of the consumed stage.
+- The s31111 manifest is hash-valid and all five logical roles pass the local
+  exact oracle, but its 20,000-outer-iteration workload is not suitable for the
+  current 30-minute target budget. Preserve the failed attempt; do not repeat
+  the same stage or treat the timeout as performance feedback. No coefficient
+  change follows.
+- Keep panic and TraceRV investigations parallel. The panic cause remains
+  unknown; TraceRV's strict retired-PC contract failed. Neither blocks a
+  smaller, admitted compiler experiment.
+- Next research action: use the already successful DIV/REM N=8 hardware result
+  as preliminary CHIA feedback, and screen a shorter distinct memory/VLS or
+  reduction kernel locally before choosing the next target batch. Maintain a
+  held-out kernel set; do not dispatch until exact bundle/ELF identity,
+  QEMU oracle, stage/image checks and fresh worker preflight pass. Prefer
+  worker2; coordinate a new stage and avoid another long all-role TSVC run.
+- No other task is active. No accepted hardware artifact or compiler was
+  modified during s31111 staging/execution. Raw manager/UART evidence remains
+  private; hashes and the validated outcome summary are recorded in the
+  characterization report.
+
+### Previous continuation checkpoint (Dec 3, 2026, 07:15 UTC; superseded)
 
 - Canonical worktree is `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, pushed HEAD

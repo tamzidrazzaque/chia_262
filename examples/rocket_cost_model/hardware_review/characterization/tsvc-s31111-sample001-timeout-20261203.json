@@ -1,0 +1,63 @@
+{
+  "schema": "saturn-hardware-experiment-outcome-v1",
+  "id": "tsvc-s31111-sample001-timeout-20261203",
+  "status": "target-timeout-no-workload-result",
+  "workload": {
+    "id": "tsvc-s31111-cycle-v1",
+    "manifest_sha256": "a5e16f3fc891b93200aa671ce3b9101de8872573cd02824342bdf3bc91d48de3",
+    "plan_sha256": "29092814fa633c8ec7b1d3eacd196ee7ce490f0fc405fe391f89889b88fb40da",
+    "image_id": "056e8a376589f9758de2aa6b6ac59ed91cbcad231c694f99a64d676bd46ae523",
+    "image_receipt_sha256": "2c50d8d0a5c9567a41290e10a07334eba9f4256fe12b175a79990ae43ad5fc5d",
+    "qemu_correctness_receipt_sha256": "662898554f2f28d82ebfa20e5050191784fc6da9af2aa13bae56d4d7d71b51af"
+  },
+  "platform": {
+    "configuration": "FireSimREFV256D128RocketConfig",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "worker_id": "i-004583aa06559da95",
+    "worker_lease_held": true
+  },
+  "artifacts": {
+    "scalar_elf_sha256": "1856260c0ac006fb6484b3681983933fc3471d9593cd97e58a472a2381b325c4",
+    "stock_gcc_elf_sha256": "f1e0187d36e7f558b059c90e92c83c52827c28f5787983bc86e359ebac25ce3a",
+    "saturn_gcc_elf_sha256": "14a0f6acd7a3d01faad39670c569ca108319dea253dfeffee5140b3a3bf4670a",
+    "profitability_bypass_elf_sha256": "33e03fe2b381ab6430fdd3358745d8c4e0fc31705aa1fd9071b7e12c680540b8",
+    "intrinsic_reference_alias": "saturn_gcc"
+  },
+  "execution": {
+    "started_at_utc": "2026-12-03T07:36:04Z",
+    "stopped_at_utc": "2026-12-03T08:07:54Z",
+    "elapsed_seconds": 1910,
+    "stop_reason": "Reached the bounded 30-minute task window after guest entered S99run; stopped with the reviewed exact-task FireSim kill command.",
+    "guest_progress": "UART reached /init and S99run workload launch. No per-role result files or workload completion marker were collected.",
+    "manager_returncode": 0,
+    "interpretation": "The manager kill operation completed successfully; this is not evidence that the benchmark or guest completed successfully."
+  },
+  "validation": {
+    "correctness": "not_observed_on_target",
+    "target_cycle_rows": 0,
+    "performance_interpretation": "none",
+    "clean_guest_shutdown": false,
+    "worker_postflight": {
+      "idle": true,
+      "reservation_held": false,
+      "postflight_sha256": "730980b7f74a4e1d7d9707cbfbbf7649ea3d77282a0a2ee6ec6de6cc09015f7e",
+      "free_bytes": 30980829184,
+      "accepted_agfi_and_driver_match": true
+    }
+  },
+  "raw_private_evidence": {
+    "storage": "Preserved under the manager's private evidence area; not included in Git.",
+    "fireSim-kill.log_sha256": "a1dcf233eb26ec7fb589fb39fce2ba7b9a2d0d519219dd95805d26a645a8dafe",
+    "fireSim-runworkload.log_sha256": "e5bcb2170aa3766afd69227e947c64787413e575d573898cec2ed48e08c3dbfd",
+    "sim-run.sh_sha256": "d8ee0aec1158d7d1fa46205c9e0baf273ec18bd1d6460db46672aaf3e58a7ee5",
+    "uartlog_sha256": "5994f8af9e4cc61eb72cbc14e1e21cb5b8fb1cbc44bf27ed6ee6a7b0f15f427a",
+    "runworkload_completion_sha256": "ec9c7546e5046afaf31e8b1db7d369b077e5791378affb84bcb7f0150dbaf475"
+  },
+  "decision": {
+    "cost_model_feedback": "No coefficient or model update follows. This run contains no target performance or correctness signal.",
+    "next_action": "Do not repeat this 20,000-outer-iteration full s31111 bundle under the same runtime budget. Continue with a smaller, already-correctness-screened kernel or bounded DIV/REM follow-up that isolates one model decision."
+  }
+}

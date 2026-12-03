@@ -76,6 +76,9 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Completed TraceRV transport smoke (trace contract failed); source-status
     # retention only, never permission to reuse its stage or dispatch again.
     "saturn-generic-c-2b6e21c4a28fc84a30102c2d",
+    # s31111 sample 001 reached S99run but timed out without workload rows;
+    # retain the exact descriptor for source-status verification only.
+    "saturn-generic-c-056e8a376589f9758de2aa6b",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

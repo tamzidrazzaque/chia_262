@@ -9,6 +9,29 @@
   },
   "records": [
     {
+      "id": "tsvc-s31111-sample001-timeout-20261203",
+      "status": "target-timeout-no-workload-result",
+      "summary": "tsvc-s31111-sample001-timeout-20261203.json",
+      "summary_sha256": "96dc60bf150e613d4ede5bbcf7f72e4e0465e760a7af5b7d7e59906ae4c0ef46",
+      "characterized": [
+        "TSVC s31111 generic-C guest construction and bounded target execution attempt",
+        "accepted worker2 platform and image admission",
+        "guest reached S99run but produced no role result"
+      ],
+      "correctness": {
+        "qemu_roles_passed": 5,
+        "target_roles_validated": 0,
+        "target_cycle_rows": 0
+      },
+      "decision_use": "Infrastructure/runtime-duration outcome only. Do not update cost coefficients or infer target correctness/performance.",
+      "limits": [
+        "task stopped at the 30-minute bound before results were collected",
+        "guest did not report clean shutdown",
+        "manager kill return code 0 is not workload success",
+        "raw UART and manager logs remain private"
+      ]
+    },
+    {
       "id": "fp-v6",
       "status": "target-run-complete-with-case-failures",
       "summary": "fp-v6/summary.json",
