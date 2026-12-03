@@ -3,7 +3,8 @@
 ### Live execution checkpoint (Dec 3, 2026, 20:15 UTC)
 
 Canonical branch is `codex/saturn-cost-model-implementation`, primary worktree
-`/tmp/saturn-canonical`, pre-checkpoint HEAD `49189e5ed`. The direct-strided
+`/tmp/saturn-canonical`, pushed checkpoint `bdfa3dd8c`; the exact consumed-ID
+retention fix below is pending its own commit. The direct-strided
 short C batch has now completed on worker 1. The sanitized result, preserved
 worker2 boot failure, CHIA proposal, and timeout plan are recorded in this
 checkpoint; private raw UART and guest files remain outside Git.
@@ -64,6 +65,14 @@ checkpoint; private raw UART and guest files remain outside Git.
   remains admissible; record runner start and CPU-tick changes, and stop on
   boot failure or no progress. This diagnostic cannot become performance
   data. Continue other short compiler-boundary kernels while diagnosing TSVC.
+- **Staging guard follow-up:** an attempted stage-only preparation for the
+  worker2 repeat correctly failed closed because its pinned FireSim tree still
+  has the exact untracked descriptor and README from failed sample 001
+  (`saturn-generic-c-ea03ea63c82b9723586aa870`). No stage directory, image,
+  lease, or task was created. That exact ID is now added to the retained
+  source-status-only list, with a test; the adapter suite passes 43/43. After
+  this small fix is pushed, refresh only the isolated manager adapter copy,
+  stage a fresh sample, and obtain current preflight before any build or run.
 - **Independent review:** focused subagents were asked to audit the timeout
   evidence and hardware interpretation. Their code-mode host executable was
   unavailable, so they made no edits and did not touch hardware; the primary
