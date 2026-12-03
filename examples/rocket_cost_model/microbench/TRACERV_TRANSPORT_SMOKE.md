@@ -55,7 +55,10 @@ the following cycle. The end trigger is the return site (0x100b4); its beat is
 captured before the registered state disables. Thus the start address may be
 numerically lower than the end and the return address is included. The
 accepted FireMarshal topology has one core, so the expected host file is
-`TRACEFILE-C0`.
+`TRACEFILE-C0` (the first TracerV bridge ordinal). Selector `2` is PC-trigger
+mode, not a core selector. The pinned binder creates one bridge per
+`TracePort`; the stage receipt does not independently bind bridge ordinal C0
+to a particular elaborated hart.
 
 The register-latency interpretation was reviewed in FireSim snapshot
 `b2211da3` under Chipyard `f503763b`. Its `TracerVBridge.scala` SHA-256
@@ -101,6 +104,8 @@ reviewed guard. No FPGA, driver, compiler, base-image, or trigger-helper rebuild
 occurred. FireMarshal setup and the guest run returned successfully; UART
 reported `TRACERV_TRANSPORT_SMOKE=PASS`, then a clean power-down. The whole-boot
 counter was 3,793,015,382 cycles; this is not an application timing result.
+The run-ID-bound manager log and UART confirm the runtime trigger was enabled
+for the expected PC range. Their hashes are preserved in the sanitized report.
 
 The raw capture contains 6,144 beats (792,688 bytes), including 5,715 fully
 zero-filled tail beats. Of 429 valid retired-PC records, only one expected
@@ -121,9 +126,9 @@ and the stream can contain zero-filled beats after the valid queue drains. The
 parser now accepts the actual header form and ignores only entirely zero beats
 for cycle monotonicity. It still requires the exact PC path and fails this
 capture for the missing sequence. All 32 generic-C lane tests pass with these
-changes. Do not retry based only on this result; first investigate selector-
-to-core mapping and the capture/collection path read-only, then state one
-falsifiable follow-up.
+changes. Do not retry based only on this result. First inspect how the first
+bridge ordinal is bound in the elaborated single-core design and how the
+collector drains queued beats; then state one falsifiable follow-up.
 
 This smoke was intended to establish that the collector preserves the known
 committed-PC sequence, including 16-bit instruction address increments and

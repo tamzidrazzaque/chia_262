@@ -32,6 +32,8 @@
   "execution": {
     "worker": "worker2",
     "firesim_run_log_id": "AD1Z3FB12A49APQH",
+    "manager_run_log_sha256": "eecee2c83e06b68c86bdd6e29d867fcff5c35d8532361eaef5abd8f95fc3e65e",
+    "uart_sha256": "cc44dd745a469cfb2da3b1788490153be72251c2edf7c5c16eac96a300ef122a",
     "start_epoch_seconds": 1796273570.22,
     "finish_epoch_seconds": 1796273736.41,
     "return_code": 0,
@@ -42,7 +44,8 @@
     "clean_shutdown": true,
     "worker2_postflight_idle": true,
     "worker2_postflight_receipt_sha256": "851a6bbc06c942a0d24901100c4fc74c6e9ee09abbbf4f717ba68f9042ad3aaa",
-    "worker1_postflight_idle": true
+    "worker1_postflight_idle": true,
+    "worker1_postflight_receipt_sha256": "a36ae6437a1eb1e26412d629fc8bb21d5ab300a2fc91f98c1b3923cc8de25985"
   },
   "trace": {
     "capture_sha256": "ad4117f8c695c1971fc005ae622d730fec8cb4dd12c66c6dedbba873e049a7b2",
@@ -54,6 +57,10 @@
     "valid_retired_pc_records": 429,
     "unique_retired_pc_values": 385,
     "cycle_monotonic_after_empty_beats": true,
+    "selector_2_semantics": "PC-trigger mode, not core selection",
+    "startup_trigger_log_observed": "Trigger enabled from instruction address 100b0 to 100b4",
+    "startup_trigger_log_sha256": "eecee2c83e06b68c86bdd6e29d867fcff5c35d8532361eaef5abd8f95fc3e65e",
+    "tracefile_c0_semantics": "first TracerV bridge ordinal; exact bridge-to-hart elaboration mapping is not receipt-bound",
     "expected_path_pc_count": 13,
     "expected_path_pcs_observed": {
       "0x100ea": 1

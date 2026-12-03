@@ -12,9 +12,9 @@ technical roadmap.
 
 - Canonical worktree is `/tmp/saturn-canonical` on
   `codex/saturn-cost-model-implementation`, based on `c8553a51a`; the TraceRV
-  parser/tests, the sanitized hardware result, roadmap status and this checkpoint are the current uncommitted changes. No
-  other local worktree was used or reset. Read the charter and plan before
-  resuming. The live outcome report is
+  parser/tests, sanitized hardware result, roadmap status and this checkpoint
+  are the current uncommitted changes. No other local worktree was used or
+  reset. Read the charter and plan before resuming. The live outcome report is
   [`tracerv-transport-smoke-20261203.json`](hardware_review/characterization/tracerv-transport-smoke-20261203.json).
 - TraceRV smoke ran exactly once on worker 2 using the accepted AGFI
   `agfi-012e92467d7d2149a`, accepted driver and bootbinary, and reviewed
@@ -35,7 +35,14 @@ technical roadmap.
   Git. The independent trace-contract reviewer verified the same raw SHA,
   framing and PC counts, agreed that strict rejection is correct, and found
   that the stream alone cannot distinguish trigger/configuration mismatch
-  from capture/collection loss.
+  from capture/collection loss. A fresh read-only inspection of the exact
+  run-ID manager log (SHA `eecee2c83e06b68c86bdd6e29d867fcff5c35d8532361eaef5abd8f95fc3e65e`)
+  and UART (SHA `cc44dd745a469cfb2da3b1788490153be72251c2edf7c5c16eac96a300ef122a`)
+  confirms `Trigger enabled from instruction address 100b0 to 100b4` and the
+  matching runtime plusargs. Source review clarified selector 2 means
+  PC-trigger mode, not core selection; `TRACEFILE-C0` is the first bridge
+  ordinal. The single-core configuration suggests it is the sole tile bridge,
+  but the receipt does not bind this ordinal to an elaborated hart.
 - The real output showed the parser incorrectly rejected the pinned
   multi-domain ClockInfo header and treated zero-filled queue-tail beats as
   cycle samples. `adapter.py` now accepts comma-joined domain names and skips
@@ -46,7 +53,8 @@ technical roadmap.
 - Both workers passed read-only postflight after this single run: worker 2 is
   idle/no reservation on the accepted platform (postflight receipt SHA
   `851a6bbc06c942a0d24901100c4fc74c6e9ee09abbbf4f717ba68f9042ad3aaa`); worker
-  1 is also idle/no reservation (final postflight is preserved privately).
+  1 is also idle/no reservation (postflight receipt SHA
+  `a36ae6437a1eb1e26412d629fc8bb21d5ab300a2fc91f98c1b3923cc8de25985`).
   There is no task in progress. Do not retry TraceRV, s116, s2102, the consumed
   DIV/REM stages, or the panic workload based solely on this result.
 - The kernel-panic finding remains bounded: worker1's S10mdev panic matches the
@@ -59,11 +67,17 @@ technical roadmap.
 - DIV/REM v2 and the independent CHIA/assembly reviews remain as previously
   recorded below: N=8 has a promising one-boot element4 scalarization result,
   N=256 is partial after the scalar scale gate failed, and no coefficient is
-  selected. No cost-model change follows from this one pilot. After this
-  checkpoint, continue local GCC/CHIA proposal work and read-only TraceRV
-  selector/collector analysis in parallel; any next hardware run needs a
-  concrete transport hypothesis, distinct purpose, exact admitted stage, and
-  fresh preflight. Use the two workers only for independently admitted tasks.
+  selected. The CHIA follow-up still recommends same-tune scalar, parent,
+  element3, and element4 on identical arrays; use N=8 e32 DIV as the primary
+  boundary and analyze e64 separately. Split numerator and divisor magnitude
+  classes rather than changing all operand distributions together. Keep N=64
+  held out, and require 1x/2x/4x counter-scale checks across fresh boots plus
+  result readback and a post-timing oracle before treating cycles as evidence
+  for a coefficient. No model change follows from the present one-boot pilot.
+  Continue local GCC/CHIA proposal work and read-only TraceRV bridge-ordinal/
+  collector-drain analysis in parallel; any next hardware run needs a concrete
+  hypothesis, distinct purpose, exact admitted stage, and fresh preflight. Use
+  the two workers only for independently admitted tasks.
 
 ### Previous continuation checkpoint (Dec 3, 2026, 03:52 UTC; superseded)
 
