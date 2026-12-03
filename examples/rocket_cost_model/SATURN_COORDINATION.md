@@ -8,7 +8,7 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Latest recovery checkpoint (Dec 3, 2026, 03:22 UTC)
+### Latest recovery checkpoint (Dec 3, 2026, 03:31 UTC)
 
 - Canonical source is `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, parent `32c518f0f`. This checkout
@@ -48,13 +48,15 @@ technical roadmap.
   workload and clean shutdown; its descriptor and README hashes are
   `e8bdaafe…6c7b12cb` and `8b0c4457…28c78321`. For each root, current source status
   contains only that exact descriptor JSON and README pair for the ID. The
-  current local adapter adds only these two exact IDs to its consumed-stage
-  source-status list with explicit no-retry comments; focused tests continue to
-  reject arbitrary names and extra files. This narrow code change is not yet
-  pushed or tested by a fresh formal preflight. Other source roots remain at
-  accepted FireSim HEAD `b7927ea504c501194eaec3e993c415f2270170f8`. Commit the
-  reviewed exception, then run fresh formal preflight; do not retry either
-  consumed stage.
+  canonical adapter now records only these two exact IDs as consumed, with
+  explicit no-retry comments; tests reject arbitrary names and extra files.
+  Commit `1cd778b06` is pushed. Fresh formal read-only preflight then passed
+  both workers using the exact source-status list; the private receipt JSONL
+  SHA-256 is `910c5648…78fbdb57`. Both reported idle with accepted AGFI, driver,
+  SDK and shell; the checks hold no lease afterward. Free space was about
+  3.36 GB on worker 1 and 37.53 GB on worker 2. Other source roots remain at
+  accepted FireSim HEAD `b7927ea504c501194eaec3e993c415f2270170f8`. Do not retry
+  either consumed DIV/REM stage.
 - DIV/REM v2 hardware feedback and the full kernel-panic evidence are retained
   in the entries below and their linked sanitized reports. The N=8 DIV/REM
   result remains one-boot preliminary feedback; the N=256 Saturn-scalar role
