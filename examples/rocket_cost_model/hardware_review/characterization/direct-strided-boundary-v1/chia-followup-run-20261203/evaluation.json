@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "prior_proposal_id": "saturn-proposal-20261203t201251z-b0561648",
+  "prior_proposal_sha256": "cb760f7832b4e64d44c564d9f9685c7cdf577c8eb6bfc20ef954761debf55b69",
+  "patch_sha256": null,
+  "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+  "build_sha256": "2d504355f5816494aca82a23348276f906edc13b2c267b66006a0ca307782819",
+  "gcc_trace": {
+    "sha256": "b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105",
+    "body_cost": 18,
+    "scalar_iteration_cost": 3,
+    "profitability_threshold": 16,
+    "vectorizer_decision": "At rw176_n16, parent request=1 generated one scalable vector loop (vlse32.v; vadd.vv; vsse32.v); request=2 added one request-cost unit, produced a scalar loop and no RVV instructions. The recorded GCC diagnostics include vector iteration cost 17 or 18 versus scalar iteration cost 3 across attempted modes. N=16 is the tested decision point, not a claimed minimum trip-count threshold."
+  },
+  "codegen_delta": {
+    "baseline_elf_sha256": "83a0dfc2dbc9cc47e917db2c5d9301cf7f2684c8f27cc7eec83be30034f5e87a",
+    "candidate_elf_sha256": "e840bee613c7255ccae24aa61fda96d2ba9e1fd255f149807540f420cf305b03",
+    "summary": "The only role change is direct-strided request cost 1 to 2 (issue remains 0). At rw176_n16 parent uses vlse32.v/vadd.vv/vsse32.v; request2 is scalar. Final ELF identity is hash-bound; both roles passed the full output oracle."
+  },
+  "correctness": {
+    "status": "passed",
+    "reference_output_sha256": "9971476a7d64657fd009c300da4f84d332cc457724f50a54924a1ee3cdb01bba"
+  },
+  "cycles": {
+    "candidate_cycles": 18970,
+    "baseline_cycles": 42171,
+    "candidate_receipt_sha256": "4df826619fb110a1c54b69a6f8e1fea7c8952ea123874b8f0bd204837af5d96d",
+    "baseline_receipt_sha256": "a15bdb103dcd198407d1b1c0c60a09be2e072c3431178912ff9204440f372fb9",
+    "candidate_receipt_path": "receipts/request2-rw176_n16.json",
+    "baseline_receipt_path": "receipts/parent-rw176_n16.json",
+    "candidate_role": "request2",
+    "baseline_role": "parent",
+    "kernel": "rw176_n16"
+  },
+  "limitations": [
+    "One selected kernel and one valid worker2 boot are used in the formal prior-evaluation pair; worker1 independent boot repeat is supplied separately as hash-bound supplemental evidence.",
+    "The reference-output digest is independently recomputed from the fixed C oracle semantics and source constants; target validation passed the full-array oracle.",
+    "N=16 is a tested trip count where the compiler decision differs, not an exhaustive threshold measurement.",
+    "The loop uses hot repeated addresses. It does not establish cold-memory, streaming-memory, or application-level improvement.",
+    "The target counter is rdcycle and uses ordered fences, but counter semantics are not independently certified; raw cycle control subtraction is diagnostic only. Do not convert these cycles directly into GCC cost units."
+  ],
+  "parameter_values": [
+    {
+      "name": "riscv-saturn-direct-strided-request-cost",
+      "value": 2
+    }
+  ]
+}

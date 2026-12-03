@@ -1,0 +1,23 @@
+{
+  "schema": "saturn-chia-followup-invocation-v1",
+  "status": "proposal-generated-validated-no-compiler-change",
+  "model": "gpt-6-sol",
+  "reasoning_effort": "high",
+  "runtime": "existing scratch CHIA/Ray/Codex proposer environment",
+  "parent_proposal_id": "saturn-proposal-20261203t201251z-b0561648",
+  "parent_proposal_sha256": "cb760f7832b4e64d44c564d9f9685c7cdf577c8eb6bfc20ef954761debf55b69",
+  "prior_evaluation_path": "hardware_review/characterization/direct-strided-boundary-v1/chia-followup-run-20261203/evaluation.json",
+  "prior_evaluation_sha256": "50cf79065ebc9263f71f245d3a2edbecfb60b9241e6a8685c872a0ffd32b94dc",
+  "supplemental_evidence_manifest": "hardware_review/characterization/direct-strided-boundary-v1/chia-followup-evidence-20261203.json",
+  "supplemental_evidence_sha256": "e2bdb4c0c0a3f0e0c40aa93f5e2f05023dc4ada07dbeadf3b1f680ffb3bc9d52",
+  "prior_prediction_assessment": "confirmed",
+  "proposal_path": "hardware_review/characterization/direct-strided-boundary-v1/chia-followup-proposal-20261203.json",
+  "proposal_sha256": "835f0f06b37c35513914b2cc3dbe09569d7e0261d64e342f134af322d795337b",
+  "proposal_id": "saturn-proposal-20261203t205152z-b6917639",
+  "proposal_summary": "Measurement-only: obtain valid matched s114/s2102 measurements before broadening the direct-strided cost conclusion; no model value selected.",
+  "limits": [
+    "No GCC source, compiler build, coefficient, or hardware task was changed by this proposal call.",
+    "The new measurement-only proposal is deferred while short bounded C comparisons across multiple mechanisms are prioritized.",
+    "The prior hardware result is a two-boot hot-cache kernel result with uncertified rdcycle semantics, not an application performance claim."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "saturn-tsvc-guest-progress-followup-v1",
+  "recorded_at_utc": "2026-12-03T20:53:00Z",
+  "historical_timeout_record": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json",
+  "historical_record_sha256": "951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0",
+  "historical_observation": {
+    "s114_elapsed_seconds": 23909.39,
+    "s2102_elapsed_seconds": 19815.19,
+    "both_guest_output": "S99run launcher only; no role output/result directory",
+    "target_cycle_interpretation": "Simulator target-cycle advancement establishes simulator activity only; it does not show that a guest process entered the benchmark or made loop progress.",
+    "outcome": "unknown; no timing, correctness, or compiler feedback may be inferred.",
+    "root_cause": "unresolved; the historical attempt records do not identify which guest/startup stage consumed the time."
+  },
+  "new_marker_path_demonstration": {
+    "workload": "direct-strided-boundary-v1 short C batch, not TSVC s114/s2102",
+    "sample": "worker2-sample002",
+    "image_id": "85dae049f225a52b9dcecee5198c315d33488556641655c89a33a27d673dcd60",
+    "runworkload_started_epoch": 1796329959.2043486,
+    "runworkload_finished_epoch": 1796330137.1336355,
+    "manager_elapsed_seconds": 177.93,
+    "raw_uart_sha256": "f7bba235ae24545adf37501b4d48f0549342fb1e7f3b799bc10ed3c78ae0270d",
+    "guest_result_tree_sha256": "9f92aa1be55cd3282eee6971a3bd64d4a989d44ba3aa6a4ae5d2c9db306adc82",
+    "events_in_order": [
+      "SATURN_GENERIC_C_BEGIN exact workload/sample/nonce",
+      "SATURN_GENERIC_C_PROBE_PASS (VLEN=256)",
+      "five hash-bound SATURN_ROLE_BEGIN/SATURN_ROLE_END pairs with status 0",
+      "SATURN_GENERIC_C_COLLECTION=0",
+      "FireSim PASSED and reboot: Power down",
+      "fresh postflight idle"
+    ],
+    "progress_interval_seconds": 0,
+    "meaning": "This proves a current short guest entered, ran, validated and completed all five roles. The runner uses zero periodic /proc tick polling in this performance batch; role markers bracket complete invocations. The run does not identify the old TSVC timeout cause."
+  },
+  "diagnostic_signals": {
+    "simulator_heartbeat": "sim running status and increasing simulator/target cycles only; not a guest benchmark progress signal.",
+    "guest_entry": "SATURN_GENERIC_C_BEGIN proves the instrumented guest runner entered.",
+    "per_role": "SATURN_ROLE_BEGIN/END bind the selected ELF and process status. With diagnostic interval 60s, /proc utime/stime tick deltas prove guest CPU time elapsed, not iterations or useful work.",
+    "completion": "full output oracle, collection marker, successful FireSim completion, clean shutdown, then read-only idle postflight."
+  },
+  "next_bounded_diagnostic": {
+    "workload": "one instrumented s114 role only, if exact bundle and role reduction remain admissible without compiler/image/base rebuild",
+    "mode": "progress_interval_seconds=60; diagnostic only, never performance data",
+    "hard_cap_seconds": 900,
+    "decision_rules": [
+      "No runner marker: classify as pre-run/guest-handoff or UART-path failure; preserve evidence, do not use simulator cycles to claim execution.",
+      "Runner entry and role begin plus increasing guest CPU ticks: guest process is executing; no role end by the cap means bounded workload-timeout evidence, not an RTL diagnosis.",
+      "Role begin with flat ticks: investigate guest scheduling/blocking using preserved guest state; do not infer from FireSim heartbeat.",
+      "Role end, oracle, and shutdown: workload completed; run performance evaluation separately without tick instrumentation."
+    ],
+    "stop_policy": "Stop only the exact guarded task with the existing reviewed cleanup and verify idle postflight. Do not repeat full s114/s2102 runs or alter accepted hardware artifacts."
+  }
+}

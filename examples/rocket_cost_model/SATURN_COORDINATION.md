@@ -1,5 +1,83 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 20:53 UTC)
+
+Canonical branch is `codex/saturn-cost-model-implementation`; previous pushed
+checkpoint is `8d69926b4`. This checkpoint records a second valid hardware run
+for the short direct-strided C batch, its cross-boot comparison, the CHIA
+follow-up, and the guest-progress interpretation. These are exploratory
+kernel results; no global coefficient is selected.
+
+- **TSVC timeouts and guest progress:** the preserved s114/s2102 sample002
+  attempts ran 23,909 s and 19,815 s. Their records contain only S99run
+  launcher output, no result tree or rows, no successful FireSim completion,
+  and no clean shutdown. The attempts remain unknown outcomes; rising target
+  cycles are simulator activity, not evidence of guest or benchmark progress.
+  The root cause is still unresolved. Do not rerun those full contracts
+  unchanged. The current generic-C runner has guest-entry, RVV-probe,
+  hash-bound role begin/end and collection markers; 60-second guest CPU-tick
+  sampling is optional, diagnostic-only, and proves CPU time rather than
+  loop iterations.
+- **Current short guest marker validation:** worker2 sample002 of
+  `direct-strided-boundary-v1` completed in 177.93 manager seconds. UART shows
+  exact `SATURN_GENERIC_C_BEGIN`, VLEN=256 probe pass, all five hash-bound
+  role begin/end pairs, collection success, FireSim pass, and clean powerdown.
+  The full output oracle passed and all 30 target rows per role validated.
+  This run used `progress_interval_seconds=0`; periodic CPU ticks were not
+  sampled because this was a performance run. Role markers still establish
+  which complete role invocations ran. This proves the current small generic-C
+  guest can run; it does not diagnose the older TSVC attempts.
+- **Cross-boot hardware repeat:** worker1 sample001 and worker2 sample002 use
+  the same manifest and five exact ELF hashes on the accepted AGFI, driver,
+  VLEN256/DLEN128 configuration. Both passed the full oracle, RVV probe, 30
+  rows per role, clean shutdown and idle postflight. Per-role/per-kernel raw
+  medians and ranges are in
+  [`direct-strided-boundary-v1-hardware-repeat-20261203.json`](hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json).
+  Cross-boot median differences are at most 1.23% across 30 role/kernel
+  groups. Request=2 matches scalar timing at stride176 N=8/16/32 and beats
+  parent request=1 vector code by 65%, 55%, and 23%, respectively. Request=0
+  vector direct stores remain slower than scalar at N=16/32. These results
+  replicate a bounded hot-cache kernel observation; `rdcycle` semantics are
+  unverified and this is not application performance or a global cost-unit
+  calibration.
+- **CHIA feedback:** prior-evaluation hash
+  `50cf79065ebc9263f71f245d3a2edbecfb60b9241e6a8685c872a0ffd32b94dc`
+  passed the existing hash-bound loader. `gpt-6-sol` assessed proposal
+  `saturn-proposal-20261203t201251z-b0561648` as confirmed for its fixed
+  stride176 prediction and generated
+  `saturn-proposal-20261203t205152z-b6917639` (SHA-256
+  `835f0f06b37c35513914b2cc3dbe09569d7e0261d64e342f134af322d795337b`).
+  The follow-up is measurement-only and asks for matched s114/s2102 data. It
+  selected no model value. Defer those long workloads until the requested
+  short, batched C screens cover another trip/stride boundary and at least one
+  additional mechanism; the proposal is preserved, not discarded.
+- **Worker status:** worker2 guarded run completion returned 0; fresh
+  postflight hash `9302000655572b440950b6fb9cf63ab871574839454f89eedf10496a9b60a9ae`
+  reports idle and 23,232,139,264 free bytes. Worker1 fresh read-only
+  preflight hash `b3abd043b776716584d9f28784d5b0e3414f68bda94fa974034db8afdad64524`
+  reports idle and 19,311,366,144 free bytes. No task is active. The accepted
+  AGFI/driver/bootbinary and trigger helpers are unchanged.
+- **Evidence preservation:** manager-side worker2 stage, receipts, FireSim
+  run log and result tree were copied to private scratch archive
+  `direct-strided-boundary-v1-results-20261203/worker2-sample002/manager-evidence.tar.gz`
+  (SHA-256
+  `58558f88ffd7a4dd62f29e304a3f2db22f37cca08fd29ecba9c60bafbc4ff9e6`).
+  Its 64 regular files were hash-compared against manager source files
+  (manifest SHA-256
+  `49764ed9853925578004332445f718fa0c7cd14eca6916d9611278b34037bf33`).
+  Raw UART/guest evidence stays outside Git. The exact CHIA evaluation,
+  role-projection receipts, proposal, and sanitized repeat record are
+  committed with this checkpoint.
+- **Next:** prioritize short batched C candidates with meaningful codegen
+  boundaries, including a held-out memory stride/trip case and a compact
+  additional mechanism (for example reduction or arithmetic). Feed GCC cost
+  traces, codegen, correctness and raw target results back through the CHIA
+  proposer. Keep s114/s2102 root-cause work parallel and bounded; any diagnostic
+  must report guest markers separately from simulator heartbeat and use the
+  reviewed exact-task stop plus idle postflight. Return to TSVC performance
+  runs only after the short-kernel screens produce usable progress and timing
+  feedback.
+
 ### Live execution checkpoint (Dec 3, 2026, 20:15 UTC)
 
 Canonical branch is `codex/saturn-cost-model-implementation`, primary worktree

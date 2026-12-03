@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261203t205152z-b6917639",
+  "parent_proposal_id": "saturn-proposal-20261203t201251z-b0561648",
+  "created_at": "2026-12-03T20:51:52.317895Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "Obtain valid results for the existing TSVC s114 and s2102 workloads before deciding whether the confirmed short-probe result supports a broader direct-strided cost change. [2,4]",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json",
+        "revision": "sha256:951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0",
+        "observation": "Both long TSVC tasks ended at the S99run launcher without guest runner/role markers or measurements; simulator-cycle advancement alone is not benchmark progress.",
+        "uncertainty": "Unknown outcomes: no proof either benchmark ELF started; do not use as timing or correctness feedback."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json",
+        "revision": "sha256:70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc",
+        "observation": "Across two independent valid boots, request2 scalar code matched scalar-control timing and beat parent vector timing for stride176 N8/16/32; request0 direct-store vector roles lost to scalar at N16/N32.",
+        "uncertainty": "Hot-cache fixed kernels only; rdcycle semantics unverified; no application generalization."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json",
+        "revision": "sha256:b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105",
+        "observation": "Final ELF disassembly confirms parent vectorizes rw176 N8/16/32 while request2 scalarizes all three; request0 emits strided vector stores at N16/N32.",
+        "uncertainty": "Compiler-dump cost checks include alternative mode attempts; interpret final code from ELF and do not equate GCC cost units to cycles."
+      }
+    ],
+    "falsification_conditions": [
+      "The reruns again lack guest runner and benchmark-entry markers, so no valid comparison is obtained.",
+      "The matched builds or output checks fail, making any timing comparison unusable.",
+      "Valid TSVC results show that the short-probe improvement does not extend to the measured workloads."
+    ],
+    "known_limits": [
+      "The confirmed timing result covers fixed hot-cache probes only; rdcycle semantics remain unverified. [4]",
+      "The previous TSVC attempts provide no timing or correctness feedback. [2]",
+      "GCC cost units cannot be inferred from measured cycles. [5]"
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Rerun the existing TSVC s114 and s2102 workloads with the matched parent and request2 builds. Require guest runner and benchmark-entry markers, output validation, final ELF decision records, and valid target timing before interpreting a result. Select no model value.",
+    "scope": [
+      "Pinned FireSimREFV256D128RocketConfig and compiler revisions",
+      "Existing TSVC s114 and s2102 workloads"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep source, ISA, flags, workloads, target, and issue cost 0 fixed.",
+      "Compare the existing direct-strided request-cost 1 and 2 builds under matched measurement conditions."
+    ]
+  },
+  "prediction": {
+    "code_generation": "No code generation changes from measurement. Record the final ELF decisions for each existing TSVC build.",
+    "cost_records": [
+      "No cost records change; capture the existing direct-strided cost records for the matched builds."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "No decision changes from measurement; determine whether request cost 2 changes decisions in the existing TSVC workloads."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The short-probe prediction has replicated, while the available longer-workload attempts never reached a benchmark. A valid matched measurement is the next falsifiable step before proposing a broader numeric or structural model change. [2,4,5]",
+      "feedback": "Prior evaluation sha256: 50cf79065ebc9263f71f245d3a2edbecfb60b9241e6a8685c872a0ffd32b94dc; prediction assessed confirmed: Final disassembly shows that request cost 2 scalarized the stride-176 probes at N=8, 16, and 32 while the parent vectorized them. Across two independent valid boots, the scalarized probes matched scalar-control timing and beat the parent vector code; both builds retained scalar direct-store code. This confirms the bounded prediction, but the existing TSVC attempts produced no benchmark measurements, so it does not justify a compiler-wide value. [2,4,5]",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

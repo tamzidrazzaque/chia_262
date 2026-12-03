@@ -195,3 +195,33 @@ requires an explicit `structural`, `numeric`, or `measurement-only` class and
 stores that class rather than hardcoding it. This is not a structural
 optimization or performance result. Do not repeat the proposed profile screen
 until its information gain beyond existing screens is made explicit.
+
+## Direct-strided repeat feedback (Dec 3, 2026)
+
+The `direct-strided-boundary-v1` request-cost 1→2 proposal was evaluated on
+the same fixed short C batch in two independent FireSim boots. Both passed
+correctness, the VLEN256 probe, all five roles, and clean shutdown. At
+`rw176_n16`, the worker2 sample002 request2 median was 18,970 target cycles
+per 256 calls versus 42,171 for the parent request1 vector implementation.
+The two-boot report shows the same direction at N=8 and N=32, with request2
+matching scalar controls. These results confirm the proposal's bounded
+prediction on the tested hot-cache kernels; they do not select a global
+coefficient or establish application performance. `rdcycle` semantics remain
+uncertified, and cycles were not mapped into GCC cost units.
+
+The validated prior-evaluation packet and role receipts are in
+`hardware_review/characterization/direct-strided-boundary-v1/chia-followup-run-20261203/`.
+The supplemental hash-bound evidence manifest is
+`.../chia-followup-evidence-20261203.json`. The existing `gpt-6-sol` proposer
+assessed proposal `saturn-proposal-20261203t201251z-b0561648` as confirmed and
+generated
+`hardware_review/characterization/direct-strided-boundary-v1/chia-followup-proposal-20261203.json`
+(`saturn-proposal-20261203t205152z-b6917639`, SHA-256
+`835f0f06b37c35513914b2cc3dbe09569d7e0261d64e342f134af322d795337b`). The
+new proposal is measurement-only and recommends obtaining valid s114/s2102
+results before broadening the memory-cost conclusion. It makes no compiler
+change and queues no task. Because full TSVC runs previously consumed hours
+without recorded workload results, defer that proposal until short, bounded C
+screens cover a held-out stride/trip case and at least one additional
+mechanism. The earlier timeouts remain unknown outcomes, not candidate
+failures.

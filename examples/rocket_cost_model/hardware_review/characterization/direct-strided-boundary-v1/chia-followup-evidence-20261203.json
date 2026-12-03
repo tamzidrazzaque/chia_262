@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json",
+      "sha256": "70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc",
+      "kind": "hardware-result",
+      "observation": "Across two independent valid boots, request2 scalar code matched scalar-control timing and beat parent vector timing for stride176 N8/16/32; request0 direct-store vector roles lost to scalar at N16/N32.",
+      "uncertainty": "Hot-cache fixed kernels only; rdcycle semantics unverified; no application generalization."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json",
+      "sha256": "b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105",
+      "kind": "compiler-dump",
+      "observation": "Final ELF disassembly confirms parent vectorizes rw176 N8/16/32 while request2 scalarizes all three; request0 emits strided vector stores at N16/N32.",
+      "uncertainty": "Compiler-dump cost checks include alternative mode attempts; interpret final code from ELF and do not equate GCC cost units to cycles."
+    }
+  ]
+}

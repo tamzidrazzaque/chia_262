@@ -1,0 +1,32 @@
+{
+  "schema": "saturn-generic-c-result-v1",
+  "status": "correct-clean-shutdown",
+  "clean_shutdown": true,
+  "workload_id": "direct-strided-boundary-v1",
+  "image_id": "85dae049f225a52b9dcecee5198c315d33488556641655c89a33a27d673dcd60",
+  "worker_id": "i-004583aa06559da95",
+  "timing_scope": "microbenchmark target rdcycle; whole-boot count is context only",
+  "variant_elf_sha256": {
+    "request2": "e840bee613c7255ccae24aa61fda96d2ba9e1fd255f149807540f420cf305b03"
+  },
+  "target_cycles": {
+    "request2": {
+      "raw_cycles": 18970,
+      "raw_cycles_sample_count": 5,
+      "raw_cycles_samples": [
+        19110,
+        18970,
+        18965,
+        18970,
+        18968
+      ],
+      "raw_cycles_per_call_median": 74.101562,
+      "kernel": "rw176_n16",
+      "calls_per_sample": 256
+    }
+  },
+  "source_guest_validation_sha256": "fb1bb888137d3435a798c0ba6a8d4b15d47121eefe2cf433f2f5641b78ba10d5",
+  "source_manifest_sha256": "2d504355f5816494aca82a23348276f906edc13b2c267b66006a0ca307782819",
+  "post_timing_oracle_passed": true,
+  "sample": 2
+}
