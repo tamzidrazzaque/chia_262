@@ -8,13 +8,12 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Current continuation checkpoint (Dec 3, 2026, 05:11 UTC)
+### Current continuation checkpoint (Dec 3, 2026, 05:22 UTC)
 
 - Canonical worktree is `/tmp/saturn-canonical` on
-  `codex/saturn-cost-model-implementation`, based on `c8553a51a`; the TraceRV
-  parser/tests, sanitized hardware result, roadmap status and this checkpoint
-  are the current uncommitted changes. No other local worktree was used or
-  reset. Read the charter and plan before resuming. The live outcome report is
+  `codex/saturn-cost-model-implementation` at pushed commit `c5372d3a1`, clean.
+  No other local worktree was used or reset. Read the charter and plan before
+  resuming. The live outcome report is
   [`tracerv-transport-smoke-20261203.json`](hardware_review/characterization/tracerv-transport-smoke-20261203.json).
 - TraceRV smoke ran exactly once on worker 2 using the accepted AGFI
   `agfi-012e92467d7d2149a`, accepted driver and bootbinary, and reviewed
