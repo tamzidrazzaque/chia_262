@@ -110,3 +110,17 @@ panic and does not explain its cause; see `NAB_OUTPUT_DIAGNOSIS.md` for the
 separate workload evidence. No RTL fix, cost-model candidate, or performance
 result follows from the repeat diagnostic. Further NAB hardware work remains
 held while the MCF campaign continues.
+
+## New generic-C repeat evidence (2026-12-03)
+
+A new DIV/REM v2 sample on worker 2 reproduced the `S10mdev` illegal-instruction
+signature before the benchmark runner started. The bound UART again reports
+cause 2 at `kernfs_get_inode+0xa8`, instruction word `0x85260207`, VS Off, and
+the saved `a4=0` branch context. It has no workload correctness or cycle data.
+The current image, prior successful worker-2 image, and prior failed worker-1
+image have matching logical rootfs contents except for generated run/stage
+identities. Consequently, differing benchmark payload/startup files do not
+explain this run's outcome, though ext4 layout and boot/runtime state remain
+uncontrolled. This repeats the trap signature, not an RTL diagnosis or proof of
+intrinsic nondeterminism. The exact attempt and file-level comparison are recorded in
+[`int-divrem-v2-repeat-20261203.md`](hardware_review/int-divrem-v2-repeat-20261203.md).

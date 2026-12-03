@@ -48,6 +48,41 @@ performance sample. The worker2 N=8 measurements are preliminary target
 measurements; counter-boundary validity and between-boot reproducibility
 remain open.
 
+## December 3 worker-2 repeat
+
+A fresh sample-002 image using the exact same frozen DIV/REM v2 bundle also
+panicked before workload dispatch, this time during `S10mdev` in PID 80
+(`mdev`) at guest uptime 0.897294 s. Its UART SHA-256 is
+`7dcb2bafb6c9ce931d70780db69dea1005fab562e682867812fa6bcac6297aeb`; the raw
+UART and manager receipts remain private. Its tuple matches the prior
+worker-1 failure (cause 2, `kernfs_get_inode+0xa8`, EPC `ffffffff80232224`,
+trap word `0x85260207`, SSTATUS `0x0000000200000120`, VS Off), but the UART is
+not byte-identical, and the process differs (`mdev` versus `find`). The guest
+did not launch the benchmark: no correctness or target-cycle rows exist.
+FireSim's manager returned 0 after the reviewed exact-driver cleanup, while
+result sync returned rsync code 23 because no runner result directory existed.
+That manager return is not a successful workload result.
+
+The fresh image's complete logical file manifest was compared read-only with
+the prior successful worker-2 image and prior failed worker-1 image. Each has
+2,141 entries; only the generated `/root/saturn-generic-c/run.sh` identity line
+and `stage-identity.json` differ. Excluding that line, `run.sh` hashes match;
+the bundle manifest and startup files (`inittab`, `rcS`, `S10mdev`, `S99run`,
+BusyBox) are identical. This rules out differences in those hashed startup/payload **file contents**
+among the three images, but not ext4 physical layout, boot-time state or
+execution variation. Worker 2 succeeded once and panicked in another attempt;
+worker 1 also panicked. The outcomes vary across these three attempts, but this
+does not establish intrinsic nondeterminism or reveal the initiating event. See the full
+[sample-002 record](hardware_review/int-divrem-v2-repeat-20261203.md) and its
+[machine-readable evidence](hardware_review/characterization/int-divrem-v2-worker2-repeat-20261203.json).
+
+The existing trap/next-PC analysis is unchanged: saved `a4=0` means the bound
+branch at `+0xa6` is not taken and should continue at `+0xaa`, rather than
+`+0xa8`. The invalid RVV instruction explains why a trap occurs once execution
+is at that address; it does not explain how the PC reached the interior
+halfword. No RTL cause is established. Do not retry this workload or use this
+attempt as DIV/REM cost-model evidence.
+
 ## Fault decoding and recurring signature
 
 The worker1 UART reports `status=0x0000000200000120`, `badaddr=0x85260207`, and

@@ -1,0 +1,38 @@
+{
+  "schema": "saturn-chia-hardware-feedback-v1",
+  "record_kind": "manual-evidence-feedback",
+  "agent_generated": false,
+  "proposal_id": "saturn-proposal-20261202t230614z-efe3d9b0",
+  "proposal_kind": "measurement-only",
+  "evaluation_status": "inconclusive-guest-boot-failure",
+  "hypothesis_status": "untested",
+  "attempt": {
+    "report": "examples/rocket_cost_model/hardware_review/int-divrem-v2-repeat-20261203.md",
+    "machine_record": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-repeat-20261203.json",
+    "machine_record_sha256": "19a99d4f59218269c4203798656493694f942ae7f94890f822e173ed25d69d87",
+    "bundle_manifest_sha256": "089455fceb5c62f000c89250b286e72b784e2dba140b73d3ecadc9e15a07308f",
+    "plan_sha256": "6e165e320212c067967e35000cc7167bb3a46980ec328486f4a90208ff5d5f73",
+    "image_id": "10af739a1d5cf74fe2bdc868e863e57435973e56daf131fba243feb3a5a4d336",
+    "rootfs_sha256": "18431c33638a3ea2566d6deddb3582591481cb9c2f2eb8a6c8609efc6f26e49a",
+    "worker": "worker2",
+    "outcome": "S10mdev kernel panic before generic-C workload launch",
+    "workload_correctness_rows": 0,
+    "target_cycle_rows": 0,
+    "uart_sha256": "7dcb2bafb6c9ce931d70780db69dea1005fab562e682867812fa6bcac6297aeb"
+  },
+  "feedback": {
+    "decision": "Do not change the DIV/REM coefficient or interpret this as a compiler outcome. Preserve the previous successful sample as exploratory and keep this attempt as a boot failure.",
+    "reasoning": [
+      "The benchmark runner did not start, so candidate code and vectorization decisions were not exercised.",
+      "The recurring trap signature and the three-image rootfs file comparison strengthen the case that changed startup/payload file contents are not the explanation, but ext4 layout and boot/runtime state remain uncontrolled.",
+      "Worker2 both completed an earlier run and panicked on this attempt; the three outcomes do not prove intrinsic nondeterminism or identify an RTL cause.",
+      "The TraceRV transport smoke still lacks the expected retired PCs, so it cannot provide the first-divergent PC for the panic."
+    ],
+    "reviewer_feedback": {
+      "chia_divrem_reviewer": "Sample-002 has no cycle/correctness result; this outcome weighs against a worker-only explanation but does not prove nondeterminism. Preserve it separately from the successful N=8 sample.",
+      "trace_contract_reviewer": "No TraceRV parser change or retry is warranted; the missing expected PCs remain unexplained and this panic is separate."
+    },
+    "next_action": "Pause DIV/REM candidate repeats. Define a boot-only experiment that holds the relevant guest image and accepted platform fixed and changes one justified variable, or continue local compiler/CHIA work until such a discriminator is ready.",
+    "coefficient_update": null
+  }
+}

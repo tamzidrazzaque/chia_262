@@ -1,0 +1,107 @@
+{
+  "schema": "saturn-divrem-v2-repeat-outcome-v1",
+  "experiment": "integer-divrem-cost-sensitivity-v2",
+  "outcome": "preworkload-kernel-panic",
+  "interpretation": "No DIV/REM kernel ran; this is a guest boot failure, not a compiler or performance result.",
+  "stage": {
+    "sample": 2,
+    "stage_name": "divrem-v2-repeat-20261203-worker2-sample-002",
+    "workload_descriptor_id": "saturn-generic-c-10af739a1d5cf74fe2bdc868",
+    "image_id": "10af739a1d5cf74fe2bdc868e863e57435973e56daf131fba243feb3a5a4d336",
+    "plan_sha256": "6e165e320212c067967e35000cc7167bb3a46980ec328486f4a90208ff5d5f73",
+    "runtime_config_sha256": "53e22936af6e0b4fef0d2e5ae28e32ca140702079f0c5d691addfa8374ae5e58",
+    "workload_descriptor_sha256": "24b7d0323ff42367ad70d45c4f6d20e136aa6fba16b608020baf96620ae303c2",
+    "bundle_manifest_sha256": "089455fceb5c62f000c89250b286e72b784e2dba140b73d3ecadc9e15a07308f",
+    "bundle_elf_sha256": {
+      "n8-rocket-scalar": "0b88fe1155bf15cc04df9b6bbfbe5616c48e042159cf6599d3c8cfaf3be2e259",
+      "n8-saturn-scalar": "e2e5a61eec378d8b551bc62f02e928bf03b9f47ef91c2deefa03152060a6e1d6",
+      "n8-parent": "b1e8133d8232f582f2c69183ee6765e76a60c88e4a2dde0035af3e6cc252a7bf",
+      "n8-element3": "1365321863c49a7825ca3bbd32b379e0def57075d937a2b8aba13719ffe2ff95",
+      "n8-element4": "201303118ea63fabd310b7572cb3f408a830ec8b4ae7e8b5a84f51efb9ec79f9",
+      "n256-rocket-scalar": "c874bec996406ae211970a29d540e4a0e04a4b45519f548b542e7a3e28b7cadc",
+      "n256-saturn-scalar": "6c089966e0e8b243cfc670649d9441e864067e92cb2949eddb992ad225bcf570",
+      "n256-parent": "b84d7588209e19ce384b6dc46f4421a915401cccc3d9e9a2bb9b7c97c5db1ac0",
+      "n256-element3": "69087943cdbc7623ab7ef93f9bbed349ece0f8c67e42c596217a8db5bcf46af5",
+      "n256-element4": "1743ba17de991f0238209aa60cffa8d0529d7c0c3b2bce0ad5ef56f722a2c16f"
+    }
+  },
+  "platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "firesim_commit": "b7927ea504c501194eaec3e993c415f2270170f8",
+    "firemarshal_commit": "21119e5ce922ff9302f0bc9d2d7349c77f7ac064",
+    "protected_trigger_hash_check": "pass; all four pre-build hashes unchanged after guest construction",
+    "host_init": "invoked; trigger make reported Nothing to be done for all"
+  },
+  "guest": {
+    "rootfs_sha256": "18431c33638a3ea2566d6deddb3582591481cb9c2f2eb8a6c8609efc6f26e49a",
+    "rootfs_file_manifest_sha256": "d7e606581c0bca1d8c598c9460298c63c6e40274c63774e68862e60afb8edb9a",
+    "rootfs_entries": 2141,
+    "completed_workload_dispatch": false,
+    "completed_runner": false,
+    "guest_correctness_rows": 0,
+    "target_cycle_rows": 0,
+    "result_rsync_status": "failed with rsync exit 23 because the runner result directory was absent"
+  },
+  "panic": {
+    "process": "mdev",
+    "pid": 80,
+    "init_stage": "S10mdev",
+    "guest_uptime_seconds": 0.897294,
+    "scause": "0x2",
+    "sepc": "0xffffffff80232224",
+    "symbol": "kernfs_get_inode+0xa8",
+    "stval_instruction_word": "0x85260207",
+    "sstatus": "0x0000000200000120",
+    "vs_state": "Off",
+    "a4": "0x0",
+    "uart_sha256": "7dcb2bafb6c9ce931d70780db69dea1005fab562e682867812fa6bcac6297aeb",
+    "interpretation": "The trap word is an RVV segmented indexed-load class, illegal in S-mode with VS Off. It is located at +0xa8, the second halfword of a static 32-bit blt beginning at +0xa6. If that blt was the dynamic predecessor, saved a4=0 implies not-taken and next PC +0xaa, not +0xa8; the dynamic predecessor is not captured. This identifies a mismatch with that conditional static path, not the initiating cause or an RTL defect."
+  },
+  "execution": {
+    "worker": "worker2",
+    "run_started_epoch_seconds": 1796278182.639232,
+    "run_finished_epoch_seconds": 1796278660.4959219,
+    "guarded_manager_returncode": 0,
+    "manager_run_console_sha256": "5bf0cb3a5803f7e719cb680e1f1a7d70ba8a1409f59a88a001e01b3f8b1e66d5",
+    "run_started_receipt_sha256": "d2d790b1bdc80065c9d2e4fcfb0694f8a215cfdadf3f7f6a04f6991615a2ecf8",
+    "run_completion_receipt_sha256": "609024ff4d6adcb7c25112b1c792bdfefdfd2abc6b490c7bc231d12bba666fa6",
+    "failure_cleanup_receipt_sha256": "7bbef7e071031a7338f2419a5c0734970247fee9dec7ce56d11cf2efd7d462f6",
+    "cleanup": "reviewed exact-job helper archived UART, verified accepted FireSim executable hash and matching job, then sent SIGTERM after confirmed kernel panic",
+    "worker2_postflight_idle": true,
+    "worker2_postflight_receipt_sha256": "a130eedfe0b6d8d52c76a33835ca9a6fc905ac85f324a212e24fb0dad0bb4b9b",
+    "worker1_postflight_idle": true,
+    "worker1_postflight_receipt_sha256": "e0bb867bae23854b1d5330aac63597931211328233ab274bbfbe4990c305ea97",
+    "worker1_free_bytes_at_postflight": 3363590144,
+    "worker2_free_bytes_at_postflight": 33167548416
+  },
+  "cross_image_comparison": {
+    "method": "read-only debugfs extraction and canonical per-path type/mode/size/content-hash manifests",
+    "current_failed_image_id": "10af739a1d5cf74fe2bdc868e863e57435973e56daf131fba243feb3a5a4d336",
+    "prior_successful_worker2_image_id": "807dc455f3013da5f0877579ddf17a4e2da50b90c41687122943af8dfd573d6e",
+    "prior_successful_worker2_rootfs_sha256": "cdceecbe6fe26c3a6f6fe655235530eb2074b385ac7754daf6fccd5fcb5ec48d",
+    "prior_failed_worker1_image_id": "8683e46b79d8082b76edc1a6dd79b6b79225c39a50f5edc56e38f8b72639ee45",
+    "prior_failed_worker1_rootfs_sha256": "a5660838891c628a208dd292a0b23669c92ebb50e9493561acbd41dcf8a59f66",
+    "all_three_images_file_entry_count": 2141,
+    "differing_paths": [
+      "/root/saturn-generic-c/run.sh",
+      "/root/saturn-generic-c/stage-identity.json"
+    ],
+    "run_script_without_identity_line_sha256": "efd54dc1d3cd69ad98382393f0a054b500f191afcc533839c664f2d5b6cb0637",
+    "common_startup_hashes": {
+      "/etc/inittab": "ad46146b6dd32b47213e5327f1bb2f962ef838a4b707ef7445fa2dbc9019b44f",
+      "/etc/init.d/rcS": "1b8fd9159bda96d3355fa9a3aa4dbc160725184c88ee78bbfed30a15ebb9e466",
+      "/etc/init.d/S10mdev": "f9253a25567b80579c278a65c8cb447e326bf53d285ba47daaa55297194df599",
+      "/etc/init.d/S99run": "4ebce06409a204b18a77aea22a91a5f8c1ab3e9273275f1ce352a36197f4c098",
+      "/bin/busybox": "ebd61bbbbaf8b4b0db25c6714d775bccf8538a403bd82291921e69689ba8ea52",
+      "/root/saturn-generic-c/bundle/manifest.json": "089455fceb5c62f000c89250b286e72b784e2dba140b73d3ecadc9e15a07308f"
+    },
+    "manifest_artifact_sha256": "c36e4551cb4a00f50e711522faa5c81598c456c367a0ebd22c3d9e3e34f96526",
+    "interpretation": "Among these three images, the hashed logical file contents match except for generated run identity and stage identity. This rules out differences in those hashed startup/payload files, not ext4 layout, metadata, boot-time state, or runtime execution. The observed outcomes vary across three attempts but do not establish intrinsic nondeterminism or its cause."
+  },
+  "private_evidence": {
+    "evidence_manifest_sha256": "8e0dff8860c626baf8019bc525a4defff0ecd58b5c34479271ab61aee4af4aa0",
+    "storage": "raw UART, manager logs, full rootfs file manifests and receipts are retained outside Git in private scratch"
+  }
+}

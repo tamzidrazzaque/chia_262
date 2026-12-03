@@ -8,7 +8,59 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Current continuation checkpoint (Dec 3, 2026, 05:50 UTC)
+### Current continuation checkpoint (Dec 3, 2026, 06:36 UTC)
+
+- Canonical worktree is `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, pushed HEAD
+  `407a3d068d152681769bb47a5bbc2ba8dba3797e` before this checkpoint's
+  documentation changes. The TraceRV contract/parser implementation and exact
+  descriptor admission are committed. Current local code validation passes all
+  32 generic-C lane tests; this checkpoint is being prepared for commit.
+- TraceRV's one accepted-platform guest booted and shut down, but strict retired
+  PC validation failed with only 1/13 expected PCs. Independent review confirms
+  the ELF-derived path and selector-2 PC trigger bounds are coherent; do not
+  weaken the parser or repeat the consumed stage. Exact trace evidence remains
+  in `hardware_review/characterization/tracerv-transport-smoke-20261203.json`.
+  The trace does not diagnose the boot panic or certify target-cycle semantics.
+- A new sample-002 DIV/REM v2 guest reused the frozen bundle (manifest SHA
+  `089455fc…a07308f`) and built only a named workload rootfs over the accepted
+  base/bootbinary. Trigger-helper hashes remained unchanged and `make` reported
+  no work. The guest panicked in `S10mdev` before runner launch. No correctness
+  or target-cycle rows exist; the manager's return code 0 followed reviewed
+  cleanup, while result sync returned 23 because no runner result directory
+  existed. The attempt is documented in
+  [`int-divrem-v2-repeat-20261203.md`](hardware_review/int-divrem-v2-repeat-20261203.md).
+- The new UART repeats the trap tuple (cause 2, EPC
+  `ffffffff80232224`, `kernfs_get_inode+0xa8`, instruction `0x85260207`,
+  SSTATUS `0x0000000200000120`, VS Off); saved a4=0 means the preceding bound
+  branch's expected fallthrough is `+0xaa`, not the trapped `+0xa8`. This
+  is inconsistent with the `+0xa6` branch path if that branch was the
+  dynamic predecessor; its predecessor is unobserved, so no initiating event
+  or RTL cause is established. A 2,141-entry read-only rootfs comparison
+  across current failure, prior worker2 success, and prior worker1 failure
+  found only the generated run identity and stage-identity files differ; the
+  startup, BusyBox, and bundle contents match. This rules out differences in these hashed file contents, but not ext4
+  layout or boot/runtime state.
+- Both workers passed fresh idle postflight after cleanup: worker1 receipt
+  `e0bb867b…`, about 3.36 GB free; worker2 receipt `a130eedf…`, about
+  33.17 GB free. No tasks are active. Full UART, manager receipts and rootfs
+  manifests remain in private scratch; evidence-manifest SHA is
+  `8e0dff88…e4af4aa0`.
+- The previous successful DIV/REM v2 sample remains exploratory within-boot
+  feedback; this repeat contributes no performance evidence and selects no
+  coefficient. CHIA review says the outcome weighs against worker-only failure
+  but does not prove nondeterminism. Its manual feedback is preserved in
+  `hardware_review/characterization/int-divrem-element4-followup-20261202/sample-002-evaluation.json`
+  so a later proposal sees this failure as “unmeasured,” not as a result to
+  optimize around. The TraceRV review found no parser change warranted. A
+  third review agent could not access the code host and made no hardware claims.
+- Do not dispatch another DIV/REM, TraceRV, s116, s2102, or stride-176 run as a
+  routine retry. Continue local GCC reachability/codegen work and the CHIA
+  structural proposal workflow while developing a concrete, falsifiable boot
+  discriminator. Any future hardware action requires a fresh formal preflight,
+  exact worker lease, intact accepted components, and explicit evidence gates.
+
+### Previous continuation checkpoint (Dec 3, 2026, 05:50 UTC; superseded)
 
 - Canonical worktree is `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, pushed HEAD `2ca31dabf8f154f804d34a4efacd20e798d56ea9`, clean at checkpoint. The charter remains the standing guidance; this file is live execution state and the plan is the roadmap.
