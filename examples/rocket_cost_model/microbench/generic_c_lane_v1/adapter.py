@@ -19,6 +19,7 @@ import re
 import shlex
 import shutil
 import stat
+import struct
 import subprocess
 import tempfile
 import time
@@ -39,6 +40,7 @@ MANIFEST_PATHS = {
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
+    "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
@@ -252,6 +254,12 @@ def verify_bundle(bundle: Path) -> dict:
         if sha256(binary) != variant["elf_sha256"]:
             raise ValueError("ELF hash differs from the admitted " + name + " identity")
         verify_static_riscv64_elf(binary)
+        if manifest["workload_id"] == "tracerv-transport-smoke-v1":
+            source = HERE.parents[3] / manifest["source"]["assembly"]
+            if source.is_symlink() or not source.is_file() \
+                    or sha256(source) != manifest["source"]["assembly_sha256"]:
+                raise ValueError("trace probe assembly source hash differs from fixed contract")
+            trace_probe_metadata(binary, manifest["trace_transport"])
     return {
         "schema": "saturn-generic-c-intake-v1",
         "workload_id": manifest["workload_id"],
@@ -282,6 +290,111 @@ def verify_static_riscv64_elf(path: Path) -> None:
         raise ValueError("program must be static and contain a loadable segment")
 
 
+def _elf_trace_symbols(path: Path) -> tuple[dict[str, int], list[tuple[int, int, int, int]]]:
+    """Read ELF64 RISC-V symbols and PT_LOAD mappings for the fixed trace probe."""
+    data = Path(path).read_bytes()
+    if len(data) < 64 or data[:6] != b"\x7fELF\x02\x01":
+        raise ValueError("trace probe must be little-endian ELF64")
+    if struct.unpack_from("<H", data, 18)[0] != 243:
+        raise ValueError("trace probe ELF is not RISC-V")
+    phoff = struct.unpack_from("<Q", data, 32)[0]
+    shoff = struct.unpack_from("<Q", data, 40)[0]
+    phentsize, phnum = struct.unpack_from("<HH", data, 54)
+    shentsize, shnum = struct.unpack_from("<HH", data, 58)
+    if (not phoff or phentsize < 56 or not phnum or phoff + phentsize * phnum > len(data)
+            or not shoff or shentsize < 64 or not shnum or shoff + shentsize * shnum > len(data)):
+        raise ValueError("trace probe ELF tables are malformed")
+    loads = []
+    for index in range(phnum):
+        off = phoff + index * phentsize
+        kind, flags, file_off, vaddr, _, filesz, _, _ = struct.unpack_from("<IIQQQQQQ", data, off)
+        if kind == 1 and flags & 1:
+            if file_off + filesz > len(data):
+                raise ValueError("trace probe executable segment is malformed")
+            loads.append((vaddr, file_off, filesz, flags))
+    sections = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize)
+                for i in range(shnum)]
+    symbols: dict[str, int] = {}
+    for section in sections:
+        _, kind, _, _, offset, size, link, _, _, entsize = section
+        if kind != 2:
+            continue
+        if link >= len(sections) or entsize < 24 or size % entsize:
+            raise ValueError("trace probe symbol table is malformed")
+        string_section = sections[link]
+        str_off, str_size = string_section[4], string_section[5]
+        strings = data[str_off:str_off + str_size]
+        if len(strings) != str_size:
+            raise ValueError("trace probe string table is malformed")
+        for cursor in range(offset, offset + size, entsize):
+            name_off, _, _, _, value, _ = struct.unpack_from("<IBBHQQ", data, cursor)
+            if name_off == 0 or name_off >= len(strings):
+                continue
+            end = strings.find(b"\0", name_off)
+            if end < 0:
+                raise ValueError("trace probe symbol name is unterminated")
+            name = strings[name_off:end].decode("ascii")
+            if name:
+                if name in symbols and symbols[name] != value:
+                    raise ValueError("trace probe has ambiguous symbol")
+                symbols[name] = value
+    return symbols, loads
+
+
+def trace_probe_metadata(path: Path, trace: dict) -> dict:
+    """Bind symbol-derived PCs and prove all expected code bytes are RVC."""
+    symbols, loads = _elf_trace_symbols(path)
+    names = [trace["start_symbol"], *trace["expected_pc_symbols"],
+             *trace["forbidden_pc_symbols"], trace["end_symbol"]]
+    if any(name not in symbols for name in names):
+        raise ValueError("trace probe ELF is missing a contract symbol")
+    start, end = symbols[trace["start_symbol"]], symbols[trace["end_symbol"]]
+    if start == end:
+        raise ValueError("trace PC range is invalid")
+    address_contract = trace.get("linked_symbol_addresses")
+    required_address_names = set(names) | {"trace_call"}
+    if (not isinstance(address_contract, dict)
+            or not required_address_names.issubset(address_contract)
+            or any(
+                symbols.get(name) != int(address, 0)
+                for name, address in address_contract.items())):
+        raise ValueError("linked trace probe symbol addresses differ from fixed contract")
+    opcodes = {**trace["rvc_opcode_bytes_le"], **trace["forbidden_rvc_opcode_bytes_le"]}
+    if (set(trace["rvc_opcode_bytes_le"]) != set(trace["expected_pc_symbols"])
+            or set(trace["forbidden_rvc_opcode_bytes_le"]) != set(trace["forbidden_pc_symbols"])):
+        raise ValueError("trace opcode and expected/forbidden PC symbol sets differ")
+    for name, expected_hex in opcodes.items():
+        address = symbols[name]
+        in_probe = start <= address <= symbols["pc_ret"]
+        is_return_site = (name == "trace_return_pc" and address == end)
+        if not (in_probe or is_return_site):
+            raise ValueError("expected trace PC lies outside the fixed trigger range")
+        segment = next(((vaddr, offset, size) for vaddr, offset, size, _ in loads
+                        if vaddr <= address and address + 2 <= vaddr + size), None)
+        if segment is None:
+            raise ValueError("trace instruction is outside executable ELF bytes")
+        vaddr, offset, _ = segment
+        actual = Path(path).read_bytes()[offset + address - vaddr:offset + address - vaddr + 2]
+        if actual.hex() != expected_hex or int.from_bytes(actual, "little") & 3 == 3:
+            raise ValueError("trace probe instruction differs from its pinned 16-bit RVC encoding")
+    pcs = [symbols[name] for name in trace["expected_pc_symbols"]]
+    if pcs != sorted(pcs) and trace.get("expected_pc_order") != "dynamic-branch-path":
+        raise ValueError("trace PC contract is not in dynamic order")
+    return {"start_pc": start, "end_pc": end,
+            "expected_pcs": pcs,
+            "forbidden_pcs": [symbols[name] for name in trace["forbidden_pc_symbols"]]}
+
+
+def _reject_symlink_components(path: Path) -> None:
+    """Reject symlinks in every lexical component of an absolute path."""
+    path = Path(os.path.abspath(path))
+    current = Path(path.anchor)
+    for component in path.parts[1:]:
+        current /= component
+        if current.is_symlink():
+            raise ValueError("trace capture destination cannot traverse symlinks")
+
+
 def _expected_prefix(manifest: dict) -> tuple[str, ...]:
     correctness = manifest["correctness"]
     if "prefix_lines" in correctness:
@@ -308,7 +421,7 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
         return _validate_integer_divrem_v2_stdout(text, manifest, selector)
     if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
-                                    "tsvc-s31111-cycle-v1"}:
+                                    "tsvc-s31111-cycle-v1", "tracerv-transport-smoke-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
     lines = text.splitlines()
     prefix = _expected_prefix(manifest)
@@ -370,6 +483,141 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         normalized.append(record)
     return {"rows": normalized, "row_count": len(normalized), "raw_cycles_primary": True,
             "adjusted_cycles_diagnostic_only": True}
+
+
+def validate_tracerv_test_output(text: str, manifest: dict) -> dict:
+    """Validate fixed TracerV test-output beats and the expected retired-PC path."""
+    trace = manifest["trace_transport"]
+    if "\r" in text or not text.endswith("\n"):
+        raise ValueError("TracerV test output has noncanonical line framing")
+    lines = text.splitlines()
+    if not lines or not re.fullmatch(
+            r"# Clock Domain: [^,\r\n]+, Relative Frequency: [0-9]+/[0-9]+ of Base Clock",
+            lines[0]):
+        raise ValueError("TracerV clock-domain header is missing or malformed")
+    if len(lines) < 2 or any(not re.fullmatch(r"[0-9a-fA-F]{128}", line)
+                             for line in lines[1:]):
+        raise ValueError("TracerV test output has a malformed or truncated beat")
+    pcs, cycles = [], []
+    for line in lines[1:]:
+        # tracerv.cc writes word 7 through word 0; reverse to recover the
+        # bridge's little-endian beat: cycle counter followed by seven slots.
+        words = list(reversed([int(line[i:i + 16], 16)
+                               for i in range(0, 128, 16)]))
+        cycles.append(words[0])
+        for word in words[1:]:
+            if word & (1 << 63):
+                pcs.append(word & ((1 << 63) - 1))
+    if any(right < left for left, right in zip(cycles, cycles[1:])):
+        raise ValueError("TracerV beat cycle counters moved backwards")
+    symbols = trace["linked_symbol_addresses"]
+    expected = [int(symbols[name], 0) for name in trace["expected_pc_symbols"]]
+    forbidden = {int(symbols[name], 0) for name in trace["forbidden_pc_symbols"]}
+    forbidden.add(int(symbols[trace["start_symbol"]], 0))
+    if any(pc in forbidden for pc in pcs):
+        raise ValueError("trace captured the arming trigger or a forbidden branch fallthrough")
+    if pcs != expected or any(pcs.count(pc) != 1 for pc in expected):
+        raise ValueError("captured retired-PC stream differs from the exact trigger-bounded path")
+    return {"status": "retired-pc-sequence-passed", "beat_count": len(lines) - 1,
+            "valid_pc_count": len(pcs), "expected_pc_sequence": expected,
+            "trace_sha256": hashlib.sha256(text.encode()).hexdigest()}
+
+
+def collect_tracerv_capture(stage: Path, destination: Path) -> dict:
+    """Collect one exact trace file from a completed, admitted single-core run.
+
+    The remote read is protected by the same worker lease as FireSim tasks and
+    refuses an active simulator, stale trace file, symlink, or oversized file.
+    The raw trace and receipt must be stored outside the repository.
+    """
+    stage = Path(stage).resolve()
+    # Keep the destination lexical until every existing path component has
+    # been checked. Calling resolve() first would erase evidence that a caller
+    # traversed a symlink into a less private location.
+    destination = Path(os.path.abspath(Path(destination)))
+    plan = verify_stage(stage)
+    workload_id = plan["identity"]["workload_id"]
+    manifest = fixed_manifest(workload_id)
+    if workload_id != "tracerv-transport-smoke-v1":
+        raise ValueError("trace capture is restricted to the fixed TracerV smoke")
+    repo_root = HERE.parents[3].resolve()
+    if destination == repo_root or repo_root in destination.parents:
+        raise ValueError("raw TracerV capture must be stored outside the repository")
+    _reject_symlink_components(destination)
+    image = _strict_json(stage / "image-receipt.json")
+    completion_path = stage / "runworkload-completion.json"
+    started_path = stage / "runworkload.started.json"
+    completion, started = _strict_json(completion_path), _strict_json(started_path)
+    if (image.get("image_id") != plan["image_id"]
+            or completion.get("image_id") != plan["image_id"]
+            or completion.get("task") != "runworkload"
+            or completion.get("returncode") != 0
+            or completion.get("worker_lease_held") is not True
+            or started.get("image_id") != plan["image_id"]
+            or started.get("worker_id") != plan["worker_id"]
+            or not isinstance(started.get("started_at"), (int, float))
+            or completion.get("finished_at", 0) < started["started_at"]):
+        raise ValueError("trace collection receipts differ from the completed stage")
+    site = verify_platform(
+        Path(plan["platform_path"]),
+        allowed_workload=stage_workload_allowlist(workload_id, plan["name"]))
+    receipt_path = destination.with_name(destination.name + ".receipt.json")
+    if destination.exists() or destination.is_symlink() or receipt_path.exists() or receipt_path.is_symlink():
+        raise ValueError("trace capture output already exists")
+    destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if stat.S_IMODE(destination.parent.stat().st_mode) & 0o077:
+        raise ValueError("private trace output directory must not be group/world accessible")
+    capture_name = manifest["trace_transport"]["capture_filename"]
+    if capture_name != "TRACEFILE-C0":
+        raise ValueError("trace filename differs from the fixed single-core contract")
+    remote_program = (
+        "import os,stat,sys; from pathlib import Path; "
+        "p=Path('/home/ubuntu/sim_slot_0/TRACEFILE-C0'); s=p.lstat(); "
+        "(_ for _ in ()).throw(RuntimeError('trace file is not regular')) "
+        "if not stat.S_ISREG(s.st_mode) else None; "
+        "(_ for _ in ()).throw(RuntimeError('trace file exceeds fixed size limit')) "
+        "if s.st_size > 16777216 else None; "
+        "(_ for _ in ()).throw(RuntimeError('trace file predates this run')) "
+        "if s.st_mtime < float(sys.argv[1])-5 else None; "
+        "(_ for _ in ()).throw(RuntimeError('trace file postdates this task')) "
+        "if s.st_mtime > float(sys.argv[2])+60 else None; "
+        "sys.stdout.buffer.write(p.read_bytes())"
+    )
+    worker_script = ("if pgrep -x FireSim-f2 >/dev/null; then exit 23; fi; python3 -c "
+                     + shlex.quote(remote_program) + " "
+                     + shlex.quote(str(started["started_at"])) + " "
+                     + shlex.quote(str(completion["finished_at"])))
+    remote = "flock -n /home/ubuntu/rocket-runtime.lock sh -c " + shlex.quote(worker_script)
+    with destination.open("xb") as output:
+        try:
+            subprocess.run(_ssh_args(site) + [remote], stdout=output, stderr=subprocess.PIPE,
+                           check=True, timeout=120)
+        except BaseException:
+            destination.unlink(missing_ok=True)
+            raise
+    raw_hash = sha256(destination)
+    record = {
+        "schema": "saturn-tracerv-capture-v1", "workload_id": workload_id,
+        "stage_name": plan["name"], "image_id": plan["image_id"],
+        "worker_id": plan["worker_id"],
+        "runworkload_started_sha256": sha256(started_path),
+        "runworkload_completion_sha256": sha256(completion_path),
+        "trace_filename": capture_name, "trace_sha256": raw_hash,
+        "trace_bytes": destination.stat().st_size,
+    }
+    try:
+        parsed = validate_tracerv_test_output(destination.read_text(encoding="ascii"), manifest)
+    except (UnicodeDecodeError, ValueError) as exc:
+        record.update(status="invalid-trace-preserved", validation_error=str(exc))
+        with receipt_path.open("x", encoding="utf-8") as receipt:
+            receipt.write(json.dumps(record, indent=2) + "\n")
+        raise ValueError("raw trace was preserved but failed fixed validation") from exc
+    if parsed["trace_sha256"] != raw_hash:
+        raise ValueError("parsed trace digest differs from exact raw capture bytes")
+    record.update(status="validated", validation=parsed)
+    with receipt_path.open("x", encoding="utf-8") as receipt:
+        receipt.write(json.dumps(record, indent=2) + "\n")
+    return record
 
 
 def _validate_integer_divrem_stdout(text: str, manifest: dict) -> dict:
@@ -895,6 +1143,15 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     runtime["target_config"].update(topology="no_net_config", no_net_num_nodes=1,
                                     default_hw_config="firesim_saturn_REFV256D128_rocket_singlecore_no_nic_l2_llc4mb_ddr3",
                                     plusarg_passthrough="")
+    if manifest["workload_id"] == "tracerv-transport-smoke-v1":
+        trace = manifest["trace_transport"]
+        runtime["tracing"] = {
+            "enable": True, "selector": str(trace["selector"]),
+            "start": trace["linked_symbol_addresses"][trace["start_symbol"]],
+            "end": trace["linked_symbol_addresses"][trace["end_symbol"]],
+            "output_format": str(trace["output_format"]),
+        }
+        runtime["target_config"]["plusarg_passthrough"] = trace["plusarg_passthrough"]
     runtime["workload"].update(workload_name=name + ".json", terminate_on_completion=True,
                                suffix_tag=image_id[:16])
     (output / "config_runtime.yaml").write_text(yaml.safe_dump(runtime, sort_keys=False))
@@ -947,6 +1204,8 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
         "overlay_sha256": _file_hashes(output / "overlay"),
         "workload_sha256": sha256(output / "workload.json"),
         "runtime_sha256": sha256(output / "config_runtime.yaml"),
+        "trace_transport": (manifest.get("trace_transport")
+                            if manifest["workload_id"] == "tracerv-transport-smoke-v1" else None),
         "hwdb_sha256": sha256(output / "config_hwdb.yaml"),
         "adapter_sha256": sha256(output / "native-manager-staged.py"),
         "chia_runtime_policy_path": str(runtime_policy.resolve()),
@@ -988,6 +1247,25 @@ def verify_stage(directory: Path) -> dict:
     bundle_receipt = verify_bundle(directory / "overlay/root/saturn-generic-c/bundle")
     if bundle_receipt != plan["bundle"]:
         raise ValueError("bundle identity changed after staging")
+    runtime = yaml.safe_load((directory / "config_runtime.yaml").read_text())
+    if plan["identity"]["workload_id"] == "tracerv-transport-smoke-v1":
+        trace = fixed_manifest("tracerv-transport-smoke-v1")["trace_transport"]
+        expected_tracing = {
+            "enable": True, "selector": str(trace["selector"]),
+            "start": trace["linked_symbol_addresses"][trace["start_symbol"]],
+            "end": trace["linked_symbol_addresses"][trace["end_symbol"]],
+            "output_format": str(trace["output_format"]),
+        }
+        if (runtime.get("tracing") != expected_tracing
+                or runtime.get("target_config", {}).get("plusarg_passthrough")
+                != trace["plusarg_passthrough"]
+                or plan.get("trace_transport") != trace):
+            raise ValueError("trace stage runtime differs from the fixed trace contract")
+    else:
+        tracing = runtime.get("tracing", {})
+        plusargs = runtime.get("target_config", {}).get("plusarg_passthrough", "")
+        if tracing.get("enable") is True or "+trace-test-output" in plusargs:
+            raise ValueError("TracerV test output is enabled outside the fixed trace workload")
     return plan
 
 
@@ -1132,6 +1410,62 @@ def bind_installed_generic_descriptor(directory: Path) -> dict:
         sha256(directory / "plan.json"), sha256(image_path))
 
 
+def validate_integer_divrem_v2_groups(manifest: dict,
+                                     results: dict[str, dict]) -> dict[str, dict]:
+    """Keep valid trip-count subgroups when one independent role fails its
+    counter sanity gate; never admit failed-role timing rows.
+    """
+    if set(results) != set(manifest["variants"]):
+        raise ValueError("DIV/REM v2 role count differs from fixed contract")
+    by_n: dict[int, list[str]] = {}
+    for name, variant in manifest["variants"].items():
+        by_n.setdefault(variant["trip_count"], []).append(name)
+
+    expected_roles = {"rocket-scalar", "saturn-scalar", "parent",
+                      "element3", "element4"}
+    groups = {}
+    for n, names in by_n.items():
+        role_names = {name.removeprefix(f"n{n}-") for name in names}
+        if role_names != expected_roles or len(names) != len(expected_roles):
+            raise ValueError("DIV/REM v2 trip-count role set differs from contract")
+        records = [results[name] for name in names]
+        if (not all(record["post_oracle"] for record in records)
+                or len({record["correctness_line"] for record in records}) != 1):
+            raise ValueError("DIV/REM v2 roles did not pass the same correctness oracle")
+
+        valid_names = [name for name in names if results[name]["timing_valid"]]
+        failed_names = [name for name in names if not results[name]["timing_valid"]]
+        for name in failed_names:
+            record = results[name]
+            if (record["rows"] or record["row_count"] != 0
+                    or record["counter_scale"]["status"] != "fail"):
+                raise ValueError("failed DIV/REM v2 role retained timing data")
+
+        row_ids = [[(row["mode"], row["kernel"], row["sample"],
+                     row["order"], row["calls"])
+                    for row in results[name]["rows"]]
+                   for name in valid_names]
+        if row_ids and any(ids != row_ids[0] for ids in row_ids[1:]):
+            raise ValueError("valid DIV/REM v2 roles have unmatched timing rows")
+        valid_records = [results[name] for name in valid_names]
+        if (valid_records
+                and len({canonical(record["mode_checksums"])
+                         for record in valid_records}) != 1):
+            raise ValueError("valid DIV/REM v2 role correctness differs")
+
+        groups[str(n)] = {
+            "status": ("complete" if not failed_names else
+                       "partial" if valid_names else "counter-gate-failed"),
+            "comparison_usable": len(valid_names) >= 2,
+            "roles_with_valid_timing": valid_names,
+            "roles_without_timing": failed_names,
+            "matched_row_count_per_valid_role": (
+                len(row_ids[0]) if row_ids else 0),
+            "all_valid_timing_roles_matched": bool(row_ids),
+        }
+    return groups
+
+
 def validate_guest_result(directory: Path, identity: dict) -> dict:
     """Validate every admitted role binary, stdout protocol and process status."""
     directory = Path(directory)
@@ -1151,8 +1485,20 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         if not digest_fields or digest_fields[0] != variant["elf_sha256"]:
             raise ValueError("guest executed the wrong ELF: " + name)
         stdout = (result_root / (name + ".stdout")).read_text()
-        results[name] = validate_cycle_stdout(stdout, manifest,
-                                              selector=variant.get("selector"))
+        if manifest["workload_id"] == "tracerv-transport-smoke-v1":
+            if tuple(stdout.splitlines()) != tuple(manifest["correctness"]["prefix_lines"]):
+                raise ValueError("trace probe correctness marker differs from fixed contract")
+            results[name] = {"status": "correct-no-timing"}
+        else:
+            results[name] = validate_cycle_stdout(stdout, manifest,
+                                                  selector=variant.get("selector"))
+    trace_result = None
+    if manifest["workload_id"] == "tracerv-transport-smoke-v1":
+        trace_path = directory / "trace-test-output.txt"
+        if trace_path.is_symlink() or not trace_path.is_file():
+            raise ValueError("required raw TracerV capture is missing")
+        trace_result = validate_tracerv_test_output(trace_path.read_text(), manifest)
+        trace_result["capture_file_sha256"] = sha256(trace_path)
     if manifest["workload_id"] == "tsvc-s116-cycle-v1":
         if len({record["output_hash"] for record in results.values()}) != 1:
             raise ValueError("TSVC per-role full-array output hashes differ")
@@ -1187,33 +1533,9 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                     for row in record["rows"]] for record in records]
         if any(ids != row_ids[0] for ids in row_ids[1:]):
             raise ValueError("DIV/REM roles have unmatched timing rows")
+    comparison_groups = {}
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
-        if len(results) != len(manifest["variants"]):
-            raise ValueError("DIV/REM v2 role count differs from fixed contract")
-        roles_by_n = {}
-        for name, record in results.items():
-            n = manifest["variants"][name]["trip_count"]
-            roles_by_n.setdefault(n, []).append(record)
-        expected_roles = {"rocket-scalar", "saturn-scalar", "parent",
-                          "element3", "element4"}
-        for n, records in roles_by_n.items():
-            names = {name.split("-", 1)[1] for name in results
-                     if manifest["variants"][name]["trip_count"] == n}
-            if names != expected_roles or len(records) != len(expected_roles):
-                raise ValueError("DIV/REM v2 trip-count role set differs from contract")
-            timing_states = {record["timing_valid"] for record in records}
-            if len(timing_states) != 1:
-                raise ValueError("DIV/REM v2 roles disagree on counter gate outcome")
-            if not next(iter(timing_states)):
-                continue
-            row_ids = [[(row["mode"], row["kernel"], row["sample"],
-                         row["order"], row["calls"]) for row in record["rows"]]
-                       for record in records]
-            if any(ids != row_ids[0] for ids in row_ids[1:]):
-                raise ValueError("DIV/REM v2 roles have unmatched timing rows")
-            if len({canonical(record["mode_checksums"])
-                    for record in records}) != 1:
-                raise ValueError("DIV/REM v2 correctness differs across roles")
+        comparison_groups = validate_integer_divrem_v2_groups(manifest, results)
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         records = list(results.values())
         if len(records) != 2 or len({record["correctness_line"] for record in records}) != 1:
@@ -1231,7 +1553,9 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
     if len(probe_fields) != 2 or not re.fullmatch(r"[0-9a-f]{64}", probe_fields[0]):
         raise ValueError("malformed RVV probe hash receipt")
     probe_sha = probe_fields[0]
-    return {"guest_results": results, "probe_text": probe_path.read_text(),
+    return {"guest_results": results, "comparison_groups": comparison_groups,
+            "trace_transport": trace_result,
+            "probe_text": probe_path.read_text(),
             "probe_sha256": probe_sha, "cpuinfo": (directory / "cpuinfo.txt").read_text(),
             "uname": (directory / "uname.txt").read_text()}
 
@@ -1282,6 +1606,11 @@ def validate_execution(plan: dict, image: dict, completion: dict, preflight: dic
             or "reboot: Power down" not in uart):
         raise ValueError("simulation UART does not show one clean completion and shutdown")
     guest = validate_guest_result(guest_result, identity)
+    if identity["workload_id"] == "tracerv-transport-smoke-v1":
+        if collected_sha256 is None:
+            raise ValueError("trace smoke requires manager-bound guest/UART/trace hashes")
+        if collected_sha256.get("trace_capture") != guest["trace_transport"]["capture_file_sha256"]:
+            raise ValueError("manager trace digest differs from the validated raw capture")
     probe_expected = plan["overlay_sha256"]["root/saturn-generic-c/rvv-probe"]
     probe = validate_probe({"status": "0", "result.txt": guest["probe_text"],
                             "binary.sha256": (guest_result / "probe.sha256").read_text(),
@@ -1289,7 +1618,10 @@ def validate_execution(plan: dict, image: dict, completion: dict, preflight: dic
     if guest["probe_sha256"] != probe_expected:
         raise ValueError("guest RVV probe binary differs from the staged image")
     if collected_sha256 is not None:
-        if set(collected_sha256) != {"guest_result", "uart"}:
+        expected_hash_fields = ({"guest_result", "uart", "trace_capture"}
+                                if identity["workload_id"] == "tracerv-transport-smoke-v1"
+                                else {"guest_result", "uart"})
+        if set(collected_sha256) != expected_hash_fields:
             raise ValueError("collection digest fields differ from the fixed contract")
         for value in collected_sha256.values():
             if not re.fullmatch(r"[0-9a-f]{64}", value):
@@ -1299,10 +1631,12 @@ def validate_execution(plan: dict, image: dict, completion: dict, preflight: dic
         "workload_id": identity["workload_id"], "image_id": plan["image_id"],
         "worker_id": plan["worker_id"], "variant_elf_sha256": plan["bundle"]["elf_sha256"],
         "target_cycles": guest["guest_results"], "rvv_probe": probe,
+        "trace_transport": guest["trace_transport"],
         "whole_boot_cycles": int(passes[0]),
         "timing_scope": "microbenchmark target rdcycle; whole-boot count is context only",
         "hardware_cycle_semantics_verified": False,
         "performance_claim_allowed": False,
+        "comparison_groups": guest["comparison_groups"],
         "raw_manager_receipt_sha256": collected_sha256 or {},
         "clean_shutdown": True,
     }

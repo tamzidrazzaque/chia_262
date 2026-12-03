@@ -1,0 +1,2660 @@
+{
+  "contract": {
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "manifest_sha256": "089455fceb5c62f000c89250b286e72b784e2dba140b73d3ecadc9e15a07308f",
+    "trip_counts": [
+      8,
+      256
+    ],
+    "variant_count": 10,
+    "vlen_bits": 256
+  },
+  "experiment_date": "2026-12-02",
+  "experimental_status": "exploratory; one successful hardware boot on worker 2, one pre-workload panic on worker 1; no confirmation claim",
+  "guest_image_comparison": {
+    "conclusion": "The content manifests differ only by generated stage identity. Rootfs hashes therefore reflect unique stage identity content plus filesystem build metadata, not different Linux init/find or ELF payload. This removes a guest-payload difference as the explanation for the worker1 panic, but one attempt per separate worker cannot distinguish worker-specific behavior from intermittent execution divergence.",
+    "filesystem_metadata": {
+      "block_count_same": 262144,
+      "free_blocks_same": 247018,
+      "free_inodes_same": 63385,
+      "last_write_time_worker1": "2026-12-02T22:13:55Z",
+      "last_write_time_worker2": "2026-12-02T22:15:35Z",
+      "uuid_same": "3221324b-4535-40cd-8513-3b52d4beb2d2"
+    },
+    "firemarshal_descriptor_semantics": "Both descriptors route the same rootfs/bootbinary concepts, output /root/saturn-generic-c/result, and collect uartlog; names and relative paths differ because each stage has a unique image and FireSim source-root depth.",
+    "identical_boot_and_workload_files": {
+      "/bin/busybox": "ebd61bbbbaf8b4b0db25c6714d775bccf8538a403bd82291921e69689ba8ea52",
+      "/etc/init.d/S10mdev": "f9253a25567b80579c278a65c8cb447e326bf53d285ba47daaa55297194df599",
+      "/etc/init.d/S99run": "4ebce06409a204b18a77aea22a91a5f8c1ab3e9273275f1ce352a36197f4c098",
+      "/etc/init.d/rcS": "1b8fd9159bda96d3355fa9a3aa4dbc160725184c88ee78bbfed30a15ebb9e466",
+      "/etc/inittab": "ad46146b6dd32b47213e5327f1bb2f962ef838a4b707ef7445fa2dbc9019b44f",
+      "/root/saturn-generic-c/bundle/manifest.json": "089455fceb5c62f000c89250b286e72b784e2dba140b73d3ecadc9e15a07308f",
+      "/root/saturn-generic-c/rvv-probe": "9e9e129691612371146f48bbb3cdabe2a6320440c9cc9d8c6ab553e4e5661f7d",
+      "/usr/bin/find_symlink_target": "../../bin/busybox"
+    },
+    "logical_content_manifest": {
+      "differences": [
+        {
+          "difference": "only generated identity JSON line differs (nonce/platform/worker binding); rest of script identical",
+          "path": "/root/saturn-generic-c/run.sh",
+          "size_bytes": 9527,
+          "worker1_sha256": "c69421db99b1fac41910ba5951a52430f36b5dbbfc2abccdb1bf135d3c1ef87f",
+          "worker2_sha256": "18fe84a9517c78ada1c0c0e8844700cfe0386d7979c431ed8cbe20c65b462280"
+        },
+        {
+          "difference": "expected stage/worker identity metadata",
+          "path": "/root/saturn-generic-c/stage-identity.json",
+          "size_bytes": 514,
+          "worker1_sha256": "19f0bfdc1ce97370e0903cb8b8dc7fd27455fc1ab5f5aac2ca778a404d0701cf",
+          "worker2_sha256": "c2e628732b18ccc4cb6ec872a7b2df8b4086d11b7966c0b77004e6ff95b6ecee"
+        }
+      ],
+      "files_each": 2141,
+      "path_mode_size_and_content_differences": 2
+    },
+    "rootfs_image_hashes_differ": true,
+    "same_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "worker1_installed_descriptor_sha256": "00a775113ab4366d082054bb910bc7123e9c3ed673b7155c6195d7faa1a8ccd4",
+    "worker2_installed_descriptor_sha256": "e8bdaafed60a52e6eef328cf3b31b4bd5f46bfadc2c83e99f5d07da66c7b12cb"
+  },
+  "n256_matched_group": {
+    "all_correctness_and_post_oracle_checks_passed": true,
+    "counter_work_code_comparison": {
+      "all_five_N256_ELFs_instruction_identical": true,
+      "function_bytes": 96,
+      "instruction_bytes_sha256": "62d516354ffb723047997497d8b76c32d150bf6f63ed55b0cb96a770ba7a6d1b",
+      "interpretation": "failed counter gate is not explained by variant-specific generated counter loop; cause unresolved"
+    },
+    "reason": "n256-saturn-scalar failed target counter scale (1.29x for 2x loop iterations), emitted correctness-only transcript with zero timing rows; exclude the entire matched N=256 group",
+    "role_gate_records": {
+      "n256-element3": {
+        "compiler_profile": "Saturn numeric sensitivity: issue=1, element=3",
+        "correctness": "pass",
+        "elf_sha256": "69087943cdbc7623ab7ef93f9bbed349ece0f8c67e42c596217a8db5bcf46af5",
+        "performance_rows_interpretation": "excluded from N=256 matched group; see private raw bundle",
+        "post_oracle": true,
+        "rows_retained": 80,
+        "target_counter_scale": {
+          "cycles": [
+            98396,
+            196655
+          ],
+          "iterations": [
+            16384,
+            32768
+          ],
+          "status": "pass"
+        },
+        "timing_valid": true
+      },
+      "n256-element4": {
+        "compiler_profile": "CHIA-proposed trial: issue=1, element=4",
+        "correctness": "pass",
+        "elf_sha256": "1743ba17de991f0238209aa60cffa8d0529d7c0c3b2bce0ad5ef56f722a2c16f",
+        "performance_rows_interpretation": "excluded from N=256 matched group; see private raw bundle",
+        "post_oracle": true,
+        "rows_retained": 80,
+        "target_counter_scale": {
+          "cycles": [
+            98384,
+            196645
+          ],
+          "iterations": [
+            16384,
+            32768
+          ],
+          "status": "pass"
+        },
+        "timing_valid": true
+      },
+      "n256-parent": {
+        "compiler_profile": "Saturn neutral parent: issue=1, element=0",
+        "correctness": "pass",
+        "elf_sha256": "b84d7588209e19ce384b6dc46f4421a915401cccc3d9e9a2bb9b7c97c5db1ac0",
+        "performance_rows_interpretation": "excluded from N=256 matched group; see private raw bundle",
+        "post_oracle": true,
+        "rows_retained": 80,
+        "target_counter_scale": {
+          "cycles": [
+            98357,
+            196649
+          ],
+          "iterations": [
+            16384,
+            32768
+          ],
+          "status": "pass"
+        },
+        "timing_valid": true
+      },
+      "n256-rocket-scalar": {
+        "compiler_profile": "Rocket scalar, rv64gc; vectorization disabled",
+        "correctness": "pass",
+        "elf_sha256": "c874bec996406ae211970a29d540e4a0e04a4b45519f548b542e7a3e28b7cadc",
+        "performance_rows_interpretation": "excluded from N=256 matched group; see private raw bundle",
+        "post_oracle": true,
+        "rows_retained": 80,
+        "target_counter_scale": {
+          "cycles": [
+            98394,
+            196645
+          ],
+          "iterations": [
+            16384,
+            32768
+          ],
+          "status": "pass"
+        },
+        "timing_valid": true
+      },
+      "n256-saturn-scalar": {
+        "compiler_profile": "Saturn-tune scalar control, RVV ISA retained; vectorization disabled",
+        "correctness": "pass",
+        "elf_sha256": "6c089966e0e8b243cfc670649d9441e864067e92cb2949eddb992ad225bcf570",
+        "performance_rows_interpretation": "excluded from N=256 matched group; see private raw bundle",
+        "post_oracle": true,
+        "rows_retained": 0,
+        "target_counter_scale": {
+          "cycles": [
+            152300,
+            196670
+          ],
+          "iterations": [
+            16384,
+            32768
+          ],
+          "status": "fail"
+        },
+        "timing_valid": false
+      }
+    },
+    "valid": false
+  },
+  "n8_matched_group": {
+    "adjusted_cycles_diagnostic_only": true,
+    "raw_cycles_primary": true,
+    "roles": {
+      "n8-element3": {
+        "compiler_profile": "Saturn numeric sensitivity: issue=1, element=3",
+        "correctness": "pass",
+        "elf_sha256": "1365321863c49a7825ca3bbd32b379e0def57075d937a2b8aba13719ffe2ff95",
+        "per_mode_kernel_median_and_range": {
+          "full-width/u32_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 183835,
+              "median": 183830,
+              "min": 183826
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 359.052734375,
+              "median": 359.04296875,
+              "min": 359.03515625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3124,
+              "median": 3122,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 186957,
+              "median": 186954,
+              "min": 186933
+            },
+            "raw_cycles_per_call": {
+              "max": 365.150390625,
+              "median": 365.14453125,
+              "min": 365.103515625
+            }
+          },
+          "full-width/u32_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 547410,
+              "median": 547404,
+              "min": 547352
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 1069.16015625,
+              "median": 1069.1484375,
+              "min": 1069.046875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3150,
+              "median": 3126,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 550530,
+              "median": 550520,
+              "min": 550502
+            },
+            "raw_cycles_per_call": {
+              "max": 1075.25390625,
+              "median": 1075.234375,
+              "min": 1075.19921875
+            }
+          },
+          "full-width/u32_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 288405,
+              "median": 271439,
+              "min": 271402
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 563.291015625,
+              "median": 530.154296875,
+              "min": 530.08203125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3139,
+              "median": 3122,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 291515,
+              "median": 274546,
+              "min": 274528
+            },
+            "raw_cycles_per_call": {
+              "max": 569.365234375,
+              "median": 536.22265625,
+              "min": 536.1875
+            }
+          },
+          "full-width/u32_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 271453,
+              "median": 271427,
+              "min": 271388
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 530.181640625,
+              "median": 530.130859375,
+              "min": 530.0546875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3125,
+              "median": 3107,
+              "min": 3104
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 274560,
+              "median": 274531,
+              "min": 274513
+            },
+            "raw_cycles_per_call": {
+              "max": 536.25,
+              "median": 536.193359375,
+              "min": 536.158203125
+            }
+          },
+          "full-width/u64_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 68870,
+              "median": 52752,
+              "min": 52727
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 134.51171875,
+              "median": 103.03125,
+              "min": 102.982421875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3124,
+              "median": 3110,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 71980,
+              "median": 55859,
+              "min": 55851
+            },
+            "raw_cycles_per_call": {
+              "max": 140.5859375,
+              "median": 109.099609375,
+              "min": 109.083984375
+            }
+          },
+          "full-width/u64_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 58000,
+              "median": 57961,
+              "min": 57861
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 113.28125,
+              "median": 113.205078125,
+              "min": 113.009765625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3128,
+              "median": 3111,
+              "min": 3111
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 61111,
+              "median": 61072,
+              "min": 60989
+            },
+            "raw_cycles_per_call": {
+              "max": 119.357421875,
+              "median": 119.28125,
+              "min": 119.119140625
+            }
+          },
+          "full-width/u64_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29324,
+              "median": 29227,
+              "min": 29209
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.2734375,
+              "median": 57.083984375,
+              "min": 57.048828125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3140,
+              "median": 3127,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32434,
+              "median": 32358,
+              "min": 32316
+            },
+            "raw_cycles_per_call": {
+              "max": 63.34765625,
+              "median": 63.19921875,
+              "min": 63.1171875
+            }
+          },
+          "full-width/u64_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29217,
+              "median": 29217,
+              "min": 29175
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.064453125,
+              "median": 57.064453125,
+              "min": 56.982421875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3127,
+              "median": 3107,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32324,
+              "median": 32324,
+              "min": 32299
+            },
+            "raw_cycles_per_call": {
+              "max": 63.1328125,
+              "median": 63.1328125,
+              "min": 63.083984375
+            }
+          },
+          "small/u32_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 186051,
+              "median": 141328,
+              "min": 141305
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 363.380859375,
+              "median": 276.03125,
+              "min": 275.986328125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3122,
+              "median": 3111,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 189167,
+              "median": 144435,
+              "min": 144427
+            },
+            "raw_cycles_per_call": {
+              "max": 369.466796875,
+              "median": 282.099609375,
+              "min": 282.083984375
+            }
+          },
+          "small/u32_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 597145,
+              "median": 547420,
+              "min": 547404
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 1166.298828125,
+              "median": 1069.1796875,
+              "min": 1069.1484375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3126,
+              "median": 3113,
+              "min": 3112
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 600270,
+              "median": 550533,
+              "min": 550530
+            },
+            "raw_cycles_per_call": {
+              "max": 1172.40234375,
+              "median": 1075.259765625,
+              "min": 1075.25390625
+            }
+          },
+          "small/u32_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 271481,
+              "median": 271452,
+              "min": 271406
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 530.236328125,
+              "median": 530.1796875,
+              "min": 530.08984375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3122,
+              "median": 3109,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 274591,
+              "median": 274561,
+              "min": 274522
+            },
+            "raw_cycles_per_call": {
+              "max": 536.310546875,
+              "median": 536.251953125,
+              "min": 536.17578125
+            }
+          },
+          "small/u32_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 271446,
+              "median": 271420,
+              "min": 271404
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 530.16796875,
+              "median": 530.1171875,
+              "min": 530.0859375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3125,
+              "median": 3109,
+              "min": 3104
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 274550,
+              "median": 274531,
+              "min": 274513
+            },
+            "raw_cycles_per_call": {
+              "max": 536.23046875,
+              "median": 536.193359375,
+              "min": 536.158203125
+            }
+          },
+          "small/u64_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 202947,
+              "median": 168461,
+              "min": 168439
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 396.380859375,
+              "median": 329.025390625,
+              "min": 328.982421875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3124,
+              "median": 3109,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 206071,
+              "median": 171570,
+              "min": 171559
+            },
+            "raw_cycles_per_call": {
+              "max": 402.482421875,
+              "median": 335.09765625,
+              "min": 335.076171875
+            }
+          },
+          "small/u64_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 274014,
+              "median": 273949,
+              "min": 273916
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 535.18359375,
+              "median": 535.056640625,
+              "min": 534.9921875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3141,
+              "median": 3112,
+              "min": 3111
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 277125,
+              "median": 277060,
+              "min": 277044
+            },
+            "raw_cycles_per_call": {
+              "max": 541.259765625,
+              "median": 541.1328125,
+              "min": 541.1015625
+            }
+          },
+          "small/u64_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 145985,
+              "median": 145967,
+              "min": 145918
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 285.126953125,
+              "median": 285.091796875,
+              "min": 284.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3127,
+              "median": 3107,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 149092,
+              "median": 149079,
+              "min": 149038
+            },
+            "raw_cycles_per_call": {
+              "max": 291.1953125,
+              "median": 291.169921875,
+              "min": 291.08984375
+            }
+          },
+          "small/u64_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 145963,
+              "median": 145926,
+              "min": 145924
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 285.083984375,
+              "median": 285.01171875,
+              "min": 285.0078125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3124,
+              "median": 3109,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 149070,
+              "median": 149035,
+              "min": 149031
+            },
+            "raw_cycles_per_call": {
+              "max": 291.15234375,
+              "median": 291.083984375,
+              "min": 291.076171875
+            }
+          }
+        },
+        "post_oracle": true,
+        "row_count": 80,
+        "target_counter_scale": {
+          "cycles": [
+            114748,
+            229417
+          ],
+          "iterations": [
+            16384,
+            32768
+          ],
+          "status": "pass"
+        },
+        "timing_valid": true
+      },
+      "n8-element4": {
+        "compiler_profile": "CHIA-proposed trial: issue=1, element=4",
+        "correctness": "pass",
+        "elf_sha256": "201303118ea63fabd310b7572cb3f408a830ec8b4ae7e8b5a84f51efb9ec79f9",
+        "per_mode_kernel_median_and_range": {
+          "full-width/u32_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 183826,
+              "median": 183817,
+              "min": 183802
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 359.03515625,
+              "median": 359.017578125,
+              "min": 358.98828125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3107,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 186938,
+              "median": 186923,
+              "min": 186913
+            },
+            "raw_cycles_per_call": {
+              "max": 365.11328125,
+              "median": 365.083984375,
+              "min": 365.064453125
+            }
+          },
+          "full-width/u32_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 57950,
+              "median": 57857,
+              "min": 57853
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 113.18359375,
+              "median": 113.001953125,
+              "min": 112.994140625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3164,
+              "median": 3111,
+              "min": 3109
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 61114,
+              "median": 60966,
+              "min": 60964
+            },
+            "raw_cycles_per_call": {
+              "max": 119.36328125,
+              "median": 119.07421875,
+              "min": 119.0703125
+            }
+          },
+          "full-width/u32_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29242,
+              "median": 29193,
+              "min": 29178
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.11328125,
+              "median": 57.017578125,
+              "min": 56.98828125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3132,
+              "median": 3111,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32348,
+              "median": 32299,
+              "min": 32289
+            },
+            "raw_cycles_per_call": {
+              "max": 63.1796875,
+              "median": 63.083984375,
+              "min": 63.064453125
+            }
+          },
+          "full-width/u32_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29209,
+              "median": 29193,
+              "min": 29178
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.048828125,
+              "median": 57.017578125,
+              "min": 56.98828125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3111,
+              "median": 3108,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32317,
+              "median": 32299,
+              "min": 32289
+            },
+            "raw_cycles_per_call": {
+              "max": 63.119140625,
+              "median": 63.083984375,
+              "min": 63.064453125
+            }
+          },
+          "full-width/u64_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 52764,
+              "median": 52745,
+              "min": 52733
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 103.0546875,
+              "median": 103.017578125,
+              "min": 102.994140625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3111,
+              "median": 3108,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 55875,
+              "median": 55851,
+              "min": 55841
+            },
+            "raw_cycles_per_call": {
+              "max": 109.130859375,
+              "median": 109.083984375,
+              "min": 109.064453125
+            }
+          },
+          "full-width/u64_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 57971,
+              "median": 57858,
+              "min": 57852
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 113.224609375,
+              "median": 113.00390625,
+              "min": 112.9921875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3111,
+              "min": 3109
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 61082,
+              "median": 60967,
+              "min": 60964
+            },
+            "raw_cycles_per_call": {
+              "max": 119.30078125,
+              "median": 119.076171875,
+              "min": 119.0703125
+            }
+          },
+          "full-width/u64_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29239,
+              "median": 29193,
+              "min": 29181
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.107421875,
+              "median": 57.017578125,
+              "min": 56.994140625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3135,
+              "median": 3108,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32345,
+              "median": 32299,
+              "min": 32289
+            },
+            "raw_cycles_per_call": {
+              "max": 63.173828125,
+              "median": 63.083984375,
+              "min": 63.064453125
+            }
+          },
+          "full-width/u64_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29211,
+              "median": 29193,
+              "min": 29181
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.052734375,
+              "median": 57.017578125,
+              "min": 56.994140625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3108,
+              "median": 3108,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32317,
+              "median": 32299,
+              "min": 32289
+            },
+            "raw_cycles_per_call": {
+              "max": 63.119140625,
+              "median": 63.083984375,
+              "min": 63.064453125
+            }
+          },
+          "small/u32_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 192729,
+              "median": 141321,
+              "min": 141309
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 376.423828125,
+              "median": 276.017578125,
+              "min": 275.994140625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3113,
+              "median": 3107,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 195842,
+              "median": 144427,
+              "min": 144417
+            },
+            "raw_cycles_per_call": {
+              "max": 382.50390625,
+              "median": 282.083984375,
+              "min": 282.064453125
+            }
+          },
+          "small/u32_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 237090,
+              "median": 237065,
+              "min": 237053
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 463.06640625,
+              "median": 463.017578125,
+              "min": 462.994140625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3111,
+              "median": 3111,
+              "min": 3109
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 240201,
+              "median": 240176,
+              "min": 240164
+            },
+            "raw_cycles_per_call": {
+              "max": 469.142578125,
+              "median": 469.09375,
+              "min": 469.0703125
+            }
+          },
+          "small/u32_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 80427,
+              "median": 80381,
+              "min": 80378
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 157.083984375,
+              "median": 156.994140625,
+              "min": 156.98828125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3122,
+              "median": 3108,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 83534,
+              "median": 83500,
+              "min": 83489
+            },
+            "raw_cycles_per_call": {
+              "max": 163.15234375,
+              "median": 163.0859375,
+              "min": 163.064453125
+            }
+          },
+          "small/u32_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 80411,
+              "median": 80393,
+              "min": 80393
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 157.052734375,
+              "median": 157.017578125,
+              "min": 157.017578125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3108,
+              "median": 3106,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 83519,
+              "median": 83499,
+              "min": 83499
+            },
+            "raw_cycles_per_call": {
+              "max": 163.123046875,
+              "median": 163.083984375,
+              "min": 163.083984375
+            }
+          },
+          "small/u64_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 214405,
+              "median": 168458,
+              "min": 168445
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 418.759765625,
+              "median": 329.01953125,
+              "min": 328.994140625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3122,
+              "median": 3108,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 217521,
+              "median": 171566,
+              "min": 171553
+            },
+            "raw_cycles_per_call": {
+              "max": 424.845703125,
+              "median": 335.08984375,
+              "min": 335.064453125
+            }
+          },
+          "small/u64_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 273961,
+              "median": 273928,
+              "min": 273920
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 535.080078125,
+              "median": 535.015625,
+              "min": 535.0
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3142,
+              "median": 3111,
+              "min": 3109
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 277072,
+              "median": 277065,
+              "min": 277031
+            },
+            "raw_cycles_per_call": {
+              "max": 541.15625,
+              "median": 541.142578125,
+              "min": 541.076171875
+            }
+          },
+          "small/u64_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 145962,
+              "median": 145943,
+              "min": 145917
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 285.08203125,
+              "median": 285.044921875,
+              "min": 284.994140625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3111,
+              "median": 3108,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 149070,
+              "median": 149052,
+              "min": 149025
+            },
+            "raw_cycles_per_call": {
+              "max": 291.15234375,
+              "median": 291.1171875,
+              "min": 291.064453125
+            }
+          },
+          "small/u64_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 145929,
+              "median": 145929,
+              "min": 145917
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 285.017578125,
+              "median": 285.017578125,
+              "min": 284.994140625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3108,
+              "median": 3106,
+              "min": 3106
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 149035,
+              "median": 149035,
+              "min": 149025
+            },
+            "raw_cycles_per_call": {
+              "max": 291.083984375,
+              "median": 291.083984375,
+              "min": 291.064453125
+            }
+          }
+        },
+        "post_oracle": true,
+        "row_count": 80,
+        "target_counter_scale": {
+          "cycles": [
+            114754,
+            229417
+          ],
+          "iterations": [
+            16384,
+            32768
+          ],
+          "status": "pass"
+        },
+        "timing_valid": true
+      },
+      "n8-parent": {
+        "compiler_profile": "Saturn neutral parent: issue=1, element=0",
+        "correctness": "pass",
+        "elf_sha256": "b1e8133d8232f582f2c69183ee6765e76a60c88e4a2dde0035af3e6cc252a7bf",
+        "per_mode_kernel_median_and_range": {
+          "full-width/u32_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 545855,
+              "median": 545847,
+              "min": 545835
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 1066.123046875,
+              "median": 1066.107421875,
+              "min": 1066.083984375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3112,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 548962,
+              "median": 548959,
+              "min": 548947
+            },
+            "raw_cycles_per_call": {
+              "max": 1072.19140625,
+              "median": 1072.185546875,
+              "min": 1072.162109375
+            }
+          },
+          "full-width/u32_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 545879,
+              "median": 545867,
+              "min": 545852
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 1066.169921875,
+              "median": 1066.146484375,
+              "min": 1066.1171875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3141,
+              "median": 3115,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 549008,
+              "median": 548982,
+              "min": 548970
+            },
+            "raw_cycles_per_call": {
+              "max": 1072.28125,
+              "median": 1072.23046875,
+              "min": 1072.20703125
+            }
+          },
+          "full-width/u32_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 271429,
+              "median": 271405,
+              "min": 271375
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 530.134765625,
+              "median": 530.087890625,
+              "min": 530.029296875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3140,
+              "median": 3113,
+              "min": 3112
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 274541,
+              "median": 274518,
+              "min": 274515
+            },
+            "raw_cycles_per_call": {
+              "max": 536.212890625,
+              "median": 536.16796875,
+              "min": 536.162109375
+            }
+          },
+          "full-width/u32_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 285651,
+              "median": 271420,
+              "min": 271410
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 557.912109375,
+              "median": 530.1171875,
+              "min": 530.09765625
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3107,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 288766,
+              "median": 274531,
+              "min": 274517
+            },
+            "raw_cycles_per_call": {
+              "max": 563.99609375,
+              "median": 536.193359375,
+              "min": 536.166015625
+            }
+          },
+          "full-width/u64_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 555803,
+              "median": 545865,
+              "min": 545839
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 1085.552734375,
+              "median": 1066.142578125,
+              "min": 1066.091796875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3113,
+              "median": 3112,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 558916,
+              "median": 548977,
+              "min": 548951
+            },
+            "raw_cycles_per_call": {
+              "max": 1091.6328125,
+              "median": 1072.220703125,
+              "min": 1072.169921875
+            }
+          },
+          "full-width/u64_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 561394,
+              "median": 551521,
+              "min": 551511
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 1096.47265625,
+              "median": 1077.189453125,
+              "min": 1077.169921875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3144,
+              "median": 3115,
+              "min": 3111
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 564509,
+              "median": 554639,
+              "min": 554625
+            },
+            "raw_cycles_per_call": {
+              "max": 1102.556640625,
+              "median": 1083.279296875,
+              "min": 1083.251953125
+            }
+          },
+          "full-width/u64_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 271481,
+              "median": 271418,
+              "min": 271416
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 530.236328125,
+              "median": 530.11328125,
+              "min": 530.109375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3128,
+              "median": 3111,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 274588,
+              "median": 274544,
+              "min": 274528
+            },
+            "raw_cycles_per_call": {
+              "max": 536.3046875,
+              "median": 536.21875,
+              "min": 536.1875
+            }
+          },
+          "full-width/u64_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 283555,
+              "median": 271431,
+              "min": 271417
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 553.818359375,
+              "median": 530.138671875,
+              "min": 530.111328125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3110,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 286662,
+              "median": 274542,
+              "min": 274529
+            },
+            "raw_cycles_per_call": {
+              "max": 559.88671875,
+              "median": 536.21484375,
+              "min": 536.189453125
+            }
+          },
+          "small/u32_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 545855,
+              "median": 545847,
+              "min": 545843
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 1066.123046875,
+              "median": 1066.107421875,
+              "min": 1066.099609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3107,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 548962,
+              "median": 548959,
+              "min": 548950
+            },
+            "raw_cycles_per_call": {
+              "max": 1072.19140625,
+              "median": 1072.185546875,
+              "min": 1072.16796875
+            }
+          },
+          "small/u32_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 562605,
+              "median": 545906,
+              "min": 545873
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 1098.837890625,
+              "median": 1066.22265625,
+              "min": 1066.158203125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3113,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 565718,
+              "median": 549019,
+              "min": 548988
+            },
+            "raw_cycles_per_call": {
+              "max": 1104.91796875,
+              "median": 1072.302734375,
+              "min": 1072.2421875
+            }
+          },
+          "small/u32_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 271425,
+              "median": 271405,
+              "min": 271399
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 530.126953125,
+              "median": 530.087890625,
+              "min": 530.076171875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3125,
+              "median": 3113,
+              "min": 3112
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 274550,
+              "median": 274518,
+              "min": 274512
+            },
+            "raw_cycles_per_call": {
+              "max": 536.23046875,
+              "median": 536.16796875,
+              "min": 536.15625
+            }
+          },
+          "small/u32_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 304995,
+              "median": 271414,
+              "min": 271402
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 595.693359375,
+              "median": 530.10546875,
+              "min": 530.08203125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3112,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 308107,
+              "median": 274526,
+              "min": 274514
+            },
+            "raw_cycles_per_call": {
+              "max": 601.771484375,
+              "median": 536.18359375,
+              "min": 536.16015625
+            }
+          },
+          "small/u64_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 588819,
+              "median": 545865,
+              "min": 545854
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 1150.037109375,
+              "median": 1066.142578125,
+              "min": 1066.12109375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3113,
+              "median": 3112,
+              "min": 3112
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 591932,
+              "median": 548977,
+              "min": 548967
+            },
+            "raw_cycles_per_call": {
+              "max": 1156.1171875,
+              "median": 1072.220703125,
+              "min": 1072.201171875
+            }
+          },
+          "small/u64_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 600211,
+              "median": 551540,
+              "min": 551511
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 1172.287109375,
+              "median": 1077.2265625,
+              "min": 1077.169921875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3132,
+              "median": 3115,
+              "min": 3111
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 603343,
+              "median": 554655,
+              "min": 554642
+            },
+            "raw_cycles_per_call": {
+              "max": 1178.404296875,
+              "median": 1083.310546875,
+              "min": 1083.28515625
+            }
+          },
+          "small/u64_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 271459,
+              "median": 271434,
+              "min": 271434
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 530.193359375,
+              "median": 530.14453125,
+              "min": 530.14453125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3110,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 274569,
+              "median": 274546,
+              "min": 274541
+            },
+            "raw_cycles_per_call": {
+              "max": 536.267578125,
+              "median": 536.22265625,
+              "min": 536.212890625
+            }
+          },
+          "small/u64_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 271448,
+              "median": 271440,
+              "min": 271417
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 530.171875,
+              "median": 530.15625,
+              "min": 530.111328125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3112,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 274559,
+              "median": 274547,
+              "min": 274529
+            },
+            "raw_cycles_per_call": {
+              "max": 536.248046875,
+              "median": 536.224609375,
+              "min": 536.189453125
+            }
+          }
+        },
+        "post_oracle": true,
+        "row_count": 80,
+        "target_counter_scale": {
+          "cycles": [
+            114799,
+            229417
+          ],
+          "iterations": [
+            16384,
+            32768
+          ],
+          "status": "pass"
+        },
+        "timing_valid": true
+      },
+      "n8-rocket-scalar": {
+        "compiler_profile": "Rocket scalar, rv64gc; vectorization disabled",
+        "correctness": "pass",
+        "elf_sha256": "0b88fe1155bf15cc04df9b6bbfbe5616c48e042159cf6599d3c8cfaf3be2e259",
+        "per_mode_kernel_median_and_range": {
+          "full-width/u32_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 183823,
+              "median": 183809,
+              "min": 183806
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 359.029296875,
+              "median": 359.001953125,
+              "min": 358.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3115,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 186938,
+              "median": 186923,
+              "min": 186916
+            },
+            "raw_cycles_per_call": {
+              "max": 365.11328125,
+              "median": 365.083984375,
+              "min": 365.0703125
+            }
+          },
+          "full-width/u32_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 57910,
+              "median": 57854,
+              "min": 57836
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 113.10546875,
+              "median": 112.99609375,
+              "min": 112.9609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3224,
+              "median": 3115,
+              "min": 3113
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 61060,
+              "median": 60970,
+              "min": 60966
+            },
+            "raw_cycles_per_call": {
+              "max": 119.2578125,
+              "median": 119.08203125,
+              "min": 119.07421875
+            }
+          },
+          "full-width/u32_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29204,
+              "median": 29187,
+              "min": 29182
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.0390625,
+              "median": 57.005859375,
+              "min": 56.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3137,
+              "median": 3112,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32319,
+              "median": 32309,
+              "min": 32292
+            },
+            "raw_cycles_per_call": {
+              "max": 63.123046875,
+              "median": 63.103515625,
+              "min": 63.0703125
+            }
+          },
+          "full-width/u32_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29219,
+              "median": 29193,
+              "min": 29182
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.068359375,
+              "median": 57.017578125,
+              "min": 56.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3113,
+              "median": 3111,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32330,
+              "median": 32306,
+              "min": 32292
+            },
+            "raw_cycles_per_call": {
+              "max": 63.14453125,
+              "median": 63.09765625,
+              "min": 63.0703125
+            }
+          },
+          "full-width/u64_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 52768,
+              "median": 52739,
+              "min": 52734
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 103.0625,
+              "median": 103.005859375,
+              "min": 102.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3110,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 55878,
+              "median": 55851,
+              "min": 55844
+            },
+            "raw_cycles_per_call": {
+              "max": 109.13671875,
+              "median": 109.083984375,
+              "min": 109.0703125
+            }
+          },
+          "full-width/u64_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 57966,
+              "median": 57856,
+              "min": 57849
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 113.21484375,
+              "median": 113.0,
+              "min": 112.986328125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3118,
+              "median": 3115,
+              "min": 3114
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 61083,
+              "median": 60970,
+              "min": 60967
+            },
+            "raw_cycles_per_call": {
+              "max": 119.302734375,
+              "median": 119.08203125,
+              "min": 119.076171875
+            }
+          },
+          "full-width/u64_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 86768,
+              "median": 29188,
+              "min": 29182
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 169.46875,
+              "median": 57.0078125,
+              "min": 56.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3111,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 89880,
+              "median": 32299,
+              "min": 32292
+            },
+            "raw_cycles_per_call": {
+              "max": 175.546875,
+              "median": 63.083984375,
+              "min": 63.0703125
+            }
+          },
+          "full-width/u64_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29243,
+              "median": 29187,
+              "min": 29182
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.115234375,
+              "median": 57.005859375,
+              "min": 56.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3113,
+              "median": 3111,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32356,
+              "median": 32299,
+              "min": 32292
+            },
+            "raw_cycles_per_call": {
+              "max": 63.1953125,
+              "median": 63.083984375,
+              "min": 63.0703125
+            }
+          },
+          "small/u32_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 141335,
+              "median": 141312,
+              "min": 141310
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 276.044921875,
+              "median": 276.0,
+              "min": 275.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3110,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 144445,
+              "median": 144427,
+              "min": 144420
+            },
+            "raw_cycles_per_call": {
+              "max": 282.119140625,
+              "median": 282.083984375,
+              "min": 282.0703125
+            }
+          },
+          "small/u32_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 237124,
+              "median": 237063,
+              "min": 237051
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 463.1328125,
+              "median": 463.013671875,
+              "min": 462.990234375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3113,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 240237,
+              "median": 240173,
+              "min": 240166
+            },
+            "raw_cycles_per_call": {
+              "max": 469.212890625,
+              "median": 469.087890625,
+              "min": 469.07421875
+            }
+          },
+          "small/u32_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 80399,
+              "median": 80387,
+              "min": 80382
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 157.029296875,
+              "median": 157.005859375,
+              "min": 156.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3113,
+              "median": 3112,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 83509,
+              "median": 83499,
+              "min": 83492
+            },
+            "raw_cycles_per_call": {
+              "max": 163.103515625,
+              "median": 163.083984375,
+              "min": 163.0703125
+            }
+          },
+          "small/u32_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 80388,
+              "median": 80387,
+              "min": 80379
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 157.0078125,
+              "median": 157.005859375,
+              "min": 156.990234375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3120,
+              "median": 3112,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 83500,
+              "median": 83499,
+              "min": 83492
+            },
+            "raw_cycles_per_call": {
+              "max": 163.0859375,
+              "median": 163.083984375,
+              "min": 163.0703125
+            }
+          },
+          "small/u64_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 168468,
+              "median": 168449,
+              "min": 168446
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 329.0390625,
+              "median": 329.001953125,
+              "min": 328.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3112,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 171580,
+              "median": 171563,
+              "min": 171556
+            },
+            "raw_cycles_per_call": {
+              "max": 335.1171875,
+              "median": 335.083984375,
+              "min": 335.0703125
+            }
+          },
+          "small/u64_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 273971,
+              "median": 273917,
+              "min": 273916
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 535.099609375,
+              "median": 534.994140625,
+              "min": 534.9921875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3115,
+              "min": 3114
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 277086,
+              "median": 277031,
+              "min": 277031
+            },
+            "raw_cycles_per_call": {
+              "max": 541.18359375,
+              "median": 541.076171875,
+              "min": 541.076171875
+            }
+          },
+          "small/u64_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 145927,
+              "median": 145923,
+              "min": 145918
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 285.013671875,
+              "median": 285.005859375,
+              "min": 284.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3110,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 149035,
+              "median": 149034,
+              "min": 149028
+            },
+            "raw_cycles_per_call": {
+              "max": 291.083984375,
+              "median": 291.08203125,
+              "min": 291.0703125
+            }
+          },
+          "small/u64_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 191008,
+              "median": 145923,
+              "min": 145918
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 373.0625,
+              "median": 285.005859375,
+              "min": 284.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3112,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 194120,
+              "median": 149035,
+              "min": 149028
+            },
+            "raw_cycles_per_call": {
+              "max": 379.140625,
+              "median": 291.083984375,
+              "min": 291.0703125
+            }
+          }
+        },
+        "post_oracle": true,
+        "row_count": 80,
+        "target_counter_scale": {
+          "cycles": [
+            114754,
+            229420
+          ],
+          "iterations": [
+            16384,
+            32768
+          ],
+          "status": "pass"
+        },
+        "timing_valid": true
+      },
+      "n8-saturn-scalar": {
+        "compiler_profile": "Saturn-tune scalar control, RVV ISA retained; vectorization disabled",
+        "correctness": "pass",
+        "elf_sha256": "e2e5a61eec378d8b551bc62f02e928bf03b9f47ef91c2deefa03152060a6e1d6",
+        "per_mode_kernel_median_and_range": {
+          "full-width/u32_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 183811,
+              "median": 183808,
+              "min": 183806
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 359.005859375,
+              "median": 359.0,
+              "min": 358.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3112,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 186923,
+              "median": 186923,
+              "min": 186916
+            },
+            "raw_cycles_per_call": {
+              "max": 365.083984375,
+              "median": 365.083984375,
+              "min": 365.0703125
+            }
+          },
+          "full-width/u32_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 57860,
+              "median": 57854,
+              "min": 57851
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 113.0078125,
+              "median": 112.99609375,
+              "min": 112.990234375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3190,
+              "median": 3115,
+              "min": 3113
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 61050,
+              "median": 60967,
+              "min": 60966
+            },
+            "raw_cycles_per_call": {
+              "max": 119.23828125,
+              "median": 119.076171875,
+              "min": 119.07421875
+            }
+          },
+          "full-width/u32_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29250,
+              "median": 29187,
+              "min": 29182
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.12890625,
+              "median": 57.005859375,
+              "min": 56.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3123,
+              "median": 3112,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32362,
+              "median": 32299,
+              "min": 32292
+            },
+            "raw_cycles_per_call": {
+              "max": 63.20703125,
+              "median": 63.083984375,
+              "min": 63.0703125
+            }
+          },
+          "full-width/u32_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29210,
+              "median": 29188,
+              "min": 29182
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.05078125,
+              "median": 57.0078125,
+              "min": 56.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3113,
+              "median": 3111,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32320,
+              "median": 32299,
+              "min": 32292
+            },
+            "raw_cycles_per_call": {
+              "max": 63.125,
+              "median": 63.083984375,
+              "min": 63.0703125
+            }
+          },
+          "full-width/u64_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 52768,
+              "median": 52739,
+              "min": 52734
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 103.0625,
+              "median": 103.005859375,
+              "min": 102.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3110,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 55878,
+              "median": 55851,
+              "min": 55844
+            },
+            "raw_cycles_per_call": {
+              "max": 109.13671875,
+              "median": 109.083984375,
+              "min": 109.0703125
+            }
+          },
+          "full-width/u64_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 58042,
+              "median": 57853,
+              "min": 57852
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 113.36328125,
+              "median": 112.994140625,
+              "min": 112.9921875
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3114,
+              "min": 3114
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 61156,
+              "median": 60967,
+              "min": 60967
+            },
+            "raw_cycles_per_call": {
+              "max": 119.4453125,
+              "median": 119.076171875,
+              "min": 119.076171875
+            }
+          },
+          "full-width/u64_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29219,
+              "median": 29187,
+              "min": 29182
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.068359375,
+              "median": 57.005859375,
+              "min": 56.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3111,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32331,
+              "median": 32299,
+              "min": 32292
+            },
+            "raw_cycles_per_call": {
+              "max": 63.146484375,
+              "median": 63.083984375,
+              "min": 63.0703125
+            }
+          },
+          "full-width/u64_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 29188,
+              "median": 29182,
+              "min": 29182
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 57.0078125,
+              "median": 56.99609375,
+              "min": 56.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3110,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 32299,
+              "median": 32292,
+              "min": 32292
+            },
+            "raw_cycles_per_call": {
+              "max": 63.083984375,
+              "median": 63.0703125,
+              "min": 63.0703125
+            }
+          },
+          "small/u32_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 187431,
+              "median": 141310,
+              "min": 141310
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 366.076171875,
+              "median": 275.99609375,
+              "min": 275.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3110,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 190546,
+              "median": 144420,
+              "min": 144420
+            },
+            "raw_cycles_per_call": {
+              "max": 372.16015625,
+              "median": 282.0703125,
+              "min": 282.0703125
+            }
+          },
+          "small/u32_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 237081,
+              "median": 237063,
+              "min": 237051
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 463.048828125,
+              "median": 463.013671875,
+              "min": 462.990234375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3113,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 240194,
+              "median": 240173,
+              "min": 240166
+            },
+            "raw_cycles_per_call": {
+              "max": 469.12890625,
+              "median": 469.087890625,
+              "min": 469.07421875
+            }
+          },
+          "small/u32_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 123649,
+              "median": 80399,
+              "min": 80382
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 241.501953125,
+              "median": 157.029296875,
+              "min": 156.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3113,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 126762,
+              "median": 83512,
+              "min": 83492
+            },
+            "raw_cycles_per_call": {
+              "max": 247.58203125,
+              "median": 163.109375,
+              "min": 163.0703125
+            }
+          },
+          "small/u32_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 80401,
+              "median": 80396,
+              "min": 80382
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 157.033203125,
+              "median": 157.0234375,
+              "min": 156.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3128,
+              "median": 3112,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 83529,
+              "median": 83508,
+              "min": 83492
+            },
+            "raw_cycles_per_call": {
+              "max": 163.142578125,
+              "median": 163.1015625,
+              "min": 163.0703125
+            }
+          },
+          "small/u64_div_chain": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 168502,
+              "median": 168451,
+              "min": 168446
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 329.10546875,
+              "median": 329.005859375,
+              "min": 328.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3115,
+              "median": 3112,
+              "min": 3110
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 171612,
+              "median": 171563,
+              "min": 171556
+            },
+            "raw_cycles_per_call": {
+              "max": 335.1796875,
+              "median": 335.083984375,
+              "min": 335.0703125
+            }
+          },
+          "small/u64_div_pair_independent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 273969,
+              "median": 273917,
+              "min": 273913
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 535.095703125,
+              "median": 534.994140625,
+              "min": 534.986328125
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3118,
+              "median": 3115,
+              "min": 3114
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 277087,
+              "median": 277031,
+              "min": 277031
+            },
+            "raw_cycles_per_call": {
+              "max": 541.185546875,
+              "median": 541.076171875,
+              "min": 541.076171875
+            }
+          },
+          "small/u64_div_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 145986,
+              "median": 145924,
+              "min": 145923
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 285.12890625,
+              "median": 285.0078125,
+              "min": 285.005859375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3110,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 149093,
+              "median": 149035,
+              "min": 149034
+            },
+            "raw_cycles_per_call": {
+              "max": 291.197265625,
+              "median": 291.083984375,
+              "min": 291.08203125
+            }
+          },
+          "small/u64_rem_single": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 145941,
+              "median": 145924,
+              "min": 145918
+            },
+            "adjusted_cycles_per_call_diagnostic_only": {
+              "max": 285.041015625,
+              "median": 285.0078125,
+              "min": 284.99609375
+            },
+            "calls_per_sample": 512,
+            "control_cycles": {
+              "max": 3112,
+              "median": 3112,
+              "min": 3107
+            },
+            "n_samples": 5,
+            "raw_cycles": {
+              "max": 149053,
+              "median": 149035,
+              "min": 149028
+            },
+            "raw_cycles_per_call": {
+              "max": 291.119140625,
+              "median": 291.083984375,
+              "min": 291.0703125
+            }
+          }
+        },
+        "post_oracle": true,
+        "row_count": 80,
+        "target_counter_scale": {
+          "cycles": [
+            114767,
+            229417
+          ],
+          "iterations": [
+            16384,
+            32768
+          ],
+          "status": "pass"
+        },
+        "timing_valid": true
+      }
+    },
+    "rows_per_role": 80,
+    "trial_samples_per_mode_kernel": 5,
+    "valid": true
+  },
+  "private_evidence": {
+    "archive_sha256": "7dc399ab4d0f9c8353d772db06d6e9cd8eaf45a290f56d6383671716e802f535",
+    "bundle_id": "divrem-v2-workerpilot-20261202",
+    "contains_raw_guest_stdout_and_statuses": true,
+    "raw_samples_pointer": "private bundle: guest-validation.json and cycle-summary.json",
+    "raw_uart_captured": true
+  },
+  "schema": "saturn-divrem-v2-hardware-pilot-v1",
+  "task_receipts": {
+    "worker1": {
+      "fault": {
+        "badaddr": "0x85260207",
+        "cause": 2,
+        "comm": "find",
+        "epc": "0xffffffff80232224",
+        "instruction_decode": "RVV strided segmented load; opcode=0x07, nf=4, mop=01, EEW=8",
+        "interpretation": "decoded illegal instruction plausibly results from PC+2 entry into the preceding 32-bit bltz; initiating PC/fetch fault remains unknown",
+        "phase": "early S10mdev; before S99run",
+        "sstatus_vs": "0 (VS-Off)",
+        "symbol": "kernfs_get_inode+0xa8"
+      },
+      "image_id": "8683e46b79d8082b76edc1a6dd79b6b79225c39a50f5edc56e38f8b72639ee45",
+      "image_receipt_sha256": "da32c3a2c87a8929cf83c697ed30c69479c95c826b4054c7762546cee85bbc5e",
+      "outcome": "pre-workload Linux illegal-instruction panic; exact driver terminated by reviewed cleanup",
+      "panic_uart_sha256": "ec58a23e9f8139fe51f4e75f137ac05602f46b66371082ad7cc0d54077c4460b",
+      "plan_sha256": "2a80011e3a9ed7388dd4607df45bd5262eaaa68cff6ddce91388e6229df5c592",
+      "postflight_idle": true,
+      "postflight_sha256": "8a2fd52e9e35ba3a38a0d238e0893d3ae0dc320c6105242bc295417ed6415524",
+      "rootfs_sha256": "a5660838891c628a208dd292a0b23669c92ebb50e9493561acbd41dcf8a59f66",
+      "run_task_id": "U4BVNJ3E97DNGQ2U",
+      "stage_id": "divrem-v2-worker1-sample001"
+    },
+    "worker2": {
+      "all_10_ELF_hashes_and_variant_exit_statuses_match": true,
+      "guest_collection_status": "0",
+      "guest_job_status": "0",
+      "image_id": "807dc455f3013da5f0877579ddf17a4e2da50b90c41687122943af8dfd573d6e",
+      "image_receipt_sha256": "13d6bcb2b64c08a92e0a583f8ede0a5380d0f810b2c7ecd62993c121ca0fdf95",
+      "plan_sha256": "ab00f739ffa51face227d1c2d1e2d6c95450e5f7c520bd955e594f0c85dd7d5f",
+      "postflight_idle": true,
+      "postflight_sha256": "d073f0ec87caedc901d3e89d795564421fabfae7d5b1cf9f69acb616dfc3f05e",
+      "rootfs_sha256": "cdceecbe6fe26c3a6f6fe655235530eb2074b385ac7754daf6fccd5fcb5ec48d",
+      "run_task_id": "3WLJOS2QC77MDB7A",
+      "runworkload_completion_returncode": 0,
+      "stage_id": "divrem-v2-worker2-sample001",
+      "uart_clean_shutdown": true,
+      "uart_sha256": "573ef462588460646f60afd2868ec9a66298a3fe17cec8a118a7dac2631f4414",
+      "whole_boot_target_cycles_context_only": 5535156167
+    }
+  },
+  "workload_id": "integer-divrem-cost-sensitivity-v2"
+}

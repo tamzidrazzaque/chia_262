@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261202t230614z-efe3d9b0",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-02T23:06:14.770613Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "The one-boot N=8 results suggest that element cost 4 makes the existing unsigned u32 DIV/REM kernels faster when it scalarizes sites that remain vectorized at element cost 3. Independent, counter-validated measurements are needed to test whether that ordering repeats.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/hardware-feedback-v3.json",
+        "revision": "sha256:841e9eca134add630ec126837b1eb27498ecfab90f8e1a7bcbafea26b96690ca",
+        "observation": "One-boot target feedback: N8 complete five-role gated group, N256 valid four-role subgroup with one scalar role gate failure; raw per-call medians/ranges preserved. Counter semantics unverified; exploratory only.",
+        "uncertainty": "One successful boot, counter semantics remain unverified, and the result is not a general performance claim. Preserve failed gates and subgroup status."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/generated-proposal-v2.json",
+        "revision": "sha256:c4a099f41709f6e3baeb67989bc3d58e22204f3f3f37a76deef034cabc341b22",
+        "observation": "Previous element=4 numeric hypothesis, generated before v2 target results; proposed, not implemented or evaluated.",
+        "uncertainty": "One successful boot, counter semantics remain unverified, and the result is not a general performance claim. Preserve failed gates and subgroup status."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/review-context-v2.json",
+        "revision": "sha256:d9f04a04c025f66e717c8234ba9c0d614f1698cc3fbe2e78a317d1ef1392f401",
+        "observation": "Compiler sensitivity, scope caveats, and falsification plan, including unverified early-out source hypothesis and signed/full-width gaps.",
+        "uncertainty": "One successful boot, counter semantics remain unverified, and the result is not a general performance claim. Preserve failed gates and subgroup status."
+      }
+    ],
+    "falsification_conditions": [
+      "The exact N=8 binaries do not reproduce the reported code-generation classifications or exact outputs.",
+      "After counter validation and independent boots, element cost 4 does not consistently beat element cost 3 on the existing N=8 u32 single and independent-pair cases."
+    ],
+    "known_limits": [
+      "The current timing comes from one boot and the cycle-counter semantics are unverified.",
+      "The N=256 Saturn-scalar role failed its counter-scale gate, so that group is not a complete matched comparison.",
+      "These cases cannot justify a global DIV/REM coefficient, including signed operations."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Validate the cycle-counter boundary and repeat the existing N=8 five-role comparison across independent boots, using the same binaries and supplied input cases. Record raw cycles, gate results, final assembly, and exact outputs without selecting a model value.",
+    "scope": [
+      "Existing N=8 unsigned DIV/REM cases",
+      "Counter validation and independent target repeats"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep the fixed target, compiler revision, ISA, flags, workloads, inputs, and exact binary identities.",
+      "Retain the parent, element-3, element-4, Rocket-scalar, and Saturn-scalar roles.",
+      "Report any failed admission gate rather than treating its timing as valid."
+    ]
+  },
+  "prediction": {
+    "code_generation": "No new code generation; the measured binaries retain their recorded scalar or RVV forms.",
+    "cost_records": [
+      "No cost records or coefficients change."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "No new vectorizer decision; this measurement tests the observed element-3 versus element-4 decision boundary."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "Element cost 4 scalarized the remaining N=8 e32 sites, and its one-boot raw-cycle medians were lower on the selected u32 cases. The result is falsifiable with repeated, validated measurements and does not yet support adopting the coefficient.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/hardware-feedback-v3.json\", \"sha256\": \"841e9eca134add630ec126837b1eb27498ecfab90f8e1a7bcbafea26b96690ca\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/generated-proposal-v2.json\", \"sha256\": \"c4a099f41709f6e3baeb67989bc3d58e22204f3f3f37a76deef034cabc341b22\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/review-context-v2.json\", \"sha256\": \"d9f04a04c025f66e717c8234ba9c0d614f1698cc3fbe2e78a317d1ef1392f401\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/proposal-evidence-v3.json\", \"manifest_sha256\": \"1f29d390d683f1836fb5cbe002b941bc0b49e33755bb4d93ab96b3ea4bf20c0c\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

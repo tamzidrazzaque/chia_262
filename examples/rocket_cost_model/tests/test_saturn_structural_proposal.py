@@ -122,6 +122,7 @@ class SaturnStructuralProposalTests(unittest.TestCase):
                     'falsification_conditions': ['No relevant vector divide path is reached.'],
                     'known_limits': ['The target characterization has one sample per case.'],
                     'intervention': {
+                        'kind': 'measurement-only',
                         'description': 'Trace vector divide costing in an exercised loop.',
                         'scope': ['RISC-V Saturn vector divide cost only'],
                         'controls': ['Keep ISA and width estimates unchanged'],
@@ -214,6 +215,7 @@ class SaturnStructuralProposalTests(unittest.TestCase):
                     'falsification_conditions': ['The native indexed path is not reached.'],
                     'known_limits': ['The V3 sensitivity is exploratory.'],
                     'intervention': {
+                        'kind': 'measurement-only',
                         'description': 'Inspect indexed request costing only.',
                         'scope': ['Native indexed V3 path'],
                         'controls': ['Preserve width and ISA settings'],

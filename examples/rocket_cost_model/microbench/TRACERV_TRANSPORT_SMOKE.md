@@ -1,0 +1,107 @@
+# TracerV retired-PC transport smoke
+
+This is a fixed, single-ELF smoke for the **retired-PC collection path**. It
+does not measure performance and does not diagnose fetch, redirect, replay,
+RVC-decode, or kill behavior. The accepted TracerV bridge exports retired PCs
+and cycle counters only.
+
+## Fixed probe and build identity
+
+`tracerv_transport_smoke_v1/trace_probe.S` is a static RV64 Linux process with
+one assembly probe. The probe contains explicit 16-bit compressed instructions,
+two taken compressed branches whose fallthrough PCs must not retire, and two
+not-taken compressed branches whose fallthrough instructions must retire. It
+returns to a labeled caller PC before printing `TRACERV_TRANSPORT_SMOKE=PASS`
+and exiting. The source and linked ELF are fixed by
+[`generic_c_lane_v1/tracerv-transport-smoke-v1.json`](generic_c_lane_v1/tracerv-transport-smoke-v1.json):
+
+- Assembly SHA-256: `8a534d0bf205249354f266d0fa5c632f71f03c1645960a0c716e36932a7ae84e`
+- ELF SHA-256: `63db2d1f5e6f3ee21890529911f8b9a0c6aa619fa0de87e67fec4099491e1787`
+- The manifest records the linked symbols and exact 16-bit instruction bytes.
+  Bundle intake verifies the binary SHA, symbol addresses, executable segment,
+  RVC encodings, and local assembly source hash before staging.
+
+Rebuild the private bundle with the matching GCC 15.1 cross compiler:
+
+```sh
+set -eu
+: "${RISCV_GCC:?set RISCV_GCC to the pinned GCC 15.1 cross compiler}"
+: "${OUT:?set OUT to a new private directory outside the repository}"
+mkdir -p "$OUT/programs"
+"$RISCV_GCC" -nostdlib -static -no-pie -march=rv64gc -mabi=lp64d \
+  -Wl,-e,_start -Wl,--build-id=none \
+  -o "$OUT/programs/trace_probe" \
+  examples/rocket_cost_model/microbench/tracerv_transport_smoke_v1/trace_probe.S
+cp examples/rocket_cost_model/microbench/generic_c_lane_v1/tracerv-transport-smoke-v1.json \
+  "$OUT/manifest.json"
+```
+
+The bundle contains exactly `manifest.json` and `programs/trace_probe`. The
+fixed generic-C adapter's `verify_bundle()` performs the authoritative hash,
+static-ELF, source, symbol, and instruction checks.
+
+## Stage-local TracerV settings
+
+Only this workload ID enables TracerV. The generated stage-local
+`config_runtime.yaml` binds `enable=true`, PC selector `2`, the symbol-derived
+start/end addresses, output format `0`, and `+trace-test-output`. The runtime
+config hash is in the stage plan/image receipt; other generic-C stages reject
+this plusarg or enabled tracing. Selector 2 is a PC equality-trigger sequence.
+The start trigger is the caller's `jal` at `trace_call` (0x100b0), not the
+first probe instruction (0x100e4): in the reviewed bridge RTL, the trigger
+state is registered and enqueue is gated by the previous state, so the `jal`
+arms capture but is omitted, and the first probe instruction is captured on
+the following cycle. The end trigger is the return site (0x100b4); its beat is
+captured before the registered state disables. Thus the start address may be
+numerically lower than the end and the return address is included. The
+accepted FireMarshal topology has one core, so the expected host file is
+`TRACEFILE-C0`.
+
+The register-latency interpretation was reviewed in FireSim snapshot
+`b2211da3` under Chipyard `f503763b`. Its `TracerVBridge.scala` SHA-256
+`302a23c5873d1f21889e799b2578c7d6285a1db510467989b8a8881c5137db70` matches
+the same file in both accepted `b7927ea` manager-side pinned FireSim roots.
+That establishes file-level identity for this trigger behavior, though the
+full AGFI build is not independently reconstructed. The target trace remains
+the runtime check; do not assume the sequence passes until a reviewed stage
+is admitted and measured.
+
+Pinned `tracerv.cc` format-0 test output consists of one ClockInfo header and
+then one 128-hex-character line per 512-bit token. Each line prints the eight
+64-bit words in reverse order; the collector reverses them back to cycle plus
+seven valid/PC slots. The parser rejects malformed/truncated beats, backwards
+cycle values, missing or duplicate expected PCs, interrupted order, and either
+taken branch's forbidden fallthrough. Invalid PC slots are skipped only when
+their valid bit is clear. It requires the exact expected retired-PC subsequence
+through the caller return PC. The byte-level trace remains private; the result
+receipt stores its hash and parsed summary.
+
+## Collection, correctness, and limits
+
+After a successful guarded run and idle postflight, call
+`collect_tracerv_capture(stage, private_output_path)` from the generic adapter.
+It verifies the exact stage/image/task receipts, acquires the existing worker
+runtime lock read-only, refuses an active FireSim process, and reads only the
+fixed `sim_slot_0/TRACEFILE-C0` path with a bounded size and freshness window.
+The raw capture and adjacent receipt must remain outside Git. Copy the captured
+text to the private guest-result collection as `trace-test-output.txt` before
+calling `validate_execution`; its trace SHA must be supplied as the
+`trace_capture` entry alongside the guest-result and UART hashes. No raw trace
+or manager hostname belongs in repository output.
+
+The exact workload ID is `tracerv-transport-smoke-v1`. A real generated
+FireMarshal descriptor name is produced by the reviewed stage plan as
+`saturn-generic-c-<24 hex digits>`; no descriptor has been generated or
+installed by this implementation. When staging is reviewed, source-status
+verification must admit **only that exact ID's descriptor JSON and README** via
+the existing `stage_workload_allowlist(workload_id, current_name)` path. Do not
+add a wildcard, retained-ID entry, or manager-side persistent allowlist edit.
+
+This smoke can establish that the collector preserves the known committed-PC
+sequence, including 16-bit instruction address increments and the return PC.
+It cannot identify the initiating cause of the prior interior-halfword panic;
+the captured stream contains neither fetch PC nor instruction bits, branch
+resolution, redirects, kills, or replay state. It also does not prove that a
+32-bit BAR peek maps to a particular PCIS ARSIZE. Hardware dispatch requires
+separate review of the exact generated stage ID, fresh preflight, image guard,
+and private trace-capture path.

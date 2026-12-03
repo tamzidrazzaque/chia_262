@@ -1,0 +1,1391 @@
+{
+  "image_id": "807dc455f3013da5f0877579ddf17a4e2da50b90c41687122943af8dfd573d6e",
+  "interpretation": {
+    "codegen": "N8 element3 retains e32 RVV and scalarizes e64; element4 scalarizes e32/e64. N256 element3 retains the parent e32 body and scalarizes e64; element4 scalarizes both. Exact assembly/cost evidence is in cited historical records.",
+    "cycles": "Raw cycles are primary. Control-subtracted values are omitted. Counter semantics are not independently validated; do not map hardware cycles to GCC cost units.",
+    "hardware_hypothesis": "Scalar early-out versus Saturn vector service demand is plausible but not verified against the accepted AGFI source. Element=4 is not selected globally.",
+    "n256": "Only four-role subgroup passed its own gates; Saturn-tune scalar failed at 1.29x cycle increase for 2x counter work and emitted no timing rows. Do not treat as complete five-role matched matrix.",
+    "n8": "All five roles passed the scale gate in one successful worker2 boot; 80 rows per role; five in-boot samples per case. Preliminary within-boot comparison only.",
+    "operands": "Small/full-width-class inputs change numerator/divisor and quotient distributions together; not a pure width intervention."
+  },
+  "roles": {
+    "n256-element3": {
+      "cases": {
+        "full-width/u32_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 13097.921875,
+            "median": 13094.390625,
+            "min": 13090.953125
+          }
+        },
+        "full-width/u32_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 35369.171875,
+            "median": 34541.703125,
+            "min": 34401.59375
+          }
+        },
+        "full-width/u32_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17487.234375,
+            "median": 17251.3125,
+            "min": 17250.296875
+          }
+        },
+        "full-width/u32_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17402.78125,
+            "median": 17250.96875,
+            "min": 17250.421875
+          }
+        },
+        "full-width/u64_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 4901.78125,
+            "median": 4894.4375,
+            "min": 4891.078125
+          }
+        },
+        "full-width/u64_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 5604.5625,
+            "median": 5430.28125,
+            "min": 5412.171875
+          }
+        },
+        "full-width/u64_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 2861.921875,
+            "median": 2845.90625,
+            "min": 2843.859375
+          }
+        },
+        "full-width/u64_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 2838.171875,
+            "median": 2836.65625,
+            "min": 2836.40625
+          }
+        },
+        "small/u32_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 11280.5,
+            "median": 10693.296875,
+            "min": 10692.40625
+          }
+        },
+        "small/u32_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 34669.828125,
+            "median": 34540.484375,
+            "min": 34401.921875
+          }
+        },
+        "small/u32_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17399.765625,
+            "median": 17392.625,
+            "min": 17250.703125
+          }
+        },
+        "small/u32_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17250.859375,
+            "median": 17250.34375,
+            "min": 17250.296875
+          }
+        },
+        "small/u64_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 12048.265625,
+            "median": 11848.296875,
+            "min": 11845.25
+          }
+        },
+        "small/u64_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17927.859375,
+            "median": 17905.796875,
+            "min": 17903.265625
+          }
+        },
+        "small/u64_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 10432.265625,
+            "median": 10415.34375,
+            "min": 10414.203125
+          }
+        },
+        "small/u64_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 11185.78125,
+            "median": 10409.21875,
+            "min": 10408.359375
+          }
+        }
+      },
+      "counter_scale": "pass",
+      "post_oracle": true,
+      "row_count": 80,
+      "timing_valid": true
+    },
+    "n256-element4": {
+      "cases": {
+        "full-width/u32_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 13263.75,
+            "median": 13085.671875,
+            "min": 13082.28125
+          }
+        },
+        "full-width/u32_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 5416.6875,
+            "median": 5404.40625,
+            "min": 5402.53125
+          }
+        },
+        "full-width/u32_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 3096.15625,
+            "median": 2841.859375,
+            "min": 2838.890625
+          }
+        },
+        "full-width/u32_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 2832.296875,
+            "median": 2831.96875,
+            "min": 2831.703125
+          }
+        },
+        "full-width/u64_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 4896.5625,
+            "median": 4891.890625,
+            "min": 4890.296875
+          }
+        },
+        "full-width/u64_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 5582.359375,
+            "median": 5436.71875,
+            "min": 5409.125
+          }
+        },
+        "full-width/u64_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 3040.546875,
+            "median": 2843.78125,
+            "min": 2843.265625
+          }
+        },
+        "full-width/u64_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 2837.78125,
+            "median": 2835.96875,
+            "min": 2835.703125
+          }
+        },
+        "small/u32_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 11235.796875,
+            "median": 10689.359375,
+            "min": 10683.828125
+          }
+        },
+        "small/u32_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 15682.890625,
+            "median": 15389.875,
+            "min": 15383.09375
+          }
+        },
+        "small/u32_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 6806.90625,
+            "median": 6632.65625,
+            "min": 6630.046875
+          }
+        },
+        "small/u32_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 7570.25,
+            "median": 6624.75,
+            "min": 6624.703125
+          }
+        },
+        "small/u64_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 11860.15625,
+            "median": 11843.265625,
+            "min": 11840.1875
+          }
+        },
+        "small/u64_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17934.421875,
+            "median": 17924.9375,
+            "min": 17907.1875
+          }
+        },
+        "small/u64_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 10431.875,
+            "median": 10417.375,
+            "min": 10412.890625
+          }
+        },
+        "small/u64_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 11142.953125,
+            "median": 10409.421875,
+            "min": 10407.796875
+          }
+        }
+      },
+      "counter_scale": "pass",
+      "post_oracle": true,
+      "row_count": 80,
+      "timing_valid": true
+    },
+    "n256-parent": {
+      "cases": {
+        "full-width/u32_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 34630.140625,
+            "median": 34537.9375,
+            "min": 34402.875
+          }
+        },
+        "full-width/u32_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 35114.21875,
+            "median": 34549.140625,
+            "min": 34534.96875
+          }
+        },
+        "full-width/u32_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17381.75,
+            "median": 17251.078125,
+            "min": 17250.53125
+          }
+        },
+        "full-width/u32_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17421.09375,
+            "median": 17250.96875,
+            "min": 17250.484375
+          }
+        },
+        "full-width/u64_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 34656.84375,
+            "median": 34633.078125,
+            "min": 34497.3125
+          }
+        },
+        "full-width/u64_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 34464.109375,
+            "median": 34306.15625,
+            "min": 34305.671875
+          }
+        },
+        "full-width/u64_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17346.28125,
+            "median": 17345.46875,
+            "min": 17345.234375
+          }
+        },
+        "full-width/u64_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17489.828125,
+            "median": 17345.5,
+            "min": 17345.28125
+          }
+        },
+        "small/u32_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 34403.34375,
+            "median": 34402.8125,
+            "min": 34402.609375
+          }
+        },
+        "small/u32_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 35096.140625,
+            "median": 34402.15625,
+            "min": 34401.6875
+          }
+        },
+        "small/u32_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 18005.359375,
+            "median": 17251.28125,
+            "min": 17250.6875
+          }
+        },
+        "small/u32_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17251.4375,
+            "median": 17250.734375,
+            "min": 17250.53125
+          }
+        },
+        "small/u64_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 34766.859375,
+            "median": 34636.53125,
+            "min": 34631.0
+          }
+        },
+        "small/u64_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 34827.671875,
+            "median": 34452.5625,
+            "min": 34440.375
+          }
+        },
+        "small/u64_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17490.484375,
+            "median": 17346.28125,
+            "min": 17345.65625
+          }
+        },
+        "small/u64_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 17509.875,
+            "median": 17479.796875,
+            "min": 17345.28125
+          }
+        }
+      },
+      "counter_scale": "pass",
+      "post_oracle": true,
+      "row_count": 80,
+      "timing_valid": true
+    },
+    "n256-rocket-scalar": {
+      "cases": {
+        "full-width/u32_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 13350.375,
+            "median": 13080.578125,
+            "min": 13079.328125
+          }
+        },
+        "full-width/u32_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 5406.90625,
+            "median": 5403.078125,
+            "min": 5401.015625
+          }
+        },
+        "full-width/u32_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 3007.8125,
+            "median": 2839.578125,
+            "min": 2838.609375
+          }
+        },
+        "full-width/u32_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 2832.140625,
+            "median": 2831.703125,
+            "min": 2831.671875
+          }
+        },
+        "full-width/u64_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 4909.203125,
+            "median": 4892.234375,
+            "min": 4891.03125
+          }
+        },
+        "full-width/u64_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 5590.3125,
+            "median": 5415.3125,
+            "min": 5409.640625
+          }
+        },
+        "full-width/u64_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 2844.71875,
+            "median": 2843.5625,
+            "min": 2843.390625
+          }
+        },
+        "full-width/u64_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 2842.875,
+            "median": 2836.5,
+            "min": 2836.078125
+          }
+        },
+        "small/u32_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 11437.203125,
+            "median": 10693.828125,
+            "min": 10686.796875
+          }
+        },
+        "small/u32_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 15400.40625,
+            "median": 15387.21875,
+            "min": 15380.34375
+          }
+        },
+        "small/u32_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 6826.265625,
+            "median": 6632.03125,
+            "min": 6631.109375
+          }
+        },
+        "small/u32_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 6629.5,
+            "median": 6624.9375,
+            "min": 6624.703125
+          }
+        },
+        "small/u64_div_chain": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 11866.4375,
+            "median": 11849.28125,
+            "min": 11843.59375
+          }
+        },
+        "small/u64_div_pair_independent": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 18499.96875,
+            "median": 17924.390625,
+            "min": 17912.015625
+          }
+        },
+        "small/u64_div_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 11235.40625,
+            "median": 10415.75,
+            "min": 10414.6875
+          }
+        },
+        "small/u64_rem_single": {
+          "calls_per_sample": 64,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 10708.859375,
+            "median": 10413.484375,
+            "min": 10409.015625
+          }
+        }
+      },
+      "counter_scale": "pass",
+      "post_oracle": true,
+      "row_count": 80,
+      "timing_valid": true
+    },
+    "n256-saturn-scalar": {
+      "cases": {},
+      "counter_scale": "fail",
+      "post_oracle": true,
+      "row_count": 0,
+      "timing_valid": false
+    },
+    "n8-element3": {
+      "cases": {
+        "full-width/u32_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 365.150390625,
+            "median": 365.14453125,
+            "min": 365.103515625
+          }
+        },
+        "full-width/u32_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 1075.25390625,
+            "median": 1075.234375,
+            "min": 1075.19921875
+          }
+        },
+        "full-width/u32_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 569.365234375,
+            "median": 536.22265625,
+            "min": 536.1875
+          }
+        },
+        "full-width/u32_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 536.25,
+            "median": 536.193359375,
+            "min": 536.158203125
+          }
+        },
+        "full-width/u64_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 140.5859375,
+            "median": 109.099609375,
+            "min": 109.083984375
+          }
+        },
+        "full-width/u64_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 119.357421875,
+            "median": 119.28125,
+            "min": 119.119140625
+          }
+        },
+        "full-width/u64_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.34765625,
+            "median": 63.19921875,
+            "min": 63.1171875
+          }
+        },
+        "full-width/u64_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.1328125,
+            "median": 63.1328125,
+            "min": 63.083984375
+          }
+        },
+        "small/u32_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 369.466796875,
+            "median": 282.099609375,
+            "min": 282.083984375
+          }
+        },
+        "small/u32_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 1172.40234375,
+            "median": 1075.259765625,
+            "min": 1075.25390625
+          }
+        },
+        "small/u32_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 536.310546875,
+            "median": 536.251953125,
+            "min": 536.17578125
+          }
+        },
+        "small/u32_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 536.23046875,
+            "median": 536.193359375,
+            "min": 536.158203125
+          }
+        },
+        "small/u64_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 402.482421875,
+            "median": 335.09765625,
+            "min": 335.076171875
+          }
+        },
+        "small/u64_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 541.259765625,
+            "median": 541.1328125,
+            "min": 541.1015625
+          }
+        },
+        "small/u64_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 291.1953125,
+            "median": 291.169921875,
+            "min": 291.08984375
+          }
+        },
+        "small/u64_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 291.15234375,
+            "median": 291.083984375,
+            "min": 291.076171875
+          }
+        }
+      },
+      "counter_scale": "pass",
+      "post_oracle": true,
+      "row_count": 80,
+      "timing_valid": true
+    },
+    "n8-element4": {
+      "cases": {
+        "full-width/u32_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 365.11328125,
+            "median": 365.083984375,
+            "min": 365.064453125
+          }
+        },
+        "full-width/u32_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 119.36328125,
+            "median": 119.07421875,
+            "min": 119.0703125
+          }
+        },
+        "full-width/u32_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.1796875,
+            "median": 63.083984375,
+            "min": 63.064453125
+          }
+        },
+        "full-width/u32_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.119140625,
+            "median": 63.083984375,
+            "min": 63.064453125
+          }
+        },
+        "full-width/u64_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 109.130859375,
+            "median": 109.083984375,
+            "min": 109.064453125
+          }
+        },
+        "full-width/u64_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 119.30078125,
+            "median": 119.076171875,
+            "min": 119.0703125
+          }
+        },
+        "full-width/u64_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.173828125,
+            "median": 63.083984375,
+            "min": 63.064453125
+          }
+        },
+        "full-width/u64_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.119140625,
+            "median": 63.083984375,
+            "min": 63.064453125
+          }
+        },
+        "small/u32_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 382.50390625,
+            "median": 282.083984375,
+            "min": 282.064453125
+          }
+        },
+        "small/u32_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 469.142578125,
+            "median": 469.09375,
+            "min": 469.0703125
+          }
+        },
+        "small/u32_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 163.15234375,
+            "median": 163.0859375,
+            "min": 163.064453125
+          }
+        },
+        "small/u32_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 163.123046875,
+            "median": 163.083984375,
+            "min": 163.083984375
+          }
+        },
+        "small/u64_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 424.845703125,
+            "median": 335.08984375,
+            "min": 335.064453125
+          }
+        },
+        "small/u64_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 541.15625,
+            "median": 541.142578125,
+            "min": 541.076171875
+          }
+        },
+        "small/u64_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 291.15234375,
+            "median": 291.1171875,
+            "min": 291.064453125
+          }
+        },
+        "small/u64_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 291.083984375,
+            "median": 291.083984375,
+            "min": 291.064453125
+          }
+        }
+      },
+      "counter_scale": "pass",
+      "post_oracle": true,
+      "row_count": 80,
+      "timing_valid": true
+    },
+    "n8-parent": {
+      "cases": {
+        "full-width/u32_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 1072.19140625,
+            "median": 1072.185546875,
+            "min": 1072.162109375
+          }
+        },
+        "full-width/u32_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 1072.28125,
+            "median": 1072.23046875,
+            "min": 1072.20703125
+          }
+        },
+        "full-width/u32_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 536.212890625,
+            "median": 536.16796875,
+            "min": 536.162109375
+          }
+        },
+        "full-width/u32_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 563.99609375,
+            "median": 536.193359375,
+            "min": 536.166015625
+          }
+        },
+        "full-width/u64_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 1091.6328125,
+            "median": 1072.220703125,
+            "min": 1072.169921875
+          }
+        },
+        "full-width/u64_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 1102.556640625,
+            "median": 1083.279296875,
+            "min": 1083.251953125
+          }
+        },
+        "full-width/u64_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 536.3046875,
+            "median": 536.21875,
+            "min": 536.1875
+          }
+        },
+        "full-width/u64_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 559.88671875,
+            "median": 536.21484375,
+            "min": 536.189453125
+          }
+        },
+        "small/u32_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 1072.19140625,
+            "median": 1072.185546875,
+            "min": 1072.16796875
+          }
+        },
+        "small/u32_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 1104.91796875,
+            "median": 1072.302734375,
+            "min": 1072.2421875
+          }
+        },
+        "small/u32_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 536.23046875,
+            "median": 536.16796875,
+            "min": 536.15625
+          }
+        },
+        "small/u32_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 601.771484375,
+            "median": 536.18359375,
+            "min": 536.16015625
+          }
+        },
+        "small/u64_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 1156.1171875,
+            "median": 1072.220703125,
+            "min": 1072.201171875
+          }
+        },
+        "small/u64_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 1178.404296875,
+            "median": 1083.310546875,
+            "min": 1083.28515625
+          }
+        },
+        "small/u64_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 536.267578125,
+            "median": 536.22265625,
+            "min": 536.212890625
+          }
+        },
+        "small/u64_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 536.248046875,
+            "median": 536.224609375,
+            "min": 536.189453125
+          }
+        }
+      },
+      "counter_scale": "pass",
+      "post_oracle": true,
+      "row_count": 80,
+      "timing_valid": true
+    },
+    "n8-rocket-scalar": {
+      "cases": {
+        "full-width/u32_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 365.11328125,
+            "median": 365.083984375,
+            "min": 365.0703125
+          }
+        },
+        "full-width/u32_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 119.2578125,
+            "median": 119.08203125,
+            "min": 119.07421875
+          }
+        },
+        "full-width/u32_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.123046875,
+            "median": 63.103515625,
+            "min": 63.0703125
+          }
+        },
+        "full-width/u32_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.14453125,
+            "median": 63.09765625,
+            "min": 63.0703125
+          }
+        },
+        "full-width/u64_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 109.13671875,
+            "median": 109.083984375,
+            "min": 109.0703125
+          }
+        },
+        "full-width/u64_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 119.302734375,
+            "median": 119.08203125,
+            "min": 119.076171875
+          }
+        },
+        "full-width/u64_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 175.546875,
+            "median": 63.083984375,
+            "min": 63.0703125
+          }
+        },
+        "full-width/u64_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.1953125,
+            "median": 63.083984375,
+            "min": 63.0703125
+          }
+        },
+        "small/u32_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 282.119140625,
+            "median": 282.083984375,
+            "min": 282.0703125
+          }
+        },
+        "small/u32_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 469.212890625,
+            "median": 469.087890625,
+            "min": 469.07421875
+          }
+        },
+        "small/u32_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 163.103515625,
+            "median": 163.083984375,
+            "min": 163.0703125
+          }
+        },
+        "small/u32_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 163.0859375,
+            "median": 163.083984375,
+            "min": 163.0703125
+          }
+        },
+        "small/u64_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 335.1171875,
+            "median": 335.083984375,
+            "min": 335.0703125
+          }
+        },
+        "small/u64_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 541.18359375,
+            "median": 541.076171875,
+            "min": 541.076171875
+          }
+        },
+        "small/u64_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 291.083984375,
+            "median": 291.08203125,
+            "min": 291.0703125
+          }
+        },
+        "small/u64_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 379.140625,
+            "median": 291.083984375,
+            "min": 291.0703125
+          }
+        }
+      },
+      "counter_scale": "pass",
+      "post_oracle": true,
+      "row_count": 80,
+      "timing_valid": true
+    },
+    "n8-saturn-scalar": {
+      "cases": {
+        "full-width/u32_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 365.083984375,
+            "median": 365.083984375,
+            "min": 365.0703125
+          }
+        },
+        "full-width/u32_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 119.23828125,
+            "median": 119.076171875,
+            "min": 119.07421875
+          }
+        },
+        "full-width/u32_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.20703125,
+            "median": 63.083984375,
+            "min": 63.0703125
+          }
+        },
+        "full-width/u32_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.125,
+            "median": 63.083984375,
+            "min": 63.0703125
+          }
+        },
+        "full-width/u64_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 109.13671875,
+            "median": 109.083984375,
+            "min": 109.0703125
+          }
+        },
+        "full-width/u64_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 119.4453125,
+            "median": 119.076171875,
+            "min": 119.076171875
+          }
+        },
+        "full-width/u64_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.146484375,
+            "median": 63.083984375,
+            "min": 63.0703125
+          }
+        },
+        "full-width/u64_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 63.083984375,
+            "median": 63.0703125,
+            "min": 63.0703125
+          }
+        },
+        "small/u32_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 372.16015625,
+            "median": 282.0703125,
+            "min": 282.0703125
+          }
+        },
+        "small/u32_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 469.12890625,
+            "median": 469.087890625,
+            "min": 469.07421875
+          }
+        },
+        "small/u32_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 247.58203125,
+            "median": 163.109375,
+            "min": 163.0703125
+          }
+        },
+        "small/u32_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 163.142578125,
+            "median": 163.1015625,
+            "min": 163.0703125
+          }
+        },
+        "small/u64_div_chain": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 335.1796875,
+            "median": 335.083984375,
+            "min": 335.0703125
+          }
+        },
+        "small/u64_div_pair_independent": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 541.185546875,
+            "median": 541.076171875,
+            "min": 541.076171875
+          }
+        },
+        "small/u64_div_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 291.197265625,
+            "median": 291.083984375,
+            "min": 291.08203125
+          }
+        },
+        "small/u64_rem_single": {
+          "calls_per_sample": 512,
+          "n_samples": 5,
+          "raw_cycles_per_call": {
+            "max": 291.119140625,
+            "median": 291.083984375,
+            "min": 291.0703125
+          }
+        }
+      },
+      "counter_scale": "pass",
+      "post_oracle": true,
+      "row_count": 80,
+      "timing_valid": true
+    }
+  },
+  "schema": "saturn-divrem-v2-chia-feedback-v1",
+  "source_cycle_summary_sha256": "fa6c28d115423ba47efaec7f6554d0ee732d15f2fd33b01a618c27554ea25d56",
+  "workload_id": "integer-divrem-cost-sensitivity-v2"
+}

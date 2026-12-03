@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/hardware-feedback-v3.json",
+      "sha256": "841e9eca134add630ec126837b1eb27498ecfab90f8e1a7bcbafea26b96690ca",
+      "kind": "hardware-result",
+      "observation": "One-boot target feedback: N8 complete five-role gated group, N256 valid four-role subgroup with one scalar role gate failure; raw per-call medians/ranges preserved. Counter semantics unverified; exploratory only.",
+      "uncertainty": "One successful boot, counter semantics remain unverified, and the result is not a general performance claim. Preserve failed gates and subgroup status."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/generated-proposal-v2.json",
+      "sha256": "c4a099f41709f6e3baeb67989bc3d58e22204f3f3f37a76deef034cabc341b22",
+      "kind": "prior-proposal",
+      "observation": "Previous element=4 numeric hypothesis, generated before v2 target results; proposed, not implemented or evaluated.",
+      "uncertainty": "One successful boot, counter semantics remain unverified, and the result is not a general performance claim. Preserve failed gates and subgroup status."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/review-context-v2.json",
+      "sha256": "d9f04a04c025f66e717c8234ba9c0d614f1698cc3fbe2e78a317d1ef1392f401",
+      "kind": "compiler-dump",
+      "observation": "Compiler sensitivity, scope caveats, and falsification plan, including unverified early-out source hypothesis and signed/full-width gaps.",
+      "uncertainty": "One successful boot, counter semantics remain unverified, and the result is not a general performance claim. Preserve failed gates and subgroup status."
+    }
+  ]
+}

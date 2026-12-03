@@ -8,12 +8,209 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
+### Latest recovery checkpoint (Dec 3, 2026, 03:22 UTC)
+
+- Canonical source is `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, parent `32c518f0f`. This checkout
+  contains uncommitted DIV/REM v2 feedback, panic findings, adapter changes,
+  and a TraceRV retired-PC transport smoke. Do not use the separate dirty
+  `<private scratch path>` repository checkout as the commit source.
+- The TraceRV candidate had a boundary bug found in independent source review:
+  the selector-2 trigger state is registered, and stream enqueue uses its old
+  value. A beat at the configured start PC is therefore not captured. The
+  contract now starts at the caller `jal` (`trace_call`, 0x100b0), which arms
+  capture; the first probe instruction (0x100e4) is the first expected record.
+  The return site (0x100b4) remains the end and is captured before disable.
+  The probe was rebuilt and all fixed source/ELF/symbol/encoding hashes were
+  updated. The adapter test now models this one-cycle arm/end behavior. The
+  reviewed `TracerVBridge.scala` hash (`302a23c5…`) matches both manager-side
+  pinned FireSim `b7927ea` roots, establishing file-level identity for this
+  trigger behavior (the full AGFI build is not independently reconstructed).
+  The smoke validates retired-PC transport only, not fetch/redirect cause or
+  BAR-to-PCIS ARSIZE.
+- TraceRV local verification: all 32 generic-C lane tests passed after the
+  boundary correction; actual fixed-bundle intake validated the rebuilt ELF,
+  symbol addresses, RVC instruction bytes, assembly hash, and manifest hash.
+  The private bundle tar SHA-256 is `09999a17…52ae1cb`; its manifest SHA is
+  `fbcc5b76…c9288ee` and ELF SHA is `63db2d1f…491e1787`. Raw trace bytes
+  remain private. No descriptor was staged, no manager
+  allowlist/source tree was changed, and no image/task operation occurred.
+- Both workers were checked live with the existing read-only `REMOTE_CHECK`
+  under their runtime locks: worker 1 and worker 2 are idle with the accepted
+  AGFI, driver, F2 SDK and shell. Available home-directory space is about
+  5.5 GiB; scratch has about 33 GiB. This is a worker-state check, not a fresh
+  formal platform preflight. A fresh formal preflight remains blocked before
+  its worker checks by generated source-status entries outside the exact
+  admission list:
+  worker 1 has `saturn-generic-c-8683e46b79d8082b76edc1a6`; worker 2 shared
+  root has the newer `saturn-generic-c-807dc455f3013da5f0877579`; neither has
+  been admitted or modified. Other source roots remain at accepted FireSim
+  HEAD `b7927ea504c501194eaec3e993c415f2270170f8`. Do not stage a TraceRV
+  descriptor until the stale descriptor provenance/admission gate is reviewed
+  and formal preflight passes.
+- DIV/REM v2 hardware feedback and the full kernel-panic evidence are retained
+  in the entries below and their linked sanitized reports. The N=8 DIV/REM
+  result remains one-boot preliminary feedback; the N=256 Saturn-scalar role
+  failed its scale gate and contributes no timing. CHIA proposed a
+  measurement-only follow-up, not a selected coefficient or implemented
+  optimization. Worker 1's startup panic does not establish a DIV/REM cause.
+- Focused review and local validation are complete: generic-C lane tests pass
+  32/32, structural-proposal tests pass 12/12, `verify_bundle()` accepts the
+  rebuilt private ELF, and `git diff --check` is clean. `pytest` is not installed
+  in the system Python, so the repository unittest suites were invoked directly.
+  The next checkpoint is this coherent commit/push; later hardware work requires
+  source-status resolution and fresh formal preflight. No hardware task is
+  currently running.
+
+### Latest update (Dec 2, 2026, 23:43 UTC)
+
+- Dedicated guest-panic investigation is active in
+  [`SATURN_GUEST_PANIC_INVESTIGATION.md`](SATURN_GUEST_PANIC_INVESTIGATION.md).
+  The worker1 register dump confirms `a4=0`; if the bound `blt` at `+0xa6`
+  was its dynamic predecessor, the branch is not taken and should continue at
+  `+0xaa`, not the reported `+0xa8`. This sharpens but does not prove an
+  instruction-length/RVC or wrong-path hypothesis. Other explanations still
+  include indirect control flow, runtime text/fetch corruption, a stale
+  exception, and EPC/instruction association errors.
+- Newly checked the exact Linux panic path: under normal control flow,
+  `Fatal exception in interrupt` is emitted by the `in_interrupt()` branch,
+  which includes NMI/IRQ/softirq nesting and bottom-half-disabled state. Since
+  this investigation already suspects control-flow corruption, the literal is
+  not a raw counter measurement and could itself be reached incorrectly. This
+  is unexpected for the sleepable `find`→VFS→kernfs lookup path. Capture raw
+  preempt/IRQ/BH state at first trap entry and at panic before inferring why.
+- Corrected the instruction interpretation detail: `ei8` in
+  `vluxseg5ei8.v` is the index width, not the loaded data SEW. The panic has VS
+  Off and does not establish the active `vtype`.
+- TracerV source review now strongly suggests a collector defect. Accepted F2
+  AXI and stream widths are both 512 bits, so `StreamWidthAdapter` is
+  pass-through; each AXI read handshake consumes a full trace token, and low
+  address bits do not select token lanes. Yet `simif_f2.cc` assembles 64 bytes
+  using sixteen 32-bit `fpga_pci_peek` calls at `addr+4*i`. If each peek
+  creates an independent AXI response handshake, the collector drains sixteen
+  whole tokens and retains only each response's 32 bits. This fits sparse
+  trace records but remains unproven until BAR-to-PCIS mapping, response count,
+  and known-token behavior are confirmed. It would corrupt telemetry, not cause
+  the guest panic. The bridge records retired PCs/cycles, not fetch PC, RVC,
+  redirect/kill, or replay. A trace run remains inadmissible without a fixed
+  trace-enabled generic-C contract; no task was dispatched.
+- Designated hardware coordinator refreshed read-only preflight on both workers:
+  worker1 idle, receipt SHA `78640e34…`, 3.36 GB free; worker2 idle, receipt
+  SHA `66a2a215…`, 37.53 GB free. Existing generic-C contracts do not enable
+  trace output, so a diagnostic cannot be admitted yet. No worker state or
+  accepted artifact changed.
+- Independent reviewers agree that the interior-halfword exception is
+  established while its initiating cause is not. The hardware coordinator
+  found that the existing generic-C contracts do not enable TracerV output and
+  no exact trace contract is admitted; a fresh run cannot validate transport
+  yet. It is checking a safe source-level collector validation path and
+  whether a reviewed trace-only manifest can be prepared without weakening
+  admission.
+  No job was dispatched; accepted artifacts remain untouched. No panic stage
+  will be retried.
+- Focused investigation roles: `adaptive_measure_review` audited exact Linux
+  CSR/panic semantics and sleepable kernfs context; `adaptive_controller_review`
+  is challenging the branch+2/RVC versus wrong-path-exception hypotheses and
+  the trace-reader contract; `hardware_vls_pilot` owns read-only FireSim/guest
+  evidence and the local trace-smoke implementation. A separate new-agent
+  spawn failed at the agent persistence layer, so existing focused agents were
+  reused rather than duplicating sessions.
+- Parallel cost-model follow-up continues from the successful worker2
+  DIV/REM-v2 measurements. CHIA review identifies a bounded hypothesis (the
+  element=4 increment flips N=8 e32 from RVV to scalar and improves the
+  one-boot result; e64 already changes at element=3), while explicitly keeping
+  counter uncertainty, one-boot scope, operand-distribution confounds, and the
+  missing N=256 scalar timing. The next evidence packet should compare parent
+  and element=3 as well as element=4 and test competing causes; no coefficient
+  is selected. See `SATURN_CHIA_CAMPAIGN.md` and the v2 pilot report.
+
+### Prior target-pilot update (Dec 2, 2026, 23:25 UTC)
+
+- Canonical branch `codex/saturn-cost-model-implementation` is pushed through
+  `32c518f0f`. This tree now has a follow-up change in progress to retain
+  independently valid DIV/REM role subgroups if another role's counter gate
+  fails; tests pass locally. New sanitized reports are being added for the
+  target pilot and guest panic investigation. Keep private ELFs, raw UART,
+  manager paths and receipts on scratch/manager.
+- Both workers are idle after exact postflight. Worker 1's one admitted DIV/REM
+  attempt panicked during Linux `S10mdev` before workload launch. Worker 2's
+  one independent attempt completed all ten role correctness checks and shut
+  down cleanly. The worker1 exception exactly matches the prior s116/MCF
+  startup tuple: cause 2, reported `kernfs_get_inode+0xa8`, EPC
+  `ffffffff80232224`, trap word `0x85260207`, PID 81 `find`. The trap bits
+  decode as indexed unordered segmented byte load (`vluxseg5ei8.v`) if they
+  are the fetched instruction. An independent RVV bitfield audit corrected the
+  initial mistaken strided-load interpretation: mop=01 is unordered indexed.
+  Read-only source and byte comparison bind Linux's
+  `status/badaddr/cause` to saved SSTATUS/STVAL/SCAUSE and the debug vmlinux to
+  the accepted bootbinary. Its embedded Image and all 21 allocated file-backed
+  sections match. The exact `vluxseg5ei8.v` class at EPC traps as expected
+  with VS Off.
+  At `kernfs_get_inode+0xa6`, the bound `blt` has only `+0xaa` fallthrough or
+  `+0xe0` taken target; no symbol, direct branch/jump or relocation points to
+  `+0xa8`. This establishes unexpected control-flow/fetch state before the
+  trap, not the initiating defect. Rocket source suggests wrong RVC/next-PC or
+  stale fetch/redirect state; trap lacks the branch and frontend signals.
+  Do not claim the RTL root cause or blame DIV/REM. See
+  [`SATURN_GUEST_PANIC_INVESTIGATION.md`](SATURN_GUEST_PANIC_INVESTIGATION.md).
+- Target timing: N=8 is a complete matched five-role group (80 rows/role),
+  with the counter sanity ratio near 2x for doubled work. The element=4
+  scalarizing role is substantially faster than the neutral parent in this
+  one-boot pilot: roughly 536 versus 163 cycles/call for small u32 DIV, 536
+  versus 291 for small u64, and 536 versus 63 for the full-width-class cases.
+  Control subtraction does not change rankings. At N=256, four roles
+  (Rocket scalar, parent, element3, element4) passed individually and have
+  matched row schedules; Saturn-scalar failed its counter gate at 1.291x and
+  has no rows. Preserve the complete N=8 and partial N=256 groups separately.
+  This is preliminary workload-wrapper timing, not pure instruction latency,
+  not GCC cost units, and not a selected/confirmed coefficient. Full details:
+  [`int-divrem-v2-target-pilot-20261202.md`](hardware_review/int-divrem-v2-target-pilot-20261202.md)
+  and machine-readable per-role summary.
+- An independent code audit found `counter_work` plus its wrapper instruction-
+  identical across N=256 ELFs; the single failed scale gate is not explained by
+  role-specific compiler code. The valid roles remain independently useful.
+  The adapter now records a partial matched subgroup rather than discarding
+  all valid rows; `hardware_cycle_semantics_verified` remains false.
+- Rootfs comparison is complete: both task images have 2,141 logical entries
+  and differ only in generated stage identity (`run.sh` identity JSON and
+  `stage-identity.json`); init scripts, `S10mdev`, BusyBox, `find`, bundle
+  manifest and probe match. This removes a workload/startup-content difference
+  as the obvious cause but leaves worker and run-to-run effects confounded.
+- CHIA received the v2 target results (complete N=8 five-role group; partial
+  N=256 four-role subgroup and failed scalar counter gate, with raw per-call
+  ranges) and generated a measurement-only follow-up to validate the counter
+  boundary and repeat existing N=8 binaries. No patch, model revision, build,
+  or hardware task was created. The proposal and independent review are now
+  preserved at
+  [`generated-proposal-v3.json`](hardware_review/characterization/int-divrem-element4-followup-20261202/generated-proposal-v3.json)
+  and [`proposal-review-v3.md`](hardware_review/characterization/int-divrem-element4-followup-20261202/proposal-review-v3.md).
+- Independent Rocket source review found a falsifiable wrong instruction-
+  length/RVC or stale fetch/redirect hypothesis; it is not an established RTL
+  bug. The coordinator confirmed the Linux CSR source and kernel byte binding.
+  Current generic-C worker identity/nonce is embedded in rootfs and plan
+  validation requires plan/lease/receipt worker equality, so the same current
+  staged image cannot cross workers without a separate, reviewed identity
+  split. No agent changed source or hardware. New subagent creation still
+  fails at the persistence layer; existing agents were assigned Linux, RTL,
+  and experiment-design reviews. One review agent could not access its
+  execution host.
+- Both workers remain idle. No third run is queued. Next diagnostic gate is
+  determine whether exact-image cross-worker admission can preserve all current
+  hash/lease/worker checks; otherwise prepare a worker-neutral image-content
+  identity with distinct external execution receipts. Capture branch predicate,
+  decoded RVC, frontend request/response PC, redirect/replay and kill/enqueue
+  only if the accepted image has sufficient observability. No consumed stage
+  may be retried.
+- Both worker postflights passed after the run. Worker 1 free space is about
+  3.36 GB and worker 2 about 37.53 GB; no active FireSim task remains. Preserve
+  the worker1 panic and N=256 failed counter gate as separate evidence.
+
 ### Latest update (Dec 2, 2026, 21:56 UTC)
 
 - Canonical worktree `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, parent `64ad9d08a`; this update is
   being validated for the next milestone commit. Do not edit the separate
-  dirty `/scratch/trazzaque/Corey` checkout.
+  dirty `<private scratch path>` checkout.
 - The manager verifier was refreshed in isolated `/tmp` from the canonical
   adapter. Focused manager tests passed 26/26, and fresh read-only preflight
   passed both workers: worker 1's isolated lock and worker 2's shared-root
@@ -21,7 +218,7 @@ technical roadmap.
   idle. No image, driver, bootbinary, base-rootfs, or FireSim source was
   changed. Private preflight receipt hashes are held by the hardware agent.
 - A new DIV/REM v2 bundle is ready at
-  `/scratch/trazzaque/Corey/divrem-v2-bundle-final-20261202` (private; ten
+  `<private scratch path>` (private; ten
   static ELFs). Fixed manifest SHA-256 is
   `089455fceb5c62f000c89250b286e72b784e2dba140b73d3ecadc9e15a07308f`.
   It compares Rocket scalar, Saturn-tune scalar, neutral parent, element3,
@@ -64,7 +261,7 @@ technical roadmap.
 - Canonical worktree `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, HEAD `64ad9d08a` before this
   update. The tree was clean at resume; new uncommitted research artifacts are
-  identified below. The dirty `/scratch/trazzaque/Corey` checkout is not the
+  identified below. The dirty `<private scratch path>` checkout is not the
   canonical edit tree.
 - The exact source-status blocker is now understood. The manager's copied
   generic-C verifier is stale and omits five exact retained descriptor IDs
@@ -120,14 +317,14 @@ result only.
 
 - Canonical worktree: `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, HEAD `07d3df73a`. The tree was
-  clean at resume. Do not use the dirty `/scratch/trazzaque/Corey` repository
+  clean at resume. Do not use the dirty `<private scratch path>` repository
   as the canonical edit tree.
 - The successful generic-C path remains the current known-good guest route.
   Fresh manager admission is not yet restored: a read-only preflight through the
   available manager-side `saturn_spec` verifier rejected the hardware source
   status before dispatch. This must be resolved without relaxing source checks.
   The exact manager SSH form remains
-  `ssh -i ~/.ssh/saturn-manager.pem -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes ubuntu@34.200.34.20`.
+  `ssh -i <configured manager SSH identity> -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes ubuntu@<manager address>`.
 - Latest recorded stage-specific postflights found worker 1 idle at 20:02 UTC
   and worker 2 idle at 20:21 UTC; these are not fresh admissions. No dispatch
   until the designated hardware coordinator obtains a current passing preflight.
@@ -273,7 +470,7 @@ result only.
   DIV/REM candidate files. Files were freshly extracted or copied, not
   hard-linked. Configure passes with a separately built ISL
   0.24 prefix. A fresh `make -j8 all-gcc` is running in
-  `/scratch/trazzaque/Corey/gcc-saturn-divrem-clean-20261202/build-fullsource/`;
+  `<private scratch path>`;
   no candidate compiler or kernel result exists yet. Leave the old VLS build
   tree untouched.
 - The intended DIV/REM screen remains a neutral-default identity check, then
@@ -285,7 +482,7 @@ result only.
 ### Latest update (Dec 2, 2026, 17:16 UTC)
 
 - The user-supplied SSH invocation succeeds:
-  `ssh -i ~/.ssh/saturn-manager.pem -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes ubuntu@34.200.34.20`.
+  `ssh -i <configured manager SSH identity> -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes ubuntu@<manager address>`.
   The manager responded as `ip-192-168-1-124`. This verifies connectivity;
   it does not by itself establish current worker availability.
 - The fresh generic-C stage failed closed before `infrasetup`: its installed
@@ -304,7 +501,7 @@ result only.
   hashes. Do not incrementally build in that tree or restore files without a
   known pre-attempt snapshot. No kernel, QEMU, or hardware run used this
   candidate. Detailed audit and inode/hash manifests remain at
-  `/scratch/trazzaque/Corey/research-arithmetic-20261202/`.
+  `<private scratch path>`.
 - Subsequent GCC candidates must use a real independent copy or verified
   copy-on-write clone and prove distinct inodes before configuration/build.
   This does not block source analysis or cost-model hypothesis development.
@@ -317,7 +514,7 @@ result only.
   preflight passes. A new stage is being prepared, with no build or dispatch
   yet.
 - The earlier `~/.ssh/aws_ec2_id_ed25519` path was absent. The user then supplied
-  `~/.ssh/saturn-manager.pem`; the designated coordinator connected using only
+  `<configured manager SSH identity>`; the designated coordinator connected using only
   that identity with `IdentitiesOnly=yes`, `BatchMode=yes`, and strict host-key
   checking. The observed host fingerprint matched the recorded
   `SHA256:u0sG2Ieo5O8CDVshnLRm3sYP5DeMH7Jjnc7Ep8KKVSs`.
@@ -411,7 +608,7 @@ result only.
   unusable, and no target-cycle result exists.
 - Home NFS remains at 346 MiB free. The 14 completed child-session logs have a
   verified archive at
-  `/scratch/trazzaque/Corey/storage-backup/codex-subagents-2026-12-02-r2/`;
+  `<private scratch path>`;
   originals remain untouched pending approval of that exact cleanup list.
   The key historical NAB/MCF summary numbers are already in
   `SATURN_ADAPTIVE_RESULTS_2026-11-28.md`; their home result files total only
@@ -439,7 +636,7 @@ result only.
   loop. At N<=32, the `int_div` assembly is straight-line with N/2 vector
   divisions. Machine-readable identities and details are in the diagnosis
   JSON. The private compile log and artifacts are at
-  `/scratch/trazzaque/Corey/intdiv-vla-sweep-20261202/`.
+  `<private scratch path>`.
 - A bounded GCC parameter control (`--param=max-completely-peel-times=15`)
   on the Saturn N=64 role selects scalable VLA instead of fixed VLS, passes
   QEMU, and produces the exact Rocket ELF hash. GCC's default is 16. Saturn's
@@ -457,8 +654,8 @@ result only.
   held-out N=128. Evaluate DIV/REM costing afterward with integer add/multiply
   controls.
 - The reproduction, trip-count screen, command lines, QEMU logs, full dumps
-  and disassembly are in `/scratch/trazzaque/Corey/intdiv-current-profile-repro-20261202/`
-  and `/scratch/trazzaque/Corey/intdiv-vla-sweep-20261202/`.
+  and disassembly are in `<private scratch path>`
+  and `<private scratch path>`.
   Earlier artifacts were not overwritten. No FireSim worker was touched;
   worker availability remains the older snapshot below, not a fresh check.
 - Home remains full; new experimental files were kept on scratch. Do not
@@ -487,7 +684,7 @@ result only.
   vectorization-summary diff changes only s114. This does not establish that
   all other instruction streams are identical, which were not fully audited.
 - Private build commands, full dumps, disassembly and QEMU output are
-  preserved at `/scratch/trazzaque/Corey/tsvc-s114-issue-request-sensitivity-20261202-r1/`;
+  preserved at `<private scratch path>`;
   hashes are recorded in the JSON. No hardware worker was touched. The last
   worker availability snapshot remains the 12:18 UTC read-only preflight
   described below; no newer availability is claimed.
@@ -594,7 +791,7 @@ result only.
   equaled canonical HEAD. Commit and push new reviewed work from this worktree.
 - Published predecessor: `origin/research/rocket-vector-cost-model` at
   `3a24cb3` is 32 commits behind canonical. The local branch in
-  `/scratch/trazzaque/Corey` is at `5b023ff` and 70 commits behind canonical;
+  `<private scratch path>` is at `5b023ff` and 70 commits behind canonical;
   it has unrelated/unreviewed dirty edits. Preserve them in place. Commit
   `ee15df5` exists in
   canonical history and is exactly 38 commits behind HEAD, but has no
@@ -619,7 +816,7 @@ result only.
   with no dirty files. It is not a Saturn application worktree.
 - `/tmp/gcc-memory-model-v1/minisrc` is not a Git worktree. The existing GCC
   build is shared experimental infrastructure and is not copied into Git.
-- `/scratch/trazzaque/chia_262` is a separate clone on
+- `<private scratch path>` is a separate clone on
   `research/boom-informed-cost-model`, with only untracked BOOM experiment
   outputs. It is not part of the Saturn worktree set and was left untouched.
 
@@ -649,7 +846,7 @@ untouched; re-audit them before future consolidation.
 | NAB/MCF application feedback | MCF audit found the prior unalign-cost perturbation produced an ELF identical to its matched no-op build. Its historical cycle deltas are confounded by compiler epoch and are not evidence of a cost-model win. | Keep those results labeled exploratory/no-op. Resume application evaluation only for a hash-bound candidate with an actual codegen change and valid workload-cycle receipt. |
 | NAB x2 admission | Exact x2 ELF and QEMU correctness exist, but official `runcpu`/manager admission is incomplete; concurrent shared SPEC builds and a full licensed-toolchain filesystem were the reported gates. | Recheck shared build/storage state before any official validation. Do not rebuild or substitute the candidate ELF. |
 | FireSim | Worker 1 now passes read-only admission through an existing isolated clean source copy at accepted pins (lock SHA `53de3b6e…`; isolated-copy receipt SHA `6cdf95d0…`; fresh idle preflight passed at 11:51 UTC). Its shared checkout remains inadmissible because two of the seven generated generic-C descriptor IDs are outside the fixed allowlist; leave that checkout untouched. Worker 1 is idle with 7.74 GB free and no reservation, but has no stage/image ready. Worker 2 source lock (`platform-lock-worker2-s31111-sample001-v2.json`, SHA `cf02c794…`) passed preflight and remains idle with 46.25 GB free. The single authorized s2102 sample-4 image-build attempt stopped before image creation because FireMarshal requested prohibited `br.a7a9.img` `buildBaseImage` (failure receipt SHA `0f6176bf…`); postflight passed idle/no reservation (SHA `abb3312f…`). No descriptor install, infrasetup, runworkload, or performance result. s31111 remains separately blocked by missing exact `br.bb66.img`; no worker task was dispatched. | Hardware coordinator retains exclusive dispatch authority. Do not change the guard, substitute a base image, or retry s2102/s116. Worker 1 is available for a future admitted generic-C task after a stage/image is prepared; worker 2 remains available only for a separately permitted guest-build path. |
-| TSVC-RVV `s116` pilot | Retry-03 sample-3 panicked before workload launch and was stopped. UART archive is at `/home/ubuntu/cs262_compiler/saturn-spec-lane/failed-guest-archives/tsvc-s116-retry-03-sample-3-worker1/`; UART SHA `7cd073ca78a4202ffbb25ee06136408dd70bb0fdf4db6e49d91f6c0c0ce9c3e6`; failure receipt SHA `b6fd043226f2ba107dbe07bf3c2e8a1dbf2670cbc84af14fd646df2453aaa946`. Post-stop remote check found no matching PID and worker idle. A later manager `returncode: 0` completion receipt does not override the archived panic evidence. | Preserve the failed attempt. Do not retry or investigate the RTL failure in this campaign. |
+| TSVC-RVV `s116` pilot | Retry-03 sample-3 panicked before workload launch and was stopped. UART archive is at `<private manager path>`; UART SHA `7cd073ca78a4202ffbb25ee06136408dd70bb0fdf4db6e49d91f6c0c0ce9c3e6`; failure receipt SHA `b6fd043226f2ba107dbe07bf3c2e8a1dbf2670cbc84af14fd646df2453aaa946`. Post-stop remote check found no matching PID and worker idle. A later manager `returncode: 0` completion receipt does not override the archived panic evidence. | Preserve the failed attempt. Do not retry or investigate the RTL failure in this campaign. |
 | TSVC-RVV `s2102` | Sample 3 reached its 30-minute bound with no recoverable per-role output/checksum or target-cycle evidence; preserve it as a timeout with unknown runner outcome. The single authorized sample-4 runner-only stage passed its focused tests and shell validation, but the guarded build stopped before image creation or dispatch when FireMarshal requested prohibited `br.a7a9.img` `buildBaseImage` (private failure receipt SHA-256 `0f6176bf74004d263203d1afcbf5805ef292a1c67587398cdc361aa962fb90b1`). Worker 2 passed idle postflight (receipt SHA-256 `abb3312fe80d27889d5dccaa01b8cb724cb4508ec98c5620dd5a7db3558e5c94`). Matched request=1/request=0 binaries remain QEMU-correct; request=0 emits `vsse32.v`, request=1 is scalar. | No FireSim task or timing result exists. The one retry authorization is consumed. Do not edit the guard, build a substitute base image, or retry. |
 | TSVC-RVV `s31111` | Separate diagnostic source epoch passes the post-timing reduction oracle for scalar, stock, Saturn, bypass and intrinsic selector under QEMU. No target timing yet; Saturn/intrinsic selector share an ELF. Worker 1 now has a clean admitted generic-C source path, but no worker-1-bound stage/image is ready. The worker-2 stage passes `verify_stage`, but guest image construction is blocked because the pinned FireMarshal recipe requests missing `br.bb66.img`; the exact build action is prohibited by the reviewed guard, and no exact prior artifact exists. No image, installed descriptor, or worker task was created. | Preserve the stage and failure receipt. Do not relax the guard or substitute another base image. Continue local/compiler analysis; resume hardware only if an exact accepted artifact or separately reviewed safe build path becomes available. |
 | FireSim admission (read-only check, 2026-12-02) | The 470 untracked paths were 234 existing SPEC descriptor/README pairs plus one retained generic-C descriptor/README pair. Their exact SPEC IDs are pinned in `saturn_spec/spec_workload_allowlist.json` (SHA-256 `f38f73a79ea6ce7027cc4444ede6a9c835f7b7122047598f1e1cbedc53619759`). The source-status check admits only those exact SPEC IDs, the exact retained generic-C ID, explicitly supplied stage IDs, and only JSON descriptor/README files. Formal stage-specific preflight passed with the exact retained and TSVC stage IDs: worker idle, accepted image/driver/SDK/shell, about 12.14 GB free. One guest build passed image verification. The single guarded run then failed before the workload launch marker with a Linux kernel panic; no TSVC output/cycle evidence exists. Watchdog stopped the exact driver and idle postflight passed. | Preserve the failed attempt. Do not repeat the same consumed task; only a fresh, guarded sample after current preflight can retry. Avoid expanded boot debugging. |
@@ -858,7 +1055,7 @@ guard or substitute artifacts.
   guarded step requests a base-image/trigger rebuild; preserve the accepted
   bootbinary and driver.
 - Private current pair, disassembly, vectorizer dumps, and QEMU transcripts:
-  `/scratch/trazzaque/Corey/vls-timed-saturn-make-target-r5-20261202/`.
+  `<private scratch path>`.
   The superseded r4 artifacts remain separately under the r4 path. Scratch has
   47 GB available; home remains full. Keep large artifacts on scratch.
 - Canonical worktree: `/tmp/saturn-canonical`, branch
@@ -883,7 +1080,7 @@ guard or substitute artifacts.
   are identical. There are no target cycles or performance claims yet.
 - Private compiler outputs, vectorizer dumps, QEMU logs and assembly are on
   scratch under
-  `/scratch/trazzaque/Corey/gcc-vls-modeaware-candidate-20261202/`.
+  `<private scratch path>`.
   The original shared GCC source/build, FPGA artifacts and worker state were
   not modified. One initial isolated configure/build attempt failed because
   the generated ISL include directory was missing; the corrected build passed.

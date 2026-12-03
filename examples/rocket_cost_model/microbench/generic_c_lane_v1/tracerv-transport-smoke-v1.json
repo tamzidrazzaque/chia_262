@@ -1,0 +1,114 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tracerv-transport-smoke-v1",
+  "target": {
+    "arch": "rv64gc",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "assembly": "examples/rocket_cost_model/microbench/tracerv_transport_smoke_v1/trace_probe.S",
+    "assembly_sha256": "8a534d0bf205249354f266d0fa5c632f71f03c1645960a0c716e36932a7ae84e"
+  },
+  "build": {
+    "compiler": "GCC 15.1.0",
+    "compiler_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+    "flags": [
+      "-nostdlib",
+      "-static",
+      "-no-pie",
+      "-march=rv64gc",
+      "-mabi=lp64d",
+      "-Wl,-e,_start",
+      "-Wl,--build-id=none"
+    ]
+  },
+  "variants": {
+    "probe": {
+      "path": "programs/trace_probe",
+      "elf_sha256": "63db2d1f5e6f3ee21890529911f8b9a0c6aa619fa0de87e67fec4099491e1787"
+    }
+  },
+  "correctness": {
+    "prefix_lines": [
+      "TRACERV_TRANSPORT_SMOKE=PASS"
+    ],
+    "exit_status": 0
+  },
+  "measurement": {
+    "protocol": "retired-pc-transport-only",
+    "hardware_cycle_semantics_verified": false,
+    "timing_rows": 0
+  },
+  "trace_transport": {
+    "selector": 2,
+    "output_format": 0,
+    "plusarg_passthrough": "+trace-test-output",
+    "capture_filename": "TRACEFILE-C0",
+    "start_symbol": "trace_call",
+    "end_symbol": "trace_end",
+    "linked_symbol_addresses": {
+      "trace_begin": "0x100e4",
+      "trace_end": "0x100b4",
+      "trace_return_pc": "0x100b4",
+      "pc_li_a0_zero": "0x100e4",
+      "pc_beqz_taken": "0x100e6",
+      "trace_forbidden_fallthrough_one": "0x100e8",
+      "pc_li_a1_one": "0x100ea",
+      "pc_bnez_taken": "0x100ec",
+      "trace_forbidden_fallthrough_two": "0x100ee",
+      "pc_li_a2_zero": "0x100f0",
+      "pc_bnez_not_taken": "0x100f2",
+      "trace_not_taken_one_fallthrough": "0x100f4",
+      "pc_li_a3_one": "0x100f6",
+      "pc_beqz_not_taken": "0x100f8",
+      "trace_not_taken_two_fallthrough": "0x100fa",
+      "pc_li_a4_two": "0x100fc",
+      "pc_ret": "0x100fe",
+      "trace_call": "0x100b0"
+    },
+    "expected_pc_order": "dynamic-branch-path",
+    "expected_pc_symbols": [
+      "pc_li_a0_zero",
+      "pc_beqz_taken",
+      "pc_li_a1_one",
+      "pc_bnez_taken",
+      "pc_li_a2_zero",
+      "pc_bnez_not_taken",
+      "trace_not_taken_one_fallthrough",
+      "pc_li_a3_one",
+      "pc_beqz_not_taken",
+      "trace_not_taken_two_fallthrough",
+      "pc_li_a4_two",
+      "pc_ret",
+      "trace_return_pc"
+    ],
+    "forbidden_pc_symbols": [
+      "trace_forbidden_fallthrough_one",
+      "trace_forbidden_fallthrough_two"
+    ],
+    "forbidden_rvc_opcode_bytes_le": {
+      "trace_forbidden_fallthrough_one": "0100",
+      "trace_forbidden_fallthrough_two": "0100"
+    },
+    "rvc_opcode_bytes_le": {
+      "pc_li_a0_zero": "0145",
+      "pc_beqz_taken": "11c1",
+      "pc_li_a1_one": "8545",
+      "pc_bnez_taken": "91e1",
+      "pc_li_a2_zero": "0146",
+      "pc_bnez_not_taken": "11e2",
+      "trace_not_taken_one_fallthrough": "0100",
+      "pc_li_a3_one": "8546",
+      "pc_beqz_not_taken": "91c2",
+      "trace_not_taken_two_fallthrough": "0100",
+      "pc_li_a4_two": "0947",
+      "pc_ret": "8280",
+      "trace_return_pc": "0545"
+    }
+  }
+}

@@ -414,6 +414,37 @@ class GenericCLaneTests(unittest.TestCase):
         runner = adapter._runner({"workload_id": "integer-divrem-cost-sensitivity-v2"})
         self.assertEqual(runner.count("./program"), len(manifest["variants"]))
 
+    def test_integer_divrem_v2_keeps_matched_roles_when_one_gate_fails(self):
+        manifest = adapter.fixed_manifest("integer-divrem-cost-sensitivity-v2")
+        results = {}
+        for selector, variant in manifest["variants"].items():
+            n = variant["trip_count"]
+            if selector == "n256-saturn-scalar":
+                transcript = "\n".join([
+                    manifest["correctness"]["initial_stdout_by_trip_count"][str(n)],
+                    "COUNTER_SCALE|iterations=16384,32768|cycles=100000,100000"
+                    "|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+                    "MODE_PRECHECK|small|pass",
+                    "MODE_PRECHECK|full-width|pass",
+                    "COUNTER_GATE|fail|timing=not-run",
+                    "POST_ORACLE|pass",
+                ]) + "\n"
+            else:
+                transcript = self.valid_integer_divrem_v2_stdout(manifest, selector)
+            results[selector] = adapter.validate_cycle_stdout(
+                transcript, manifest, selector)
+
+        groups = adapter.validate_integer_divrem_v2_groups(manifest, results)
+        self.assertEqual(groups["8"]["status"], "complete")
+        self.assertTrue(groups["8"]["comparison_usable"])
+        self.assertEqual(len(groups["8"]["roles_with_valid_timing"]), 5)
+        self.assertEqual(groups["256"]["status"], "partial")
+        self.assertTrue(groups["256"]["comparison_usable"])
+        self.assertEqual(len(groups["256"]["roles_with_valid_timing"]), 4)
+        self.assertEqual(groups["256"]["roles_without_timing"],
+                         ["n256-saturn-scalar"])
+        self.assertEqual(groups["256"]["matched_row_count_per_valid_role"], 80)
+
     def test_tsvc_fixed_contract_and_runner_are_narrow(self):
         manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)
@@ -865,6 +896,210 @@ class GenericCLaneTests(unittest.TestCase):
             (root / "unexpected").write_text("x")
             with self.assertRaisesRegex(ValueError, "members"):
                 adapter.verify_bundle(root)
+
+    def test_tracerv_transport_fixed_manifest_and_test_output(self):
+        manifest = adapter.fixed_manifest("tracerv-transport-smoke-v1")
+        self.assertEqual(set(manifest["variants"]), {"probe"})
+        trace = manifest["trace_transport"]
+        pcs = [int(trace["linked_symbol_addresses"][name], 0)
+               for name in trace["expected_pc_symbols"]]
+
+        def beat(cycle, pc_words):
+            words = [cycle, *pc_words]
+            words.extend([0] * (8 - len(words)))
+            return "".join(f"{word:016x}" for word in reversed(words))
+
+        records = []
+        for offset in range(0, len(pcs), 7):
+            records.append(beat(100 + offset,
+                                [(1 << 63) | pc for pc in pcs[offset:offset + 7]]))
+        header = "# Clock Domain: tile, Relative Frequency: 1/1 of Base Clock"
+        text = header + "\n" + "\n".join(records) + "\n"
+        result = adapter.validate_tracerv_test_output(text, manifest)
+        self.assertEqual(result["status"], "retired-pc-sequence-passed")
+        self.assertEqual(result["valid_pc_count"], len(pcs))
+        self.assertEqual(result["trace_sha256"], hashlib.sha256(text.encode()).hexdigest())
+
+        # Selector 2 registers the PC match and gates the stream with the old
+        # registered state. The trigger-call instruction arms capture but is
+        # itself omitted; the next retired PC is the first probe instruction.
+        call_pc = int(trace["linked_symbol_addresses"]["trace_call"], 0)
+        end_pc = int(trace["linked_symbol_addresses"][trace["end_symbol"]], 0)
+        capture_enabled = False
+        captured = []
+        for pc in [call_pc, *pcs, end_pc + 4]:
+            old_enabled = capture_enabled
+            if old_enabled:
+                captured.append(pc)
+            if pc == call_pc:
+                capture_enabled = True
+            elif pc == end_pc and capture_enabled:
+                capture_enabled = False
+        self.assertEqual(captured, pcs)
+        self.assertNotIn(call_pc, captured)
+
+        bad_records = list(records)
+        bad_records[0] = bad_records[0][:-1]
+        with self.assertRaisesRegex(ValueError, "malformed or truncated"):
+            adapter.validate_tracerv_test_output(header + "\n" + "\n".join(bad_records) + "\n", manifest)
+        with self.assertRaisesRegex(ValueError, "noncanonical line framing"):
+            adapter.validate_tracerv_test_output(text.replace("\n", "\r\n"), manifest)
+        with self.assertRaisesRegex(ValueError, "noncanonical line framing"):
+            adapter.validate_tracerv_test_output(text.rstrip("\n"), manifest)
+        missing = pcs[:5] + pcs[6:]
+        missing_records = [beat(200 + offset,
+                                [(1 << 63) | pc for pc in missing[offset:offset + 7]])
+                           for offset in range(0, len(missing), 7)]
+        with self.assertRaisesRegex(ValueError, "exact trigger-bounded path"):
+            adapter.validate_tracerv_test_output(
+                header + "\n" + "\n".join(missing_records) + "\n", manifest)
+        duplicated = pcs + [pcs[0]]
+        duplicate_records = [beat(300, [(1 << 63) | pc for pc in duplicated[:7]]),
+                             beat(301, [(1 << 63) | pc for pc in duplicated[7:]])]
+        with self.assertRaisesRegex(ValueError, "exact trigger-bounded path"):
+            adapter.validate_tracerv_test_output(
+                header + "\n" + "\n".join(duplicate_records) + "\n", manifest)
+        forbidden_pc = int(trace["linked_symbol_addresses"]["trace_forbidden_fallthrough_one"], 0)
+        forbidden_records = [beat(400, [(1 << 63) | pc for pc in [forbidden_pc, *pcs[:6]]]),
+                             beat(401, [(1 << 63) | pc for pc in pcs[6:]])]
+        with self.assertRaisesRegex(ValueError, "forbidden branch fallthrough"):
+            adapter.validate_tracerv_test_output(
+                header + "\n" + "\n".join(forbidden_records) + "\n", manifest)
+        call_pc = int(trace["linked_symbol_addresses"]["trace_call"], 0)
+        includes_trigger = [call_pc, *pcs]
+        trigger_records = [beat(500 + offset,
+                                [(1 << 63) | pc for pc in includes_trigger[offset:offset + 7]])
+                           for offset in range(0, len(includes_trigger), 7)]
+        with self.assertRaisesRegex(ValueError, "arming trigger"):
+            adapter.validate_tracerv_test_output(
+                header + "\n" + "\n".join(trigger_records) + "\n", manifest)
+
+    def test_trace_probe_elf_hash_and_source_hash_are_frozen(self):
+        manifest = adapter.fixed_manifest("tracerv-transport-smoke-v1")
+        self.assertEqual(manifest["source"]["assembly_sha256"],
+                         "8a534d0bf205249354f266d0fa5c632f71f03c1645960a0c716e36932a7ae84e")
+        self.assertEqual(manifest["variants"]["probe"]["elf_sha256"],
+                         "63db2d1f5e6f3ee21890529911f8b9a0c6aa619fa0de87e67fec4099491e1787")
+        trace = manifest["trace_transport"]
+        self.assertEqual(trace["selector"], 2)
+        self.assertEqual(trace["output_format"], 0)
+        self.assertEqual(trace["plusarg_passthrough"], "+trace-test-output")
+
+    def test_trace_capture_path_rejects_symlink_components(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            actual = root / "private"
+            actual.mkdir(mode=0o700)
+            link = root / "link"
+            link.symlink_to(actual, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "cannot traverse symlinks"):
+                adapter._reject_symlink_components(link / "trace.txt")
+            adapter._reject_symlink_components(actual / "trace.txt")
+
+    def test_trace_smoke_stage_enables_only_stage_local_tracing(self):
+        import yaml
+        manifest = adapter.fixed_manifest("tracerv-transport-smoke-v1")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bundle = root / "bundle"
+            (bundle / "programs").mkdir(parents=True)
+            (bundle / "manifest.json").write_text(json.dumps(manifest))
+            (bundle / "programs/trace_probe").write_bytes(b"fixed probe")
+            chipyard = root / "chipyard"
+            chia = root / "chia_262"
+            runtime_policy = chia / "chia/firesim/runtime_policy.py"
+            runtime_policy.parent.mkdir(parents=True)
+            runtime_policy.write_text("# fixed policy\n")
+            runtime = root / "runtime-template.yaml"
+            runtime.write_text(yaml.safe_dump({"run_farm": {}, "metasimulation": {},
+                                               "target_config": {}, "workload": {}}))
+            boot, probe, driver = root / "boot.bin", root / "rvv-probe", root / "driver.tar"
+            boot.write_bytes(b"accepted boot")
+            probe.write_bytes(b"RVV probe")
+            driver.write_bytes(b"driver archive")
+            native = root / "native-adapter.py"
+            native.write_text("'config_runtime_saturn_gate.yaml'\n'config_hwdb.yaml'\n"
+                              "system_known_hosts='/home/ubuntu/.ssh/known_hosts'\n"
+                              'FIRESIM_DIR = "/home/ray/firesim"\n'
+                              'DEPLOY_DIR = f"{FIRESIM_DIR}/deploy"\n')
+            site = {"worker_id": "i-06397d31ea48ce801", "chipyard_root": str(chipyard),
+                    "worker_ip": "192.0.2.10", "known_hosts": str(root / "known_hosts"),
+                    "artifacts": {"driver": {"sha256": adapter.DRIVER_SHA},
+                        "base_bootbinary": {"path": str(boot), "sha256": adapter.sha256(boot)},
+                        "runtime_template": {"path": str(runtime)}, "rvv_probe": {"path": str(probe)},
+                        "driver_bundle": {"path": str(driver)},
+                        "native_manager_adapter": {"path": str(native)}}}
+            platform = root / "platform.json"
+            platform.write_text("{}\n")
+            receipt = {"schema": "saturn-generic-c-intake-v1",
+                       "workload_id": manifest["workload_id"],
+                       "manifest_sha256": adapter.sha256(bundle / "manifest.json"),
+                       "elf_sha256": {name: item["elf_sha256"]
+                                      for name, item in manifest["variants"].items()}}
+            with mock.patch.object(adapter, "verify_bundle", return_value=receipt), \
+                 mock.patch.object(adapter, "verify_platform", return_value=site):
+                plan = adapter.stage(bundle, platform, root / "stage", sample=7)
+                verified = adapter.verify_stage(root / "stage")
+                self.assertEqual(verified["trace_transport"], manifest["trace_transport"])
+            staged_runtime = yaml.safe_load((root / "stage/config_runtime.yaml").read_text())
+            self.assertEqual(staged_runtime["tracing"], {
+                "enable": True, "selector": "2", "start": "0x100b0",
+                "end": "0x100b4", "output_format": "0"})
+            self.assertEqual(staged_runtime["target_config"]["plusarg_passthrough"],
+                             "+trace-test-output")
+            self.assertIsNotNone(plan["trace_transport"])
+            self.assertEqual(plan["runtime_sha256"], adapter.sha256(root / "stage/config_runtime.yaml"))
+            self.assertIn(plan["name"], adapter.stage_workload_allowlist(
+                manifest["workload_id"], plan["name"]))
+            self.assertNotEqual(plan["name"], adapter.RETAINED_GENERIC_WORKLOAD)
+
+            trace_spec = manifest["trace_transport"]
+            trace_pcs = [int(trace_spec["linked_symbol_addresses"][name], 0)
+                         for name in trace_spec["expected_pc_symbols"]]
+            trace_words = [100, *((1 << 63) | pc for pc in trace_pcs[:7])]
+            trace_words.extend([0] * (8 - len(trace_words)))
+            trace_line = "".join(f"{word:016x}" for word in reversed(trace_words))
+            trace_words_2 = [107, *((1 << 63) | pc for pc in trace_pcs[7:])]
+            trace_words_2.extend([0] * (8 - len(trace_words_2)))
+            trace_line_2 = "".join(f"{word:016x}" for word in reversed(trace_words_2))
+            trace_bytes = ("# Clock Domain: tile, Relative Frequency: 1/1 of Base Clock\n"
+                           + trace_line + "\n" + trace_line_2 + "\n").encode("ascii")
+            (root / "stage/image-receipt.json").write_text(json.dumps({"image_id": plan["image_id"]}))
+            started = {"image_id": plan["image_id"], "worker_id": plan["worker_id"],
+                       "started_at": 1000.0}
+            completion = {"image_id": plan["image_id"], "task": "runworkload",
+                          "returncode": 0, "worker_lease_held": True, "finished_at": 1010.0}
+            (root / "stage/runworkload.started.json").write_text(json.dumps(started))
+            (root / "stage/runworkload-completion.json").write_text(json.dumps(completion))
+            private_dir = root / "private-output"
+            private_dir.mkdir(mode=0o700)
+
+            def fake_capture(command, **kwargs):
+                self.assertIn("flock -n /home/ubuntu/rocket-runtime.lock", command[-1])
+                self.assertIn("TRACEFILE-C0", command[-1])
+                self.assertNotIn("TRACEFILE*", command[-1])
+                kwargs["stdout"].write(trace_bytes)
+                return adapter.subprocess.CompletedProcess(command, 0)
+
+            with mock.patch.object(adapter, "verify_bundle", return_value=receipt), \
+                 mock.patch.object(adapter, "verify_platform", return_value=site), \
+                 mock.patch.object(adapter, "_ssh_args", return_value=["ssh", "worker"]), \
+                 mock.patch.object(adapter.subprocess, "run", side_effect=fake_capture):
+                capture = adapter.collect_tracerv_capture(
+                    root / "stage", private_dir / "trace-test-output.txt")
+            self.assertEqual(capture["status"], "validated")
+            self.assertEqual(capture["validation"]["status"], "retired-pc-sequence-passed")
+            self.assertEqual(capture["trace_sha256"], hashlib.sha256(trace_bytes).hexdigest())
+
+            staged_runtime["tracing"]["output_format"] = "1"
+            runtime_path = root / "stage/config_runtime.yaml"
+            runtime_path.write_text(yaml.safe_dump(staged_runtime, sort_keys=False))
+            plan["runtime_sha256"] = adapter.sha256(runtime_path)
+            (root / "stage/plan.json").write_text(json.dumps(plan, indent=2) + "\n")
+            with mock.patch.object(adapter, "verify_bundle", return_value=receipt), \
+                 mock.patch.object(adapter, "verify_platform", return_value=site):
+                with self.assertRaisesRegex(ValueError, "trace stage runtime"):
+                    adapter.verify_stage(root / "stage")
 
     def test_static_elf_verifier_checks_arch_and_dynamic_segment(self):
         with tempfile.TemporaryDirectory() as temp:

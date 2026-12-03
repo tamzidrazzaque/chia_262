@@ -45,6 +45,36 @@ resource labels. The repository shell Python currently lacks Ray, so running
 the graph from the local research shell is intentionally rejected rather than
 silently falling back to a second infrastructure implementation.
 
+A follow-up CHIA proposal consumed the December 2 DIV/REM v2 target pilot
+through a hash-bound supplemental packet. It selected a measurement-only
+intervention because cycle-counter semantics remain unverified and the result
+is one successful boot. The review requires comparison against both the neutral
+parent and element3, and treats N=256 only as a four-role subgroup after the
+Saturn-scalar counter gate failed. See
+[`hardware_review/characterization/int-divrem-element4-followup-20261202/proposal-review-v3.md`](hardware_review/characterization/int-divrem-element4-followup-20261202/proposal-review-v3.md).
+This is evidence-aware proposal generation, not yet an implementation or
+hardware-backed optimization iteration.
+
+The pilot does support a **conditional compiler/performance hypothesis** for
+the next CHIA reasoning step: element=4 adds a code-generation change beyond
+element=3 for N=8 e32 DIV/REM (it scalarizes the loop), and that code shape is
+substantially faster in the one successful boot. For e64, element=3 already
+scalarizes and is faster than the vector parent; at N=256 the valid partial
+subgroup shows the same qualitative codegen/performance boundary. This does
+not calibrate element=4 or establish a general vector-divide penalty: input
+distributions change together, counter semantics are not fully validated,
+N=256 lacks the Saturn-scalar timing role, and there is only one boot.
+
+The next CHIA packet should therefore evaluate the *decision boundary* against
+both parent and element=3 per exact kernel, width, trip count, and distribution.
+It should compare competing explanations (vector element service is
+underpriced; scalar early-out/distribution dominates; or loop/mode shape drives
+the difference) and state which new measurement would distinguish them. Do
+not just request a global element-cost increase, translate cycles into GCC
+units, or treat the existing measurement-only proposal as an implemented
+parent evaluation. This lets CHIA reason from the measured pattern without
+claiming that the numerical model has already been revised.
+
 The current shell controller remains active only as a bounded transition path
 while this CHIA campaign is validated. It must not be used concurrently with a
 CHIA F2 controller on the same worker.
