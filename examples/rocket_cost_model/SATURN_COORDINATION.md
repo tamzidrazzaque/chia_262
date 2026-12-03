@@ -1,5 +1,41 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 22:24 UTC)
+
+Canonical branch is `codex/saturn-cost-model-implementation`; latest pushed
+checkpoint is `f129f267d`. The working tree contains a narrowly scoped
+source-status retention update for the exact latest reduction repeat and s114
+diagnostic descriptors, with focused tests. The generic-C adapter suite passes
+43/43 tests. This update only permits those two descriptor/README pairs during
+strict status checks; it does not authorize reusing either stage.
+
+- The exact VLS/VLA comparison bundle is present locally and in manager intake:
+  archive SHA-256 `3e3fc18faed6279c08770fb18e888687a59f405cade80628db3bb2239bde6473`,
+  manifest SHA-256 `dd2b79794513f4d646cbac2db0b3eb255d2d18cf2f137ad3895435005248cf6f`,
+  parent ELF `f527a62c…b4b1ef2`, candidate ELF `a3569462…e525c23`.
+- Read-only manager checks found no active FireSim/runworkload/infrasetup process.
+  The last formal worker receipts at 22:01 UTC reported both workers idle; these
+  are stale for dispatch. Current source admission initially rejected only the
+  exact newly generated reduction-repeat and s114-diagnostic descriptor IDs.
+  No worker, stage, image, or accepted artifact was changed. The exact-ID
+  retention patch must be committed, transferred to a fresh isolated verifier
+  package, and followed by fresh preflights before staging.
+- Manager intake already contains the extracted v2 bundle and its archive hash
+  matches the fixed manifest. Next bounded experiment is one fresh unique VLS
+  stage on worker 1, using the generic-C stage/image path and all existing
+  guards. Do not reuse the consumed 2026-12-02 stage. Keep a 900-second task
+  watchdog, require counter gate, all expected result rows, correctness, clean
+  shutdown and idle postflight. A timeout or boot failure remains a failed
+  diagnostic, not a performance result.
+- A reviewer emphasized that `SATURN_ROLE_BEGIN` is pre-fork/exec and CPU ticks
+  alone do not prove kernel progress. For any future diagnostic ELF, distinguish
+  exec success, `main` entry, per-kernel entry/exit, completed work units and
+  guest process state; keep instrumented diagnostics separate from timing ELF
+  builds. Simulator heartbeat is not guest progress.
+- Both workers had ample reported free disk at the last preflight; scratch has
+  32 GiB free and home 1.9 GiB. Recheck before transfer/build, avoid duplicate
+  artifacts, and preserve all raw evidence outside Git.
+
 ### Live execution checkpoint (Dec 3, 2026, 22:14 UTC)
 
 Canonical branch `codex/saturn-cost-model-implementation` was pushed at

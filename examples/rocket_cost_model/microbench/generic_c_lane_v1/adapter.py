@@ -95,6 +95,13 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # s2102 sample 002 timed out in S99run without workload rows; retain only
     # its exact descriptor for source-status verification, never retry it.
     "saturn-generic-c-cbac8d4ce38bf3c276b99b37",
+    # s114 progress-diagnostic sample 003 reached the scalar role launch point,
+    # then was stopped by its bounded watchdog without workload rows. Retain
+    # its exact descriptor for source-status verification only.
+    "saturn-generic-c-b0f208cc2b9e89ec78df5576",
+    # Reduction-v2 worker1 sample 002 completed and was collected; retain its
+    # exact descriptor so future strict preflights accept the pinned source.
+    "saturn-generic-c-8bebdfa8a26d4a169c4bbf9a",
     # Reduction-cycle-v2 worker1 guest panic during ext4 writeback; preserve
     # this exact stage for source-status verification only.
     "saturn-generic-c-78857345b9dcec862744ebfc",

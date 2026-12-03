@@ -73,6 +73,8 @@ class GenericCLaneTests(unittest.TestCase):
         tracerv_smoke = "saturn-generic-c-2b6e21c4a28fc84a30102c2d"
         s114_timeout = "saturn-generic-c-8ae1b947693c86065abfa095"
         s2102_timeout = "saturn-generic-c-cbac8d4ce38bf3c276b99b37"
+        s114_progress_diagnostic = "saturn-generic-c-b0f208cc2b9e89ec78df5576"
+        reduction_repeat = "saturn-generic-c-8bebdfa8a26d4a169c4bbf9a"
         direct_strided_boot_panic = "saturn-generic-c-ea03ea63c82b9723586aa870"
         reduction_panic = "saturn-generic-c-78857345b9dcec862744ebfc"
         reduction_completed = "saturn-generic-c-fa4f492a78432a418de70fbb"
@@ -87,6 +89,8 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(tracerv_smoke, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(s114_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(s2102_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(s114_progress_diagnostic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(reduction_repeat, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(direct_strided_boot_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(reduction_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(reduction_completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -99,6 +103,8 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(tracerv_smoke, admitted)
         self.assertIn(s114_timeout, admitted)
         self.assertIn(s2102_timeout, admitted)
+        self.assertIn(s114_progress_diagnostic, admitted)
+        self.assertIn(reduction_repeat, admitted)
         self.assertIn(direct_strided_boot_panic, admitted)
         for retained in adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS:
             validate_source_status(
