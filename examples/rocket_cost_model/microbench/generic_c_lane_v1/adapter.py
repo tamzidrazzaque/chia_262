@@ -1207,8 +1207,8 @@ def _runner(identity: dict) -> str:
     manifest = fixed_manifest(identity["workload_id"])
     progress_interval = identity.get("progress_interval_seconds", 0)
     if (type(progress_interval) is not int
-            or (progress_interval != 0 and not 30 <= progress_interval <= 600)):
-        raise ValueError("diagnostic progress interval must be 0 or 30..600 seconds")
+            or (progress_interval != 0 and not 1 <= progress_interval <= 600)):
+        raise ValueError("diagnostic progress interval must be 0 or 1..600 simulated seconds")
     lines = ["#!/bin/sh", "set -eu", f"ROOT={WORKLOAD_ROOT}", 'RESULT="$ROOT/result"',
              # Emit runner entry before the first guest filesystem operation.
              # Older timeout UARTs stopped at the S99run launch line; placing
@@ -1245,10 +1245,23 @@ def _runner(identity: dict) -> str:
         if progress_interval:
             # Diagnostic-only monitor. It runs the exact role ELF, but a
             # second guest process consumes CPU, so these stages cannot be
-            # used for performance evaluation. /proc stat ticks prove that
-            # the guest process itself is making CPU progress; simulator
-            # heartbeat alone does not.
+            # used for performance evaluation. The /proc executable link
+            # confirms exec completed; later stat ticks show that this guest
+            # process accumulated CPU time. Neither proves entry to main or
+            # completion of a benchmark loop. Simulator heartbeat alone is
+            # not guest progress.
             lines += [invocation + " &", 'pid=$!', "set +e",
+                      'while kill -0 "$pid" 2>/dev/null; do',
+                      '  stat_line=$(cat "/proc/$pid/stat" 2>/dev/null || true)',
+                      '  set -- $stat_line',
+                      '  if [ "$#" -lt 15 ] || [ "$3" = "Z" ]; then break; fi',
+                      '  exe_path=$(readlink "/proc/$pid/exe" 2>/dev/null || true)',
+                      f'  if [ "$exe_path" = {shlex.quote(work + "/program")} ]; then',
+                      f"    printf 'SATURN_ROLE_EXEC_OK|{name}|pid=%s|elf={item['elf_sha256']}\\n' \"$pid\"",
+                      '    break',
+                      '  fi',
+                      '  sleep 1',
+                      'done',
                       'while :; do',
                       '  if ! kill -0 "$pid" 2>/dev/null; then break; fi',
                       f"  sleep {progress_interval}",
@@ -1287,8 +1300,8 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
         raise ValueError("sample must be a nonnegative integer")
     if (type(progress_interval_seconds) is not int
             or (progress_interval_seconds != 0
-                and not 30 <= progress_interval_seconds <= 600)):
-        raise ValueError("diagnostic progress interval must be 0 or 30..600 seconds")
+                and not 1 <= progress_interval_seconds <= 600)):
+        raise ValueError("diagnostic progress interval must be 0 or 1..600 simulated seconds")
     bundle_receipt = verify_bundle(bundle)
     manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
     site = verify_platform(
@@ -1445,7 +1458,7 @@ def verify_stage(directory: Path) -> dict:
         raise ValueError("generic lane stage must not claim image construction")
     interval = plan["identity"].get("progress_interval_seconds", 0)
     if (type(interval) is not int
-            or (interval != 0 and not 30 <= interval <= 600)):
+            or (interval != 0 and not 1 <= interval <= 600)):
         raise ValueError("staged diagnostic progress interval is invalid")
     expected_mode = "progress-diagnostic" if interval else "performance-candidate"
     if plan.get("execution_mode") != expected_mode:
@@ -1687,7 +1700,7 @@ def validate_integer_divrem_v2_groups(manifest: dict,
 
 
 def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -> dict:
-    """Bind guest-side role markers to the staged run, not simulator heartbeat."""
+    """Bind guest-side process markers to the staged run, not simulator heartbeat."""
     markers = [line.strip() for line in uart.splitlines()
                if "SATURN_GENERIC_C_" in line or "SATURN_ROLE_" in line]
     expected_begin = (
@@ -1705,15 +1718,30 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
     probe_sha = probe_match.group(1)
     index = 2
     roles = {}
+    exec_re = re.compile(
+        r"SATURN_ROLE_EXEC_OK\|([A-Za-z0-9_-]+)\|pid=([1-9][0-9]*)"
+        r"\|elf=([0-9a-f]{64})"
+    )
     progress_re = re.compile(
         r"SATURN_ROLE_PROGRESS\|([A-Za-z0-9_-]+)\|pid=([1-9][0-9]*)"
         r"\|utime_ticks=([0-9]+)\|stime_ticks=([0-9]+)"
     )
+    diagnostic_monitor = bool(identity.get("progress_interval_seconds", 0))
     for name, variant in manifest["variants"].items():
         expected_role = f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}"
         if index >= len(markers) or markers[index] != expected_role:
             raise ValueError("UART role-entry marker/order differs from staged manifest")
         index += 1
+        exec_confirmed = False
+        if index < len(markers) and markers[index].startswith("SATURN_ROLE_EXEC_OK|"):
+            if not diagnostic_monitor:
+                raise ValueError("exec marker appears in a performance-candidate UART")
+            match = exec_re.fullmatch(markers[index])
+            if (not match or match.group(1) != name
+                    or match.group(3) != variant["elf_sha256"]):
+                raise ValueError("malformed or misattributed guest exec marker")
+            exec_confirmed = True
+            index += 1
         pulses = []
         while index < len(markers) and markers[index].startswith("SATURN_ROLE_PROGRESS|"):
             match = progress_re.fullmatch(markers[index])
@@ -1724,7 +1752,6 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                 raise ValueError("guest CPU-progress ticks moved backwards")
             pulses.append(ticks)
             index += 1
-        diagnostic_monitor = bool(identity.get("progress_interval_seconds", 0))
         if pulses and not diagnostic_monitor:
             raise ValueError("CPU-progress markers appear in a performance-candidate UART")
         expected_end = f"SATURN_ROLE_END|{name}|status=0"
@@ -1734,7 +1761,8 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
         tick_delta = ([pulses[-1][0] - pulses[0][0],
                        pulses[-1][1] - pulses[0][1]] if len(pulses) > 1 else [0, 0])
         roles[name] = {
-            "status": "completed", "cpu_progress_samples": len(pulses),
+            "status": "completed", "exec_confirmed": exec_confirmed,
+            "cpu_progress_samples": len(pulses),
             "cpu_ticks": [list(ticks) for ticks in pulses],
             "cpu_ticks_increased_between_samples": any(tick_delta),
             "cpu_ticks_observed": any(any(ticks) for ticks in pulses),

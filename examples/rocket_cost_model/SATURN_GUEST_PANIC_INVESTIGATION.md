@@ -515,3 +515,46 @@ unchanged. No RTL fix or new FPGA image has been attempted. The current
 performance experiment produced valid N=8 DIV/REM measurements on worker2;
 N=256 has an incomplete matched counter-gate set and is excluded pending
 analysis. Continue the cost-model research with those limitations explicit.
+
+## December 3 worker-1 VLS-labeled guest: repeat pre-workload panic
+
+The fresh `vls-modeaware-v2-worker1-sample002-20261203` stage used the exact
+accepted image/driver/bootbinary and a newly constructed, hash-verified
+generic-C rootfs. It reached Linux `/init`, mounted the rootfs, and started
+`S10mdev`, then trapped at the already observed `kernfs_get_inode+0xa8` site
+in PID 81 (`find`) at guest uptime 0.917293 s. Saved `sstatus` reports VS Off;
+the trapped word is `0x85260207`. The exact role ELFs never ran: no runner,
+probe, role, correctness, or cycle markers appeared. The manager task returned
+0 after the watchdog archived UART and performed the reviewed exact-driver
+cleanup; this is not workload success. Worker 1's idle postflight passed.
+
+The sanitized machine-readable record is
+[`vls-v2-worker1-sample002-boot-panic-20261203.json`](hardware_review/characterization/vls-v2-worker1-sample002-boot-panic-20261203.json).
+Private raw evidence archive SHA-256 is
+`3a37c7a252237c7536344f9d99b74f4d7043d764e547a92b3ab7e7935eb3e6cc`; raw
+UART SHA-256 is `37d7194c6b988490e9950dd66b12fcaa1bcc012c2c441c7505810f2a28220fc7`.
+The recurrence before the generic runner confirms this is a guest/kernel
+startup issue independent of VLS/VLA code generation. It is another observation
+of the known illegal-instruction signature, not a root-cause diagnosis. Do not
+count it as a VLS correctness or performance result.
+
+## Timeout-marker interpretation update
+
+The s114 sample-003 diagnostic used a 60-second `/proc` monitor interval, but
+that `sleep` is measured in simulated guest time. A later comparison stage
+finished its manager task in 156.465 s while the captured guest uptime at panic
+was only 0.917293 s. This is a coarse wall/guest ratio, not a calibrated
+simulation-rate measurement, but at that pace a 60-guest-second wait would
+outlast the 900-second host watchdog by a wide margin. Consequently the absence
+of `SATURN_ROLE_PROGRESS` in sample 003 does not show that the role executable
+failed to run or that it accumulated no CPU time. The old sample-002 S99run-only
+attempts remain less informative: their images predated the first-action runner
+marker, and no workload output or guest completion was captured.
+
+The diagnostic runner now emits `SATURN_ROLE_EXEC_OK` only after the procfs
+executable link resolves to the exact staged ELF, and supports progress sampling
+from one simulated guest second. That confirms successful exec when observed;
+it still does not prove `main`, kernel entry, completed iterations, or
+correctness. For those, use a distinct short diagnostic ELF with explicit
+`main`/kernel phase and work-unit/checksum markers on the guest UART. Do not
+re-run the consumed s114/s2102 stages or use diagnostic runs as timing data.

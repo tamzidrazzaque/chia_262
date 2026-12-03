@@ -1,0 +1,84 @@
+{
+  "schema": "saturn-generic-c-preworkload-failure-v1",
+  "experiment": "arithmetic-autovec-boundary-cycle-v2",
+  "outcome": "pre-runner-kernel-panic; no performance data",
+  "interpretation": "The guest panicked during early Linux init before the generic-C runner or either compiler-generated ELF executed. This attempt says nothing about VLS/VLA correctness or performance.",
+  "stage": {
+    "stage_name": "vls-modeaware-v2-worker1-sample002-20261203",
+    "workload_id": "arithmetic-autovec-boundary-cycle-v2",
+    "sample": 2,
+    "worker": "worker-1",
+    "workload_descriptor_id": "saturn-generic-c-41c2bd930941bbe1db87e39f",
+    "image_id": "41c2bd930941bbe1db87e39fa425ab27b1db2802915596073404807224f0d53e",
+    "plan_sha256": "358fbec81affb47dc397c9bc987db737465ff87c1b4eda69a644006ca2893225",
+    "image_receipt_sha256": "8359c7d128a86b03cc88f71863c421443a5ba48d9a1130f809d8ea65954cee6e",
+    "descriptor_binding_receipt_sha256": "dede94fa45c70d66eb1a453ea841cd692129f5d2661fd81f03de8d122b1ee015",
+    "manifest_sha256": "dd2b79794513f4d646cbac2db0b3eb255d2d18cf2f137ad3895435005248cf6f",
+    "parent_elf_sha256": "f527a62c54ba08382583d308416fb73efa3ada8196cb0c90247614d03b4b1ef2",
+    "candidate_elf_sha256": "a356946231e2844be21ca10e073663ff2d9d2fbe595955b633953817de525c23"
+  },
+  "platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "base_rootfs_sha256": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c",
+    "workload_rootfs_sha256": "3148fb8cfbf78f2bc323f2018b52647ba779e68f5c96ebc200daf7f38ac49c1c",
+    "protected_trigger_hashes_unchanged": true,
+    "trigger_make_q_before_after": 0
+  },
+  "guest": {
+    "uptime_seconds": 0.917293,
+    "boot_reached": "Linux init /etc/init.d/S10mdev",
+    "runner_entry_marker_seen": false,
+    "rvv_probe_passed": false,
+    "role_begin_markers": 0,
+    "role_end_markers": 0,
+    "correctness": "not_run",
+    "target_cycle_rows": 0,
+    "clean_guest_shutdown": false,
+    "panic": "illegal instruction",
+    "pid": 81,
+    "comm": "find",
+    "symbol": "kernfs_get_inode+0xa8",
+    "scause": "0x2",
+    "sepc": "0xffffffff80232224",
+    "stval_instruction_word": "0x85260207",
+    "sstatus": "0x0000000200000120",
+    "vs_state": "Off",
+    "saved_a4": "0xffffffff80c23a10",
+    "saved_ra": "0xffffffff801dbaf8"
+  },
+  "execution": {
+    "runworkload_started_epoch_seconds": 1796337546.1582997,
+    "runworkload_finished_epoch_seconds": 1796337702.623373,
+    "manager_task_returncode": 0,
+    "watchdog_classification": "fatal_guest_panic; UART archived before exact-driver termination",
+    "watchdog_failure_sha256": "b57de5eb293820b1465f6877dd245790a93feec252a5a89393db8a95c308c091",
+    "uart_sha256": "37d7194c6b988490e9950dd66b12fcaa1bcc012c2c441c7505810f2a28220fc7",
+    "manager_evidence_archive_sha256": "3a37c7a252237c7536344f9d99b74f4d7043d764e547a92b3ab7e7935eb3e6cc",
+    "postflight_idle": true,
+    "postflight_receipt_sha256": "b016b069afed90ae03e3827de1755441b09f5e82afe01a7327313f1a8eb50b99",
+    "both_workers_idle_at_latest_read": true
+  },
+  "progress_markers": {
+    "observed_in_order": [
+      "FireSim driver launched with the exact task-bound image",
+      "OpenSBI and Linux boot logs advanced",
+      "rootfs mounted successfully",
+      "S10mdev started",
+      "kernel illegal-instruction panic"
+    ],
+    "absent": [
+      "SATURN_GENERIC_C_BEGIN",
+      "SATURN_GENERIC_C_PROBE_PASS",
+      "SATURN_ROLE_BEGIN",
+      "SATURN_ROLE_END",
+      "SATURN_GENERIC_C_COLLECTION"
+    ],
+    "conclusion": "This run demonstrates guest boot progress independently of simulator liveness, then failure before the benchmark runner. It does not explain the earlier multi-hour s114/s2102 records, whose captured evidence lacked this panic signature."
+  },
+  "private_evidence": {
+    "archive": "/scratch/trazzaque/Corey/vls-modeaware-v2-worker1-sample002-20261203-manager-evidence.tar.gz",
+    "raw_uart_remains_private": true
+  }
+}

@@ -540,13 +540,18 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn("SATURN_GENERIC_C_PROBE_PASS|sha=%s", script)
         self.assertEqual(script.count("SATURN_ROLE_BEGIN|"), 2)
         self.assertEqual(script.count("SATURN_ROLE_END|"), 2)
+        self.assertEqual(script.count("SATURN_ROLE_EXEC_OK|"), 2)
+        self.assertIn('readlink "/proc/$pid/exe"', script)
         self.assertIn("SATURN_ROLE_PROGRESS|scalar-control|pid=%s", script)
         self.assertIn('cat "/proc/$pid/stat"', script)
         self.assertIn('[ "$#" -lt 15 ] || [ "$3" = "Z" ]; then break', script)
         default_script = adapter._runner({"workload_id": "tsvc-s2102-cycle-v1"})
         self.assertNotIn("SATURN_ROLE_PROGRESS|", default_script)
+        one_second_script = adapter._runner(
+            dict(identity, progress_interval_seconds=1))
+        self.assertIn("sleep 1", one_second_script)
         with self.assertRaisesRegex(ValueError, "progress interval"):
-            adapter._runner(dict(identity, progress_interval_seconds=15))
+            adapter._runner(dict(identity, progress_interval_seconds=601))
 
     def test_guest_progress_parser_binds_entry_probe_and_role_order(self):
         manifest = adapter.fixed_manifest("integer-divrem-cost-sensitivity-v2")
@@ -556,6 +561,8 @@ class GenericCLaneTests(unittest.TestCase):
                  "SATURN_GENERIC_C_PROBE_PASS|sha=" + "a" * 64]
         for name, variant in manifest["variants"].items():
             lines.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+            lines.append(
+                f"SATURN_ROLE_EXEC_OK|{name}|pid=17|elf={variant['elf_sha256']}")
             lines.extend([f"SATURN_ROLE_PROGRESS|{name}|pid=17|utime_ticks=10|stime_ticks=2",
                           f"SATURN_ROLE_PROGRESS|{name}|pid=17|utime_ticks=15|stime_ticks=3"])
             lines.append(f"SATURN_ROLE_END|{name}|status=0")
@@ -565,8 +572,13 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertEqual(parsed["roles"]["n8-parent"]["cpu_progress_samples"], 2)
         self.assertTrue(parsed["roles"]["n8-parent"]["cpu_ticks_increased_between_samples"])
         self.assertTrue(parsed["roles"]["n8-parent"]["cpu_ticks_observed"])
+        self.assertTrue(parsed["roles"]["n8-parent"]["exec_confirmed"])
         malformed = lines.copy()
         malformed[3] = malformed[3].replace("pid=17", "pid=0")
+        with self.assertRaisesRegex(ValueError, "malformed or misattributed guest exec"):
+            adapter.validate_guest_progress_markers("\n".join(malformed), identity, manifest)
+        malformed = lines.copy()
+        malformed[4] = malformed[4].replace("pid=17", "pid=0")
         with self.assertRaisesRegex(ValueError, "malformed or misattributed"):
             adapter.validate_guest_progress_markers("\n".join(malformed), identity, manifest)
         missing_role = lines.copy()
@@ -584,24 +596,38 @@ class GenericCLaneTests(unittest.TestCase):
             (root / "rvv-probe").write_text("#!/bin/sh\nexit 0\n")
             (root / "rvv-probe").chmod(0o500)
             program = (root / "bundle/programs/cpu-job")
-            program.write_text(
-                "#!/bin/sh\ni=0\nwhile [ $i -lt 220000 ]; do i=$((i+1)); done\nexit 0\n")
+            source = (
+                "#include <time.h>\n"
+                "int main(void) { struct timespec t, end; volatile unsigned long n=0; "
+                "clock_gettime(CLOCK_MONOTONIC, &end); t=end; end.tv_sec += 2; "
+                "do { ++n; if ((n & 1048575UL) == 0) clock_gettime(CLOCK_MONOTONIC, &t); } "
+                "while (t.tv_sec < end.tv_sec || "
+                "(t.tv_sec == end.tv_sec && t.tv_nsec < end.tv_nsec)); return n == 0; }\n")
+            compiled = adapter.subprocess.run(
+                ["cc", "-O0", "-x", "c", "-o", str(program), "-"],
+                input=source, text=True, capture_output=True, check=False)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
             program_sha = hashlib.sha256(program.read_bytes()).hexdigest()
             manifest = {"workload_id": "synthetic-progress-test",
+                        "runner_contract": {"commands": {"cpu-job": []}},
                         "variants": {"cpu-job": {"path": "programs/cpu-job",
                                                    "elf_sha256": program_sha}}}
             identity = {"workload_id": manifest["workload_id"], "sample": 3,
-                        "nonce": "cpu-progress-test", "progress_interval_seconds": 30}
+                        "nonce": "cpu-progress-test", "progress_interval_seconds": 1}
             with mock.patch.object(adapter, "WORKLOAD_ROOT", str(root)), \
                  mock.patch.object(adapter, "fixed_manifest", return_value=manifest):
-                script = adapter._runner(identity).replace("sleep 30", "sleep 1")
+                # Host `sync` can wait on unrelated shared filesystems; the
+                # test exercises guest marker logic, not durable guest writes.
+                script = adapter._runner(identity).rsplit("\nsync", 1)[0] + "\n"
             run = adapter.subprocess.run(["sh"], input=script, text=True,
                                          capture_output=True, timeout=10, check=False)
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertIn("SATURN_ROLE_BEGIN|cpu-job|elf=" + program_sha, run.stdout)
+            self.assertIn("SATURN_ROLE_EXEC_OK|cpu-job|pid=", run.stdout)
             self.assertIn("SATURN_ROLE_END|cpu-job|status=0", run.stdout)
             marker_result = adapter.validate_guest_progress_markers(
                 run.stdout, identity, manifest)
+            self.assertTrue(marker_result["roles"]["cpu-job"]["exec_confirmed"])
             self.assertGreaterEqual(marker_result["roles"]["cpu-job"]["cpu_progress_samples"], 1)
             self.assertTrue((root / "result/job.status").read_text().strip() == "0")
 

@@ -1,5 +1,63 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 23:04 UTC)
+
+Canonical worktree is `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`. The latest pushed commit is
+`3f55d4a23`; this checkpoint adds a new VLS-labeled pre-workload panic record
+and improves diagnostic runner observability. The implementation and docs are
+being locally validated; no performance candidate or accepted platform artifact
+has changed.
+
+- **Timeout interpretation:** the old s114/s2102 sample-002 logs stop at the
+  S99run launch line and remain unknown outcomes. s114 sample003 proves the
+  runner and RVV probe executed, then emits `SATURN_ROLE_BEGIN`, which is just
+  before fork/exec. Its 60-second CPU-monitor interval is simulated guest time,
+  not host time. A separate guest task took 156.465 manager seconds to reach
+  captured uptime 0.917293 s, implying a coarse order-170:1 host/guest-time
+  ratio (not a calibrated rate). The first 60-second marker could therefore
+  arrive hours after a 900-second host watchdog. Absence of a progress tick
+  does not show that s114 failed to exec or accumulated no guest CPU time.
+- **Diagnostic runner change in progress:** generic-C diagnostic stages now
+  accept 1–600 simulated-second intervals and emit a hash-bound
+  `SATURN_ROLE_EXEC_OK` only after `/proc/<pid>/exe` resolves to the exact
+  staged binary. This confirms exec, not `main`, loop progress, correctness,
+  or completion. A separate diagnostic ELF with explicit main/kernel/work-unit
+  UART markers is still needed to prove benchmark-level progress. Keep all such
+  instrumentation out of timing binaries. Do not rerun consumed s114/s2102
+  stages.
+- **New guest panic, worker1:** `vls-modeaware-v2-worker1-sample002-20261203`
+  booted Linux and mounted its hash-verified rootfs, then panicked in S10mdev
+  before the generic runner or either VLS/VLA ELF. It reproduced
+  `kernfs_get_inode+0xa8`, PID 81 `find`, VS Off, and trap word `0x85260207`.
+  It yields no candidate correctness or performance data. Record:
+  [`vls-v2-worker1-sample002-boot-panic-20261203.json`](hardware_review/characterization/vls-v2-worker1-sample002-boot-panic-20261203.json).
+  Private archive SHA-256 is
+  `3a37c7a252237c7536344f9d99b74f4d7043d764e547a92b3ab7e7935eb3e6cc`.
+  Worker1 exact-task cleanup completed; postflight is idle.
+- **Live read-only admission at 22:52 UTC:** both strict preflights passed
+  using exact observed descriptor IDs only. Worker1 receipt SHA-256
+  `05eb7503b90e3fd07c98416a53a4c3ab02ace17ed1febf04ba55180c1dddbc7d`
+  reports idle, accepted AGFI/driver/shell/SDK, and 14,932,054,016 free bytes.
+  Worker2 receipt SHA-256
+  `3fad2d6276e9f402ccb88e040b1e729043f1cac490e2a539dc41ab939a1ee971`
+  reports the same accepted platform and idle with 21,042,216,960 free bytes.
+  The source-status preflight initially rejected because of older untracked
+  exact generic-C descriptor/README pairs; passing their exact IDs to the
+  unchanged validator admitted them. No descriptors, worker state, image,
+  source pin, driver, or trigger helper was modified. These receipts expire
+  after five minutes and do not authorize a later task. Host home had about
+  1.7 GiB free and scratch about 57 GiB at the preceding live check.
+- **Next work:** run the full generic-C adapter suite; finish this local
+  checkpoint and push it. In parallel, feed CHIA the direct-strided two-boot
+  results, reduction repeat/outlier, DIV/REM N=8 reproducibility, and s114
+  diagnostic limitation. Select a short compiler decision with changed ELF,
+  local cost/codegen evidence and QEMU correctness before a fresh, bounded
+  hardware stage. Use each worker for a distinct, admitted batch only after
+  fresh preflight; do not retry VLS, s114 or s2102. Treat the kernel panic and
+  TraceRV transport work as parallel engineering, not a gate for cost-model
+  experiments.
+
 ### Live execution checkpoint (Dec 3, 2026, 22:24 UTC)
 
 Canonical branch is `codex/saturn-cost-model-implementation`; latest pushed
