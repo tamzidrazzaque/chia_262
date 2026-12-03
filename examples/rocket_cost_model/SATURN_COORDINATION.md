@@ -1,5 +1,67 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 17:10 UTC)
+
+Canonical branch `codex/saturn-cost-model-implementation`, worktree
+`/tmp/saturn-canonical`; the previous committed checkpoint is `45551f859`.
+The active issue-boundary TSVC runs that were still listed as running above
+have now been stopped safely and classified as timeouts with unknown benchmark
+outcomes:
+
+- **s114 issue-boundary sample 002, worker 2:** exact image
+  `8ae1b947693c86065abfa09541124bcc75f76b40ae2abe0de317e1de4df9042f`, plan
+  SHA-256 `f45dc2d2d422a2b1393379583d6fb956702067c4065e87c6a0bac05cbed4d9de`.
+  It ran from 10:17:40 to 16:56:09 UTC (23,909 s). UART ended at
+  `launching firemarshal workload run/command`; no role output, correctness,
+  target-cycle row, FireSim PASS, or clean-shutdown marker was collected. The
+  reviewed exact-stage FireSim kill stopped the simulation; the FireSim
+  process exited 137. The manager wrapper's returncode 0 records that the
+  cleanup operation completed, not that the guest workload succeeded.
+- **s2102 request-cost sample 002, worker 1:** exact image
+  `cbac8d4ce38bf3c276b99b3706f55c28044bda510aff3e3b97f171f1906738f0`, plan
+  SHA-256 `a2982d3ecb05202be21a766c11c5bbdd006f01d20e6ae859f1f838095c15a0a2`.
+  It ran from 11:32:43 to 17:02:58 UTC (19,815 s). Its UART likewise ended at
+  the S99run launcher and has no role/correctness/cycle/clean-shutdown result.
+  The exact-stage FireSim kill stopped it; the FireSim process exited 137.
+- These attempts are **not** correctness failures, compiler failures, RTL
+  diagnoses, or performance data. Do not use them in CHIA feedback. Full
+  sanitized identities, hashes, and limitations are in
+  [`tsvc-s114-s2102-sample002-timeouts-20261203.json`](hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json).
+  Stage snapshots, results, UART, and kill logs were archived under the
+  private scratch directory recorded in that receipt and each compressed
+  archive was verified. Guest images and unique evidence remain preserved.
+- Both workers passed fresh strict read-only postflight using the existing
+  exact retained-descriptor list; no source pins, accepted image/driver, or
+  verifier guard were changed. Worker 1 has 23,698,972,672 bytes free and
+  worker 2 has 29,801,062,400 bytes free. The previously verified cleanup had
+  recovered 5,368,725,504 bytes on worker 1 and 3,221,237,760 bytes on worker
+  2. Exact postflight receipts are private in the archive referenced above.
+- The fresh postflight initially failed because only the current stage ID was
+  passed while the pinned FireSim worktree also contained previously reviewed
+  retained descriptors. The retry used the generic lane's full bounded
+  `stage_workload_allowlist` plus the exact current stage ID; it passed on
+  both workers. I added only the two exact timed-out descriptor IDs to that
+  bounded list and made `stage()` revalidate every workload against its newly
+  generated exact stage name. No new wildcard or non-descriptor path is
+  admitted. The generic-C lane unittest suite passes 39/39.
+- **Next hardware work:** the fixed reduction-cycle-v2 bundle is already
+  locally verified (manifest SHA-256
+  `7cab87ad8071909024da8587b7fac74e4ce2df4f5a4afcc2750f568029fb9cdf`, private
+  bundle SHA-256
+  `084f720d36d756e69cd61a8618082b00ed8ec03436243656fe62f9908139975e`). It
+  contains two distinct QEMU-correct N=8 ELFs (scalar and Saturn); Rocket is
+  byte-identical to Saturn and excluded. Prepare fresh unique stages on the
+  two idle workers, verify each exact bundle/platform/plan and fresh preflight,
+  then use bounded one-batch pilots. Treat these as exploratory, not as a
+  replacement for held-out TSVC or application validation. Do not retry the
+  timed-out s114/s2102 contracts unchanged.
+- CHIA follow-up has been redirected to the valid DIV/REM sample-003 evidence
+  and existing cost/codegen records. It must avoid the rejected duplicate
+  element=4 experiment and unsupported unsigned-only split; an s114/s2102
+  timeout is explicitly non-evidence. Next CHIA call should propose a new
+  reachable consumer or state that current structure is adequate. TraceRV and
+  kernel-panic analysis remain parallel workstreams, not prerequisites.
+
 ### Live execution checkpoint (Dec 3, 2026, 16:34 UTC)
 
 Canonical branch `codex/saturn-cost-model-implementation`, worktree

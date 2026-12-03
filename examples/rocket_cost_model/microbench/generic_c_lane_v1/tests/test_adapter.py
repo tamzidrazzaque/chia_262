@@ -71,6 +71,8 @@ class GenericCLaneTests(unittest.TestCase):
         panic = "saturn-generic-c-8683e46b79d8082b76edc1a6"
         divrem_v2 = "saturn-generic-c-807dc455f3013da5f0877579"
         tracerv_smoke = "saturn-generic-c-2b6e21c4a28fc84a30102c2d"
+        s114_timeout = "saturn-generic-c-8ae1b947693c86065abfa095"
+        s2102_timeout = "saturn-generic-c-cbac8d4ce38bf3c276b99b37"
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
         self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -78,11 +80,15 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(divrem_v2, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(tracerv_smoke, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(s114_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(s2102_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(consumed, admitted)
         self.assertIn(completed, admitted)
         self.assertIn(panic, admitted)
         self.assertIn(divrem_v2, admitted)
         self.assertIn(tracerv_smoke, admitted)
+        self.assertIn(s114_timeout, admitted)
+        self.assertIn(s2102_timeout, admitted)
         for retained in adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS:
             validate_source_status(
                 "?? deploy/workloads/" + retained + ".json\n"
@@ -229,8 +235,12 @@ class GenericCLaneTests(unittest.TestCase):
                     "manifest_sha256": adapter.sha256(bundle / "manifest.json"),
                     "elf_sha256": {name: item["elf_sha256"]
                                    for name, item in manifest["variants"].items()}}), \
-                 mock.patch.object(adapter, "verify_platform", return_value=site):
+                 mock.patch.object(adapter, "verify_platform", return_value=site) as platform_check:
                 plan = adapter.stage(bundle, platform_path, root / "stage")
+            self.assertEqual(platform_check.call_count, 2)
+            self.assertEqual(platform_check.call_args.kwargs["allowed_workload"],
+                             adapter.stage_workload_allowlist(
+                                 manifest["workload_id"], plan["name"]))
             self.assertEqual(plan["platform"], plan["platform_path"])
             wrapper = root / "stage/native-manager-staged.py"
             source = wrapper.read_text()

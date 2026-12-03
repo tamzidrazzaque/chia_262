@@ -1,0 +1,80 @@
+{
+  "schema": "saturn-tsvc-target-timeout-record-v1",
+  "recorded_at_utc": "2026-12-03T17:05:00Z",
+  "classification": "timeout_unknown_outcome_no_benchmark_measurements",
+  "interpretation": "Both FireSim tasks reached the S99run launcher but emitted no guest workload role output, correctness receipt, target-cycle row, successful FireSim PASS marker, or clean-shutdown marker. Each exact task was stopped with the reviewed FireSim kill command after substantially exceeding the documented 30-minute comparable-run bound. No RTL or compiler failure is established. Do not use these attempts in cost-model feedback or performance claims.",
+  "platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "vlen_bits": 256,
+    "dlen_bits": 128
+  },
+  "attempts": [
+    {
+      "workload_id": "tsvc-s114-direct-strided-cycle-v1",
+      "sample": 2,
+      "worker": "worker2",
+      "descriptor_id": "saturn-generic-c-8ae1b947693c86065abfa095",
+      "image_id": "8ae1b947693c86065abfa09541124bcc75f76b40ae2abe0de317e1de4df9042f",
+      "manifest_sha256": "837bac55168b5b4fac82c683e472a3d852e7a706c1f8dddbc0e634708df3ebb7",
+      "plan_sha256": "f45dc2d2d422a2b1393379583d6fb956702067c4065e87c6a0bac05cbed4d9de",
+      "image_receipt_sha256": "9ec613a25111de8876c2e896f6922158e12dd188d388aee315bf7fdee8bdbb9b",
+      "run_started_receipt_sha256": "2075f4dd6e5a531e69f484c4a3d6ef3d10c5e9166733f72954c64b738a83900c",
+      "run_completion_receipt_sha256": "c4dbdd450378bd78b4a3c845321f91d13fb2d90b5e1f4bae73ed1ce267f1d68c",
+      "started_at_epoch_seconds": 1796293060.522394,
+      "stopped_at_epoch_seconds": 1796316969.912732,
+      "elapsed_seconds": 23909.39,
+      "runner_returncode": 0,
+      "fire_sim_process_exit_on_kill": 137,
+      "guest_output": "S99run launcher only; no role output/result directory",
+      "postflight_sha256": "5415ea8df3dbe4771362619664b1e8b889cfd973b043d7c6175a1143ef375091",
+      "worker_idle_after_stop": true,
+      "worker_free_bytes_after_stop": 29801062400
+    },
+    {
+      "workload_id": "tsvc-s2102-cycle-v1",
+      "sample": 2,
+      "worker": "worker1",
+      "descriptor_id": "saturn-generic-c-cbac8d4ce38bf3c276b99b37",
+      "image_id": "cbac8d4ce38bf3c276b99b3706f55c28044bda510aff3e3b97f171f1906738f0",
+      "manifest_sha256": "495078dbda03f0ce0bde35c6da880ba1fb8684666a0bfbcf3f2af4dcc2892225",
+      "plan_sha256": "a2982d3ecb05202be21a766c11c5bbdd006f01d20e6ae859f1f838095c15a0a2",
+      "image_receipt_sha256": "9cb5d1796fdec533b32db26a31c43dffafd0c1040e78df065d7c870fae738bed",
+      "run_started_receipt_sha256": "dcafde6924e9d9b2166a731c9f465729f58041c5332a937fe49ae8a6699654e9",
+      "run_completion_receipt_sha256": "b25a9fd484128ab95f0c179c7eb16715c958ad13927d592f80c7733fcf3b3b5a",
+      "started_at_epoch_seconds": 1796297563.0347016,
+      "stopped_at_epoch_seconds": 1796317378.2225857,
+      "elapsed_seconds": 19815.19,
+      "runner_returncode": 0,
+      "fire_sim_process_exit_on_kill": 137,
+      "guest_output": "S99run launcher only; no role output/result directory",
+      "postflight_sha256": "7774637323d8c142fbd2d4aa434f1511e36f384272f6f8fd3cb07d0a5ee71e26",
+      "worker_idle_after_stop": true,
+      "worker_free_bytes_after_stop": 23698972672
+    }
+  ],
+  "storage": {
+    "previous_verified_cleanup": {
+      "worker1_bytes_recovered": 5368725504,
+      "worker2_bytes_recovered": 3221237760,
+      "worker1_free_bytes_before_current_runs": 23700168704,
+      "worker2_free_bytes_before_current_runs": 29810622464
+    },
+    "current_timed_out_guest_images": "Preserved on manager with exact receipts and in the worker task directories; no current image or evidence was deleted."
+  },
+  "private_archives": {
+    "directory": "/scratch/trazzaque/Corey/tsvc-overrun-preservation-20261203",
+    "worker1_stage_pre_stop_sha256": "c5f31f41418b5e6a60d07e06abc2e6c545fd884c10a57ea1a20331255477b0de",
+    "worker1_stage_post_stop_sha256": "dc5519bef7b6e0127c28bf51a29f67e94dfe85974c50ffce6870237423e71123",
+    "worker1_results_post_stop_sha256": "b8de2d7059a569742410bfb6ed58240034fca58cbf6c4a9c04e03696952107b6",
+    "worker1_kill_log_sha256": "3bd1cfdd69deef8b3288f2aeac420cf3eb19c93c7385e3eca4e8024aa030d431",
+    "worker1_uart_snapshot_sha256": "f0d3100eea1836942f1780f3d1b589c11bf563d4a46aa3686a7febc2de05a98b",
+    "worker2_stage_pre_stop_sha256": "21f0ee1bf71f4f8f19a529b71593e799ec307b2af75d7f43b338ffc5de290c65",
+    "worker2_stage_post_stop_sha256": "77a13a50cd81468798bb844e17c126935729c7f9663f3a901a5bec3098a58169",
+    "worker2_results_post_stop_sha256": "a0520568068059a6f2c2d3f8cddce832a68aad5edd4b56527fdd71fc3d97aab8",
+    "worker2_kill_log_sha256": "d242d002194bdc666b0b8c757aad8a569349c281066e8d6df73ac14f683f9c34",
+    "worker2_uart_snapshot_sha256": "736ad6df48f87e530d5b15e68fca13e1ba09d68ebcfb030948b692f1dffc8b9b",
+    "postflight_archive_sha256": "3ecc4846f1fe5b38101bdc031312532357020a9bdb5ffabb8638ef988009d5ce"
+  }
+}

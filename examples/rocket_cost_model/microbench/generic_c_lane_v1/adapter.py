@@ -81,6 +81,12 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # s31111 sample 001 reached S99run but timed out without workload rows;
     # retain the exact descriptor for source-status verification only.
     "saturn-generic-c-056e8a376589f9758de2aa6b",
+    # s114 sample 002 timed out in S99run without workload rows; retain only
+    # its exact descriptor for source-status verification, never retry it.
+    "saturn-generic-c-8ae1b947693c86065abfa095",
+    # s2102 sample 002 timed out in S99run without workload rows; retain only
+    # its exact descriptor for source-status verification, never retry it.
+    "saturn-generic-c-cbac8d4ce38bf3c276b99b37",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
@@ -1249,11 +1255,13 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     script = _runner(identity)
     image_id = hashlib.sha256((canonical(identity) + hashlib.sha256(script.encode()).hexdigest()).encode()).hexdigest()
     name = "saturn-generic-c-" + image_id[:24]
-    if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
-                                    "tsvc-s31111-cycle-v1"}:
-        verify_platform(
-            platform_path,
-            allowed_workload=stage_workload_allowlist(manifest["workload_id"], name))
+    # Revalidate against the exact generated descriptor ID for every workload.
+    # The first source check admits only previously retained IDs; after the
+    # image identity is known, this check permits this one new descriptor and
+    # still rejects arbitrary untracked files.
+    verify_platform(
+        platform_path,
+        allowed_workload=stage_workload_allowlist(manifest["workload_id"], name))
     overlay = output / "overlay/root/saturn-generic-c"
     (overlay / "bundle/programs").mkdir(parents=True)
     shutil.copyfile(Path(bundle) / "manifest.json", overlay / "bundle/manifest.json")
