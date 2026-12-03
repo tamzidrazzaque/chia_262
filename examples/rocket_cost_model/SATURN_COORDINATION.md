@@ -8,6 +8,68 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
+### Current continuation checkpoint (Dec 3, 2026, 10:05 UTC)
+
+- Canonical checkout `/tmp/saturn-canonical` is clean at pushed commit
+  `079ec0d0a`. That checkpoint contains the validated local s114 five-role
+  candidate, its fixed bundle contract and parser/tests, plus the DIV/REM
+  sample-003 feedback already summarized below. The generic-C lane has 37
+  passing focused tests. Local QEMU established correctness for the s114
+  artifacts but its counter-scale gate failed; QEMU cycle values are not
+  performance measurements.
+- **s114 sample 001 staging is consumed at the FireMarshal install gate.** Its
+  manager stage plan is
+  `/home/ubuntu/cs262_compiler/saturn-spec-lane/staging/tsvc-s114-direct-strided-cycle-v1-worker2-sample001-20261203/plan.json`
+  (SHA-256 `c66bb5eabe047f4c7a2f6e2c0f4ef24aaef64b81ba69337826df03b0754c4385`).
+  It correctly binds FireSim to
+  `/home/ubuntu/cs262_compiler/saturn-spec-lane/worker2-pinned-preflight-20261202/sims/firesim`,
+  but the interrupted `marshal install` used the shared checkout's
+  `software/firemarshal/marshal-config.yaml` value (`../../sims/firesim`) and
+  installed descriptor `saturn-generic-c-938d98e82ad7b6d4016a3ffd` in the
+  shared tree at
+  `/home/ubuntu/cs262_compiler/chipyard-saturn-19a07f6/sims/firesim/deploy/workloads/`.
+  Descriptor SHA-256 is
+  `8ee724a802ef111f30eda7c95b60e960503fbbc24b04060eb97382b72138d68c`; its
+  README SHA-256 is
+  `6d3d861d33303c7f2740a8effc3e5b9994b44e07e4c033cced4870f7b73966a1`.
+  Neither file exists in the plan-pinned root. Preserve the mismatched stage,
+  log and shared descriptor pair; do not construct an image, bind artifacts,
+  dispatch, delete, or retry this stage. The FireMarshal install log SHA is
+  `79e44f987b99548a13a821b27b30220b987054c53172b19eeb0aab8e5e4be633`.
+  No image, FPGA task or worker mutation was started.
+- Source cause is now identified from the pinned FireMarshal code: its
+  `wlutil.py` maps `MARSHAL_FIRESIM_DIR` to `firesim-dir` after loading
+  `marshal-config.yaml`, so the environment wins. The command sourced
+  `sourceme-manager.sh`, whose `env.sh` leaves `FS_DIR` pointing at the shared
+  checkout; no `MARSHAL_FIRESIM_DIR` override was applied to the install.
+  Before a new stage's install, set `MARSHAL_FIRESIM_DIR` to that plan's exact
+  pinned root and use FireMarshal's read-only config resolution to assert the
+  resolved `firesim-dir` exactly matches. For later FireSim operations, source
+  the reviewed manager environment and explicitly assert `FS_DIR`, `CL_DIR`,
+  and `PATH` are bound to the stage's pinned root. Do not edit FireMarshal
+  config, the pinned source, or any allowlist to work around this.
+- Manager process inspection found no active FireMarshal, FireSim, QEMU,
+  infrasetup or runworkload process. The latest historical read-only worker
+  preflights were worker2 at about 09:55 UTC (idle, 28.8 GB free) and worker1
+  at about 10:00 UTC (idle, 3.36 GB free); both have expired and must be
+  refreshed before any guarded task. Worker1 remains unsuitable for a large
+  guest transfer. Current raw evidence and manager receipts stay private.
+- Panic/TraceRV remain parallel, unresolved engineering work: the panic's
+  initiating cause is unproven, and the strict TraceRV retired-PC check failed
+  1/13 expected PCs. Neither is evidence against s114 and neither blocks an
+  independent admitted cost-model experiment. CHIA has not yet consumed the
+  latest DIV/REM or s114 feedback; no proposer job was started in this
+  checkpoint.
+- Next safe route: preserve sample001 as failed at install/root binding, make
+  a distinct s114 sample stage from the exact verified bundle, validate
+  FireMarshal's resolved root before install, then obtain fresh source/worker
+  admission. Continue only if the descriptor lands in the pinned root, image
+  construction uses the existing accepted base/bootbinary with no-op trigger
+  helpers, and the guarded image verification passes. If those gates pass,
+  run only one bounded worker2 pilot and preserve correctness/counter-gate
+  failures without retry. Keep worker1 idle unless capacity and independent
+  admission later justify it.
+
 ### Current continuation checkpoint (Dec 3, 2026, 09:36 UTC)
 
 - Canonical worktree: `/tmp/saturn-canonical`, branch
