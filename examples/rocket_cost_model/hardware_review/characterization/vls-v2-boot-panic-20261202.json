@@ -1,0 +1,72 @@
+{
+  "schema": "saturn-boot-panic-evidence-v1",
+  "classification": "pre-workload guest kernel panic; no performance result",
+  "attempt": {
+    "stage": "arithmetic-autovec-boundary-cycle-v2-fresh-20261202-001",
+    "workload_id": "arithmetic-autovec-boundary-cycle-v2",
+    "sample": 1,
+    "worker": "worker-2",
+    "image_id": "5f675ed8800c27c3e965e14ea98222dd5aee07cb34bb29246708631163c7150e",
+    "plan_sha256": "003f9a2f262de4bf48e1800971a9822f68bc7d383c0a2e28a79d456a60736d50",
+    "image_receipt_sha256": "0225e73cea35ce9e2fe893ba1aee6a080b7e3dd4cf73670412595901078a08d5",
+    "rootfs_sha256": "10ddb2afdda3c434acd1815cdc2bff9b6def7154a058beff69229788012d3e74",
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "bundle_manifest_sha256": "dd2b79794513f4d646cbac2db0b3eb255d2d18cf2f137ad3895435005248cf6f",
+    "parent_elf_sha256": "f527a62c54ba08382583d308416fb73efa3ada8196cb0c90247614d03b4b1ef2",
+    "candidate_elf_sha256": "a356946231e2844be21ca10e073663ff2d9d2fbe595955b633953817de525c23"
+  },
+  "guest": {
+    "uptime_seconds": 0.319963,
+    "dispatch_marker_seen": false,
+    "correctness": "not_run",
+    "target_cycles": null,
+    "clean_benchmark_shutdown": false,
+    "panic": "illegal instruction",
+    "pid": 51,
+    "comm": "mkdir",
+    "symbol": "vfs_statx",
+    "symbol_offset": "0x4e",
+    "scause": 2,
+    "sepc": "0xffffffff801c4e50",
+    "stval": "0x67110007",
+    "sstatus": "0x0000000200000120",
+    "vs_state": "Off",
+    "saved_a4": "0xffffffffd8814f2800"
+  },
+  "kernel_binding": {
+    "debug_elf_sha256": "101183a5d06b1768b81aa9cd288b45f120c02e5d5d0ac98893b98fff1ea49fbf",
+    "debug_elf_build_id": "25ed3bed30b4a98022286f161bca7e129cbb765c",
+    "accepted_kernel_code_binding": "allocated ELF code sections were compared with the accepted bootbinary Linux payload; zero mismatches",
+    "branch_address": "0xffffffff801c4e4e",
+    "branch_bytes": "63 54 07 00",
+    "branch_decode": "bge a4,zero,+8",
+    "fallthrough_if_not_taken": "0xffffffff801c4e52",
+    "target_if_taken": "0xffffffff801c4e56",
+    "reported_epc_is_branch_second_halfword": true,
+    "bytes_at_reported_epc": "07 00 11 67",
+    "trap_word_decode_if_fetched": "unordered indexed four-field vector load, vluxseg4ei8.v"
+  },
+  "interpretation": {
+    "hypothesis": "incorrect instruction-length/RVC metadata or redirect/next-PC state can explain entry at the second halfword of a 32-bit branch",
+    "branch_was_dynamic_predecessor": "unknown",
+    "runtime_fetched_bytes_independently_observed": false,
+    "root_cause_established": false,
+    "rtl_bug_established": false,
+    "limits": [
+      "Saved a4 is consistent with the BGE being not taken only if that branch was dynamically executed immediately before the reported EPC.",
+      "The static kernel image and stval agree, but there is no runtime fetch or frontend history proving the hart fetched those bytes at that PC.",
+      "VS Off explains an illegal-instruction trap after execution reaches the vector encoding; it does not explain the control-flow change.",
+      "This is not a DIV/REM or VLS benchmark correctness/performance result."
+    ]
+  },
+  "private_evidence": {
+    "archive_directory": "research-vls-v2-pilot-failure-20261202",
+    "evidence_index_sha256": "92dd928a2e2f071038e16bd88d782d35d18c63a1c0076253eaac3b8cdc6c34b2",
+    "manager_uart_sha256": "ee265808f3fbb5894da095371ab2417787fb6849fe1d342e7f8f01124537cc92",
+    "watchdog_uart_sha256": "0596abb4b7677ab24edc3744c1de7547b8d9bff3b52e503df78ee445b814f4a3",
+    "watchdog_failure_sha256": "1ab60fb782ef84c33f64b102432857b11d728d4f2de18452e3edcbfd64cea671",
+    "postflight_sha256": "da02b07593a832cc3051ea8b0e7742b4c0dce7a08a4405368651759b391a988a"
+  }
+}

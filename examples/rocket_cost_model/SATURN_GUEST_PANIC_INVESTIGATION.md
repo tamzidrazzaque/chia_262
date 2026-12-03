@@ -1,9 +1,73 @@
 # Saturn guest Linux kernel-panic investigation
 
-**Status: active; initiating fault not identified.** This report separates
+**Status: active; initiating fault not identified.** The strongest current
+cross-case hypothesis is incorrect instruction-length/next-PC or redirect
+state placing execution at the second halfword of a 32-bit branch. This is a
+specific, testable hypothesis supported by two independently bound kernel
+sites, not an established cause or RTL diagnosis. This report separates
 guest boot failures from compiler-workload outcomes. Raw UART, manager logs,
 images and task receipts stay private on the manager/scratch; only sanitized
 findings and hashes belong here.
+
+## December 3 recovery: VLS sample-1 panic at a second kernel site
+
+The previously staged r5 arithmetic VLS pair was dispatched once on worker 2;
+it is consumed and must not be retried. Infrasetup completed against the
+accepted bootbinary, but Linux panicked at guest uptime 0.319963 s, before the
+workload-init marker. PID 51 (`mkdir`) trapped in `vfs_statx+0x4e` with cause 2,
+`sepc=ffffffff801c4e50`, `stval=0x67110007`, and
+`sstatus=0x0000000200000120` (VS Off). It produced no correctness results or
+benchmark timing. The manager return code 0 reflects guarded cleanup; it is
+not a successful benchmark completion. The exact attempt is bound by:
+
+- stage `arithmetic-autovec-boundary-cycle-v2-fresh-20261202-001`, sample 1;
+- workload ID `arithmetic-autovec-boundary-cycle-v2`;
+- stage-plan SHA-256 `003f9a2f262de4bf48e1800971a9822f68bc7d383c0a2e28a79d456a60736d50`;
+- image ID `5f675ed8800c27c3e965e14ea98222dd5aee07cb34bb29246708631163c7150e`;
+- rootfs SHA-256 `10ddb2afdda3c434acd1815cdc2bff9b6def7154a058beff69229788012d3e74`;
+- accepted bootbinary SHA-256 `dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`;
+- parent/candidate ELF SHA-256 `f527a62c54ba08382583d308416fb73efa3ada8196cb0c90247614d03b4b1ef2` / `a356946231e2844be21ca10e073663ff2d9d2fbe595955b633953817de525c23`;
+- plan, image, completion, watchdog, UART and postflight copies are privately
+  preserved under `/scratch/trazzaque/Corey/research-vls-v2-pilot-failure-20261202/`;
+  the private evidence-index SHA-256 is
+  `92dd928a2e2f071038e16bd88d782d35d18c63a1c0076253eaac3b8cdc6c34b2`.
+
+The UART register dump gives `a4=ffffffffd8814f2800`, a negative signed RV64
+value. The debug ELF is
+`/scratch/trazzaque/Corey/research-tracerv-smoke-20261203/br-base-bin-dwarf`,
+SHA-256 `101183a5d06b1768b81aa9cd288b45f120c02e5d5d0ac98893b98fff1ea49fbf`,
+Build ID `25ed3bed30b4a98022286f161bca7e129cbb765c`. The separate provenance
+check bound its allocated code sections to the accepted bootbinary. At
+`vfs_statx+0x4c`, the instruction bytes are `63 54 07 00`, a 32-bit
+`bge a4,zero,+8`; its target is `+0x54`, while a not-taken sequential path
+should continue at `+0x50`. The reported EPC is `+0x4e`, the second halfword
+of that branch. If this branch was the dynamic predecessor, the negative `a4`
+makes the branch not taken, so neither the taken target nor ordinary
+fallthrough reaches `+0x4e`. Bytes beginning at the reported EPC are
+`07 00 11 67`, matching `stval=0x67110007`; this decodes as an unordered
+indexed four-field vector load (`vluxseg4ei8.v`) if those are the fetched
+bits. With VS Off, executing that vector instruction in S-mode explains the
+illegal-instruction trap once the hart is at the EPC.
+
+This is a second site and process from the `kernfs_get_inode+0xa8` failures
+during `find`/`mdev`. It strengthens the branch-interior/length-state
+hypothesis, but does not reveal the dynamic predecessor, prove which bits
+were fetched at runtime, or identify the initiating redirect/fetch event.
+`a4` may have been unrelated if the BGE was not dynamically executed. The
+accepted kernel source carries a decoded instruction's `rvc` metadata into
+pipeline registers and uses it to choose between sequential `pc+2` and
+`pc+4`; stale or incorrect length metadata could therefore produce a
+two-byte next-PC error. That source-level possibility is not evidence that
+this state was wrong in the failed run. TraceRV's prior capture failed its
+strict expected-PC sequence (1/13), so it supplies no dynamic predecessor
+evidence. Do not change or relax that trace result to make this hypothesis
+appear confirmed.
+
+Worker 2 passed idle postflight after the exact task was stopped. The later
+read-only preflight on both workers passed (worker 1 idle with about 3.36 GB
+free; worker 2 idle with about 33.18 GB free); these are availability checks,
+not a new dispatch authorization. Worker 1 is too space-constrained for a
+large guest transfer at this checkpoint.
 
 ## Current two-worker comparison
 
@@ -238,7 +302,7 @@ ELF/debug provenance.
 
 | Case | Reported fault |
 |---|---|
-| VLS role sample 1 | Guest completed infrasetup, then panicked before the workload-dispatch marker using accepted bootbinary `dbdf30ca…` and rootfs `10ddb2af…`; UART receipt SHA-256 `ee265808…`. The sanitized receipt does not expose scause/sepc/stval, trap word, process, or call trace, so do not assume it is the same signature as s116/current worker1. VLS sample 0 is separate: it failed before guest launch because the descriptor and FireSim task used different source roots. |
+| VLS role sample 1 | Guest completed infrasetup, then panicked before workload dispatch: PID 51 `mkdir`, `vfs_statx+0x4e`, cause 2, EPC `ffffffff801c4e50`, `stval=0x67110007`, VS Off, guest uptime 0.319963 s. Bootbinary SHA `dbdf30ca…`, rootfs SHA `10ddb2af…`; private UART SHA `0596abb4…`. The bound ELF has a 32-bit `bge a4,zero,+8` beginning at EPC-2; saved `a4` is negative, so if this was the dynamic predecessor, correct fallthrough is EPC+2 (`vfs_statx+0x50`), not the recorded EPC. This is consistent with a branch+2 control-flow/length anomaly but does not establish the predecessor or cause. VLS sample 0 is separate: it failed before guest launch because the descriptor and FireSim task used different source roots. |
 | TSVC s116 sample/retry | Two distinct rootfs overlays (`1c908cb4…`, `680a172e…`) over base rootfs `593aacae…`, accepted bootbinary `dbdf30ca…`; both panicked before dispatch. The current coordinator record says retry-03 matches the worker1 tuple (`cause=2`, EPC `ffffffff80232224`, stval `0x85260207`, PID 81 `find`), but the first sample has no exact trap tuple in the sanitized inventory. |
 | MCF role 3.2 / retry | `kobject_get+0x30`, EPC `ffffffff8078cc5a`, trap `0x60e20207`, cause 2; decodes as reserved unit-stride vector segment-load subencoding (lumop=14); EPC was recorded two bytes into a 32-bit branch in an unbound kernel disassembly. |
 | NAB stock-vector qualification | `vfs_statx`, EPC `ffffffff801c4e50`, trap `0x67110007`, cause 2; decodes as `vluxseg4ei8.v` if fetched, with EPC recorded at a halfword offset in an unbound kernel disassembly. |

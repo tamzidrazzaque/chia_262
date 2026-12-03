@@ -124,3 +124,27 @@ explain this run's outcome, though ext4 layout and boot/runtime state remain
 uncontrolled. This repeats the trap signature, not an RTL diagnosis or proof of
 intrinsic nondeterminism. The exact attempt and file-level comparison are recorded in
 [`int-divrem-v2-repeat-20261203.md`](hardware_review/int-divrem-v2-repeat-20261203.md).
+
+## Recovered VLS sample-1 evidence (2026-12-03)
+
+The consumed mode-aware VLS sample 1 did reach Linux, then panicked before
+workload dispatch. Its accepted-bootbinary-bound kernel dump records PID 51
+(`mkdir`) at `vfs_statx+0x4e` (`EPC=ffffffff801c4e50`), cause 2,
+`stval=0x67110007`, and VS Off. At `vfs_statx+0x4c`, the bound bytes decode
+to 32-bit `bge a4,zero,+8`. Saved `a4=ffffffffd8814f2800` is negative, so if
+that branch is the dynamic predecessor, the normal not-taken next PC is
+`+0x50`, while the observed EPC is the second halfword at `+0x4e`; the taken
+target is `+0x54`. The word at `+0x4e` matches the reported trap value and is
+an indexed segmented vector-load encoding if fetched there. VS Off explains
+the exception once at that PC, not how the PC was reached.
+
+This is a separate kernel site from the repeated `kernfs_get_inode+0xa8`
+signature. Together they support a branch-interior / instruction-length or
+redirect-state hypothesis more strongly than either alone, but both lack
+dynamic predecessor and frontend/fetch evidence. The TraceRV transport smoke
+failed its strict expected-PC sequence, so it cannot resolve that gap. Do not
+claim an RTL cause or use this failed guest as cost-model evidence. Exact
+identities, hashes and caveats are in
+[`SATURN_GUEST_PANIC_INVESTIGATION.md`](SATURN_GUEST_PANIC_INVESTIGATION.md)
+and the sanitized
+[`vls-v2-boot-panic-20261202.json`](characterization/vls-v2-boot-panic-20261202.json).

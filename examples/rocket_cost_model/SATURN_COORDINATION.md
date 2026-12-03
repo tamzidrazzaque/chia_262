@@ -8,56 +8,60 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Current continuation checkpoint (Dec 3, 2026, 06:36 UTC)
+### Current continuation checkpoint (Dec 3, 2026, 07:15 UTC)
 
 - Canonical worktree is `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, pushed HEAD
-  `dfb647a2446faf37a9785e260f0a25c8b43b324d`; working tree was clean after
-  push. The TraceRV contract/parser implementation and exact descriptor
-  admission are committed. All 32 generic-C lane tests pass.
-- TraceRV's one accepted-platform guest booted and shut down, but strict retired
-  PC validation failed with only 1/13 expected PCs. Independent review confirms
-  the ELF-derived path and selector-2 PC trigger bounds are coherent; do not
-  weaken the parser or repeat the consumed stage. Exact trace evidence remains
-  in `hardware_review/characterization/tracerv-transport-smoke-20261203.json`.
-  The trace does not diagnose the boot panic or certify target-cycle semantics.
-- A new sample-002 DIV/REM v2 guest reused the frozen bundle (manifest SHA
-  `089455fc…a07308f`) and built only a named workload rootfs over the accepted
-  base/bootbinary. Trigger-helper hashes remained unchanged and `make` reported
-  no work. The guest panicked in `S10mdev` before runner launch. No correctness
-  or target-cycle rows exist; the manager's return code 0 followed reviewed
-  cleanup, while result sync returned 23 because no runner result directory
-  existed. The attempt is documented in
-  [`int-divrem-v2-repeat-20261203.md`](hardware_review/int-divrem-v2-repeat-20261203.md).
-- The new UART repeats the trap tuple (cause 2, EPC
-  `ffffffff80232224`, `kernfs_get_inode+0xa8`, instruction `0x85260207`,
-  SSTATUS `0x0000000200000120`, VS Off); saved a4=0 means the preceding bound
-  branch's expected fallthrough is `+0xaa`, not the trapped `+0xa8`. This
-  is inconsistent with the `+0xa6` branch path if that branch was the
-  dynamic predecessor; its predecessor is unobserved, so no initiating event
-  or RTL cause is established. A 2,141-entry read-only rootfs comparison
-  across current failure, prior worker2 success, and prior worker1 failure
-  found only the generated run identity and stage-identity files differ; the
-  startup, BusyBox, and bundle contents match. This rules out differences in these hashed file contents, but not ext4
-  layout or boot/runtime state.
-- Both workers passed fresh idle postflight after cleanup: worker1 receipt
-  `e0bb867b…`, about 3.36 GB free; worker2 receipt `a130eedf…`, about
-  33.17 GB free. No tasks are active. Full UART, manager receipts and rootfs
-  manifests remain in private scratch; evidence-manifest SHA is
-  `8e0dff88…e4af4aa0`.
-- The previous successful DIV/REM v2 sample remains exploratory within-boot
-  feedback; this repeat contributes no performance evidence and selects no
-  coefficient. CHIA review says the outcome weighs against worker-only failure
-  but does not prove nondeterminism. Its manual feedback is preserved in
-  `hardware_review/characterization/int-divrem-element4-followup-20261202/sample-002-evaluation.json`
-  so a later proposal sees this failure as “unmeasured,” not as a result to
-  optimize around. The TraceRV review found no parser change warranted. A
-  third review agent could not access the code host and made no hardware claims.
-- Do not dispatch another DIV/REM, TraceRV, s116, s2102, or stride-176 run as a
-  routine retry. Continue local GCC reachability/codegen work and the CHIA
-  structural proposal workflow while developing a concrete, falsifiable boot
-  discriminator. Any future hardware action requires a fresh formal preflight,
-  exact worker lease, intact accepted components, and explicit evidence gates.
+  `3ec946487851422cbf545e08cf96e2b210ac7aca` before this checkpoint. The
+  TraceRV fixed contract/parser is committed and its generic-C test suite
+  passed 32/32. TraceRV guest execution itself completed, but strict retired-PC
+  validation found only 1/13 expected PCs; do not weaken or repeat that
+  consumed trace stage.
+- DIV/REM v2 sample 1 remains exploratory successful target feedback (N=8
+  role set); sample 002 panicked in Linux startup before workload launch and
+  has no valid performance rows. No coefficient change is justified. Preserve
+  that distinction and keep DIV/REM retries paused pending a discriminating
+  measurement/control hypothesis.
+- Recovered the consumed VLS v2 sample-1 guest failure. It completed image
+  construction/infrasetup but panicked before workload dispatch at
+  `vfs_statx+0x4e` (PID 51 `mkdir`, cause 2, EPC
+  `ffffffff801c4e50`, `stval=0x67110007`, VS Off). The exact branch bytes at
+  EPC-2 decode as `bge a4,zero,+8`; saved a4 is negative. If that branch was
+  the dynamic predecessor, neither its not-taken `+0x50` fallthrough nor its
+  taken `+0x54` target reaches the observed `+0x4e` EPC. This second bound
+  branch-interior site strengthens, but does not prove, the stale RVC/next-PC
+  or redirect hypothesis. No workload correctness or cycles were produced;
+  stage is consumed. See the updated panic report and
+  [`vls-v2-boot-panic-20261202.json`](hardware_review/characterization/vls-v2-boot-panic-20261202.json).
+- TraceRV still does not expose the dynamic predecessor: its expected-PC
+  contract failed, so do not call it panic evidence. No RTL root cause is
+  established, and panic analysis is not a prerequisite for independent
+  compiler/kernels work.
+- Fresh formal read-only preflight passed both workers at 07:14 UTC using the
+  current checked-in acceptance/verifier modules and exact retained generated
+  descriptor IDs. Worker 1 is idle with 3,363,524,608 bytes free; worker 2 is
+  idle with 33,179,136,000 bytes free. Receipt SHA-256s are `8bebef54…cf75f0`
+  and `48730fcd…b30305e`. Accepted AGFI, driver, shell and SDK matched; no
+  lease remained. The preflight package/receipts are under the manager's
+  private `/tmp/saturn-readonly-preflight-20261203-0705/`; no worker task,
+  image, platform artifact, or accepted hardware component changed.
+- A correctness-ready TSVC `s31111` generic-C bundle is already prepared at
+  `/scratch/trazzaque/Corey/s31111-generic-c-intake-v1/`; its manifest hash
+  exactly matches the fixed contract, and the validator verified its admitted
+  files. The five logical roles pass the existing QEMU oracle; Saturn and
+  explicit-intrinsic selectors share an ELF, leaving four unique binaries.
+  There is no target result yet. The older full FireMarshal TSVC path remains
+  blocked on a missing base artifact, but the generic-C path should be
+  evaluated as a fresh, unique stage only after its exact workload-only build
+  action graph and image guard are checked. Worker 2 is the practical target;
+  worker 1's current free space is too low for a large transfer.
+- Keep work parallel: continue local CHIA evidence-bound follow-up and cost
+  tracing while evaluating the s31111 generic-C stage. If stage construction
+  requests a protected/base/trigger rebuild, stop at the guard and move to a
+  different ready kernel rather than spending the campaign on infrastructure.
+  Future hardware jobs still require a fresh task-specific preflight, exact
+  lease, correctness gates, clean shutdown, and idle postflight. No coefficient
+  may be selected from a failed guest boot or a single unconfirmed sample.
 
 ### Previous continuation checkpoint (Dec 3, 2026, 05:50 UTC; superseded)
 
