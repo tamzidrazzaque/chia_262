@@ -1,5 +1,55 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 12:10 UTC)
+
+This checkpoint supersedes earlier Dec 3 snapshots below. The user authorized
+routine cleanup of verified obsolete worker staging copies, with unique
+evidence and accepted platform artifacts preserved.
+
+- Canonical worktree `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, HEAD `934ebe4c7`; clean before
+  this coordination edit.
+- **s114 sample 002 remains active on worker 2.** At 12:08:33 UTC the worker
+  heartbeat was `393482564370` target cycles / `6640` simulated seconds. The
+  manager still reports one live FireSim instance and one live simulation;
+  guest reached `S99run`, with no completion/result/cycle summary yet. Its
+  run has been active about 1h51m. The fixed contract runs only `s114` and
+  `s114_ref` for each of five roles (scalar, stock, request1, request3/issue3,
+  request3/issue4); the stage script and compiler flags were checked. Do not
+  duplicate or interrupt it while its target heartbeat advances.
+- **s2102 sample 002 remains active on worker 1.** At 12:08:33 UTC heartbeat
+  was `123650682587` target cycles / `2140` simulated seconds. Manager still
+  reports one live instance/simulation; guest reached `S99run`, with no
+  completion/result/cycle summary. Its run has been active about 36m. The
+  fixed script passes the `s2102` selector to both scalar-control and request0
+  ELFs. It has no declared manager timeout; do not ad hoc terminate it. Both
+  tasks are advancing and neither has reported a panic or correctness failure.
+- Worker 1 has about 18 GiB free (95% used); worker 2 about 25 GiB free (92%
+  used). A bounded read-only inventory found six generic-C rootfs images on
+  worker 1 and eleven on worker 2, each 1 GiB; two are the active images above.
+  Manager receipts map several older images to completed/incomplete s116,
+  DIV/REM, and stride176 stages. No files have been deleted. After the live
+  tasks finish and workers pass idle postflight, verify each candidate's exact
+  manager image receipt, raw evidence retention, worker image hash, and absence
+  of mount/loop references before removing only redundant worker copies under
+  the runtime lock. Preserve manager copies and receipts. The existing
+  `saturn_space.py` cleanup verifier is SPEC-specific, so do not use it blindly
+  on generic-C stages.
+- Existing CHIA tooling is available locally (`codex` on PATH; proposer model
+  configured as `gpt-6-sol`, high reasoning). Do not invoke another proposal
+  until current s114/s2102 outcomes are available; then require the next
+  proposal to assess prior predictions, cite DIV/REM and the new workload
+  measurements, and state a falsifiable next model/codegen hypothesis.
+- Agent delegation was attempted for CHIA-state and s2102-contract audits;
+  both agents could not start shell commands because the code-mode host
+  executable is missing. They made no changes. Continue with direct bounded
+  checks rather than repeatedly spawning blocked agents.
+- Next: monitor these same run handles, collect and validate full correctness,
+  target cycle and clean shutdown receipts, perform idle postflights, reclaim
+  verified obsolete worker copies, then feed the completed evidence into CHIA.
+  Use short, batched candidates for subsequent hardware iterations; retain
+  s114 and s2102's single-trial results as exploratory until repeated.
+
 ### Live execution checkpoint (Dec 3, 2026, 11:45 UTC)
 
 This is the newest verified worker state. Earlier Dec 3 snapshots below are
