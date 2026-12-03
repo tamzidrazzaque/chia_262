@@ -1,5 +1,56 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 21:07 UTC)
+
+Canonical branch `codex/saturn-cost-model-implementation` is at pushed commit
+`99452f3c9`. This records the direct-strided two-boot repeat and CHIA's
+evidence-informed follow-up; the focused generic-C suite passed 43 tests. Two
+additional read-only reviewers could not run because their code-mode host was
+missing; they made no changes and contacted no hardware.
+
+- **What the long TSVC records establish:** both s114 and s2102 UART logs show
+  Linux boot through `S99run` and FireMarshal's launch line. They contain no
+  runner/role marker, correctness output, cycle row, PASS, or clean shutdown.
+  The exact S99run command is `sh /root/saturn-generic-c/run.sh`. The archived
+  s114 runner placed `SATURN_GENERIC_C_BEGIN` only after result-directory
+  creation and an identity-file write; its absence could mean the script was
+  never entered or that it stalled in these initial filesystem operations.
+  Thus the records narrow the stall to the S99run-to-runner/setup boundary,
+  but do not establish whether the workload ELF ran or identify a root cause.
+  The growing simulator cycle count is not guest progress.
+- **Workload-size check:** bound s114 source builds with
+  `TSVC_ITERATIONS=10` and `LEN_2D=256`; its `BENCH_ITERS(200,256)` outer loop
+  clamps to one iteration, for 32,640 triangular body iterations per call.
+  This makes benchmark computation alone an implausible explanation for a
+  multi-hour wait if the selected function was reached. It remains a static
+  source bound, not evidence that the guest entered it. Raw UART and runner
+  hashes plus source hashes are in
+  [`tsvc-timeout-guest-progress-followup-20261203.json`](hardware_review/characterization/tsvc-timeout-guest-progress-followup-20261203.json).
+- **Runner observability change:** the generic-C `SATURN_GENERIC_C_BEGIN`
+  marker now prints before `test`, `mkdir`, or any guest filesystem write. The
+  existing role begin/end and optional 60-second CPU-tick markers remain. This
+  creates distinct observations for FireMarshal launch, shell-script entry,
+  runner/probe setup, role invocation and role CPU-time advancement. CPU ticks
+  still do not prove loop iterations, and instrumented runs remain diagnostic
+  only. Local generic-C tests pass 43/43; the marker change is not yet present
+  in an image or target run.
+- **Hardware status:** the two latest direct-strided stage directories have
+  terminal completion receipts, and the bounded recent-stage inventory showed
+  no newer generic-C stage. Those are saved receipts, not a live worker
+  preflight. Obtain a fresh per-worker formal preflight immediately before
+  staging/dispatch.
+  Worker1/worker2 have not yet been freshly re-admitted during this checkpoint.
+- **Next experiments:** after pushing the runner change, use the generic-C
+  lane for (1) one instrumented s114 diagnostic with a 900-second exact-task
+  watchdog, role markers, and 60-second guest CPU ticks, and (2) a fresh
+  reduction-v2 repeat on the other worker to add a second hardware mechanism.
+  Build/infrasetup sequentially to avoid overlapping large image syncs; dispatch
+  concurrently only after both images verify and each worker's fresh preflight
+  passes. Preserve any no-marker/partial-output outcomes and stop only through
+  the reviewed exact-task cleanup. Do not retry s2102 or interpret diagnostic
+  cycles as performance. Follow with short held-out memory/arithmetic screens
+  and feed correctness/codegen/timing back into CHIA.
+
 ### Live execution checkpoint (Dec 3, 2026, 20:53 UTC)
 
 Canonical branch is `codex/saturn-cost-model-implementation`; previous pushed

@@ -1199,12 +1199,16 @@ def _runner(identity: dict) -> str:
             or (progress_interval != 0 and not 30 <= progress_interval <= 600)):
         raise ValueError("diagnostic progress interval must be 0 or 30..600 seconds")
     lines = ["#!/bin/sh", "set -eu", f"ROOT={WORKLOAD_ROOT}", 'RESULT="$ROOT/result"',
-             'test ! -e "$RESULT"', 'mkdir -p "$RESULT/variants" "$ROOT/work"',
-             "printf '%s\\n' " + shlex.quote(json.dumps(identity, sort_keys=True))
-             + ' > "$RESULT/identity.json"',
+             # Emit runner entry before the first guest filesystem operation.
+             # Older timeout UARTs stopped at the S99run launch line; placing
+             # this marker after mkdir/identity writes could not distinguish
+             # a pre-entry delay from a guest setup stall.
              "printf 'SATURN_GENERIC_C_BEGIN|workload=%s|sample=%s|nonce=%s\\n' "
              + " ".join(shlex.quote(str(identity.get(key, "")))
                        for key in ("workload_id", "sample", "nonce")),
+             'test ! -e "$RESULT"', 'mkdir -p "$RESULT/variants" "$ROOT/work"',
+             "printf '%s\\n' " + shlex.quote(json.dumps(identity, sort_keys=True))
+             + ' > "$RESULT/identity.json"',
              'cat /proc/cpuinfo > "$RESULT/cpuinfo.txt"',
              'uname -a > "$RESULT/uname.txt"',
              'sha256sum "$ROOT/rvv-probe" > "$RESULT/probe.sha256"',

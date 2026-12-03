@@ -1,6 +1,6 @@
 {
   "schema": "saturn-tsvc-guest-progress-followup-v1",
-  "recorded_at_utc": "2026-12-03T20:53:00Z",
+  "recorded_at_utc": "2026-12-03T21:07:00Z",
   "historical_timeout_record": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json",
   "historical_record_sha256": "951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0",
   "historical_observation": {
@@ -10,6 +10,25 @@
     "target_cycle_interpretation": "Simulator target-cycle advancement establishes simulator activity only; it does not show that a guest process entered the benchmark or made loop progress.",
     "outcome": "unknown; no timing, correctness, or compiler feedback may be inferred.",
     "root_cause": "unresolved; the historical attempt records do not identify which guest/startup stage consumed the time."
+  },
+  "guest_uart_and_runner_audit": {
+    "s114_uart_sha256": "736ad6df48f87e530d5b15e68fca13e1ba09d68ebcfb030948b692f1dffc8b9b",
+    "s2102_uart_sha256": "f0d3100eea1836942f1780f3d1b589c11bf563d4a46aa3686a7febc2de05a98b",
+    "both_uart_end_state": "Linux boot reaches /etc/init.d/S99run and prints the FireMarshal launch line; no guest runner marker follows in the captured UART.",
+    "workload_command": "sh /root/saturn-generic-c/run.sh",
+    "s114_stage_runner_sha256": "b78979c83c43b94583618c70b9bcd8a6707a469f7300a2256e1f84cb21856305",
+    "s2102_stage_runner_sha256": "029dc803123fb955ba9cbd467167962629e66fc186bf6d5582b2a63bb7a20473",
+    "old_marker_position": "SATURN_GENERIC_C_BEGIN was emitted only after test/mkdir of the result and work directories and writing result/identity.json. Its absence therefore cannot distinguish failure to enter run.sh from a stall in those initial guest filesystem operations.",
+    "s114_static_work_bound": {
+      "source_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+      "common_header_sha256": "1828dcd43a2b13b4670d4c6f0e35e4e25e487f19f2898724a604b6628a13750f",
+      "kernel_source_sha256": "b85f0de46fb87cde43b73b186e9477fa6e2d77b93f4045d4bdd04129c64c2de5",
+      "configured_iterations": 10,
+      "expression": "BENCH_ITERS(200, LEN_2D), with LEN_2D=256",
+      "outer_loop_count": 1,
+      "body_iteration_count_per_s114_call": 32640,
+      "interpretation": "The selected s114 body is small under this diagnostic build's iteration macro. If execution reached the workload, workload size alone is not a plausible explanation for a multi-hour runtime; this static bound does not prove guest entry or exclude startup, filesystem, simulator, or runtime faults."
+    }
   },
   "new_marker_path_demonstration": {
     "workload": "direct-strided-boundary-v1 short C batch, not TSVC s114/s2102",
@@ -42,7 +61,7 @@
     "mode": "progress_interval_seconds=60; diagnostic only, never performance data",
     "hard_cap_seconds": 900,
     "decision_rules": [
-      "No runner marker: classify as pre-run/guest-handoff or UART-path failure; preserve evidence, do not use simulator cycles to claim execution.",
+      "No early runner-entry marker: classify as pre-run/guest-handoff or UART-path failure; preserve evidence, do not use simulator cycles to claim execution.",
       "Runner entry and role begin plus increasing guest CPU ticks: guest process is executing; no role end by the cap means bounded workload-timeout evidence, not an RTL diagnosis.",
       "Role begin with flat ticks: investigate guest scheduling/blocking using preserved guest state; do not infer from FireSim heartbeat.",
       "Role end, oracle, and shutdown: workload completed; run performance evaluation separately without tick instrumentation."

@@ -523,6 +523,10 @@ class GenericCLaneTests(unittest.TestCase):
             ["sh", "-n"], input=script, text=True, capture_output=True, check=False)
         self.assertEqual(subprocess_result.returncode, 0, subprocess_result.stderr)
         self.assertIn("SATURN_GENERIC_C_BEGIN|workload=%s|sample=%s|nonce=%s", script)
+        self.assertLess(script.index("SATURN_GENERIC_C_BEGIN|"),
+                        script.index('test ! -e "$RESULT"'))
+        self.assertLess(script.index("SATURN_GENERIC_C_BEGIN|"),
+                        script.index('mkdir -p "$RESULT/variants" "$ROOT/work"'))
         self.assertIn("SATURN_GENERIC_C_PROBE_PASS|sha=%s", script)
         self.assertEqual(script.count("SATURN_ROLE_BEGIN|"), 2)
         self.assertEqual(script.count("SATURN_ROLE_END|"), 2)
