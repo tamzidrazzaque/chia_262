@@ -1,80 +1,75 @@
 # Saturn cost-model coordination
 
-### Live execution checkpoint (Dec 3, 2026, 15:08 UTC)
+### Live execution checkpoint (Dec 3, 2026, 15:28 UTC)
 
 This checkpoint records the same two active FireSim tasks; neither was
 restarted, duplicated, or stopped. The canonical worktree is
-`/tmp/saturn-canonical`, branch `codex/saturn-cost-model-implementation`, at
-`620f97a47` before this documentation update. Only this coordination file has
-an uncommitted research-state update.
+`/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`, at `b26e51a72` before this
+documentation update. The worktree was clean at inspection.
 
 - **s114 issue-boundary sample 002, worker 2:** manager adapter PID 3972216
-  and worker FireSim PID 1414661 remain active. At 15:06 UTC elapsed time was
-  4h57m; FireSim was runnable at 99.9% CPU. Its heartbeat advanced from
-  `954732191606` cycles / `15996` simulated seconds at 14:44 to
-  `1064435208466` / `17825` at 15:06. The manager still reports one
-  simulation running. There is no final output, correctness receipt, cycle
-  summary, or clean-shutdown receipt. The guest reached `S99run`; run output
-  is redirected to the guest filesystem. This establishes simulator
-  progress, not workload completion or correctness.
+  and worker FireSim PID 1414661 remain active. At 15:26 UTC elapsed time was
+  5h09m; FireSim remained runnable at 99.9% CPU. The manager reports one
+  simulation running. Its `runworkload.started.json` binds image `8ae1b947…`,
+  workload `tsvc-s114-direct-strided-cycle-v1`, sample 2, plan SHA-256
+  `f45dc2d2…`, and preflight SHA-256 `d457e653…`. No completion,
+  guest-validation, cycle-summary, postflight, or clean-shutdown receipt is
+  present. The guest reached `S99run`; output is redirected to its guest
+  filesystem. This establishes active simulator progress, not workload
+  completion or correctness.
 - **s2102 request-cost sample 002, worker 1:** manager adapter PID 3992254 and
-  worker FireSim PID 931078 remain active. At 15:06 UTC elapsed time was
-  3h42m; FireSim was runnable at 99.9% CPU. Its heartbeat advanced from
-  `684871503102` cycles / `11496` simulated seconds at 14:44 to
-  `794376583060` / `13322` at 15:06. The manager still reports one simulation
-  running; there are no result/cycle or clean-shutdown receipts. Both role
-  invocations remain bound to the `s2102` selector and custom seed 17. Process
-  CPU and log growth are not correctness or timing evidence.
-- Worker disk availability is now about 23 GiB free on worker 1 (93% used)
-  and 25 GiB free on worker 2 (92% used). Before the cleanup below, a bounded
-  inventory found 36 top-level guest images under worker 1 `sim_slot_0` and 49
-  under worker 2; the `rsyncdir` subdirectories occupied about 70.9 GB and
-  19.9 GB respectively.
-  The two current FireSim processes' working directories resolve to
-  `sim_slot_0`, and their command lines use the active stage image basenames
-  there. Additional `rsyncdir` cleanup requires the same exact stage/receipt,
-  content-hash and inactive-process checks used below. Preserve all active
-  images, unique manager evidence, and accepted platform artifacts.
-- **Worker-1 storage recovery completed.** Five completed 1-GiB generic-C
-  rootfs staging copies were matched to manager `image-receipt.json` records;
-  each receipt-bound manager rootfs and worker `rsyncdir` copy was SHA-256
-  verified. The copies removed were for image IDs `547734ff…`, `8683e46b…`,
-  `94bde4a9…`, `c879884b…`, and `cb34220b…` (the last is shared by stride176
-  samples 003–006). The active `cbac8d4c…` s2102 image was open by the only
-  FireSim process and excluded. Only the five `rsyncdir` copies were removed;
-  worker top-level copies, manager rootfs copies, all task receipts, and raw
-  evidence remain. Free space rose from 18,339,987,456 to 23,708,712,960 bytes
-  (5,368,725,504 bytes recovered). The private cleanup manifest is
-  `worker1-image-cleanup-20261203.json`, SHA-256
-  `628f0be92e67dbf9213f92dbea6fa6367a1eacc022627cc4ce00f068e4a43ba1`; it is
-  retained on the manager and scratch. No worker-2 files were changed.
+  worker FireSim PID 931078 remain active. At 15:26 UTC elapsed time was
+  3h54m; FireSim remained runnable at 99.9% CPU. The manager reports one
+  simulation running. Its `runworkload.started.json` binds image `cbac8d4c…`,
+  workload `tsvc-s2102-cycle-v1`, sample 2, plan SHA-256 `a2982d3e…`, and
+  preflight SHA-256 `0638973b…`. No completion, guest-validation,
+  cycle-summary, postflight, or clean-shutdown receipt is present. Both roles
+  remain bound to selector `s2102` and custom seed 17. Process CPU and log
+  growth are not correctness or timing evidence.
+- **Worker storage recovery completed on both workers.** A bounded inventory
+  found 36 top-level guest images under worker 1 `sim_slot_0` and 49 under
+  worker 2; their `rsyncdir` subdirectories occupied about 70.9 GB and 19.9 GB
+  before cleanup. On worker 1, five completed 1-GiB rootfs copies were matched
+  to stage/image receipts and retained manager copies by SHA-256, then removed
+  only from `rsyncdir`. On worker 2, three completed 1-GiB copies were
+  similarly receipt/hash-verified and removed only from `rsyncdir`. The
+  current active images and all top-level worker copies were excluded.
+  Worker 1 recovered 5,368,725,504 bytes; worker 2 recovered 3,221,237,760
+  bytes. Available space is now 23,700,168,704 bytes (93% used) on worker 1
+  and 29,810,622,464 bytes (91% used) on worker 2. Manifests are
+  `worker1-image-cleanup-20261203.json` (SHA-256
+  `628f0be92e67dbf9213f92dbea6fa6367a1eacc022627cc4ce00f068e4a43ba1`) and
+  `worker2-image-cleanup-20261203.json` (SHA-256
+  `ca5b6d0b0268049b074bdb9a490c55daf92fa8dab2f10dc592eef26eee63c19b`),
+  retained on the manager and scratch. No active task or accepted platform
+  artifact was modified.
 - **CHIA proposal runtime restored on scratch.** A small isolated Python 3.12
   environment is at
   `/scratch/trazzaque/Corey/chia-proposer-runtime-20261203`; it uses the
   previously recorded CHIA versions Ray 2.54.0, MCP 1.27.1, Pydantic 2.12.4,
   and FastAPI 0.121.0. With `PYTHONPATH=/scratch/trazzaque/chia_262`,
-  `chia.models.codex.CodexLLM` imports successfully and the proposer module's
-  CLI help resolves; host `codex-cli` is version 0.160.0. The authenticated
-  model-call path has not yet been exercised. No credential/session files
-  were read, copied, mounted, or modified. No new proposal was generated yet:
-  wait for the active workload
-  receipts, then require the proposal to assess the prior prediction and use
-  valid s114/s2102 results plus DIV/REM sample-003 evidence. The earlier
-  proposal-only record was measurement-only and cannot count as a model
-  improvement iteration.
-- Worker status and image inventory were obtained read-only. The only cleanup
-  was the five hash-verified worker-1 copies listed above; there was no workload
-  staging, hardware dispatch, or accepted-platform change.
-  The separate CHIA runtime recovery subagent could not inspect the host due
-  to its missing shell host; its attempt made no changes.
+  `chia.models.codex.CodexLLM` imports successfully and proposer CLI help
+  resolves; host `codex-cli` is version 0.160.0. The authenticated model-call
+  path has not yet been exercised. No credentials or session files were
+  inspected or modified, and no new proposal was generated. Once valid pilot
+  receipts arrive, require CHIA to assess its prior prediction using s114,
+  s2102, and DIV/REM sample-003 evidence. The earlier proposal-only record was
+  measurement-only and is not an optimization iteration.
+- Both active tasks and manager stage receipts were checked read-only after
+  cleanup. No new task, platform change, or dispatch occurred. Two
+  reasoning-only subagent reviews completed; they supplied evidence-validity
+  gates for the s114/s2102 interpretations and cleanup safeguards. Earlier
+  shell-dependent agent audits remain unavailable and changed no files.
 
 Next: continue polling the same task handles and manager status. Do not infer
-task progress from CPU alone. On completion, validate role correctness, cycle
-gates, outputs, and shutdown; preserve raw receipts privately; then perform
-fresh idle postflights. Reclaim receipt-verified obsolete worker copies before
-the next guest stage. Use CHIA for one evidence-bound proposal→implementation→
-measurement→feedback iteration, then prepare short, batched candidates across
-memory, reduction, arithmetic, and VLS/VLA while retaining a held-out set.
+workload progress from CPU or log growth alone. On completion, validate role
+correctness, cycle gates, outputs, and shutdown; preserve raw receipts
+privately; then perform fresh idle postflights. Keep both workers on their
+current pilots until terminal receipts, then use CHIA for an
+evidence-bound proposal→implementation→measurement→feedback iteration and
+prepare short, batched memory, reduction, arithmetic, and VLS/VLA candidates
+while retaining held-out workloads.
 
 #### Workload-size interpretation
 
