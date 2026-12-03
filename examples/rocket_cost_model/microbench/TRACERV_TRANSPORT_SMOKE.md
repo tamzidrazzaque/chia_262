@@ -62,9 +62,7 @@ The register-latency interpretation was reviewed in FireSim snapshot
 `302a23c5873d1f21889e799b2578c7d6285a1db510467989b8a8881c5137db70` matches
 the same file in both accepted `b7927ea` manager-side pinned FireSim roots.
 That establishes file-level identity for this trigger behavior, though the
-full AGFI build is not independently reconstructed. The target trace remains
-the runtime check; do not assume the sequence passes until a reviewed stage
-is admitted and measured.
+full AGFI build is not independently reconstructed.
 
 Pinned `tracerv.cc` format-0 test output consists of one ClockInfo header and
 then one 128-hex-character line per 512-bit token. Each line prints the eight
@@ -89,17 +87,48 @@ calling `validate_execution`; its trace SHA must be supplied as the
 `trace_capture` entry alongside the guest-result and UART hashes. No raw trace
 or manager hostname belongs in repository output.
 
-The exact workload ID is `tracerv-transport-smoke-v1`. A real generated
-FireMarshal descriptor name is produced by the reviewed stage plan as
-`saturn-generic-c-<24 hex digits>`; no descriptor has been generated or
-installed by this implementation. When staging is reviewed, source-status
-verification must admit **only that exact ID's descriptor JSON and README** via
-the existing `stage_workload_allowlist(workload_id, current_name)` path. Do not
-add a wildcard, retained-ID entry, or manager-side persistent allowlist edit.
+The exact workload ID is `tracerv-transport-smoke-v1`. Its reviewed stage
+generated descriptor `saturn-generic-c-2b6e21c4a28fc84a30102c2d`, which was
+installed as the exact stage's descriptor/README pair. The descriptor was
+bound to the verified image artifacts; no wildcard or persistent manager
+allowlist change was made.
 
-This smoke can establish that the collector preserves the known committed-PC
-sequence, including 16-bit instruction address increments and the return PC.
-It cannot identify the initiating cause of the prior interior-halfword panic;
+## First hardware pilot (December 3, 2026)
+
+One worker-2 run used the accepted AGFI/driver, the byte-verified accepted
+base rootfs and bootbinary, and a named workload image built through the
+reviewed guard. No FPGA, driver, compiler, base-image, or trigger-helper rebuild
+occurred. FireMarshal setup and the guest run returned successfully; UART
+reported `TRACERV_TRANSPORT_SMOKE=PASS`, then a clean power-down. The whole-boot
+counter was 3,793,015,382 cycles; this is not an application timing result.
+
+The raw capture contains 6,144 beats (792,688 bytes), including 5,715 fully
+zero-filled tail beats. Of 429 valid retired-PC records, only one expected
+probe PC (`0x100ea`) appeared; the other 12 PCs in the required trigger-bounded
+sequence were absent. The two forbidden taken-branch fallthrough PCs were not
+observed. The strict parser therefore rejects the trace. This is a failed
+transport-validation result even though the guest itself passed correctness
+and shut down cleanly. The sanitized result and hash-bound stage/platform
+identities are in
+[`tracerv-transport-smoke-20261203.json`](../hardware_review/characterization/tracerv-transport-smoke-20261203.json).
+The raw trace remains private at
+`/scratch/trazzaque/Corey/research-tracerv-smoke-20261203/TRACEFILE-C0`
+(SHA-256 `ad4117f8c695c1971fc005ae622d730fec8cb4dd12c66c6dedbba873e049a7b2`).
+
+The real capture exposed two parser assumptions, now corrected locally:
+FireSim's `ClockInfo::file_header()` can emit comma-joined clock-domain names,
+and the stream can contain zero-filled beats after the valid queue drains. The
+parser now accepts the actual header form and ignores only entirely zero beats
+for cycle monotonicity. It still requires the exact PC path and fails this
+capture for the missing sequence. All 32 generic-C lane tests pass with these
+changes. Do not retry based only on this result; first investigate selector-
+to-core mapping and the capture/collection path read-only, then state one
+falsifiable follow-up.
+
+This smoke was intended to establish that the collector preserves the known
+committed-PC sequence, including 16-bit instruction address increments and
+the return PC; the first target capture did not satisfy that contract. It
+cannot identify the initiating cause of the prior interior-halfword panic;
 the captured stream contains neither fetch PC nor instruction bits, branch
 resolution, redirects, kills, or replay state. It also does not prove that a
 32-bit BAR peek maps to a particular PCIS ARSIZE. Hardware dispatch requires

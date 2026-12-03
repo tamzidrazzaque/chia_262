@@ -919,12 +919,22 @@ class GenericCLaneTests(unittest.TestCase):
         for offset in range(0, len(pcs), 7):
             records.append(beat(100 + offset,
                                 [(1 << 63) | pc for pc in pcs[offset:offset + 7]]))
-        header = "# Clock Domain: tile, Relative Frequency: 1/1 of Base Clock"
+        # This is the exact multi-name form emitted by the pinned FireSim
+        # ClockInfo::file_header() for the single-core F2 target.
+        header = ("# Clock Domain: uart_clock,clock_1000.0MHz,harnessbinder_clock,"
+                  "reference, Relative Frequency: 1/1 of Base Clock")
         text = header + "\n" + "\n".join(records) + "\n"
         result = adapter.validate_tracerv_test_output(text, manifest)
         self.assertEqual(result["status"], "retired-pc-sequence-passed")
         self.assertEqual(result["valid_pc_count"], len(pcs))
         self.assertEqual(result["trace_sha256"], hashlib.sha256(text.encode()).hexdigest())
+        padded = header + "\n" + "\n".join(records + [beat(0, []), beat(0, [])]) + "\n"
+        padded_result = adapter.validate_tracerv_test_output(padded, manifest)
+        self.assertEqual(padded_result["status"], "retired-pc-sequence-passed")
+        self.assertEqual(padded_result["valid_pc_count"], len(pcs))
+        with self.assertRaisesRegex(ValueError, "clock-domain header"):
+            adapter.validate_tracerv_test_output(
+                text.replace("clock_1000.0MHz", "", 1), manifest)
 
         # Selector 2 registers the PC match and gates the stream with the old
         # registered state. The trigger-call instruction arms capture but is

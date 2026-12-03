@@ -495,8 +495,13 @@ def validate_tracerv_test_output(text: str, manifest: dict) -> dict:
     if "\r" in text or not text.endswith("\n"):
         raise ValueError("TracerV test output has noncanonical line framing")
     lines = text.splitlines()
+    # FireSim ClockInfo::file_header() prints the complete domain_name before
+    # its frequency separator. For the accepted TracerV bridge that name is a
+    # comma-joined list (for example,
+    # "uart_clock,clock_1000.0MHz,harnessbinder_clock,reference").
     if not lines or not re.fullmatch(
-            r"# Clock Domain: [^,\r\n]+, Relative Frequency: [0-9]+/[0-9]+ of Base Clock",
+            r"# Clock Domain: [^,\r\n]+(?:,[^,\r\n]+)*, Relative Frequency: "
+            r"[0-9]+/[0-9]+ of Base Clock",
             lines[0]):
         raise ValueError("TracerV clock-domain header is missing or malformed")
     if len(lines) < 2 or any(not re.fullmatch(r"[0-9a-fA-F]{128}", line)
@@ -508,10 +513,17 @@ def validate_tracerv_test_output(text: str, manifest: dict) -> dict:
         # bridge's little-endian beat: cycle counter followed by seven slots.
         words = list(reversed([int(line[i:i + 16], 16)
                                for i in range(0, 128, 16)]))
-        cycles.append(words[0])
+        beat_pcs = []
         for word in words[1:]:
             if word & (1 << 63):
-                pcs.append(word & ((1 << 63) - 1))
+                beat_pcs.append(word & ((1 << 63) - 1))
+        # The pinned stream reader writes whole 512-bit beats, including
+        # zero-filled tail slots after the hardware queue drains. Ignore only
+        # an entirely empty zero beat; retain nonzero cycle-only beats and any
+        # beat with a valid PC for monotonicity checks.
+        if words[0] != 0 or beat_pcs:
+            cycles.append(words[0])
+        pcs.extend(beat_pcs)
     if any(right < left for left, right in zip(cycles, cycles[1:])):
         raise ValueError("TracerV beat cycle counters moved backwards")
     symbols = trace["linked_symbol_addresses"]

@@ -1,0 +1,75 @@
+{
+  "schema": "saturn-tracerv-transport-pilot-v1",
+  "experiment": "tracerv-transport-smoke-v1",
+  "outcome": "guest-passed-trace-validation-failed",
+  "scope": "retired-PC collection transport only",
+  "source_revision": "c8553a51ac4b0439f1d0555f180a05adce937601",
+  "stage": {
+    "stage_name": "tracerv-transport-smoke-v1-worker2-sample-001",
+    "workload_descriptor_id": "saturn-generic-c-2b6e21c4a28fc84a30102c2d",
+    "image_id": "2b6e21c4a28fc84a30102c2d7c534df2faf320d8b0c34b261c77df3c9cabf49b",
+    "plan_sha256": "f8673bd28925ee5c02ce0025f817a1e33bb43873ea81e941770c4fe1217a7e67",
+    "runtime_config_sha256": "ede1a5d01f547f44554b36d740b3825793308635c80ff77fc929384ea785391e",
+    "image_receipt_sha256": "60cea4c795f5df5dda5bdb96a43645a8155e4bf75bddb7a8ecb5112899edb9b9",
+    "descriptor_artifacts_receipt_sha256": "25af6c45c6e1dffe54c17ae5412819ef35d97e31e113520833d933694be47918",
+    "descriptor_sha256_before_binding": "7808edd83500ad27e7886c22ca8c048023363cf8d63bd1e89db873c72ec158aa",
+    "descriptor_sha256_after_binding": "a7373d436d4ef3321cedf83c436769602cc18183756a31572dceb3721a9ea197",
+    "manifest_sha256": "fbcc5b76139a3f0ba034739e927c54f5f24bb47a4e5f4e1992ecf2653c9288ee",
+    "assembly_sha256": "8a534d0bf205249354f266d0fa5c632f71f03c1645960a0c716e36932a7ae84e",
+    "elf_sha256": "63db2d1f5e6f3ee21890529911f8b9a0c6aa619fa0de87e67fec4099491e1787",
+    "private_bundle_sha256": "09999a17f15f83cf805b49fcbf48070328f734abc5d295e986256edd052ae1cb"
+  },
+  "platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "firesim_commit": "b7927ea504c501194eaec3e993c415f2270170f8",
+    "firemarshal_commit": "21119e5ce922ff9302f0bc9d2d7349c77f7ac064",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "base_rootfs_sha256": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c",
+    "guest_rootfs_sha256": "858c942aec99aa41a4c35c1a49d8e19f36c2e26e0f7f83f1b1ce1fa6d1ae6482",
+    "protected_component_rebuilds": false
+  },
+  "execution": {
+    "worker": "worker2",
+    "firesim_run_log_id": "AD1Z3FB12A49APQH",
+    "start_epoch_seconds": 1796273570.22,
+    "finish_epoch_seconds": 1796273736.41,
+    "return_code": 0,
+    "attempts": 1,
+    "guest_marker": "TRACERV_TRANSPORT_SMOKE=PASS",
+    "whole_boot_cycles": 3793015382,
+    "whole_boot_cycles_are_workload_timing": false,
+    "clean_shutdown": true,
+    "worker2_postflight_idle": true,
+    "worker2_postflight_receipt_sha256": "851a6bbc06c942a0d24901100c4fc74c6e9ee09abbbf4f717ba68f9042ad3aaa",
+    "worker1_postflight_idle": true
+  },
+  "trace": {
+    "capture_sha256": "ad4117f8c695c1971fc005ae622d730fec8cb4dd12c66c6dedbba873e049a7b2",
+    "capture_bytes": 792688,
+    "private_capture_ref": "/scratch/trazzaque/Corey/research-tracerv-smoke-20261203/TRACEFILE-C0",
+    "header": "# Clock Domain: uart_clock,clock_1000.0MHz,harnessbinder_clock,reference, Relative Frequency: 1/1 of Base Clock",
+    "data_beats": 6144,
+    "zero_filled_beats": 5715,
+    "valid_retired_pc_records": 429,
+    "unique_retired_pc_values": 385,
+    "cycle_monotonic_after_empty_beats": true,
+    "expected_path_pc_count": 13,
+    "expected_path_pcs_observed": {
+      "0x100ea": 1
+    },
+    "expected_path_pcs_missing": [
+      "0x100e4", "0x100e6", "0x100ec", "0x100f0", "0x100f2", "0x100f4",
+      "0x100f6", "0x100f8", "0x100fa", "0x100fc", "0x100fe", "0x100b4"
+    ],
+    "forbidden_fallthrough_pcs_observed": [],
+    "strict_validation": "failed: captured retired-PC stream differs from exact trigger-bounded path",
+    "runtime_config_and_plusargs_matched_plan": true
+  },
+  "implementation_checkpoint": {
+    "parser_change": "accept comma-joined FireSim ClockInfo domain names and ignore only fully zero-filled empty tail beats for cycle monotonicity",
+    "focused_generic_c_tests": "32 passed",
+    "interpretation": "The guest correctness/shutdown gate passed, but the trace transport contract did not. This does not diagnose the prior kernel panic or establish a cause in the accepted hardware."
+  },
+  "next_step": "Read-only analysis of selector-to-core mapping and capture/collection path. Do not retry until a concrete, falsifiable transport hypothesis is established and reviewed."
+}

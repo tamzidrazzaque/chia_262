@@ -8,78 +8,66 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Current continuation checkpoint (Dec 3, 2026, 03:52 UTC)
+### Current continuation checkpoint (Dec 3, 2026, 05:11 UTC)
 
-- Canonical branch remains `codex/saturn-cost-model-implementation`, clean and
-  pushed at `769263ae4`. The DIV/REM-v2 target evidence, panic investigation,
-  and locally validated TraceRV transport implementation are committed. The
-  charter and plan remain the standing research/technical guidance.
-- The TraceRV smoke contract uses the registered selector-2 trigger correctly:
-  capture starts at the caller `jal` (`trace_call`, 0x100b0), which arms the
-  registered state and is omitted; the first expected retired instruction is
-  0x100e4. The return site 0x100b4 is included before capture disables. The
-  source-level trigger identity is bound by the exact `TracerVBridge.scala`
-  SHA in both accepted manager source roots; this is not a full AGFI source
-  reconstruction and validates retired-PC transport only, not fetch/redirect
-  causality or cycle-counter semantics.
-- Current local TraceRV source identities are manifest
-  `fbcc5b76139a3f0ba034739e927c54f5f24bb47a4e5f4e1992ecf2653c9288ee`,
-  assembly `8a534d0bf205249354f266d0fa5c632f71f03c1645960a0c716e36932a7ae84e`,
-  adapter `3a3a722cfabbe361c2a0353aacf3ee5a4baec43f25388f0079a79b7a21f0b314`,
-  and ELF `63db2d1f5e6f3ee21890529911f8b9a0c6aa619fa0de87e67fec4099491e1787`.
-  The revision-2 private bundle was intake-verified (archive SHA
-  `09999a17f15f83cf805b49fcbf48070328f734abc5d295e986256edd052ae1cb`).
-  Thirty-two generic-C lane tests and twelve structural-proposal tests pass.
-- A unique platform-bound TraceRV stage plan is present on the manager, state
-  `staged-only-not-constructed`: stage ID
-  `saturn-generic-c-2b6e21c4a28fc84a30102c2d`, image ID
-  `2b6e21c4a28fc84a30102c2d7c534df2faf320d8b0c34b261c77df3c9cabf49b`, plan
-  SHA `f8673bd28925ee5c02ce0025f817a1e33bb43873ea81e941770c4fe1217a7e67`.
-  Manifest, ELF and stage-runtime hashes match the values above and
-  `ede1a5d01f547f44554b36d740b3825793308635c80ff77fc929384ea785391e`.
-  `verify_stage()` passed. No descriptor is installed, no image exists, and
-  no hardware task was dispatched.
-- The first ad-hoc platform check passed only the new ID and correctly failed
-  closed on previously retained generic descriptors. The canonical adapter's
-  fixed `stage_workload_allowlist(workload_id, stage_id)` then passed source
-  verification and formal read-only preflight for worker 2. Receipt SHA is
-  `b46ce0bd3f1e9546659d31baad27ffc86fdb4eb44a392db40c5d52ea8a16746d` from
-  03:43:32 UTC; it is now stale for any task operation. A separate read-only
-  preflight passed worker 1 at 03:45 UTC. Both were idle with no lease; worker
-  2 had about 35 GiB free and worker 1 about 3.1 GiB. Refresh worker 2 directly
-  before any guarded task and worker 1 before any task bound to it.
-- The accepted base rootfs equals the existing FireMarshal `br-base.img`
-  byte-for-byte (SHA `593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c`);
-  accepted `br-base-bin` SHA remains
-  `dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`.
-  The stage requests only the named workload image over `br-base.json` at 1 GiB.
-  `make -q` on the base trigger directory returned 0, and all six host-init/
-  trigger hashes matched before and after. A prior successful generic-C build
-  used this same base recipe and built only its named image target after
-  calculating the already-present base dependency. Current TraceRV image
-  construction has **not** begun; verify the exact manager destination and
-  target/action log before proceeding, then stop if any protected/base target
-  would be rebuilt or any protected hash changes.
-- Both workers were freshly checked read-only during this continuation, but
-  their receipts have expired by this timestamp. No worker state changed. The
-  exact trace stage remains worker-2-bound; do not try to move it to worker 1.
-- The independent DIV/REM follow-up recommends no coefficient change yet.
-  If trace transport and a separate cycle-boundary check become reliable, the
-  next informative comparison is same-input parent/e3/e4 with controlled
-  operand-magnitude classes and balanced independent boots; hold out a distinct
-  trip count. The current one-boot N=8 ranking is preliminary, and N=256 remains
-  a partial group because the Saturn-scalar scale gate failed.
-- Immediate next steps: (1) refresh worker-2 preflight with the exact fixed
-  retained-ID helper; (2) install only this exact stage descriptor into its
-  pinned shared FireSim root, then verify only its descriptor/README appear;
-  (3) refresh source/platform checks and prove the workload-only FireMarshal
-  action path with accepted base/trigger hashes; (4) build and verify only the
-  named image; (5) fresh preflight and one trace-transport pilot; (6) preserve
-  raw trace privately, require parser/correctness/clean-shutdown/postflight,
-  and do not retry on failure. No trace run is yet authorized by a completed
-  image/admission receipt.
+- Canonical worktree is `/tmp/saturn-canonical` on
+  `codex/saturn-cost-model-implementation`, based on `c8553a51a`; the TraceRV
+  parser/tests, the sanitized hardware result, roadmap status and this checkpoint are the current uncommitted changes. No
+  other local worktree was used or reset. Read the charter and plan before
+  resuming. The live outcome report is
+  [`tracerv-transport-smoke-20261203.json`](hardware_review/characterization/tracerv-transport-smoke-20261203.json).
+- TraceRV smoke ran exactly once on worker 2 using the accepted AGFI
+  `agfi-012e92467d7d2149a`, accepted driver and bootbinary, and reviewed
+  workload-only image guard. Descriptor
+  `saturn-generic-c-2b6e21c4a28fc84a30102c2d` and its README were installed
+  for this exact stage. Guest marker passed, FireSim returned 0, UART showed
+  clean power-down, and no protected FPGA/driver/compiler/base/trigger
+  artifact was rebuilt. Image, plan, ELF, runtime, task-log, and trace hashes
+  plus platform identity are in the sanitized JSON report.
+- The TraceRV experiment **did not pass trace validation**. The private capture
+  has SHA `ad4117f8c695c1971fc005ae622d730fec8cb4dd12c66c6dedbba873e049a7b2`,
+  6,144 beats, 429 valid retired-PC records and 5,715 fully zero beats. Only
+  one of 13 expected PCs appeared; the other 12 were absent. The strict
+  validator correctly rejects the exact trigger-bounded sequence. The guest
+  PASS/clean-shutdown result proves the test program completed, not that the
+  trace path preserved the expected PC stream or that it explains the panic.
+  Raw trace remains private on scratch; no raw logs or host details belong in
+  Git. The independent trace-contract reviewer verified the same raw SHA,
+  framing and PC counts, agreed that strict rejection is correct, and found
+  that the stream alone cannot distinguish trigger/configuration mismatch
+  from capture/collection loss.
+- The real output showed the parser incorrectly rejected the pinned
+  multi-domain ClockInfo header and treated zero-filled queue-tail beats as
+  cycle samples. `adapter.py` now accepts comma-joined domain names and skips
+  only all-zero beats for monotonicity; it still rejects this trace for the
+  missing PC sequence. The focused generic-C lane suite passes 32/32 after
+  this correction. The transfer copy with an agent-banner prefix is not the
+  raw capture and must not be used.
+- Both workers passed read-only postflight after this single run: worker 2 is
+  idle/no reservation on the accepted platform (postflight receipt SHA
+  `851a6bbc06c942a0d24901100c4fc74c6e9ee09abbbf4f717ba68f9042ad3aaa`); worker
+  1 is also idle/no reservation (final postflight is preserved privately).
+  There is no task in progress. Do not retry TraceRV, s116, s2102, the consumed
+  DIV/REM stages, or the panic workload based solely on this result.
+- The kernel-panic finding remains bounded: worker1's S10mdev panic matches the
+  prior s116/MCF signature (`cause=2`, EPC `ffffffff80232224`, trap word
+  `0x85260207`, `kernfs_get_inode+0xa8`, PID 81 `find`, VS=Off). The bound
+  branch at `+0xa6` with saved `a4=0` predicts `+0xaa`, not `+0xa8`, if it was
+  the predecessor. This supports unexpected instruction-boundary/control-flow
+  state, but the initiating cause is unknown; the TraceRV capture did not
+  resolve it. Preserve this as unresolved; do not claim an RTL root cause.
+- DIV/REM v2 and the independent CHIA/assembly reviews remain as previously
+  recorded below: N=8 has a promising one-boot element4 scalarization result,
+  N=256 is partial after the scalar scale gate failed, and no coefficient is
+  selected. No cost-model change follows from this one pilot. After this
+  checkpoint, continue local GCC/CHIA proposal work and read-only TraceRV
+  selector/collector analysis in parallel; any next hardware run needs a
+  concrete transport hypothesis, distinct purpose, exact admitted stage, and
+  fresh preflight. Use the two workers only for independently admitted tasks.
 
-### Previous recovery checkpoint (Dec 3, 2026, 03:31 UTC)
+### Previous continuation checkpoint (Dec 3, 2026, 03:52 UTC; superseded)
+
+### Earlier recovery checkpoint (Dec 3, 2026, 03:31 UTC; historical)
 
 - Canonical source is `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, parent `32c518f0f`. This checkout
