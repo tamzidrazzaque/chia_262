@@ -276,9 +276,16 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
         raise ValueError('prior evaluation does not reference the selected proposal')
     if packet['prior_proposal_sha256'] != _sha256(prior_path):
         raise ValueError('prior evaluation proposal hash does not match the selected record')
-    if packet['patch_sha256'] != prior.get('intervention', {}).get('patch_sha256'):
+    prior_intervention = prior.get('intervention', {})
+    prior_patch = prior_intervention.get('patch_sha256')
+    measurement_only_prior = prior_intervention.get('kind') == 'measurement-only' \
+        and prior_patch is None
+    if packet['patch_sha256'] != prior_patch:
         raise ValueError('prior evaluation patch hash does not match the selected proposal')
-    for field in ('prior_proposal_sha256', 'patch_sha256', 'compiler_sha256', 'build_sha256'):
+    digest_fields = ('prior_proposal_sha256', 'compiler_sha256', 'build_sha256')
+    if not measurement_only_prior:
+        digest_fields += ('patch_sha256',)
+    for field in digest_fields:
         if not isinstance(packet[field], str) or re.fullmatch(r'[a-f0-9]{64}', packet[field]) is None:
             raise ValueError(f'prior evaluation {field} must be a SHA-256 digest')
     trace = packet['gcc_trace']
@@ -672,8 +679,13 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
     else:
         seed_path = seed_path.resolve()
         seed = load_record(seed_path)
-        if seed.get('intervention', {}).get('patch_sha256') is None:
+        prior_intervention = seed.get('intervention', {})
+        if prior_intervention.get('patch_sha256') is None \
+                and prior_intervention.get('kind') != 'measurement-only':
             raise ValueError('follow-up requires a prior proposal bound to an implemented patch')
+        if prior_intervention.get('kind') == 'measurement-only' \
+                and prior_intervention.get('patch_sha256') is not None:
+            raise ValueError('measurement-only prior proposal must not claim an implementation patch')
         evaluation, evaluation_hash = load_prior_evaluation(prior_evaluation_path, seed, seed_path)
         local = {'status': seed['lifecycle']['stage']}
         bindings = {'prior_proposal_sha256': _sha256(seed_path),

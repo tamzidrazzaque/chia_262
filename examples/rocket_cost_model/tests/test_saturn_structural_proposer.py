@@ -340,6 +340,44 @@ class StructuralProposerTests(unittest.TestCase):
             self.assertEqual(structural.load_record(output)['parent_proposal_id'],
                              json.loads(prior_path.read_text())['proposal_id'])
 
+    def test_followup_accepts_patchless_measurement_only_prior(self):
+        with TemporaryDirectory() as temp:
+            prior = json.loads(SEED.read_text())
+            prior['intervention']['kind'] = 'measurement-only'
+            prior['intervention']['patch_sha256'] = None
+            prior_path = Path(temp) / 'measurement-prior.json'
+            prior_path.write_text(json.dumps(prior))
+            packet = evaluation_packet(prior_path)
+            self.assertIsNone(packet['patch_sha256'])
+            evaluation_path = Path(temp) / 'evaluation.json'
+            evaluation_path.write_text(json.dumps(packet))
+            called = []
+            output = structural.propose(
+                prior_path, Path(temp) / 'saturn-structural-proposals',
+                lambda payload, _model: (called.append(payload) or followup_draft()),
+                prior_evaluation_path=evaluation_path)
+            self.assertEqual(len(called), 1)
+            self.assertIn('prior_evaluation', called[0])
+            self.assertEqual(structural.load_record(output)['parent_proposal_id'],
+                             prior['proposal_id'])
+
+    def test_measurement_only_prior_rejects_nonnull_patch_evaluation(self):
+        with TemporaryDirectory() as temp:
+            prior = json.loads(SEED.read_text())
+            prior['intervention']['kind'] = 'measurement-only'
+            prior['intervention']['patch_sha256'] = None
+            prior_path = Path(temp) / 'measurement-prior.json'
+            prior_path.write_text(json.dumps(prior))
+            packet = evaluation_packet(prior_path)
+            packet['patch_sha256'] = 'a' * 64
+            evaluation_path = Path(temp) / 'evaluation.json'
+            evaluation_path.write_text(json.dumps(packet))
+            with self.assertRaisesRegex(ValueError, 'patch hash'):
+                structural.propose(
+                    prior_path, Path(temp) / 'saturn-structural-proposals',
+                    lambda *_: self.fail('model called'),
+                    prior_evaluation_path=evaluation_path)
+
     def test_generic_result_rejects_wrong_selected_elf(self):
         with TemporaryDirectory() as temp:
             prior_path = Path(temp) / 'prior.json'
