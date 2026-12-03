@@ -1,5 +1,65 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 14:30 UTC)
+
+This checkpoint records the same two active FireSim tasks; neither was
+restarted, duplicated, or stopped. The canonical worktree is
+`/tmp/saturn-canonical`, branch `codex/saturn-cost-model-implementation`, at
+`053558a41` before this documentation update. The tree was clean.
+
+- **s114 issue-boundary sample 002, worker 2:** manager adapter PID 3972216
+  and worker FireSim PID 1414661 remain active. At 14:29 UTC elapsed time was
+  4h11m; FireSim was runnable at 99.9% CPU. The latest manager simulation
+  status at 14:19 reported `1/1 simulations are still running`. There is no
+  final output, correctness receipt, cycle summary, or clean-shutdown receipt.
+  The guest reached `S99run`, and the runner redirects program output to the
+  guest filesystem. This establishes an active simulator, not workload
+  completion or correctness.
+- **s2102 request-cost sample 002, worker 1:** manager adapter PID 3992254 and
+  worker FireSim PID 931078 remain active. At 14:29 UTC elapsed time was
+  2h56m; FireSim was runnable at 99.9% CPU. The latest manager status likewise
+  reported one simulation still running; there are no result/cycle or clean
+  shutdown receipts. Both role invocations remain bound to the `s2102`
+  selector and custom seed 17. Do not treat process CPU or status-log growth as
+  guest progress, correctness, or timing evidence.
+- Current worker disk availability is about 18 GiB free on worker 1 (95% used)
+  and 25 GiB free on worker 2 (92% used). A bounded inventory found 36
+  top-level guest images under worker 1 `sim_slot_0` and 49 under worker 2;
+  the `rsyncdir` subdirectories occupy about 70.9 GB and 19.9 GB respectively.
+  The two current FireSim processes' working directories resolve to
+  `sim_slot_0`, and their command lines use the active stage image basenames
+  there. The older rsyncdir images are promising cleanup candidates, but no
+  file was removed. After both tasks finish and idle postflights pass, match
+  each candidate to its manager stage/receipt and verify a retained manager
+  copy before removing only the worker's redundant staging copy. Preserve all
+  active images, unique manager evidence, and accepted platform artifacts.
+- **CHIA proposal runtime restored on scratch.** A small isolated Python 3.12
+  environment is at
+  `/scratch/trazzaque/Corey/chia-proposer-runtime-20261203`; it uses the
+  previously recorded CHIA versions Ray 2.54.0, MCP 1.27.1, Pydantic 2.12.4,
+  and FastAPI 0.121.0. With `PYTHONPATH=/scratch/trazzaque/chia_262`,
+  `chia.models.codex.CodexLLM` imports successfully and the proposer module's
+  CLI help resolves; host `codex-cli` is version 0.160.0. The authenticated
+  model-call path has not yet been exercised. No credential/session files
+  were read, copied, mounted, or modified. No new proposal was generated yet:
+  wait for the active workload
+  receipts, then require the proposal to assess the prior prediction and use
+  valid s114/s2102 results plus DIV/REM sample-003 evidence. The earlier
+  proposal-only record was measurement-only and cannot count as a model
+  improvement iteration.
+- Worker status and image inventory were obtained read-only. No cleanup,
+  workload staging, hardware dispatch, or accepted-platform change occurred.
+  The separate CHIA runtime recovery subagent could not inspect the host due
+  to its missing shell host; its attempt made no changes.
+
+Next: continue polling the same task handles and manager status. Do not infer
+task progress from CPU alone. On completion, validate role correctness, cycle
+gates, outputs, and shutdown; preserve raw receipts privately; then perform
+fresh idle postflights. Reclaim receipt-verified obsolete worker copies before
+the next guest stage. Use CHIA for one evidence-bound proposal→implementation→
+measurement→feedback iteration, then prepare short, batched candidates across
+memory, reduction, arithmetic, and VLS/VLA while retaining a held-out set.
+
 ### Live execution checkpoint (Dec 3, 2026, 13:36 UTC)
 
 This checkpoint refreshes the live status only; no task was restarted or
