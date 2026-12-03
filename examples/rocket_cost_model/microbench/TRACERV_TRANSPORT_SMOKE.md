@@ -106,6 +106,10 @@ reported `TRACERV_TRANSPORT_SMOKE=PASS`, then a clean power-down. The whole-boot
 counter was 3,793,015,382 cycles; this is not an application timing result.
 The run-ID-bound manager log and UART confirm the runtime trigger was enabled
 for the expected PC range. Their hashes are preserved in the sanitized report.
+In the pinned bridge source, selector `2` selects PC-trigger mode and `C0`
+labels the first TracerV bridge. This is not a core selector; the stage does
+not bind the bridge ordinal to an elaborated hart, although the accepted
+topology is single-core.
 
 The raw capture contains 6,144 beats (792,688 bytes), including 5,715 fully
 zero-filled tail beats. Of 429 valid retired-PC records, only one expected
@@ -129,6 +133,17 @@ capture for the missing sequence. All 32 generic-C lane tests pass with these
 changes. Do not retry based only on this result. First inspect how the first
 bridge ordinal is bound in the elaborated single-core design and how the
 collector drains queued beats; then state one falsifiable follow-up.
+
+The source-level collector audit gives a concrete but unproven concern. At
+FireSim `b7927ea504c501194eaec3e993c415f2270170f8`, `simif_f2.cc` implements a
+64-byte PCIS read as `size/4` 32-bit `fpga_pci_peek` calls, with the code
+commented as replacing XDMA for the 512-bit beat. The pinned F2 SDK implements
+`fpga_pci_peek` as a 32-bit dereference from mapped BAR memory. This proves the
+software access width and count, but not the PCIe/AXI ARSIZE or whether each
+peek dequeues a full stream token. The accepted AGFI's complete source/build
+provenance and the deployed transaction behavior are not established. Do not
+attribute the missing PCs to this path until a bounded bus/collector test
+discriminates that hypothesis from a bridge mapping or output-drain issue.
 
 This smoke was intended to establish that the collector preserves the known
 committed-PC sequence, including 16-bit instruction address increments and

@@ -8,7 +8,7 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Current continuation checkpoint (Dec 3, 2026, 05:22 UTC)
+### Current continuation checkpoint (Dec 3, 2026, 05:32 UTC)
 
 - Canonical worktree is `/tmp/saturn-canonical` on
   `codex/saturn-cost-model-implementation` at pushed commit `c5372d3a1`, clean.
@@ -41,7 +41,12 @@ technical roadmap.
   matching runtime plusargs. Source review clarified selector 2 means
   PC-trigger mode, not core selection; `TRACEFILE-C0` is the first bridge
   ordinal. The single-core configuration suggests it is the sole tile bridge,
-  but the receipt does not bind this ordinal to an elaborated hart.
+  but the receipt does not bind this ordinal to an elaborated hart. Pinned
+  manager `simif_f2.cc` assembles a 64-byte trace read with sixteen 32-bit
+  `fpga_pci_peek` calls; the F2 SDK implements each as a `uint32_t` mapped-BAR
+  load. This makes collector loss a concrete hypothesis, but does not prove
+  deployed AXI ARSIZE or that each read dequeues a 512-bit token; full AGFI
+  build provenance is also not reconstructed.
 - The real output showed the parser incorrectly rejected the pinned
   multi-domain ClockInfo header and treated zero-filled queue-tail beats as
   cycle samples. `adapter.py` now accepts comma-joined domain names and skips
@@ -75,8 +80,9 @@ technical roadmap.
   for a coefficient. No model change follows from the present one-boot pilot.
   Continue local GCC/CHIA proposal work and read-only TraceRV bridge-ordinal/
   collector-drain analysis in parallel; any next hardware run needs a concrete
-  hypothesis, distinct purpose, exact admitted stage, and fresh preflight. Use
-  the two workers only for independently admitted tasks.
+  hypothesis distinguishing collector width/dequeue from bridge mapping, a
+  distinct purpose, exact admitted stage, and fresh preflight. Use both workers
+  only for independently admitted tasks.
 
 ### Previous continuation checkpoint (Dec 3, 2026, 03:52 UTC; superseded)
 

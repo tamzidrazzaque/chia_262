@@ -73,10 +73,22 @@
     "strict_validation": "failed: captured retired-PC stream differs from exact trigger-bounded path",
     "runtime_config_and_plusargs_matched_plan": true
   },
+  "manager_source_audit": {
+    "firesim_commit": "b7927ea504c501194eaec3e993c415f2270170f8",
+    "chipyard_manager_checkout_commit": "19a07f6b8d4d1db81f5561d9aeceb2cdc43407fe",
+    "tracerv_bridge_sha256": "302a23c5873d1f21889e799b2578c7d6285a1db510467989b8a8881c5137db70",
+    "tracerv_bridge_observation": "selector 2 selects PC-trigger mode; the trigger compares valid retired instruction addresses",
+    "tracefile_ordinal_observation": "C0 is the first bridge ordinal; the one-core topology suggests it is the sole bridge, but the stage receipt does not bind the ordinal to an elaborated hart",
+    "simif_f2_sha256": "22e5b11f5e94347602ddd7258322a703ab743d6367b4847fbef1e7926d4840b3",
+    "simif_f2_observation": "cpu_managed_axi4_read assembles a requested buffer with size/4 calls to 32-bit fpga_pci_peek at address + 4*i; the source comments that this replaces XDMA for the 512-bit beat",
+    "fpga_pci_sdk_sha256": "37fd14ba6065e6b5e691af6e15e33aec9fcbc6c943bcbb0670c7718d42883b46",
+    "fpga_pci_sdk_observation": "fpga_pci_peek dereferences a uint32_t pointer from the mapped BAR address",
+    "unresolved": "Source establishes 32-bit host MMIO loads but does not show whether each becomes an independent AXI request or consumes a full 512-bit stream token. The accepted AGFI build source is not fully reconstructed."
+  },
   "implementation_checkpoint": {
     "parser_change": "accept comma-joined FireSim ClockInfo domain names and ignore only fully zero-filled empty tail beats for cycle monotonicity",
     "focused_generic_c_tests": "32 passed",
     "interpretation": "The guest correctness/shutdown gate passed, but the trace transport contract did not. This does not diagnose the prior kernel panic or establish a cause in the accepted hardware."
   },
-  "next_step": "Read-only analysis of selector-to-core mapping and capture/collection path. Do not retry until a concrete, falsifiable transport hypothesis is established and reviewed."
+  "next_step": "Read-only determine the first bridge ordinal mapping and whether the F2 32-bit peek path consumes wide trace tokens. Do not retry until a concrete, falsifiable transport hypothesis is established and reviewed."
 }
