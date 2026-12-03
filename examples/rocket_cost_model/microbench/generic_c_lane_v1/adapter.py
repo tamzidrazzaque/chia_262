@@ -62,6 +62,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     "saturn-generic-c-91817da2a7e5c6fca5ba6d56",
     # Superseded isolated-root smoke descriptor; never dispatch it.
     "saturn-generic-c-5d058af58fd5fb4d803d8d07",
+    # Consumed DIV/REM v2 worker1 attempt; guest panicked before workload.
+    "saturn-generic-c-8683e46b79d8082b76edc1a6",
+    # Consumed DIV/REM v2 worker2 attempt; preserve evidence, never retry.
+    "saturn-generic-c-807dc455f3013da5f0877579",
     # Historical generated descriptor retained only to permit strict source audit.
     "saturn-generic-c-7e6b0f440c39a6208ee4a8d0",
     # Completed, single-role smoke; retain its result but do not rerun this ID.

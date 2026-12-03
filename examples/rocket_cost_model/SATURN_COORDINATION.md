@@ -39,15 +39,22 @@ technical roadmap.
   under their runtime locks: worker 1 and worker 2 are idle with the accepted
   AGFI, driver, F2 SDK and shell. Available home-directory space is about
   5.5 GiB; scratch has about 33 GiB. This is a worker-state check, not a fresh
-  formal platform preflight. A fresh formal preflight remains blocked before
-  its worker checks by generated source-status entries outside the exact
-  admission list:
-  worker 1 has `saturn-generic-c-8683e46b79d8082b76edc1a6`; worker 2 shared
-  root has the newer `saturn-generic-c-807dc455f3013da5f0877579`; neither has
-  been admitted or modified. Other source roots remain at accepted FireSim
-  HEAD `b7927ea504c501194eaec3e993c415f2270170f8`. Do not stage a TraceRV
-  descriptor until the stale descriptor provenance/admission gate is reviewed
-  and formal preflight passes.
+  formal platform preflight. Read-only provenance now binds those two source-status entries to the
+  consumed DIV/REM v2 sample, both with the same manifest SHA
+  `089455fc…a07308f` and the same ten ELF hashes. Worker 1 stage/image prefix
+  `8683e46b` completed guarded setup then panicked before workload; its exact
+  installed descriptor and README hashes are `00a77511…a1ccd4` and
+  `544b2886…c92542ae`. Worker 2 stage/image prefix `807dc455` completed the
+  workload and clean shutdown; its descriptor and README hashes are
+  `e8bdaafe…6c7b12cb` and `8b0c4457…28c78321`. For each root, current source status
+  contains only that exact descriptor JSON and README pair for the ID. The
+  current local adapter adds only these two exact IDs to its consumed-stage
+  source-status list with explicit no-retry comments; focused tests continue to
+  reject arbitrary names and extra files. This narrow code change is not yet
+  pushed or tested by a fresh formal preflight. Other source roots remain at
+  accepted FireSim HEAD `b7927ea504c501194eaec3e993c415f2270170f8`. Commit the
+  reviewed exception, then run fresh formal preflight; do not retry either
+  consumed stage.
 - DIV/REM v2 hardware feedback and the full kernel-panic evidence are retained
   in the entries below and their linked sanitized reports. The N=8 DIV/REM
   result remains one-boot preliminary feedback; the N=256 Saturn-scalar role
