@@ -35,6 +35,7 @@ from examples.rocket_cost_model.rvv_gate.validate import validate as validate_pr
 HERE = Path(__file__).resolve().parent
 MANIFEST_PATHS = {
     "reduction-cycle-v1": HERE / "reduction-cycle-v1.json",
+    "reduction-cycle-v2": HERE / "reduction-cycle-v2.json",
     "memory-stride176-cycle-v1": HERE / "memory-stride176-cycle-v1.json",
     "memory-stride176-smoke-v1": HERE / "memory-stride176-smoke-v1.json",
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",

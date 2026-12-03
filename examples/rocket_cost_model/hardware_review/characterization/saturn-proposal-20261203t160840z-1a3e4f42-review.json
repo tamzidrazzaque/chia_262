@@ -1,0 +1,20 @@
+{
+  "schema": "saturn-structural-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261203t160840z-1a3e4f42",
+  "proposal_sha256": "8b1d9729adf9ef921eb4991dc4363d1086224c4e6e7c782c5efc1397272e731c",
+  "reviewer": "manual-evidence-audit",
+  "decision": "reject-as-redundant-next-experiment",
+  "reason": "The proposal recommends an element-cost-4 target comparison against element-3 and neutral parent. The hash-bound DIV/REM sample-003 evidence supplied to this proposal already contains those exact N=8 roles, correct outputs, passing scale gates, 80 timing rows per role, and a repeat of the primary ranking from sample 001. Building and running the same three roles again would duplicate completed evidence.",
+  "what_the_evidence_supports": [
+    "For the tested N=8 small unsigned DIV profiles, parent vector execution is slower than the element-4 scalarized role in the recorded rdcycle measurements, and the selected raw medians reproduce across two boots.",
+    "The element-4 profile scalarizes the affected N=8 unsigned u32/u64 divide loops; the element-3 profile retains RVV for some of these sites.",
+    "N=256 is incomplete because the element-3 role fails the counter-scale gate."
+  ],
+  "limits": [
+    "rdcycle semantics have not been independently validated.",
+    "N=8 operands and trip count are narrow; operand widths/distributions change together in the small/full-width cases.",
+    "The global vector integer element coefficient affects more than division; no coefficient should be adopted from this result alone.",
+    "No target timing is yet available for the active s114 issue-boundary or s2102 request-boundary campaigns."
+  ],
+  "next_distinct_question": "Given the already measured element-4 versus element-3 outcome, propose a genuinely new, bounded experiment or operation-conditioned cost representation. State the exact GCC consumer and records, the compiler decision/assembly expected to change, and a held-out correctness/performance test. Do not repeat N=8 roles, claim a global coefficient, or infer performance from the currently active s114/s2102 runs before their receipts validate."
+}

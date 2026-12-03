@@ -1,5 +1,74 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 16:06 UTC)
+
+Canonical worktree `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`, HEAD `23b5da05e` before this
+checkpoint. The only local implementation changes are the fixed reduction
+cycle-v2 contract/adapter/tests and its local characterization record; the
+focused generic-C suite passes all 39 tests. No worker task was started,
+stopped, or changed while validating them.
+
+- **s114 issue-boundary sample 002, worker 2:** same manager adapter PID
+  3972216 / FireSim PID 1414661, image `8ae1b947…`, stage
+  `tsvc-s114-direct-strided-cycle-v1-worker2-sample002-20261203`. At
+  16:05:14 UTC its heartbeat reached `1,246,032,299,521` cycles / `20,853`
+  simulated seconds. FireSim was `R+` at 99.9% CPU. It remains in the same
+  `S99run` guest launch; no role result, correctness, cycle-summary, or clean
+  shutdown receipt exists. This is simulator progress only.
+- **s2102 request-boundary sample 002, worker 1:** same manager adapter PID
+  3992254 / FireSim PID 931078, image `cbac8d4c…`, stage
+  `tsvc-s2102-request0-worker1-sample002-20261203`. At 16:05:10 UTC its
+  heartbeat reached `976,125,922,174` cycles / `16,352` simulated seconds.
+  FireSim was `R+` at 99.9% CPU. It remains in `S99run`; no result,
+  correctness/cycle summary, or shutdown receipt exists. This is not a
+  performance result. The two jobs remain the only active hardware tasks.
+- Worker filesystems had 28 GB free on worker 2 and 23 GB on worker 1 in the
+  latest direct check. The verified cleanup manifests and active task artifacts
+  remain untouched.
+- **Reduction probe v2 is locally ready, not dispatched.** Fixed N=8 scalar
+  and Saturn ELFs pass QEMU functional checks; the Rocket-tuned screening ELF
+  is byte-identical to Saturn and excluded from the bundle. The Saturn trace
+  vectorizes `reduce_sum` and `scalar_transfer_sum`, estimated VF=2, body cost
+  3, scalar iteration cost 2, prologue/epilogue 4+4, threshold 8. The probe
+  therefore sits exactly at the compiler's local threshold, but measures
+  loads, adds, reduction, scalar result materialization, and wrapper overhead
+  together. Raw cycles are primary and subtraction diagnostic only; hardware
+  counter semantics remain unverified. Manifest SHA is
+  `7cab87ad8071909024da8587b7fac74e4ce2df4f5a4afcc2750f568029fb9cdf`; the
+  private bundle SHA is `084f720d36d756e69cd61a8618082b00ed8ec03436243656fe62f9908139975e`.
+  Sanitized trace/codegen details are in
+  `hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json`.
+- **DIV/REM evidence remains valid at N=8 only.** Sample 003 repeated the
+  exact sample-001 manifest/ELFs and reproduced the primary ranking within
+  0.08% for selected raw medians. For small u32 DIV, parent vector code is
+  about 536 cycles/call while the scalarized element=4 role is about 163;
+  small u64 DIV is about 536 vs 291. N=256 is partial because one role failed
+  the counter-scale gate. These are preliminary harness results, not GCC cost
+  units, a global coefficient recommendation, or proof of counter semantics.
+- **CHIA has now consumed and revised its own proposals based on review.** Its
+  first gpt-6-sol call redundantly proposed rerunning completed DIV/REM N=8
+  roles; manual review rejected that. The second proposed a new unsigned
+  DIV/REM category, but inspection of the exact GCC snapshot showed
+  `adjust_stmt_cost()` already routes `TRUNC_DIV_EXPR`/`TRUNC_MOD_EXPR` through
+  dedicated issue and estimated-element parameters; no signed/unsigned data
+  justify another split, so that proposal is deferred. After those findings
+  were returned as hash-bound supplemental evidence, the third proposal
+  correctly reframed the active s114 issue=3 versus issue=4 run as a
+  measurement-only test with performance direction unknown. Review accepts
+  that interpretation, pending completion/correctness/counter/clean-shutdown
+  gates. The three proposal records, two reviews, and evidence manifests are
+  retained in `hardware_review/characterization/saturn-proposal-20261203*`
+  and `divrem-followup-evidence-20261203*.json`. No model patch or coefficient
+  change resulted; this is evidence-driven proposal refinement, not yet a
+  completed optimization iteration.
+
+Next: continue monitoring the same two hardware task handles until validated
+terminal receipts; do not start reduction-v2 before one worker passes idle
+postflight. Keep work local in parallel on CHIA evidence integration and
+candidate preparation. Any next short experiment should batch measurements
+and avoid retaining redundant ELF roles.
+
 ### Live execution checkpoint (Dec 3, 2026, 15:28 UTC)
 
 This checkpoint records the same two active FireSim tasks; neither was

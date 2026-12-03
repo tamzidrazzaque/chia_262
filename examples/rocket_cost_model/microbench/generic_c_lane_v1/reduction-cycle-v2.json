@@ -1,0 +1,116 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "reduction-cycle-v2",
+  "target": {
+    "arch": "rv64gcv",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "cycle_probe_sha256": "5561b19834545191deecbb80b60db7577b345c1176b52ea5720f5fda75153767",
+    "bench_sha256": "e5dfc9cb004aca31437fe41811a4cac562f7efa5ee3fb59c143c1cc8bf0c0466",
+    "probe_revision": "v2 short-trip reduction probe"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a-saturn-divrem-clean)",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "driver_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "linker_sha256": "04f180be0e3ca2a9f68689a84379fb1fd6e475ce49f53b045349c4cc9711e1e9",
+    "objdump_sha256": "5e73c29f00343ca94f5f68e7e5617946545a2dc8d4bf1d62647babb315a0f73b",
+    "runtime_files": {
+      "crtbeginT.o": "3c306360e45cc6b132717b4f5b044720f237a63d1f979b0e6aeb1295598158e6",
+      "libgcc.a": "603adfe77214f9bb2dc6389555a7e10add565fa5f21d07fd0b5d8e0510666efc",
+      "crtend.o": "b6f363c9c727341d209b013adc69257d8a4fd2ba80332a6c98c93f99a6705586",
+      "crt1.o": "a1e9167162a446297660d023b351b9afa7121fea8954355064290f8ce50e091d",
+      "crti.o": "c47d3dfec4fc0298abaa4ca92c64671e7791c1966cc1f419ad2a87d962752bc9",
+      "crtn.o": "c47d3dfec4fc0298abaa4ca92c64671e7791c1966cc1f419ad2a87d962752bc9",
+      "libc.a": "f2c018cd4dc380db6a8ab848c5cd6d79e0592ec41861db78871582646cacd089",
+      "libm.a": "3c1e0065d55363f5ec7211fbf8b17ee90fd75dd0a5971360db3bd211f3791e34"
+    },
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-march=rv64gcv",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DN=8",
+      "-DREPETITIONS=512",
+      "-DTRIALS=5"
+    ],
+    "scalar_flags": [
+      "-march=rv64gc",
+      "-mtune=rocket",
+      "-fno-tree-vectorize",
+      "-fno-tree-slp-vectorize",
+      "-fno-tree-loop-distribute-patterns"
+    ],
+    "saturn_flags": [
+      "-mtune=saturn-refv256d128"
+    ],
+    "rocket_duplicate_screen": {
+      "elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+      "matches_saturn_elf": true,
+      "included_in_bundle": false
+    }
+  },
+  "qemu_validation": {
+    "version": "8.2.2",
+    "binary_sha256": "a1faa422a2d6fecefaab7debe3698ed34f0ee0901326346e67c62dc6a3b6fd06",
+    "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+    "passed_variants": [
+      "scalar",
+      "saturn"
+    ],
+    "performance_data": false
+  },
+  "measurement": {
+    "protocol": "reduction-cycle-v2",
+    "kernels": [
+      "reduce_sum",
+      "scalar_transfer_sum"
+    ],
+    "calls_per_sample": 512,
+    "trials_per_kernel": 5,
+    "counter": "rdcycle",
+    "ordered_boundary": "fence iorw,iorw before and after rdcycle; returned/loaded result accumulated before ending read",
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "hardware_cycle_semantics_verified": false,
+    "csv_columns": [
+      "kernel",
+      "trial",
+      "repetitions",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles",
+      "raw_cycles_per_call",
+      "adjusted_cycles_per_call"
+    ]
+  },
+  "correctness": {
+    "n": 8,
+    "stdout_line": "reduction-cycle-v2: passed N=8 checksum=164",
+    "expected_sum": 164,
+    "expected_repeated_sum": 83968,
+    "exit_status": 0
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar",
+      "elf_sha256": "3fea9b3a19288a6e12d923cd51e44d5f3dcde286ebd3985f81322bcd1b1a932b",
+      "tune": "rocket",
+      "vectorization": "disabled"
+    },
+    "saturn": {
+      "path": "programs/saturn",
+      "elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+      "tune": "saturn-refv256d128",
+      "vectorization": "auto"
+    }
+  }
+}

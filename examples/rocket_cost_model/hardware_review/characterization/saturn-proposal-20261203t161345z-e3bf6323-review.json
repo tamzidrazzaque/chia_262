@@ -1,0 +1,23 @@
+{
+  "schema": "saturn-structural-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261203t161345z-e3bf6323",
+  "proposal_sha256": "4b4d5a8a9d86240c35acdbbb60df566c0fbcc0ce6068943306ee2cbc2416f697",
+  "reviewer": "manual-experiment-contract-review",
+  "decision": "accept-as-pending-result-interpretation",
+  "contract": {
+    "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/tsvc-s114-direct-strided-cycle-v1.json",
+    "sha256": "837bac55168b5b4fac82c683e472a3d852e7a706c1f8dddbc0e634708df3ebb7",
+    "active_sample": 2,
+    "worker": 2,
+    "image_id_prefix": "8ae1b947"
+  },
+  "rationale": "This is a nonredundant interpretation request for the exact issue=3 vector and issue=4 scalar roles already running under the fixed s114 contract. It changes no cost value and requests no extra task. The comparison will test whether this compiler profitability-boundary contrast predicts a measured target-cycle difference.",
+  "required_result_gates": [
+    "Both role output/reference checks pass and match the fixed full-array oracle.",
+    "Both target-counter scale gates pass; preserve omitted rows and failure states separately.",
+    "The workload cycle rows bind the exact role, ELF hashes, image, worker, boot and clean-shutdown receipts.",
+    "Report raw target cycles and the one-pilot limitations; do not claim repeatability or convert cycles into GCC cost units.",
+    "Keep issue=3 versus issue=4 separate from s2102 request-cost evidence."
+  ],
+  "status": "awaiting-active-worker-2-task"
+}

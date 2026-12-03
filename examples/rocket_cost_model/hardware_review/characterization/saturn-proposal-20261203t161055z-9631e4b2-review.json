@@ -1,0 +1,28 @@
+{
+  "schema": "saturn-structural-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261203t161055z-9631e4b2",
+  "proposal_sha256": "54cf5ff6267b9dfe2867fb36ed0d97a5262bc849915f170329eb935920937388",
+  "reviewer": "manual-gcc-source-audit",
+  "decision": "defer-no-novel-consumer-or-supporting-discriminating-evidence",
+  "source_identity": {
+    "gcc_git_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "riscv_vector_costs_cc_sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
+    "params_opt_sha256": "5d0d986bc44403cf481022dec9611ecaba63a694fa26fc0ff15d3a607c71524e"
+  },
+  "findings": [
+    "The active local GCC snapshot already recognizes TRUNC_DIV_EXPR and TRUNC_MOD_EXPR in Saturn costs::adjust_stmt_cost(). Under the Saturn native-cost guard it replaces the generic vector_stmt cost with riscv-saturn-int-div-issue-cost plus vect_nunits_for_cost(vectype) times riscv-saturn-int-div-element-cost.",
+    "The existing GCC params are explicitly documented as replacement issue and estimated-element costs for Saturn vector integer DIV/REM. Thus the proposal's stated separation of DIV/REM from other vector integer arithmetic is already implemented; this experiment would not isolate DIV/REM from other integer operations because those operations were never covered by this parameter.",
+    "The proposed new unsigned-only category is a possible further signedness split, but the supplied target data contain unsigned cases only and provide no matched signed DIV/REM compiler, correctness, codegen, or hardware comparison. The proposal does not identify the GCC type/signedness check or a demonstrated code-generation boundary for that new category.",
+    "The proposal lists the global element-3 and element-4 builds as controls, but its rationale incorrectly treats those as non-DIV/REM controls. Both builds use the current DIV/REM-specific parameter and already appear in the cited target dataset."
+  ],
+  "required_next_evidence": [
+    "Before any unsigned-versus-signed split, trace an otherwise matched signed and unsigned DIV/REM GCC cost record and establish that the target operation semantics justify different service costs.",
+    "Keep the accepted existing issue/element parameters as the baseline and compare only a new signedness-conditioned term. Demonstrate the exact tree code, type signedness, cost record, profitability change, generated assembly delta, correctness, and a held-out operation/size before target dispatch.",
+    "Do not remeasure completed N=8 roles or describe this as separating DIV/REM from other integer arithmetic."
+  ],
+  "limits": [
+    "This is source and evidence review, not a compiler implementation or hardware result.",
+    "The source snapshot identity is separate from accepted FireSim RTL provenance.",
+    "The active s114 and s2102 hardware pilots remain pending and should be interpreted first when complete."
+  ]
+}

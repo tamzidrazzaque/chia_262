@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "The exact N=8 parent, element3, element4, and scalar roles have already been measured in two boots; selected primary rankings repeated.",
+      "uncertainty": "N=256 is partial; rdcycle semantics remain unverified; this is not a global coefficient result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t160840z-1a3e4f42.json",
+      "sha256": "8b1d9729adf9ef921eb4991dc4363d1086224c4e6e7c782c5efc1397272e731c",
+      "kind": "prior-proposal",
+      "observation": "The immediately preceding CHIA proposal suggested setting element cost to 4 and remeasuring element4 against element3 and parent.",
+      "uncertainty": "Those N=8 target roles already exist in the cited sample003 summary, so this repeats completed work."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t160840z-1a3e4f42-review.json",
+      "sha256": "a8a829e3c99d03bad0811f54f0c610f54f4037afe2cf75784670d2cdbeadd44a",
+      "kind": "prior-proposal",
+      "observation": "Manual audit rejects the proposal as redundant and asks for an operation-conditioned or otherwise distinct hypothesis with reachable GCC records and a held-out test.",
+      "uncertainty": "The review is a research decision, not hardware evidence; active s114 and s2102 pilots remain pending."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json",
+      "sha256": "74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8",
+      "kind": "compiler-dump",
+      "observation": "The s114 issue grid identifies a reachable VF8 boundary from vector at issue3 to scalar at issue4; issue5 is byte-identical to issue4.",
+      "uncertainty": "No target timing is complete for this active pilot; compiler sensitivity does not establish speed direction."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "cb6e66463ca696136f159e8a0011c7fe5d45712bfa62e10f736b3c2aedea1f99",
+      "kind": "compiler-dump",
+      "observation": "The short-trip reduction comparison has distinct scalar and Saturn code at N=8, exactly the reported GCC threshold.",
+      "uncertainty": "The hardware pilot is pending worker availability; counter semantics are unverified and this combined kernel cannot isolate reduction cost."
+    }
+  ]
+}

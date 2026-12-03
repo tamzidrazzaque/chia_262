@@ -724,6 +724,50 @@ class GenericCLaneTests(unittest.TestCase):
             adapter.validate_cycle_stdout("\n".join(self.valid_stdout().splitlines()[:-1]))
 
     @staticmethod
+    def valid_reduction_v2_stdout():
+        manifest = adapter.fixed_manifest("reduction-cycle-v2")
+        out = io.StringIO()
+        correctness = manifest["correctness"]
+        measurement = manifest["measurement"]
+        out.write(correctness["stdout_line"] + "\n")
+        out.write(f"# {measurement['protocol']},N={correctness['n']},"
+                  f"repetitions={measurement['calls_per_sample']},"
+                  f"trials={measurement['trials_per_kernel']},"
+                  f"expected={correctness['expected_repeated_sum']}\n")
+        out.write(",".join(measurement["csv_columns"]) + "\n")
+        writer = csv.writer(out, lineterminator="\n")
+        for trial in range(measurement["trials_per_kernel"]):
+            for kernel in measurement["kernels"]:
+                raw, control = 12000 + trial, 2000
+                writer.writerow([kernel, trial, measurement["calls_per_sample"], raw,
+                                 control, raw - control,
+                                 f"{raw / measurement['calls_per_sample']:.3f}",
+                                 f"{(raw - control) / measurement['calls_per_sample']:.3f}"])
+        return out.getvalue()
+
+    def test_reduction_v2_fixed_manifest_and_all_rows(self):
+        manifest = adapter.fixed_manifest("reduction-cycle-v2")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(manifest["measurement"]["calls_per_sample"], 512)
+        self.assertEqual(manifest["compiler"]["rocket_duplicate_screen"]["elf_sha256"],
+                         manifest["variants"]["saturn"]["elf_sha256"])
+        parsed = adapter.validate_cycle_stdout(self.valid_reduction_v2_stdout(), manifest)
+        self.assertEqual(parsed["row_count"], 10)
+        self.assertTrue(parsed["raw_cycles_primary"])
+        self.assertTrue(parsed["adjusted_cycles_diagnostic_only"])
+
+    def test_reduction_v2_rejects_missing_rows_and_changed_contract(self):
+        manifest = adapter.fixed_manifest("reduction-cycle-v2")
+        lines = self.valid_reduction_v2_stdout().splitlines()
+        with self.assertRaisesRegex(ValueError, "row count"):
+            adapter.validate_cycle_stdout("\n".join(lines[:-1]), manifest)
+        changed = dict(manifest)
+        changed["measurement"] = dict(manifest["measurement"])
+        changed["measurement"]["trials_per_kernel"] += 1
+        with self.assertRaisesRegex(ValueError, "fixed generic C contract"):
+            adapter.validate_manifest(changed)
+
+    @staticmethod
     def s114_stdout(*, gate_pass=True):
         status = "pass" if gate_pass else "fail"
         gate = "pass|timing=enabled" if gate_pass else "fail|timing=not-run"

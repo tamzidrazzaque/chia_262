@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261203t160840z-1a3e4f42",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-03T16:08:40.314776Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "An isolated Saturn trial with the existing vector integer arithmetic element coefficient set to 4 is warranted by the repeated N=8 unsigned DIV/REM result. The evidence does not justify adopting 4 globally. [7, 8]",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+        "revision": "sha256:a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+        "observation": "At N=8 the repeated five-role group reproduced its primary ranking across separate boots; the small-u32 DIV parent is about 536 raw cycles/call and element4 scalar about 163.",
+        "uncertainty": "N=256 is partial; rdcycle semantics are not independently verified; operand classes differ together and cycles do not equal GCC cost units."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/generated-proposal-v3.json",
+        "revision": "sha256:0720a777cf6c4be9f957d69aa3d294ee07256d897c8e8c120686c95a2029b66d",
+        "observation": "The prior CHIA action was explicitly measurement-only and requested a repeat; sample003 now supplies that repeated evidence.",
+        "uncertainty": "This is not an implemented model intervention, and the current follow-up loader requires a patch-bound prior evaluation."
+      }
+    ],
+    "falsification_conditions": [
+      "The pinned compiler does not reproduce the expected N=8 unsigned u32 DIV/REM scalarization at element cost 4.",
+      "After validating rdcycle semantics, independent target runs do not reproduce the element-4 advantage over element 3 on those same cases.",
+      "Auditing other consumers of the coefficient reveals unacceptable decision or performance regressions."
+    ],
+    "known_limits": [
+      "rdcycle semantics remain unverified.",
+      "The N=256 comparison is incomplete.",
+      "The operand classes do not isolate one cause, and unsigned N=8 results do not establish a suitable global coefficient or cover signed operations."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Set the existing Saturn vector integer arithmetic element coefficient to 4 in an isolated trial build and compare it with the existing element-3 trial and neutral parent. This selects a trial value in an existing coefficient; it adds no cost category or consumer.",
+    "scope": [
+      "Existing Saturn vector integer arithmetic element coefficient",
+      "N=8 unsigned DIV/REM decision boundary and other consumers reached by that coefficient"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep the fixed target, GCC revision, ISA, flags, workloads, inputs, and issue coefficient at 1.",
+      "Compare compiler decisions, final assembly, correctness, and validated target timing against the element-3 and neutral-parent builds."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The affected N=8 unsigned u32 DIV/REM sites should use scalar code in the element-4 trial where the element-3 trial retains RVV code; other code-generation effects require audit.",
+    "cost_records": [
+      "Existing per-element arithmetic cost uses 4 instead of 3 in the trial.",
+      "No new cost term or category appears."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Raise the modeled cost of affected vector arithmetic and reproduce the observed N=8 u32 scalarization boundary."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The separate-boot N=8 comparison reproduced its primary ranking, including roughly 536 raw cycles per call for the neutral small-u32 DIV case versus 163 for the element-4 scalar case. The earlier measurement-only proposal requested a repeat, which sample003 supplies. A bounded numeric trial tests the compiler consequence without treating those cycles as GCC cost units. [7, 8]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/generated-proposal-v3.json\", \"sha256\": \"0720a777cf6c4be9f957d69aa3d294ee07256d897c8e8c120686c95a2029b66d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json\", \"sha256\": \"74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json\", \"sha256\": \"cb6e66463ca696136f159e8a0011c7fe5d45712bfa62e10f736b3c2aedea1f99\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-followup-evidence-20261203.json\", \"manifest_sha256\": \"82cc9e89ad1fa8807b7107a184d883145f98f62bfa911460ecf2df5d270cb420\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

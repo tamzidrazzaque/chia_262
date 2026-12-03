@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261203t161345z-e3bf6323",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-03T16:13:45.636887Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "The existing s114 issue-cost boundary may distinguish a faster vector choice from a faster scalar choice on the fixed target; target timing is needed to determine whether it does.",
+    "evidence": [
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t161055z-9631e4b2-review.json",
+        "revision": "sha256:178a762a1f0ab29c1055e25a6e79c578151f32fa89152bfad2399f2cab46e667",
+        "observation": "Pinned source routes TRUNC_DIV_EXPR and TRUNC_MOD_EXPR through riscv-saturn-int-div-issue-cost plus estimated lanes times riscv-saturn-int-div-element-cost.",
+        "uncertainty": "The review finds no signed-versus-unsigned matched evidence or trace proving a new discriminator is warranted."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json",
+        "revision": "sha256:74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8",
+        "observation": "Existing issue parameter independently moves s114 across the VF8 profitability boundary at fixed request cost.",
+        "uncertainty": "Its active hardware comparison has not completed; do not infer a performance direction."
+      }
+    ],
+    "falsification_conditions": [
+      "The pending target results cannot be matched to the issue=3 vector and issue=4 scalar builds under the stated controls.",
+      "Valid target timings do not distinguish the two builds within the pilot's measurement uncertainty."
+    ],
+    "known_limits": [
+      "The compiler boundary establishes no performance direction.",
+      "One s114 result cannot select a compiler-wide issue coefficient.",
+      "The pending reduction comparison does not isolate reduction cost."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Interpret the already pending s114 target comparison at issue costs 3 and 4. Record matched target timing alongside the existing profitability and assembly results; select no model value.",
+    "scope": [
+      "Existing Saturn e32 direct-strided issue-cost consumer",
+      "Existing TSVC-RVV s114 pilot"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Fixed target, compiler revision, ISA, flags, input, and workload",
+      "Request cost fixed at 3",
+      "Existing issue=3 vector and issue=4 scalar builds"
+    ]
+  },
+  "prediction": {
+    "code_generation": "No new code generation. The existing issue=3 build contains the vector s114 path; issue=4 is scalar-only.",
+    "cost_records": [
+      "No records change. The existing issue record contributes 3 or 4 once, while the VF8 request term remains 8 \u00d7 3."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "No new decision; the existing issue=3 and issue=4 decisions provide the comparison."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "Issue cost alone moves s114 across a documented VF8 profitability boundary, while target performance is still unmeasured. Reading the pending comparison tests that boundary without repeating completed DIV/REM measurements or treating an existing cost consumer as new structure.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t161055z-9631e4b2.json\", \"sha256\": \"54cf5ff6267b9dfe2867fb36ed0d97a5262bc849915f170329eb935920937388\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t161055z-9631e4b2-review.json\", \"sha256\": \"178a762a1f0ab29c1055e25a6e79c578151f32fa89152bfad2399f2cab46e667\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json\", \"sha256\": \"74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json\", \"sha256\": \"cb6e66463ca696136f159e8a0011c7fe5d45712bfa62e10f736b3c2aedea1f99\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-followup-evidence-v3-20261203.json\", \"manifest_sha256\": \"b16fa8416f9cd450df6630d1806d7a77b554895f40cb64b4ee28dc961f7cf832\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

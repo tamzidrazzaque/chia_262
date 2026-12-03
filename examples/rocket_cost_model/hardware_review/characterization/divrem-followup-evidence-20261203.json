@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "At N=8 the repeated five-role group reproduced its primary ranking across separate boots; the small-u32 DIV parent is about 536 raw cycles/call and element4 scalar about 163.",
+      "uncertainty": "N=256 is partial; rdcycle semantics are not independently verified; operand classes differ together and cycles do not equal GCC cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-element4-followup-20261202/generated-proposal-v3.json",
+      "sha256": "0720a777cf6c4be9f957d69aa3d294ee07256d897c8e8c120686c95a2029b66d",
+      "kind": "prior-proposal",
+      "observation": "The prior CHIA action was explicitly measurement-only and requested a repeat; sample003 now supplies that repeated evidence.",
+      "uncertainty": "This is not an implemented model intervention, and the current follow-up loader requires a patch-bound prior evaluation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json",
+      "sha256": "74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8",
+      "kind": "compiler-dump",
+      "observation": "At fixed request=3, issue=3 emits an RVV loop, issue=4 scalarizes at a traced VF8 boundary, and issue=5 is byte-identical to issue=4.",
+      "uncertainty": "No hardware result exists for this active s114 pilot yet; the grid proves compiler sensitivity, not performance direction."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "cb6e66463ca696136f159e8a0011c7fe5d45712bfa62e10f736b3c2aedea1f99",
+      "kind": "compiler-dump",
+      "observation": "The fixed N=8 reduction case lies exactly at the estimated vector profitability threshold and has distinct scalar/vector code.",
+      "uncertainty": "No target cycles yet; wrapper and combined operation mix prevent isolating reduction cost; worker slots are occupied."
+    }
+  ]
+}

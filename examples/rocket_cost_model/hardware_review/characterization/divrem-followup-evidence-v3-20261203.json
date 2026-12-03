@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "N=8 repeated parent/element3/element4/scalar comparisons already exist and reproduce the primary ranking.",
+      "uncertainty": "N=256 partial; rdcycle semantics unverified; unsigned-only narrow/small cases do not justify a global or signedness-split cost."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t161055z-9631e4b2.json",
+      "sha256": "54cf5ff6267b9dfe2867fb36ed0d97a5262bc849915f170329eb935920937388",
+      "kind": "prior-proposal",
+      "observation": "The prior CHIA draft proposed a new unsigned vector DIV/REM cost category at element value 4.",
+      "uncertainty": "The exact GCC snapshot already has a DIV/REM-specific issue plus estimated-element cost hook; the proposal may be structurally redundant."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t161055z-9631e4b2-review.json",
+      "sha256": "178a762a1f0ab29c1055e25a6e79c578151f32fa89152bfad2399f2cab46e667",
+      "kind": "gcc-source",
+      "observation": "Pinned source routes TRUNC_DIV_EXPR and TRUNC_MOD_EXPR through riscv-saturn-int-div-issue-cost plus estimated lanes times riscv-saturn-int-div-element-cost.",
+      "uncertainty": "The review finds no signed-versus-unsigned matched evidence or trace proving a new discriminator is warranted."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json",
+      "sha256": "74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8",
+      "kind": "compiler-dump",
+      "observation": "Existing issue parameter independently moves s114 across the VF8 profitability boundary at fixed request cost.",
+      "uncertainty": "Its active hardware comparison has not completed; do not infer a performance direction."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "cb6e66463ca696136f159e8a0011c7fe5d45712bfa62e10f736b3c2aedea1f99",
+      "kind": "compiler-dump",
+      "observation": "Reduction v2 provides a separate N=8 VF2 threshold/codegen case ready for target comparison.",
+      "uncertainty": "No target cycles yet; both workers remain occupied."
+    }
+  ]
+}

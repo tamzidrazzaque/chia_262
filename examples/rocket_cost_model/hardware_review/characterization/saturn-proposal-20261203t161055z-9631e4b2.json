@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261203t161055z-9631e4b2",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-03T16:10:55.285158Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "A distinct Saturn cost category for unsigned vector DIV/REM can reproduce the observed N=8 scalarization boundary without raising the cost of other vector integer arithmetic.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+        "revision": "sha256:a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+        "observation": "The exact N=8 parent, element3, element4, and scalar roles have already been measured in two boots; selected primary rankings repeated.",
+        "uncertainty": "N=256 is partial; rdcycle semantics remain unverified; this is not a global coefficient result."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t160840z-1a3e4f42.json",
+        "revision": "sha256:8b1d9729adf9ef921eb4991dc4363d1086224c4e6e7c782c5efc1397272e731c",
+        "observation": "The immediately preceding CHIA proposal suggested setting element cost to 4 and remeasuring element4 against element3 and parent.",
+        "uncertainty": "Those N=8 target roles already exist in the cited sample003 summary, so this repeats completed work."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t160840z-1a3e4f42-review.json",
+        "revision": "sha256:a8a829e3c99d03bad0811f54f0c610f54f4037afe2cf75784670d2cdbeadd44a",
+        "observation": "Manual audit rejects the proposal as redundant and asks for an operation-conditioned or otherwise distinct hypothesis with reachable GCC records and a held-out test.",
+        "uncertainty": "The review is a research decision, not hardware evidence; active s114 and s2102 pilots remain pending."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+        "revision": "sha256:cb6e66463ca696136f159e8a0011c7fe5d45712bfa62e10f736b3c2aedea1f99",
+        "observation": "The short-trip reduction comparison has distinct scalar and Saturn code at N=8, exactly the reported GCC threshold.",
+        "uncertainty": "The hardware pilot is pending worker availability; counter semantics are unverified and this combined kernel cannot isolate reduction cost."
+      }
+    ],
+    "falsification_conditions": [
+      "The existing vector integer arithmetic cost consumer cannot distinguish unsigned DIV/REM records.",
+      "The operation-specific trial fails to reproduce the N=8 DIV/REM decisions and assembly of the existing element-4 trial.",
+      "Non-DIV/REM cost records or assembly change despite retaining their element-3 treatment.",
+      "Held-out N=256 correctness fails or valid target timing shows an unacceptable regression."
+    ],
+    "known_limits": [
+      "The N=8 timing covers narrow unsigned cases; operand distributions change together.",
+      "N=256 element-3 timing failed its counter-scale gate, and rdcycle semantics remain unverified.",
+      "No result establishes a suitable global coefficient or performance direction for this operation-specific trial."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Route unsigned vector DIV/REM records through a distinct category at the existing trial value 4, while other vector integer arithmetic retains the existing trial value 3. The change is the operation-specific routing, not a coefficient sweep.",
+    "scope": [
+      "Saturn vector integer arithmetic element-cost consumer reached by unsigned DIV/REM vectorizer records",
+      "Existing N=8 and N=256 unsigned DIV/REM workloads"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare against the existing global element-3, global element-4, and neutral-parent builds.",
+      "Keep the fixed target, compiler revision, ISA, flags, inputs, and workloads.",
+      "Use the existing N=8 reduction as a check for unintended changes and the existing N=256 DIV/REM workload as a held-out correctness and timing check."
+    ]
+  },
+  "prediction": {
+    "code_generation": "Affected N=8 unsigned DIV/REM sites should match the scalar assembly of the element-4 trial; non-DIV/REM sites should match the element-3 trial.",
+    "cost_records": [
+      "Unsigned vector DIV/REM element records use 4.",
+      "Other vector integer arithmetic element records remain at 3."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Affected N=8 unsigned DIV/REM candidates should cross the observed scalarization boundary; other arithmetic decisions should remain unchanged."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The N=8 element-3 and element-4 roles already provide the relevant decision and timing comparison, so repeating them would add little evidence. Operation-specific routing tests whether that boundary can be captured without changing every consumer of the global arithmetic coefficient.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t160840z-1a3e4f42.json\", \"sha256\": \"8b1d9729adf9ef921eb4991dc4363d1086224c4e6e7c782c5efc1397272e731c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261203t160840z-1a3e4f42-review.json\", \"sha256\": \"a8a829e3c99d03bad0811f54f0c610f54f4037afe2cf75784670d2cdbeadd44a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json\", \"sha256\": \"74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json\", \"sha256\": \"cb6e66463ca696136f159e8a0011c7fe5d45712bfa62e10f736b3c2aedea1f99\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-followup-evidence-v2-20261203.json\", \"manifest_sha256\": \"7c1eede3719c3a0723f192b1e23ed6d99ec4c4d5ae5f6f18f138135d83610fc1\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}
