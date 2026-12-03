@@ -76,6 +76,8 @@ class GenericCLaneTests(unittest.TestCase):
         direct_strided_boot_panic = "saturn-generic-c-ea03ea63c82b9723586aa870"
         reduction_panic = "saturn-generic-c-78857345b9dcec862744ebfc"
         reduction_completed = "saturn-generic-c-fa4f492a78432a418de70fbb"
+        direct_strided_worker1 = "saturn-generic-c-cbc7f977ff2ccc75dbc92a13"
+        direct_strided_worker2 = "saturn-generic-c-85dae049f225a52b9dcecee5"
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
         self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -88,6 +90,8 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(direct_strided_boot_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(reduction_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(reduction_completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(direct_strided_worker1, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(direct_strided_worker2, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(consumed, admitted)
         self.assertIn(completed, admitted)
         self.assertIn(panic, admitted)

@@ -82,6 +82,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Direct-strided pilot sample 001 panicked before runner entry on worker2;
     # source-status retention only, never permission to reuse or retry it.
     "saturn-generic-c-ea03ea63c82b9723586aa870",
+    # Direct-strided worker1 sample001 and worker2 sample002 completed; retain
+    # only their exact descriptors so fresh stages pass strict source audit.
+    "saturn-generic-c-cbc7f977ff2ccc75dbc92a13",
+    "saturn-generic-c-85dae049f225a52b9dcecee5",
     # s31111 sample 001 reached S99run but timed out without workload rows;
     # retain the exact descriptor for source-status verification only.
     "saturn-generic-c-056e8a376589f9758de2aa6b",
