@@ -1,0 +1,664 @@
+{
+  "schema": "saturn-direct-strided-boundary-hardware-results-v1",
+  "status": "one-valid-worker-one-preworkload-panic",
+  "workload_id": "direct-strided-boundary-v1",
+  "sample": 1,
+  "platform": {
+    "configuration": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8"
+  },
+  "valid_worker1": {
+    "image_id": "cbc7f977ff2ccc75dbc92a138aaa779db42a7708cf13e37636f77a0afba8c42c",
+    "plan_sha256": "be501970888de0a02b2cd56389668e395c39da4af4281c8706bed60276596b45",
+    "manifest_sha256": "2d504355f5816494aca82a23348276f906edc13b2c267b66006a0ca307782819",
+    "status": "correct-clean-shutdown",
+    "clean_shutdown": true,
+    "runner_entered": true,
+    "rvv_probe": {
+      "status": "passed",
+      "vlen_bits": 256
+    },
+    "correctness": "all five ELFs passed full output oracle; 30 rows per ELF",
+    "target_cycle_protocol": "rdcycle; raw cycles primary, control subtraction diagnostic only; hardware counter semantics not independently certified",
+    "trial_design": "256 calls per kernel/trial; five alternating raw/control trials; fixed hot-cache data",
+    "roles": {
+      "scalar": {
+        "elf_sha256": "eb197c78f6935ce88565622611e41601e770ff6deaa4afb531e30a27349c09d0",
+        "kernels": {
+          "direct_store_n16": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 38.070312,
+              "min": 38.070312,
+              "max": 38.511719
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 38.054688,
+              "min": 38.054688,
+              "max": 38.496094
+            }
+          },
+          "direct_store_n32": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 121.082031,
+              "min": 121.070312,
+              "max": 121.390625
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 121.066406,
+              "min": 121.054688,
+              "max": 121.375
+            }
+          },
+          "direct_store_n8": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 26.222656,
+              "min": 26.070312,
+              "max": 26.9375
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 26.207031,
+              "min": 26.054688,
+              "max": 26.921875
+            }
+          },
+          "rw176_n16": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 74.101562,
+              "min": 74.082031,
+              "max": 75.085938
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 74.085938,
+              "min": 74.066406,
+              "max": 75.070312
+            }
+          },
+          "rw176_n32": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 216.105469,
+              "min": 216.09375,
+              "max": 216.261719
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 216.089844,
+              "min": 216.078125,
+              "max": 216.246094
+            }
+          },
+          "rw176_n8": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 36.28125,
+              "min": 36.082031,
+              "max": 36.898438
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.140625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 36.265625,
+              "min": 36.066406,
+              "max": 36.882812
+            }
+          }
+        }
+      },
+      "stock": {
+        "elf_sha256": "6e991879b7d80444c5fea7242a8cc7e47db3e64123d769760f3b1ed7634f155d",
+        "kernels": {
+          "direct_store_n16": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 38.121094,
+              "min": 38.070312,
+              "max": 38.316406
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 38.105469,
+              "min": 38.054688,
+              "max": 38.300781
+            }
+          },
+          "direct_store_n32": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 121.082031,
+              "min": 121.070312,
+              "max": 126.984375
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 121.066406,
+              "min": 121.054688,
+              "max": 126.96875
+            }
+          },
+          "direct_store_n8": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 26.210938,
+              "min": 26.117188,
+              "max": 26.910156
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 26.195312,
+              "min": 26.101562,
+              "max": 26.894531
+            }
+          },
+          "rw176_n16": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 164.761719,
+              "min": 164.261719,
+              "max": 185.242188
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 164.746094,
+              "min": 164.246094,
+              "max": 185.226562
+            }
+          },
+          "rw176_n32": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 282.304688,
+              "min": 282.261719,
+              "max": 283.109375
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 282.289062,
+              "min": 282.246094,
+              "max": 283.09375
+            }
+          },
+          "rw176_n8": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 36.101562,
+              "min": 36.082031,
+              "max": 36.722656
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.140625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 36.085938,
+              "min": 36.066406,
+              "max": 36.582031
+            }
+          }
+        }
+      },
+      "parent": {
+        "elf_sha256": "83a0dfc2dbc9cc47e917db2c5d9301cf7f2684c8f27cc7eec83be30034f5e87a",
+        "kernels": {
+          "direct_store_n16": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 38.542969,
+              "min": 38.164062,
+              "max": 39.664062
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 38.527344,
+              "min": 38.148438,
+              "max": 39.648438
+            }
+          },
+          "direct_store_n32": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 121.082031,
+              "min": 121.070312,
+              "max": 122.25
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 121.066406,
+              "min": 121.054688,
+              "max": 122.234375
+            }
+          },
+          "direct_store_n8": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 26.234375,
+              "min": 26.070312,
+              "max": 26.804688
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 26.21875,
+              "min": 26.054688,
+              "max": 26.789062
+            }
+          },
+          "rw176_n16": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 165.121094,
+              "min": 164.292969,
+              "max": 165.394531
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 165.105469,
+              "min": 164.277344,
+              "max": 165.378906
+            }
+          },
+          "rw176_n32": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 282.28125,
+              "min": 282.230469,
+              "max": 284.351562
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 282.265625,
+              "min": 282.214844,
+              "max": 284.335938
+            }
+          },
+          "rw176_n8": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 104.160156,
+              "min": 104.148438,
+              "max": 120.734375
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.164062
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 104.144531,
+              "min": 104.132812,
+              "max": 120.570312
+            }
+          }
+        }
+      },
+      "request2": {
+        "elf_sha256": "e840bee613c7255ccae24aa61fda96d2ba9e1fd255f149807540f420cf305b03",
+        "kernels": {
+          "direct_store_n16": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 38.21875,
+              "min": 38.070312,
+              "max": 38.59375
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 38.203125,
+              "min": 38.054688,
+              "max": 38.578125
+            }
+          },
+          "direct_store_n32": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 121.082031,
+              "min": 121.070312,
+              "max": 121.460938
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 121.066406,
+              "min": 121.054688,
+              "max": 121.445312
+            }
+          },
+          "direct_store_n8": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 26.179688,
+              "min": 26.121094,
+              "max": 26.742188
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 26.164062,
+              "min": 26.105469,
+              "max": 26.726562
+            }
+          },
+          "rw176_n16": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 74.101562,
+              "min": 74.082031,
+              "max": 74.582031
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 74.085938,
+              "min": 74.066406,
+              "max": 74.566406
+            }
+          },
+          "rw176_n32": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 216.105469,
+              "min": 216.09375,
+              "max": 216.285156
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 216.089844,
+              "min": 216.078125,
+              "max": 216.269531
+            }
+          },
+          "rw176_n8": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 36.101562,
+              "min": 36.082031,
+              "max": 36.707031
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.140625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 36.085938,
+              "min": 36.066406,
+              "max": 36.566406
+            }
+          }
+        }
+      },
+      "request0": {
+        "elf_sha256": "84dc38d381fa19b918cbc13123364499488dc471845f1e579e3155768d91b6bf",
+        "kernels": {
+          "direct_store_n16": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 126.070312,
+              "min": 123.777344,
+              "max": 144.601562
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 126.054688,
+              "min": 123.761719,
+              "max": 144.585938
+            }
+          },
+          "direct_store_n32": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 194.222656,
+              "min": 194.199219,
+              "max": 195.0625
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 194.207031,
+              "min": 194.183594,
+              "max": 195.046875
+            }
+          },
+          "direct_store_n8": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 26.210938,
+              "min": 26.070312,
+              "max": 27.183594
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 26.195312,
+              "min": 26.054688,
+              "max": 27.167969
+            }
+          },
+          "rw176_n16": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 160.121094,
+              "min": 158.277344,
+              "max": 166.230469
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 160.105469,
+              "min": 158.261719,
+              "max": 166.214844
+            }
+          },
+          "rw176_n32": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 282.296875,
+              "min": 281.765625,
+              "max": 284.210938
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.015625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 282.28125,
+              "min": 281.75,
+              "max": 284.195312
+            }
+          },
+          "rw176_n8": {
+            "trials": 5,
+            "calls_per_trial": 256,
+            "raw_cycles_per_call": {
+              "median": 104.179688,
+              "min": 104.160156,
+              "max": 104.804688
+            },
+            "control_cycles_per_call": {
+              "median": 0.015625,
+              "min": 0.015625,
+              "max": 0.140625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "median": 104.164062,
+              "min": 104.144531,
+              "max": 104.664062
+            }
+          }
+        }
+      }
+    },
+    "raw_receipt_sha256": {
+      "cycle_summary": "05ff0c6d1ba1014f4498cf85ceed51c5a9db63bcd0fe3d62f2a6f53069cbb664",
+      "guest_validation": "2e06fe7836a14c08fa769259ae36793ead586bbd651084f61d0f1a593b008268",
+      "uart": "716bbab609c990ea7d92d17d50f123452a58b33d967267f438d937ea60d40b4c",
+      "guest_result_tree": "20e60f2284cc6400806c0ac6edb4165bd1e2e62b5c88f6ad374230bf13aca17e",
+      "postflight": "7adf66e2bf8c8c25d0e1f7e76423c1ba5a92e23603d73f47a46191258df91c5e"
+    },
+    "postflight_idle": true
+  },
+  "worker2": {
+    "image_id": "ea03ea63c82b9723586aa8703f3e267b3d2c5a87e1406182ec8017b05aaed55e",
+    "plan_sha256": "c199a4961d1b8f86dcedcd1c9363a4b615a36be085c22af5da3764e6699dabcc",
+    "status": "kernel-panic-before-runner",
+    "guest_runner_entered": false,
+    "performance_rows": 0,
+    "failure_receipt_sha256": "50776caf6928fc0171237a7578c1a95c67bbaaea70d52069b708df094ed32453",
+    "uart_sha256": "9b4d5fad87abf42b6fc63e06dd9497ac42c992914f1790e79d527a3e5d5bf785",
+    "postflight_idle": true,
+    "interpretation": "Linux boot-time kernel panic before workload; no compiler candidate result."
+  },
+  "interpretation": [
+    "In this bounded hot-cache batch, request0 changed codegen from scalar to vector for direct_store N=16/32 and rw176 N=8/16/32; those vector cases were slower than the corresponding scalar controls in the first valid boot. The rw176 N=16 request0-vs-parent difference is small and within overlapping trial ranges.",
+    "request2 scalarized rw176 cases and was faster than the Saturn parent vector code at N=8/16/32; this supports only a bounded follow-up, not a global coefficient choice.",
+    "One valid boot and within-boot repeats do not establish cross-boot reproducibility, cold/large-memory behavior, SPEC impact, or cycle-counter semantics. Do not map cycles to GCC cost units."
+  ],
+  "source_artifacts": [
+    {
+      "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/direct-strided-boundary-v1.json",
+      "sha256": "2d504355f5816494aca82a23348276f906edc13b2c267b66006a0ca307782819"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json",
+      "sha256": "b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json",
+      "sha256": "951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0"
+    }
+  ]
+}

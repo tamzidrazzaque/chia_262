@@ -1,5 +1,74 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 20:15 UTC)
+
+Canonical branch is `codex/saturn-cost-model-implementation`, primary worktree
+`/tmp/saturn-canonical`, pre-checkpoint HEAD `49189e5ed`. The direct-strided
+short C batch has now completed on worker 1. The sanitized result, preserved
+worker2 boot failure, CHIA proposal, and timeout plan are recorded in this
+checkpoint; private raw UART and guest files remain outside Git.
+
+- **s114/s2102 timeout status:** sample-002 tasks are stopped and classified
+  as unknown-outcome timeouts, not benchmark failures. They ran about 6.64 h
+  (s114) and 5.50 h (s2102); UART ended at S99run's FireMarshal launch with
+  no guest-runner or exact-ELF role markers, output rows, or clean shutdown.
+  The earlier observation that simulator cycles advanced proves only
+  simulator activity. Those runs cannot establish that an ELF started or
+  consumed CPU. The evidence does not identify the underlying hang. Do not
+  rerun either full contract unchanged.
+- **Progress signals:** generic-C guest output separates
+  `SATURN_GENERIC_C_BEGIN`, RVV-probe pass, hash-bound role begin/end, result
+  collection, FireSim completion, and clean shutdown. An opt-in 60-second
+  `/proc/<pid>/stat` tick monitor is diagnostic-only and perturbs guest
+  scheduling; rising ticks establish process CPU time, not loop iterations.
+  Use runner/role markers plus tick deltas for a bounded s114 diagnostic if
+  needed. Simulator heartbeat remains separate from guest progress.
+- **Short direct-strided batch:** six fixed kernels (direct store at 1024-byte
+  stride and load/add/store at 176-byte stride, N=8/16/32), 256 calls and five
+  alternating raw/control trials per kernel/ELF. Five unique roles are scalar,
+  stock Rocket, Saturn parent, request=2 and request=0; issue=1 is an exact ELF
+  alias of stock and was excluded. Worker 1 completed the RVV probe, all five
+  correctness checks, 30 timing rows per role, and clean shutdown. Sanitized
+  cycles and ELF/provenance bindings are in
+  [`direct-strided-boundary-v1-hardware-results-20261203.json`](hardware_review/characterization/direct-strided-boundary-v1-hardware-results-20261203.json).
+  The readable per-kernel table and interpretation are in
+  [`direct-strided-boundary-v1/README.md`](hardware_review/characterization/direct-strided-boundary-v1/README.md).
+  For stride-176 N=8/16/32, request=2 scalar medians were 36.10/74.10/216.11
+  cycles per call, versus Saturn-parent vector medians 104.16/165.12/282.28.
+  The direct-store request=0 vector cases were slower at N=16/32. The small
+  request=0-versus-parent N=16 stride-176 difference is within overlapping
+  trial ranges. This is one successful hot-cache boot; raw `rdcycle` semantics
+  are not independently certified, so this does not justify a global setting.
+- **Second worker outcome:** the matched worker2 image hit a Linux kernel panic
+  before generic runner entry. It produced zero workload/cycle rows and is
+  retained separately as boot/platform failure evidence. Both workers passed
+  idle postflight after their tasks; worker1 had about 19.3 GB and worker2
+  about 25.4 GB free in those receipts. Obtain fresh strict preflight before
+  any new task.
+- **CHIA:** using the isolated existing CHIA/Codex runtime and `gpt-6-sol`, one
+  hash-bound proposal consumed the direct-strided hardware summary, local
+  codegen, s114 profitability boundary, and timeout record. It proposes a
+  bounded request coefficient 1→2 sensitivity, predicting scalar code for
+  the tested stride-176 loops while retaining direct-store decisions. It is
+  saved under
+  [`direct-strided-boundary-v1/`](hardware_review/characterization/direct-strided-boundary-v1/)
+  as proposal `saturn-proposal-20261203t201251z-b0561648` (proposal SHA-256
+  `cb760f78…bf55b69`, invocation/evidence manifest also recorded there).
+  The coefficient has not been implemented or selected; next evaluate it on a
+  second valid independent boot and a held-out case, then return the result to
+  CHIA. Do not treat the worker2 boot panic as candidate evidence.
+- **Next:** obtain fresh preflight, then perform one bounded worker2 repeat of
+  the identical short batch to test cross-worker/boot repeatability. Preserve
+  a short timeout. Separately, use the existing marker-enabled diagnostic
+  mode for one s114 role under a short watchdog only if its exact bundle
+  remains admissible; record runner start and CPU-tick changes, and stop on
+  boot failure or no progress. This diagnostic cannot become performance
+  data. Continue other short compiler-boundary kernels while diagnosing TSVC.
+- **Independent review:** focused subagents were asked to audit the timeout
+  evidence and hardware interpretation. Their code-mode host executable was
+  unavailable, so they made no edits and did not touch hardware; the primary
+  agent verified the private manager receipt hashes directly.
+
 ### Live execution checkpoint (Dec 3, 2026, 19:16 UTC)
 
 Canonical branch is `codex/saturn-cost-model-implementation`, primary worktree

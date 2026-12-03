@@ -1,0 +1,18 @@
+{
+  "schema": "saturn-chia-proposal-invocation-v1",
+  "status": "proposal-generated-validated-no-compiler-change",
+  "model": "gpt-6-sol",
+  "reasoning_effort": "high",
+  "seed_proposal_id": "saturn-indexed-memory-v3",
+  "evidence_manifest": "hardware_review/characterization/direct-strided-boundary-v1-chia-evidence-20261203.json",
+  "evidence_manifest_sha256": "e35fdebc54ee394da1c6267980eb4e654205f9baeed4c9ad6aff15b4ecda944d",
+  "proposal_path": "hardware_review/characterization/direct-strided-boundary-v1/chia-request-cost-proposal-20261203.json",
+  "proposal_sha256": "cb760f7832b4e64d44c564d9f9685c7cdf577c8eb6bfc20ef954761debf55b69",
+  "proposal_id": "saturn-proposal-20261203t201251z-b0561648",
+  "proposal_summary": "Bounded numerical proposal: increase direct-strided request coefficient 1 to 2 with issue fixed at 0; predict scalar stride-176 N=8/16/32 and unchanged scalar direct-store code. Run independent-boot matched validation before adoption.",
+  "limits": [
+    "No compiler patch/build or coefficient change was made.",
+    "Hardware feedback is one valid worker1 boot; worker2 panicked before workload start.",
+    "Cycle semantics are not independently certified; proposal is for replication and held-out testing only."
+  ]
+}

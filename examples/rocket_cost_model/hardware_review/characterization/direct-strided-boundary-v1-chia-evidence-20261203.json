@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-results-20261203.json",
+      "sha256": "6ecc1262d56c63bb9c58a896d5c35132e1429d2c2f1523ab499b63512aac44f7",
+      "kind": "hardware-result",
+      "observation": "In the first valid one-boot short batch, request0 caused vector code for direct stores N=16/32 and stride-176 N=8/16/32; those vector cases were slower than scalar controls except a small overlapping N=16 request0-vs-parent difference.",
+      "uncertainty": "Single worker/boot, hot cache, five within-boot trials, and uncertified rdcycle semantics; not a global coefficient result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json",
+      "sha256": "b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105",
+      "kind": "compiler-dump",
+      "observation": "The fixed compiler screen binds five unique ELFs to scalar, stock, parent, request2, and request0; final disassembly shows request0 is the only vector direct-store N16/N32 role while request2 scalarizes all tested stride-176 cases.",
+      "uncertainty": "Only selected local configurations and trip counts; codegen explains this batch, not application prevalence or broad vectorizer accuracy."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json",
+      "sha256": "951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0",
+      "kind": "hardware-result",
+      "observation": "Both long TSVC tasks ended at the S99run launcher without guest runner/role markers or measurements; simulator-cycle advancement alone is not benchmark progress.",
+      "uncertainty": "Unknown outcomes: no proof either benchmark ELF started; do not use as timing or correctness feedback."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json",
+      "sha256": "74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8",
+      "kind": "compiler-dump",
+      "observation": "At fixed request cost, s114 issue values 3 and 4 straddle a traced GCC profitability boundary and produce vector versus scalar code.",
+      "uncertainty": "This is a GCC decision boundary, not hardware performance evidence; the old target attempts did not yield rows."
+    }
+  ]
+}

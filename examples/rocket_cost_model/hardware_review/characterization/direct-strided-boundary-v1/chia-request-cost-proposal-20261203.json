@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261203t201251z-b0561648",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-03T20:12:51.783174Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "For the fixed Saturn target and short stride-176 load/add/store probes, raising the existing direct-strided request coefficient from 1 to 2 should favor scalar code and improve target time at N=8, 16, and 32. This is a bounded numeric candidate, not a global coefficient choice.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-results-20261203.json",
+        "revision": "sha256:6ecc1262d56c63bb9c58a896d5c35132e1429d2c2f1523ab499b63512aac44f7",
+        "observation": "In the first valid one-boot short batch, request0 caused vector code for direct stores N=16/32 and stride-176 N=8/16/32; those vector cases were slower than scalar controls except a small overlapping N=16 request0-vs-parent difference.",
+        "uncertainty": "Single worker/boot, hot cache, five within-boot trials, and uncertified rdcycle semantics; not a global coefficient result."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json",
+        "revision": "sha256:b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105",
+        "observation": "The fixed compiler screen binds five unique ELFs to scalar, stock, parent, request2, and request0; final disassembly shows request0 is the only vector direct-store N16/N32 role while request2 scalarizes all tested stride-176 cases.",
+        "uncertainty": "Only selected local configurations and trip counts; codegen explains this batch, not application prevalence or broad vectorizer accuracy."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json",
+        "revision": "sha256:951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0",
+        "observation": "Both long TSVC tasks ended at the S99run launcher without guest runner/role markers or measurements; simulator-cycle advancement alone is not benchmark progress.",
+        "uncertainty": "Unknown outcomes: no proof either benchmark ELF started; do not use as timing or correctness feedback."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json",
+        "revision": "sha256:74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8",
+        "observation": "At fixed request cost, s114 issue values 3 and 4 straddle a traced GCC profitability boundary and produce vector versus scalar code.",
+        "uncertainty": "This is a GCC decision boundary, not hardware performance evidence; the old target attempts did not yield rows."
+      }
+    ],
+    "falsification_conditions": [
+      "A matched build does not scalarize the stride-176 probes at N=8, 16, and 32 while the baseline retains its recorded vector decisions.",
+      "Independent valid target boots fail to reproduce the candidate's improvement for those probes or show a material regression in the tested direct-store probes.",
+      "Correctness fails under the fixed target and inputs."
+    ],
+    "known_limits": [
+      "The timing result comes from one valid hot-cache boot with five within-boot trials and uncertified rdcycle semantics.",
+      "The long TSVC attempts produced no benchmark measurements.",
+      "These results do not establish a suitable compiler-wide coefficient or application benefit."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Run a matched, independent-boot comparison of the existing request-cost parameter on the fixed Saturn target, using the short direct-strided boundary probes and retaining the fixed issue coefficient.",
+    "scope": [
+      "FireSimREFV256D128RocketConfig with the pinned GCC, Saturn, and Rocket revisions",
+      "direct-store and stride-176 load/add/store probes at N=8, 16, and 32"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep source, ISA, scalable RVV semantics, compiler flags, inputs, and target fixed.",
+      "Hold --param=riscv-saturn-direct-strided-issue-cost=0 in both builds.",
+      "Compare matched baseline and candidate builds for code generation, correctness, and valid target timing."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-request-cost",
+        "baseline": 1,
+        "candidate": 2,
+        "justification": "The existing candidate scalarized all three stride-176 cases and was faster in the first valid target boot; direct-store cases retained scalar code. The single boot warrants replication, not adoption."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The candidate emits scalar code for stride-176 N=8, 16, and 32; both builds retain scalar direct-store code.",
+    "cost_records": [
+      "Each affected direct-strided request record increases by one GCC cost unit per estimated cost lane; the issue contribution stays fixed."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "The candidate rejects vectorization of the three stride-176 probes that the baseline accepts; direct-store decisions remain scalar."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The existing issue and request terms are reachable cost controls, and the short hardware batch supplies a concrete decision and timing signal for the request term. Replication tests that signal without introducing a new representation or treating cycles as GCC cost units.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-results-20261203.json\", \"sha256\": \"6ecc1262d56c63bb9c58a896d5c35132e1429d2c2f1523ab499b63512aac44f7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json\", \"sha256\": \"b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json\", \"sha256\": \"951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json\", \"sha256\": \"74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-chia-evidence-20261203.json\", \"manifest_sha256\": \"e35fdebc54ee394da1c6267980eb4e654205f9baeed4c9ad6aff15b4ecda944d\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}
