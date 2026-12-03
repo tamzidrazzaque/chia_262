@@ -8,94 +8,19 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Current continuation checkpoint (Dec 3, 2026, 05:39 UTC)
+### Current continuation checkpoint (Dec 3, 2026, 05:50 UTC)
 
-- Canonical worktree is `/tmp/saturn-canonical` on
-  `codex/saturn-cost-model-implementation` at pushed commit `c5372d3a1`, clean.
-  No other local worktree was used or reset. Read the charter and plan before
-  resuming. The live outcome report is
-  [`tracerv-transport-smoke-20261203.json`](hardware_review/characterization/tracerv-transport-smoke-20261203.json).
-- TraceRV smoke ran exactly once on worker 2 using the accepted AGFI
-  `agfi-012e92467d7d2149a`, accepted driver and bootbinary, and reviewed
-  workload-only image guard. Descriptor
-  `saturn-generic-c-2b6e21c4a28fc84a30102c2d` and its README were installed
-  for this exact stage. Guest marker passed, FireSim returned 0, UART showed
-  clean power-down, and no protected FPGA/driver/compiler/base/trigger
-  artifact was rebuilt. Image, plan, ELF, runtime, task-log, and trace hashes
-  plus platform identity are in the sanitized JSON report.
-- The TraceRV experiment **did not pass trace validation**. The private capture
-  has SHA `ad4117f8c695c1971fc005ae622d730fec8cb4dd12c66c6dedbba873e049a7b2`,
-  6,144 beats, 429 valid retired-PC records and 5,715 fully zero beats. Only
-  one of 13 expected PCs appeared; the other 12 were absent. The strict
-  validator correctly rejects the exact trigger-bounded sequence. The guest
-  PASS/clean-shutdown result proves the test program completed, not that the
-  trace path preserved the expected PC stream or that it explains the panic.
-  Raw trace remains private on scratch; no raw logs or host details belong in
-  Git. The independent trace-contract reviewer verified the same raw SHA,
-  framing and PC counts, agreed that strict rejection is correct, and found
-  that the stream alone cannot distinguish trigger/configuration mismatch
-  from capture/collection loss. A fresh read-only inspection of the exact
-  run-ID manager log (SHA `eecee2c83e06b68c86bdd6e29d867fcff5c35d8532361eaef5abd8f95fc3e65e`)
-  and UART (SHA `cc44dd745a469cfb2da3b1788490153be72251c2edf7c5c16eac96a300ef122a`)
-  confirms `Trigger enabled from instruction address 100b0 to 100b4` and the
-  matching runtime plusargs. Source review clarified selector 2 means
-  PC-trigger mode, not core selection; `TRACEFILE-C0` is the first bridge
-  ordinal. The single-core configuration suggests it is the sole tile bridge,
-  but the receipt does not bind this ordinal to an elaborated hart. Pinned
-  manager `simif_f2.cc` assembles a 64-byte trace read with sixteen 32-bit
-  `fpga_pci_peek` calls; the F2 SDK implements each as a `uint32_t` mapped-BAR
-  load. This makes collector loss a concrete hypothesis, but does not prove
-  deployed AXI ARSIZE or that each read dequeues a 512-bit token; full AGFI
-  build provenance is also not reconstructed.
-- The real output showed the parser incorrectly rejected the pinned
-  multi-domain ClockInfo header and treated zero-filled queue-tail beats as
-  cycle samples. `adapter.py` now accepts comma-joined domain names and skips
-  only all-zero beats for monotonicity; it still rejects this trace for the
-  missing PC sequence. The focused generic-C lane suite passes 32/32 after
-  this correction. The transfer copy with an agent-banner prefix is not the
-  raw capture and must not be used.
-- Offline source/ELF review establishes a 40-bit effective Sv39 PC payload:
-  Rocket computes `vaddrBitsExtended=40`, CSR retired `iaddr` receives `io.pc`,
-  TracePort preserves the width, and TracerV zero-pads it. After sign-extending
-  bit 39, all 349 distinct high-half kernel PCs in the capture match decoded
-  instruction starts in the bound Linux debug ELF (SHA
-  `101183a5d06b1768b81aa9cd288b45f120c02e5d5d0ac98893b98fff1ea49fbf`), using
-  the pinned objdump SHA `5e73c29f00343ca94f5f68e7e5617946545a2dc8d4bf1d62647babb315a0f73b`.
-  This supports coherent serialized kernel PCs, but does not explain the
-  unexpected kernel window or the 12 missing probe PCs. Full offline receipt:
-  `/scratch/trazzaque/Corey/research-tracerv-smoke-20261203/kernel-pc-alignment.json`
-  (SHA `447f549a055aa504bb0bdb351880fb79f57aaebe34ccf9bae439559359e2db16`).
-- Both workers passed read-only postflight after this single run: worker 2 is
-  idle/no reservation on the accepted platform (postflight receipt SHA
-  `851a6bbc06c942a0d24901100c4fc74c6e9ee09abbbf4f717ba68f9042ad3aaa`); worker
-  1 is also idle/no reservation (postflight receipt SHA
-  `a36ae6437a1eb1e26412d629fc8bb21d5ab300a2fc91f98c1b3923cc8de25985`).
-  There is no task in progress. Do not retry TraceRV, s116, s2102, the consumed
-  DIV/REM stages, or the panic workload based solely on this result.
-- The kernel-panic finding remains bounded: worker1's S10mdev panic matches the
-  prior s116/MCF signature (`cause=2`, EPC `ffffffff80232224`, trap word
-  `0x85260207`, `kernfs_get_inode+0xa8`, PID 81 `find`, VS=Off). The bound
-  branch at `+0xa6` with saved `a4=0` predicts `+0xaa`, not `+0xa8`, if it was
-  the predecessor. This supports unexpected instruction-boundary/control-flow
-  state, but the initiating cause is unknown; the TraceRV capture did not
-  resolve it. Preserve this as unresolved; do not claim an RTL root cause.
-- DIV/REM v2 and the independent CHIA/assembly reviews remain as previously
-  recorded below: N=8 has a promising one-boot element4 scalarization result,
-  N=256 is partial after the scalar scale gate failed, and no coefficient is
-  selected. The CHIA follow-up still recommends same-tune scalar, parent,
-  element3, and element4 on identical arrays; use N=8 e32 DIV as the primary
-  boundary and analyze e64 separately. Split numerator and divisor magnitude
-  classes rather than changing all operand distributions together. Keep N=64
-  held out, and require 1x/2x/4x counter-scale checks across fresh boots plus
-  result readback and a post-timing oracle before treating cycles as evidence
-  for a coefficient. No model change follows from the present one-boot pilot.
-  Continue local GCC/CHIA proposal work and read-only analysis of the
-  unexpected kernel-PC window in parallel; first determine whether records can
-  be stale/pre-trigger and distinguish that from dropped records or
-  trigger-application mismatch. The 16 narrow F2 reads remain an unproven
-  data-loss hypothesis. Any next hardware run needs a concrete falsifiable
-  discriminator, a distinct purpose, exact admitted stage, and fresh preflight.
-  Use both workers only for independently admitted tasks.
+- Canonical worktree is `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, pushed HEAD `2ca31dabf8f154f804d34a4efacd20e798d56ea9`, clean at checkpoint. The charter remains the standing guidance; this file is live execution state and the plan is the roadmap.
+- TraceRV smoke ran once on worker 2 against accepted AGFI `agfi-012e92467d7d2149a`, accepted driver/bootbinary and a workload-only image. Guest correctness marker and clean shutdown passed; trace contract failed. Sanitized evidence is in [`tracerv-transport-smoke-20261203.json`](hardware_review/characterization/tracerv-transport-smoke-20261203.json), raw trace stays private.
+- The exact trace had 6,144 beats, 429 valid PCs, 5,715 zero tail beats; only 1 of 13 expected PCs appeared. Run-ID manager log confirms the expected trigger plusargs/start/end. Selector 2 means PC-trigger mode. The collector makes 16 32-bit BAR peeks per nominal 512-bit token, but available source does not establish deployed AXI ARSIZE or dequeue semantics. Treat data loss as an unproven hypothesis, not a diagnosis.
+- The implementation now handles the observed multi-domain ClockInfo header and empty zero beats, while strictly rejecting the missing PC sequence. The pinned Sv39 PC field has 40 meaningful bits; all 349 distinct high-half captured kernel PCs map to instruction starts after sign extension against the bound debug ELF. This establishes coherent-looking PC values but not that they belong to this trigger interval/run or why expected user PCs are absent.
+- The kernel panic remains unresolved. Evidence: S10mdev `find`, cause 2, EPC `ffffffff80232224`, `kernfs_get_inode+0xa8`, trap word `0x85260207`, VS=Off and saved a4=0. The bound preceding branch would target +0xaa if taken; this does not explain +0xa8 or identify the initiating fault. Do not claim an RTL root cause and do not retry the panic workload or TraceRV stage.
+- DIV/REM v2 N=8 is useful one-boot feedback: element4 scalarization is faster than parent/e3 for several kernels. N=256 remains a partial subgroup because the Saturn-scalar scale gate failed; no coefficient is selected. CHIA follow-up recommends a fresh, new-stage N=8 repeat of same-tune scalar/parent/e3/e4 with counter 1x/2x/4x checks, exact identical inputs, result readback and post-timing oracle; split numerator and divisor distributions in any later new contract. N=64 remains held out. TraceRV supplies no cycle-counter or cost-model evidence.
+- Latest postflights after TraceRV found both workers idle (worker2 receipt `851a6bbc…`; worker1 `a36ae643…`), but these are historical snapshots, not current admission. No hardware task is active to our knowledge. Obtain a fresh formal preflight before any stage/dispatch. Prior work logs indicate source-status admission can reject stale exact generated descriptor IDs; resolve by exact provenance and the reviewed verifier-copy path only, never by weakening the accepted check. Worker1 previously had little free space; verify current capacity before considering it.
+- Current execution priority: use the CHIA-recommended DIV/REM N=8 repeat only after fresh admission, local hash/cost/QEMU revalidation, a new unique stage and safe image gate. Do not repeat consumed stages or invoke base/trigger/compiler/FPGA rebuilds. In parallel, continue local GCC cost-trace and CHIA proposal work; identify a separate non-consumed candidate and held-out set. Use worker2 first if only one stage is ready; use worker1 only if fresh free-space and independent lock/preflight are sufficient.
+- A bounded, read-only source audit on the manager found 494 untracked FireSim paths: the 234 exact SPEC descriptor/README pairs and 13 generic-C descriptor/README pairs. The TraceRV pair is exactly `saturn-generic-c-2b6e21c4a28fc84a30102c2d.json` (SHA `a7373d43…1a9ea197`) and its `README` (SHA `5294229e…7e8c279`); no additional path for that ID exists. The committed adapter now retains this single exact completed stage ID for source-status verification only. This does not authorize reuse or dispatch. The other 12 generic IDs already have exact bounded entries. Manager FireSim HEAD is still `b7927ea…`; current source status is not yet an admitted worker preflight.
+- No worker task, image, platform artifact, compiler, or dispatch was started in this resumed session. The next hardware gate is to run the current hash-verified verifier copy against the manager's exact worker2 platform lock and obtain a fresh read-only preflight. If it passes, stage a **new unique DIV/REM v2 sample** for the measurement-only CHIA follow-up; preserve old consumed stages. Stop on source-pin, base/trigger-build, disk-space, image, or preflight guard failure. This new stage is only a reproducibility experiment; no coefficient change follows without repeatable raw-cycle ordering and valid counter controls.
 
 ### Previous continuation checkpoint (Dec 3, 2026, 03:52 UTC; superseded)
 

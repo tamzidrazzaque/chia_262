@@ -73,6 +73,9 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Completed DIV/REM hardware sample; preserve its installed descriptor for
     # source-status verification only, never as permission to retry the task.
     "saturn-generic-c-b9264b47f13dd6f61a9f8f00",
+    # Completed TraceRV transport smoke (trace contract failed); source-status
+    # retention only, never permission to reuse its stage or dispatch again.
+    "saturn-generic-c-2b6e21c4a28fc84a30102c2d",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

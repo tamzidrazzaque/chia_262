@@ -70,16 +70,19 @@ class GenericCLaneTests(unittest.TestCase):
         completed = "saturn-generic-c-b9264b47f13dd6f61a9f8f00"
         panic = "saturn-generic-c-8683e46b79d8082b76edc1a6"
         divrem_v2 = "saturn-generic-c-807dc455f3013da5f0877579"
+        tracerv_smoke = "saturn-generic-c-2b6e21c4a28fc84a30102c2d"
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
         self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(divrem_v2, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(tracerv_smoke, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(consumed, admitted)
         self.assertIn(completed, admitted)
         self.assertIn(panic, admitted)
         self.assertIn(divrem_v2, admitted)
+        self.assertIn(tracerv_smoke, admitted)
         for retained in adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS:
             validate_source_status(
                 "?? deploy/workloads/" + retained + ".json\n"
