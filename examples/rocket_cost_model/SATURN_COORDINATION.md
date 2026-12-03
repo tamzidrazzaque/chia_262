@@ -1,6 +1,6 @@
 # Saturn cost-model coordination
 
-### Live execution checkpoint (Dec 3, 2026, 14:49 UTC)
+### Live execution checkpoint (Dec 3, 2026, 15:08 UTC)
 
 This checkpoint records the same two active FireSim tasks; neither was
 restarted, duplicated, or stopped. The canonical worktree is
@@ -9,39 +9,45 @@ restarted, duplicated, or stopped. The canonical worktree is
 an uncommitted research-state update.
 
 - **s114 issue-boundary sample 002, worker 2:** manager adapter PID 3972216
-  and worker FireSim PID 1414661 remain active. At 14:47 UTC elapsed time was
-  4h30m; FireSim was runnable at 99.9% CPU. Its heartbeat advanced from
+  and worker FireSim PID 1414661 remain active. At 15:06 UTC elapsed time was
+  4h57m; FireSim was runnable at 99.9% CPU. Its heartbeat advanced from
   `954732191606` cycles / `15996` simulated seconds at 14:44 to
-  `967616995663` / `16211` at 14:47. The manager still reports one simulation
-  running. There is no final output, correctness receipt, cycle summary, or
-  clean-shutdown receipt. The guest reached `S99run`; run output is redirected
-  to the guest filesystem. This establishes simulator progress, not workload
-  completion or correctness.
+  `1064435208466` / `17825` at 15:06. The manager still reports one
+  simulation running. There is no final output, correctness receipt, cycle
+  summary, or clean-shutdown receipt. The guest reached `S99run`; run output
+  is redirected to the guest filesystem. This establishes simulator
+  progress, not workload completion or correctness.
 - **s2102 request-cost sample 002, worker 1:** manager adapter PID 3992254 and
-  worker FireSim PID 931078 remain active. At 14:47 UTC elapsed time was
-  3h15m; FireSim was runnable at 99.9% CPU. Its heartbeat advanced from
+  worker FireSim PID 931078 remain active. At 15:06 UTC elapsed time was
+  3h42m; FireSim was runnable at 99.9% CPU. Its heartbeat advanced from
   `684871503102` cycles / `11496` simulated seconds at 14:44 to
-  `697696138178` / `11710` at 14:47. The manager still reports one simulation
+  `794376583060` / `13322` at 15:06. The manager still reports one simulation
   running; there are no result/cycle or clean-shutdown receipts. Both role
   invocations remain bound to the `s2102` selector and custom seed 17. Process
   CPU and log growth are not correctness or timing evidence.
-- Current worker disk availability is about 18 GiB free on worker 1 (95% used)
-  and 25 GiB free on worker 2 (92% used). A bounded inventory found 36
-  top-level guest images under worker 1 `sim_slot_0` and 49 under worker 2;
-  the `rsyncdir` subdirectories occupy about 70.9 GB and 19.9 GB respectively.
+- Worker disk availability is now about 23 GiB free on worker 1 (93% used)
+  and 25 GiB free on worker 2 (92% used). Before the cleanup below, a bounded
+  inventory found 36 top-level guest images under worker 1 `sim_slot_0` and 49
+  under worker 2; the `rsyncdir` subdirectories occupied about 70.9 GB and
+  19.9 GB respectively.
   The two current FireSim processes' working directories resolve to
   `sim_slot_0`, and their command lines use the active stage image basenames
-  there. The older rsyncdir images are promising cleanup candidates, but no
-  file was removed. After both tasks finish and idle postflights pass, match
-  each candidate to its manager stage/receipt and verify a retained manager
-  copy before removing only the worker's redundant staging copy. Preserve all
-  active images, unique manager evidence, and accepted platform artifacts.
-- A bounded follow-up mapped seven completed 1-GiB generic-C rootfs images in
-  worker 1 `rsyncdir` to manager image receipts with retained manager-side
-  rootfs paths. These are possible cleanup targets, not yet verified byte for
-  byte on both copies; no hashing or removal was done while s2102 is using the
-  worker. Do not remove the active s2102 image or any image without receipt and
-  content-hash agreement.
+  there. Additional `rsyncdir` cleanup requires the same exact stage/receipt,
+  content-hash and inactive-process checks used below. Preserve all active
+  images, unique manager evidence, and accepted platform artifacts.
+- **Worker-1 storage recovery completed.** Five completed 1-GiB generic-C
+  rootfs staging copies were matched to manager `image-receipt.json` records;
+  each receipt-bound manager rootfs and worker `rsyncdir` copy was SHA-256
+  verified. The copies removed were for image IDs `547734ff…`, `8683e46b…`,
+  `94bde4a9…`, `c879884b…`, and `cb34220b…` (the last is shared by stride176
+  samples 003–006). The active `cbac8d4c…` s2102 image was open by the only
+  FireSim process and excluded. Only the five `rsyncdir` copies were removed;
+  worker top-level copies, manager rootfs copies, all task receipts, and raw
+  evidence remain. Free space rose from 18,339,987,456 to 23,708,712,960 bytes
+  (5,368,725,504 bytes recovered). The private cleanup manifest is
+  `worker1-image-cleanup-20261203.json`, SHA-256
+  `628f0be92e67dbf9213f92dbea6fa6367a1eacc022627cc4ce00f068e4a43ba1`; it is
+  retained on the manager and scratch. No worker-2 files were changed.
 - **CHIA proposal runtime restored on scratch.** A small isolated Python 3.12
   environment is at
   `/scratch/trazzaque/Corey/chia-proposer-runtime-20261203`; it uses the
@@ -56,8 +62,9 @@ an uncommitted research-state update.
   valid s114/s2102 results plus DIV/REM sample-003 evidence. The earlier
   proposal-only record was measurement-only and cannot count as a model
   improvement iteration.
-- Worker status and image inventory were obtained read-only. No cleanup,
-  workload staging, hardware dispatch, or accepted-platform change occurred.
+- Worker status and image inventory were obtained read-only. The only cleanup
+  was the five hash-verified worker-1 copies listed above; there was no workload
+  staging, hardware dispatch, or accepted-platform change.
   The separate CHIA runtime recovery subagent could not inspect the host due
   to its missing shell host; its attempt made no changes.
 
@@ -83,6 +90,17 @@ more memory work. This makes the relative runtimes less surprising, but does
 not explain the absolute duration or prove guest-level progress. Contracts:
 `microbench/generic_c_lane_v1/tsvc-s114-direct-strided-cycle-v1.json` and
 `microbench/generic_c_lane_v1/tsvc-s2102-cycle-v1.json`.
+
+These contracts collect one measured invocation per kernel-selector and role
+(s114 plus s114_ref for each s114 role; one s2102 invocation for each of its
+two roles), with correctness checks outside the timed region. They do not
+collect repeated timing trials. Thus any eventual role ranking is a bounded
+pilot result, with no estimate of within-boot variation. Keep it exploratory.
+For subsequent batches, use a
+source-derived short-loop companion where it preserves the compiler decision
+under study, and run a small number of balanced trials. Label that as a kernel
+microbenchmark rather than full TSVC performance; do not change these active
+stage contracts.
 
 ### Live execution checkpoint (Dec 3, 2026, 13:36 UTC)
 
