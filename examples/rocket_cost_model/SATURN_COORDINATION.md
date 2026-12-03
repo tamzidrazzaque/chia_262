@@ -8,7 +8,7 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Current continuation checkpoint (Dec 3, 2026, 05:32 UTC)
+### Current continuation checkpoint (Dec 3, 2026, 05:39 UTC)
 
 - Canonical worktree is `/tmp/saturn-canonical` on
   `codex/saturn-cost-model-implementation` at pushed commit `c5372d3a1`, clean.
@@ -54,6 +54,17 @@ technical roadmap.
   missing PC sequence. The focused generic-C lane suite passes 32/32 after
   this correction. The transfer copy with an agent-banner prefix is not the
   raw capture and must not be used.
+- Offline source/ELF review establishes a 40-bit effective Sv39 PC payload:
+  Rocket computes `vaddrBitsExtended=40`, CSR retired `iaddr` receives `io.pc`,
+  TracePort preserves the width, and TracerV zero-pads it. After sign-extending
+  bit 39, all 349 distinct high-half kernel PCs in the capture match decoded
+  instruction starts in the bound Linux debug ELF (SHA
+  `101183a5d06b1768b81aa9cd288b45f120c02e5d5d0ac98893b98fff1ea49fbf`), using
+  the pinned objdump SHA `5e73c29f00343ca94f5f68e7e5617946545a2dc8d4bf1d62647babb315a0f73b`.
+  This supports coherent serialized kernel PCs, but does not explain the
+  unexpected kernel window or the 12 missing probe PCs. Full offline receipt:
+  `/scratch/trazzaque/Corey/research-tracerv-smoke-20261203/kernel-pc-alignment.json`
+  (SHA `447f549a055aa504bb0bdb351880fb79f57aaebe34ccf9bae439559359e2db16`).
 - Both workers passed read-only postflight after this single run: worker 2 is
   idle/no reservation on the accepted platform (postflight receipt SHA
   `851a6bbc06c942a0d24901100c4fc74c6e9ee09abbbf4f717ba68f9042ad3aaa`); worker
@@ -78,11 +89,13 @@ technical roadmap.
   held out, and require 1x/2x/4x counter-scale checks across fresh boots plus
   result readback and a post-timing oracle before treating cycles as evidence
   for a coefficient. No model change follows from the present one-boot pilot.
-  Continue local GCC/CHIA proposal work and read-only TraceRV bridge-ordinal/
-  collector-drain analysis in parallel; any next hardware run needs a concrete
-  hypothesis distinguishing collector width/dequeue from bridge mapping, a
-  distinct purpose, exact admitted stage, and fresh preflight. Use both workers
-  only for independently admitted tasks.
+  Continue local GCC/CHIA proposal work and read-only analysis of the
+  unexpected kernel-PC window in parallel; first determine whether records can
+  be stale/pre-trigger and distinguish that from dropped records or
+  trigger-application mismatch. The 16 narrow F2 reads remain an unproven
+  data-loss hypothesis. Any next hardware run needs a concrete falsifiable
+  discriminator, a distinct purpose, exact admitted stage, and fresh preflight.
+  Use both workers only for independently admitted tasks.
 
 ### Previous continuation checkpoint (Dec 3, 2026, 03:52 UTC; superseded)
 

@@ -134,6 +134,30 @@ changes. Do not retry based only on this result. First inspect how the first
 bridge ordinal is bound in the elaborated single-core design and how the
 collector drains queued beats; then state one falsifiable follow-up.
 
+## Offline check of captured kernel PCs
+
+The accepted Rocket Sv39 path carries a 40-bit effective virtual PC. The
+manager Chipyard snapshot computes `vaddrBitsExtended=40`; `CSR.scala` stores
+that `io.pc` in retired `iaddr`, `TracePort` preserves its width, and
+`TracerVBridge` zero-pads the value in the 64-bit trace slot. Therefore the
+captured high-half values require sign extension from bit 39 before matching
+64-bit Linux symbols. Using the debug ELF previously section-bound to the
+accepted bootbinary (SHA-256
+`101183a5d06b1768b81aa9cd288b45f120c02e5d5d0ac98893b98fff1ea49fbf`) and the
+pinned RISC-V objdump (SHA-256
+`5e73c29f00343ca94f5f68e7e5617946545a2dc8d4bf1d62647babb315a0f73b`), all 349
+unique high-half kernel PCs match decoded instruction starts. The private
+address-to-disassembly audit is
+`/scratch/trazzaque/Corey/research-tracerv-smoke-20261203/kernel-pc-alignment.json`
+(SHA-256 `447f549a055aa504bb0bdb351880fb79f57aaebe34ccf9bae439559359e2db16`).
+
+This supports coherent PC values for the captured kernel records and makes
+simple random word corruption less likely. It does not explain why those
+kernel records appear in a PC-triggered capture or why 12 expected probe PCs
+are missing. Treat stale/pre-trigger data, trigger application, and dropped
+records as separate open possibilities; do not claim the narrow-read path is
+the cause without a discriminating check.
+
 The source-level collector audit gives a concrete but unproven concern. At
 FireSim `b7927ea504c501194eaec3e993c415f2270170f8`, `simif_f2.cc` implements a
 64-byte PCIS read as `size/4` 32-bit `fpga_pci_peek` calls, with the code

@@ -85,10 +85,30 @@
     "fpga_pci_sdk_observation": "fpga_pci_peek dereferences a uint32_t pointer from the mapped BAR address",
     "unresolved": "Source establishes 32-bit host MMIO loads but does not show whether each becomes an independent AXI request or consumes a full 512-bit stream token. The accepted AGFI build source is not fully reconstructed."
   },
+  "offline_pc_alignment": {
+    "debug_elf_sha256": "101183a5d06b1768b81aa9cd288b45f120c02e5d5d0ac98893b98fff1ea49fbf",
+    "objdump_sha256": "5e73c29f00343ca94f5f68e7e5617946545a2dc8d4bf1d62647babb315a0f73b",
+    "effective_trace_pc_width_bits": 40,
+    "canonicalization": "sign-extend bit 39 to compare high-half Sv39 addresses against 64-bit Linux symbols",
+    "source_basis": "manager Chipyard snapshot 19a07f6b8d4d1db81f5561d9aeceb2cdc43407fe: Rocket Sv39 vaddrBitsExtended is 40; CSR retired iaddr receives io.pc; TracePort preserves that width; TracerV zero-pads the PC field",
+    "source_file_sha256": {
+      "generators/rocket-chip/src/main/scala/rocket/RocketCore.scala": "2f88a01afa8da2a4dd9706e19a1707aeac4f1edbfc0d3659e8252de76b5ce243",
+      "generators/rocket-chip/src/main/scala/tile/BaseTile.scala": "ea7615f1c3d307572f53fb7be8e9516ab6a40074316b783f6818255085895af2",
+      "generators/rocket-chip/src/main/scala/rocket/CSR.scala": "10fbf32035cf5eece8c802f16b189afbec824287cddc8b8f1218c1d8209ed61f",
+      "generators/testchipip/src/main/scala/cosim/TraceIO.scala": "b541a07f03b92597325215ce4792ab07ae9255decc1efb7071d9c2c1556d7d8b",
+      "generators/firechip/bridgestubs/src/main/scala/TileTraceIOUtils.scala": "68215808fffbc0264cb34d9fee7f28c63db764713d56af0d5160c12fa04809cb"
+    },
+    "unique_high_half_kernel_pcs": 349,
+    "kernel_pcs_matching_instruction_starts": 349,
+    "kernel_pcs_not_matching_instruction_starts": 0,
+    "private_analysis_sha256": "447f549a055aa504bb0bdb351880fb79f57aaebe34ccf9bae439559359e2db16",
+    "private_analysis_ref": "/scratch/trazzaque/Corey/research-tracerv-smoke-20261203/kernel-pc-alignment.json",
+    "interpretation": "The captured kernel PC values are coherent instruction addresses after source-grounded 40-bit canonicalization. The trace still contains an unexpected kernel window and omits 12 required probe PCs. This reduces support for random word corruption but does not distinguish stale/pre-trigger records, trigger application mismatch, or dropped records."
+  },
   "implementation_checkpoint": {
     "parser_change": "accept comma-joined FireSim ClockInfo domain names and ignore only fully zero-filled empty tail beats for cycle monotonicity",
     "focused_generic_c_tests": "32 passed",
     "interpretation": "The guest correctness/shutdown gate passed, but the trace transport contract did not. This does not diagnose the prior kernel panic or establish a cause in the accepted hardware."
   },
-  "next_step": "Read-only determine the first bridge ordinal mapping and whether the F2 32-bit peek path consumes wide trace tokens. Do not retry until a concrete, falsifiable transport hypothesis is established and reviewed."
+  "next_step": "Investigate why a coherent kernel-PC window appears despite the run-bound PC trigger and why 12 probe PCs are absent. Keep the F2 narrow-read/dequeue concern as a separate unproven data-loss hypothesis. Do not retry until a concrete, falsifiable discriminator is established and reviewed."
 }
