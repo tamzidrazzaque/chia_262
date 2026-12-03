@@ -499,12 +499,67 @@ class StructuralProposerTests(unittest.TestCase):
         with TemporaryDirectory() as temp:
             proposal = draft()
             proposal['intervention']['kind'] = 'numeric'
+            proposal['intervention']['parameters'] = [{
+                'name': 'riscv-saturn-int-div-element-cost',
+                'baseline': 3, 'candidate': 4,
+                'justification': 'Test the measured short-trip divide boundary.',
+            }]
             output = structural.propose(SEED, Path(temp) / 'saturn-structural-proposals',
                                         lambda *_: proposal)
             record = structural.load_record(output)
             self.assertEqual(record['intervention']['kind'], 'numeric')
+            self.assertEqual(record['intervention']['parameters'],
+                             proposal['intervention']['parameters'])
             self.assertIn('numeric cost-model proposal',
                           record['reasoning_history'][0]['action'])
+
+    def test_numeric_intervention_requires_exact_parameter_delta(self):
+        proposal = draft()
+        proposal['intervention']['kind'] = 'numeric'
+        with self.assertRaisesRegex(ValueError, 'exact parameter names'):
+            structural._validate_draft(proposal, 5)
+
+    def test_numeric_measurement_followup_binds_candidate_parameter_values(self):
+        with TemporaryDirectory() as temp:
+            prior = json.loads(SEED.read_text())
+            prior['intervention'].update(
+                kind='numeric', patch_sha256=None,
+                parameters=[{'name': 'riscv-saturn-int-div-element-cost',
+                             'baseline': 3, 'candidate': 4,
+                             'justification': 'A bounded numeric trial value.'}])
+            prior_path = Path(temp) / 'numeric-prior.json'
+            prior_path.write_text(json.dumps(prior))
+            packet = evaluation_packet(prior_path)
+            packet['parameter_values'] = [
+                {'name': 'riscv-saturn-int-div-element-cost', 'value': 4}]
+            evaluation_path = Path(temp) / 'evaluation.json'
+            evaluation_path.write_text(json.dumps(packet))
+            output = structural.propose(
+                prior_path, Path(temp) / 'saturn-structural-proposals',
+                lambda *_: followup_draft(), prior_evaluation_path=evaluation_path)
+            self.assertEqual(structural.load_record(output)['parent_proposal_id'],
+                             prior['proposal_id'])
+
+    def test_numeric_measurement_followup_rejects_wrong_parameter_value(self):
+        with TemporaryDirectory() as temp:
+            prior = json.loads(SEED.read_text())
+            prior['intervention'].update(
+                kind='numeric', patch_sha256=None,
+                parameters=[{'name': 'riscv-saturn-int-div-element-cost',
+                             'baseline': 3, 'candidate': 4,
+                             'justification': 'A bounded numeric trial value.'}])
+            prior_path = Path(temp) / 'numeric-prior.json'
+            prior_path.write_text(json.dumps(prior))
+            packet = evaluation_packet(prior_path)
+            packet['parameter_values'] = [
+                {'name': 'riscv-saturn-int-div-element-cost', 'value': 3}]
+            evaluation_path = Path(temp) / 'evaluation.json'
+            evaluation_path.write_text(json.dumps(packet))
+            with self.assertRaisesRegex(ValueError, 'parameter values differ'):
+                structural.propose(
+                    prior_path, Path(temp) / 'saturn-structural-proposals',
+                    lambda *_: self.fail('model called'),
+                    prior_evaluation_path=evaluation_path)
 
     def test_accepts_measurement_only_intervention_kind(self):
         proposal = draft()

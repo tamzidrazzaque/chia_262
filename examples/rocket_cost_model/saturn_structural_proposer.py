@@ -234,8 +234,9 @@ def _validate_draft(draft: Any, evidence_count: int) -> dict:
         if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
             raise ValueError(f'{key} must be an array of strings')
     intervention = draft['intervention']
-    if not isinstance(intervention, dict) or set(intervention) != {
-            'kind', 'description', 'scope', 'controls'}:
+    intervention_fields = {'kind', 'description', 'scope', 'controls'}
+    if not isinstance(intervention, dict) or set(intervention) not in (
+            intervention_fields, intervention_fields | {'parameters'}):
         raise ValueError('intervention must provide kind, description, scope, and controls')
     if intervention['kind'] not in ('structural', 'numeric', 'measurement-only'):
         raise ValueError('intervention kind must be structural, numeric, or measurement-only')
@@ -245,6 +246,32 @@ def _validate_draft(draft: Any, evidence_count: int) -> dict:
         if not isinstance(intervention[key], list) \
                 or any(not isinstance(item, str) or not item for item in intervention[key]):
             raise ValueError(f'intervention {key} must be a nonempty array of strings')
+    parameters = intervention.get('parameters')
+    if intervention['kind'] == 'numeric' and not parameters:
+        raise ValueError('numeric intervention requires exact parameter names and baseline/candidate values')
+    if parameters is not None:
+        if not isinstance(parameters, list) or not parameters:
+            raise ValueError('intervention parameters must be a nonempty array')
+        seen_parameters = set()
+        for parameter in parameters:
+            if not isinstance(parameter, dict) or set(parameter) != {
+                    'name', 'baseline', 'candidate', 'justification'}:
+                raise ValueError('each numeric parameter requires name, baseline, candidate, justification')
+            name = parameter['name']
+            if not isinstance(name, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', name) is None \
+                    or name in seen_parameters:
+                raise ValueError('numeric parameter names must be unique safe identifiers')
+            seen_parameters.add(name)
+            for key in ('baseline', 'candidate'):
+                value = parameter[key]
+                if type(value) not in (int, float) or not math.isfinite(value):
+                    raise ValueError(f'numeric parameter {key} must be a finite number')
+            if parameter['baseline'] == parameter['candidate']:
+                raise ValueError('numeric parameter baseline and candidate must differ')
+            if not isinstance(parameter['justification'], str) or len(parameter['justification'].strip()) < 8:
+                raise ValueError('numeric parameter justification is too short')
+    if intervention['kind'] == 'measurement-only' and parameters is not None:
+        raise ValueError('measurement-only intervention must not select model parameter values')
     prediction = draft['prediction']
     if not isinstance(prediction, dict) or set(prediction) != {
             'cost_records', 'vectorizer_decision', 'code_generation', 'performance_direction'}:
@@ -267,10 +294,12 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
         packet = json.loads(packet_bytes)
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise ValueError('prior evaluation must be readable JSON') from error
-    if not isinstance(packet, dict) or set(packet) != {
+    base_fields = {
             'schema_version', 'prior_proposal_id', 'prior_proposal_sha256',
             'patch_sha256', 'compiler_sha256', 'build_sha256', 'gcc_trace',
-            'codegen_delta', 'correctness', 'cycles', 'limitations'}:
+            'codegen_delta', 'correctness', 'cycles', 'limitations'}
+    if not isinstance(packet, dict) or set(packet) not in (
+            base_fields, base_fields | {'parameter_values'}):
         raise ValueError('prior evaluation has unexpected or missing fields')
     if packet['schema_version'] != 1 or packet['prior_proposal_id'] != prior['proposal_id']:
         raise ValueError('prior evaluation does not reference the selected proposal')
@@ -280,10 +309,22 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
     prior_patch = prior_intervention.get('patch_sha256')
     measurement_only_prior = prior_intervention.get('kind') == 'measurement-only' \
         and prior_patch is None
+    numeric_prior = prior_intervention.get('kind') == 'numeric'
+    patchless_numeric_prior = numeric_prior and prior_patch is None
+    parameters = prior_intervention.get('parameters')
+    if numeric_prior:
+        if not isinstance(parameters, list) or not parameters:
+            raise ValueError('numeric prior proposal is missing exact parameter bindings')
+        expected_values = [{'name': item['name'], 'value': item['candidate']}
+                           for item in parameters]
+        if packet.get('parameter_values') != expected_values:
+            raise ValueError('prior evaluation numeric parameter values differ from the proposal')
+    elif 'parameter_values' in packet:
+        raise ValueError('prior evaluation has numeric parameter values for a nonnumeric proposal')
     if packet['patch_sha256'] != prior_patch:
         raise ValueError('prior evaluation patch hash does not match the selected proposal')
     digest_fields = ('prior_proposal_sha256', 'compiler_sha256', 'build_sha256')
-    if not measurement_only_prior:
+    if not (measurement_only_prior or patchless_numeric_prior):
         digest_fields += ('patch_sha256',)
     for field in digest_fields:
         if not isinstance(packet[field], str) or re.fullmatch(r'[a-f0-9]{64}', packet[field]) is None:
@@ -560,8 +601,9 @@ def codex_structural_draft(packet: dict, model: str | None = None) -> dict:
                 'intervention accurately: structural changes the cost representation or a '
                 'reachable cost consumer; numeric changes existing coefficients; measurement-only '
                 'collects evidence without selecting or changing model values. Do not label a '
-                'coefficient sweep structural. Return only the requested JSON fields. Cite evidence '
-                'only by the supplied integer indices.'
+                'coefficient sweep structural. Every numeric proposal must state exact parameter '
+                'names and distinct baseline/candidate values with a short justification. Return '
+                'only the requested JSON fields. Cite evidence only by the supplied indices.'
             ),
         )
         result = llm.prompt(json.dumps(packet, sort_keys=True), tools=[])
@@ -619,6 +661,8 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
             'scope': draft['intervention']['scope'],
             'patch_sha256': None,
             'controls': draft['intervention']['controls'],
+            **({'parameters': draft['intervention']['parameters']}
+               if 'parameters' in draft['intervention'] else {}),
         },
         'prediction': draft['prediction'],
         'lifecycle': {
@@ -680,12 +724,16 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
         seed_path = seed_path.resolve()
         seed = load_record(seed_path)
         prior_intervention = seed.get('intervention', {})
+        kind = prior_intervention.get('kind')
+        parameters = prior_intervention.get('parameters')
         if prior_intervention.get('patch_sha256') is None \
-                and prior_intervention.get('kind') != 'measurement-only':
+                and kind not in ('measurement-only', 'numeric'):
             raise ValueError('follow-up requires a prior proposal bound to an implemented patch')
-        if prior_intervention.get('kind') == 'measurement-only' \
+        if kind == 'measurement-only' \
                 and prior_intervention.get('patch_sha256') is not None:
             raise ValueError('measurement-only prior proposal must not claim an implementation patch')
+        if kind == 'numeric' and not parameters:
+            raise ValueError('numeric follow-up requires exact parameter bindings')
         evaluation, evaluation_hash = load_prior_evaluation(prior_evaluation_path, seed, seed_path)
         local = {'status': seed['lifecycle']['stage']}
         bindings = {'prior_proposal_sha256': _sha256(seed_path),
@@ -721,6 +769,9 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             'intervention': {
                 'kind': ['structural', 'numeric', 'measurement-only'],
                 'description': 'string', 'scope': ['string'], 'controls': ['string'],
+                'parameters': (
+                    'For numeric proposals, required exact entries {name, baseline, candidate, justification}; '
+                    'for other kinds omit it.'),
             },
             'prediction': {
                 'cost_records': ['string'], 'vectorizer_decision': 'string',

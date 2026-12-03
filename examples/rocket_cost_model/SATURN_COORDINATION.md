@@ -63,12 +63,15 @@ stopped, or changed while validating them.
   retained in `hardware_review/characterization/saturn-proposal-20261203*`
   and `divrem-followup-evidence-20261203*.json`. No model patch or coefficient
   change resulted; this is evidence-driven proposal refinement, not yet a
-  completed optimization iteration. The structural proposer now accepts a
-  hash-bound follow-up evaluation for a prior explicitly marked
-  measurement-only with `patch_sha256: null`; numeric/structural priors still
-  require an implemented-patch hash. The 30 structural-proposer tests and 39
-  generic-C adapter tests pass. This lets the pending s114 comparison enter
-  the normal prior-evaluation path rather than a supplemental-only workaround.
+  completed optimization iteration. The structural proposer now accepts
+  hash-bound follow-ups to measurement-only priors and numeric priors that bind
+  exact parameter names/baselines/candidates; numeric evaluations must echo
+  the candidate values. Structural priors still require an implemented-patch
+  hash. The two historical numeric DIV/REM proposals lack structured parameter
+  bindings and are preserved as history, not accepted for formal follow-up.
+  The 33 structural-proposer tests and 39 generic-C adapter tests pass. This
+  lets future s114 feedback and numerical CHIA experiments use the normal
+  prior-evaluation path with explicit provenance.
 
 Next: continue monitoring the same two hardware task handles until validated
 terminal receipts; do not start reduction-v2 before one worker passes idle
