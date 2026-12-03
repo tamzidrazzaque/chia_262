@@ -8,7 +8,78 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Latest recovery checkpoint (Dec 3, 2026, 03:31 UTC)
+### Current continuation checkpoint (Dec 3, 2026, 03:52 UTC)
+
+- Canonical branch remains `codex/saturn-cost-model-implementation`, clean and
+  pushed at `769263ae4`. The DIV/REM-v2 target evidence, panic investigation,
+  and locally validated TraceRV transport implementation are committed. The
+  charter and plan remain the standing research/technical guidance.
+- The TraceRV smoke contract uses the registered selector-2 trigger correctly:
+  capture starts at the caller `jal` (`trace_call`, 0x100b0), which arms the
+  registered state and is omitted; the first expected retired instruction is
+  0x100e4. The return site 0x100b4 is included before capture disables. The
+  source-level trigger identity is bound by the exact `TracerVBridge.scala`
+  SHA in both accepted manager source roots; this is not a full AGFI source
+  reconstruction and validates retired-PC transport only, not fetch/redirect
+  causality or cycle-counter semantics.
+- Current local TraceRV source identities are manifest
+  `fbcc5b76139a3f0ba034739e927c54f5f24bb47a4e5f4e1992ecf2653c9288ee`,
+  assembly `8a534d0bf205249354f266d0fa5c632f71f03c1645960a0c716e36932a7ae84e`,
+  adapter `3a3a722cfabbe361c2a0353aacf3ee5a4baec43f25388f0079a79b7a21f0b314`,
+  and ELF `63db2d1f5e6f3ee21890529911f8b9a0c6aa619fa0de87e67fec4099491e1787`.
+  The revision-2 private bundle was intake-verified (archive SHA
+  `09999a17f15f83cf805b49fcbf48070328f734abc5d295e986256edd052ae1cb`).
+  Thirty-two generic-C lane tests and twelve structural-proposal tests pass.
+- A unique platform-bound TraceRV stage plan is present on the manager, state
+  `staged-only-not-constructed`: stage ID
+  `saturn-generic-c-2b6e21c4a28fc84a30102c2d`, image ID
+  `2b6e21c4a28fc84a30102c2d7c534df2faf320d8b0c34b261c77df3c9cabf49b`, plan
+  SHA `f8673bd28925ee5c02ce0025f817a1e33bb43873ea81e941770c4fe1217a7e67`.
+  Manifest, ELF and stage-runtime hashes match the values above and
+  `ede1a5d01f547f44554b36d740b3825793308635c80ff77fc929384ea785391e`.
+  `verify_stage()` passed. No descriptor is installed, no image exists, and
+  no hardware task was dispatched.
+- The first ad-hoc platform check passed only the new ID and correctly failed
+  closed on previously retained generic descriptors. The canonical adapter's
+  fixed `stage_workload_allowlist(workload_id, stage_id)` then passed source
+  verification and formal read-only preflight for worker 2. Receipt SHA is
+  `b46ce0bd3f1e9546659d31baad27ffc86fdb4eb44a392db40c5d52ea8a16746d` from
+  03:43:32 UTC; it is now stale for any task operation. A separate read-only
+  preflight passed worker 1 at 03:45 UTC. Both were idle with no lease; worker
+  2 had about 35 GiB free and worker 1 about 3.1 GiB. Refresh worker 2 directly
+  before any guarded task and worker 1 before any task bound to it.
+- The accepted base rootfs equals the existing FireMarshal `br-base.img`
+  byte-for-byte (SHA `593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c`);
+  accepted `br-base-bin` SHA remains
+  `dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`.
+  The stage requests only the named workload image over `br-base.json` at 1 GiB.
+  `make -q` on the base trigger directory returned 0, and all six host-init/
+  trigger hashes matched before and after. A prior successful generic-C build
+  used this same base recipe and built only its named image target after
+  calculating the already-present base dependency. Current TraceRV image
+  construction has **not** begun; verify the exact manager destination and
+  target/action log before proceeding, then stop if any protected/base target
+  would be rebuilt or any protected hash changes.
+- Both workers were freshly checked read-only during this continuation, but
+  their receipts have expired by this timestamp. No worker state changed. The
+  exact trace stage remains worker-2-bound; do not try to move it to worker 1.
+- The independent DIV/REM follow-up recommends no coefficient change yet.
+  If trace transport and a separate cycle-boundary check become reliable, the
+  next informative comparison is same-input parent/e3/e4 with controlled
+  operand-magnitude classes and balanced independent boots; hold out a distinct
+  trip count. The current one-boot N=8 ranking is preliminary, and N=256 remains
+  a partial group because the Saturn-scalar scale gate failed.
+- Immediate next steps: (1) refresh worker-2 preflight with the exact fixed
+  retained-ID helper; (2) install only this exact stage descriptor into its
+  pinned shared FireSim root, then verify only its descriptor/README appear;
+  (3) refresh source/platform checks and prove the workload-only FireMarshal
+  action path with accepted base/trigger hashes; (4) build and verify only the
+  named image; (5) fresh preflight and one trace-transport pilot; (6) preserve
+  raw trace privately, require parser/correctness/clean-shutdown/postflight,
+  and do not retry on failure. No trace run is yet authorized by a completed
+  image/admission receipt.
+
+### Previous recovery checkpoint (Dec 3, 2026, 03:31 UTC)
 
 - Canonical source is `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, parent `32c518f0f`. This checkout
