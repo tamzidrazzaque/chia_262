@@ -963,6 +963,38 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertEqual(result["row_count"], 35)
         self.assertFalse(manifest["measurement"]["hardware_cycle_semantics_verified"])
 
+    def test_direct_strided_boundary_fixed_contract_and_cycle_rows(self):
+        manifest = adapter.fixed_manifest("direct-strided-boundary-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]),
+                         {"scalar", "stock", "parent", "request2", "request0"})
+        aliases = manifest["compiler"]["profile_aliases"]
+        self.assertEqual(aliases["issue1"]["target"], "stock")
+        self.assertEqual(aliases["issue1"]["elf_sha256"],
+                         manifest["variants"]["stock"]["elf_sha256"])
+        self.assertFalse(aliases["issue1"]["included_as_separate_role"])
+        self.assertEqual(len(set(item["elf_sha256"]
+                                 for item in manifest["variants"].values())), 5)
+
+        prefix = manifest["correctness"]["prefix_lines"]
+        rows = []
+        for trial in range(manifest["measurement"]["trials_per_kernel"]):
+            for kernel in manifest["measurement"]["kernels"]:
+                raw, control = 1024 + trial, 128
+                adjusted = raw - control
+                rows.append(
+                    f"{kernel},{trial},{trial & 1},256,{raw},{control},{adjusted},"
+                    f"{raw / 256:.6f},{control / 256:.6f},{adjusted / 256:.6f}")
+        stdout = "\n".join([*prefix, *rows]) + "\n"
+        result = adapter.validate_cycle_stdout(stdout, manifest)
+        self.assertEqual(result["row_count"], 30)
+        self.assertTrue(result["raw_cycles_primary"])
+        self.assertTrue(result["adjusted_cycles_diagnostic_only"])
+        for invalid in ("\n".join([*prefix, *rows[:-1]]) + "\n",
+                        stdout.replace("rw176_n8,0,0,256", "rw176_n16,0,0,256", 1)):
+            with self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(invalid, manifest)
+
     def test_verify_image_binds_overlay_and_accepted_bootbinary(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

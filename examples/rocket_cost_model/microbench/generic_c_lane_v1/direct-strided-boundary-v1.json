@@ -1,0 +1,285 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "direct-strided-boundary-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "bench_sha256": "657efc73007a8a1a38718ccfe282c87d8d17fc2ad3e3b5e6c33aed8e8f8d1f0a",
+    "kernels_sha256": "87d53061234a06438ab1c1831a631f891b43f1aaaf973e4f2876dd86448ace39",
+    "purpose": "Short 1024-byte direct-store and 176-byte-stride load/add/store trip-count boundary probe."
+  },
+  "compiler": {
+    "version": "riscv64-unknown-linux-gnu-gcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "driver_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d"
+    ],
+    "bench_flags": [
+      "-march=rv64gc",
+      "-fno-tree-loop-vectorize",
+      "-fno-tree-slp-vectorize",
+      "-fno-tree-loop-distribute-patterns"
+    ],
+    "link_flags": [
+      "-march=rv64gcv_zvbb",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "profiles": {
+      "scalar": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ],
+      "stock": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=rocket",
+        "-mrvv-vector-bits=scalable"
+      ],
+      "parent": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1"
+      ],
+      "issue1": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=1",
+        "--param=riscv-saturn-direct-strided-request-cost=1"
+      ],
+      "request2": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=2"
+      ],
+      "request0": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=0"
+      ]
+    },
+    "profile_aliases": {
+      "issue1": {
+        "target": "stock",
+        "elf_sha256": "6e991879b7d80444c5fea7242a8cc7e47db3e64123d769760f3b1ed7634f155d",
+        "included_as_separate_role": false
+      }
+    }
+  },
+  "qemu_validation": {
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu_template": "rv64,v=true,vlen={128,256},elen=64,vext_spec=v1.0",
+    "roles": {
+      "scalar": {
+        "128": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        },
+        "256": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        }
+      },
+      "stock": {
+        "128": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        },
+        "256": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        }
+      },
+      "parent": {
+        "128": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        },
+        "256": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        }
+      },
+      "issue1": {
+        "128": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        },
+        "256": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        }
+      },
+      "request2": {
+        "128": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        },
+        "256": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        }
+      },
+      "request0": {
+        "128": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        },
+        "256": {
+          "passed": true,
+          "exit_status": 0,
+          "correctness_line": "directstrided-boundary-v1: passed cases=6",
+          "row_count": 30,
+          "cycles_are_performance_data": false
+        }
+      }
+    },
+    "performance_data": false
+  },
+  "measurement": {
+    "protocol": "direct-strided-boundary-v1",
+    "kernels": [
+      "direct_store_n8",
+      "direct_store_n16",
+      "direct_store_n32",
+      "rw176_n8",
+      "rw176_n16",
+      "rw176_n32"
+    ],
+    "calls_per_sample": 256,
+    "trials_per_kernel": 5,
+    "counter": "rdcycle",
+    "ordered_boundary": "fence iorw,iorw around rdcycle; accumulated function return checked before recording; output arrays checked after each case",
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "hardware_cycle_semantics_verified": false,
+    "csv_columns": [
+      "kernel",
+      "trial",
+      "order",
+      "repetitions",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles",
+      "raw_cycles_per_call",
+      "control_cycles_per_call",
+      "adjusted_cycles_per_call"
+    ]
+  },
+  "correctness": {
+    "prefix_lines": [
+      "directstrided-boundary-v1: passed cases=6",
+      "# directstrided-boundary-v1,calls=256,trials=5,ordered-fence=iorw",
+      "kernel,trial,order,repetitions,raw_cycles,control_cycles,adjusted_cycles,raw_cycles_per_call,control_cycles_per_call,adjusted_cycles_per_call"
+    ],
+    "exit_status": 0,
+    "oracle": "Each case checks every touched and untouched array element and verifies the accumulated return from all 256 timed invocations."
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar",
+      "elf_sha256": "eb197c78f6935ce88565622611e41601e770ff6deaa4afb531e30a27349c09d0",
+      "role_flags": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ]
+    },
+    "stock": {
+      "path": "programs/stock",
+      "elf_sha256": "6e991879b7d80444c5fea7242a8cc7e47db3e64123d769760f3b1ed7634f155d",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=rocket",
+        "-mrvv-vector-bits=scalable"
+      ]
+    },
+    "parent": {
+      "path": "programs/parent",
+      "elf_sha256": "83a0dfc2dbc9cc47e917db2c5d9301cf7f2684c8f27cc7eec83be30034f5e87a",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1"
+      ]
+    },
+    "request2": {
+      "path": "programs/request2",
+      "elf_sha256": "e840bee613c7255ccae24aa61fda96d2ba9e1fd255f149807540f420cf305b03",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=2"
+      ]
+    },
+    "request0": {
+      "path": "programs/request0",
+      "elf_sha256": "84dc38d381fa19b918cbc13123364499488dc471845f1e579e3155768d91b6bf",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=0"
+      ]
+    }
+  }
+}

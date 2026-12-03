@@ -38,6 +38,7 @@ MANIFEST_PATHS = {
     "reduction-cycle-v2": HERE / "reduction-cycle-v2.json",
     "memory-stride176-cycle-v1": HERE / "memory-stride176-cycle-v1.json",
     "memory-stride176-smoke-v1": HERE / "memory-stride176-smoke-v1.json",
+    "direct-strided-boundary-v1": HERE / "direct-strided-boundary-v1.json",
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
