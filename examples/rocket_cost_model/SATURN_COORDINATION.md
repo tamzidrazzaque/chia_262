@@ -1,5 +1,49 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 11:45 UTC)
+
+This is the newest verified worker state. Earlier Dec 3 snapshots below are
+historical and are superseded where they describe pre-dispatch state.
+
+- Canonical worktree `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, HEAD `ca3de7306`; the worktree was
+  clean at the start of this checkpoint.
+- **s114 sample 002 is actively running on worker 2** from stage
+  `tsvc-s114-direct-strided-cycle-v1-worker2-sample002-20261203`, workload
+  `saturn-generic-c-8ae1b947693c86065abfa095`, image
+  `8ae1b947693c86065abfa09541124bcc75f76b40ae2abe0de317e1de4df9042f`.
+  The manager owns run PID 3972216. At 11:45 UTC the worker heartbeat was
+  `310807760065` target cycles / 5261 simulated seconds, UART had reached
+  `S99run`, and the manager still reported the simulation active. No result
+  rows had been collected. Leave this run alone; its five roles each invoke
+  the selected s114 kernel and reference under the fixed contract.
+- **s2102 sample 002 is actively running on worker 1** from stage
+  `tsvc-s2102-request0-worker1-sample002-20261203`, workload
+  `saturn-generic-c-cbac8d4ce38bf3c276b99b370`, image
+  `cbac8d4ce38bf3c276b99b3706f55c28044bda510aff3e3b97f171f1906738f0`.
+  The manager owns run PID 3992254. At 11:45 UTC the worker heartbeat was
+  `40856598895` target cycles / 760 simulated seconds, UART had reached
+  `S99run`, and there were no collected result files yet. A live audit confirmed
+  the generated guest script passes `s2102 --init_mode=custom_seed=17` to both
+  binaries, so it is bounded to s2102; a prior concern that it might launch all
+  TSVC kernels was incorrect. Do not stop or duplicate this run. Preserve it
+  through completion or its declared health timeout, then validate the full
+  output hash, cycle rows, clean shutdown and postflight.
+- Worker 1 had about 18 GiB free (95% used); worker 2 had about 25 GiB free
+  (92% used). Both are productive and currently occupied. Do not run storage
+  cleanup against active images or task directories. After tasks complete,
+  continue targeted cleanup of clearly obsolete, receipt-verified artifacts
+  before staging large new images; retain unique evidence and accepted files.
+- No additional agent findings were produced: the subagent execution host is
+  unavailable on this machine. This is an environment limitation, not a
+  research blocker; continue with direct, nonduplicative local analysis.
+- Next: monitor the same two task handles and heartbeat/UART, collect their
+  completion receipts, validate results, then update the CHIA evidence packet
+  with both DIV/REM repeat evidence and these new workload outcomes. Use the
+  existing CHIA runtime for a follow-up that explicitly judges prior
+  predictions before proposing one falsifiable next change. Keep kernel-panic
+  and TraceRV investigation separate from these performance tasks.
+
 ### Current continuation checkpoint (Dec 3, 2026, 11:30 UTC)
 
 This checkpoint supersedes earlier continuation snapshots below. Keep those
