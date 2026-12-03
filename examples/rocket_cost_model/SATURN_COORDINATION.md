@@ -37,6 +37,22 @@ historical and are superseded where they describe pre-dispatch state.
 - No additional agent findings were produced: the subagent execution host is
   unavailable on this machine. This is an environment limitation, not a
   research blocker; continue with direct, nonduplicative local analysis.
+- Recovery inventory found other worktrees that must be preserved. The
+  original `/scratch/trazzaque/Corey` worktree is on
+  `research/rocket-vector-cost-model` at `5b023ff21`, 38 commits behind this
+  canonical branch, with 19 modified tracked paths and many untracked research
+  artifacts/builds. Its adaptive proposer/search changes alone are 616 added
+  and 129 removed lines; they are not yet reconciled against this branch. A
+  `gcc-vls-modeaware-source-20261202/.gitignore` symlink loop prevents a clean
+  status scan. Do not clean, reset or merge that tree without a focused review.
+  `/tmp/saturn-s2102-adapter-worktree` is on `codex/s2102-fixed-contract` at
+  `befad0d1f` with uncommitted adapter/tests; its s2102 manifest hash matches
+  the canonical manifest, while its adapter differs because canonical has
+  since accumulated other fixed contracts and guard changes. Preserve it as a
+  historical implementation input, not as the running adapter.
+  `/tmp/saturn-targeted-current` is detached at `3a24cb3b3` with untracked
+  `microbench/compiler_kernels_c/` sources and notes. No contents were removed
+  or changed during this inventory.
 - Next: monitor the same two task handles and heartbeat/UART, collect their
   completion receipts, validate results, then update the CHIA evidence packet
   with both DIV/REM repeat evidence and these new workload outcomes. Use the
