@@ -1,5 +1,50 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 13:36 UTC)
+
+This checkpoint refreshes the live status only; no task was restarted or
+duplicated. The canonical branch is
+`codex/saturn-cost-model-implementation`, HEAD `59b6d1d29` before this
+checkpoint. Worktree was clean at inspection.
+
+- **s114 direct-strided issue boundary, sample 002, worker 2:** manager task
+  adapter PID 3972216 and FireSim PID 1414661 remain alive. At 13:36:27 UTC,
+  worker heartbeat was `709869413165` target cycles / `11914` simulated
+  seconds; FireSim remained `R+` at 99.9% CPU. The guest reached `S99run`.
+  No completion, validated cycle summary, result, or collection receipt exists
+  yet. Exact stage and five-role contract remain those recorded in the 13:10
+  checkpoint. Do not duplicate or terminate it while progress continues.
+- **s2102 request-cost case, sample 002, worker 1:** manager task adapter PID
+  3992254 and FireSim PID 931078 remain alive. At 13:36:28 UTC, heartbeat was
+  `439852950927` target cycles / `7412` simulated seconds; FireSim remained
+  `R+` at 99.9% CPU. It reached `S99run`; no result/collection receipt exists
+  yet. The exact manifest and installed script were previously checked and
+  invoke only s2102 for both roles. Do not duplicate or terminate it while
+  progress continues.
+- Both worker filesystems remain pressured but usable: worker 1 has about
+  18 GiB free (95% used), worker 2 about 25 GiB free (92% used). No files were
+  removed. Keep the active images/tasks intact; perform the receipt-bound
+  historical-image cleanup only after both tasks have completed and each
+  worker passes idle postflight.
+- Manager-side read-only process checks confirm the same two adapters and
+  FireSim tasks; there are no newly dispatched tasks. The manager identity and
+  accepted platform were not changed.
+- Next: poll these same task handles, preserve each completion and correctness
+  gate, then use validated s114/s2102 feedback plus the prior DIV/REM evidence
+  in the next CHIA iteration. In parallel, continue a bounded audit of the
+  existing CHIA runtime/evidence schema and plan a short distinct memory or
+  reduction experiment; do not stage it while both workers are occupied.
+
+#### Integrity note on DIV/REM repeat
+
+The file `hardware_review/characterization/int-divrem-v2-worker2-repeat-20261203.json`
+records a different sample (sample 002) that panicked before workload launch;
+it is not performance feedback. A prior handoff mentioned a successful
+sample-003 repeat. Before citing that repeat, use its own task-bound summary
+and correctness/counter-gate receipts, and keep the two sample identities
+separate. The sample-002 failure is preserved as an infrastructure/guest
+outcome, with zero valid cycle rows.
+
 ### Live execution checkpoint (Dec 3, 2026, 13:10 UTC)
 
 This checkpoint supersedes the 12:10 snapshot below. No experiment was
