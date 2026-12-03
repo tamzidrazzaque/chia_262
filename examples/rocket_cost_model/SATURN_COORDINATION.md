@@ -12,10 +12,9 @@ technical roadmap.
 
 - Canonical worktree is `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, pushed HEAD
-  `407a3d068d152681769bb47a5bbc2ba8dba3797e` before this checkpoint's
-  documentation changes. The TraceRV contract/parser implementation and exact
-  descriptor admission are committed. Current local code validation passes all
-  32 generic-C lane tests; this checkpoint is being prepared for commit.
+  `dfb647a2446faf37a9785e260f0a25c8b43b324d`; working tree was clean after
+  push. The TraceRV contract/parser implementation and exact descriptor
+  admission are committed. All 32 generic-C lane tests pass.
 - TraceRV's one accepted-platform guest booted and shut down, but strict retired
   PC validation failed with only 1/13 expected PCs. Independent review confirms
   the ELF-derived path and selector-2 PC trigger bounds are coherent; do not
