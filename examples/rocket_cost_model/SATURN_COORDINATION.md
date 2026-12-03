@@ -1,5 +1,62 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 13:10 UTC)
+
+This checkpoint supersedes the 12:10 snapshot below. No experiment was
+restarted; both admitted FireSim tasks are still active.
+
+- Canonical worktree `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, HEAD `957771d3d` before this edit.
+- **s114 sample 002 on worker 2 remains active.** At 13:07:21 UTC its
+  heartbeat was `605052904773` target cycles / `10167` simulated seconds.
+  FireSim PID 1414661 was running at 99.9% CPU; manager run adapter PID
+  3972216 remained alive. It has run about 2h50m, reached `S99run`, and has
+  emitted no completion, cycle summary, collection, or result receipt. It is
+  still the fixed five-role comparison (scalar, stock, request1, request3/
+  issue3, request3/issue4), one trial each. Do not duplicate or interrupt.
+- **s2102 sample 002 on worker 1 remains active.** At 13:07:21 UTC heartbeat
+  was `335163010869` target cycles / `5666` simulated seconds. FireSim PID
+  931078 was running at 99.9% CPU; manager run adapter PID 3992254 remained
+  alive. It has run about 1h35m, reached `S99run`, and has emitted no
+  completion, cycle summary, collection, or result receipt. I rechecked the
+  exact manager-side bundle manifest (SHA-256
+  `495078dbda03f0ce0bde35c6da880ba1fb8684666a0bfbcf3f2af4dcc2892225`) and
+  image's `run.sh`: scalar-control and request0 each execute
+  `program s2102 --init_mode=custom_seed=17`. A stale independent review
+  suggested the selector was absent; that review does not match this exact
+  manifest/image. This run is kernel-specific, not a full TSVC suite. Do not
+  duplicate or interrupt.
+- Both workers continue advancing and show no panic. Available space remains
+  about 18 GiB on worker 1 and 25 GiB on worker 2. A manager-side read-only
+  cleanup audit hash-verified five worker-1 historical manager rootfs copies
+  against their image receipts: DIV/REM sample 001, stride176 smoke, stride176
+  samples 003–006 (one shared image), and two s116 attempts. Their manager
+  hashes are preserved; the stride176 smoke has collected `guest-result` and
+  `uartlog`. No worker files have been removed, and no deletion will occur
+  until both workers are idle and each stage's raw evidence is checked. This
+  targets several GiB of obsolete duplicate worker images while preserving
+  unique evidence. The existing `saturn_space.py` verifier is SPEC-specific
+  and is not being applied to generic-C stages.
+- CHIA runtime is ready locally (`codex` available; configured model
+  `gpt-6-sol`, high reasoning). The existing proposal's rationale was a
+  measurement-only s114 boundary check and did not evaluate the DIV/REM repeat
+  as its hypothesis. Independent text-only review confirms DIV/REM N=8 sample
+  003 repeats the selected sample-001 ranking within 0.08%; N=256 stays
+  censored because one role failed the counter-scale gate. Do not translate
+  cycles into GCC cost units or infer a global arithmetic parameter. After
+  current workload rows validate, the next CHIA call should explicitly assess
+  the prior prediction and cite both results, compiler cost traces, assembly,
+  correctness and gate status before proposing one testable follow-up.
+- Two delegated shell audits could not start because the subagent code-mode
+  host is unavailable. One text-only CHIA review completed; its stale s2102
+  selector caveat was resolved from the exact current stage files above. No
+  worker state changed for delegation.
+- Next: continue polling only the same task handles; validate correctness,
+  target invocation-cycle rows and clean shutdown; perform idle postflights;
+  remove only receipt-bound obsolete worker copies; then run the CHIA
+  feedback iteration and prepare short, batched arithmetic/reduction/VLS
+  candidates. Keep panic/TraceRV work parallel and non-blocking.
+
 ### Live execution checkpoint (Dec 3, 2026, 12:10 UTC)
 
 This checkpoint supersedes earlier Dec 3 snapshots below. The user authorized
