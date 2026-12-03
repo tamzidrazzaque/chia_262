@@ -114,7 +114,7 @@ class SaturnStructuralProposalTests(unittest.TestCase):
 
             def draft(packet, model):
                 observed_packet.update(packet)
-                evidence_index = len(packet['prior_proposal']['hypothesis']['evidence'])
+                evidence_index = 0
                 return {
                     'mechanism': 'integer-arithmetic',
                     'claim': 'The measured divide demand warrants a distinct cost hypothesis.',
@@ -141,6 +141,12 @@ class SaturnStructuralProposalTests(unittest.TestCase):
                 supplemental_evidence_manifest=manifest)
             record = load_record(record_path)
             self.assertIn('supplemental_evidence', observed_packet)
+            self.assertEqual(
+                observed_packet['supplemental_evidence']['required_followup_evidence'][0]['index'],
+                0)
+            self.assertEqual(
+                observed_packet['supplemental_evidence']['required_followup_evidence'][0]['catalog_index'],
+                len(observed_packet['prior_proposal']['hypothesis']['evidence']))
             self.assertEqual(observed_packet['supplemental_evidence']['artifacts'][0]
                              ['sha256'], record['hypothesis']['evidence'][0]['revision'][7:])
             self.assertEqual(record['hypothesis']['evidence'][0]['kind'], 'hardware-result')
@@ -149,6 +155,42 @@ class SaturnStructuralProposalTests(unittest.TestCase):
                              'int-divrem-v1/target-summary.json')
             self.assertIn('manifest_sha256', record['reasoning_history'][0]['feedback'])
             self.assertEqual(record['lifecycle']['validation']['hardware']['status'], 'not-run')
+
+    def test_supplemental_proposal_rejects_unknown_local_evidence_index(self):
+        manifest = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'int-divrem-v1/proposal-evidence.json')
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'saturn-structural-proposals'
+
+            def invalid_index_draft(packet, model):
+                return {
+                    'mechanism': 'integer-arithmetic',
+                    'claim': 'The existing seed evidence suggests a bounded trace check.',
+                    'evidence_indices': [len(packet['supplemental_evidence']
+                                             ['required_followup_evidence'])],
+                    'falsification_conditions': ['The proposed path is unreachable.'],
+                    'known_limits': ['No fresh target result is cited.'],
+                    'intervention': {
+                        'kind': 'measurement-only',
+                        'description': 'Inspect one bounded arithmetic decision.',
+                        'scope': ['Integer arithmetic costing'],
+                        'controls': ['Keep compiler flags fixed'],
+                    },
+                    'prediction': {
+                        'cost_records': ['No cost record is changed'],
+                        'vectorizer_decision': 'No decision is assumed.',
+                        'code_generation': 'No code change is assumed.',
+                        'performance_direction': 'unknown',
+                    },
+                    'rationale': 'This draft cites an index outside the supplied follow-up set.',
+                }
+
+            with self.assertRaisesRegex(ValueError, 'unknown supplemental evidence index'):
+                saturn_structural_proposer.propose(
+                    self.candidate / 'structural-proposal.json', output,
+                    generate=invalid_index_draft,
+                    supplemental_evidence_manifest=manifest)
 
     def test_supplemental_evidence_size_limit_is_enforced(self):
         manifest = Path(

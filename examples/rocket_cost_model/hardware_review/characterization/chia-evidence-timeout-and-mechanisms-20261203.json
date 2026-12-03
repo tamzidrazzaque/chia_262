@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json",
+      "sha256": "70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc",
+      "kind": "hardware-result",
+      "observation": "Two independent worker boots reused the same five unique ELF hashes and passed role correctness, all 30 rows per role, clean shutdown, and idle postflight. In the hot-cache stride-176 kernel, request=2 scalar code was faster than request=1 vector code at N=8/16/32; request=0 vector direct stores lost to scalar at N=16/32.",
+      "uncertainty": "One small hot-cache workload; rdcycle semantics unverified; control subtraction diagnostic only; do not translate ratios into GCC cost units or generalize to streaming/application behavior."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Two successful boots reproduced N=8 Saturn/scalar raw-median ratios for reduce_sum and scalar_transfer_sum; one scalar-transfer scalar sample is a large outlier retained in raw data.",
+      "uncertainty": "Fixed role order, small trip count, mixed memory/arithmetic/reduction/extraction work, rdcycle semantics unverified; not an isolated reduction latency or global coefficient."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "N=8 complete group has five correctness-passing roles and 80 rows per role; element4/scalar rank ahead of vector parent in the tested small-operand DIV kernels. N=256 is partial and must be treated role-by-role.",
+      "uncertainty": "Counter semantics unverified; N=256 failed role gates excluded; numerator/divisor/quotient distributions change together across input classes; DIV/REM does not justify memory-cost changes or direct GCC-unit scaling."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-progress-diagnostic-sample003-20261203.json",
+      "sha256": "829b7e1aef24d0fa964bcc0d74d7da37711089dac3937d7b0b01595719f61a7d",
+      "kind": "workload",
+      "observation": "The guest reached runner entry and the RVV probe, then a pre-fork role marker; the 900-second host watchdog stopped the task without output rows. The configured CPU-monitor sleep was 60 simulated guest seconds.",
+      "uncertainty": "Role-begin is pre-exec. Missing CPU-tick marker is uninformative because simulator wall/guest slowdown makes 60 guest seconds exceed the 900-second host bound; no performance or workload-progress conclusion."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/vls-v2-worker1-sample002-boot-panic-20261203.json",
+      "sha256": "f6c9c9b0dcdfd8ad2e4a43c2bd1870169391aacd5dc3ea94fa053714fc7439b4",
+      "kind": "workload",
+      "observation": "The guest mounted its workload rootfs and panicked in S10mdev before the generic runner; no candidate ELF executed.",
+      "uncertainty": "This is platform/guest-startup evidence, not VLS/VLA correctness, compiler performance, or proof of a particular RTL defect."
+    }
+  ]
+}

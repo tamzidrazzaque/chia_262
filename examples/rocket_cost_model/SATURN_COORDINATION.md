@@ -1,5 +1,51 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 23:17 UTC)
+
+Canonical worktree is `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`. Latest pushed implementation is
+`5b2f35eba`; this checkpoint adds a fail-closed CHIA supplemental-evidence
+citation contract and a reviewed proposal record. Focused structural-proposer
+tests pass 48/48. No compiler, guest, image, or worker was changed in this
+checkpoint.
+
+- **Timeout interpretation:** s114 sample003 emitted a runner-entry marker,
+  passed the RVV probe, and emitted a role-begin marker before fork/exec. Its
+  CPU monitor sleeps in simulated guest seconds: the configured 60-second
+  interval could exceed the 900-second host watchdog under the observed slow
+  FireSim guest rate. Thus no CPU-tick marker is not proof the role ELF failed
+  to execute or lacked CPU progress. The diagnostic now has an exact
+  `/proc/<pid>/exe` hash marker, but that only confirms exec, not `main`, loop
+  progress, correctness, or completion. s114/s2102 consumed stages remain
+  closed; do not retry them. To establish workload progress, a separate
+  diagnostic binary must emit `main`/kernel/work-unit markers directly.
+- **Independent startup panic:** the latest VLS-labeled worker1 guest panicked
+  in S10mdev before runner/ELF execution. Its panic is platform startup evidence,
+  not candidate correctness or performance. Keep it parallel to compiler
+  optimization; do not retry the consumed stage.
+- **CHIA proposal feedback:** the first two proposal calls ignored the new
+  supplemental evidence indices and were rejected by the new fail-closed
+  validator. After making the new evidence index range explicit, CHIA produced
+  `saturn-proposal-20261203t231632z-14d7f642`, a measurement-only proposal to
+  trace the NAB indexed-load profitability guard. It cites the two-boot
+  direct-strided result but correctly says that result must not calibrate
+  indexed memory. Review and validation limitations are recorded in
+  [`hardware_review/characterization/chia-followup-timeout-and-mechanisms-20261203/review.md`](hardware_review/characterization/chia-followup-timeout-and-mechanisms-20261203/review.md).
+  This is a useful feedback-loop result, not an implemented or measured
+  optimization. Next verify the guard interval against the bound dump and
+  branch semantics, then determine dynamic reachability using a separate
+  profile binary if existing profiling artifacts do not answer it.
+- **Worker state:** latest known formal read-only preflights reported both
+  workers idle, but those receipts are stale and are not dispatch authorization.
+  No task/image operation occurred during proposal work. Obtain fresh formal
+  admission before any future task; preserve exclusive worker coordination.
+- **Immediate research:** verify the V3 versus width-only NAB guard interval,
+  screen a short correctness-ready kernel whose generated code changes, then
+  use short batched hardware measurements and CHIA feedback across mechanisms.
+  Do not change coefficients based only on the current stride-176, reduction,
+  or DIV/REM measurements. Continue to separate cycle-counter limitations,
+  workload progress, and simulator heartbeat.
+
 ### Live execution checkpoint (Dec 3, 2026, 23:04 UTC)
 
 Canonical worktree is `/tmp/saturn-canonical`, branch
