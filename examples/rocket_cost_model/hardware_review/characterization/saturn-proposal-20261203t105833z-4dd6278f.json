@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261203t105833z-4dd6278f",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-03T10:58:33.877383Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "Target timing of the existing s114 workload can test whether the scalar code selected at direct-strided issue cost 4 performs better than the vector code selected at cost 3. The compiler decision is established; its performance effect is not. [9]",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/stride176-target-summary.json",
+        "revision": "sha256:dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa",
+        "observation": "Repeated hot-address e32 stride-176 tests compare scalar strided accesses with RVV vlse32/vsse32 at VL1/2/4 and provide raw plus control-adjusted medians across seven repeats.",
+        "uncertainty": "The 192-word footprint and reused addresses are hot; this is not streaming/large-working-set behavior or an application-level result. Adjustment and normalization need caution."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json",
+        "revision": "sha256:74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8",
+        "observation": "At fixed request cost 3, issue cost 3 yields VF8 and body cost 31; issue cost 4 reaches estimated cost 32 and GCC scalarizes the affected s114 loop.",
+        "uncertainty": "This is a profitability boundary and generated-code change, not measured performance. A target run is currently active and results are not yet available."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/stride176-compiler-v1/coefficient-grid-20261202.json",
+        "revision": "sha256:d4231228016c8693bb698af2b2757648128880334964052c7bdee8fc0de5c683",
+        "observation": "The compiler sensitivity grid shows request and issue coefficients move estimated direct-strided cost through distinct granularities, with a contiguous negative control unchanged.",
+        "uncertainty": "The vector target roles in the earlier stride-176 experiment failed, and the scalar repeat alone cannot rank the coefficients."
+      }
+    ],
+    "falsification_conditions": [
+      "The matched target runs fail correctness or timing validity checks.",
+      "The timing difference cannot be distinguished from run variation.",
+      "The cost-4 scalar version does not outperform the cost-3 vector version."
+    ],
+    "known_limits": [
+      "The stride-176 results cover hot addresses at VL1, VL2, and VL4, not s114 application performance. [8]",
+      "Estimated cost lanes are not runtime active VL, and GCC cost units are not hardware cycles. [9, 10]",
+      "One s114 result cannot establish a compiler-wide coefficient. [9]"
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Complete and compare target timing for the existing s114 issue-cost-3 and issue-cost-4 builds. Use the same workload, target, request cost, and compiler controls; select no model value from this action alone.",
+    "scope": [
+      "Saturn direct-strided cost decision at TSVC-RVV s114",
+      "Existing issue coefficient only"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Same fixed target and s114 workload",
+      "Direct-strided request cost held at 3",
+      "Existing issue-cost-3 and issue-cost-4 builds, with correctness and timing validity checked"
+    ]
+  },
+  "prediction": {
+    "code_generation": "Measurement makes no code-generation change. The existing cost-3 build contains the vector s114 loop; the cost-4 build is scalar-only. [9]",
+    "cost_records": [
+      "Existing s114 vector-body estimates are 31 at issue cost 3 and 32 at issue cost 4, with request cost fixed at 3. [9]"
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "No new decision is made; the measured builds already lie on opposite sides of the s114 profitability boundary. [9]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The existing issue coefficient reaches a demonstrated code-generation boundary, while the supplied evidence has no target performance result for that boundary. Measuring the two existing versions directly answers the next decision question without treating a coefficient sweep as a structural change. [9, 10]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/stride176-target-summary.json\", \"sha256\": \"dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json\", \"sha256\": \"74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/stride176-compiler-v1/coefficient-grid-20261202.json\", \"sha256\": \"d4231228016c8693bb698af2b2757648128880334964052c7bdee8fc0de5c683\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-evidence-v4-divrem-memory-s114-20261203.json\", \"manifest_sha256\": \"a4a997b3ac166fef8e8227651b573cd78b8445fec8058820b6dc3f4a70fe35e0\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

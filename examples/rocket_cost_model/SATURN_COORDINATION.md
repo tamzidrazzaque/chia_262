@@ -1,5 +1,103 @@
 # Saturn cost-model coordination
 
+### Current continuation checkpoint (Dec 3, 2026, 11:30 UTC)
+
+This checkpoint supersedes earlier continuation snapshots below. Keep those
+snapshots as history; use this section for live state. The standing guidance is
+[`SATURN_RESEARCH_CHARTER.md`](SATURN_RESEARCH_CHARTER.md), and the technical
+roadmap is [`SATURN_COST_MODEL_PLAN.md`](SATURN_COST_MODEL_PLAN.md).
+
+- Canonical worktree is `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, pushed base `f4e6c07c`. The only
+  uncommitted files at this checkpoint are the three sanitized CHIA artifacts
+  listed below and this coordination update. No compiler code has been changed.
+- **s114 sample 002 is still active on worker 2.** It is the fixed five-role
+  bundle: scalar, stock, Saturn request=1, request=3/issue=3 and
+  request=3/issue=4. It started at 10:17:41 UTC under workload ID
+  `saturn-generic-c-8ae1b947693c86065abfa095` and image ID
+  `8ae1b947693c86065abfa09541124bcc75f76b40ae2abe0de317e1de4df9042f`.
+  At 11:29 UTC the manager still reported one simulation active. No guest
+  result/output file or completed timing row had appeared. Preserve this exact
+  task and do not duplicate it. The counter-scale gate and full-array oracle
+  remain mandatory; QEMU cycles are not performance data. Inspect the task's
+  current UART/result and manager state before any next action.
+- Worker 1 is running the **infrasetup copy phase** for a fresh s2102 sample
+  002; no workload has been dispatched yet. Stage plan SHA-256 is
+  `a2982d3ecb05202be21a766c11c5bbdd006f01d20e6ae859f1f838095c15a0a2`, image
+  ID `cbac8d4ce38bf3c276b99b3706f55c28044bda510aff3e3b97f171f1906738f0`, and
+  manifest SHA-256 `495078dbda03f0ce0bde35c6da880ba1fb8684666a0bfbcf3f2af4dcc2892225`.
+  Its two exact role ELFs are scalar-control
+  `c213663030289e2196c7cf40e624127a245b010ad2744c685afab416af7d17d1` and
+  request0 `1dcb7bf4b46aaa5d2a9453897a67e67019ca89d405a35b98f0fa649dd85a05b3`.
+  Both passed the fixed QEMU matrix oracle (FNV
+  `acd96c78c2c8fb25`, sum 256); this is functional validation only. The fresh
+  worker-1 preflight passed at 11:26:14 UTC with the accepted AGFI/driver/shell/
+  SDK. FireMarshal installed only this exact descriptor/README in the pinned
+  worker-1 FireSim root. The image-only `marshal -v build -I` succeeded;
+  rootfs SHA-256 is `036d655f60e3654fd8b79acc67212c34c125a9b2804610be87b871b0f9d09f5a`
+  and accepted bootbinary remains `dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`.
+  `verify_image` and the exact descriptor binder passed. The six trigger-helper
+  hashes matched the previous no-op receipt and `make -q` returned 0 before
+  and after image construction. No protected component was rebuilt.
+- During worker-1 infrasetup, the remote copy process had written about 47.8 GB
+  at 11:29 UTC; worker free space was about 19.3 GB and had risen since the
+  preceding sample. Continue monitoring actual bytes/free space and process
+  state. If free space approaches the reviewed 2 GiB floor, stop only this
+  exact guarded infrasetup and verify idle; otherwise let it finish. After
+  successful infrasetup, capture its receipt, verify the image identity, run a
+  fresh worker-1 preflight, then dispatch exactly one s2102 pilot through the
+  guarded adapter. Stop on a guest panic, failed correctness, timeout, or guard
+  error; no retry. Worker 2 remains independently occupied by s114.
+- FireMarshal recovery detail: `marshal` is not on PATH after sourcing the
+  FireSim manager environment. The already-installed pinned FireMarshal Python
+  3.10 environment is under the Chipyard `.conda-env`; source it with nounset
+  temporarily disabled, then restore strict shell options. The correct install
+  command is `python3 <FireMarshal>/marshal install <stage>/workload.json`;
+  `-d` is not an install option. Keep `MARSHAL_FIRESIM_DIR` set to the plan's
+  pinned FireSim root during install/build. The first two launcher attempts
+  stopped before FireMarshal mutation; their errors are preserved in the
+  sample-002 stage logs. The corrected install used the fixed manifest and
+  exact IDs; no arbitrary allowlist change was made.
+- The existing CHIA proposer runtime was recovered and called once with a
+  hash-bound evidence packet. It produced proposal
+  `saturn-proposal-20261203t105833z-4dd6278f` (SHA-256
+  `5763512dda977d7f9e8b8b9795feba3601ceea4900a910076e441d3fecdd236d`) using
+  `gpt-6-sol`. It recommends finishing the already-active s114 issue=3 versus
+  issue=4 target comparison; it is measurement-only, not a cost-model change
+  and did not initiate s114. The proposal did not cite DIV/REM, so that result
+  must be part of a later evidence package and the next proposal must explain
+  what it changes based on the measured s114 outcome. Sanitized packet and
+  output files are
+  [`chia-evidence-v4-divrem-memory-s114-20261203.json`](hardware_review/characterization/chia-evidence-v4-divrem-memory-s114-20261203.json),
+  [`int-divrem-v2-worker2-sample003-chia-summary-20261203.json`](hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json),
+  and
+  [`saturn-proposal-20261203t105833z-4dd6278f.json`](hardware_review/characterization/saturn-proposal-20261203t105833z-4dd6278f.json).
+  DIV/REM N=8 sample 003 reproduces sample 001's ranking within 0.08% for
+  selected cross-run medians, with all five roles correct and passing the
+  counter-scale gate; N=256 remains partial with a failed counter gate. Do not
+  convert cycles directly into GCC cost units or select coefficients from it.
+- Worker-1 space recovery completed before this checkpoint: 16 GiB was
+  recovered from four obsolete image/rootfs copies only after they matched
+  retained receipts. A unique 982 MB TraceRV capture was copied to the manager
+  archive and hash-verified; its original remains intact. Fresh postflight
+  found worker 1 idle with about 20.5 GB free. Do not delete further artifacts
+  without the same identity/backup verification.
+- Kernel panic and TraceRV remain parallel engineering workstreams, not gates
+  on the compiler campaign. Existing evidence is summarized in
+  [`SATURN_GUEST_PANIC_INVESTIGATION.md`](SATURN_GUEST_PANIC_INVESTIGATION.md)
+  and the TraceRV characterization records. The panic's initiating fetch/next-
+  PC cause remains unproven; the TraceRV smoke failed its strict expected-PC
+  sequence (1/13) and cannot explain fetch behavior. Do not retry consumed
+  panic/TraceRV stages or change the accepted image/driver.
+- Immediate sequence: (1) continue monitoring s114 and worker-1 infrasetup;
+  (2) after infrasetup, fresh-preflight and run one s2102 sample-002 pilot;
+  (3) validate output/counter gates and idle postflights; (4) summarize actual
+  s114/s2102 evidence; (5) send those outcomes, cost traces and existing
+  hardware records through the existing CHIA proposer for a concrete
+  evidence-informed follow-up; (6) locally screen and hardware-evaluate the
+  next distinct memory/reduction/VLS candidate. Do not stop the overall campaign
+  after either current experiment.
+
 This file is the single coordination record for Saturn cost-model work. Update
 it when the source-of-truth branch, active experiment, worker assignment, or
 handoff changes. Resuming agents should read it before editing or launching a

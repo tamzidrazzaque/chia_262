@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "A complete N=8 DIV/REM role set passed correctness and counter-scale gates on a second boot; selected cross-boot raw per-call medians reproduce within 0.08 percent. N=256 remains partial with a failed role gate.",
+      "uncertainty": "The target-cycle counter semantics remain unverified; operands vary in numerator/divisor/quotient distributions; this does not establish a global arithmetic coefficient or support memory-cost inference."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/stride176-target-summary.json",
+      "sha256": "dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa",
+      "kind": "hardware-result",
+      "observation": "Repeated hot-address e32 stride-176 tests compare scalar strided accesses with RVV vlse32/vsse32 at VL1/2/4 and provide raw plus control-adjusted medians across seven repeats.",
+      "uncertainty": "The 192-word footprint and reused addresses are hot; this is not streaming/large-working-set behavior or an application-level result. Adjustment and normalization need caution."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/issue-sensitivity-summary-20261202.json",
+      "sha256": "74052781ef0e423cced7f60df7cd4220c7b743b882624d7b89647128a9b2d2d8",
+      "kind": "compiler-dump",
+      "observation": "At fixed request cost 3, issue cost 3 yields VF8 and body cost 31; issue cost 4 reaches estimated cost 32 and GCC scalarizes the affected s114 loop.",
+      "uncertainty": "This is a profitability boundary and generated-code change, not measured performance. A target run is currently active and results are not yet available."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/stride176-compiler-v1/coefficient-grid-20261202.json",
+      "sha256": "d4231228016c8693bb698af2b2757648128880334964052c7bdee8fc0de5c683",
+      "kind": "compiler-dump",
+      "observation": "The compiler sensitivity grid shows request and issue coefficients move estimated direct-strided cost through distinct granularities, with a contiguous negative control unchanged.",
+      "uncertainty": "The vector target roles in the earlier stride-176 experiment failed, and the scalar repeat alone cannot rank the coefficients."
+    }
+  ]
+}
