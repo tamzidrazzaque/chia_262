@@ -29,6 +29,16 @@ checkpoint. Worktree was clean at inspection.
 - Manager-side read-only process checks confirm the same two adapters and
   FireSim tasks; there are no newly dispatched tasks. The manager identity and
   accepted platform were not changed.
+- At 13:43 UTC, both active simulator heartbeats had advanced again: worker 2
+  reached `736084132993` cycles / `12351` simulated seconds, and worker 1
+  reached `465998208736` cycles / `7848` simulated seconds. Both FireSim
+  processes remained `R+` at 99.9% CPU. The UART ends after the expected
+  `S99run` launcher message; the exact guest `run.sh` redirects each binary's
+  output to files in the guest disk, so no later serial text is expected.
+  This confirms simulator/target-clock progress but not yet completion or
+  per-role workload progress; no final result, cycle summary, or collection
+  receipt exists. Keep interpreting only after the run's correctness and
+  counter gates validate.
 - Next: poll these same task handles, preserve each completion and correctness
   gate, then use validated s114/s2102 feedback plus the prior DIV/REM evidence
   in the next CHIA iteration. In parallel, continue a bounded audit of the
