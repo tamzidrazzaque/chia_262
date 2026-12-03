@@ -1,0 +1,81 @@
+--- a/src/common.h
++++ b/src/common.h
+@@ -56,8 +56,8 @@
+     /* Complete prior memory traffic before sampling the target counter.
+        The compiler clobber also keeps C loads/stores on the intended side
+        of the measurement boundary. */
+-    __asm__ volatile("fence rw,rw" ::: "memory");
+-    __asm__ volatile("csrr %0, cycle" : "=r"(val) : : "memory");
++    __asm__ volatile("fence iorw,iorw\n\tcsrr %0, cycle\n\tfence iorw,iorw"
++                     : "=r"(val) : : "memory");
+     return val;
+ }
+ 
+--- a/src/tsvc.c
++++ b/src/tsvc.c
+@@ -3998,6 +3998,38 @@
+ 
+ typedef real_t(*test_function_t)(struct args_t *);
+ 
++static int target_counter_gate_passed;
++
++#if defined(SIMULATOR) && defined(USE_CYCLE)
++static __attribute__((noinline)) uint64_t s114_counter_work(unsigned iteration_count)
++{
++    uint64_t value = UINT64_C(0x123456789abcdef0);
++    for (unsigned i = 0; i < iteration_count; i++)
++        value = (value << 7) ^ (value >> 3) ^ (UINT64_C(0x9e3779b97f4a7c15) + i);
++    return value;
++}
++
++static int s114_counter_scale_gate(void)
++{
++    uint64_t work_a, work_b;
++    uint64_t start_a = read_cycle();
++    work_a = s114_counter_work(16384);
++    uint64_t cycles_a = read_cycle() - start_a;
++    uint64_t start_b = read_cycle();
++    work_b = s114_counter_work(32768);
++    uint64_t cycles_b = read_cycle() - start_b;
++    int pass = cycles_a > 0 && 2 * cycles_b >= 3 * cycles_a
++               && 2 * cycles_b <= 5 * cycles_a && work_a != work_b;
++    printf("COUNTER_SCALE|iterations=16384,32768|cycles=%llu,%llu|checksum=%016llx,%016llx|%s\n",
++           (unsigned long long)cycles_a, (unsigned long long)cycles_b,
++           (unsigned long long)work_a, (unsigned long long)work_b,
++           pass ? "pass" : "fail");
++    printf("COUNTER_GATE|%s|timing=%s\n", pass ? "pass" : "fail",
++           pass ? "enabled" : "not-run");
++    return pass;
++}
++#endif
++
+ void time_function(const char *name, test_function_t vector_func, void * arg_info)
+ {
+     struct args_t func_args = {.arg_info=arg_info};
+@@ -4014,8 +4046,12 @@
+ 
+ #ifdef SIMULATOR
+     uint64_t count = func_args.c2 - func_args.c1;
+-    //printf("%12lu\t%f\n", count, result);
+-    printf("%22lu | %16.9g | %16a\n", count, result, result);
++    if (target_counter_gate_passed) {
++        //printf("%12lu\t%f\n", count, result);
++        printf("%22lu | %16.9g | %16a\n", count, result, result);
++    } else {
++        printf("NOT_TIMED|%s\n", name);
++    }
+     if (!strcmp(name, "s116") || !strcmp(name, "s116_ref"))
+         printf("OUTPUT_HASH|%s|%016llx\n", name,
+                (unsigned long long)s116_output_hash());
+@@ -4035,6 +4071,11 @@
+ int main(int argc, char ** argv){
+     //run_params_t params = parse_args(argc, argv);
+     parse_args(argc, argv); // wcwang: params is now a global variable declared in common.c
++#if defined(SIMULATOR) && defined(USE_CYCLE)
++    target_counter_gate_passed = s114_counter_scale_gate();
++#else
++    target_counter_gate_passed = 0;
++#endif
+ 
+     int n1 = 1;
+     int n3 = 1;

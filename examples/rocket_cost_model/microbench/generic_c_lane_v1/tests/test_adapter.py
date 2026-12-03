@@ -723,6 +723,78 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             adapter.validate_cycle_stdout("\n".join(self.valid_stdout().splitlines()[:-1]))
 
+    @staticmethod
+    def s114_stdout(*, gate_pass=True):
+        status = "pass" if gate_pass else "fail"
+        gate = "pass|timing=enabled" if gate_pass else "fail|timing=not-run"
+        cycles = "1000,2000" if gate_pass else "1000,1000"
+        row_a = "s114           |       1000 |             12.5 | 0x1.9p+3"
+        row_b = "s114_ref       |       1000 |             12.5 | 0x1.9p+3"
+        timing = (row_a + "\n" + row_b if gate_pass else
+                  "s114           | NOT_TIMED|s114\n"
+                  "s114_ref       | NOT_TIMED|s114_ref")
+        return ("COUNTER_SCALE|iterations=16384,32768|cycles=" + cycles + "|"
+                "checksum=0599ae09c814983f,af4a122d254e2fc6|" + status + "\n"
+                "COUNTER_GATE|" + gate + "\n"
+                "num_loops = 302 (151/151 ref)\n" + timing + "\n"
+                "FULL_ARRAY_FNV1A|s114|d749dbf1df3a9309\n"
+                "FULL_ARRAY_FNV1A|s114_ref|d749dbf1df3a9309\n")
+
+    def test_s114_gate_pass_accepts_complete_target_rows(self):
+        manifest = adapter.fixed_manifest("tsvc-s114-direct-strided-cycle-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        result = adapter.validate_cycle_stdout(self.s114_stdout(), manifest)
+        self.assertTrue(result["timing_valid"])
+        self.assertEqual(result["row_count"], 2)
+        self.assertEqual(result["raw_cycles"], 1000)
+
+    def test_s114_gate_fail_accepts_selector_prefixed_not_timed_rows(self):
+        manifest = adapter.fixed_manifest("tsvc-s114-direct-strided-cycle-v1")
+        result = adapter.validate_cycle_stdout(
+            self.s114_stdout(gate_pass=False), manifest)
+        self.assertFalse(result["timing_valid"])
+        self.assertEqual(result["row_count"], 0)
+        self.assertIsNone(result["raw_cycles"])
+
+    def test_s114_gate_and_correctness_records_fail_closed(self):
+        manifest = adapter.fixed_manifest("tsvc-s114-direct-strided-cycle-v1")
+        valid_fail = self.s114_stdout(gate_pass=False)
+        malformed = [
+            valid_fail + "COUNTER_SCALE|bad\n",
+            valid_fail.replace("num_loops = 302 (151/151 ref)", "num_loops = 300 (150/150 ref)"),
+            valid_fail.replace("s114           | NOT_TIMED|s114",
+                               "s114           | NOT_TIMED|s114_ref"),
+            valid_fail.replace("FULL_ARRAY_FNV1A|s114_ref|d749dbf1df3a9309",
+                               "FULL_ARRAY_FNV1A|s114_ref|0000000000000000"),
+            valid_fail + "s114           | 10 | 1.0 | 0x1.0p+0\n",
+        ]
+        for text in malformed:
+            with self.subTest(text=text[-80:]), self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(text, manifest)
+
+    def test_s114_guest_result_reports_only_counter_valid_roles(self):
+        manifest = adapter.fixed_manifest("tsvc-s114-direct-strided-cycle-v1")
+        identity = {"workload_id": manifest["workload_id"]}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "identity.json").write_text(json.dumps(identity))
+            (root / "job.status").write_text("0\n")
+            (root / "collection.status").write_text("0\n")
+            variants = root / "variants"
+            variants.mkdir()
+            for name, variant in manifest["variants"].items():
+                (variants / (name + ".status")).write_text("0\n")
+                (variants / (name + ".elf.sha256")).write_text(
+                    variant["elf_sha256"] + " program\n")
+                (variants / (name + ".stdout")).write_text(self.s114_stdout())
+            (root / "probe.txt").write_text("RVV probe passed\n")
+            (root / "probe.sha256").write_text("a" * 64 + " probe.txt\n")
+            (root / "cpuinfo.txt").write_text("cpuinfo\n")
+            (root / "uname.txt").write_text("uname\n")
+            result = adapter.validate_guest_result(root, identity)
+        self.assertTrue(result["comparison_groups"]["s114"]["comparison_usable"])
+        self.assertEqual(len(result["comparison_groups"]["s114"]["roles_with_valid_timing"]), 5)
+
     def test_stride176_manifest_and_qemu_csv_follow_fixed_contract(self):
         manifest = adapter.fixed_manifest("memory-stride176-cycle-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

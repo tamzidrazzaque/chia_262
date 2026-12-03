@@ -41,6 +41,7 @@ MANIFEST_PATHS = {
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
+    "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
@@ -270,6 +271,15 @@ def verify_bundle(bundle: Path) -> dict:
                     or sha256(source) != manifest["source"]["assembly_sha256"]:
                 raise ValueError("trace probe assembly source hash differs from fixed contract")
             trace_probe_metadata(binary, manifest["trace_transport"])
+    if manifest["workload_id"] == "tsvc-s114-direct-strided-cycle-v1":
+        patch_name = manifest["source"]["ordered_cycle_patch"]
+        if Path(patch_name).is_absolute() or ".." in Path(patch_name).parts:
+            raise ValueError("s114 source patch path must remain inside the repository")
+        patch_path = HERE.parents[3] / patch_name
+        _reject_symlink_components(patch_path)
+        if (not patch_path.is_file()
+                or sha256(patch_path) != manifest["source"]["ordered_cycle_patch_sha256"]):
+            raise ValueError("s114 ordered-cycle source patch differs from fixed contract")
     return {
         "schema": "saturn-generic-c-intake-v1",
         "workload_id": manifest["workload_id"],
@@ -430,6 +440,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         return _validate_integer_divrem_stdout(text, manifest)
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
         return _validate_integer_divrem_v2_stdout(text, manifest, selector)
+    if manifest["workload_id"] == "tsvc-s114-direct-strided-cycle-v1":
+        return _validate_s114_stdout(text, manifest, selector)
     if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
                                     "tsvc-s31111-cycle-v1", "tracerv-transport-smoke-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
@@ -905,6 +917,113 @@ def _validate_tsvc_stdout(text: str, manifest: dict, selector: str | None = None
     return {"selector": expected_selector, "raw_cycles": cycles,
             "checksum": fields[2], "hex_checksum": fields[3],
             "output_hash": hashes[0][1], "checksum_value": checksum, "row_count": 1,
+            "raw_cycles_primary": True}
+
+
+def _validate_s114_stdout(text: str, manifest: dict,
+                          selector: str | None = None) -> dict:
+    """Validate s114 correctness and independently gate its one target-cycle row."""
+    correctness = manifest["correctness"]
+    selected = selector or correctness["selector"]
+    if selected != correctness["selector"]:
+        raise ValueError("s114 selector differs from the fixed contract")
+    lines = text.splitlines()
+    loop_lines = [line for line in lines if line.startswith("num_loops = ")]
+    expected_loops = correctness["expected_num_loops"]
+    loop_pattern = re.compile(r"^num_loops = ([0-9]+) \(([0-9]+)/([0-9]+) ref\)$")
+    loop_match = loop_pattern.fullmatch(loop_lines[0]) if len(loop_lines) == 1 else None
+    if (loop_match is None or int(loop_match.group(1)) != expected_loops
+            or int(loop_match.group(2)) * 2 != expected_loops
+            or loop_match.group(2) != loop_match.group(3)):
+        raise ValueError("s114/reference selector invocation count differs from contract")
+    scale_pattern = re.compile(
+        r"^COUNTER_SCALE\|iterations=([0-9]+),([0-9]+)\|cycles=([0-9]+),([0-9]+)"
+        r"\|checksum=([0-9a-f]{16}),([0-9a-f]{16})\|(pass|fail)$")
+    scale_lines = [line for line in lines if line.startswith("COUNTER_SCALE|")]
+    scale_matches = [scale_pattern.fullmatch(line) for line in scale_lines]
+    if len(scale_matches) != 1 or scale_matches[0] is None:
+        raise ValueError("s114 must report exactly one counter-scale gate")
+    scale = scale_matches[0]
+    iterations = [int(scale.group(1)), int(scale.group(2))]
+    cycles = [int(scale.group(3)), int(scale.group(4))]
+    checksums = [scale.group(5), scale.group(6)]
+    expected_iterations = manifest["measurement"]["counter_scale"]["iterations"]
+    expected_checksums = manifest["measurement"]["counter_scale"]["expected_checksums"]
+    if iterations != expected_iterations or checksums != expected_checksums:
+        raise ValueError("s114 counter-scale work/checksums differ from the fixed program")
+    ratio = cycles[1] / cycles[0] if cycles[0] else 0.0
+    limits = manifest["measurement"]["counter_scale"]
+    ratio_pass = (cycles[0] > 0 and limits["ratio_min"] <= ratio <= limits["ratio_max"])
+    scale_pass = scale.group(7) == "pass"
+    if scale_pass != ratio_pass:
+        raise ValueError("s114 counter-scale status disagrees with its cycle ratio")
+    gate_lines = [line for line in lines if line.startswith("COUNTER_GATE|")]
+    expected_gate = ("COUNTER_GATE|pass|timing=enabled" if scale_pass else
+                     "COUNTER_GATE|fail|timing=not-run")
+    if gate_lines != [expected_gate]:
+        raise ValueError("s114 timing gate marker is missing, duplicated, or inconsistent")
+
+    row_pattern = re.compile(
+        r"^\s*(s114|s114_ref)\s*\|\s*([0-9]+)\s*\|\s*([-+0-9.eE]+)"
+        r"\s*\|\s*([-+0-9a-fA-Fx.pP]+)\s*$")
+    rows = {}
+    candidate_rows = [line for line in lines
+                      if re.match(r"^\s*(?:s114|s114_ref)\s*\|", line)]
+    for line in lines:
+        match = row_pattern.fullmatch(line)
+        if match:
+            name = match.group(1)
+            if name in rows:
+                raise ValueError("s114 output contains a duplicate timing row")
+            rows[name] = match.groups()[1:]
+    not_timed_lines = [line for line in lines if "NOT_TIMED|" in line]
+    not_timed_pattern = re.compile(
+        r"^\s*(s114|s114_ref)\s*\|\s*NOT_TIMED\|(s114|s114_ref)\s*$")
+    not_timed = [not_timed_pattern.fullmatch(line) for line in not_timed_lines]
+    if any(match is None or match.group(1) != match.group(2) for match in not_timed):
+        raise ValueError("s114 NOT_TIMED marker is malformed or mislabeled")
+    hash_lines = [line for line in lines if line.startswith("FULL_ARRAY_FNV1A|")]
+    hash_pattern = re.compile(r"^FULL_ARRAY_FNV1A\|(s114|s114_ref)\|([0-9a-f]{16})$")
+    hash_matches = [hash_pattern.fullmatch(line) for line in hash_lines]
+    if any(match is None for match in hash_matches):
+        raise ValueError("s114 full-array hash record is malformed")
+    hashes = [(match.group(1), match.group(2)) for match in hash_matches]
+    if (len(hashes) != 2 or {name for name, _ in hashes} != {"s114", "s114_ref"}
+            or any(value != correctness["expected_output_hash"] for _, value in hashes)):
+        raise ValueError("s114 and reference full-array hashes differ from the fixed oracle")
+    if scale_pass:
+        if (set(rows) != {"s114", "s114_ref"} or not_timed
+                or len(candidate_rows) != 2):
+            raise ValueError("passing s114 counter gate requires exactly two timing rows")
+    elif rows or {(m.group(1), m.group(2)) for m in not_timed} != {
+            ("s114", "s114"), ("s114_ref", "s114_ref")} or len(candidate_rows) != 2:
+        raise ValueError("failed s114 counter gate must suppress both timing rows")
+
+    checksums_by_selector = {}
+    parsed_cycles = {}
+    for name, (cycle_text, decimal_text, hex_text) in rows.items():
+        target_cycles = int(cycle_text)
+        try:
+            decimal_value = float(decimal_text)
+            hex_value = float.fromhex(hex_text)
+        except ValueError as exc:
+            raise ValueError("s114 checksum is malformed") from exc
+        if (target_cycles <= 0 or not math.isfinite(decimal_value)
+                or not math.isfinite(hex_value)
+                or not math.isclose(decimal_value, hex_value, rel_tol=1e-7, abs_tol=1e-12)):
+            raise ValueError("s114 timing or decimal/hex checksum is invalid")
+        checksums_by_selector[name] = decimal_value
+        parsed_cycles[name] = target_cycles
+    if checksums_by_selector and not math.isclose(
+            checksums_by_selector["s114"], checksums_by_selector["s114_ref"],
+            rel_tol=1e-7, abs_tol=1e-12):
+        raise ValueError("s114 and reference result checksums differ within one role")
+    return {"selector": selected, "raw_cycles": parsed_cycles.get("s114"),
+            "reference_cycles": parsed_cycles.get("s114_ref"),
+            "output_hash": correctness["expected_output_hash"],
+            "counter_scale": {"iterations": iterations, "cycles": cycles,
+                              "ratio": ratio, "status": "pass" if scale_pass else "fail"},
+            "timing_valid": scale_pass, "row_count": len(rows),
             "raw_cycles_primary": True}
 
 
@@ -1521,6 +1640,7 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             raise ValueError("required raw TracerV capture is missing")
         trace_result = validate_tracerv_test_output(trace_path.read_text(), manifest)
         trace_result["capture_file_sha256"] = sha256(trace_path)
+    comparison_groups = {}
     if manifest["workload_id"] == "tsvc-s116-cycle-v1":
         if len({record["output_hash"] for record in results.values()}) != 1:
             raise ValueError("TSVC per-role full-array output hashes differ")
@@ -1544,6 +1664,18 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                                         rel_tol=1e-7, abs_tol=1e-12)
                            for value in checksums[1:])):
             raise ValueError("s31111 role full-array checksums differ")
+    if manifest["workload_id"] == "tsvc-s114-direct-strided-cycle-v1":
+        if (set(results) != set(manifest["variants"])
+                or len({record["output_hash"] for record in results.values()}) != 1):
+            raise ValueError("s114 variants do not match the fixed full-array oracle")
+        valid_roles = [name for name, record in results.items() if record["timing_valid"]]
+        comparison_groups["s114"] = {
+            "status": "complete" if len(valid_roles) == len(results) else "partial",
+            "roles_with_valid_timing": valid_roles,
+            "roles_without_timing": [name for name in results if name not in valid_roles],
+            "comparison_usable": len(valid_roles) >= 2,
+            "trials_per_role": 1,
+        }
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v1":
         records = list(results.values())
         if len(records) != len(manifest["variants"]):
@@ -1555,7 +1687,6 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                     for row in record["rows"]] for record in records]
         if any(ids != row_ids[0] for ids in row_ids[1:]):
             raise ValueError("DIV/REM roles have unmatched timing rows")
-    comparison_groups = {}
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
         comparison_groups = validate_integer_divrem_v2_groups(manifest, results)
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":

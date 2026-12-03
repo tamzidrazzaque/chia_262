@@ -8,7 +8,54 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
-### Current continuation checkpoint (Dec 3, 2026, 09:08 UTC)
+### Current continuation checkpoint (Dec 3, 2026, 09:36 UTC)
+
+- Canonical worktree: `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, pushed base `407f36d08`; current
+  s114 implementation/report changes are uncommitted. Read
+  [`SATURN_RESEARCH_CHARTER.md`](SATURN_RESEARCH_CHARTER.md) and this plan
+  before resuming. DIV/REM sample 003 is committed and preserves repeatable
+  N=8 results plus inconsistent N=256 gate failures; no global coefficient
+  follows from it.
+- TSVC `s114` now has a locally coherent five-role comparison. Scalar, stock,
+  Saturn request=1, request=3/issue=3, and request=3/issue=4 were built with
+  one compiler/source epoch. Exact ELF, source and patch hashes are fixed in
+  [`tsvc-s114-direct-strided-cycle-v1.json`](microbench/generic_c_lane_v1/tsvc-s114-direct-strided-cycle-v1.json).
+  The ordered-cycle patch applies to the exact baseline hashes and reproduces
+  the patched source hashes. The private bundle passed `verify_bundle`; all
+  five QEMU runs exited 0 and both `s114` and `s114_ref` arrays matched FNV
+  `d749dbf1df3a9309`. QEMU's cycle-scale gate failed on all five roles and
+  suppressed timing rows; those emulated cycles are not performance data.
+  The selector-prefixed `NOT_TIMED` rows exposed an adapter parser mismatch;
+  it is fixed and tested. All 37 generic-C lane tests pass. Assembly confirms
+  stock/request=1/request=3-issue=3 use e32,m1 `vlse32.v`, `vle32.v`,
+  `vfadd.vv`, `vse32.v`; scalar and request=3/issue=4 use scalar loads,
+  `fadd.s`, and stores. This is a profitability candidate, not a coefficient
+  recommendation. See
+  [`s114-direct-strided-cycle-preparation-20261203.md`](hardware_review/tsvc-rvv-pilot/s114-direct-strided-cycle-preparation-20261203.md).
+- Private bundle and complete build/QEMU receipt are on scratch. No manager
+  stage, guest image, or target task has been created for s114. The last
+  formal worker preflight was 09:08 UTC and is expired; both workers were idle
+  then, worker2 had about 28.8 GB free, and worker1 about 3.36 GB. Obtain fresh
+  admission before staging. Worker2 is the only viable generic-C target and
+  its image transfer must not overlap another task.
+- TraceRV and kernel-panic work remain parallel. The TraceRV smoke failed its
+  strict retired-PC sequence (1/13 PCs) and is not panic evidence. The startup
+  exception's initiating cause is unresolved. Do not replay consumed s116,
+  s2102, VLS, or TraceRV stages. These issues do not block s114 or independent
+  cost-model experiments.
+- CHIA has not consumed sample 003 or s114 evidence. Local and known manager
+  Python environments lack the configured Ray/Codex runtime. Resume only
+  through the documented existing proposer environment; do not install a new
+  runtime or fabricate a proposal. Continue independent GCC traces meanwhile.
+- Home has 3.8 GB free and scratch about 33 GB free. Keep binaries, bundles,
+  logs, and raw manager results on private scratch. Next gate: fresh worker2
+  preflight and exact stage-only plan. Construct/run only if source status,
+  accepted bootbinary/base hashes, and trigger no-op checks pass. If the target
+  scale gate fails, retain correctness only and move to another mechanism.
+  No hardware action has started in this checkpoint.
+
+### Previous continuation checkpoint (Dec 3, 2026, 09:08 UTC)
 
 - Canonical checkout is `/tmp/saturn-canonical`, branch
   `codex/saturn-cost-model-implementation`, currently at `ae395dc48` before

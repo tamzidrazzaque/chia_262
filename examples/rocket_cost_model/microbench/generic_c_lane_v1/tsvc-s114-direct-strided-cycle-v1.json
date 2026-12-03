@@ -1,0 +1,179 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-s114-direct-strided-cycle-v1",
+  "source": {
+    "repository": "https://github.com/nthu-pllab/tsvc_rvv",
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "source_not_in_bundle": true,
+    "base_source_sha256": {
+      "src/common.h": "f6822ea1daef4942682bc236fbf0dd2e0dbb4032b0b7588b3b1ced7d4709c2f7",
+      "src/common.c": "8fb2ad50216529c63a67abd2c39e38e646d0c69bfd409db9adc8d04334243e85",
+      "src/tsvc.c": "ec55cd875799141f8ca2aa9cd194e503e2b9305c0d0f68d20be112711fa0d7f0",
+      "src/tsvc_ref.c": "9eb8bc32e1e6d73797b6cf616c47f14e81f84df70c8b989188f778ab1c8510ba"
+    },
+    "patched_source_sha256": {
+      "src/common.h": "1828dcd43a2b13b4670d4c6f0e35e4e25e487f19f2898724a604b6628a13750f",
+      "src/common.c": "8fb2ad50216529c63a67abd2c39e38e646d0c69bfd409db9adc8d04334243e85",
+      "src/tsvc.c": "b85f0de46fb87cde43b73b186e9477fa6e2d77b93f4045d4bdd04129c64c2de5",
+      "src/tsvc_ref.c": "9eb8bc32e1e6d73797b6cf616c47f14e81f84df70c8b989188f778ab1c8510ba"
+    },
+    "ordered_cycle_patch": "examples/rocket_cost_model/microbench/tsvc_s114_cycle_v1/ordered_cycle_gate.patch",
+    "ordered_cycle_patch_sha256": "6e022857f03fa2d0f197f8834c2315a7d87af4f33a1ce809147c025ab04eb1f0",
+    "base_description": "Private s114 full-array-FNV diagnostic source derived from upstream commit; exact files are bound by base_source_sha256."
+  },
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a)",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DTSVC_ITERATIONS=10",
+      "-DTSVC_S116_DIAGNOSTIC_INPUT"
+    ],
+    "role_flags": {
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "stock": [
+        "-mtune=rocket"
+      ],
+      "saturn-request1": [
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-issue-cost=0"
+      ],
+      "saturn-request3-issue3": [
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-direct-strided-request-cost=3",
+        "--param=riscv-saturn-direct-strided-issue-cost=3"
+      ],
+      "saturn-request3-issue4": [
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-direct-strided-request-cost=3",
+        "--param=riscv-saturn-direct-strided-issue-cost=4"
+      ]
+    },
+    "all_variants_rebuilt_from_same_source_epoch": true
+  },
+  "correctness": {
+    "selector": "s114",
+    "reference_selector": "s114_ref",
+    "seed": 17,
+    "expected_output_hash": "d749dbf1df3a9309",
+    "output_hash_semantics": "FNV-1a over all LEN_2D*LEN_2D aa FP32 values after the selected function returns; reference function is run in the same process and must emit the same hash",
+    "sum_semantics": "The decimal/hex aggregate checksum must agree between s114 and s114_ref within each role; do not compare scalar and vector aggregate sums across roles because sum2d code generation differs.",
+    "counter_failure_behavior": "Full-array correctness still runs; both cycle rows are omitted and NOT_TIMED markers are required.",
+    "expected_num_loops": 302
+  },
+  "measurement": {
+    "protocol": "tsvc-s114-direct-strided-cycle-v1",
+    "counter": "rdcycle",
+    "hardware_cycle_semantics_verified": false,
+    "ordered_boundary": "fence iorw,iorw; rdcycle; fence iorw,iorw",
+    "counter_scale": {
+      "iterations": [
+        16384,
+        32768
+      ],
+      "expected_checksums": [
+        "0599ae09c814983f",
+        "af4a122d254e2fc6"
+      ],
+      "ratio_min": 1.5,
+      "ratio_max": 2.5
+    },
+    "timed_region": "The selected TSVC s114 kernel body, loop control, and its dummy calls; excludes array initialization, post-timing checksum, full-array FNV and s114_ref from the s114 row.",
+    "trials_per_role": 1,
+    "raw_cycles_primary": true,
+    "qemu_cycles_are_performance": false,
+    "control_subtraction": "none"
+  },
+  "runner_contract": {
+    "commands": {
+      "scalar": [
+        "s114",
+        "s114_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "stock": [
+        "s114",
+        "s114_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "saturn-request1": [
+        "s114",
+        "s114_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "saturn-request3-issue3": [
+        "s114",
+        "s114_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "saturn-request3-issue4": [
+        "s114",
+        "s114_ref",
+        "--init_mode=custom_seed=17"
+      ]
+    },
+    "fresh_process_per_variant": true,
+    "correctness_and_timing_rows_per_variant": 2,
+    "dispatch_not_in_adapter": true
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar",
+      "elf_sha256": "2d2d40b06d78e19039a9da6eab327fef5dbe5245beb072991ddc43b86c1463cb",
+      "selector": "s114",
+      "expected_output_hash": "d749dbf1df3a9309",
+      "compiler_profile": "rocket scalar; loop and SLP vectorization disabled"
+    },
+    "stock": {
+      "path": "programs/stock",
+      "elf_sha256": "79abc7556c67387c53740486633feb9f688f616773611d2ef63798976b4c72ce",
+      "selector": "s114",
+      "expected_output_hash": "d749dbf1df3a9309",
+      "compiler_profile": "stock Rocket tune with GCC auto-vectorization"
+    },
+    "saturn-request1": {
+      "path": "programs/saturn-request1",
+      "elf_sha256": "a2464859ab7ef39b74aa140dc3f36c38b6caffe4d7a943e90395462042c2690c",
+      "selector": "s114",
+      "expected_output_hash": "d749dbf1df3a9309",
+      "compiler_profile": "Saturn tune; direct-strided request=1, issue=0"
+    },
+    "saturn-request3-issue3": {
+      "path": "programs/saturn-request3-issue3",
+      "elf_sha256": "1ab422164682fa3cc131facbec921f6174e29a12f4a7a4343ad0614f8cc58394",
+      "selector": "s114",
+      "expected_output_hash": "d749dbf1df3a9309",
+      "compiler_profile": "Saturn tune; direct-strided request=3, issue=3"
+    },
+    "saturn-request3-issue4": {
+      "path": "programs/saturn-request3-issue4",
+      "elf_sha256": "dd0c7151161aeb504cc172359b7a9e38ad7f5346753761c9274587b583f619b4",
+      "selector": "s114",
+      "expected_output_hash": "d749dbf1df3a9309",
+      "compiler_profile": "Saturn tune; direct-strided request=3, issue=4"
+    }
+  }
+}
