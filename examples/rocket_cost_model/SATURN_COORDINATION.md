@@ -1,25 +1,25 @@
 # Saturn cost-model coordination
 
-### Live execution checkpoint (Dec 3, 2026, 16:06 UTC)
+### Live execution checkpoint (Dec 3, 2026, 16:16 UTC)
 
 Canonical worktree `/tmp/saturn-canonical`, branch
-`codex/saturn-cost-model-implementation`, HEAD `23b5da05e` before this
-checkpoint. The only local implementation changes are the fixed reduction
-cycle-v2 contract/adapter/tests and its local characterization record; the
+`codex/saturn-cost-model-implementation`, HEAD `8248e40dc` before this
+checkpoint update. The fixed reduction-cycle-v2 contract/adapter/tests and
+the CHIA evidence/review chain are committed and pushed at `8248e40dc`. The
 focused generic-C suite passes all 39 tests. No worker task was started,
 stopped, or changed while validating them.
 
 - **s114 issue-boundary sample 002, worker 2:** same manager adapter PID
   3972216 / FireSim PID 1414661, image `8ae1b947…`, stage
   `tsvc-s114-direct-strided-cycle-v1-worker2-sample002-20261203`. At
-  16:05:14 UTC its heartbeat reached `1,246,032,299,521` cycles / `20,853`
+  16:16:57 UTC its heartbeat reached `1,287,603,297,093` cycles / `21,546`
   simulated seconds. FireSim was `R+` at 99.9% CPU. It remains in the same
   `S99run` guest launch; no role result, correctness, cycle-summary, or clean
   shutdown receipt exists. This is simulator progress only.
 - **s2102 request-boundary sample 002, worker 1:** same manager adapter PID
   3992254 / FireSim PID 931078, image `cbac8d4c…`, stage
-  `tsvc-s2102-request0-worker1-sample002-20261203`. At 16:05:10 UTC its
-  heartbeat reached `976,125,922,174` cycles / `16,352` simulated seconds.
+  `tsvc-s2102-request0-worker1-sample002-20261203`. At 16:16:57 UTC its
+  heartbeat reached `1,017,530,966,984` cycles / `17,042` simulated seconds.
   FireSim was `R+` at 99.9% CPU. It remains in `S99run`; no result,
   correctness/cycle summary, or shutdown receipt exists. This is not a
   performance result. The two jobs remain the only active hardware tasks.
@@ -57,7 +57,9 @@ stopped, or changed while validating them.
   correctly reframed the active s114 issue=3 versus issue=4 run as a
   measurement-only test with performance direction unknown. Review accepts
   that interpretation, pending completion/correctness/counter/clean-shutdown
-  gates. The three proposal records, two reviews, and evidence manifests are
+  gates. The proposal is
+  `hardware_review/characterization/saturn-proposal-20261203t161345z-e3bf6323.json`.
+  The three proposal records, two reviews, and evidence manifests are
   retained in `hardware_review/characterization/saturn-proposal-20261203*`
   and `divrem-followup-evidence-20261203*.json`. No model patch or coefficient
   change resulted; this is evidence-driven proposal refinement, not yet a
