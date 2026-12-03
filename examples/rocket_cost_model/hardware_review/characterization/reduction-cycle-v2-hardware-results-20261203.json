@@ -1,0 +1,136 @@
+{
+  "schema": "saturn-reduction-cycle-v2-hardware-results-v1",
+  "status": "exploratory-one-valid-worker-one-guest-panic",
+  "contract": {
+    "manifest": "microbench/generic_c_lane_v1/reduction-cycle-v2.json",
+    "manifest_sha256": "7cab87ad8071909024da8587b7fac74e4ce2df4f5a4afcc2750f568029fb9cdf",
+    "bundle_sha256": "084f720d36d756e69cd61a8618082b00ed8ec03436243656fe62f9908139975e",
+    "compiler_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "scalar_elf_sha256": "3fea9b3a19288a6e12d923cd51e44d5f3dcde286ebd3985f81322bcd1b1a932b",
+    "saturn_elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+    "n": 8,
+    "calls_per_sample": 512,
+    "trials_per_kernel": 5
+  },
+  "platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "7138d76a104a185c3e2107b30b832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "dlen_bits": 128,
+    "vlen_bits": 256
+  },
+  "worker_outcomes": {
+    "worker1": {
+      "workload_id": "saturn-generic-c-78857345b9dcec862744ebfc",
+      "image_id": "78857345b9dcec862744ebfc2a828d73fa0e7c528c56a6f31e775cf7c217c3b4",
+      "plan_sha256": "ad2c7115ea020d9bf49f4f2d02201beea0762dc34f82d1c01d1d13cd2d948991",
+      "rootfs_sha256": "0afa5c8ef4f44e812a0b6c337c2820fdd867c81466642fab55905c8e145aeb70",
+      "infrasetup_preflight_sha256": "4ced33d5393bba6721f9a4274ef3006d3b80ca453c71f3da969a32dbcc436576",
+      "outcome": "guest-kernel-panic-before-result-collection",
+      "uart_sha256": "2edeb5ec1f7014fe73e8f78da0df4af75127edaaaf243d41881239acc574b0b5",
+      "panic_signature": "cause=2; do_raw_spin_unlock+0x88/0x11e; ext4_writepages; wb_workfn; code contains 0007 000f; kernel panic in interrupt",
+      "runworkload_wrapper_returncode": 0,
+      "wrapper_returncode_interpretation": "manager operation exited; not evidence of guest success",
+      "postflight_idle": true,
+      "postflight_sha256": "33584f12f4a009ea47513f2c9f81b547ed18afc83f13d1216b25f485712a0912",
+      "raw_archive": "scratch: reduction-v2-worker1-panic-20261203.tar.gz",
+      "raw_archive_sha256": "6a5ab898b9958cefb425be8394030ef3eb743a71490074dd1966a148f8e3f956"
+    },
+    "worker2": {
+      "workload_id": "saturn-generic-c-fa4f492a78432a418de70fbb",
+      "image_id": "fa4f492a78432a418de70fbbdb86099238e1a0194e8eff33b362907487d28830",
+      "plan_sha256": "ea33c2c5b30c984d6f0d90fb72162d3ceaa79f8b784739f41c60a7b21af13b4d",
+      "rootfs_sha256": "078ef5ef3cadb91c5afdd5133538842d9cdf521d729888d602fa1bb3863df668",
+      "infrasetup_preflight_sha256": "0f29b42c9d26b8e0b7dce1c50f1c7b5b3d6345e268869b9f6c35de4e4df4c66f",
+      "run_preflight_sha256": "416c77e7ee30809a018cc9a60a52cdd5fa2cd5a9bc8cb085c5600c395717d45a",
+      "outcome": "correct-clean-shutdown",
+      "guest_validation": "adapter-valid; correctness passed; target rows collected",
+      "whole_boot_cycles": 4057644362,
+      "whole_boot_cycles_are_performance_data": false,
+      "uart_sha256": "80111b43845feba980307af0a60c625d15b4e249958d136ce8cd21dec259ba75",
+      "postflight_idle": true,
+      "postflight_sha256": "f5ff6fd6438b91a83cede014add27b2b4c974cb9b196995941be8bc63fabc7c6",
+      "result_archive": "scratch: reduction-v2-worker2-results-20261203.tar.gz",
+      "result_archive_sha256": "ce962e3c85b17c6f0fc2a41deb09b81b6e2da1388c0cc02c3c975b1027789893",
+      "stage_archive": "scratch: reduction-v2-worker2-stage-20261203.tar.gz",
+      "stage_archive_sha256": "73d42a15b16d2cc09c89aeaee3bc5ba71bfbcba368e0949408cc79f1f1fe5228",
+      "manager_log_archive": "scratch: reduction-v2-worker2-manager-log-20261203.tar.gz",
+      "manager_log_archive_sha256": "1e12a04e0ff92e89c661f2d19eef0663bf8956cde45a9b57159ddd939cca6a17"
+    }
+  },
+  "measurements": {
+    "sampling_note": "One successful worker and one boot of the campaign bundle. The scalar role ran before Saturn; no cross-worker or order-balanced repeat. Arrays retain trial order.",
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "hardware_cycle_semantics_verified": false,
+    "performance_claim_allowed": false,
+    "kernels": {
+      "reduce_sum": {
+        "calls_per_trial": 512,
+        "scalar": {
+          "raw_cycles": [15447, 15387, 15380, 15381, 15380],
+          "control_cycles": [2082, 2085, 2067, 2064, 2070],
+          "adjusted_cycles": [13365, 13302, 13313, 13317, 13310],
+          "raw_median_range": [15381, 15380, 15447],
+          "adjusted_median_range": [13313, 13302, 13365],
+          "raw_cycles_per_call_median_range": [30.041015625, 30.0390625, 30.169921875],
+          "adjusted_cycles_per_call_median_range": [26.001953125, 25.98046875, 26.103515625]
+        },
+        "saturn": {
+          "raw_cycles": [36444, 36360, 36370, 36364, 36366],
+          "control_cycles": [2072, 2072, 2069, 2063, 2066],
+          "adjusted_cycles": [34372, 34288, 34301, 34301, 34300],
+          "raw_median_range": [36366, 36360, 36444],
+          "adjusted_median_range": [34301, 34288, 34372],
+          "raw_cycles_per_call_median_range": [71.02734375, 71.015625, 71.1796875],
+          "adjusted_cycles_per_call_median_range": [66.994140625, 66.96875, 67.1328125]
+        },
+        "saturn_to_scalar_raw_median_ratio": 2.3643456212,
+        "interpretation": "At N=8 this vectorized Saturn-tuned implementation used about 2.36x the raw cycles of the scalar implementation in this boot. This is a short-trip profitability signal for follow-up, not an isolated reduction latency result."
+      },
+      "scalar_transfer_sum": {
+        "calls_per_trial": 512,
+        "scalar": {
+          "raw_cycles": [11889, 11812, 11810, 11815, 11810],
+          "control_cycles": [1570, 1561, 1564, 1564, 1564],
+          "adjusted_cycles": [10319, 10251, 10246, 10251, 10246],
+          "raw_median_range": [11812, 11810, 11889],
+          "adjusted_median_range": [10251, 10246, 10319],
+          "raw_cycles_per_call_median_range": [23.0703125, 23.06640625, 23.220703125],
+          "adjusted_cycles_per_call_median_range": [20.021484375, 20.01171875, 20.154296875]
+        },
+        "saturn": {
+          "raw_cycles": [21092, 21028, 21033, 21030, 21025],
+          "control_cycles": [1576, 1576, 1576, 1572, 1576],
+          "adjusted_cycles": [19516, 19452, 19457, 19458, 19449],
+          "raw_median_range": [21030, 21025, 21092],
+          "adjusted_median_range": [19457, 19449, 19516],
+          "raw_cycles_per_call_median_range": [41.07421875, 41.064453125, 41.1953125],
+          "adjusted_cycles_per_call_median_range": [38.001953125, 37.986328125, 38.1171875]
+        },
+        "saturn_to_scalar_raw_median_ratio": 1.7803928209,
+        "interpretation": "At N=8 the Saturn-tuned implementation also used more raw cycles than scalar in this boot. The kernel includes vector loads/additions, reduction, and scalar result transfer."
+      }
+    }
+  },
+  "compiler_evidence": {
+    "estimated_vf": 2,
+    "reported_vector_body_cost": 3,
+    "reported_scalar_iteration_cost": 2,
+    "prologue_cost": 4,
+    "epilogue_cost": 4,
+    "profitability_threshold": 8,
+    "saturn_sequence": ["vsetivli AVL=2,e64,m1", "four vle64.v", "three vadd.vv", "vredsum.vs", "vmv.x.s"],
+    "scalar_sequence_summary": ["eight ld", "seven scalar add", "scalar return/store"],
+    "comparison": "Scalar-control versus Saturn-tuned GCC. Saturn vectorizes both kernels; scalar-control disables loop and SLP vectorization. Stock GCC was not measured in this contract.",
+    "trace_caveat": "One vectorizer scalar-statement cost record has unknown origin in the GCC dump; do not treat the apparent estimate as a fully attributed operation count."
+  },
+  "limits": [
+    "The worker1 run panicked during ext4 writeback; the two workers therefore do not form a matched pair.",
+    "The worker2 run is one exploratory boot, and scalar preceded Saturn; no order-balanced confirmation exists.",
+    "Whole-boot cycles are context only. Target rdcycle results are retained as reported, but hardware counter semantics are not fully certified.",
+    "Control-subtracted numbers can be distorted by control variability; raw cycles are primary.",
+    "The timed kernel includes loads, additions, vector reduction, extraction/materialization, function/call overhead, and harness behavior; this is not a microbenchmark of reduction latency alone.",
+    "Do not map cycle ratios directly to GCC cost units or generalize the result beyond this N=8 case."
+  ]
+}

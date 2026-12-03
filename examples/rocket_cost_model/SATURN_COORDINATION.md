@@ -1,5 +1,75 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 18:44 UTC)
+
+Canonical branch is `codex/saturn-cost-model-implementation`, worktree
+`/tmp/saturn-canonical`, base commit `f67c20fa6`. This checkpoint contains
+uncommitted but locally validated generic-C progress instrumentation,
+reduction-v2 evidence/CHIA feedback, and current roadmap status. No compiler,
+FPGA, driver, accepted platform artifact, worker image, or task was changed.
+
+- **s114/s2102 timeout diagnosis:** both sample-002 multi-hour attempts are
+  preserved as unknown-outcome timeouts. UART ended at the S99run launcher;
+  those runner versions had no guest-entry or role markers, target rows, or
+  clean shutdown. Advancing simulator cycles establishes simulator activity
+  only. We cannot currently tell whether the role executable started, so the
+  long wall time does not establish that either loop was slow or hung. Do not
+  rerun either full contract unchanged. New generic-C runner code emits
+  workload-entry, RVV-probe, exact ELF role-entry/exit, and final collection
+  markers. An optional `/proc/<pid>/stat` sampler records user/system ticks of
+  the exact role process, but adds a second guest process; those runs are
+  diagnostic only and cannot supply performance numbers. No diagnostic-mode
+  image has been built or run yet.
+- **Short reduction-v2 result:** worker2 completed both roles, correctness,
+  collection, clean shutdown, and idle postflight. Worker1 panicked during
+  ext4 writeback and was stopped through reviewed exact-task cleanup. The one
+  valid worker2 boot reports raw median cycles 15,381 scalar vs 36,366 Saturn
+  for `reduce_sum`, and 11,812 vs 21,030 for `scalar_transfer_sum` (five samples
+  per role/kernel; scalar ran first). This is exploratory and not a performance
+  claim: counter semantics remain uncertified and only one boot was valid.
+  Correctness outputs are bound in
+  [`reduction-cycle-v2-correctness-output-validation-20261203.json`](hardware_review/characterization/reduction-cycle-v2-correctness-output-validation-20261203.json);
+  raw manager results remain private on scratch. The sanitized cycle summary is
+  [`reduction-cycle-v2-hardware-results-20261203.json`](hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json).
+- **CHIA follow-up:** restored existing CHIA runtime accepted the prior
+  reduction proposal plus the hash-bound evaluation packet and six-item
+  supplemental evidence manifest. `gpt-6-sol` assessed its prediction
+  inconclusive: the N=8 result motivates resolving the unknown GCC record, but
+  cannot select coefficients. Its next falsifiable action is a source-bound,
+  caller-tagged compile trace to distinguish generic profitability accounting
+  from the RISC-V target finish-cost hook. The sanitized proposal is
+  [`followup-proposal-20261203.json`](hardware_review/characterization/reduction-cycle-v2/followup-proposal-20261203.json),
+  with invocation bindings in
+  [`followup-invocation-20261203.json`](hardware_review/characterization/reduction-cycle-v2/followup-invocation-20261203.json).
+  No patch, compiler build, or cost-model change was produced. The hash-bound
+evaluation and six-artifact manifest are checked in; the invocation record
+binds both plus the proposal SHA.
+- **Local validation:** generic-C adapter tests passed 42/42; structural
+  proposer tests passed 35/35; actual reduction evaluation and supplemental
+  manifest passed the checked-in loaders, and the existing CHIA `CodexLLM`
+  runtime generated the validated follow-up. Relevant commands are recorded in
+  `SATURN_COST_MODEL_PLAN.md` and this checkpoint. `git diff --check` was clean
+  before the last documentation edits and will be rerun before commit.
+- **Worker state:** fresh strict read-only preflights passed both exact worker
+  locks at 18:42:57–18:42:59 UTC. Worker1 was idle with 21,501,075,456 bytes
+  free; worker2 was idle with 27,611,447,296 bytes free. Sanitized receipts are
+  on scratch at `preflight-worker1-20261203-1842-sanitized.json` (SHA-256
+  `722c41e97aba4f01fc22d7adf806e9da58f6a8df491c97974de922ea7ca43576`) and
+  `preflight-worker2-20261203-1842-sanitized.json` (SHA-256
+  `fae9cef2a0ee7ee3b202ef55f50f51a0cf076e22dbc5ce888e9d56da165602f2`). The
+  first refresh attempt rejected an incorrect carried-forward descriptor ID;
+  read-only inventory supplied exact current IDs and the corrected preflight
+  passed without modifying source or worker state. Receipts expire after 300
+  seconds. No image build or task dispatch has occurred.
+- **Next:** finish the current test/document review and checkpoint it. Then
+  build a small, correctness-checked direct-strided C batch around the existing
+  request/issue profitability boundaries (N=8/16 and a distinct held-out size),
+  with short target timing and guest-entry/role markers. Compare codegen and GCC
+  cost traces before staging; keep the known full TSVC timeouts out of the
+  performance dataset. Continue reduction source attribution and CHIA feedback
+  independently. Do not treat this checkpoint or one short pilot as completion
+  of the campaign.
+
 ### Live execution checkpoint (Dec 3, 2026, 17:10 UTC)
 
 Canonical branch `codex/saturn-cost-model-implementation`, worktree

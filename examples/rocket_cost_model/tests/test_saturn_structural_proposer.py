@@ -340,6 +340,106 @@ class StructuralProposerTests(unittest.TestCase):
             self.assertEqual(structural.load_record(output)['parent_proposal_id'],
                              json.loads(prior_path.read_text())['proposal_id'])
 
+    def test_followup_accepts_hash_bound_reduction_cycle_v2_hardware_record(self):
+        with TemporaryDirectory() as temp:
+            prior_path = Path(temp) / 'prior.json'
+            prior = json.loads(SEED.read_text())
+            prior['intervention']['kind'] = 'measurement-only'
+            prior['intervention']['patch_sha256'] = None
+            prior_path.write_text(json.dumps(prior))
+            packet = evaluation_packet(prior_path)
+            result = {
+                'schema': 'saturn-reduction-cycle-v2-hardware-results-v1',
+                'status': 'exploratory-one-valid-worker-one-guest-panic',
+                'contract': {'manifest_sha256': '1' * 64, 'n': 8,
+                             'trials_per_kernel': 5,
+                             'scalar_elf_sha256': 'e' * 64,
+                             'saturn_elf_sha256': 'f' * 64},
+                'platform': {'agfi': 'agfi-012e92467d7d2149a',
+                             'driver_sha256': '2' * 64,
+                             'vlen_bits': 256, 'dlen_bits': 128},
+                'worker_outcomes': {'worker2': {
+                    'outcome': 'correct-clean-shutdown', 'postflight_idle': True,
+                    'guest_validation': 'adapter-valid; correctness passed; target rows collected',
+                    'image_id': 'image-123'}},
+                'measurements': {
+                    'hardware_cycle_semantics_verified': False,
+                    'performance_claim_allowed': False,
+                    'kernels': {'reduce_sum': {
+                        'scalar': {'raw_cycles': [99, 100, 101, 100, 99],
+                                   'raw_median_range': [100, 99, 101]},
+                        'saturn': {'raw_cycles': [199, 200, 201, 200, 199],
+                                   'raw_median_range': [200, 199, 201]}}}},
+            }
+            result_path = Path(temp) / 'reduction-result.json'
+            result_path.write_text(json.dumps(result))
+            digest = structural._sha256(result_path)
+            packet['cycles'].update(
+                candidate_cycles=200, baseline_cycles=100,
+                candidate_receipt_sha256=digest, baseline_receipt_sha256=digest,
+                candidate_receipt_path=result_path.name,
+                baseline_receipt_path=result_path.name,
+                candidate_role='saturn', baseline_role='scalar', kernel='reduce_sum')
+            packet['codegen_delta'].update(
+                baseline_elf_sha256='e' * 64, candidate_elf_sha256='f' * 64,
+                summary='Saturn emits a vector reduction; scalar control is a scalar loop.')
+            packet_path = Path(temp) / 'evaluation.json'
+            packet_path.write_text(json.dumps(packet))
+            output = structural.propose(
+                prior_path, Path(temp) / 'saturn-structural-proposals',
+                lambda *_: followup_draft(), prior_evaluation_path=packet_path)
+            self.assertEqual(structural.load_record(output)['parent_proposal_id'],
+                             prior['proposal_id'])
+
+    def test_reduction_feedback_rejects_nonmedian_or_failed_cycle_record(self):
+        with TemporaryDirectory() as temp:
+            prior_path = Path(temp) / 'prior.json'
+            prior = json.loads(SEED.read_text())
+            prior['intervention']['kind'] = 'measurement-only'
+            prior['intervention']['patch_sha256'] = None
+            prior_path.write_text(json.dumps(prior))
+            result = {
+                'schema': 'saturn-reduction-cycle-v2-hardware-results-v1',
+                'status': 'exploratory-one-valid-worker-one-guest-panic',
+                'contract': {'manifest_sha256': '1' * 64, 'n': 8,
+                             'trials_per_kernel': 5,
+                             'scalar_elf_sha256': 'e' * 64,
+                             'saturn_elf_sha256': 'f' * 64},
+                'platform': {'agfi': 'agfi-012e92467d7d2149a',
+                             'driver_sha256': '2' * 64,
+                             'vlen_bits': 256, 'dlen_bits': 128},
+                'worker_outcomes': {'worker2': {
+                    'outcome': 'correct-clean-shutdown', 'postflight_idle': True,
+                    'guest_validation': 'adapter-valid; correctness passed; target rows collected',
+                    'image_id': 'image-123'}},
+                'measurements': {
+                    'hardware_cycle_semantics_verified': False,
+                    'performance_claim_allowed': False,
+                    'kernels': {'reduce_sum': {
+                        'scalar': {'raw_cycles': [99, 100, 101, 100, 99],
+                                   'raw_median_range': [100, 99, 101]},
+                        'saturn': {'raw_cycles': [199, 200, 201, 200, 199],
+                                   'raw_median_range': [200, 199, 201]}}}},
+            }
+            result_path = Path(temp) / 'reduction-result.json'
+            result_path.write_text(json.dumps(result))
+            digest = structural._sha256(result_path)
+            packet = evaluation_packet(prior_path)
+            packet['cycles'].update(
+                candidate_cycles=201, baseline_cycles=100,
+                candidate_receipt_sha256=digest, baseline_receipt_sha256=digest,
+                candidate_receipt_path=result_path.name,
+                baseline_receipt_path=result_path.name,
+                candidate_role='saturn', baseline_role='scalar', kernel='reduce_sum')
+            packet['codegen_delta'].update(
+                baseline_elf_sha256='e' * 64, candidate_elf_sha256='f' * 64)
+            packet_path = Path(temp) / 'evaluation.json'
+            packet_path.write_text(json.dumps(packet))
+            with self.assertRaisesRegex(ValueError, 'five raw target samples'):
+                structural.propose(
+                    prior_path, Path(temp) / 'saturn-structural-proposals',
+                    lambda *_: self.fail('model called'), prior_evaluation_path=packet_path)
+
     def test_followup_accepts_patchless_measurement_only_prior(self):
         with TemporaryDirectory() as temp:
             prior = json.loads(SEED.read_text())

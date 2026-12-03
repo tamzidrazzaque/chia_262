@@ -73,6 +73,8 @@ class GenericCLaneTests(unittest.TestCase):
         tracerv_smoke = "saturn-generic-c-2b6e21c4a28fc84a30102c2d"
         s114_timeout = "saturn-generic-c-8ae1b947693c86065abfa095"
         s2102_timeout = "saturn-generic-c-cbac8d4ce38bf3c276b99b37"
+        reduction_panic = "saturn-generic-c-78857345b9dcec862744ebfc"
+        reduction_completed = "saturn-generic-c-fa4f492a78432a418de70fbb"
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
         self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -82,6 +84,8 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(tracerv_smoke, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(s114_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(s2102_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(reduction_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(reduction_completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(consumed, admitted)
         self.assertIn(completed, admitted)
         self.assertIn(panic, admitted)
@@ -237,10 +241,16 @@ class GenericCLaneTests(unittest.TestCase):
                                    for name, item in manifest["variants"].items()}}), \
                  mock.patch.object(adapter, "verify_platform", return_value=site) as platform_check:
                 plan = adapter.stage(bundle, platform_path, root / "stage")
-            self.assertEqual(platform_check.call_count, 2)
-            self.assertEqual(platform_check.call_args.kwargs["allowed_workload"],
-                             adapter.stage_workload_allowlist(
-                                 manifest["workload_id"], plan["name"]))
+                diagnostic_plan = adapter.stage(
+                    bundle, platform_path, root / "stage-diagnostic",
+                    progress_interval_seconds=60)
+            self.assertEqual(platform_check.call_count, 4)
+            self.assertEqual(platform_check.call_args_list[1].kwargs["allowed_workload"],
+                             adapter.stage_workload_allowlist(manifest["workload_id"],
+                                                               plan["name"]))
+            self.assertEqual(platform_check.call_args_list[3].kwargs["allowed_workload"],
+                             adapter.stage_workload_allowlist(manifest["workload_id"],
+                                                               diagnostic_plan["name"]))
             self.assertEqual(plan["platform"], plan["platform_path"])
             wrapper = root / "stage/native-manager-staged.py"
             source = wrapper.read_text()
@@ -251,6 +261,12 @@ class GenericCLaneTests(unittest.TestCase):
             self.assertEqual(plan["firesim_dir"], str(chipyard.resolve() / "sims/firesim"))
             self.assertEqual(plan["chia_runtime_policy_path"], str(runtime_policy.resolve()))
             self.assertEqual(plan["chia_runtime_policy_sha256"], adapter.sha256(runtime_policy))
+            self.assertEqual(diagnostic_plan["execution_mode"], "progress-diagnostic")
+            self.assertEqual(diagnostic_plan["identity"]["progress_interval_seconds"], 60)
+            self.assertNotEqual(diagnostic_plan["image_id"], plan["image_id"])
+            diagnostic_runner = (root / "stage-diagnostic/overlay/root/saturn-generic-c/run.sh").read_text()
+            self.assertIn("SATURN_ROLE_PROGRESS", diagnostic_runner)
+            self.assertIn("sleep 60", diagnostic_runner)
             plan_path = root / "stage/plan.json"
             original_plan = plan_path.read_text()
             tampered_plan = json.loads(original_plan)
@@ -495,6 +511,82 @@ class GenericCLaneTests(unittest.TestCase):
         altered["runner_contract"]["commands"]["scalar"] = ["s000"]
         with self.assertRaisesRegex(ValueError, "fixed"):
             adapter.validate_manifest(altered)
+
+    def test_guest_runner_emits_role_boundaries_and_optional_cpu_progress(self):
+        identity = {"workload_id": "tsvc-s2102-cycle-v1", "sample": 2,
+                    "nonce": "diagnostic-test", "progress_interval_seconds": 60}
+        script = adapter._runner(identity)
+        subprocess_result = adapter.subprocess.run(
+            ["sh", "-n"], input=script, text=True, capture_output=True, check=False)
+        self.assertEqual(subprocess_result.returncode, 0, subprocess_result.stderr)
+        self.assertIn("SATURN_GENERIC_C_BEGIN|workload=%s|sample=%s|nonce=%s", script)
+        self.assertIn("SATURN_GENERIC_C_PROBE_PASS|sha=%s", script)
+        self.assertEqual(script.count("SATURN_ROLE_BEGIN|"), 2)
+        self.assertEqual(script.count("SATURN_ROLE_END|"), 2)
+        self.assertIn("SATURN_ROLE_PROGRESS|scalar-control|pid=%s", script)
+        self.assertIn('cat "/proc/$pid/stat"', script)
+        self.assertIn('[ "$#" -lt 15 ] || [ "$3" = "Z" ]; then break', script)
+        default_script = adapter._runner({"workload_id": "tsvc-s2102-cycle-v1"})
+        self.assertNotIn("SATURN_ROLE_PROGRESS|", default_script)
+        with self.assertRaisesRegex(ValueError, "progress interval"):
+            adapter._runner(dict(identity, progress_interval_seconds=15))
+
+    def test_guest_progress_parser_binds_entry_probe_and_role_order(self):
+        manifest = adapter.fixed_manifest("integer-divrem-cost-sensitivity-v2")
+        identity = {"workload_id": manifest["workload_id"], "sample": 1,
+                    "nonce": "parser-test", "progress_interval_seconds": 30}
+        lines = ["SATURN_GENERIC_C_BEGIN|workload=integer-divrem-cost-sensitivity-v2|sample=1|nonce=parser-test",
+                 "SATURN_GENERIC_C_PROBE_PASS|sha=" + "a" * 64]
+        for name, variant in manifest["variants"].items():
+            lines.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+            lines.extend([f"SATURN_ROLE_PROGRESS|{name}|pid=17|utime_ticks=10|stime_ticks=2",
+                          f"SATURN_ROLE_PROGRESS|{name}|pid=17|utime_ticks=15|stime_ticks=3"])
+            lines.append(f"SATURN_ROLE_END|{name}|status=0")
+        lines.append("SATURN_GENERIC_C_COLLECTION=0")
+        parsed = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertTrue(parsed["runner_entered"])
+        self.assertEqual(parsed["roles"]["n8-parent"]["cpu_progress_samples"], 2)
+        self.assertTrue(parsed["roles"]["n8-parent"]["cpu_ticks_increased_between_samples"])
+        self.assertTrue(parsed["roles"]["n8-parent"]["cpu_ticks_observed"])
+        malformed = lines.copy()
+        malformed[3] = malformed[3].replace("pid=17", "pid=0")
+        with self.assertRaisesRegex(ValueError, "malformed or misattributed"):
+            adapter.validate_guest_progress_markers("\n".join(malformed), identity, manifest)
+        missing_role = lines.copy()
+        del missing_role[2]
+        with self.assertRaisesRegex(ValueError, "role-entry marker/order"):
+            adapter.validate_guest_progress_markers("\n".join(missing_role), identity, manifest)
+        with self.assertRaisesRegex(ValueError, "performance-candidate UART"):
+            adapter.validate_guest_progress_markers(
+                "\n".join(lines), dict(identity, progress_interval_seconds=0), manifest)
+
+    def test_diagnostic_runner_observes_guest_process_cpu_and_reaps_completion(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "guest-root"
+            (root / "bundle/programs").mkdir(parents=True)
+            (root / "rvv-probe").write_text("#!/bin/sh\nexit 0\n")
+            (root / "rvv-probe").chmod(0o500)
+            program = (root / "bundle/programs/cpu-job")
+            program.write_text(
+                "#!/bin/sh\ni=0\nwhile [ $i -lt 220000 ]; do i=$((i+1)); done\nexit 0\n")
+            program_sha = hashlib.sha256(program.read_bytes()).hexdigest()
+            manifest = {"workload_id": "synthetic-progress-test",
+                        "variants": {"cpu-job": {"path": "programs/cpu-job",
+                                                   "elf_sha256": program_sha}}}
+            identity = {"workload_id": manifest["workload_id"], "sample": 3,
+                        "nonce": "cpu-progress-test", "progress_interval_seconds": 30}
+            with mock.patch.object(adapter, "WORKLOAD_ROOT", str(root)), \
+                 mock.patch.object(adapter, "fixed_manifest", return_value=manifest):
+                script = adapter._runner(identity).replace("sleep 30", "sleep 1")
+            run = adapter.subprocess.run(["sh"], input=script, text=True,
+                                         capture_output=True, timeout=10, check=False)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn("SATURN_ROLE_BEGIN|cpu-job|elf=" + program_sha, run.stdout)
+            self.assertIn("SATURN_ROLE_END|cpu-job|status=0", run.stdout)
+            marker_result = adapter.validate_guest_progress_markers(
+                run.stdout, identity, manifest)
+            self.assertGreaterEqual(marker_result["roles"]["cpu-job"]["cpu_progress_samples"], 1)
+            self.assertTrue((root / "result/job.status").read_text().strip() == "0")
 
     def test_tsvc_stdout_requires_one_timing_row_and_exact_hash_record(self):
         manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")
@@ -1342,11 +1434,26 @@ class GenericCLaneTests(unittest.TestCase):
             (guest / "probe.txt").write_text("RVV_GATE_PASS\nRVV_GATE_VLEN_BITS=256\nRVV_GATE_FULL=0 RVV_GATE_TAIL=0\nRVV_GATE_CYCLE_BEFORE=10\nRVV_GATE_CYCLE_AFTER=20\n")
             (guest / "cpuinfo.txt").write_text("processor : 0\nisa : rv64imafdcv\n")
             (guest / "uname.txt").write_text("Linux test\n")
-            uart = "*** PASSED *** after 123 cycles\nreboot: Power down\n"
+            marker_lines = [
+                f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}"
+                f"|sample={identity['sample']}|nonce={identity['nonce']}",
+                "SATURN_GENERIC_C_PROBE_PASS|sha=" + probe_sha,
+            ]
+            for name, variant in manifest["variants"].items():
+                marker_lines.extend([
+                    f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}",
+                    f"SATURN_ROLE_END|{name}|status=0",
+                ])
+            marker_lines.append("SATURN_GENERIC_C_COLLECTION=0")
+            uart = ("\n".join(marker_lines)
+                    + "\n*** PASSED *** after 123 cycles\nreboot: Power down\n")
             result = adapter.validate_execution(on_disk_plan, image, completion, preflight,
                                                 postflight, uart, guest)
             self.assertEqual(result["status"], "correct-clean-shutdown")
             self.assertEqual(result["workload_id"], "memory-stride176-cycle-v1")
+            self.assertTrue(result["guest_progress"]["runner_entered"])
+            self.assertEqual(len(result["guest_progress"]["roles"]),
+                             len(manifest["variants"]))
             self.assertFalse(result["hardware_cycle_semantics_verified"])
 
             bad_image = dict(image, plan_sha256="0" * 64)

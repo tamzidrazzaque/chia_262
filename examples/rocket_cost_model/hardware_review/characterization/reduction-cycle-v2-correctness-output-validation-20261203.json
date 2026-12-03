@@ -1,0 +1,24 @@
+{
+  "schema": "saturn-generic-c-correctness-output-validation-v1",
+  "workload_id": "reduction-cycle-v2",
+  "image_id": "fa4f492a78432a418de70fbbdb86099238e1a0194e8eff33b362907487d28830",
+  "worker_id": "worker2",
+  "sample": 1,
+  "nonce": "54432a94f49744fdbb5a0b551f801c23",
+  "result_archive": "scratch: reduction-v2-worker2-results-20261203.tar.gz",
+  "result_archive_sha256": "ce962e3c85b17c6f0fc2a41deb09b81b6e2da1388c0cc02c3c975b1027789893",
+  "outputs": {
+    "scalar": {
+      "sha256": "5db8800db63a39f4341f7b2025d9984b858a74e17c378632f5fb4ec0b5e295be",
+      "bytes": 746,
+      "first_line": "reduction-cycle-v2: passed N=8 checksum=164"
+    },
+    "saturn": {
+      "sha256": "74488550c3a73197107ead9710c65819555c836df518b5910aa484e580f751f3",
+      "bytes": 746,
+      "first_line": "reduction-cycle-v2: passed N=8 checksum=164"
+    }
+  },
+  "common_correctness_line_sha256": "9d548247a2cdad0abd0c294bbbf57884066734896eab67c8d36ffec61aba98af",
+  "validation": "Both captured role stdout files begin with the exact passing checksum line; complete output hashes bind each role to the private result archive."
+}

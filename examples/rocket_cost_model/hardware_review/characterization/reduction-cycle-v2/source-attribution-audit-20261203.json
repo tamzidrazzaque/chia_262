@@ -1,0 +1,53 @@
+{
+  "schema": "saturn-reduction-cost-source-audit-v1",
+  "compiler": {
+    "gcc_revision_claimed_by_build_manifest": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "official_source_base": "https://github.com/gcc-mirror/gcc/tree/1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "local_source_snapshot_provenance": "not independently hash-bound to the compiler build; conclusions use the claimed GCC commit source and remain conditional on build/source identity",
+    "reduction_v2_vect_dump_sha256": "d2d50db13f2919f47178bc111f11128c66d340b34ba8c0582767cce5c885b60d",
+    "reduction_v2_assembly_sha256": "2ed7a4b6b8be2287e6d4cf85f8c79314b82336f1948c7a0e53324f889afafba6"
+  },
+  "observed_trace": {
+    "loops": ["bench.c:13:26", "bench.c:19:26"],
+    "estimated_vector_mode": "RVVM1DI",
+    "estimated_vf": 2,
+    "partial_vector_note": true,
+    "threshold": 8,
+    "cost_totals": {
+      "vector_inside": 3,
+      "vector_prologue": 4,
+      "vector_epilogue": 4,
+      "scalar_iteration": 2
+    },
+    "unattributed_dump_entries_per_loop": [
+      {"kind": "scalar_stmt", "count": 1, "region": "prologue", "unit_cost": 1},
+      {"kind": "scalar_stmt", "count": 1, "region": "body", "unit_cost": 1}
+    ],
+    "counterpart_code": "The selected fixed-width ELF uses AVL=2 and the recorded fixed sequence; the vectorizer cost trace is an earlier scalable/partial-vector analysis and must not be read as a statement-by-statement bill for the final VLS sequence."
+  },
+  "source_findings": [
+    {
+      "file": "gcc/tree-vectorizer.cc",
+      "lines": "102-116",
+      "finding": "The dump labels a record <unknown> when both stmt_info and SLP node are null. The label means missing statement provenance, not an unknown cost category or a runtime operation."
+    },
+    {
+      "file": "gcc/tree-vect-loop.cc",
+      "function": "vect_estimate_min_profitable_iters",
+      "lines": "4573-4634",
+      "finding": "For fully-with-length loops, generic profitability accounting adds null-statement scalar_stmt counts to prologue and body. For one length group with known trip count and decrementing IV, this path can produce one prologue and one body unit. Other loop-control conditions can produce larger counts."
+    },
+    {
+      "file": "gcc/config/riscv/riscv-vector-costs.cc",
+      "lines": "1229-1279",
+      "finding": "A separate target finish-cost adjustment can add scalar_stmt body cost for fully-with-length loops using a non-decrementing IV. It iterates length groups and adds num_vectors_m1+1 units per active group."
+    }
+  ],
+  "conclusion": {
+    "resolved": false,
+    "what_is_resolved": "<unknown> is emitted because the cost record has no GIMPLE/SLP owner. Generic loop-control accounting and a separate RISC-V target adjustment are concrete source candidates for null scalar_stmt records.",
+    "what_is_not_resolved": "The current dump does not expose the relevant LOOP_VINFO fully-with-length and decrementing-IV state or tag the cost-add caller. The single body record therefore cannot be assigned uniquely to the generic path versus the target adjustment, and source snapshot identity is not cryptographically tied to the built cc1.",
+    "next_discriminating_step": "Bind the exact GCC source used for cc1, then add temporary caller-tagged diagnostics (or equivalent debug counters) around the two add_stmt_cost paths and rerun only the local reduction compile. Compare traced candidate costs against the final VLS assembly; do not change coefficients until this accounting is resolved.",
+    "no_model_change": true
+  }
+}

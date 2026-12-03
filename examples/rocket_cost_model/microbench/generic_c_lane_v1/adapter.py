@@ -87,6 +87,12 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # s2102 sample 002 timed out in S99run without workload rows; retain only
     # its exact descriptor for source-status verification, never retry it.
     "saturn-generic-c-cbac8d4ce38bf3c276b99b37",
+    # Reduction-cycle-v2 worker1 guest panic during ext4 writeback; preserve
+    # this exact stage for source-status verification only.
+    "saturn-generic-c-78857345b9dcec862744ebfc",
+    # Reduction-cycle-v2 worker2 completed exploratory N=8 measurements;
+    # preserve this exact completed stage, never reuse it for another run.
+    "saturn-generic-c-fa4f492a78432a418de70fbb",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
@@ -1184,14 +1190,23 @@ def generic_guard(directory: Path, task: str):
 
 def _runner(identity: dict) -> str:
     manifest = fixed_manifest(identity["workload_id"])
+    progress_interval = identity.get("progress_interval_seconds", 0)
+    if (type(progress_interval) is not int
+            or (progress_interval != 0 and not 30 <= progress_interval <= 600)):
+        raise ValueError("diagnostic progress interval must be 0 or 30..600 seconds")
     lines = ["#!/bin/sh", "set -eu", f"ROOT={WORKLOAD_ROOT}", 'RESULT="$ROOT/result"',
              'test ! -e "$RESULT"', 'mkdir -p "$RESULT/variants" "$ROOT/work"',
              "printf '%s\\n' " + shlex.quote(json.dumps(identity, sort_keys=True))
              + ' > "$RESULT/identity.json"',
+             "printf 'SATURN_GENERIC_C_BEGIN|workload=%s|sample=%s|nonce=%s\\n' "
+             + " ".join(shlex.quote(str(identity.get(key, "")))
+                       for key in ("workload_id", "sample", "nonce")),
              'cat /proc/cpuinfo > "$RESULT/cpuinfo.txt"',
              'uname -a > "$RESULT/uname.txt"',
              'sha256sum "$ROOT/rvv-probe" > "$RESULT/probe.sha256"',
              '"$ROOT/rvv-probe" > "$RESULT/probe.txt" 2>&1',
+             'IFS=" " read -r probe_sha _ < "$RESULT/probe.sha256"',
+             'printf "SATURN_GENERIC_C_PROBE_PASS|sha=%s\\n" "$probe_sha"',
              'failures=0']
     for name, item in manifest["variants"].items():
         program = WORKLOAD_ROOT + "/bundle/" + item["path"]
@@ -1202,14 +1217,35 @@ def _runner(identity: dict) -> str:
             f"cp {shlex.quote(program)} {shlex.quote(work + '/program')}",
             f"chmod 500 {shlex.quote(work + '/program')}",
             f"printf '%s  %s\\n' {shlex.quote(item['elf_sha256'])} {shlex.quote(work + '/program')} | sha256sum -c - >/dev/null",
-            "set +e",
-            f"(cd {shlex.quote(work)} && ./program"
-            + (" " + " ".join(shlex.quote(arg) for arg in argv) if argv else "")
-            + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')} 2> {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}",
-            "status=$?",
-            "set -e",
+            f"printf 'SATURN_ROLE_BEGIN|{name}|elf={item['elf_sha256']}\\n'",
+        ]
+        invocation = (f"(cd {shlex.quote(work)} && exec ./program"
+                      + (" " + " ".join(shlex.quote(arg) for arg in argv) if argv else "")
+                      + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')}"
+                      + f" 2> {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}")
+        if progress_interval:
+            # Diagnostic-only monitor. It runs the exact role ELF, but a
+            # second guest process consumes CPU, so these stages cannot be
+            # used for performance evaluation. /proc stat ticks prove that
+            # the guest process itself is making CPU progress; simulator
+            # heartbeat alone does not.
+            lines += [invocation + " &", 'pid=$!', "set +e",
+                      'while :; do',
+                      '  if ! kill -0 "$pid" 2>/dev/null; then break; fi',
+                      f"  sleep {progress_interval}",
+                      '  stat_line=$(cat "/proc/$pid/stat" 2>/dev/null || true)',
+                      '  set -- $stat_line',
+                      '  if [ "$#" -lt 15 ] || [ "$3" = "Z" ]; then break; fi',
+                      '  shift 13',
+                      f"  printf 'SATURN_ROLE_PROGRESS|{name}|pid=%s|utime_ticks=%s|stime_ticks=%s\\n' \"$pid\" \"$1\" \"$2\"",
+                      'done',
+                      'wait "$pid"', 'status=$?', "set -e"]
+        else:
+            lines += ["set +e", invocation, "status=$?", "set -e"]
+        lines += [
             f"printf '%s\\n' \"$status\" > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.status')}",
             f"sha256sum {shlex.quote(work + '/program')} > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.elf.sha256')}",
+            f"printf 'SATURN_ROLE_END|{name}|status=%s\\n' \"$status\"",
             'if [ "$status" -ne 0 ]; then failures=1; fi',
         ]
     lines += ['printf "%s\\n" "$failures" > "$RESULT/job.status"',
@@ -1225,10 +1261,15 @@ def _file_hashes(root: Path) -> dict[str, str]:
     return {name: sha256(root / name) for name in sorted(regular_tree(root))}
 
 
-def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> dict:
+def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
+          progress_interval_seconds: int = 0) -> dict:
     """Write a private FireMarshal stage; this function never builds or dispatches."""
     if type(sample) is not int or sample < 0:
         raise ValueError("sample must be a nonnegative integer")
+    if (type(progress_interval_seconds) is not int
+            or (progress_interval_seconds != 0
+                and not 30 <= progress_interval_seconds <= 600)):
+        raise ValueError("diagnostic progress interval must be 0 or 30..600 seconds")
     bundle_receipt = verify_bundle(bundle)
     manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
     site = verify_platform(
@@ -1251,6 +1292,7 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
         "platform_sha256": sha256(Path(platform_path)), "worker_id": site["worker_id"],
         "agfi": AGFI, "driver_sha256": DRIVER_SHA, "vlen_bits": 256, "dlen_bits": 128,
         "sample": sample, "nonce": uuid.uuid4().hex,
+        "progress_interval_seconds": progress_interval_seconds,
     }
     script = _runner(identity)
     image_id = hashlib.sha256((canonical(identity) + hashlib.sha256(script.encode()).hexdigest()).encode()).hexdigest()
@@ -1343,6 +1385,8 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0) -> d
     plan = {
         "schema": "saturn-generic-c-stage-v1", "state": "staged-only-not-constructed",
         "image_id": image_id, "name": name, "identity": identity,
+        "execution_mode": ("progress-diagnostic" if progress_interval_seconds
+                           else "performance-candidate"),
         "bundle": bundle_receipt, "platform_sha256": identity["platform_sha256"],
         "worker_id": site["worker_id"],
         # Keep the reviewed manager-side FireMarshal guard's common platform
@@ -1380,6 +1424,13 @@ def verify_stage(directory: Path) -> dict:
         raise ValueError("staged manager FireSim root differs from the pinned source root")
     if plan.get("state") != "staged-only-not-constructed":
         raise ValueError("generic lane stage must not claim image construction")
+    interval = plan["identity"].get("progress_interval_seconds", 0)
+    if (type(interval) is not int
+            or (interval != 0 and not 30 <= interval <= 600)):
+        raise ValueError("staged diagnostic progress interval is invalid")
+    expected_mode = "progress-diagnostic" if interval else "performance-candidate"
+    if plan.get("execution_mode") != expected_mode:
+        raise ValueError("staged execution mode disagrees with diagnostic monitor")
     if (_file_hashes(directory / "overlay") != plan["overlay_sha256"]
             or sha256(directory / "workload.json") != plan["workload_sha256"]
             or sha256(directory / "config_runtime.yaml") != plan["runtime_sha256"]
@@ -1616,6 +1667,66 @@ def validate_integer_divrem_v2_groups(manifest: dict,
     return groups
 
 
+def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -> dict:
+    """Bind guest-side role markers to the staged run, not simulator heartbeat."""
+    markers = [line.strip() for line in uart.splitlines()
+               if "SATURN_GENERIC_C_" in line or "SATURN_ROLE_" in line]
+    expected_begin = (
+        f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}"
+        f"|sample={identity['sample']}|nonce={identity['nonce']}"
+    )
+    probe_sha = None
+    if (not markers or markers[0] != expected_begin or len(markers) < 2
+            or not markers[1].startswith("SATURN_GENERIC_C_PROBE_PASS|sha=")):
+        raise ValueError("UART is missing the exact guest runner entry marker")
+    probe_match = re.fullmatch(r"SATURN_GENERIC_C_PROBE_PASS\|sha=([0-9a-f]{64})",
+                               markers[1])
+    if not probe_match:
+        raise ValueError("UART RVV probe progress marker is malformed")
+    probe_sha = probe_match.group(1)
+    index = 2
+    roles = {}
+    progress_re = re.compile(
+        r"SATURN_ROLE_PROGRESS\|([A-Za-z0-9_-]+)\|pid=([1-9][0-9]*)"
+        r"\|utime_ticks=([0-9]+)\|stime_ticks=([0-9]+)"
+    )
+    for name, variant in manifest["variants"].items():
+        expected_role = f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}"
+        if index >= len(markers) or markers[index] != expected_role:
+            raise ValueError("UART role-entry marker/order differs from staged manifest")
+        index += 1
+        pulses = []
+        while index < len(markers) and markers[index].startswith("SATURN_ROLE_PROGRESS|"):
+            match = progress_re.fullmatch(markers[index])
+            if not match or match.group(1) != name:
+                raise ValueError("malformed or misattributed guest CPU-progress marker")
+            ticks = (int(match.group(3)), int(match.group(4)))
+            if pulses and (ticks[0] < pulses[-1][0] or ticks[1] < pulses[-1][1]):
+                raise ValueError("guest CPU-progress ticks moved backwards")
+            pulses.append(ticks)
+            index += 1
+        diagnostic_monitor = bool(identity.get("progress_interval_seconds", 0))
+        if pulses and not diagnostic_monitor:
+            raise ValueError("CPU-progress markers appear in a performance-candidate UART")
+        expected_end = f"SATURN_ROLE_END|{name}|status=0"
+        if index >= len(markers) or markers[index] != expected_end:
+            raise ValueError("UART role-completion marker/order differs from staged manifest")
+        index += 1
+        tick_delta = ([pulses[-1][0] - pulses[0][0],
+                       pulses[-1][1] - pulses[0][1]] if len(pulses) > 1 else [0, 0])
+        roles[name] = {
+            "status": "completed", "cpu_progress_samples": len(pulses),
+            "cpu_ticks": [list(ticks) for ticks in pulses],
+            "cpu_ticks_increased_between_samples": any(tick_delta),
+            "cpu_ticks_observed": any(any(ticks) for ticks in pulses),
+        }
+    if index != len(markers) - 1 or markers[index] != "SATURN_GENERIC_C_COLLECTION=0":
+        raise ValueError("UART collection marker is missing, duplicated, or out of order")
+    return {"runner_entered": True, "roles": roles,
+            "probe_sha256": probe_sha,
+            "diagnostic_cpu_monitor": bool(identity.get("progress_interval_seconds", 0))}
+
+
 def validate_guest_result(directory: Path, identity: dict) -> dict:
     """Validate every admitted role binary, stdout protocol and process status."""
     directory = Path(directory)
@@ -1767,6 +1878,8 @@ def validate_execution(plan: dict, image: dict, completion: dict, preflight: dic
     if (len(passes) != 1 or "*** FAILED ***" in uart or "Kernel panic" in uart
             or "reboot: Power down" not in uart):
         raise ValueError("simulation UART does not show one clean completion and shutdown")
+    progress = validate_guest_progress_markers(
+        uart, identity, fixed_manifest(identity["workload_id"]))
     guest = validate_guest_result(guest_result, identity)
     if identity["workload_id"] == "tracerv-transport-smoke-v1":
         if collected_sha256 is None:
@@ -1794,6 +1907,7 @@ def validate_execution(plan: dict, image: dict, completion: dict, preflight: dic
         "worker_id": plan["worker_id"], "variant_elf_sha256": plan["bundle"]["elf_sha256"],
         "target_cycles": guest["guest_results"], "rvv_probe": probe,
         "trace_transport": guest["trace_transport"],
+        "guest_progress": progress,
         "whole_boot_cycles": int(passes[0]),
         "timing_scope": "microbenchmark target rdcycle; whole-boot count is context only",
         "hardware_cycle_semantics_verified": False,

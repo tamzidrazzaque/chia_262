@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "287b4d4ffd449d868a87e4386e6e2fde89ea81bb683a39d6c1e7015d373d2f10",
+      "kind": "hardware-result",
+      "observation": "At N=8 on one successful Saturn worker boot, the vectorized treatment used 2.36x the scalar-control raw cycles for reduce_sum and 1.78x for scalar_transfer_sum; all five rows per kernel passed correctness. The other worker panicked during ext4 writeback, so these are not paired-worker results.",
+      "uncertainty": "One valid boot, scalar ran before Saturn, counter semantics are not fully certified, and raw microbench includes loads, arithmetic, reduction/extraction, call loop, and wrapper overhead. Raw cycles are primary; do not map ratios to GCC cost units or make an improvement claim."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095",
+      "kind": "compiler-dump",
+      "observation": "GCC 15.1 estimates VF=2 and profitability threshold 8 for the N=8 reduction loops, then emits four e64 VL2 loads, three vector adds, vredsum.vs, and vmv.x.s; the scalar control is eight loads and seven scalar adds. Cost trace reports body=3, prologue=4, epilogue=4, scalar iteration=2.",
+      "uncertainty": "One scalar-statement record has unknown attribution in the dump. The vector implementation is selected at the estimated threshold, but its hardware penalty may include fixed setup, reduction materialization, and the wrapper; no single instruction cost can be inferred."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json",
+      "sha256": "951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0",
+      "kind": "hardware-result",
+      "observation": "The full s114 and s2102 sample-002 attempts each ran for several hours and their UART ended at the S99run launcher without the then-absent guest runner/role markers or final collection. Both were stopped safely and yielded no correctness or target-cycle rows.",
+      "uncertainty": "Simulator heartbeat and launcher output do not prove that the benchmark process started or made progress. These attempts are unknown-outcome timeouts, not correctness, performance, compiler, or RTL evidence; do not tune from them."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema": "saturn-reduction-cycle-v2-local-record-v1",
-  "status": "built-qemu-correct-target-pilot-pending",
+  "status": "built-qemu-correct-target-pilot-completed-see-hardware-results-record",
   "contract": {
     "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/reduction-cycle-v2.json",
     "sha256": "7cab87ad8071909024da8587b7fac74e4ce2df4f5a4afcc2750f568029fb9cdf",
@@ -59,15 +59,18 @@
     "saturn_vectorizer_dump_sha256": "008f09cdfcb169aed49f56a5921fba8b8888456b7738b0c615ddfd12c07a8ad1"
   },
   "hardware": {
-    "dispatch_status": "not-dispatched",
-    "reason": "Both FireSim workers are occupied by the existing s114 and s2102 sample-002 pilots.",
-    "target_cycle_rows": 0,
-    "counter_semantics_verified": false
+    "dispatch_status": "one-valid-worker-one-guest-panic",
+    "result_record": "reduction-cycle-v2-hardware-results-20261203.json",
+    "worker1_outcome": "kernel-panic-during-ext4-writeback",
+    "worker2_outcome": "correct-clean-shutdown",
+    "worker2_target_cycle_rows": 20,
+    "counter_semantics_verified": false,
+    "performance_claim_allowed": false
   },
   "interpretation_limits": [
     "This fixed N=8 kernel is exactly at the reported GCC profitability threshold, but the threshold is a local compiler estimate, not a hardware performance prediction.",
     "The probe includes loads, additions, reduction, scalar result materialization, loop/call overhead, and control subtraction; it does not isolate reduction-op latency or throughput.",
     "The Rocket-tune and Saturn-tune ELFs are byte-identical, so this does not compare their cost models; it compares a vectorized Saturn-tune build with a scalar control.",
-    "No hardware result or performance claim exists yet; QEMU cycle counts are discarded."
+    "Only worker2 yielded hardware rows; worker1 panicked, so this is not a matched two-worker result. The result is exploratory and no performance claim is allowed. QEMU cycle counts are discarded."
   ]
 }

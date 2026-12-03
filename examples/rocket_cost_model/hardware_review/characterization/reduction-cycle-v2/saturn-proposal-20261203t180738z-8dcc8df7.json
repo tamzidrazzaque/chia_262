@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261203t180738z-8dcc8df7",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-03T18:07:38.896294Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "reduction",
+  "hypothesis": {
+    "claim": "At the N=8 profitability threshold, the current cost trace does not establish whether fixed vector setup, reduction, and scalar-result transfer are fully accounted for. Resolving that attribution is the next falsifiable cost-model step.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+        "revision": "sha256:287b4d4ffd449d868a87e4386e6e2fde89ea81bb683a39d6c1e7015d373d2f10",
+        "observation": "At N=8 on one successful Saturn worker boot, the vectorized treatment used 2.36x the scalar-control raw cycles for reduce_sum and 1.78x for scalar_transfer_sum; all five rows per kernel passed correctness. The other worker panicked during ext4 writeback, so these are not paired-worker results.",
+        "uncertainty": "One valid boot, scalar ran before Saturn, counter semantics are not fully certified, and raw microbench includes loads, arithmetic, reduction/extraction, call loop, and wrapper overhead. Raw cycles are primary; do not map ratios to GCC cost units or make an improvement claim."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+        "revision": "sha256:96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095",
+        "observation": "GCC 15.1 estimates VF=2 and profitability threshold 8 for the N=8 reduction loops, then emits four e64 VL2 loads, three vector adds, vredsum.vs, and vmv.x.s; the scalar control is eight loads and seven scalar adds. Cost trace reports body=3, prologue=4, epilogue=4, scalar iteration=2.",
+        "uncertainty": "One scalar-statement record has unknown attribution in the dump. The vector implementation is selected at the estimated threshold, but its hardware penalty may include fixed setup, reduction materialization, and the wrapper; no single instruction cost can be inferred."
+      }
+    ],
+    "falsification_conditions": [
+      "A complete attribution maps every emitted fixed vector operation to existing cost records and explains the scalar-statement record of unknown origin, leaving no accounting gap."
+    ],
+    "known_limits": [
+      "The cycle result comes from one valid boot with scalar measured first; counter semantics are not fully certified.",
+      "The timed kernels combine loads, arithmetic, reduction, transfer, and harness overhead, so the cycle ratios cannot set GCC costs."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Collect per-statement provenance for the existing N=8 reduction-cycle-v2 cost records and map them to the emitted vector and scalar sequences. Resolve the unknown scalar-statement record without selecting or changing model values.",
+    "scope": [
+      "Saturn-tuned reduction and scalar-result-transfer profitability records for the supplied N=8 kernels"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Pinned GCC revision, target, ISA flags, and scalable RVV semantics",
+      "Existing N=8 kernels and compiler controls"
+    ]
+  },
+  "prediction": {
+    "code_generation": "Unchanged.",
+    "cost_records": [
+      "Reported body=3, prologue=4, epilogue=4, scalar-iteration=2, and threshold=8 remain unchanged.",
+      "The audit identifies the origin of the unknown scalar-statement record and the records covering fixed vector work."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Unchanged; the audit determines whether a later model proposal has an accounting basis."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "GCC selects the vector implementation at its reported threshold of eight, while the exploratory target result favors the scalar control for these kernels. The mixed instruction sequence and unresolved cost attribution prevent an evidence-grounded coefficient choice.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"287b4d4ffd449d868a87e4386e6e2fde89ea81bb683a39d6c1e7015d373d2f10\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json\", \"sha256\": \"96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json\", \"sha256\": \"951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2/proposal-evidence.json\", \"manifest_sha256\": \"a6e10c624d73d9f9d742933c4921e71a28626fc15e4e91acb37550c0781ae468\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

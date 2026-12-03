@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "prior_proposal_id": "saturn-proposal-20261203t180738z-8dcc8df7",
+  "prior_proposal_sha256": "dc66763ea781cbd765940572b2c69200129738842d3e951d1a7098a5d51bcd95",
+  "patch_sha256": null,
+  "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+  "build_sha256": "084f720d36d756e69cd61a8618082b00ed8ec03436243656fe62f9908139975e",
+  "gcc_trace": {
+    "sha256": "d2d50db13f2919f47178bc111f11128c66d340b34ba8c0582767cce5c885b60d",
+    "body_cost": 3,
+    "scalar_iteration_cost": 2,
+    "profitability_threshold": 8,
+    "vectorizer_decision": "Saturn-tuned compiler vectorized at estimated threshold N=8; selected VLS ELF uses AVL=2; this trace is scalable/partial evidence, not a per-instruction bill for fixed VLS code."
+  },
+  "codegen_delta": {
+    "baseline_elf_sha256": "3fea9b3a19288a6e12d923cd51e44d5f3dcde286ebd3985f81322bcd1b1a932b",
+    "candidate_elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+    "summary": "Scalar control uses scalar loads and adds. Saturn ELF uses AVL=2, vector loads/adds, vredsum.vs, and vmv.x.s. Rocket-tune screening ELF was byte-identical to Saturn and is excluded."
+  },
+  "correctness": {
+    "status": "passed",
+    "reference_output_sha256": "9d548247a2cdad0abd0c294bbbf57884066734896eab67c8d36ffec61aba98af"
+  },
+  "cycles": {
+    "candidate_cycles": 36366,
+    "baseline_cycles": 15381,
+    "candidate_receipt_sha256": "287b4d4ffd449d868a87e4386e6e2fde89ea81bb683a39d6c1e7015d373d2f10",
+    "baseline_receipt_sha256": "287b4d4ffd449d868a87e4386e6e2fde89ea81bb683a39d6c1e7015d373d2f10",
+    "candidate_receipt_path": "reduction-cycle-v2-hardware-results-20261203.json",
+    "baseline_receipt_path": "reduction-cycle-v2-hardware-results-20261203.json",
+    "candidate_role": "saturn",
+    "baseline_role": "scalar",
+    "kernel": "reduce_sum"
+  },
+  "limitations": [
+    "Exploratory result: one successful worker2 boot, scalar ran before Saturn, and worker1 panicked during ext4 writeback.",
+    "rdcycle semantics are not fully verified and this does not support a performance claim.",
+    "N=8 is the compiler threshold; kernel includes memory operations, additions, reduction, scalar extraction, call/loop overhead, and wrapper.",
+    "Raw target cycles are primary; control-subtracted cycles are diagnostic only. Do not map the ratio directly to GCC cost units.",
+    "The captured correctness outputs are bound separately in reduction-cycle-v2-correctness-output-validation-20261203.json, whose archive is private."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "287b4d4ffd449d868a87e4386e6e2fde89ea81bb683a39d6c1e7015d373d2f10",
+      "kind": "hardware-result",
+      "observation": "One worker2 boot yielded correctness-passing N=8 scalar and Saturn rows; Saturn/scalar raw-median ratios were 2.36 for reduce_sum and 1.78 for scalar_transfer_sum.",
+      "uncertainty": "One other worker panicked; cycle semantics are not fully verified; order was scalar then Saturn; no performance claim."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095",
+      "kind": "compiler-dump",
+      "observation": "GCC trace estimates VF=2 and threshold 8; Saturn VLS emits AVL2 vector loads/adds/reduction/extract while scalar control uses scalar loads/adds.",
+      "uncertainty": "Trace-to-final-assembly attribution has one unknown scalar_stmt and is not a per-instruction bill."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-correctness-output-validation-20261203.json",
+      "sha256": "ca7d54a2533db21ed265038e48989ea58b3b1ade15abec023bd536f0e11920f3",
+      "kind": "correctness",
+      "observation": "Both captured role outputs carry the common expected N=8 checksum line and are tied to the private result archive hash.",
+      "uncertainty": "Raw result archive remains private; one worker was valid."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2/source-attribution-audit-20261203.json",
+      "sha256": "cd02cbc694dbd8582c57627821dce2a1e67f4cd635b5b5b7ad478cbc402890ac",
+      "kind": "gcc-source",
+      "observation": "Pinned GCC source has two plausible null scalar_stmt accounting paths for unknown dump records.",
+      "uncertainty": "Exact source-to-cc1 identity and path attribution remain unresolved; no model change is justified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json",
+      "sha256": "951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0",
+      "kind": "hardware-result",
+      "observation": "The long s114 and s2102 attempts ended at S99run launch without runner/role markers, final collection, or target rows.",
+      "uncertainty": "Outcome is unknown; simulator heartbeat does not establish guest workload start/progress."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-evaluation-feedback-20261203.json",
+      "sha256": "6878d24ef0fd88855aeadd1da6756aadaae5e4ca57bebf7351106b247367dfc3",
+      "kind": "hardware-result",
+      "observation": "This packet selects reduce_sum and binds its raw median values to the hash-verified five-sample hardware summary.",
+      "uncertainty": "Exploratory only; no performance claim or direct mapping to compiler cost units."
+    }
+  ]
+}

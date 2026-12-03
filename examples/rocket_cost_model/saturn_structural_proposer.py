@@ -360,7 +360,8 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
             'baseline_receipt_sha256', 'candidate_receipt_path', 'baseline_receipt_path',
             'candidate_role', 'baseline_role'}
     if not isinstance(cycles, dict) or set(cycles) not in (
-            base_cycle_fields, base_cycle_fields | {'trip_count'}) \
+            base_cycle_fields, base_cycle_fields | {'trip_count'},
+            base_cycle_fields | {'kernel'}) \
             or any(type(cycles[key]) not in (int, float) or not math.isfinite(cycles[key])
                    or cycles[key] <= 0 for key in ('candidate_cycles', 'baseline_cycles')) \
             or ('trip_count' in cycles and
@@ -521,6 +522,46 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
                 'workload': receipt['workload_id'], 'platform_sha256': receipt['image_id'],
                 'worker_id': receipt.get('worker_id'),
                 'protocol': receipt['timing_scope'], 'role': role_selector}}
+        elif receipt.get('schema') == 'saturn-reduction-cycle-v2-hardware-results-v1':
+            if 'kernel' not in cycles:
+                raise ValueError('reduction evaluation requires an exact kernel selector')
+            worker = receipt.get('worker_outcomes', {}).get('worker2', {})
+            contract = receipt.get('contract', {})
+            measurements = receipt.get('measurements', {})
+            kernel = measurements.get('kernels', {}).get(cycles['kernel'])
+            if (receipt.get('status') != 'exploratory-one-valid-worker-one-guest-panic'
+                    or worker.get('outcome') != 'correct-clean-shutdown'
+                    or worker.get('postflight_idle') is not True
+                    or worker.get('guest_validation') != 'adapter-valid; correctness passed; target rows collected'
+                    or measurements.get('hardware_cycle_semantics_verified') is not False
+                    or measurements.get('performance_claim_allowed') is not False
+                    or contract.get('n') != 8 or contract.get('trials_per_kernel') != 5
+                    or not isinstance(kernel, dict)):
+                raise ValueError('reduction receipt is not the validated exploratory N=8 pilot')
+            role_data = kernel.get(role_selector)
+            if (role_selector not in ('scalar', 'saturn') or not isinstance(role_data, dict)
+                    or role_data.get('raw_cycles') is None
+                    or len(role_data['raw_cycles']) != 5
+                    or any(type(value) is not int or value <= 0 for value in role_data['raw_cycles'])
+                    or not isinstance(role_data.get('raw_median_range'), list)
+                    or len(role_data['raw_median_range']) != 3
+                    or role_data['raw_median_range'][0] != cycles[role + '_cycles']):
+                raise ValueError(f'{role} reduction cycles differ from the five raw target samples')
+            expected_elf = contract.get(role_selector + '_elf_sha256')
+            expected_packet_elf = packet['codegen_delta'][
+                'candidate_elf_sha256' if role == 'candidate' else 'baseline_elf_sha256']
+            if expected_elf != expected_packet_elf:
+                raise ValueError(f'{role} reduction ELF differs from the hardware contract')
+            receipts[role] = {'receipt': receipt, 'identity': {
+                'workload': 'reduction-cycle-v2', 'worker_id': 'worker2',
+                'image_id': worker.get('image_id'), 'protocol': 'rdcycle',
+                'platform_sha256': contract.get('manifest_sha256'),
+                'configuration': 'FireSimREFV256D128RocketConfig',
+                'vlen_bits': receipt.get('platform', {}).get('vlen_bits'),
+                'dlen_bits': receipt.get('platform', {}).get('dlen_bits'),
+                'driver_sha256': receipt.get('platform', {}).get('driver_sha256'),
+                'role': role_selector, 'kernel': cycles['kernel'],
+                'trials': len(role_data['raw_cycles']), 'n': contract['n']}}
         else:
             if receipt.get('status') != 'correct' or receipt.get('backend') != 'fpga':
                 raise ValueError(f'{role} receipt is not a correctness-passing target receipt')
