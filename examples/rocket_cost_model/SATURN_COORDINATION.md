@@ -1,27 +1,30 @@
 # Saturn cost-model coordination
 
-### Live execution checkpoint (Dec 3, 2026, 14:30 UTC)
+### Live execution checkpoint (Dec 3, 2026, 14:49 UTC)
 
 This checkpoint records the same two active FireSim tasks; neither was
 restarted, duplicated, or stopped. The canonical worktree is
 `/tmp/saturn-canonical`, branch `codex/saturn-cost-model-implementation`, at
-`053558a41` before this documentation update. The tree was clean.
+`620f97a47` before this documentation update. Only this coordination file has
+an uncommitted research-state update.
 
 - **s114 issue-boundary sample 002, worker 2:** manager adapter PID 3972216
-  and worker FireSim PID 1414661 remain active. At 14:29 UTC elapsed time was
-  4h11m; FireSim was runnable at 99.9% CPU. The latest manager simulation
-  status at 14:19 reported `1/1 simulations are still running`. There is no
-  final output, correctness receipt, cycle summary, or clean-shutdown receipt.
-  The guest reached `S99run`, and the runner redirects program output to the
-  guest filesystem. This establishes an active simulator, not workload
+  and worker FireSim PID 1414661 remain active. At 14:47 UTC elapsed time was
+  4h30m; FireSim was runnable at 99.9% CPU. Its heartbeat advanced from
+  `954732191606` cycles / `15996` simulated seconds at 14:44 to
+  `967616995663` / `16211` at 14:47. The manager still reports one simulation
+  running. There is no final output, correctness receipt, cycle summary, or
+  clean-shutdown receipt. The guest reached `S99run`; run output is redirected
+  to the guest filesystem. This establishes simulator progress, not workload
   completion or correctness.
 - **s2102 request-cost sample 002, worker 1:** manager adapter PID 3992254 and
-  worker FireSim PID 931078 remain active. At 14:29 UTC elapsed time was
-  2h56m; FireSim was runnable at 99.9% CPU. The latest manager status likewise
-  reported one simulation still running; there are no result/cycle or clean
-  shutdown receipts. Both role invocations remain bound to the `s2102`
-  selector and custom seed 17. Do not treat process CPU or status-log growth as
-  guest progress, correctness, or timing evidence.
+  worker FireSim PID 931078 remain active. At 14:47 UTC elapsed time was
+  3h15m; FireSim was runnable at 99.9% CPU. Its heartbeat advanced from
+  `684871503102` cycles / `11496` simulated seconds at 14:44 to
+  `697696138178` / `11710` at 14:47. The manager still reports one simulation
+  running; there are no result/cycle or clean-shutdown receipts. Both role
+  invocations remain bound to the `s2102` selector and custom seed 17. Process
+  CPU and log growth are not correctness or timing evidence.
 - Current worker disk availability is about 18 GiB free on worker 1 (95% used)
   and 25 GiB free on worker 2 (92% used). A bounded inventory found 36
   top-level guest images under worker 1 `sim_slot_0` and 49 under worker 2;
@@ -33,6 +36,12 @@ restarted, duplicated, or stopped. The canonical worktree is
   each candidate to its manager stage/receipt and verify a retained manager
   copy before removing only the worker's redundant staging copy. Preserve all
   active images, unique manager evidence, and accepted platform artifacts.
+- A bounded follow-up mapped seven completed 1-GiB generic-C rootfs images in
+  worker 1 `rsyncdir` to manager image receipts with retained manager-side
+  rootfs paths. These are possible cleanup targets, not yet verified byte for
+  byte on both copies; no hashing or removal was done while s2102 is using the
+  worker. Do not remove the active s2102 image or any image without receipt and
+  content-hash agreement.
 - **CHIA proposal runtime restored on scratch.** A small isolated Python 3.12
   environment is at
   `/scratch/trazzaque/Corey/chia-proposer-runtime-20261203`; it uses the
@@ -59,6 +68,21 @@ fresh idle postflights. Reclaim receipt-verified obsolete worker copies before
 the next guest stage. Use CHIA for one evidence-bound proposal→implementation→
 measurement→feedback iteration, then prepare short, batched candidates across
 memory, reduction, arithmetic, and VLS/VLA while retaining a held-out set.
+
+#### Workload-size interpretation
+
+Read-only inspection of the exact ELF disassembly and checked-in runner
+contracts resolved an ambiguity about the long wall time. In the s114 build,
+`TSVC_ITERATIONS=10` and `LEN_2D=256`; therefore
+`BENCH_ITERS(200, LEN_2D)` evaluates to one outer repetition, and each selected
+s114 implementation plus its reference executes the triangular 32,640-element
+loop once. The five-role stage runs both functions for each role. In s2102,
+`100 * BENCH_ITERS(1, LEN_2D)` evaluates to 100 full 256×256 store passes
+(6,553,600 element stores per role); its two roles therefore do substantially
+more memory work. This makes the relative runtimes less surprising, but does
+not explain the absolute duration or prove guest-level progress. Contracts:
+`microbench/generic_c_lane_v1/tsvc-s114-direct-strided-cycle-v1.json` and
+`microbench/generic_c_lane_v1/tsvc-s2102-cycle-v1.json`.
 
 ### Live execution checkpoint (Dec 3, 2026, 13:36 UTC)
 
