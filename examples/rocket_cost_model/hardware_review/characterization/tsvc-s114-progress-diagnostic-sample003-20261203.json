@@ -1,0 +1,66 @@
+{
+  "schema": "saturn-tsvc-progress-diagnostic-v1",
+  "status": "watchdog-stopped-no-workload-result",
+  "experiment": {
+    "workload_id": "tsvc-s114-direct-strided-cycle-v1",
+    "sample": 3,
+    "stage": "tsvc-s114-progress-diagnostic-v1-worker2-sample003-20261203",
+    "image_id": "b0f208cc2b9e89ec78df557633e02ebc91026480f63c78f4214b56942b98c9b4",
+    "plan_sha256": "1a15e527bcc461a0d48e2f3b1fd7528ffb6b37de508c3bd5e96a32275e1e2cad",
+    "image_receipt_sha256": "2fca228f49fcd798332f890ed8c6cb48e58edab6fdea791429545cab1f6e70e1",
+    "rootfs_sha256": "548008be66ee5cee8e1821e0a57d07d67b79987667cab1c844595542e20cca76",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "role_elf_sha256": "2d2d40b06d78e19039a9da6eab327fef5dbe5245beb072991ddc43b86c1463cb",
+    "role": "scalar",
+    "runworkload_started_at_utc": "2026-12-03T21:44:11.157798Z",
+    "watchdog_budget_seconds": 900,
+    "watchdog_ended_at_utc": "2026-12-03T21:59:22.124022Z",
+    "runworkload_completion_returncode": 0,
+    "watchdog_outcome": "DiagnosticEnd; no performance result"
+  },
+  "guest_observations": {
+    "linux_init_dispatch_marker": true,
+    "runner_entry_marker": true,
+    "rvv_probe_pass_marker": true,
+    "role_begin_marker": true,
+    "role_progress_cpu_tick_markers": 0,
+    "role_end_marker": false,
+    "collection_marker": false,
+    "result_validation": "not produced",
+    "kernel_panic_or_oops": false,
+    "clean_workload_shutdown": false,
+    "process_evidence_at_stop": "The exact matching FireSim driver was alive and hash/job-bound when the reviewed diagnostic stop captured UART. No guest-process /proc tick value was preserved."
+  },
+  "marker_semantics": {
+    "source_commit": "54add3c23",
+    "adapter_sha256": "129d12559b1388515b9b333da99cb5ec870020273a84df67d9212ec6dd824f54",
+    "role_begin": "The runner prints SATURN_ROLE_BEGIN after staging and hashing the role ELF, immediately before invoking the role command. It proves the runner reached the launch point, not that the ELF entered main or executed its kernel.",
+    "role_progress": "Diagnostic-only shell monitor reads /proc/<pid>/stat after the role subprocess is launched and sleeps for the configured guest interval. A missing tick does not distinguish a process that has not accumulated guest time, a blocked/stalled launch, or a process that is executing slowly under simulation.",
+    "simulator_status": "FireSim reported the simulation active during the bounded attempt. That is simulator liveness only and is not workload progress evidence."
+  },
+  "worker_postflight": {
+    "worker1_idle": true,
+    "worker1_free_bytes": 17121710080,
+    "worker1_checked_at_utc": "2026-12-03T22:01:32.008781Z",
+    "worker2_idle": true,
+    "worker2_free_bytes": 21042298880,
+    "worker2_checked_at_utc": "2026-12-03T22:01:29.912994Z"
+  },
+  "private_evidence": {
+    "archive": "scratch archive: tsvc-s114-progress-diagnostic-sample003-20261203/manager-evidence.tar.gz",
+    "archive_sha256": "361d4df3cc40bd2d50ead1da5016a77961f3c22ad64797f73a0ebd213b8bea37",
+    "uart_sha256": "083c99a5bd01276004d13259381f1c1bf84e91babbed46381d54c7d5c557a1da",
+    "watchdog_failure_sha256": "f5e62341af7e21da049d0d4c02c2f948a9512f592a49b8b18fae405bae559946"
+  },
+  "conclusion": {
+    "what_is_established": "The new marker moved past the old S99run-only ambiguity: the runner entered, passed the RVV probe, and reached the scalar role-launch command. The exact task then exceeded a 900-second host diagnostic budget without progress, completion, correctness, or cycle output.",
+    "root_cause": "unresolved",
+    "next_discriminating_step": "If s114 is revisited, build a diagnostic-only role ELF that emits an externally visible entry marker from main and coarse loop-phase checkpoints to an unredirected diagnostic channel, or use a verified guest-process progress collector. Do not use simulator heartbeat as a substitute, and do not reuse this consumed stage.",
+    "limits": [
+      "Role-begin is a pre-exec marker and does not prove the role ELF began executing.",
+      "No periodic process CPU ticks were captured; no internal loop iteration can be inferred.",
+      "This was diagnostic instrumentation, not a timing sample, and has no workload performance result.",
+      "The accepted FPGA image, driver, bootbinary, base rootfs, and protected trigger helpers were not rebuilt or modified."
+    ]
+  }
+}

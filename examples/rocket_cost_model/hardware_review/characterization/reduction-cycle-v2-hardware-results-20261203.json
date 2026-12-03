@@ -1,6 +1,6 @@
 {
   "schema": "saturn-reduction-cycle-v2-hardware-results-v1",
-  "status": "exploratory-one-valid-worker-one-guest-panic",
+  "status": "exploratory-two-successful-boots-one-separate-boot-panic",
   "contract": {
     "manifest": "microbench/generic_c_lane_v1/reduction-cycle-v2.json",
     "manifest_sha256": "7cab87ad8071909024da8587b7fac74e4ce2df4f5a4afcc2750f568029fb9cdf",
@@ -56,10 +56,27 @@
       "stage_archive_sha256": "73d42a15b16d2cc09c89aeaee3bc5ba71bfbcba368e0949408cc79f1f1fe5228",
       "manager_log_archive": "scratch: reduction-v2-worker2-manager-log-20261203.tar.gz",
       "manager_log_archive_sha256": "1e12a04e0ff92e89c661f2d19eef0663bf8956cde45a9b57159ddd939cca6a17"
+    },
+    "worker1_repeat_sample002": {
+      "workload_id": "saturn-generic-c-8bebdfa8a26d4a169c4bbf9a",
+      "image_id": "8bebdfa8a26d4a169c4bbf9a5ebde432e6f424d2de901d7782f27ec2f53bbb5b",
+      "plan_sha256": "86de772a3378d5c5e87d72da795984815f2443f04369f3356e24783d2b938f87",
+      "rootfs_sha256": "08d99fd81b47f36744ae1fa432bb223555aa4393cfd5595a15c3b95dfa95cde9",
+      "outcome": "correct-clean-shutdown",
+      "target_rows": 20,
+      "whole_boot_cycles": 4035591947,
+      "whole_boot_cycles_are_performance_data": false,
+      "uart_sha256": "2e584c89ec92df700b9532366dcbf094f80dab54a03924bdef839c5e6b600389",
+      "postflight_idle": true,
+      "postflight_sha256": "676412afac07794c914bb060af00be81ca41655acb7fdb60a60d883d2d6df094",
+      "result_record": "reduction-cycle-v2-worker1-sample002-20261203.json",
+      "result_record_sha256": "d47ea7ac52eacf9c2fa1894736d7153c681e3b50863d586149511b309d8382c3",
+      "raw_archive": "scratch: reduction-cycle-v2-worker1-sample002-20261203/manager-evidence.tar.gz",
+      "raw_archive_sha256": "70e003949e9eebb517ef2ee7c4b546a361aeb58884caab09f44263e70e4fffee"
     }
   },
   "measurements": {
-    "sampling_note": "One successful worker and one boot of the campaign bundle. The scalar role ran before Saturn; no cross-worker or order-balanced repeat. Arrays retain trial order.",
+    "sampling_note": "Two successful target boots (worker2 sample001, worker1 sample002) now reproduce the N=8 raw median rankings. A separate earlier worker1 sample001 panicked and remains preserved. Fixed scalar-then-Saturn role order; one scalar-transfer outlier retained. Counter semantics remain unverified; no performance claim.",
     "raw_cycles_primary": true,
     "control_subtraction_diagnostic_only": true,
     "hardware_cycle_semantics_verified": false,
@@ -68,22 +85,90 @@
       "reduce_sum": {
         "calls_per_trial": 512,
         "scalar": {
-          "raw_cycles": [15447, 15387, 15380, 15381, 15380],
-          "control_cycles": [2082, 2085, 2067, 2064, 2070],
-          "adjusted_cycles": [13365, 13302, 13313, 13317, 13310],
-          "raw_median_range": [15381, 15380, 15447],
-          "adjusted_median_range": [13313, 13302, 13365],
-          "raw_cycles_per_call_median_range": [30.041015625, 30.0390625, 30.169921875],
-          "adjusted_cycles_per_call_median_range": [26.001953125, 25.98046875, 26.103515625]
+          "raw_cycles": [
+            15447,
+            15387,
+            15380,
+            15381,
+            15380
+          ],
+          "control_cycles": [
+            2082,
+            2085,
+            2067,
+            2064,
+            2070
+          ],
+          "adjusted_cycles": [
+            13365,
+            13302,
+            13313,
+            13317,
+            13310
+          ],
+          "raw_median_range": [
+            15381,
+            15380,
+            15447
+          ],
+          "adjusted_median_range": [
+            13313,
+            13302,
+            13365
+          ],
+          "raw_cycles_per_call_median_range": [
+            30.041015625,
+            30.0390625,
+            30.169921875
+          ],
+          "adjusted_cycles_per_call_median_range": [
+            26.001953125,
+            25.98046875,
+            26.103515625
+          ]
         },
         "saturn": {
-          "raw_cycles": [36444, 36360, 36370, 36364, 36366],
-          "control_cycles": [2072, 2072, 2069, 2063, 2066],
-          "adjusted_cycles": [34372, 34288, 34301, 34301, 34300],
-          "raw_median_range": [36366, 36360, 36444],
-          "adjusted_median_range": [34301, 34288, 34372],
-          "raw_cycles_per_call_median_range": [71.02734375, 71.015625, 71.1796875],
-          "adjusted_cycles_per_call_median_range": [66.994140625, 66.96875, 67.1328125]
+          "raw_cycles": [
+            36444,
+            36360,
+            36370,
+            36364,
+            36366
+          ],
+          "control_cycles": [
+            2072,
+            2072,
+            2069,
+            2063,
+            2066
+          ],
+          "adjusted_cycles": [
+            34372,
+            34288,
+            34301,
+            34301,
+            34300
+          ],
+          "raw_median_range": [
+            36366,
+            36360,
+            36444
+          ],
+          "adjusted_median_range": [
+            34301,
+            34288,
+            34372
+          ],
+          "raw_cycles_per_call_median_range": [
+            71.02734375,
+            71.015625,
+            71.1796875
+          ],
+          "adjusted_cycles_per_call_median_range": [
+            66.994140625,
+            66.96875,
+            67.1328125
+          ]
         },
         "saturn_to_scalar_raw_median_ratio": 2.3643456212,
         "interpretation": "At N=8 this vectorized Saturn-tuned implementation used about 2.36x the raw cycles of the scalar implementation in this boot. This is a short-trip profitability signal for follow-up, not an isolated reduction latency result."
@@ -91,25 +176,125 @@
       "scalar_transfer_sum": {
         "calls_per_trial": 512,
         "scalar": {
-          "raw_cycles": [11889, 11812, 11810, 11815, 11810],
-          "control_cycles": [1570, 1561, 1564, 1564, 1564],
-          "adjusted_cycles": [10319, 10251, 10246, 10251, 10246],
-          "raw_median_range": [11812, 11810, 11889],
-          "adjusted_median_range": [10251, 10246, 10319],
-          "raw_cycles_per_call_median_range": [23.0703125, 23.06640625, 23.220703125],
-          "adjusted_cycles_per_call_median_range": [20.021484375, 20.01171875, 20.154296875]
+          "raw_cycles": [
+            11889,
+            11812,
+            11810,
+            11815,
+            11810
+          ],
+          "control_cycles": [
+            1570,
+            1561,
+            1564,
+            1564,
+            1564
+          ],
+          "adjusted_cycles": [
+            10319,
+            10251,
+            10246,
+            10251,
+            10246
+          ],
+          "raw_median_range": [
+            11812,
+            11810,
+            11889
+          ],
+          "adjusted_median_range": [
+            10251,
+            10246,
+            10319
+          ],
+          "raw_cycles_per_call_median_range": [
+            23.0703125,
+            23.06640625,
+            23.220703125
+          ],
+          "adjusted_cycles_per_call_median_range": [
+            20.021484375,
+            20.01171875,
+            20.154296875
+          ]
         },
         "saturn": {
-          "raw_cycles": [21092, 21028, 21033, 21030, 21025],
-          "control_cycles": [1576, 1576, 1576, 1572, 1576],
-          "adjusted_cycles": [19516, 19452, 19457, 19458, 19449],
-          "raw_median_range": [21030, 21025, 21092],
-          "adjusted_median_range": [19457, 19449, 19516],
-          "raw_cycles_per_call_median_range": [41.07421875, 41.064453125, 41.1953125],
-          "adjusted_cycles_per_call_median_range": [38.001953125, 37.986328125, 38.1171875]
+          "raw_cycles": [
+            21092,
+            21028,
+            21033,
+            21030,
+            21025
+          ],
+          "control_cycles": [
+            1576,
+            1576,
+            1576,
+            1572,
+            1576
+          ],
+          "adjusted_cycles": [
+            19516,
+            19452,
+            19457,
+            19458,
+            19449
+          ],
+          "raw_median_range": [
+            21030,
+            21025,
+            21092
+          ],
+          "adjusted_median_range": [
+            19457,
+            19449,
+            19516
+          ],
+          "raw_cycles_per_call_median_range": [
+            41.07421875,
+            41.064453125,
+            41.1953125
+          ],
+          "adjusted_cycles_per_call_median_range": [
+            38.001953125,
+            37.986328125,
+            38.1171875
+          ]
         },
         "saturn_to_scalar_raw_median_ratio": 1.7803928209,
         "interpretation": "At N=8 the Saturn-tuned implementation also used more raw cycles than scalar in this boot. The kernel includes vector loads/additions, reduction, and scalar result transfer."
+      }
+    },
+    "cross_boot_repeatability_sample001_vs_sample002": {
+      "reduce_sum": {
+        "scalar": {
+          "sample001_worker2_raw_median": 15381,
+          "sample002_worker1_raw_median": 15391,
+          "sample002_vs_sample001_percent": 0.06502
+        },
+        "saturn": {
+          "sample001_worker2_raw_median": 36366,
+          "sample002_worker1_raw_median": 36364,
+          "sample002_vs_sample001_percent": -0.0055
+        },
+        "saturn_to_scalar_ratio_sample001": 2.36434562,
+        "saturn_to_scalar_ratio_sample002": 2.36267949,
+        "ratio_change_percent": -0.07047
+      },
+      "scalar_transfer_sum": {
+        "scalar": {
+          "sample001_worker2_raw_median": 11812,
+          "sample002_worker1_raw_median": 11809,
+          "sample002_vs_sample001_percent": -0.0254
+        },
+        "saturn": {
+          "sample001_worker2_raw_median": 21030,
+          "sample002_worker1_raw_median": 21031,
+          "sample002_vs_sample001_percent": 0.00476
+        },
+        "saturn_to_scalar_ratio_sample001": 1.78039282,
+        "saturn_to_scalar_ratio_sample002": 1.7809298,
+        "ratio_change_percent": 0.03016
       }
     }
   },
@@ -120,8 +305,18 @@
     "prologue_cost": 4,
     "epilogue_cost": 4,
     "profitability_threshold": 8,
-    "saturn_sequence": ["vsetivli AVL=2,e64,m1", "four vle64.v", "three vadd.vv", "vredsum.vs", "vmv.x.s"],
-    "scalar_sequence_summary": ["eight ld", "seven scalar add", "scalar return/store"],
+    "saturn_sequence": [
+      "vsetivli AVL=2,e64,m1",
+      "four vle64.v",
+      "three vadd.vv",
+      "vredsum.vs",
+      "vmv.x.s"
+    ],
+    "scalar_sequence_summary": [
+      "eight ld",
+      "seven scalar add",
+      "scalar return/store"
+    ],
     "comparison": "Scalar-control versus Saturn-tuned GCC. Saturn vectorizes both kernels; scalar-control disables loop and SLP vectorization. Stock GCC was not measured in this contract.",
     "trace_caveat": "One vectorizer scalar-statement cost record has unknown origin in the GCC dump; do not treat the apparent estimate as a fully attributed operation count."
   },
@@ -131,6 +326,7 @@
     "Whole-boot cycles are context only. Target rdcycle results are retained as reported, but hardware counter semantics are not fully certified.",
     "Control-subtracted numbers can be distorted by control variability; raw cycles are primary.",
     "The timed kernel includes loads, additions, vector reduction, extraction/materialization, function/call overhead, and harness behavior; this is not a microbenchmark of reduction latency alone.",
-    "Do not map cycle ratios directly to GCC cost units or generalize the result beyond this N=8 case."
+    "Do not map cycle ratios directly to GCC cost units or generalize the result beyond this N=8 case.",
+    "A second valid worker1 boot reproduces the N=8 raw median ratios, but one scalar-transfer trial is a large outlier; use medians with the raw trial values and retain the earlier worker1 panic separately."
   ]
 }

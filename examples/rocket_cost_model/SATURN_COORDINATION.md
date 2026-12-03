@@ -1,5 +1,84 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 3, 2026, 22:14 UTC)
+
+Canonical branch `codex/saturn-cost-model-implementation` was pushed at
+`b22bcb4c8` before this checkpoint. Pending changes now record a second
+successful reduction-v2 boot, the terminal outcome of a bounded s114 progress
+diagnostic, and a CHIA follow-up proposal plus independent review. The current accepted FPGA/driver/bootbinary and
+protected trigger helpers remain unchanged.
+
+- **Reduction hardware repeat, worker 1 sample 002:** the exact fixed N=8
+  bundle completed, passed both role-output checks, shut down cleanly, and
+  postflight found worker 1 idle. The run used the same exact manifest, source,
+  compiler revision, and scalar/Saturn ELFs as the earlier successful worker-2
+  sample. Raw medians reproduced within 0.08% in the Saturn/scalar ratios:
+  `reduce_sum` 15,391 versus 36,364 cycles (2.3627x) and
+  `scalar_transfer_sum` 11,809 versus 21,031 (1.7809x). One scalar-transfer
+  scalar trial was an outlier (64,660 cycles; the other four were 11,804–11,871)
+  and remains in the raw record. The fixed role order was scalar then Saturn;
+  target `rdcycle` semantics remain uncertified. This is repeatability evidence
+  for these N=8 kernels, not a performance claim or global reduction cost.
+  The sanitized records are
+  [`reduction-cycle-v2-worker1-sample002-20261203.json`](hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json)
+  and the updated
+  [`reduction-cycle-v2-hardware-results-20261203.json`](hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json).
+  Verified private raw archive SHA-256 is
+  `70e003949e9eebb517ef2ee7c4b546a361aeb58884caab09f44263e70e4fffee`.
+- **s114 progress diagnostic, worker 2 sample 003:** the fresh stage used the
+  accepted image and a 900-second diagnostic watchdog. UART proves Linux init
+  reached the workload runner, the runner entered, and the RVV probe passed.
+  It then emitted `SATURN_ROLE_BEGIN` for the scalar ELF
+  `2d2d40b0…c1463cb`; no role-progress CPU tick, role-end, collection, result,
+  correctness, or clean-workload-shutdown evidence followed before watchdog
+  termination. Crucial marker correction: in the runner source,
+  `SATURN_ROLE_BEGIN` is printed immediately **before** the subprocess
+  invocation. It records the launch point, not ELF `main` entry or kernel
+  execution. Therefore this attempt narrows the prior S99run/setup ambiguity,
+  but does not establish that the benchmark executed or explain the stall.
+  FireSim's active status was not counted as guest progress. The run was stopped
+  by its exact diagnostic watchdog, not counted as a timeout performance sample.
+  The sanitized record is
+  [`tsvc-s114-progress-diagnostic-sample003-20261203.json`](hardware_review/characterization/tsvc-s114-progress-diagnostic-sample003-20261203.json);
+  raw UART/watchdog evidence is privately archived with SHA-256
+  `361d4df3cc40bd2d50ead1da5016a77961f3c22ad64797f73a0ebd213b8bea37`.
+- **Workers and storage:** a fresh formal read-only postflight at 22:01 UTC
+  reports worker 1 idle with 17,121,710,080 free bytes and worker 2 idle with
+  21,042,298,880 free bytes. No task is currently active. Home has 1.9 GiB
+  free; scratch has 32 GiB free. Preserve existing experiment artifacts; no
+  cleanup was needed for this milestone. Re-run per-worker admission before
+  any new stage/task; the receipts above are no longer fresh for dispatch.
+- **Next discriminating work:** do not rerun the consumed s114 stage or either
+  old s114/s2102 full contract. If s114 diagnosis is resumed, first produce a
+  separate diagnostic ELF with a marker emitted from `main` and coarse
+  in-kernel phase/progress markers delivered outside the redirected result
+  files; validate that the marker is observable locally before staging. Keep
+  the runtime diagnostic separate from timing builds. In parallel, update the
+  CHIA evidence packet with the reduction second-boot repeat and the s114
+  diagnostic's limited inference, then select a short held-out compiler
+  decision (memory N=64 or another admissible mechanism) using local trace,
+  assembly, and QEMU gates before hardware admission.
+- **CHIA feedback:** the existing Python 3.12/Codex proposer runtime was
+  restored and called with a hash-bound packet covering the direct-strided
+  two-boot result, reduction repeat, s114 diagnostic, and prior measurement
+  proposal. It generated
+  [`saturn-proposal-20261203t221215z-da0f4259.json`](hardware_review/characterization/chia-followup-reduction-s114-diagnostic-20261203/saturn-proposal-20261203t221215z-da0f4259.json)
+  (SHA-256 `0316329d934be4ab8caf5079c1ec8adce53330d495deaef64606fbcaded91359`).
+  It proposed another s114 process-progress measurement. Review deferred it: the
+  last sample already enabled guest CPU ticks, and repeating that interval has
+  low information gain; the manager cannot directly observe guest `/proc`;
+  role-begin is pre-exec. The proposal also did not cite the reduction repeat.
+  See its review in the same directory. No compiler, image, or task was
+  changed by CHIA.
+- **Outstanding caution and next work:** reduction evidence remains one small
+  mixed-operation trip count with fixed role order and uncertified counter
+  semantics. The timeout cause is unresolved. Do not repeat s114/s2102 or stage
+  the same diagnostic. Prioritize a fresh, correctness-gated short kernel from
+  the already validated VLS/VLA bundle or a locally prepared held-out memory
+  trip count, then run an evidence-informed CHIA proposal that explicitly
+  addresses the omitted reduction and the s114 diagnostic review. No new cost
+  value is justified by the current results alone.
+
 ### Live execution checkpoint (Dec 3, 2026, 21:07 UTC)
 
 Canonical branch `codex/saturn-cost-model-implementation` is at pushed commit

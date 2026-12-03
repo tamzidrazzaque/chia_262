@@ -1,0 +1,387 @@
+{
+  "schema": "saturn-reduction-cycle-v2-repeat-results-v1",
+  "status": "correct-clean-shutdown-exploratory-repeat",
+  "contract": {
+    "workload_id": "reduction-cycle-v2",
+    "manifest": "microbench/generic_c_lane_v1/reduction-cycle-v2.json",
+    "manifest_sha256": "7cab87ad8071909024da8587b7fac74e4ce2df4f5a4afcc2750f568029fb9cdf",
+    "bundle_sha256": "084f720d36d756e69cd61a8618082b00ed8ec03436243656fe62f9908139975e",
+    "compiler_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "scalar_elf_sha256": "3fea9b3a19288a6e12d923cd51e44d5f3dcde286ebd3985f81322bcd1b1a932b",
+    "saturn_elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+    "n": 8,
+    "calls_per_trial": 512,
+    "trials_per_kernel_role": 5
+  },
+  "platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "vlen_bits": 256,
+    "dlen_bits": 128
+  },
+  "run": {
+    "worker_label": "worker1",
+    "sample": 2,
+    "image_id": "8bebdfa8a26d4a169c4bbf9a5ebde432e6f424d2de901d7782f27ec2f53bbb5b",
+    "plan_sha256": "86de772a3378d5c5e87d72da795984815f2443f04369f3356e24783d2b938f87",
+    "rootfs_sha256": "08d99fd81b47f36744ae1fa432bb223555aa4393cfd5595a15c3b95dfa95cde9",
+    "runworkload_started_at_utc": "2026-12-03T21:35:58Z",
+    "runworkload_returncode": 0,
+    "infrasetup_preflight_sha256": "4bd864d663886d7568f41b106a9ce5035dadc470ef2f24d5634c39812b9ec047",
+    "run_preflight_sha256": "7205f0011ae37a2d0b9e5647027bb2badaf74b9ea253fc541f83c6cd0baee9b9",
+    "postflight_idle": true,
+    "postflight_sha256": "676412afac07794c914bb060af00be81ca41655acb7fdb60a60d883d2d6df094",
+    "guest_validation": "correct-clean-shutdown",
+    "guest_validation_sha256": "7fd9919a3a1096c1d220eea80e91cb66c1ac17785e1f1d12af7ae2f17e37055e",
+    "uart_sha256": "2e584c89ec92df700b9532366dcbf094f80dab54a03924bdef839c5e6b600389",
+    "whole_boot_cycles": 4035591947,
+    "whole_boot_cycles_are_performance_data": false
+  },
+  "measurement": {
+    "counter": "rdcycle",
+    "hardware_cycle_semantics_verified": false,
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "performance_claim_allowed": false,
+    "timed_region": "N=8 hot-cache reduction and scalar-transfer kernels; 512 calls/trial; five trials per role",
+    "role_order": "scalar then Saturn; not order-balanced",
+    "kernel_results": {
+      "reduce_sum": {
+        "scalar": {
+          "rows": [
+            {
+              "kernel": "reduce_sum",
+              "trial": "0",
+              "repetitions": 512,
+              "raw_cycles": 15441,
+              "control_cycles": 2079,
+              "adjusted_cycles": 13362,
+              "raw_cycles_per_call": 30.158,
+              "adjusted_cycles_per_call": 26.098
+            },
+            {
+              "kernel": "reduce_sum",
+              "trial": "1",
+              "repetitions": 512,
+              "raw_cycles": 15389,
+              "control_cycles": 2096,
+              "adjusted_cycles": 13293,
+              "raw_cycles_per_call": 30.057,
+              "adjusted_cycles_per_call": 25.963
+            },
+            {
+              "kernel": "reduce_sum",
+              "trial": "2",
+              "repetitions": 512,
+              "raw_cycles": 15391,
+              "control_cycles": 2067,
+              "adjusted_cycles": 13324,
+              "raw_cycles_per_call": 30.061,
+              "adjusted_cycles_per_call": 26.023
+            },
+            {
+              "kernel": "reduce_sum",
+              "trial": "3",
+              "repetitions": 512,
+              "raw_cycles": 15386,
+              "control_cycles": 2078,
+              "adjusted_cycles": 13308,
+              "raw_cycles_per_call": 30.051,
+              "adjusted_cycles_per_call": 25.992
+            },
+            {
+              "kernel": "reduce_sum",
+              "trial": "4",
+              "repetitions": 512,
+              "raw_cycles": 15394,
+              "control_cycles": 2067,
+              "adjusted_cycles": 13327,
+              "raw_cycles_per_call": 30.066,
+              "adjusted_cycles_per_call": 26.029
+            }
+          ],
+          "raw_cycles_median": 15391,
+          "raw_cycles_range": [
+            15386,
+            15441
+          ],
+          "control_cycles_median": 2078,
+          "control_cycles_range": [
+            2067,
+            2096
+          ],
+          "adjusted_cycles_median_diagnostic_only": 13324,
+          "adjusted_cycles_range_diagnostic_only": [
+            13293,
+            13362
+          ],
+          "raw_cycles_per_call_median": 30.061,
+          "adjusted_cycles_per_call_median_diagnostic_only": 26.023
+        },
+        "saturn": {
+          "rows": [
+            {
+              "kernel": "reduce_sum",
+              "trial": "0",
+              "repetitions": 512,
+              "raw_cycles": 36417,
+              "control_cycles": 2069,
+              "adjusted_cycles": 34348,
+              "raw_cycles_per_call": 71.127,
+              "adjusted_cycles_per_call": 67.086
+            },
+            {
+              "kernel": "reduce_sum",
+              "trial": "1",
+              "repetitions": 512,
+              "raw_cycles": 36364,
+              "control_cycles": 2086,
+              "adjusted_cycles": 34278,
+              "raw_cycles_per_call": 71.023,
+              "adjusted_cycles_per_call": 66.949
+            },
+            {
+              "kernel": "reduce_sum",
+              "trial": "2",
+              "repetitions": 512,
+              "raw_cycles": 36364,
+              "control_cycles": 2069,
+              "adjusted_cycles": 34295,
+              "raw_cycles_per_call": 71.023,
+              "adjusted_cycles_per_call": 66.982
+            },
+            {
+              "kernel": "reduce_sum",
+              "trial": "3",
+              "repetitions": 512,
+              "raw_cycles": 36368,
+              "control_cycles": 2069,
+              "adjusted_cycles": 34299,
+              "raw_cycles_per_call": 71.031,
+              "adjusted_cycles_per_call": 66.99
+            },
+            {
+              "kernel": "reduce_sum",
+              "trial": "4",
+              "repetitions": 512,
+              "raw_cycles": 36364,
+              "control_cycles": 2066,
+              "adjusted_cycles": 34298,
+              "raw_cycles_per_call": 71.023,
+              "adjusted_cycles_per_call": 66.988
+            }
+          ],
+          "raw_cycles_median": 36364,
+          "raw_cycles_range": [
+            36364,
+            36417
+          ],
+          "control_cycles_median": 2069,
+          "control_cycles_range": [
+            2066,
+            2086
+          ],
+          "adjusted_cycles_median_diagnostic_only": 34298,
+          "adjusted_cycles_range_diagnostic_only": [
+            34278,
+            34348
+          ],
+          "raw_cycles_per_call_median": 71.023,
+          "adjusted_cycles_per_call_median_diagnostic_only": 66.988
+        },
+        "saturn_to_scalar_raw_median_ratio": 2.36267949
+      },
+      "scalar_transfer_sum": {
+        "scalar": {
+          "rows": [
+            {
+              "kernel": "scalar_transfer_sum",
+              "trial": "0",
+              "repetitions": 512,
+              "raw_cycles": 11871,
+              "control_cycles": 1570,
+              "adjusted_cycles": 10301,
+              "raw_cycles_per_call": 23.186,
+              "adjusted_cycles_per_call": 20.119
+            },
+            {
+              "kernel": "scalar_transfer_sum",
+              "trial": "1",
+              "repetitions": 512,
+              "raw_cycles": 11809,
+              "control_cycles": 1555,
+              "adjusted_cycles": 10254,
+              "raw_cycles_per_call": 23.064,
+              "adjusted_cycles_per_call": 20.027
+            },
+            {
+              "kernel": "scalar_transfer_sum",
+              "trial": "2",
+              "repetitions": 512,
+              "raw_cycles": 11804,
+              "control_cycles": 1564,
+              "adjusted_cycles": 10240,
+              "raw_cycles_per_call": 23.055,
+              "adjusted_cycles_per_call": 20.0
+            },
+            {
+              "kernel": "scalar_transfer_sum",
+              "trial": "3",
+              "repetitions": 512,
+              "raw_cycles": 11809,
+              "control_cycles": 1561,
+              "adjusted_cycles": 10248,
+              "raw_cycles_per_call": 23.064,
+              "adjusted_cycles_per_call": 20.016
+            },
+            {
+              "kernel": "scalar_transfer_sum",
+              "trial": "4",
+              "repetitions": 512,
+              "raw_cycles": 64660,
+              "control_cycles": 1570,
+              "adjusted_cycles": 63090,
+              "raw_cycles_per_call": 126.289,
+              "adjusted_cycles_per_call": 123.223
+            }
+          ],
+          "raw_cycles_median": 11809,
+          "raw_cycles_range": [
+            11804,
+            64660
+          ],
+          "control_cycles_median": 1564,
+          "control_cycles_range": [
+            1555,
+            1570
+          ],
+          "adjusted_cycles_median_diagnostic_only": 10254,
+          "adjusted_cycles_range_diagnostic_only": [
+            10240,
+            63090
+          ],
+          "raw_cycles_per_call_median": 23.064,
+          "adjusted_cycles_per_call_median_diagnostic_only": 20.027
+        },
+        "saturn": {
+          "rows": [
+            {
+              "kernel": "scalar_transfer_sum",
+              "trial": "0",
+              "repetitions": 512,
+              "raw_cycles": 21098,
+              "control_cycles": 1579,
+              "adjusted_cycles": 19519,
+              "raw_cycles_per_call": 41.207,
+              "adjusted_cycles_per_call": 38.123
+            },
+            {
+              "kernel": "scalar_transfer_sum",
+              "trial": "1",
+              "repetitions": 512,
+              "raw_cycles": 21027,
+              "control_cycles": 1575,
+              "adjusted_cycles": 19452,
+              "raw_cycles_per_call": 41.068,
+              "adjusted_cycles_per_call": 37.992
+            },
+            {
+              "kernel": "scalar_transfer_sum",
+              "trial": "2",
+              "repetitions": 512,
+              "raw_cycles": 21031,
+              "control_cycles": 1576,
+              "adjusted_cycles": 19455,
+              "raw_cycles_per_call": 41.076,
+              "adjusted_cycles_per_call": 37.998
+            },
+            {
+              "kernel": "scalar_transfer_sum",
+              "trial": "3",
+              "repetitions": 512,
+              "raw_cycles": 21028,
+              "control_cycles": 1572,
+              "adjusted_cycles": 19456,
+              "raw_cycles_per_call": 41.07,
+              "adjusted_cycles_per_call": 38.0
+            },
+            {
+              "kernel": "scalar_transfer_sum",
+              "trial": "4",
+              "repetitions": 512,
+              "raw_cycles": 21031,
+              "control_cycles": 1576,
+              "adjusted_cycles": 19455,
+              "raw_cycles_per_call": 41.076,
+              "adjusted_cycles_per_call": 37.998
+            }
+          ],
+          "raw_cycles_median": 21031,
+          "raw_cycles_range": [
+            21027,
+            21098
+          ],
+          "control_cycles_median": 1576,
+          "control_cycles_range": [
+            1572,
+            1579
+          ],
+          "adjusted_cycles_median_diagnostic_only": 19455,
+          "adjusted_cycles_range_diagnostic_only": [
+            19452,
+            19519
+          ],
+          "raw_cycles_per_call_median": 41.076,
+          "adjusted_cycles_per_call_median_diagnostic_only": 37.998
+        },
+        "saturn_to_scalar_raw_median_ratio": 1.7809298
+      }
+    },
+    "cross_boot_repeatability_vs_sample001_worker2": {
+      "reduce_sum": {
+        "scalar": {
+          "sample001_worker2_raw_median": 15381,
+          "sample002_worker1_raw_median": 15391,
+          "sample002_vs_sample001_percent": 0.06502
+        },
+        "saturn": {
+          "sample001_worker2_raw_median": 36366,
+          "sample002_worker1_raw_median": 36364,
+          "sample002_vs_sample001_percent": -0.0055
+        },
+        "saturn_to_scalar_ratio_sample001": 2.36434562,
+        "saturn_to_scalar_ratio_sample002": 2.36267949,
+        "ratio_change_percent": -0.07047
+      },
+      "scalar_transfer_sum": {
+        "scalar": {
+          "sample001_worker2_raw_median": 11812,
+          "sample002_worker1_raw_median": 11809,
+          "sample002_vs_sample001_percent": -0.0254
+        },
+        "saturn": {
+          "sample001_worker2_raw_median": 21030,
+          "sample002_worker1_raw_median": 21031,
+          "sample002_vs_sample001_percent": 0.00476
+        },
+        "saturn_to_scalar_ratio_sample001": 1.78039282,
+        "saturn_to_scalar_ratio_sample002": 1.7809298,
+        "ratio_change_percent": 0.03016
+      }
+    },
+    "outlier_note": "Scalar scalar_transfer_sum trial 4 measured 64,660 raw cycles (median 11,809; other four values 11,804–11,871). The sample is retained unchanged; medians are reported alongside the full raw rows."
+  },
+  "limitations": [
+    "Two successful boots reproduce the raw median rankings, but rdcycle semantics remain uncertified.",
+    "This is an N=8 targeted kernel comparison, not an application-level performance result.",
+    "Scalar and Saturn roles were run in a fixed order within each boot; no order-balanced paired trial was used.",
+    "The kernels combine memory, arithmetic, reduction, materialization and harness overhead; this does not isolate reduction latency.",
+    "Control-subtracted values are diagnostic only and do not replace raw cycle evidence.",
+    "Do not map cycle ratios directly to GCC cost units or infer a general coefficient from this kernel."
+  ],
+  "private_raw_archive": {
+    "sha256": "70e003949e9eebb517ef2ee7c4b546a361aeb58884caab09f44263e70e4fffee",
+    "location": "scratch archive: reduction-cycle-v2-worker1-sample002-20261203/manager-evidence.tar.gz"
+  }
+}

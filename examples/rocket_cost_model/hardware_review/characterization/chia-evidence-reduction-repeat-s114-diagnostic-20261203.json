@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json",
+      "sha256": "b74d75369d0fbcbfe814dd39a2dd78d724f7103644494188ee008cea3fe6244f",
+      "kind": "hardware-result",
+      "observation": "A second independent worker boot completed the exact N=8 scalar and Saturn reduction roles, reproduced their raw median ratio within 0.08%, and recorded all raw trials.",
+      "uncertainty": "This remains fixed-order exploratory evidence with uncertified rdcycle semantics; one scalar-transfer trial is a large outlier."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "The consolidated N=8 summary now contains two valid boots, one separate startup panic, per-boot medians, and cross-boot dispersion.",
+      "uncertainty": "The kernel combines memory, arithmetic, reduction, extraction, and wrapper work; no global reduction coefficient follows."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json",
+      "sha256": "70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc",
+      "kind": "hardware-result",
+      "observation": "The direct-strided request=1 parent versus request=2 candidate was exercised across two successful boots, with scalarization and timing direction matching for the tested stride-176 cases.",
+      "uncertainty": "Hot-cache fixed trip counts only; counter semantics remain uncertified and the result is not an application claim."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json",
+      "sha256": "b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105",
+      "kind": "compiler-dump",
+      "observation": "Final assembly and cost traces show request=2 changes the stride-176 decision while the direct-store controls distinguish the issue/request mechanisms.",
+      "uncertainty": "Alternative vectorizer records are not a per-instruction cycle model; use final ELF codegen and retain the held-out N=64 case."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1/chia-followup-run-20261203/evaluation.json",
+      "sha256": "50cf79065ebc9263f71f245d3a2edbecfb60b9241e6a8685c872a0ffd32b94dc",
+      "kind": "hardware-result",
+      "observation": "The prior CHIA numeric request=1-to-2 proposal was assessed as confirmed for its fixed hot-cache prediction, with no global value selected.",
+      "uncertainty": "The evaluation used one primary boot; a second boot is supplemental repeatability evidence, not broader workload validation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1/chia-followup-proposal-20261203.json",
+      "sha256": "835f0f06b37c35513914b2cc3dbe09569d7e0261d64e342f134af322d795337b",
+      "kind": "prior-proposal",
+      "observation": "The successor CHIA proposal requested matched s114/s2102 evaluation before broadening the memory-cost conclusion.",
+      "uncertainty": "The current s114 diagnostic did not match its requested roles or produce valid timing; do not mark that prediction confirmed."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-progress-diagnostic-sample003-20261203.json",
+      "sha256": "829b7e1aef24d0fa964bcc0d74d7da37711089dac3937d7b0b01595719f61a7d",
+      "kind": "hardware-result",
+      "observation": "A fresh s114 diagnostic crossed runner entry and RVV probe, reached the pre-exec scalar role-launch marker, then hit the 900-second watchdog with no ticks or result.",
+      "uncertainty": "Role-begin is pre-exec and does not prove ELF execution; no root cause or performance result is established."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json",
+      "sha256": "951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0",
+      "kind": "hardware-result",
+      "observation": "The earlier multi-hour s114 and s2102 records ended at S99run launch without runner or role output.",
+      "uncertainty": "Simulator status/cycles are not guest workload progress evidence; the outcomes remain unknown."
+    }
+  ]
+}
