@@ -112,3 +112,35 @@ byte-identical guest images) but the same bundle and accepted bootbinary.
 Worker 1's exact exception matches the older s116/MCF startup signature;
 see [`SATURN_GUEST_PANIC_INVESTIGATION.md`](../SATURN_GUEST_PANIC_INVESTIGATION.md).
 The failed attempt contributes no benchmark timing.
+
+## Sample 003 repeat (2026-12-03)
+
+The exact v2 bundle and all ten ELF hashes were reused in a fresh sample 003
+stage on worker 2. The accepted AGFI, driver, bootbinary, base rootfs and
+trigger helpers remained unchanged. Image verification, guest correctness,
+post-timing oracles, clean shutdown and idle postflight passed. The sanitized
+sample report is
+[`int-divrem-v2-worker2-sample003-20261203.json`](characterization/int-divrem-v2-worker2-sample003-20261203.json);
+its private UART and raw manager evidence remain outside Git.
+
+All five N=8 roles passed the counter-scale gate and emitted 80 matched rows
+each. The primary ranking reproduced the first pilot: for small u32 DIV,
+parent and element3 medians are about 536.2 cycles/call, while element4 and
+same-tune scalar are about 163.1; for small u64 DIV, parent is about 536.2 and
+element3, element4 and scalar are about 291.1. Full-width-class input cases
+also reproduce the earlier pattern. Across the selected cross-run medians,
+the maximum relative difference is below 0.08%; this is useful repeatability
+evidence for these exact ELFs and this harness, not a general performance
+claim. Numerator, divisor and quotient distributions change together in the
+full-width class.
+
+N=256 is again partial, but this time `n256-element3` failed the independent
+counter-scale gate (98,388 to 284,823 cycles for doubled work; 2.895x, outside
+the broad acceptance band) and therefore emitted no timing rows. The other
+four N=256 roles each have 80 valid rows and matching correctness checks.
+Sample 001 had a different N=256 gate failure (`n256-saturn-scalar`); neither
+failed role contributes timing. This per-role variation means the N=256 matrix
+is not a stable basis for model calibration. The N=8 repeat is enough to
+close the measurement-only repeatability question and move to another
+mechanism, but it does not select a global DIV/REM coefficient. `rdcycle`
+semantics remain unverified, and control subtraction remains diagnostic.

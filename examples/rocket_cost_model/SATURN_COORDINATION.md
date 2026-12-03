@@ -8,6 +8,62 @@ run. Standing research and engineering guidance is in
 resume. This file is live execution state; `SATURN_COST_MODEL_PLAN.md` is the
 technical roadmap.
 
+### Current continuation checkpoint (Dec 3, 2026, 09:08 UTC)
+
+- Canonical checkout is `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, currently at `ae395dc48` before
+  this checkpoint. The only preexisting worktree change was the new sanitized
+  DIV/REM sample-003 report. Charter and technical roadmap remain in force.
+- DIV/REM v2 sample 003 completed on worker 2 with the exact sample-001
+  manifest and ten ELFs. All N=8 roles passed correctness and counter scaling
+  and have 80 matched rows each. Its primary rankings reproduce sample 001;
+  selected cross-run per-call medians differ by less than 0.08%. This closes
+  the bounded N=8 measurement repeat, not coefficient calibration. N=256 is
+  partial: `n256-element3` failed the counter gate at 2.895x for doubled
+  counter work and has zero timing rows; the other four roles passed. Sample
+  001's failed N=256 role was instead `n256-saturn-scalar`. Preserve both
+  failures; do not pool or infer a stable N=256 matrix. Full sanitized rows,
+  ten ELF hashes, platform/image/run identity, and private evidence hashes are
+  in [`int-divrem-v2-worker2-sample003-20261203.json`](hardware_review/characterization/int-divrem-v2-worker2-sample003-20261203.json).
+  Raw UART and manager logs remain private. `rdcycle` semantics are unverified;
+  full-width-class input distributions are confounded. Do not select a global
+  coefficient from this result.
+- The sample-003 stage finished with clean shutdown and idle postflight. A
+  fresh, read-only formal preflight at 09:08 UTC independently confirms both
+  workers idle with the accepted AGFI/driver/shell/SDK and no reservation.
+  Worker 2 has 28,791,160,832 bytes free and is the viable next target.
+  Worker 1 has only 3,363,393,536 bytes free; treat it as unavailable for a
+  generic-C image transfer until safe space is recovered. The preflight
+  receipts are private manager records and expire after five minutes. No task
+  is currently dispatched.
+- TraceRV and kernel-panic work remain parallel. The committed fixed TraceRV
+  contract/parser passed its local 33-test generic-C suite, but its one target
+  smoke failed the strict retired-PC sequence (only 1 of 13 expected PCs); it
+  is not panic evidence and must not be retried. The Linux startup panic remains
+  unresolved; its prior signatures and branch analysis do not establish an RTL
+  root cause. Neither workstream blocks compiler experiments.
+- Next target: prepare a fresh, fixed generic-C s114 direct-strided comparison
+  using the already-built scalar, stock, request=1, request=3/issue=3 and
+  request=3/issue=4 artifacts where the source/ELF identities match the
+  admitted full-array oracle. Existing QEMU evidence hashes all 65,536 FP32
+  outputs against `s114_ref`; issue=3 vectorizes the affected loop at cost
+  31, while issue=4 reaches cost 32 and scalarizes it. Issue=5 is ELF-identical
+  to issue=4. This is compiler/codegen evidence only; no target timing exists.
+  Build a short fixed timing/validation contract, check all exact ELF hashes
+  and target output parsing, then stage only on worker 2 after fresh admission.
+  Keep held-out s2102, reduction and VLS/VLA candidates separate; do not resume
+  s116, s31111's timed-out full task, old VLS/TraceRV stages, or stride-176
+  vector retries.
+- CHIA has not yet consumed sample 003: the required proposer environment is
+  currently unavailable on the research host (`ray` is missing), and the
+  existing manager-side environment must be checked through its documented
+  entry point rather than silently replaced. Preserve sample 001/003 cycle
+  summaries and GCC traces for the next evidence-bound proposal. Continue
+  local candidate development while resolving that runtime invocation path.
+- Local validation completed this checkpoint: all 33 generic-C lane tests
+  pass. No accepted hardware artifact or active task changed. Commit and push
+  this coherent checkpoint before starting the next hardware stage.
+
 ### Current continuation checkpoint (Dec 3, 2026, 08:22 UTC)
 
 - Canonical checkout is `/tmp/saturn-canonical` on

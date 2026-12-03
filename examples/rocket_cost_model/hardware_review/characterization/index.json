@@ -9,6 +9,31 @@
   },
   "records": [
     {
+      "id": "int-divrem-v2-worker2-sample003-20261203",
+      "status": "target-run-complete-n8-repeat-partial-n256",
+      "summary": "int-divrem-v2-worker2-sample003-20261203.json",
+      "summary_sha256": "b8bfe1ac387892a2dd0db27d0fc102389104779c1a5e8b4ebe22f36447e033d0",
+      "characterized": [
+        "N=8 five-role matched DIV/REM cost sensitivity, repeated with the exact sample-001 bundle",
+        "N=256 per-role counter-gate outcomes; one role excluded from timing"
+      ],
+      "correctness": {
+        "n8_roles_passed": 5,
+        "n256_roles_passed": 5,
+        "n8_timing_rows": 400,
+        "n256_valid_timing_rows": 320,
+        "n256_element3_timing_rows": 0,
+        "clean_shutdown": true
+      },
+      "decision_use": "N=8 rank order reproduced in a separate worker-2 run; use as preliminary repeatability feedback only. No global coefficient selection; target-cycle semantics remain unverified.",
+      "limits": [
+        "two target runs on the same worker, not broad hardware generalization",
+        "N=256 element3 failed the counter-scale gate and has no timing rows; sample 001 had a different N=256 gate failure",
+        "full-width-class input changes numerator, divisor and quotient distributions together",
+        "control subtraction is diagnostic only; raw UART and manager logs remain private"
+      ]
+    },
+    {
       "id": "tsvc-s31111-sample001-timeout-20261203",
       "status": "target-timeout-no-workload-result",
       "summary": "tsvc-s31111-sample001-timeout-20261203.json",
