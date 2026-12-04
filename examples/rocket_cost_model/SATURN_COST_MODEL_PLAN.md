@@ -27,13 +27,24 @@ result and does not yet explain prior TSVC-RVV selector mismatches or timeouts.
 The standalone build/role outputs and QEMU transcripts are retained privately
 under `/scratch/trazzaque/Corey/tsvc-original-s000-build-20261204/`.
 
-Next: use the fixed original-s000 contract for a fresh, guarded short hardware
-pilot after current worker preflight and manager stage admission. Require
-guest progress through oracle-pass and clean shutdown; do not infer workload
-completion from simulator heartbeat. If the original kernel succeeds while the
-TSVC-RVV batch fails, expand a few kernels from the original suite using the
-same isolated harness, but retain the full TSVC-RVV implementation as the
-primary standardized suite until comparative coverage justifies a switch.
+The fixed original-s000 contract is staged and worker 1 passed fresh
+read-only preflight, but image construction is currently blocked. FireMarshal's
+normal build graph marks the accepted `br-base.img` for rebuild because seven
+previously recorded base-workload dependencies were removed. The trigger
+`make -q` check is a no-op, but that does not make rewriting the base rootfs
+safe. Do not invoke the normal `marshal build -I` action graph for this stage.
+Instead, add and test a narrow image-only builder that copies the exact locked
+`br-base.img` into a new workload-specific image, applies only the staged
+overlay, and has no base/trigger/compiler/kernel/driver/SDK/FPGA targets. Bind
+the builder identity and accepted base-rootfs hash into a fresh unique stage;
+then verify the output image, obtain a fresh preflight and run one paired
+scalar/stock pilot. Do not modify or reuse the already-installed stage.
+
+Require guest progress through oracle-pass and clean shutdown; do not infer
+workload completion from simulator heartbeat. If the original kernel succeeds
+while TSVC-RVV's harness fails, expand a few original portable kernels using
+the isolated harness. Keep TSVC-RVV as the standardized evaluation suite until
+target execution and broader comparable kernel coverage justify a switch.
 
 ### Bounded TSVC validation batch checkpoint (Dec 4, 2026)
 

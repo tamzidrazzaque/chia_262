@@ -1,5 +1,67 @@
 # Saturn cost-model coordination
 
+### Current recovery checkpoint: portable TSVC s000 stage blocked at base-image dependency (Dec 4, 2026)
+
+- **Original portable TSVC s000 is a valid differential diagnostic.** Its
+  source loop `X[i] = Y[i] + 1` and TSVC-RVV `s000` loop `a[i] = b[i] + 1`
+  have the same operation, extent (32,000 FP32 elements), 20 outer-loop
+  executions, and deterministic input values (`1+i` and `2+i`). The isolated
+  original-source ELF has no runtime kernel selector, no unrelated kernel
+  linkage, and no explicit RVV reference path. The scalar build has no RVV
+  instructions; stock GCC auto-vectorizes it. Both pass the full-array oracle
+  in QEMU. This supports using the original portable source as a clean
+  diagnostic harness, but QEMU is not evidence that it boots more reliably on
+  Saturn.
+- **Exact stage and live admission:** manager stage
+  `tsvc-original-s000-worker1-sample001-aba2a06d9`, workload
+  `saturn-generic-c-6f9b355b17e28802e3246f1f`, plan SHA-256
+  `5fa5a9cdb3b8a23f2c1cb6697f2b52e434392a1fb28f26ce022455b94c528bbc`, was
+  installed and passed `verify_stage`. Worker 1 passed a fresh read-only
+  preflight (receipt SHA-256
+  `28129c0eb94f4a647aa968b192e5bdec0c680b39455e2949b3c37fb14b8ed4ef`): idle,
+  accepted AGFI/driver, 3,893,456,896 bytes free. No image construction,
+  infrasetup, or task dispatch occurred. Worker 2's isolated lock was rejected
+  by source-status validation before its live worker was queried; its current
+  liveness is therefore unknown. A bounded manager process check found no
+  FireSim, FireMarshal, or QEMU task process.
+- **Construction is blocked by a real protected-base dependency.** FireMarshal
+  read-only `doit info` for `br-base.img` reports status `run` because seven
+  previously recorded file dependencies disappeared: `S10mdev`, `S40network`,
+  `rcS`, network interfaces, the BusyBox web page, and `trigger/start` plus
+  `trigger/end`. The graph also lists `br-base.img` as a target. Although the
+  base `host-init.sh` command's `make -q -C trigger` is a no-op, executing the
+  current normal `marshal build -I` path would still rewrite the accepted
+  `br-base.img`. **Do not run it.** This is a FireMarshal construction-path
+  blocker, not a TSVC kernel or compiler failure. Preserve this installed
+  stage and descriptor; do not repair dependencies in the shared FireMarshal
+  tree or retry its build.
+- **Safe next construction step:** add a narrow reviewed image-only path for
+  generic-C workloads that uses the locked, hash-verified `br-base.img` solely
+  as a `base-img` file dependency and writes only a fresh workload-specific
+  image. Its action graph must contain no `br-base.img`, base trigger, compiler,
+  kernel, driver, SDK, or FPGA output target. Add tests for that graph and bind
+  its mode/source hashes into a new unique stage; then install, verify the
+  image against the accepted bootbinary, obtain fresh preflight, and run one
+  paired scalar/stock pilot. Do not change or reuse the current stage plan.
+- **Home recovery:** Home was completely full. With no active Coursier/Java
+  process, the 463,925,544-byte, 5,856-file Coursier cache was copied to
+  `/scratch/trazzaque/Corey/storage-backup/coursier-cache-20261204/`, verified
+  against a per-file SHA-256 manifest and archive, then moved out of Home. The
+  original cache path is a symlink to the verified scratch copy. Archive SHA is
+  `c0414e44c1e904d21babdbd11ab7c7e61cd157c9ec5e25dd1af54564ef2f9254`; source
+  manifest SHA is `7462997e6dd77fc5da8aa09b4a15a4e78f4482b03abbd4241fd5b4d0baaa0183`.
+  Home now reports 467,861,504 bytes available (about 446 MiB); `df` still
+  rounds usage to 100%. This makes storage pressure a plausible contributor to
+  session persistence problems, but does not prove it caused the previous
+  agent-host failures. No Codex session, database, authentication file, or
+  research artifact was touched.
+- **Continue:** after the new guarded image-only path is implemented and
+  reviewed, proceed with original portable C kernels as a minimal diagnostic
+  track. Keep TSVC-RVV as the standardized evaluation suite until target
+  execution shows that the original path is more reliable and broader kernel
+  coverage is established. Keep panic/TraceRV investigation parallel; do not
+  let it block this or other safe cost-model experiments.
+
 ### Recovery checkpoint: original portable TSVC s000 (Dec 4, 2026)
 
 - **Original C source obtained:** downloaded the Internet Archive capture of
