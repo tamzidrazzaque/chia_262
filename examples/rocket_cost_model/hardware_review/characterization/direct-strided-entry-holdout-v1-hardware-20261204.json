@@ -1,0 +1,333 @@
+{
+  "artifacts": {
+    "cycle_summary_sha256": "52b11f4de8122a8f01ee7e188755c12cb36e0072b50206393f5f819495bb6b5d",
+    "plan_sha256": "faae39a761c93c516e92efdc0722e0d3eeb8bdfac0db923c8f95fa5d756be091",
+    "validated_result_sha256": "aec8d1d6f7446122c269720c2075688f1f43743a1ba251e21c74905e5e94e5d3",
+    "worker2_private_archive_sha256": "9e0921dc0b5c469d612a974480caecd214fdaf841f7744d97990e5ff3e0b84b6",
+    "workload_descriptor_sha256": "04a784f248febf7225729186ae299ce10ada97eea1eb43757583b1436da3c4d9"
+  },
+  "clean_shutdown": true,
+  "correctness": "pass; all four benchmark case oracles passed in each of scalar, parent, and entry8 roles",
+  "experiment": "direct-strided-entry-holdout-v1",
+  "hardware_cycle_semantics_verified": false,
+  "interpretation": "Exploratory single-worker/single-boot target rdcycle result. Raw cycles are primary; control-subtracted cycles are diagnostic only. No independent boot or worker replication.",
+  "metrics_note": "Five trials per kernel with 128 calls per sample. Raw target cycles include the fixed loop/control and measured kernel; adjusted figures subtract the matched empty control and are not the primary metric. Whole-boot simulation cycles are not application performance.",
+  "performance_claim_allowed": false,
+  "platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "dlen_bits": 128,
+    "image_id": "636d7a86c617a96d7fc3043c71f5834a73e3ba3aac9dc0632d0be09fef70956e",
+    "vlen_bits": 256,
+    "whole_boot_cycles_context_only": 4189958852,
+    "worker_label": "worker2"
+  },
+  "result_status": "correct-clean-shutdown",
+  "rows": {
+    "entry8": {
+      "kernels": {
+        "direct_store_n24": {
+          "adjusted_cycles_median": 11024,
+          "adjusted_cycles_per_call": {
+            "max": 91.46875,
+            "median": 86.125,
+            "min": 85.992188
+          },
+          "control_cycles_median": 1170,
+          "control_cycles_per_call": {
+            "max": 9.140625,
+            "median": 9.140625,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 12187,
+          "raw_cycles_per_call": {
+            "max": 100.609375,
+            "median": 95.210938,
+            "min": 95.132812
+          }
+        },
+        "direct_store_n48": {
+          "adjusted_cycles_median": 108296,
+          "adjusted_cycles_per_call": {
+            "max": 864.398438,
+            "median": 846.0625,
+            "min": 843.203125
+          },
+          "control_cycles_median": 1170,
+          "control_cycles_per_call": {
+            "max": 9.210938,
+            "median": 9.140625,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 109466,
+          "raw_cycles_per_call": {
+            "max": 873.539062,
+            "median": 855.203125,
+            "min": 852.289062
+          }
+        },
+        "rw176_n24": {
+          "adjusted_cycles_median": 19846,
+          "adjusted_cycles_per_call": {
+            "max": 156.40625,
+            "median": 155.046875,
+            "min": 155.0
+          },
+          "control_cycles_median": 1170,
+          "control_cycles_per_call": {
+            "max": 9.140625,
+            "median": 9.140625,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 21010,
+          "raw_cycles_per_call": {
+            "max": 165.546875,
+            "median": 164.140625,
+            "min": 164.132812
+          }
+        },
+        "rw176_n48": {
+          "adjusted_cycles_median": 49461,
+          "adjusted_cycles_per_call": {
+            "max": 424.96875,
+            "median": 386.414062,
+            "min": 385.820312
+          },
+          "control_cycles_median": 1164,
+          "control_cycles_per_call": {
+            "max": 9.164062,
+            "median": 9.09375,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 50634,
+          "raw_cycles_per_call": {
+            "max": 434.0625,
+            "median": 395.578125,
+            "min": 394.90625
+          }
+        }
+      },
+      "row_count": 20
+    },
+    "parent": {
+      "kernels": {
+        "direct_store_n24": {
+          "adjusted_cycles_median": 11027,
+          "adjusted_cycles_per_call": {
+            "max": 91.1875,
+            "median": 86.148438,
+            "min": 86.015625
+          },
+          "control_cycles_median": 1170,
+          "control_cycles_per_call": {
+            "max": 9.164062,
+            "median": 9.140625,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 12190,
+          "raw_cycles_per_call": {
+            "max": 100.351562,
+            "median": 95.234375,
+            "min": 95.15625
+          }
+        },
+        "direct_store_n48": {
+          "adjusted_cycles_median": 107479,
+          "adjusted_cycles_per_call": {
+            "max": 860.953125,
+            "median": 839.679688,
+            "min": 831.0
+          },
+          "control_cycles_median": 1170,
+          "control_cycles_per_call": {
+            "max": 9.1875,
+            "median": 9.140625,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 108642,
+          "raw_cycles_per_call": {
+            "max": 870.09375,
+            "median": 848.765625,
+            "min": 840.140625
+          }
+        },
+        "rw176_n24": {
+          "adjusted_cycles_median": 26446,
+          "adjusted_cycles_per_call": {
+            "max": 240.882812,
+            "median": 206.609375,
+            "min": 202.578125
+          },
+          "control_cycles_median": 1164,
+          "control_cycles_per_call": {
+            "max": 9.117188,
+            "median": 9.09375,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 27613,
+          "raw_cycles_per_call": {
+            "max": 249.976562,
+            "median": 215.726562,
+            "min": 211.664062
+          }
+        },
+        "rw176_n48": {
+          "adjusted_cycles_median": 48095,
+          "adjusted_cycles_per_call": {
+            "max": 380.296875,
+            "median": 375.742188,
+            "min": 375.703125
+          },
+          "control_cycles_median": 1170,
+          "control_cycles_per_call": {
+            "max": 9.140625,
+            "median": 9.140625,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 49265,
+          "raw_cycles_per_call": {
+            "max": 389.4375,
+            "median": 384.882812,
+            "min": 384.789062
+          }
+        }
+      },
+      "row_count": 20
+    },
+    "scalar": {
+      "kernels": {
+        "direct_store_n24": {
+          "adjusted_cycles_median": 11024,
+          "adjusted_cycles_per_call": {
+            "max": 92.164062,
+            "median": 86.125,
+            "min": 85.992188
+          },
+          "control_cycles_median": 1170,
+          "control_cycles_per_call": {
+            "max": 9.164062,
+            "median": 9.140625,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 12187,
+          "raw_cycles_per_call": {
+            "max": 101.328125,
+            "median": 95.210938,
+            "min": 95.132812
+          }
+        },
+        "direct_store_n48": {
+          "adjusted_cycles_median": 108857,
+          "adjusted_cycles_per_call": {
+            "max": 857.507812,
+            "median": 850.445312,
+            "min": 844.0625
+          },
+          "control_cycles_median": 1170,
+          "control_cycles_per_call": {
+            "max": 9.164062,
+            "median": 9.140625,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 110027,
+          "raw_cycles_per_call": {
+            "max": 866.59375,
+            "median": 859.585938,
+            "min": 853.148438
+          }
+        },
+        "rw176_n24": {
+          "adjusted_cycles_median": 19840,
+          "adjusted_cycles_per_call": {
+            "max": 155.0625,
+            "median": 155.0,
+            "min": 155.0
+          },
+          "control_cycles_median": 1170,
+          "control_cycles_per_call": {
+            "max": 9.164062,
+            "median": 9.140625,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 21010,
+          "raw_cycles_per_call": {
+            "max": 164.226562,
+            "median": 164.140625,
+            "min": 164.132812
+          }
+        },
+        "rw176_n48": {
+          "adjusted_cycles_median": 38406,
+          "adjusted_cycles_per_call": {
+            "max": 301.828125,
+            "median": 300.046875,
+            "min": 299.992188
+          },
+          "control_cycles_median": 1167,
+          "control_cycles_per_call": {
+            "max": 9.140625,
+            "median": 9.117188,
+            "min": 9.085938
+          },
+          "raw_cycles_median": 39569,
+          "raw_cycles_per_call": {
+            "max": 310.945312,
+            "median": 309.132812,
+            "min": 309.132812
+          }
+        }
+      },
+      "row_count": 20
+    }
+  },
+  "schema": "saturn-direct-strided-entry-holdout-result-v1",
+  "source": {
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "compiler_driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "contract_sha256": "96ba35ea711ca8fb6de830b911441cbc0ddbc296df0784c32904cd175b854723",
+    "cost_patch_sha256": "8fe6217c73b44bfb202074221cbb302432e0e30cdfdf723d550803b1d6d3b498",
+    "kernel_sha256": "56e9c4fb5194a03666b72a08265844996db856622b4352db61756993512977c4"
+  },
+  "variants": {
+    "entry8": {
+      "elf_sha256": "c1133d12205690b392bc077ecae2acedd70baafa2018546fa5db7c51dd3abc43",
+      "path": "programs/entry8",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=8"
+      ]
+    },
+    "parent": {
+      "elf_sha256": "4ecd44b51294caba4114e25379f116f71c3a97b3404b113900beccc36fb8b67d",
+      "path": "programs/parent",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=0"
+      ]
+    },
+    "scalar": {
+      "elf_sha256": "f068de35bffa29f373c2a860111137bba6653f0545ea2683218516efc6c90751",
+      "path": "programs/scalar",
+      "role_flags": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ]
+    }
+  },
+  "worker1_failed_sample": {
+    "private_manager_evidence_archive_sha256": "7059b7e527a0f343d09e87e937276f3010563ffdc13963cf96be2896d84d667c",
+    "private_poststop_uart_archive_sha256": "6b69065dde4581124ec4ee5cbaeee198d7f2df3632af9e6013c0ec5175de94af",
+    "status": "failed during guest shutdown after benchmark roles completed; not a valid collected measurement",
+    "workload_id": "saturn-generic-c-feab2b5b1cc50f1516f1d06c"
+  }
+}

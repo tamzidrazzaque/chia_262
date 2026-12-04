@@ -75,12 +75,19 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Completed direct-strided-entry worker1 sample 001; preserve the exact
     # descriptor for source-status validation only, never as retry permission.
     "saturn-generic-c-1e3c71426ec7ae615d12a399",
+    # Direct-strided holdout worker1 sample 001 completed the benchmark roles
+    # but panicked during guest shutdown, so no result bundle was collected.
+    # Retain only this exact generated descriptor/README for source audits.
+    "saturn-generic-c-feab2b5b1cc50f1516f1d06c",
     # Completed s114 tail-sweep-v2 worker2 sample 001; source-status retention
     # only. The new stride/tail intersection uses a fresh stage ID.
     "saturn-generic-c-ff55ae150604d05b44131a90",
     # Direct-strided-entry worker1 sample002 boot panic; receipt and UART are
     # preserved under the exact sample path. Retention only, never retry.
     "saturn-generic-c-aa53f0081401062ec37b07bd",
+    # Direct-strided-entry worker2 sample001 completed all benchmark cases;
+    # retain only its exact descriptor/README for source-status validation.
+    "saturn-generic-c-636d7a86c617a96d7fc3043c",
     # s114-bounded worker2 sample001 completed with cross-role oracle failure;
     # preserve its exact descriptor for source checks, never retry.
     "saturn-generic-c-22b649a939e797a150548900",

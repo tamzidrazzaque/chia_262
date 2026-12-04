@@ -21,7 +21,7 @@ ARTIFACTS = {'driver', 'driver_bundle', 'base_rootfs', 'base_bootbinary', 'linux
 SPEC_WORKLOAD_ALLOWLIST = Path(__file__).with_name('spec_workload_allowlist.json')
 SPEC_WORKLOAD_ALLOWLIST_SHA256 = 'f38f73a79ea6ce7027cc4444ede6a9c835f7b7122047598f1e1cbedc53619759'
 APPLICATION_STAGE_ALLOWLIST = Path(__file__).with_name('application_stage_allowlist_20261204.json')
-APPLICATION_STAGE_ALLOWLIST_SHA256 = '2b68b8e35d8789cfc3537748e0367ed2a6552649532ba0588eff1739ccb55913'
+APPLICATION_STAGE_ALLOWLIST_SHA256 = 'ba9a2c2adc1ba827beaa54273d3575f5cb807728b1ad82504b2a5378640078fb'
 
 
 def _spec_workload_names():
@@ -46,10 +46,11 @@ def _application_stage_names():
     document = read_json(APPLICATION_STAGE_ALLOWLIST)
     entries = document.get('entries')
     required = {'workload_id', 'image_id', 'plan_sha256', 'manifest_sha256', 'elf_sha256',
-                'application', 'benchmark', 'compiler_role', 'worker_label'}
-    if (document.get('schema') != 'saturn-spec-application-stage-allowlist-v1'
+                'application', 'benchmark', 'compiler_role', 'worker_label', 'cycle_protocol'}
+    if (document.get('schema') != 'saturn-spec-application-stage-allowlist-v2'
             or document.get('source_revision') != '426e5c0d8'
-            or document.get('cycle_protocol') != 'riscv-rdcycle-process-v1'
+            or document.get('cycle_protocols') != [
+                'riscv-rdcycle-process-v1', 'riscv-rdcycle-process-v2']
             or not isinstance(entries, list) or len(entries) != 7):
         raise ValueError('application stage allowlist is malformed')
     names = []
@@ -66,7 +67,8 @@ def _application_stage_names():
                 or (entry['application'], entry['benchmark']) not in
                    {('mcf', '605.mcf_s'), ('nab', '644.nab_s')}
                 or entry['compiler_role'] not in ('2-generic-vector', '3-saturn-aware')
-                or entry['worker_label'] not in ('worker1', 'worker2')):
+                or entry['worker_label'] not in ('worker1', 'worker2')
+                or entry['cycle_protocol'] not in document['cycle_protocols']):
             raise ValueError('application stage allowlist entry is invalid')
         names.append(name)
     if names != sorted(set(names)):

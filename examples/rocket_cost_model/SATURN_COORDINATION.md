@@ -1,5 +1,53 @@
 # Saturn cost-model coordination
 
+### Active checkpoint (Dec 4, 2026, 15:10 UTC)
+
+- **Direct-strided entry holdout completed on worker2.** The exact parent,
+  scalar and entry=8 ELFs passed all four kernel oracles (20 rows per role),
+  the guest shut down cleanly, and worker2 postflight was idle. Raw per-call
+  medians/ranges and exact compiler/image/plan identities are recorded in
+  [`direct-strided-entry-holdout-v1-hardware-20261204.md`](hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.md)
+  and its JSON companion. At stride-176 N=24, entry=8 scalarized and measured
+  164.141 raw cycles/call versus parent 215.727 (23.9% lower), matching the
+  predicted decision change. At N=48 it remained vector and measured 395.578
+  versus parent 384.883 (2.8% slower); scalar measured 309.133. Direct-store
+  controls changed by under 1%. This is one boot on one worker; hardware
+  `rdcycle` semantics remain uncertified, so performance claims are disabled.
+  Worker1 completed role execution but panicked during guest shutdown; its
+  separate failed archive is preserved and supplies no valid sample.
+- **Next direct-strided gate:** validate `rdcycle` with target 1x/2x/4x
+  scaling and post-work completion checks, then a fresh N=24/N=48 profile
+  containing entry=16 (the local GCC trace predicts N=48 scalarization at 16).
+  Do not interpret entry=8 as a globally useful coefficient; freeze exact
+  artifact identities and replicate across a boot/worker before adopting it.
+- **Application cycle wrapper v2 is implemented locally, not yet target
+  validated.** The staged SPEC lane now supports protocol v1 and v2; v2
+  brackets both `rdcycle` reads with `fence iorw,iorw` and a compiler memory
+  clobber. Its interval includes fork/exec, the benchmark, scheduling and
+  wait/exit overhead. QEMU functional checks passed, but QEMU cycles do not
+  validate target timing. Next run a short target scaling/control guest, then
+  begin fresh, correctness-gated NAB/MCF application stages with explicit
+  guest entry/progress/exit markers. Prior sample-004 panics remain invalid;
+  do not reuse their stages or timing protocol. Source SHA-256 is
+  `7336a5f6624b3e98caf16b559ecc2069274f31ac6758c93533246970110ee121`; the
+  existing static helper ELF is `75a0b9c26d58b380ad659629c89d690058eec486f64c4481f28470948a021488`
+  and disassembly SHA-256 is
+  `286021222d5ebee4a7c8988bdea40404a96a2c56d7cf70b4392766cefadd7df9`.
+- **Source-status repair:** the exact completed worker2 descriptor
+  `saturn-generic-c-636d7a86c617a96d7fc3043c` is now retained for read-only
+  source-status validation only. A regression test admits that descriptor
+  and README but rejects a one-character-neighbor ID. This is not permission
+  to rebuild or rerun it.
+- **Workers/storage:** most recent strict preflight passed both workers idle,
+  but the five-minute receipts have expired. A new task requires fresh
+  per-worker preflight and stage/image verification. Home remains at 0 free;
+  research and raw receipts are on scratch. Do not write large data to home.
+- **Delegation:** the existing subagent execution host is unavailable; the
+  attempted independent application/methodology review could not run and
+  made no changes. Continue review in this session rather than treating
+  unreturned agent feedback as evidence.
+
+
 ### Active checkpoint (Dec 4, 2026, 13:55 UTC)
 
 - **Current CHIA feedback iteration:** CHIA's validated proposal

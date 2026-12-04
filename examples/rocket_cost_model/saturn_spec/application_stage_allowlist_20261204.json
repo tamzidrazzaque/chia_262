@@ -1,7 +1,6 @@
 {
-  "schema": "saturn-spec-application-stage-allowlist-v1",
+  "schema": "saturn-spec-application-stage-allowlist-v2",
   "source_revision": "426e5c0d8",
-  "cycle_protocol": "riscv-rdcycle-process-v1",
   "entries": [
     {
       "workload_id": "saturn-spec-06de25dbcb2f6768e525b32d",
@@ -12,7 +11,8 @@
       "application": "nab",
       "benchmark": "644.nab_s",
       "compiler_role": "2-generic-vector",
-      "worker_label": "worker2"
+      "worker_label": "worker2",
+      "cycle_protocol": "riscv-rdcycle-process-v1"
     },
     {
       "workload_id": "saturn-spec-128cf32ba73eca765a95f092",
@@ -23,7 +23,8 @@
       "application": "mcf",
       "benchmark": "605.mcf_s",
       "compiler_role": "3-saturn-aware",
-      "worker_label": "worker1"
+      "worker_label": "worker1",
+      "cycle_protocol": "riscv-rdcycle-process-v1"
     },
     {
       "workload_id": "saturn-spec-2c3ff63f6fcebc9f101a91b4",
@@ -34,7 +35,8 @@
       "application": "mcf",
       "benchmark": "605.mcf_s",
       "compiler_role": "2-generic-vector",
-      "worker_label": "worker1"
+      "worker_label": "worker1",
+      "cycle_protocol": "riscv-rdcycle-process-v1"
     },
     {
       "workload_id": "saturn-spec-51fc3e40c6efeac4bc004246",
@@ -45,7 +47,8 @@
       "application": "nab",
       "benchmark": "644.nab_s",
       "compiler_role": "3-saturn-aware",
-      "worker_label": "worker2"
+      "worker_label": "worker2",
+      "cycle_protocol": "riscv-rdcycle-process-v1"
     },
     {
       "workload_id": "saturn-spec-6fc63af0bf87f4d522481b3b",
@@ -56,7 +59,8 @@
       "application": "nab",
       "benchmark": "644.nab_s",
       "compiler_role": "3-saturn-aware",
-      "worker_label": "worker2"
+      "worker_label": "worker2",
+      "cycle_protocol": "riscv-rdcycle-process-v1"
     },
     {
       "workload_id": "saturn-spec-82701a81e1c9cdb55d810501",
@@ -67,7 +71,8 @@
       "application": "mcf",
       "benchmark": "605.mcf_s",
       "compiler_role": "3-saturn-aware",
-      "worker_label": "worker1"
+      "worker_label": "worker1",
+      "cycle_protocol": "riscv-rdcycle-process-v1"
     },
     {
       "workload_id": "saturn-spec-d431a56c00e0627a0bce9e18",
@@ -78,7 +83,12 @@
       "application": "mcf",
       "benchmark": "605.mcf_s",
       "compiler_role": "2-generic-vector",
-      "worker_label": "worker1"
+      "worker_label": "worker1",
+      "cycle_protocol": "riscv-rdcycle-process-v1"
     }
+  ],
+  "cycle_protocols": [
+    "riscv-rdcycle-process-v1",
+    "riscv-rdcycle-process-v2"
   ]
 }

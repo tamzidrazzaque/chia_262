@@ -44,16 +44,20 @@ application timing or correctness results; details and raw-evidence hashes
 are in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md) and
 [`hardware_review/application-evaluation-20261204.json`](hardware_review/application-evaluation-20261204.json).
 
-The current `riscv-rdcycle-process-v1` helper reads `rdcycle` in a forked
-child before `execvp`, then in the parent after `waitpid`. Its interval
-includes launch, the unchanged benchmark invocation, OS scheduling and exit
-handling. The helper source has no explicit `fence` or compiler memory
-clobber around either CSR read. The generic-C kernel contracts use separate
-in-kernel ordered boundaries; do not treat those as proof that this process
-wrapper is ordered or that the two protocols are interchangeable. Before
-claiming workload-cycle improvements, validate CSR ordering and completion,
-1x/2x/4x scaling, and independent-boot repeatability. Report raw samples,
-correctness, excluded attempts, and whole-boot/simulation counters separately.
+The `riscv-rdcycle-process-v1` helper reads `rdcycle` in a forked child before
+`execvp`, then in the parent after `waitpid`; it has no explicit CSR ordering
+fence or compiler memory clobber. The SPEC lane now also has a v2 helper,
+[`cycle_exec_v2.c`](saturn_spec/cycle_exec_v2.c), which brackets both reads
+with `fence iorw,iorw` and a compiler memory clobber. Its interval still
+includes process launch, the unchanged benchmark invocation, OS scheduling,
+and exit/wait handling. V2 has passed local/QEMU functional checks, but no
+target timing validation yet. The generic-C kernel contracts use separate
+in-kernel boundaries; do not treat them as proof that either process wrapper
+is valid or that protocols are interchangeable. Before claiming application
+cycle improvements, validate v2 on target with completion controls and 1x,
+2x, and 4x work scaling, then repeat across independent boots. Report raw
+samples, correctness, excluded attempts, and whole-boot/simulation counters
+separately.
 The pinned Rocket source confirms `cycle` maps to its active core-cycle
 counter (the accepted `enableCommitLog` setting is false), so ordinary
 pipeline/vector wait cycles count. Firmware's runtime counter-inhibit state
@@ -171,6 +175,7 @@ newest live state and next-action ownership are in
 
 | Work package | State now | Next gate |
 |---|---|---|
+| Direct-strided entry-cost holdout | A fresh worker2 run completed three roles, four kernels, 20 rows per role, all correctness oracles, clean shutdown and idle postflight. At stride-176 N=24, entry=8 selected scalar code and measured 164.141 raw cycles/call vs parent 215.727; at N=48 entry=8 remained vector and measured 395.578 vs parent 384.883, while scalar was 309.133. Direct-store controls were within 1%. This one-boot result has `hardware_cycle_semantics_verified=false` and `performance_claim_allowed=false`; the separate worker1 sample panicked during guest shutdown and is excluded. Full values and hashes are in [`direct-strided-entry-holdout-v1-hardware-20261204.md`](hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.md). | First validate target cycle scaling 1x/2x/4x and completion boundaries; then run a fresh matched entry=16 N=24/N=48 test, since local GCC sensitivity predicts the N=48 scalar boundary at 16. Repeat a promising result across an independent boot/worker before selecting coefficients. |
 | Cross-mechanism composition | New source/evidence synthesis in [`composition-and-open-hypotheses-20261202.md`](hardware_review/composition-and-open-hypotheses-20261202.md). No calibrated resource-envelope model is implemented. | Review agent findings; prototype only after identifying a reachable compiler cost record and a mixed-resource test that distinguishes sum from overlap. Do not add full mechanism costs on top of existing records. |
 | DIV/REM structure | The issue + estimated-element vector-side parameter remains experimental. Two separate worker-2 target runs reused the exact v2 manifest/ten ELF hashes. All five N=8 roles passed correctness and counter scaling with 80 rows/role in each run, and the primary ranking reproduced (small u32 DIV: parent/e3 about 536 cycles/call vs e4/scalar about 163; small u64: parent about 536 vs e3/e4/scalar about 291). This is repeatability evidence for the tested ELFs and harness only; `rdcycle` semantics remain unverified. Both N=256 groups are partial, with different per-role counter-gate failures; no failed role contributes timing. See [`int-divrem-v2-target-pilot-20261202.md`](hardware_review/int-divrem-v2-target-pilot-20261202.md) and the sample-003 JSON. CHIA follow-up review confirmed the existing parameter already applies specifically to `TRUNC_DIV_EXPR`/`TRUNC_MOD_EXPR`; its unsigned-only category proposal is deferred because no signed/unsigned discriminating evidence supports the added split. | Do not repeat the completed N=8 matrix or adopt a global value. Use the repeated N=8 evidence for a distinct, held-out compiler decision; N=16 e32 element-cost 3/4 sensitivity is the current candidate, subject to exact ELF/QEMU and workload-duration gates. |
 | Reduction structure | The historical s31111 trace still has no reproduced fold-left body record, and independent source analysis advises against changing global `vec_to_scalar`. The fixed-N=8 reduction-cycle-v2 diagnostic now has two successful boots (worker2 sample001 and worker1 sample002), plus a separate earlier worker1 ext4-writeback panic. Both valid boots passed correctness and clean shutdown. Raw Saturn/scalar medians reproduced at 2.36x for `reduce_sum` and 1.78x for `scalar_transfer_sum`; one scalar-transfer raw trial was a large outlier and remains included. `rdcycle` semantics remain uncertified, so this is repeatability evidence, not a performance claim. Cost trace is VF2 / threshold8 (body3, prologue4, epilogue4, scalar iteration2), and code emits VL2 loads/adds plus `vredsum.vs`/`vmv.x.s`. The probe combines memory, arithmetic, reduction, extraction, and wrapper work. See [`reduction-cycle-v2-hardware-results-20261203.json`](hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json) and [`reduction-cycle-v2-worker1-sample002-20261203.json`](hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json). | Have CHIA assess the reproducible N=8 evidence together with the outlier and compiler cost trace. Then test a same-operation trip-count boundary with scalar, stock, and Saturn-generated code; require correctness, assembly attribution and order-balanced measurements before changing reduction/transfer costs. Do not map ratios directly into GCC units. |

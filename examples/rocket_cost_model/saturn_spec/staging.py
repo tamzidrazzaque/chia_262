@@ -18,7 +18,9 @@ from examples.rocket_cost_model.microbench.generic_c_lane_v1.adapter import (
     bind_native_manager_firesim_root,
 )
 
-CYCLE_PROTOCOL = 'riscv-rdcycle-process-v1'
+CYCLE_PROTOCOL_V1 = 'riscv-rdcycle-process-v1'
+CYCLE_PROTOCOL = 'riscv-rdcycle-process-v2'
+CYCLE_PROTOCOLS = (CYCLE_PROTOCOL_V1, CYCLE_PROTOCOL)
 LEGACY_PROTOCOL = 'busybox-time-posix-elapsed-v1'
 
 
@@ -80,7 +82,7 @@ def runner(m, identity):
                 'cat /proc/self/coredump_filter > "$RESULT/coredump-filter.txt"', 'set +e']
     stdin = shlex.quote(m['stdin']) if m['stdin'] is not None else '/dev/null'
     command = ['/bin/busybox', 'time', '-p', '-o', root + '/result/time.txt', *m['argv']]
-    if identity['protocol'] == CYCLE_PROTOCOL:
+    if identity['protocol'] in CYCLE_PROTOCOLS:
         command = ['/bin/busybox', 'time', '-p', '-o', root + '/result/time.txt',
                    root + '/cycle-exec', root + '/result/cycles.txt', '--', *m['argv']]
     if identity['phase'] == 'diagnostic' and identity.get('diagnostic_kind') == 'nab-repeat':
@@ -249,7 +251,7 @@ def verify_stage(directory):
         raise ValueError('stale or altered stage')
     m = verify(out / 'overlay/root/saturn-spec/bundle', p['identity']['bundle_sha256'], site['readelf'], site['objdump'])
     protocol = p['identity'].get('protocol')
-    if p['identity']['phase'] != 'diagnostic' and protocol not in (LEGACY_PROTOCOL, CYCLE_PROTOCOL):
+    if p['identity']['phase'] != 'diagnostic' and protocol not in (LEGACY_PROTOCOL, *CYCLE_PROTOCOLS):
         raise ValueError('unsupported performance measurement protocol')
     expected = {'role': m['role'], 'benchmark': m['benchmark'], 'input_id': m['input_id'],
                 'worker_id': site['worker_id'], 'agfi': AGFI, 'driver_sha256': DRIVER_SHA,
@@ -260,7 +262,7 @@ def verify_stage(directory):
         raise ValueError('NAB repeat requires the frozen NAB workload')
     if p['identity'].get('diagnostic_kind') == 'nab-repeat':
         verify_static_riscv64_elf(out / 'overlay/root/saturn-spec/nab-repeat')
-    if protocol == CYCLE_PROTOCOL:
+    if protocol in CYCLE_PROTOCOLS:
         wrapper = out / 'overlay/root/saturn-spec/cycle-exec'
         verify_static_riscv64_elf(wrapper)
         if p['identity'].get('cycle_wrapper_sha256') != sha(wrapper):

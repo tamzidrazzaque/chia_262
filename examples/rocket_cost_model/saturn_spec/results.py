@@ -7,11 +7,11 @@ import re
 
 from examples.rocket_cost_model.rvv_gate.validate import validate as validate_probe
 from .bundle import DRIVER_SHA, AGFI, read_json, regular_tree, sha
-from .staging import CYCLE_PROTOCOL, verify_stage
+from .staging import CYCLE_PROTOCOL, CYCLE_PROTOCOL_V1, CYCLE_PROTOCOLS, verify_stage
 from .output_validation import validate_output
 
 
-def parse_cycle_record(text, expected_status):
+def parse_cycle_record(text, expected_status, protocol=CYCLE_PROTOCOL_V1):
     """Validate the single-hart rdcycle interval emitted by cycle-exec."""
     fields = {}
     for line in text.splitlines():
@@ -22,8 +22,15 @@ def parse_cycle_record(text, expected_status):
             raise ValueError('duplicate target-cycle field')
         fields[key] = value
     required = {'schema', 'counter', 'scope', 'start', 'end', 'delta', 'command_status'}
-    if set(fields) != required or fields['schema'] != '1' or fields['counter'] != 'rdcycle' \
-            or fields['scope'] != 'single-hart elapsed cycles from pre-exec to post-waitpid':
+    if protocol == CYCLE_PROTOCOL:
+        required |= {'ordering'}
+    schema = '2' if protocol == CYCLE_PROTOCOL else '1'
+    scope = ('single-hart elapsed cycles from ordered pre-exec to ordered post-waitpid'
+             if protocol == CYCLE_PROTOCOL else
+             'single-hart elapsed cycles from pre-exec to post-waitpid')
+    if protocol not in CYCLE_PROTOCOLS or set(fields) != required or fields['schema'] != schema \
+            or fields['counter'] != 'rdcycle' or fields['scope'] != scope \
+            or (protocol == CYCLE_PROTOCOL and fields['ordering'] != 'fence-iorw-memory-clobber'):
         raise ValueError('unsupported target-cycle record')
     values = {}
     for key in ('start', 'end', 'delta', 'command_status'):
@@ -116,15 +123,17 @@ def collect(stage, image_path, completion_path, preflight_path, collected, desti
     if not all(math.isfinite(n) and n >= 0 for n in times.values()) or times['real'] <= 0:
         raise ValueError('nonpositive or nonfinite guest elapsed time')
     cycle_measurement = None
-    if p['identity']['protocol'] == CYCLE_PROTOCOL:
-        cycle_measurement = parse_cycle_record(text('cycles.txt'), int(text('job.status').strip()))
+    if p['identity']['protocol'] in CYCLE_PROTOCOLS:
+        cycle_measurement = parse_cycle_record(
+            text('cycles.txt'), int(text('job.status').strip()), p['identity']['protocol'])
     evidence = {'schema_version': 1, 'status': 'correct', 'backend': 'fpga',
                 'executable_sha256': actual_sha[0],
                 'identity': p['identity'], 'image_id': p['image_id'], 'probe': probe,
                 'output_validation': output_validation,
                 'target_guest_elapsed_seconds': times['real'], 'raw_posix_seconds': times,
                 'whole_boot_simulation_cycles': int(simulation[0]),
-                'timing_scope': 'guest process including startup and IO; cycles include boot',
+                'timing_scope': ('target cycle interval includes process launch, command execution, '
+                                 'kernel scheduling and exit/wait handling; whole-boot simulation cycles are separate'),
                 'collected_sha256': {n: sha(root / n) for n in sorted(regular_tree(root))},
                 'image_receipt_sha256': sha(image_path), 'completion_sha256': sha(completion_path)}
     if cycle_measurement is not None:

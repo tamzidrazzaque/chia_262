@@ -260,6 +260,28 @@ def test_parse_target_cycle_record():
     assert parsed['scope'] == 'single-hart elapsed cycles from pre-exec to post-waitpid'
 
 
+def test_parse_ordered_target_cycle_record_v2():
+    record = ('schema=2\ncounter=rdcycle\nordering=fence-iorw-memory-clobber\n'
+              'scope=single-hart elapsed cycles from ordered pre-exec to ordered post-waitpid\n'
+              'start=1000\nend=1250\ndelta=250\ncommand_status=0\n')
+    parsed = r.parse_cycle_record(record, 0, s.CYCLE_PROTOCOL)
+    assert parsed['delta'] == 250
+    assert parsed['scope'] == 'single-hart elapsed cycles from ordered pre-exec to ordered post-waitpid'
+
+
+@pytest.mark.parametrize('record', [
+    ('schema=2\ncounter=rdcycle\n'
+     'scope=single-hart elapsed cycles from ordered pre-exec to ordered post-waitpid\n'
+     'start=1000\nend=1250\ndelta=250\ncommand_status=0\n'),
+    ('schema=2\ncounter=rdcycle\nordering=fence-iorw-memory-clobber\n'
+     'scope=single-hart elapsed cycles from pre-exec to post-waitpid\n'
+     'start=1000\nend=1250\ndelta=250\ncommand_status=0\n'),
+])
+def test_reject_unordered_or_malformed_v2_cycle_record(record):
+    with pytest.raises(ValueError):
+        r.parse_cycle_record(record, 0, s.CYCLE_PROTOCOL)
+
+
 @pytest.mark.parametrize('record,status', [
     ('', 0),
     ('schema=1\ncounter=rdcycle\nscope=single-hart elapsed cycles from pre-exec to post-waitpid\n'
@@ -291,8 +313,8 @@ def test_collect_separates_invocation_cycles_from_whole_boot(staged, tmp_path):
         'probe.sha256': b.sha(out / 'overlay/root/saturn-spec/rvv-probe') + '  probe\n',
         'executable.sha256': b.sha(bundle / 'payload/program') + '  program\n',
         'time.txt': 'real 1.25\nuser 1.00\nsys 0.25\n',
-        'cycles.txt': ('schema=1\ncounter=rdcycle\n'
-                       'scope=single-hart elapsed cycles from pre-exec to post-waitpid\n'
+        'cycles.txt': ('schema=2\ncounter=rdcycle\nordering=fence-iorw-memory-clobber\n'
+                       'scope=single-hart elapsed cycles from ordered pre-exec to ordered post-waitpid\n'
                        'start=1000\nend=2250\ndelta=1250\ncommand_status=0\n'),
         'outputs/stdout.txt': 'answer fixture\n', 'outputs/stderr.txt': '',
         'outputs/s.txt': 'answer fixture\n',
@@ -358,8 +380,13 @@ def test_source_status_only_allows_named_runtime_installs():
     from examples.rocket_cost_model.saturn_spec.platform import validate_source_status, _spec_workload_names
     admitted = sorted(_spec_workload_names())[0]
     validate_source_status('?? deploy/workloads/' + admitted + '.json\n', 'sims/firesim')
+    consumed = 'saturn-generic-c-636d7a86c617a96d7fc3043c'
+    validate_source_status(
+        '?? deploy/workloads/' + consumed + '.json\n'
+        '?? deploy/workloads/' + consumed + '/README\n', 'sims/firesim')
     for status in [' M sim/src/main/scala/Changed.scala\n', '?? sim/new.scala\n',
                    '?? deploy/workloads/unknown.json\n',
+                   '?? deploy/workloads/saturn-generic-c-636d7a86c617a96d7fc3044.json\n',
                    '?? deploy/workloads/saturn-spec-' + 'a' * 24 + '.json\n',
                    '?? deploy/workloads/' + admitted + '/unexpected.py\n']:
         with pytest.raises(ValueError): validate_source_status(status, 'sims/firesim')
