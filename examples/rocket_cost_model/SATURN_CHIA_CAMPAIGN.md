@@ -149,14 +149,16 @@ patch hashes, requires GCC trace and codegen evidence, correctness status,
 selected baseline/candidate roles, and hash-verified cycle receipts. The model
 must assess the previous prediction as confirmed, refuted, or inconclusive and
 explain how that outcome motivates its next hypothesis. SPEC receipts retain
-their cycle-wrapper and workload identity checks. The generic TSVC C receipt
-path validates its role-selected cycle values and ELF hashes, clean status and
-shutdown, workload/image IDs, and timing scope. That schema does not expose an
-input ID, platform digest, or wrapper digest, so the follow-up packet cannot
-independently establish those finer identities. Missing fields are recorded as
-limitations rather than inferred. This remains proposal generation only: it
-does not apply patches, tune coefficients, build, or dispatch hardware, and is
-not an autonomous optimization loop.
+their cycle-wrapper and workload identity checks. Generic-C receipts may name
+one exact kernel, mode and trip count; the loader then recomputes median raw
+cycles per call from at least three unique, correctly gated rows, validates
+the post-timing oracle/checksum and exact role ELF, and compares the selected
+identity across baseline and candidate. A failed counter-scale gate or oracle
+cannot become performance feedback. The generic schema still does not expose
+input ID, platform digest, or wrapper digest, so those finer identities are
+recorded as limitations rather than inferred. This remains proposal
+generation only: it does not apply patches, tune coefficients, build, or
+dispatch hardware, and is not an autonomous optimization loop.
 
 One proposal-only model call has completed using the existing
 Python/Ray/CHIA environment and
@@ -195,6 +197,37 @@ requires an explicit `structural`, `numeric`, or `measurement-only` class and
 stores that class rather than hardcoding it. This is not a structural
 optimization or performance result. Do not repeat the proposed profile screen
 until its information gain beyond existing screens is made explicit.
+
+## Integrated proposal and evaluation feedback (Dec 4, 2026)
+
+CHIA first evaluated the N=8 DIV element=4 change against its parent. The
+hash-bound feedback record selects `u32_div_single`, small operands, N=8, and
+the exact parent/element4 ELFs. Its five-sample medians are 536.195 and 163.148
+raw target cycles per call. A second successful boot reproduced the main N=8
+ranking. CHIA assessed its prediction as inconclusive because `rdcycle`
+semantics are not certified and N=256 is incomplete; input-width and operand
+distribution effects also co-vary. Do not interpret the cycle ratio as a GCC
+cost-unit ratio or use it to set a global DIV coefficient.
+
+The follow-up proposed entry=8 on top of element=4 and requested a four-profile
+hardware factorial. The local factorial record shows the direct-strided
+combined ELF is byte-identical to entry-only and the DIV combined ELF is
+byte-identical to DIV-only; the reduction sentinel is unchanged. Since these
+mechanisms are evaluated in separate kernels, the existing hardware results
+already cover those exact executable variants. Repeating all four profiles
+would add no interaction evidence. Record this as a CHIA experiment-design
+correction: next proposals must list role ELF hashes and explain expected
+information gain before allocating hardware.
+
+The coordinator kept the integrated profile experimental and rejected a
+default promotion. The next candidate should hold DIV/REM fixed, use a new
+direct-strided source/trip boundary, and require a per-kernel GCC trace that
+predicts which coefficient values cross profitability. Reserve a separate
+stride or trip count as held-out validation. The second direct-entry attempt
+panicked in Linux before workload entry; preserve it as a boot failure, not a
+candidate-performance failure. This is one evidence-bound proposal/feedback
+cycle, but not yet an implemented, held-out hardware-confirmed improvement or
+an autonomous optimization loop.
 
 ## Direct-strided repeat feedback (Dec 3, 2026)
 

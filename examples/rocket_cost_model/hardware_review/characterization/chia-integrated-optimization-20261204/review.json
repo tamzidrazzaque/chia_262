@@ -1,0 +1,43 @@
+{
+  "schema": "saturn-chia-integrated-proposal-review-v1",
+  "status": "proposal-reviewed-next-experiment-narrowed",
+  "proposal_ids": [
+    "saturn-proposal-20261204t072345z-9feb85bf",
+    "saturn-proposal-20261204t073559z-f3ea9b6f"
+  ],
+  "proposal_sha256": {
+    "saturn-proposal-20261204t072345z-9feb85bf": "3294a94b0b23f3e74b35a3aaac65cff74d67565ac860b09d2389949cb220db7f",
+    "saturn-proposal-20261204t073559z-f3ea9b6f": "74c82a973f9db1e20b09d57e57717b868c4cd44140db85af95b7285461b350ef"
+  },
+  "evidence": {
+    "integrated_local_factorial_sha256": "d6c1eb893b1e252c5f5376d3c5f62bfb25d0aa7f9aa44a59156d831f8d69467b",
+    "entry_hardware_sha256": "2c8b9f05a88d8607ae545516b69a3c1c283180ec128ab3fc2d6fbdcc5ea9ab64",
+    "divrem_feedback_sha256": "bdad39681bd10864ea1d020baa907e68b46c465932eb60abb9574af92f99a51b",
+    "divrem_hardware_summary_sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+    "entry_boot_panic_sha256": "d3fe56056e06910528d9a0dedf9bd0e7f4d819f9c294ea08dff946539eb41deb"
+  },
+  "findings": [
+    "DIV element=4 changes the selected N=8 u32 DIV loop from vector to scalar; tested output is correct and two successful boots reproduced selected rankings, but rdcycle semantics remain uncertified and N=256 is incomplete.",
+    "The integrated local factorial's direct-strided ELF equals entry-only, its DIV ELF equals DIV-only, and its reduction sentinel is unchanged.",
+    "Repeating four hardware profiles over separate kernels would duplicate exact ELF measurements and cannot establish within-loop interaction.",
+    "The second entry-cost attempt panicked before workload entry and contributes no candidate timing evidence."
+  ],
+  "decision": {
+    "profile_status": "experimental-not-default",
+    "next_candidate": "direct-strided entry-cost boundary on a new N=24/N=48 source set with DIV/REM frozen",
+    "held_out": "reserve a distinct stride/trip combination before coefficient selection",
+    "hardware_gate": "fresh source-bound worker preflight; distinct correct ELF; bounded target cycles; preserve raw cycles and counter-scale status",
+    "claims_not_allowed": [
+      "integrated hardware interaction",
+      "confirmed performance improvement",
+      "mapping target cycles to GCC cost units",
+      "generalization from the current N=8 or N=8/16 corpus"
+    ]
+  },
+  "review_limits": [
+    "Counter semantics are not certified.",
+    "The local factorial consists of separate kernel executables, not a mixed-operation loop.",
+    "The exact direct-strided entry result is one successful hot-cache boot.",
+    "No compiler candidate has yet completed a held-out target evaluation."
+  ]
+}

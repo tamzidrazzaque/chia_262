@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t072345z-9feb85bf",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-04T07:23:45.198744Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "A bounded increase in the Saturn integer DIV element cost should steer the existing N=8 unsigned division kernels toward the faster scalar choice. The integrated local profile reproduces the isolated division code-generation effect [0], and successful N=8 target runs reproduce the scalar-versus-vector ranking [2].",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-v2-local-validation-20261204.json",
+        "revision": "sha256:d6c1eb893b1e252c5f5376d3c5f62bfb25d0aa7f9aa44a59156d831f8d69467b",
+        "observation": "A matched four-cell local factorial (parent, entry8, DIV element4, integrated) is locally correct. Each coefficient changes its intended workload; integrated reproduces the two separate codegen effects, while reduction sentinel ELF is unchanged.",
+        "uncertainty": "QEMU establishes tested functional correctness only; no target performance or coefficient interaction is measured."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+        "revision": "sha256:a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+        "observation": "Repeated successful N8 runs reproduce selected scalar-versus-vector DIV/REM rankings for exact role ELFs; N256 role-level counter-scale failures are excluded.",
+        "uncertainty": "Operand distributions co-vary; counter semantics remain uncertified; incomplete N256 cannot calibrate a universal element cost."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate does not change the expected N=8 division profitability decision or generated code.",
+      "The affected candidate code fails the existing correctness oracle.",
+      "A valid matched comparison reverses the reported N=8 raw-cycle ranking."
+    ],
+    "known_limits": [
+      "The local factorial establishes tested correctness and code-generation separation, not target performance or an interaction result [0].",
+      "Counter semantics remain uncertified, operand distributions co-vary, and the N=256 timing matrix is incomplete [2].",
+      "The candidate is a GCC cost sensitivity value, not a conversion from target cycles."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Select one bounded integer DIV element-cost candidate for the fixed Saturn model and assess its profitability decisions on the supplied division kernels.",
+    "scope": [
+      "Fixed GCC revision, Saturn target, ISA, flags, and existing workloads",
+      "Integer DIV costing; direct-strided and indexed memory remain separate"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare the neutral parent with the division-only candidate using identical sources and inputs.",
+      "Keep the integer DIV issue term at 1 and all memory terms fixed.",
+      "Use the unchanged reduction sentinel and the supplied integrated local profile to check for unintended code-generation effects [0]."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 0,
+        "candidate": 4,
+        "justification": "This fixed candidate changes the intended local code generation [0]; repeated valid N=8 results favor scalar choices for selected DIV cases, while incomplete N=256 results prevent a universal claim [2]."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "Selected N=8 unsigned DIV kernels switch to scalar code; the reduction sentinel remains unchanged.",
+    "cost_records": [
+      "Integer DIV records gain the candidate element term using GCC's estimated element count, without assuming a runtime active VL.",
+      "Memory cost records remain fixed."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Raise the profitability threshold for the affected short integer DIV loops; no decision is predicted for all N=256 cases."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new four-cell local result isolates the division candidate's code-generation effect from the direct-strided candidate, but provides only functional validation [0]. Repeated N=8 target results support the proposed direction; uncertified counter semantics and partial N=256 coverage keep the claim limited to the observed short-loop contrast [2].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-v2-local-validation-20261204.json\", \"sha256\": \"d6c1eb893b1e252c5f5376d3c5f62bfb25d0aa7f9aa44a59156d831f8d69467b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-hardware-20261204.json\", \"sha256\": \"2c8b9f05a88d8607ae545516b69a3c1c283180ec128ab3fc2d6fbdcc5ea9ab64\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s114-bounded-hardware-correctness-20261203.json\", \"sha256\": \"688a89eaffb1e290cc9dd357c99138a98ed048da513d6df458b0433e021b69c9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s114-bounded-assembly-comparison-20261204.json\", \"sha256\": \"5de201bcf14d6ca7b6c7755da52d5e225e7b7723b4e2dec434d20dcd137316cf\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s114-tail-sweep-v3-hardware-20261204.json\", \"sha256\": \"30b83e372e35f50b624ac6765b3f170abf05bb0e64ffe1b05bc2960623862673\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-integrated-feedback-20261204/saturn-proposal-20261204t060519z-a4c424a4.json\", \"sha256\": \"93c31db6b9711ee34bd3660e28e62162d679c6d390a18a1070824d27aa69624f\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-integrated-structural-feedback-20261204.json\", \"manifest_sha256\": \"b88655bfe41bb20f4405b3dba0b48bd0484336d8c2489ddc16ddde3ade3cc84a\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

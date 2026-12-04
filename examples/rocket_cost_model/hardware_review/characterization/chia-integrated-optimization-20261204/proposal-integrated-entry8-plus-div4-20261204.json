@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t073559z-f3ea9b6f",
+  "parent_proposal_id": "saturn-proposal-20261204t072345z-9feb85bf",
+  "created_at": "2026-12-04T07:35:59.104806Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Adding a bounded direct-strided entry charge to the division candidate will steer the existing N=8/16 direct-strided cases toward their observed faster scalar paths while retaining the N=32 vector paths [0,1].",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-v2-local-validation-20261204.json",
+        "revision": "sha256:d6c1eb893b1e252c5f5376d3c5f62bfb25d0aa7f9aa44a59156d831f8d69467b",
+        "observation": "A matched four-cell local factorial (parent, entry8, DIV element4, integrated) is locally correct. Each coefficient changes its intended workload; integrated reproduces the two separate codegen effects, while reduction sentinel ELF is unchanged.",
+        "uncertainty": "QEMU establishes tested functional correctness only; no target performance or coefficient interaction is measured."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-hardware-20261204.json",
+        "revision": "sha256:2c8b9f05a88d8607ae545516b69a3c1c283180ec128ab3fc2d6fbdcc5ea9ab64",
+        "observation": "One successful Saturn boot: entry8 scalarizes short N8/N16 cases and retains N32 vector cases; correctness passed for all roles and raw cycles favor scalar on short cases.",
+        "uncertainty": "Single exploratory boot, hot-cache microkernels, cycle-counter semantics remain uncertified. A separate second attempt panicked before workload entry and supplied no role data."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+        "revision": "sha256:a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+        "observation": "Repeated successful N8 runs reproduce selected scalar-versus-vector DIV/REM rankings for exact role ELFs; N256 role-level counter-scale failures are excluded.",
+        "uncertainty": "Operand distributions co-vary; counter semantics remain uncertified; incomplete N256 cannot calibrate a universal element cost."
+      }
+    ],
+    "falsification_conditions": [
+      "The integrated candidate fails the existing correctness oracle or does not reproduce the predicted direct-strided code-generation decisions.",
+      "An accepted matched target repeat does not retain the short-case raw-cycle advantage over the division-only control.",
+      "An existing N=32 direct-strided case scalarizes or shows a material raw-cycle regression.",
+      "The integrated candidate changes the selected division code generation relative to the division-only control."
+    ],
+    "known_limits": [
+      "The direct-strided target result comes from one successful exploratory boot on hot-cache microkernels; rdcycle semantics remain uncertified [1].",
+      "The local four-cell comparison establishes tested correctness and code-generation separation, not target performance or an interaction result [0].",
+      "The supplied workloads do not isolate a within-loop interaction between division and direct-strided access. Indexed memory has separate costing and supplies no evidence for this charge."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Evaluate the direct-strided entry candidate on top of the selected division candidate using the existing workloads and fixed target.",
+    "scope": [
+      "Supported direct-strided loads and stores in the fixed Saturn GCC configuration",
+      "Existing N=8/16/32 direct-strided cases and division controls"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare four matched profiles: neutral parent, division-only, direct-strided-only, and integrated. Hold sources, inputs, flags, target, and all other costs fixed.",
+      "Use parent versus direct-strided-only and division-only versus integrated to estimate the entry charge's main effect and any dependence on the division setting; use parent versus division-only and direct-strided-only versus integrated for the division effect.",
+      "Check vectorizer dumps, assembly, correctness, and raw target cycles for every role. Keep indexed-memory records separate."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-entry-cost",
+        "baseline": 0,
+        "candidate": 8,
+        "justification": "This value reaches the existing short-loop profitability decision while retaining N=32 vector code locally [0]; one exploratory target boot favors the resulting N=8/16 scalar paths [1]."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The integrated profile scalarizes the existing short direct-strided cases selected by the direct-strided-only profile, retains N=32 vector cases, and preserves the division-only code generation [0].",
+    "cost_records": [
+      "Supported direct-strided accesses receive the candidate one-time prologue charge.",
+      "Division and indexed-memory cost records remain fixed."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Raise the profitability threshold for affected short direct-strided loops; retain the observed N=32 vector decisions."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The direct-strided candidate has a reachable GCC decision and a matching, though exploratory, target-result contrast [0,1]. Testing it alongside the division candidate advances the locally validated integrated profile while the four controls separate each candidate's effect and expose any interaction visible in the existing workloads [0,2].",
+      "feedback": "Prior evaluation sha256: bdad39681bd10864ea1d020baa907e68b46c465932eb60abb9574af92f99a51b; prediction assessed inconclusive: The evaluation confirms the predicted N=8 scalar code generation and correctness: small u32_div_single changed from vector to scalar, and its reported raw cycles fell from 536.1953125 to 163.1484375. The performance claim remains exploratory because rdcycle semantics are uncertified and the N=256 matrix is incomplete [2]. The new four-cell local result shows that the division and direct-strided candidates retain their separate code-generation effects when combined, with tested QEMU correctness; it measures no target performance or interaction [0].",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

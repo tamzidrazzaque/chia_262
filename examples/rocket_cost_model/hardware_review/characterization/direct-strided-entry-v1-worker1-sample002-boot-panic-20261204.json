@@ -1,0 +1,68 @@
+{
+  "schema": "saturn-generic-c-boot-failure-v1",
+  "workload_id": "direct-strided-entry-v1",
+  "sample": 2,
+  "outcome": "linux-boot-panic-before-workload-entry",
+  "platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "vlen_bits": 256,
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8"
+  },
+  "experiment": {
+    "image_id": "aa53f0081401062ec37b07bd9432663d90fb0e9c8799d5e1ecbac6d469846567",
+    "plan_sha256": "03650ddb062c496efc9e0af41cf2845b5ed6ebeba2e1e1b56dc61823db964fc2",
+    "image_receipt_sha256": "fa2331f026aded32f130857fd8620e7be49be1b8c8ef85502734a2b6727837f2",
+    "rootfs_sha256": "62ab43087cece2a010a678abd81bfdcd64c726ac1132d5f2975e3a61485bb473",
+    "role_elf_sha256": {
+      "scalar": "596498c93ef04556ef202866598c7424c26ab887766b39eaccd808df78c218b9",
+      "stock": "defb4f8f7ed3291b26ef4864a208b7881f3f3a18f6d126fc79de664c852e59df",
+      "parent": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+      "entry2": "b608e5c25504d1b852747dac14569e20b2b9de58286c9fc747d5c376f343c94b",
+      "entry4": "b0ed520c72b8b0cb4d18b27a346fbec994617d6a8aa0de52c7d50c3150602c3d",
+      "entry8": "8e846c8ba1c0316ee655ee8566be488f78dda223bef042ca441b4ee39581e2b"
+    }
+  },
+  "failure": {
+    "guest_uptime_seconds": 0.657296,
+    "init_stage": "S10mdev",
+    "process": "mdev",
+    "trap": {
+      "cause": 2,
+      "epc": "0xffffffff80060004",
+      "symbol": "do_raw_spin_unlock+0x88/0x11e",
+      "badaddr": "0x00000000000f0007",
+      "status": "0x0000000200000120",
+      "instruction_bytes_reported": "0007 000f"
+    },
+    "kernel_call_trace": ["do_raw_spin_unlock", "walk_component", "link_path_walk", "path_openat", "do_filp_open", "do_sys_openat2", "__riscv_sys_openat", "do_trap_ecall_u", "ret_from_exception"],
+    "panic": "Fatal exception in interrupt",
+    "workload_runner_entered": false,
+    "role_started": false,
+    "target_cycle_rows": 0
+  },
+  "cleanup": {
+    "manager_wrapper_returncode": 0,
+    "wrapper_returncode_means_benchmark_success": false,
+    "exact_driver_stopped_by_reviewed_cleanup": true,
+    "worker_idle_postflight": true,
+    "postflight_platform_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+    "postflight_checked_at_utc": "2026-12-04T06:56:21Z",
+    "free_bytes": 8364023808,
+    "reservation_held": false
+  },
+  "raw_private_evidence": {
+    "uart_sha256": "2881ddb9acba169c02c1741af302bc2f13ee197c3b95227d39a156cf839adf3e",
+    "local_private_copy": "scratch:current-checkpoint-20261204/direct-strided-entry-v1-worker1-sample002-uart.raw"
+  },
+  "interpretation": {
+    "performance_data": false,
+    "root_cause_known": false,
+    "does_not_establish": [
+      "A direct-strided workload failure",
+      "A cost-model effect",
+      "A worker-specific reliability issue",
+      "An explanation for s114 or s2102 simulator timeouts"
+    ]
+  }
+}

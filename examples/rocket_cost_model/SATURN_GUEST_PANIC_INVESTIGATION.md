@@ -9,6 +9,79 @@ guest boot failures from compiler-workload outcomes. Raw UART, manager logs,
 images and task receipts stay private on the manager/scratch; only sanitized
 findings and hashes belong here.
 
+## December 4 boot failure and s114 correctness discriminator
+
+### Current s114 cause assessment
+
+The failure is associated with the GCC-generated vector loop becoming
+reachable at N=64, but no single instruction or operation class has been
+isolated. The exact source bounds are `0 <= j < i`: stores to `aa[i][j]` are
+strictly below the diagonal and loads from `aa[j][i]` are strictly above it.
+The two address sets are disjoint in one iteration. A loop-carried
+store-to-later-load equality would require both `i > j` and `j > i`, so the
+source-level C loop has no such dependence. This static fact does not show
+that GCC recognizes the separation or that transformed code preserves it.
+
+The earlier explicit sequence-isolation target test passed all six cases:
+strided copy, contiguous copy, dual load without FP, contiguous FP add,
+combined in-place matched, and combined in-place. The later long-stride/tail
+test passed eight full-array checks at outer counts 40–47 using
+`vlse32.v`, `vle32.v`, `vfadd.vv`, and `vse32.v`. Thus a strided load, FP add,
+store, tested combined sequence, or those tail lengths alone were not
+sufficient to reproduce the failure in the tested explicit kernels. Those
+controls do not reproduce the exact GCC address scheduling, runtime
+versioning, register allocation, or repeated outer-loop state. They do not
+explain the earlier s114/s2102 simulator timeouts.
+
+The next useful discriminator is local and compiler-focused: audit the exact
+N=64 GCC vectorizer dump for runtime alias checks and the selected body range;
+then compare the complete issue3 dataflow against the scalarized issue4 ELF
+and the explicit control. A new hardware test is not justified until this
+audit identifies one concrete differing instruction/dataflow hypothesis.
+
+A second `direct-strided-entry-v1` attempt on worker1 panicked in Linux before
+the guest runner entered. The failure occurred at guest uptime 0.657296 s in
+`S10mdev`, process `mdev`, with cause 2, EPC `ffffffff80060004`
+(`do_raw_spin_unlock+0x88/0x11e`), badaddr `0x00000000000f0007`, and status
+`0x0000000200000120`. The trace passes through `walk_component`,
+`link_path_walk`, and `path_openat`. No benchmark ELF started and there are no
+correctness or target-cycle rows. The exact private UART is retained with
+SHA-256 `2881ddb9acba169c02c1741af302bc2f13ee197c3b95227d39a156cf839adf3e`;
+the sanitized attempt record is
+[`direct-strided-entry-v1-worker1-sample002-boot-panic-20261204.json`](hardware_review/characterization/direct-strided-entry-v1-worker1-sample002-boot-panic-20261204.json).
+The wrapper returned 0 after the reviewed exact-driver cleanup; that is not a
+successful benchmark status.
+
+In parallel, worker2 completed the explicit-RVV s114 DIM256/stride1024
+correctness sweep for inner counts 40–47. The exact instruction sequence was
+`vlse32.v`, `vle32.v`, `vfadd.vv`, `vse32.v`; all eight cases matched the full
+array oracle, and the guest shut down cleanly. The record is
+[`s114-tail-sweep-v3-hardware-20261204.json`](hardware_review/characterization/s114-tail-sweep-v3-hardware-20261204.json).
+It is a correctness diagnostic with zero timing rows. Combined with the
+previous six explicit-RVV sequence cases, this weakens the claim that those
+operations in isolation or a simple long-stride partial tail are sufficient
+to reproduce the bounded GCC mismatch. It does not test GCC's exact N64 loop,
+including its loop guard, register allocation, alias context, repeated
+in-place updates, and surrounding scalar paths.
+
+The bounded GCC hardware result remains the key correctness failure:
+scalar and Saturn issue4 (which scalarizes) match the oracle at N16/32/64;
+stock vector output differs at all tested sizes; Saturn issue3 agrees at
+N16/32 but fails and varies at N64, where its vector body becomes reachable.
+All cycle data from that batch are invalidated by cross-role correctness
+failure. This associates the failure with the generated vector path but does
+not identify whether a particular memory operation, FP add, dependency,
+vector register lifetime, compiler assumption, or hardware behavior is at
+fault.
+
+The next bounded engineering step is local and read-only: compare complete
+issue3 N64 and issue4 scalar functions against the explicit diagnostic. Inspect
+AVL/VTYPE, vector loop bounds, address increments, register defs/uses across
+load/add/store, alias/dependence assumptions, and scalar prefix/fallback/tail.
+Do not dispatch another diagnostic unless this comparison produces a concrete
+falsifiable instruction-level distinction. This evidence does not explain the
+historical multi-hour TSVC timeouts.
+
 ## December 3 recovery: VLS sample-1 panic at a second kernel site
 
 The previously staged r5 arithmetic VLS pair was dispatched once on worker 2;

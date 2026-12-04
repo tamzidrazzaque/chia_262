@@ -17,6 +17,7 @@ import math
 import os
 from pathlib import Path
 import re
+import statistics
 import tempfile
 from typing import Any
 import uuid
@@ -353,24 +354,42 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
     if not isinstance(delta['summary'], str) or not delta['summary'].strip():
         raise ValueError('prior evaluation codegen delta summary is required')
     correctness = packet['correctness']
-    if not isinstance(correctness, dict) or set(correctness) != {'status', 'reference_output_sha256'} \
-            or correctness['status'] != 'passed' \
-            or not isinstance(correctness['reference_output_sha256'], str) \
-            or re.fullmatch(r'[a-f0-9]{64}', correctness['reference_output_sha256']) is None:
+    correctness_fields = set(correctness) if isinstance(correctness, dict) else set()
+    if (correctness_fields == {'status', 'reference_output_sha256'}
+            and correctness.get('status') == 'passed'
+            and isinstance(correctness.get('reference_output_sha256'), str)
+            and re.fullmatch(r'[a-f0-9]{64}', correctness['reference_output_sha256'])):
+        pass
+    elif (correctness_fields == {'status', 'oracle_checksum'}
+            and correctness.get('status') == 'passed'
+            and isinstance(correctness.get('oracle_checksum'), str)
+            and re.fullmatch(r'[a-fA-F0-9]{1,16}', correctness['oracle_checksum'])):
+        # Generic per-kernel receipts below must bind this checksum to both
+        # selected roles. This avoids pretending a correctness transcript is
+        # a byte hash of a reference output file.
+        pass
+    else:
         raise ValueError('prior evaluation correctness evidence is invalid')
     cycles = packet['cycles']
     base_cycle_fields = {
             'candidate_cycles', 'baseline_cycles', 'candidate_receipt_sha256',
             'baseline_receipt_sha256', 'candidate_receipt_path', 'baseline_receipt_path',
             'candidate_role', 'baseline_role'}
-    if not isinstance(cycles, dict) or set(cycles) not in (
-            base_cycle_fields, base_cycle_fields | {'trip_count'},
-            base_cycle_fields | {'kernel'}) \
+    allowed_cycle_fields = (
+        base_cycle_fields,
+        base_cycle_fields | {'trip_count'},
+        base_cycle_fields | {'kernel'},
+        base_cycle_fields | {'kernel', 'mode'},
+        base_cycle_fields | {'kernel', 'mode', 'trip_count'},
+    )
+    if not isinstance(cycles, dict) or set(cycles) not in allowed_cycle_fields \
             or any(type(cycles[key]) not in (int, float) or not math.isfinite(cycles[key])
                    or cycles[key] <= 0 for key in ('candidate_cycles', 'baseline_cycles')) \
             or ('trip_count' in cycles and
                 (type(cycles['trip_count']) is not int or cycles['trip_count'] <= 0)):
         raise ValueError('prior evaluation requires measured candidate and baseline cycle receipts')
+    if 'oracle_checksum' in correctness and not {'kernel', 'mode'} <= set(cycles):
+        raise ValueError('oracle checksum feedback requires a selected generic kernel and mode')
     if any(not isinstance(cycles[key], str) or not cycles[key] for key in
            ('candidate_role', 'baseline_role')):
         raise ValueError('prior evaluation requires exact baseline and candidate role selectors')
@@ -510,7 +529,32 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
                 raise ValueError(f'{role} generic receipt lacks clean correctness and shutdown')
             target = receipt.get('target_cycles', {}).get(role_selector)
             elf_hash = receipt.get('variant_elf_sha256', {}).get(role_selector)
-            if not isinstance(target, dict) or type(target.get('raw_cycles')) is not int \
+            if not isinstance(target, dict):
+                raise ValueError(f'{role} generic receipt lacks the selected role')
+            if 'kernel' in cycles:
+                if not isinstance(cycles.get('mode'), str) or not cycles['mode']:
+                    raise ValueError('generic kernel feedback requires an exact mode selector')
+                scale = target.get('counter_scale', {})
+                rows = [row for row in target.get('rows', [])
+                        if isinstance(row, dict) and row.get('kernel') == cycles['kernel']
+                        and row.get('mode') == cycles['mode']]
+                if (target.get('timing_valid') is not True or target.get('post_oracle') is not True
+                        or scale.get('status') != 'pass' or len(rows) < 3
+                        or any(type(row.get('raw_cycles')) is not int or row['raw_cycles'] <= 0
+                               or type(row.get('calls')) is not int or row['calls'] <= 0
+                               or type(row.get('sample')) is not int for row in rows)
+                        or len({row['sample'] for row in rows}) != len(rows)):
+                    raise ValueError(f'{role} generic selected kernel lacks valid repeated target rows')
+                if 'trip_count' in cycles and target.get('trip_count') != cycles['trip_count']:
+                    raise ValueError(f'{role} generic receipt trip count differs from evaluation packet')
+                if ('oracle_checksum' in packet['correctness']
+                        and target.get('mode_checksums', {}).get(cycles['mode'])
+                        != packet['correctness']['oracle_checksum']):
+                    raise ValueError(f'{role} generic selected kernel does not match the oracle checksum')
+                selected_cycles = statistics.median(row['raw_cycles'] / row['calls'] for row in rows)
+                if selected_cycles != cycles[role + '_cycles']:
+                    raise ValueError(f'{role} generic selected kernel cycles differ from evaluation packet')
+            elif type(target.get('raw_cycles')) is not int \
                     or target['raw_cycles'] != cycles[role + '_cycles']:
                 raise ValueError(f'{role} generic receipt cycles differ from evaluation packet')
             expected_elf = packet['codegen_delta']['candidate_elf_sha256' if role == 'candidate'
@@ -525,7 +569,10 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
             receipts[role] = {'receipt': receipt, 'identity': {
                 'workload': receipt['workload_id'], 'platform_sha256': receipt['image_id'],
                 'worker_id': receipt.get('worker_id'),
-                'protocol': receipt['timing_scope'], 'role': role_selector}}
+                'protocol': receipt['timing_scope'], 'role': role_selector,
+                **({'kernel': cycles['kernel'], 'mode': cycles['mode'],
+                    'trip_count': cycles.get('trip_count')}
+                   if 'kernel' in cycles else {})}}
         elif receipt.get('schema') == 'saturn-reduction-cycle-v2-hardware-results-v1':
             if 'kernel' not in cycles:
                 raise ValueError('reduction evaluation requires an exact kernel selector')
@@ -593,7 +640,7 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
                   'platform_sha256', 'worker_id', 'phase', 'protocol', 'cycle_wrapper_sha256',
                   'image_id', 'configuration', 'vlen_bits', 'dlen_bits', 'driver_sha256',
                   'metric', 'calls_per_sample', 'trials_per_trip_count', 'trip_counts',
-                  'repeat_scope'):
+                  'repeat_scope', 'kernel', 'mode', 'trip_count'):
         if field in baseline_identity or field in candidate_identity:
             if baseline_identity.get(field) != candidate_identity.get(field):
                 raise ValueError(f'paired receipts differ in {field}')

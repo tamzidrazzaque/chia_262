@@ -10,52 +10,49 @@ actions belong in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
 
 ### Current execution state (Dec 4, 2026; see the latest coordination checkpoint)
 
-This is the authoritative live status; later dated sections preserve older
-milestone snapshots and should be read as historical where they disagree.
+The latest live status is in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
+The integrated v2 profile (direct-strided entry=8 plus DIV/REM element=4) is
+locally correct and remains experimental, not default. Its local four-cell
+factorial shows the two terms affect separate benchmark ELFs: the combined
+ELF equals entry-only for the memory kernel and DIV-only for the arithmetic
+kernel; the reduction sentinel is unchanged. That is evidence of composition,
+not a cross-mechanism interaction. Existing target records already cover
+these exact component ELFs, so a four-arm repeated hardware factorial would
+duplicate measurements without testing interaction. The useful next step is
+a distinct held-out source/trip boundary, locally screened with cost traces,
+codegen and QEMU before deciding which unique ELF merits target time.
 
-New hardware work on the fixed accepted target provides two additional
-decision points. First, the direct-strided-entry=8 candidate passed all
-correctness rows and, in one boot with five samples per case, reduced raw
-median cycles/call by 59–67% against the vector parent on six N=8/16 cases;
-it was neutral at N=32. The candidate was chosen from the same short-trip
-corpus, so this is promising in-sample evidence, not held-out confirmation.
-`rdcycle` semantics remain uncertified. Second, the s114 tail diagnostic
-passed at DIM64/256-byte stride for counts 56–63, while the earlier full-vector
-sequence passed at DIM256/1024-byte stride. Their untested intersection—partial
-tails at stride 1024—remains the shortest useful correctness discriminator.
-Neither result explains the prior multi-hour TSVC timeout.
+CHIA's new per-kernel feedback loader now accepts hash-bound generic-C samples
+only when the target timing gate, post-timing oracle, checksum, role ELF and
+repeated rows agree. Its element=4 evaluation remains exploratory: two boots
+reproduce selected N=8 rankings, but counter semantics are uncertified and
+N=256 is incomplete. CHIA's next integrated proposal recommends a repeated
+four-profile comparison; review found that comparison redundant given the
+ELF identities above. Feed this failed experiment-design assumption back to
+CHIA, then use a new held-out memory boundary (N=24/48 at distinct access
+distances) with DIV/REM frozen. Keep raw cycles primary and do not convert
+them to GCC units.
 
-The follow-up s114 discriminator now tests the missing interaction directly:
-DIM256, 1024-byte strided load, and inner counts 40–47. Its explicit-RVV
-sequence passes the full-array oracle under QEMU VLEN128 and VLEN256. This
-does not close the Saturn correctness question. The fixed hardware bundle is
-locally validated and awaits manager source update and fresh per-worker
-preflight. Earlier stride256 tail and stride1024 full-vector results remain
-separate evidence; none explains the old timeout.
+The bounded GCC s114 vector role still fails its oracle at N=64; scalarized
+issue4 passes. Explicit target controls for the tested strided/contiguous
+loads, FP add, and store sequence pass, including an outer-count sweep over
+40–47 at 1024-byte stride. This does not reproduce the exact GCC loop's
+address scheduling, alias context, register lifetimes, or repeated outer-loop
+state. No failing instruction is isolated, and these findings do not explain
+the prior TSVC timeouts. Keep the next analysis local: verify address-set
+disjointness under the exact `j < i` bounds and compare instruction dataflow
+around the N=64 vector loop. Do not schedule another target debug without a
+new, falsifiable distinction.
 
-A local four-cell factorial profile now composes direct-strided-entry 0/8 and
-DIV/REM-element 0/4. The direct-strided and DIV/REM kernels each respond only
-to their matching parameter; the integrated profile reproduces those
-mechanism-specific ELFs exactly, and a reduction sentinel remains byte
-identical across all four cells. QEMU correctness passes. This verifies local
-parameter independence and creates an integrated experimental candidate,
-not an interaction result or global model recommendation. The reduction
-mechanism remains an independent target-backed result and has no new
-coefficient in this profile. Exact hardware and local validation identities
-are in the newest [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md) entry.
-
-CHIA received the direct-entry target result together with its local trace,
-DIV/REM, and reduction evidence. It generated a bounded numeric proposal to
-test entry=8 on a new held-out source/trip/stride set. This is a substantive
-proposal informed by the first target result, but it does not yet integrate
-DIV/REM or reduction. Continue with that proposed holdout, challenge the
-coefficient against the factorial profile, and use the results in a new
-evidence-informed follow-up. Keep the composite profile experimental.
-
-Both workers completed their prior jobs and had idle postflight; a manager
-process scan found no active FireSim task at 06:06 UTC. Obtain fresh formal
-worker preflights before any new stage/dispatch. Preserve the accepted
+The 07:45 UTC manager scan found no active FireSim process. The latest worker
+postflights report both workers idle, but the formal preflights are expired;
+obtain fresh source-bound receipts before any task. Worker1 had 8.36 GB and
+worker2 12.28 GB free at their last postflights. Preserve the accepted
 AGFI/driver/compiler/base and stop on any protected-build request.
+
+The table below preserves per-work-package snapshots from earlier stages; the
+newest live state and next-action ownership are in
+[`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
 
 | Work package | State now | Next gate |
 |---|---|---|

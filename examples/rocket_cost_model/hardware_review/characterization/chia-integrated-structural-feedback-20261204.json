@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-v2-local-validation-20261204.json",
+      "sha256": "d6c1eb893b1e252c5f5376d3c5f62bfb25d0aa7f9aa44a59156d831f8d69467b",
+      "kind": "compiler-dump",
+      "observation": "A matched four-cell local factorial (parent, entry8, DIV element4, integrated) is locally correct. Each coefficient changes its intended workload; integrated reproduces the two separate codegen effects, while reduction sentinel ELF is unchanged.",
+      "uncertainty": "QEMU establishes tested functional correctness only; no target performance or coefficient interaction is measured."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-hardware-20261204.json",
+      "sha256": "2c8b9f05a88d8607ae545516b69a3c1c283180ec128ab3fc2d6fbdcc5ea9ab64",
+      "kind": "hardware-result",
+      "observation": "One successful Saturn boot: entry8 scalarizes short N8/N16 cases and retains N32 vector cases; correctness passed for all roles and raw cycles favor scalar on short cases.",
+      "uncertainty": "Single exploratory boot, hot-cache microkernels, cycle-counter semantics remain uncertified. A separate second attempt panicked before workload entry and supplied no role data."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "Repeated successful N8 runs reproduce selected scalar-versus-vector DIV/REM rankings for exact role ELFs; N256 role-level counter-scale failures are excluded.",
+      "uncertainty": "Operand distributions co-vary; counter semantics remain uncertified; incomplete N256 cannot calibrate a universal element cost."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Two successful N8 boots reproduce a scalar-versus-vector ranking for a mixed load/add/reduction/extraction kernel.",
+      "uncertainty": "The kernel is compound; counter semantics remain uncertified; this is held-out mechanism evidence, not a coefficient for memory or division."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s114-bounded-hardware-correctness-20261203.json",
+      "sha256": "688a89eaffb1e290cc9dd357c99138a98ed048da513d6df458b0433e021b69c9",
+      "kind": "correctness",
+      "observation": "The exact tested Saturn vector-cost treatment fails oracle at N64 when its vector path is reached; scalarized role passes. Timing rows are invalid.",
+      "uncertainty": "Does not identify a faulty operation or explain historical TSVC timeouts."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s114-bounded-assembly-comparison-20261204.json",
+      "sha256": "5de201bcf14d6ca7b6c7755da52d5e225e7b7723b4e2dec434d20dcd137316cf",
+      "kind": "assembly",
+      "observation": "The failing GCC vector loop and passing explicit RVV control share operation classes but differ in address/update scheduling and full loop context.",
+      "uncertainty": "The explicit control is not instruction-identical; no causal instruction-level diagnosis is established."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s114-tail-sweep-v3-hardware-20261204.json",
+      "sha256": "30b83e372e35f50b624ac6765b3f170abf05bb0e64ffe1b05bc2960623862673",
+      "kind": "hardware-result",
+      "observation": "Explicit strided load, contiguous load, FP add and store pass an on-target full-array oracle for outer sizes 40\u201347; clean shutdown.",
+      "uncertainty": "No timing rows; does not test the exact GCC loop or explain TSVC timeouts."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-feedback-20261204/saturn-proposal-20261204t060519z-a4c424a4.json",
+      "sha256": "93c31db6b9711ee34bd3660e28e62162d679c6d390a18a1070824d27aa69624f",
+      "kind": "prior-proposal",
+      "observation": "The previous CHIA intervention proposed entry=8 after entry=1 produced an ELF identical to parent; it predicted improvement only for held-out short loops.",
+      "uncertainty": "Its one-boot in-sample outcome is exploratory; the second attempt is a pre-workload panic, not a negative candidate result."
+    }
+  ]
+}

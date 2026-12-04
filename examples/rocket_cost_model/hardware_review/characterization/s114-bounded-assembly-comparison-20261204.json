@@ -1,0 +1,65 @@
+{
+  "schema": "saturn-s114-bounded-assembly-comparison-v1",
+  "status": "static-comparison-no-cause-identified",
+  "compiler-generated_roles": {
+    "issue3_elf_sha256": "1f75a058e0b1453176801d2c9d8b2ea11d212211fe5a3e17d943c2c0534615e5",
+    "issue3_kernel_assembly_sha256": "8c1cec128123e6dbc17bc23f292fd4055886c6ed1dd4d2436adad12a0cdc0ec9",
+    "issue4_elf_sha256": "09528bdc153f979a8932299e52e5a92cc70e5ef28eef231eee3aea09523df396",
+    "issue4_kernel_assembly_sha256": "91fc55e91a779aa0d0ef938b3eec697edea3c1bd058b813cdb8233c3b3e5eee5",
+    "source_sha256": "1ef3d7fa8cad095d76e1223f7e5ece528088c9b20f24424d8ec2d6d616f64b53",
+    "compiler": "GCC 15.1.0 snapshot; common source/flags; direct-strided request=3; issue=3 or 4"
+  },
+  "explicit_target_passing_control": {
+    "elf_sha256": "06edfa6b88a78f2b39a334e83d43a8f0e20d7ea02f98973dd446e8d94e9144ef",
+    "disassembly_sha256": "78384298569ad33f1f3d4f69b85a83a30823aad3d96327ffd23ea98a0d357124",
+    "sequence": ["vlse32.v", "vle32.v", "vfadd.vv", "vse32.v"],
+    "oracle": "full 256x256 array; counts 40..47 passed once on Saturn"
+  },
+  "static_differences": [
+    {
+      "dimension": "loop structure",
+      "issue3": "One dynamically sized vector strip loop under an outer loop. For N=64, vector path runs at outer i=40..63; each row's inner length is i, with VL8 chunks and residual VL on non-multiples of 8.",
+      "explicit": "No-inline intrinsic vector_row(outer) uses j<outer and vsetvl(outer-j); the diagnostic calls rows 40..47 once each."
+    },
+    {
+      "dimension": "address schedule around memory/arithmetic",
+      "issue3": "After vsetvli, issues vlse32.v and vle32.v; computes lane-scaled increments, subtracts returned VL from remaining count and advances source pointers before vfadd.vv; stores, advances output pointer, then branches on remaining.",
+      "explicit": "Computes per-iteration row/column addresses before vsetvli and loads; advances scalar j from returned VL before vfadd.vv/store; then branches on j<outer."
+    },
+    {
+      "dimension": "instruction/dataflow",
+      "issue3": "e32,m1; unmasked vlse32.v (stride 1024), vle32.v, vfadd.vv, vse32.v; VLMAX and tail governed by runtime remaining length.",
+      "explicit": "Same four RVV operation classes and e32,m1 configuration, with scalar address/index work scheduled differently by the compiler."
+    },
+    {
+      "dimension": "fallback and threshold",
+      "issue3": "Scalar fallback remains for outer i<40; issue3 vector body begins at i=40. The function includes both paths.",
+      "explicit": "Only explicit vector work is performed for selected rows; no compiler-generated scalar/vector profitability guard or fallback."
+    }
+  ],
+  "correctness_evidence": {
+    "issue3": "Matches scalar checksum at N=16/32; repeated checksums differ and do not match at N=64.",
+    "issue4": "Scalarized and matches scalar checksum at N=16/32/64.",
+    "explicit": "Eight rows 40..47 pass once on target; this is not repeated-run stress and does not test rows 48..63 or exact GCC code."
+  },
+  "source_domain_analysis": {
+    "exact_loop_domain": "0 <= i < outer_limit; 0 <= j < i",
+    "destination_coordinates": "aa[i][j] with i>j (strict lower triangle)",
+    "source_coordinates": "aa[j][i] with i>j (strict upper triangle)",
+    "same_iteration_overlap": false,
+    "loop_carried_destination_to_later_source_overlap": false,
+    "reason": "Equality aa[i][j] == aa[j2][i2] requires i=j2 and j=i2. A prior destination has i>j, while a later source has i2>j2; substitution requires j>i and i>j simultaneously.",
+    "scope": "Static source-level address-set proof for the current exact bounds; it does not validate GCC's transformed loop or prove the target mismatch cause."
+  },
+  "interpretation": {
+    "supports": "The issue3 failure correlates with its compiler-generated vector path becoming reachable; a scalarized sibling passes. A single missing final tail is insufficient to explain all of the covered explicit cases.",
+    "does_not_establish": [
+      "Whether address scheduling, vector register allocation, FP data values, repeated execution, or a Saturn/Rocket interaction causes the mismatch",
+      "Whether GCC has proven the strict triangular address-set disjointness or emitted a runtime alias/versioning check for the exact N64 function",
+      "That the explicit target control is instruction-identical to the GCC ELF",
+      "That any individual vector memory or FP instruction is defective",
+      "A cause of historic TSVC timeouts"
+    ],
+    "next_step": "Do not dispatch a new target diagnostic yet. If a concrete dataflow hypothesis emerges from local source/dump inspection, use a separately identified minimal control with repeat of the same row and distinct memory-only, FP-only, and combined cases."
+  }
+}

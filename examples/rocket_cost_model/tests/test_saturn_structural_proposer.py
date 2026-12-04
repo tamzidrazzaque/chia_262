@@ -340,6 +340,90 @@ class StructuralProposerTests(unittest.TestCase):
             self.assertEqual(structural.load_record(output)['parent_proposal_id'],
                              json.loads(prior_path.read_text())['proposal_id'])
 
+    def test_followup_accepts_generic_c_per_kernel_mode_rows(self):
+        with TemporaryDirectory() as temp:
+            prior_path = Path(temp) / 'prior.json'
+            prior_path.write_text(SEED.read_text())
+            packet = evaluation_packet(prior_path)
+            generic = {
+                'schema': 'saturn-generic-c-result-v1',
+                'status': 'correct-clean-shutdown', 'clean_shutdown': True,
+                'workload_id': 'integer-divrem-cost-sensitivity-v2',
+                'image_id': 'accepted-image-v1', 'worker_id': 'worker-2',
+                'timing_scope': 'microbenchmark target rdcycle; raw target cycles',
+                'target_cycles': {},
+                'variant_elf_sha256': {'candidate': 'f' * 64, 'baseline': 'e' * 64},
+            }
+            for role, raw_cycles in (('candidate', 120000), ('baseline', 160000)):
+                generic['target_cycles'][role] = {
+                    'trip_count': 8, 'post_oracle': True, 'timing_valid': True,
+                    'counter_scale': {'status': 'pass'},
+                    'mode_checksums': {'small': 'ab'},
+                    'rows': [{'kernel': 'u32_div_single', 'mode': 'small',
+                              'sample': sample, 'calls': 512,
+                              'raw_cycles': raw_cycles}
+                             for sample in range(5)],
+                }
+            result_path = Path(temp) / 'generic-kernel-result.json'
+            result_path.write_text(json.dumps(generic))
+            digest = structural._sha256(result_path)
+            packet['cycles'].update(
+                candidate_cycles=120000 / 512, baseline_cycles=160000 / 512,
+                candidate_role='candidate', baseline_role='baseline',
+                candidate_receipt_path=result_path.name,
+                baseline_receipt_path=result_path.name,
+                candidate_receipt_sha256=digest, baseline_receipt_sha256=digest,
+                kernel='u32_div_single', mode='small', trip_count=8)
+            packet['correctness'] = {'status': 'passed', 'oracle_checksum': 'ab'}
+            evaluation_path = Path(temp) / 'evaluation.json'
+            evaluation_path.write_text(json.dumps(packet))
+            output = structural.propose(
+                prior_path, Path(temp) / 'saturn-structural-proposals',
+                lambda *_: followup_draft(), prior_evaluation_path=evaluation_path)
+            self.assertEqual(structural.load_record(output)['parent_proposal_id'],
+                             json.loads(prior_path.read_text())['proposal_id'])
+
+    def test_generic_c_per_kernel_feedback_rejects_failed_scale_gate(self):
+        with TemporaryDirectory() as temp:
+            prior_path = Path(temp) / 'prior.json'
+            prior_path.write_text(SEED.read_text())
+            packet = evaluation_packet(prior_path)
+            generic = {
+                'schema': 'saturn-generic-c-result-v1',
+                'status': 'correct-clean-shutdown', 'clean_shutdown': True,
+                'workload_id': 'integer-divrem-cost-sensitivity-v2',
+                'image_id': 'accepted-image-v1',
+                'timing_scope': 'microbenchmark target rdcycle; raw target cycles',
+                'target_cycles': {},
+                'variant_elf_sha256': {'candidate': 'f' * 64, 'baseline': 'e' * 64},
+            }
+            for role, raw_cycles in (('candidate', 120000), ('baseline', 160000)):
+                generic['target_cycles'][role] = {
+                    'trip_count': 8, 'post_oracle': True, 'timing_valid': True,
+                    'counter_scale': {'status': 'fail' if role == 'candidate' else 'pass'},
+                    'rows': [{'kernel': 'u32_div_single', 'mode': 'small',
+                              'sample': sample, 'calls': 512,
+                              'raw_cycles': raw_cycles}
+                             for sample in range(5)],
+                }
+            result_path = Path(temp) / 'generic-kernel-result.json'
+            result_path.write_text(json.dumps(generic))
+            digest = structural._sha256(result_path)
+            packet['cycles'].update(
+                candidate_cycles=120000 / 512, baseline_cycles=160000 / 512,
+                candidate_role='candidate', baseline_role='baseline',
+                candidate_receipt_path=result_path.name,
+                baseline_receipt_path=result_path.name,
+                candidate_receipt_sha256=digest, baseline_receipt_sha256=digest,
+                kernel='u32_div_single', mode='small', trip_count=8)
+            evaluation_path = Path(temp) / 'evaluation.json'
+            evaluation_path.write_text(json.dumps(packet))
+            with self.assertRaisesRegex(ValueError, 'valid repeated target rows'):
+                structural.propose(
+                    prior_path, Path(temp) / 'saturn-structural-proposals',
+                    lambda *_: self.fail('model called'),
+                    prior_evaluation_path=evaluation_path)
+
     def test_followup_accepts_hash_bound_reduction_cycle_v2_hardware_record(self):
         with TemporaryDirectory() as temp:
             prior_path = Path(temp) / 'prior.json'

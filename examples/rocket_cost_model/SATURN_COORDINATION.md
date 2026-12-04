@@ -1,5 +1,141 @@
 # Saturn cost-model coordination
 
+### Live research checkpoint (Dec 4, 2026, 07:46 UTC)
+
+Canonical worktree `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`, is at pushed `cbd8dc111` with the
+current checkpoint changes listed below. The accepted AGFI, driver, bootbinary
+and base image are unchanged. A fresh read-only manager scan at 07:45:28 UTC
+found no active FireSim, `runworkload`, `infrasetup`, or `marshal` process.
+Latest worker postflights remain worker1 idle at 06:56:21 UTC (8,364,023,808
+free bytes) and worker2 idle at 07:04:57 UTC (12,282,941,440 free bytes); the
+formal preflights from 06:33 UTC have expired. No worker task is dispatched
+from this checkpoint.
+
+- **Integrated candidate:** `saturn-integrated-profile-v2` composes
+  `riscv-saturn-direct-strided-entry-cost=8` with
+  `riscv-saturn-int-div-element-cost=4`; it remains experimental, not default.
+  The four-cell local factorial passes its QEMU correctness checks and shows
+  these terms alter their separate benchmark ELFs. Direct-strided parent and
+  integrated ELFs are byte-identical to the entry-only ELF; DIV/REM parent and
+  integrated ELFs are byte-identical to the DIV-only ELF; the reduction
+  sentinel is byte-identical in every cell. Since the mechanisms were tested
+  in separate translation units, this demonstrates composition, not an
+  interaction. Do not schedule a redundant four-profile hardware factorial.
+- **CHIA feedback:** the existing proposer now accepts hash-bound
+  per-kernel/per-mode generic-C receipts, computes the median raw cycles per
+  call from repeated valid samples, and rejects failed counter-scale gates or
+  mismatched ELF/oracle identities. Focused tests pass (39 tests). CHIA's
+  element=4 follow-up was assessed as inconclusive: N=8 small-u32 DIV changed
+  from vector to scalar and median raw cycles/call fell 536.195 to 163.148,
+  reproduced in a second boot, but `rdcycle` semantics remain uncertified and
+  N=256 is incomplete. Its next proposal added direct-strided entry=8 atop
+  DIV=4. The recommendation to remeasure four combinations is redundant with
+  exact existing ELF/result evidence; record that review and instead prepare a
+  new held-out boundary (e.g. N=24/48) with actual GCC threshold traces before
+  choosing any additional hardware roles. Do not claim an integrated hardware
+  speedup or translate target cycles into GCC cost units.
+- **s114 correctness:** the bounded GCC-generated vector role still fails the
+  oracle at N=64, while scalarized issue4 passes. Six explicit operation
+  controls and the separate long-stride/tail sweep pass on Saturn: strided
+  load, contiguous load, FP add, and store are not individually sufficient
+  to reproduce the mismatch in those tested contexts. The passing controls do
+  not reproduce GCC's exact scheduling, register allocation, loop guards, or
+  repeated in-place outer loop. No cause is identified; no evidence connects
+  this correctness failure to the historical multi-hour TSVC timeouts. The
+  next step is a local address/dependence and instruction-dataflow audit of
+  the exact N=64 loop; do not dispatch another hardware diagnostic without a
+  concrete differentiating hypothesis.
+- **TraceRV:** the prior committed transport smoke is preserved as a failed
+  validation (only 1/13 expected PCs); the current branch contains its fixed
+  exact workload contract, ELF-derived PC test, stage-local config/runtime
+  guard, strict parser/capture helper, negative tests and docs. The preceding
+  local checkpoint reported 31 generic-C lane tests passing, no descriptor
+  installation, allowlist change, image build, or worker operation. Do not
+  relax the expected-PC parser or present this as fetch/redirect diagnosis.
+- **Next work:** create a separate direct-strided N=24/N=48 held-out source
+  and manifest without modifying prior source identities; screen nearby
+  entry coefficients through the existing GCC parameter interface, retain
+  only distinct correct ELFs, and trace predicted decisions before a single
+  fresh admission. Keep DIV=4 frozen during this memory holdout. In parallel,
+  continue the local s114 dependence/schedule audit. Before any dispatch,
+  obtain new source-bound worker preflights, check worker free space, and use
+  the reviewed exclusive generic-C lane. Preserve failed boots separately.
+
+This checkpoint's evidence is in
+[`chia-integrated-structural-feedback-20261204.json`](hardware_review/characterization/chia-integrated-structural-feedback-20261204.json),
+[`chia-integrated-optimization-20261204`](hardware_review/characterization/chia-integrated-optimization-20261204/),
+the local factorial record, and the s114 records linked below. Historical
+entries retain their original status and are superseded by this checkpoint.
+
+### Live research checkpoint (Dec 4, 2026, 07:10 UTC)
+
+Canonical worktree `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`, is based on pushed commit
+`cbd8dc111`. The latest work has no active hardware task. It adds two
+sanitized hardware receipts and updates the s114 and boot-failure assessment;
+the accepted AGFI, driver, bootbinary and base image were not changed.
+
+- **s114 bounded GCC correctness failure:** the prior bounded target test
+  remains invalid for timing. Scalar and Saturn request=3/issue=4 (scalarized)
+  match the oracle at N=16/32/64. Stock GCC's vectorized result differs at all
+  three sizes and varies between runs; Saturn request=3/issue=3 matches at
+  N=16/32 but differs and varies at N=64, where its generated vector loop
+  executes. The failed issue3 ELF has N=64 hash
+  `1f75a058e0b1453176801d2c9d8b2ea11d212211fe5a3e17d943c2c0534615e5`; issue4
+  has `09528bdc153f979a8932299e52e5a92cc70e5ef28eef231eee3aea09523df396`.
+  All measurements are excluded because cross-role correctness failed.
+- **s114 isolation result:** the prior six-case explicit-RVV target sequence
+  passed once, and the new explicit `vlse32.v` (stride 1024), `vle32.v`,
+  `vfadd.vv`, `vse32.v` sweep passed a full-array oracle for outer counts
+  40–47 on worker2. It produced no timing rows. This weakens the hypothesis
+  that this isolated sequence or a simple partial-tail fault is sufficient
+  to cause the GCC-generated mismatch. It does not test the exact GCC loop,
+  register allocation, runtime bounds, or repeated in-place loop context; no
+  instruction-level cause is established. It also does not explain the old
+  multi-hour TSVC timeouts. See
+  [`s114-tail-sweep-v3-hardware-20261204.json`](hardware_review/characterization/s114-tail-sweep-v3-hardware-20261204.json)
+  and the earlier
+  [`s114-bounded-hardware-correctness-20261203.json`](hardware_review/characterization/s114-bounded-hardware-correctness-20261203.json).
+- **Worker1 boot failure:** the second direct-strided-entry attempt panicked
+  during Linux `S10mdev`, before runner entry, at `do_raw_spin_unlock+0x88`
+  (cause 2, EPC `ffffffff80060004`, badaddr `0x000f0007`, status
+  `0x0000000200000120`). It produced no workload output or cycles. The
+  manager wrapper's return code 0 records task cleanup, not benchmark success.
+  The exact sanitized record is
+  [`direct-strided-entry-v1-worker1-sample002-boot-panic-20261204.json`](hardware_review/characterization/direct-strided-entry-v1-worker1-sample002-boot-panic-20261204.json).
+- **Worker status:** a fresh manager process scan found no FireSim,
+  infrasetup, runworkload, or marshal process. Latest stage postflights were
+  worker1 idle at 06:56:21 UTC (8,364,023,808 free bytes) and worker2 idle at
+  07:04:57 UTC (12,282,941,440 free bytes). Earlier formal preflights passed
+  both workers at 06:33 UTC but are expired; obtain fresh formal preflights
+  immediately before any new stage/task. Keep workers idle until a new,
+  correctness-ready profile batch is bound to a unique stage.
+- **Cost-model direction:** maintain the integrated v2 profile as experimental
+  (direct-strided-entry=8, DIV/REM element=4, other listed terms unchanged).
+  Its local 2x2 factorial establishes that each parameter changes its intended
+  kernel and not the other kernel, and QEMU correctness passes; it does not
+  establish target interaction or held-out generalization. Next hardware
+  batch should evaluate the four parent/entry-only/DIV-only/combined profiles
+  on both short direct-strided and N=8 DIV/REM cases, with exact ELF
+  identities, correctness gates, randomized or balanced order, raw cycles,
+  and counter-scale gates. Keep the reduction mechanism independent and held
+  out; do not pool cycle ratios or tune from the held-out results. `rdcycle`
+  semantics remain uncertified, so exploratory target cycle rankings cannot
+  be reported as a performance claim.
+- **s114 next local step:** disassemble the exact failed issue3 N64 ELF and
+  compare its complete loop and dataflow with the passing explicit diagnostic
+  and issue4 scalar ELF. This comparison is now recorded in
+  [`s114-bounded-assembly-comparison-20261204.json`](hardware_review/characterization/s114-bounded-assembly-comparison-20261204.json): issue3 computes and advances addresses after the vector loads and before `vfadd.vv`, while the explicit intrinsic control prepares addresses before the loads and advances its scalar index before add/store. Both use the same four vector operation classes and runtime strip lengths, but the explicit diagnostic is not instruction-identical, does not repeat each row, and does not cover the exact GCC outer loop. This is a useful hypothesis axis, not an identified cause. Keep this as local follow-up; do not dispatch another target diagnostic yet.
+- **CHIA:** the last substantive proposal moved entry cost 1→8 after the
+  earlier coefficient-1 proposal did not change code generation. Next CHIA
+  feedback must include the four-cell integrated factorial, two direct-entry
+  hardware attempts (one valid exploratory run and one pre-workload boot
+  failure), repeated DIV/REM data, and reduction evidence. Require CHIA to
+  distinguish correctness from measurement validity, evaluate its earlier
+  coefficient choice, and propose a concrete revision with predicted GCC
+  trace/codegen consequences. No secrets or raw manager data belong in Git.
+
 ### Live research checkpoint (Dec 4, 2026, 06:29 UTC)
 
 Canonical worktree `/tmp/saturn-canonical`, branch

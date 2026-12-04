@@ -1,0 +1,65 @@
+{
+  "schema": "saturn-s114-tail-sweep-hardware-result-v1",
+  "workload_id": "s114-tail-sweep-v3",
+  "sample": 2,
+  "outcome": "explicit-rvv-correctness-passed-clean-shutdown",
+  "platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8"
+  },
+  "experiment": {
+    "manifest_sha256": "538f23a7a7c853618d3f6c6506cd6009e806e75bab3838ec43f6b51b48e8b5ae",
+    "source_sha256": "e2298de571a4e221fb925d5c06518c7f90800375b04149d3eec7877c0c242904",
+    "elf_sha256": "06edfa6b88a78f2b39a334e83d43a8f0e20d7ea02f98973dd446e8d94e9144ef",
+    "image_id": "cc26638b9c5e3cadf01ed4ad424f05c3be2346e4473b5809d2e26e1bc5ec3a80",
+    "worker_label": "worker2",
+    "sample": "worker2-sample002"
+  },
+  "diagnostic": {
+    "implementation": "explicit RVV assembly diagnostic, not GCC-generated s114",
+    "sequence": ["vlse32.v e32,m1 stride=1024", "vle32.v", "vfadd.vv", "vse32.v"],
+    "cases": [40, 41, 42, 43, 44, 45, 46, 47],
+    "passed": 8,
+    "failed": 0,
+    "full_array_oracle": true,
+    "guest_runner_marker": true
+  },
+  "measurement": {
+    "target_timing_rows": 0,
+    "whole_boot_cycles": 3925329872,
+    "whole_boot_cycles_are_performance_data": false,
+    "rdcycle_semantics_verified": false,
+    "performance_claim_allowed": false
+  },
+  "completion": {
+    "correctness_passed": true,
+    "clean_shutdown": true,
+    "worker_idle_postflight": true,
+    "postflight_platform_sha256": "b17e6b1ef3eb73bae989cd7eed89b7e3945672bfd77a32c2d0cacbe817921c49",
+    "postflight_checked_at_utc": "2026-12-04T07:04:57Z",
+    "free_bytes": 12282941440,
+    "reservation_held": false
+  },
+  "raw_private_evidence": {
+    "guest_result_sha256": "c2c2f6b9002a8a14bc65fd2456ff9576db3ae445899fbcf74a1c640fcd6717c1",
+    "guest_result_files_manifest_sha256": "a6e1d0d746cad75647489361d8eaad9ce6ddfb056b00a70840bbbb2d0a62cc12",
+    "uart_sha256": "bbcb10f8e04a5d70b4f4297536dbd95fdfc108259c2a538d4d71be83503d76f0",
+    "local_private_copies": [
+      "scratch:current-checkpoint-20261204/s114-tail-sweep-v3-result.json",
+      "scratch:current-checkpoint-20261204/s114-tail-sweep-v3-uart.raw"
+    ]
+  },
+  "interpretation": {
+    "supports": "The exact explicit RVV operation sequence passes this DIM256, 1024-byte-stride, full-array oracle for the tested outer counts 40 through 47 on Saturn.",
+    "does_not_establish": [
+      "Correctness of the GCC-generated s114 ELF that failed at N=64",
+      "A specific cause for the GCC-generated mismatch",
+      "An explanation for historic multi-hour s114/s2102 simulation timeouts",
+      "Any timing or cost coefficient"
+    ],
+    "next_discriminator": "Compare the exact failing GCC-generated N64 code and per-element mismatch against passing issue4 scalar code and explicit controls; isolate loop/tail/alias/register-allocation differences locally before authorizing another target diagnostic."
+  }
+}
