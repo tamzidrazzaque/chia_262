@@ -1,0 +1,50 @@
+{
+  "schema": "saturn-s114-tail-sweep-local-validation-v1",
+  "workload_id": "s114-tail-sweep-v3",
+  "status": "qemu-correctness-passed",
+  "timing_rows": 0,
+  "performance_claim_allowed": false,
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/s114_tail_sweep_v3/s114_tail_sweep.c",
+    "sha256": "e2298de571a4e221fb925d5c06518c7f90800375b04149d3eec7877c0c242904"
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 Saturn-enabled profile-interface build",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "flags": [
+      "-O2", "-static", "-march=rv64gcv_zvbb", "-mabi=lp64d",
+      "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable",
+      "-fno-tree-loop-vectorize", "-fno-tree-slp-vectorize"
+    ],
+    "elf_sha256": "06edfa6b88a78f2b39a334e83d43a8f0e20d7ea02f98973dd446e8d94e9144ef",
+    "disassembly_sha256": "78384298569ad33f1f3d4f69b85a83a30823aad3d96327ffd23ea98a0d357124",
+    "sequence": ["vlse32.v", "vle32.v", "vfadd.vv", "vse32.v"],
+    "vsetvli_count": 2
+  },
+  "qemu": {
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu_vlen_bits": [128, 256],
+    "stdout_sha256_by_vlen": {
+      "128": "ada8a2d3854b9f70c10ac5f44d94556354060b3dd6f1587f2f8d65f8d431338f",
+      "256": "ada8a2d3854b9f70c10ac5f44d94556354060b3dd6f1587f2f8d65f8d431338f"
+    },
+    "case_counts": [40, 41, 42, 43, 44, 45, 46, 47],
+    "result": "all-eight-cases-pass-at-both-vlen-values",
+    "cycle_output_is_performance": false
+  },
+  "interpretation": {
+    "supports": "The explicit 1024-byte-stride RVV sequence with full-array oracle does not fail in QEMU at the selected tail boundary.",
+    "does_not_support": [
+      "Saturn hardware correctness",
+      "A specific instruction-level root cause",
+      "An explanation for historical multi-hour TSVC simulation timeouts"
+    ],
+    "next_hardware_discriminator": "Run this exact new fixed contract only after source admission and fresh worker preflight. If it reproduces, isolate the failing residue and substitute one operation per separately identified diagnostic."
+  },
+  "private_artifacts": {
+    "directory": "/scratch/trazzaque/Corey/s114-tail-sweep-v3-local-20261204",
+    "qemu_stdout_files": ["qemu-vlen128.stdout", "qemu-vlen256.stdout"],
+    "qemu_stderr_files": ["qemu-vlen128.stderr", "qemu-vlen256.stderr"],
+    "disassembly": "objdump.txt"
+  }
+}

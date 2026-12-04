@@ -15,6 +15,11 @@ summed across GCC categories.
 | Integer DIV/REM element | 0 | 4 | Two successful N=8 target boots support the tested small-operand kernel behavior; do not generalize to other operand distributions. |
 | Reduction | unchanged | unchanged | Kept as an independent control; no new reduction coefficient is inferred or integrated. |
 
+Indexed setup remains at its existing compiler default of 1 in every
+factorial cell. It is fixed, not a treatment, so the entry and DIV/REM
+contrasts are conditional on that default. This matrix is not a comparison
+against indexed setup disabled.
+
 The first local factorial evaluation is complete. The exact compiler, input
 source hashes, profile values, ELF hashes, codegen hashes, QEMU outcomes, and
 reduction sentinel are recorded in

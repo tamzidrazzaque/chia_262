@@ -1,5 +1,64 @@
 # Saturn cost-model coordination
 
+### Live research checkpoint (Dec 4, 2026, 06:29 UTC)
+
+Canonical worktree `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`, is clean at pushed commit
+`445eca4b6` before this checkpoint. That commit records direct-strided
+entry-cost target data, the DIM64/stride256 s114 tail run, and the integrated
+local profile. The current working changes add a new DIM256/stride1024 s114
+tail-intersection contract and local QEMU record; they are not yet committed.
+
+- **s114 correctness discriminator v3:** the explicit sequence
+  `vlse32.v` / `vle32.v` / `vfadd.vv` / `vse32.v` with a 1024-byte strided
+  load passed counts 40–47 against the full 256x256 oracle under QEMU VLEN128
+  and VLEN256. Counts 40 and 41–47 cover full VL8 and residual VL1–7 at
+  VLEN256. Exact ELF SHA is
+  `06edfa6b88a78f2b39a334e83d43a8f0e20d7ea02f98973dd446e8d94e9144ef`;
+  manifest SHA is `538f23a7a7c853618d3f6c6506cd6009e806e75bab3838ec43f6b51b48e8b5ae`.
+  Local record:
+  [`s114-tail-sweep-v3-local-20261204.json`](hardware_review/characterization/s114-tail-sweep-v3-local-20261204.json).
+  This says the explicit sequence passes in QEMU. It is not Saturn evidence,
+  does not isolate an instruction, and does not explain the historical TSVC
+  timeouts. Next: admit this as a new fixed workload, get fresh preflight,
+  and run correctness-only on hardware; only if it fails, do one-op-at-a-time
+  controls.
+- **Integrated cost profile:** the earlier four-cell local factorial held
+  indexed-setup at its compiler default of 1 in every arm; it was not varied.
+  Entry and DIV/REM effects are separately attributed conditional on that
+  default. The integrated ELFs remain local-only, not yet target evaluated.
+  Independent review notes the direct-entry result is in-sample and one boot;
+  request=2 made N32 slower by 17–44% while entry=8 retained N32 vector code
+  and was effectively neutral there. This supports testing the distinct
+  one-time entry charge on unseen N=24/48 before adopting it. Reduction
+  hardware evidence still indicates the tested vector reduction wrapper is
+  slower than scalar at N=8, but the current profile cannot represent fixed
+  reduction setup/finalization. Trace existing GCC records before proposing a
+  new reachable term.
+- **Workers:** a read-only SSH scan at 06:20 UTC saw no active FireSim,
+  infrasetup, runworkload, or QEMU task on the manager. The most recent
+  per-worker formal preflights on manager were at 05:31 (worker1) and 05:46
+  (worker2), so both are expired. The manager has 68 GB free, but current
+  worker free space and formal admission must be refreshed independently
+  before any task. No new stage, image, reservation, or dispatch has occurred.
+- **Agent review:** independent s114 review agrees the missing discriminator
+  is the long-stride/partial-tail intersection and provides a bounded next
+  ladder if it fails. Cost-model review recommends a held-out N=24/48 matrix,
+  exact parameter naming, and a fresh factorial for any coefficient changes;
+  it also recommends investigating a separately charged reduction
+  setup/finalization term only after GCC traces show the current records omit
+  it. No agent modified files or hardware.
+
+**Next:** run the generic-C lane suite and verify the v3 manifest/bundle;
+commit/push this coherent checkpoint. Then update the isolated manager copy
+from the canonical commit, stage v3 and the direct-strided held-out matrix in
+separate worker lanes, run fresh formal preflights, and dispatch only if both
+stages pass existing guards. Keep worker operations serialized where they
+share manager/FireMarshal state. Do not reuse consumed stages or change the
+accepted hardware image/driver/base. Feed actual candidate outcomes into a
+new CHIA proposal and require it to state which previous evidence changed its
+next model.
+
 ### Live research checkpoint (Dec 4, 2026, 06:15 UTC)
 
 Canonical worktree: `/tmp/saturn-canonical`, branch

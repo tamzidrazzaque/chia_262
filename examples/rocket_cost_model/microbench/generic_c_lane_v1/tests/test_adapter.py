@@ -646,6 +646,45 @@ class GenericCLaneTests(unittest.TestCase):
         progress = adapter.validate_guest_progress_markers("\n".join(markers), identity, manifest)
         self.assertEqual(len(progress["roles"][role]["benchmark_progress"]), 18)
 
+    def test_s114_tail_sweep_v3_binds_long_stride_partial_tail_intersection(self):
+        manifest = adapter.fixed_manifest("s114-tail-sweep-v3")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(manifest["correctness"]["outer_counts"], list(range(40, 48)))
+        self.assertEqual(manifest["source"]["stride_bytes"], 1024)
+        source = adapter.HERE.parents[3] / manifest["source"]["kernel_source"]
+        self.assertEqual(adapter.sha256(source), manifest["source"]["kernel_sha256"])
+        protocol = manifest["correctness"]["stdout_protocol"]
+        lines = [protocol["main_entry"]]
+        for count in manifest["correctness"]["outer_counts"]:
+            lines.extend([protocol["start_line"].format(outer=count),
+                          protocol["case_line"].format(outer=count, pass_or_fail="pass")])
+        lines.append(protocol["final_line"].format(count=0))
+        parsed = adapter.validate_cycle_stdout("\n".join(lines), manifest)
+        self.assertTrue(parsed["correctness_passed"])
+        self.assertFalse(parsed["timing_valid"])
+        self.assertEqual(parsed["row_count"], 0)
+        self.assertEqual([item["outer"] for item in parsed["case_results"]], list(range(40, 48)))
+        identity = {"workload_id": "s114-tail-sweep-v3", "sample": 1,
+                    "nonce": "tail-v3", "progress_interval_seconds": 0}
+        role, variant = next(iter(manifest["variants"].items()))
+        markers = [
+            f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=1|nonce=tail-v3",
+            "SATURN_GENERIC_C_PROBE_PASS|sha=" + "c" * 64,
+            f"SATURN_ROLE_BEGIN|{role}|elf={variant['elf_sha256']}",
+            protocol["main_entry"],
+        ]
+        for count in manifest["correctness"]["outer_counts"]:
+            markers.extend([protocol["start_line"].format(outer=count),
+                            protocol["case_line"].format(outer=count, pass_or_fail="pass")])
+        markers.extend([protocol["final_line"].format(count=0),
+                        f"SATURN_ROLE_END|{role}|status=0", "SATURN_GENERIC_C_COLLECTION=0"])
+        progress = adapter.validate_guest_progress_markers("\n".join(markers), identity, manifest)
+        self.assertEqual(len(progress["roles"][role]["benchmark_progress"]), 18)
+        malformed = list(lines)
+        malformed[2] = malformed[2].replace("status=pass", "status=unknown")
+        with self.assertRaisesRegex(ValueError, "malformed or out of order"):
+            adapter.validate_cycle_stdout("\n".join(malformed), manifest)
+
     def valid_integer_divrem_stdout(self, manifest=None):
         manifest = manifest or adapter.fixed_manifest("integer-divrem-cost-sensitivity-v1")
         out = io.StringIO()

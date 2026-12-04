@@ -46,6 +46,7 @@ MANIFEST_PATHS = {
     "s114-sequence-isolation-v1": HERE / "s114-sequence-isolation-v1.json",
     "s114-tail-sweep-v1": HERE / "s114-tail-sweep-v1.json",
     "s114-tail-sweep-v2": HERE / "s114-tail-sweep-v2.json",
+    "s114-tail-sweep-v3": HERE / "s114-tail-sweep-v3.json",
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
@@ -152,7 +153,8 @@ KERNELS = REDUCTION_KERNELS  # retained for callers of the v1 reduction contract
 REDUCTION_COLUMNS = ("kernel", "trial", "repetitions", "raw_cycles", "control_cycles",
                      "adjusted_cycles", "raw_cycles_per_call", "adjusted_cycles_per_call")
 CSV_COLUMNS = REDUCTION_COLUMNS  # retained for callers of the v1 reduction contract
-S114_TAIL_SWEEP_WORKLOADS = {"s114-tail-sweep-v1", "s114-tail-sweep-v2"}
+S114_TAIL_SWEEP_WORKLOADS = {
+    "s114-tail-sweep-v1", "s114-tail-sweep-v2", "s114-tail-sweep-v3"}
 
 
 def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:

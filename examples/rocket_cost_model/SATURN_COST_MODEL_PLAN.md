@@ -25,6 +25,14 @@ sequence passed at DIM256/1024-byte stride. Their untested intersection—partia
 tails at stride 1024—remains the shortest useful correctness discriminator.
 Neither result explains the prior multi-hour TSVC timeout.
 
+The follow-up s114 discriminator now tests the missing interaction directly:
+DIM256, 1024-byte strided load, and inner counts 40–47. Its explicit-RVV
+sequence passes the full-array oracle under QEMU VLEN128 and VLEN256. This
+does not close the Saturn correctness question. The fixed hardware bundle is
+locally validated and awaits manager source update and fresh per-worker
+preflight. Earlier stride256 tail and stride1024 full-vector results remain
+separate evidence; none explains the old timeout.
+
 A local four-cell factorial profile now composes direct-strided-entry 0/8 and
 DIV/REM-element 0/4. The direct-strided and DIV/REM kernels each respond only
 to their matching parameter; the integrated profile reproduces those

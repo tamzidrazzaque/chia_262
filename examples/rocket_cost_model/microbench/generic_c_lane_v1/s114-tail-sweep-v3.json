@@ -1,0 +1,88 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "s114-tail-sweep-v3",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "kernel_source": "examples/rocket_cost_model/microbench/s114_tail_sweep_v3/s114_tail_sweep.c",
+    "kernel_sha256": "e2298de571a4e221fb925d5c06518c7f90800375b04149d3eec7877c0c242904",
+    "purpose": "Correctness-only long-stride/partial-tail interaction test for the exact explicit RVV s114-shaped sequence. DIM=256 gives a 1024-byte strided load; outer counts 40-47 test the VLEN256 e32m1 VLMAX=8 boundary with a full 256x256 scalar oracle.",
+    "stride_bytes": 1024
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 Saturn-enabled snapshot",
+    "xgcc_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "flags": [
+      "-O2",
+      "-static",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-fno-tree-loop-vectorize",
+      "-fno-tree-slp-vectorize"
+    ]
+  },
+  "variants": {
+    "s114-tail-sweep": {
+      "path": "programs/s114-tail-sweep-v3",
+      "elf_sha256": "06edfa6b88a78f2b39a334e83d43a8f0e20d7ea02f98973dd446e8d94e9144ef",
+      "role": "correctness-only-explicit-rvv-long-stride-tail-intersection"
+    }
+  },
+  "correctness": {
+    "protocol": "s114-tail-sweep-v3",
+    "outer_counts": [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+    ],
+    "stdout_protocol": {
+      "main_entry": "SATURN_S114_TAIL|phase=main-entry",
+      "start_line": "SATURN_S114_TAIL|outer={outer}|start",
+      "case_line": "SATURN_S114_TAIL|outer={outer}|status={pass_or_fail}",
+      "final_line": "SATURN_S114_TAIL|result=complete|failed={count}",
+      "allowed_case_status": [
+        "pass",
+        "fail"
+      ],
+      "exit_status": 0,
+      "meaning": "Exit zero means all fixed tail-boundary cases completed; correctness is reported by each case line and the final failure count."
+    },
+    "exit_status": 0,
+    "oracle": "For each outer count, the full 256x256 in-place triangular state is compared against the scalar oracle. The fixed inner row trip count crosses e32m1 VLMAX=8 at the accepted VLEN256 target; 40 is a full-VLMAX control and 41-47 exercise residual VL 1-7."
+  },
+  "measurement": {
+    "protocol": "correctness-only-no-timing",
+    "hardware_cycle_semantics_verified": false,
+    "timing_rows": 0,
+    "performance_claim_allowed": false
+  },
+  "runner_contract": {
+    "commands": {}
+  },
+  "qemu_validation": {
+    "status": "passed-vlen128-and-vlen256",
+    "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu_vlen_bits": [
+      128,
+      256
+    ],
+    "functional_only": true,
+    "cycle_output_is_performance": false,
+    "stdout_sha256": "ada8a2d3854b9f70c10ac5f44d94556354060b3dd6f1587f2f8d65f8d431338f",
+    "elf_sha256": "06edfa6b88a78f2b39a334e83d43a8f0e20d7ea02f98973dd446e8d94e9144ef"
+  }
+}
