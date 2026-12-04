@@ -3,6 +3,38 @@
 Status: updated December 4, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### Original portable TSVC s000 diagnostic (Dec 4, 2026)
+
+To separate the TSVC-RVV harness from the underlying benchmark code, the
+original portable-C TSVC archive was retrieved from its Internet Archive
+capture (archive SHA-256
+`16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785`). The
+archive's original s000 is the simple, no-dependence loop `X[i] = Y[i] + 1`
+over 32,000 floats, repeated `2 * ntimes`. A standalone extraction now contains
+only that loop, its original initialization values and no-op `dummy` call; it
+has no suite selector, unrelated kernels, or explicit vector reference code.
+The original license and archive/source hashes are retained in the fixed
+contract `microbench/generic_c_lane_v1/tsvc-original-s000-v1.json`.
+
+Two distinct ELFs were built from matched kernel/support sources: scalar GCC
+with loop and SLP vectorization disabled, and stock Rocket-tuned GCC
+autovectorization. Full-array QEMU correctness passes with hash
+`72cd2ffe2c0e38af`; QEMU cycles are discarded. Disassembly shows no RVV
+instructions in scalar and `vle32.v`/`vfadd.vv`/`vse32.v` in stock. The Saturn-
+tuned ELF is byte-identical to stock, so its target duplicate is omitted.
+This identifies s000 as a clean diagnostic kernel but is not a Saturn hardware
+result and does not yet explain prior TSVC-RVV selector mismatches or timeouts.
+The standalone build/role outputs and QEMU transcripts are retained privately
+under `/scratch/trazzaque/Corey/tsvc-original-s000-build-20261204/`.
+
+Next: use the fixed original-s000 contract for a fresh, guarded short hardware
+pilot after current worker preflight and manager stage admission. Require
+guest progress through oracle-pass and clean shutdown; do not infer workload
+completion from simulator heartbeat. If the original kernel succeeds while the
+TSVC-RVV batch fails, expand a few kernels from the original suite using the
+same isolated harness, but retain the full TSVC-RVV implementation as the
+primary standardized suite until comparative coverage justifies a switch.
+
 ### Bounded TSVC validation batch checkpoint (Dec 4, 2026)
 
 A fixed batch now covers original `s000`, `s112`, and `s122` plus each explicit

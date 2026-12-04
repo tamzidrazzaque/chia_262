@@ -451,6 +451,66 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fixed"):
             adapter.validate_manifest(changed)
 
+    def test_original_portable_tsvc_s000_contract_and_full_array_parser(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s000-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {"scalar", "stock"})
+        self.assertEqual(manifest["codegen_aliases"]["saturn-refv256d128"], "stock")
+        self.assertEqual(manifest["source"]["capture_date"], "2022-10-06")
+        output = manifest["correctness"]["full_array_fnv1a64"]
+        text = (f"TSVC_ORIGINAL_RESULT|kernel=s000|cycles=12345|actual_fnv={output}"
+                f"|expected_fnv={output}|mismatches=0\n")
+        parsed = adapter.validate_cycle_stdout(text, manifest, selector="s000")
+        self.assertEqual(parsed["status"], "correct-exploratory-cycles")
+        self.assertEqual(parsed["cycles"], 12345)
+        self.assertFalse(parsed["timing_valid"])
+        for invalid in (
+                text.replace("mismatches=0", "mismatches=1"),
+                text.replace(f"expected_fnv={output}", "expected_fnv=0000000000000000"),
+                text.replace("cycles=12345", "cycles=0"),
+                text + text,
+        ):
+            with self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(invalid, manifest, selector="s000")
+        with self.assertRaisesRegex(ValueError, "selector"):
+            adapter.validate_cycle_stdout(text, manifest, selector="s112")
+
+    def test_original_portable_tsvc_progress_is_exact_and_role_bound(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s000-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 4,
+                    "nonce": "original-s000-progress", "progress_interval_seconds": 0}
+        lines = [f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=4|nonce=original-s000-progress",
+                 "SATURN_GENERIC_C_PROBE_PASS|sha=" + "b" * 64]
+        phases = manifest["progress"]["per_role_phases"]
+        for name, variant in manifest["variants"].items():
+            lines.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+            lines.extend(f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|kernel=s000|phase={phase}"
+                         for phase in phases)
+            lines.append(f"SATURN_ROLE_END|{name}|status=0")
+        lines.append("SATURN_GENERIC_C_COLLECTION=0")
+        parsed = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertEqual(set(parsed["roles"]), set(manifest["variants"]))
+        self.assertEqual(len(parsed["roles"]["scalar"]["benchmark_progress"]), len(phases))
+        missing = lines.copy()
+        missing.remove("TSVC_ORIGINAL_PROGRESS|role=stock|kernel=s000|phase=kernel-complete")
+        with self.assertRaisesRegex(ValueError, "progress sequence"):
+            adapter.validate_guest_progress_markers("\n".join(missing), identity, manifest)
+        misbound = lines.copy()
+        index = misbound.index("TSVC_ORIGINAL_PROGRESS|role=stock|kernel=s000|phase=main-entry")
+        misbound[index] = "TSVC_ORIGINAL_PROGRESS|role=scalar|kernel=s000|phase=main-entry"
+        with self.assertRaisesRegex(ValueError, "progress sequence"):
+            adapter.validate_guest_progress_markers("\n".join(misbound), identity, manifest)
+
+    def test_original_portable_tsvc_runner_exports_role_progress(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s000-v1")
+        script = adapter._runner({"workload_id": manifest["workload_id"],
+                                  "sample": 2, "nonce": "original-s000-runner"})
+        result = adapter.subprocess.run(["sh", "-n"], input=script, text=True,
+                                        capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("SATURN_ROLE_NAME=scalar SATURN_PROGRESS_DEVICE=/dev/console exec ./program",
+                      script)
+
     def test_arithmetic_boundary_stdout_is_complete_and_ordered(self):
         manifest = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v2")
         parsed = adapter.validate_cycle_stdout(self.valid_arithmetic_boundary_stdout(), manifest)

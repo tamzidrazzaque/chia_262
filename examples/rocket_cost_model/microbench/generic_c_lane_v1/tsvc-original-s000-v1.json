@@ -1,0 +1,144 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-original-s000-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "capture_date": "2022-10-06",
+    "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "upstream_s000_function_sha256": "4e3f9bfb8721ccdfecc6a243c7db5d81b53b786f8e49a55fafc9b03d9090674e",
+    "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_files": {
+      "kernel": "kernel_s000.c",
+      "support": "support.c",
+      "driver": "driver.c",
+      "dummy": "dummy.c",
+      "common": "common.h",
+      "license": "LICENSE.txt",
+      "build": "build_roles.sh"
+    },
+    "source_sha256": {
+      "kernel": "62d4b475bf13933f48b5ed4f0055f93e1da3d329c9dcdb652f37644551216ea4",
+      "support": "3d74513785f2866936249e751b2afd5925016ecbbb58a6891345266bea29ea41",
+      "driver": "b7e95bfade23938ba7d9549665dcb798c7d2a4050dacba7a013c46d7d28e5bf8",
+      "dummy": "bc71cf7c86a70ec4a205e34058cd574f6ed9b7231a38677793ae8657511c3724",
+      "common": "e7ce0aefca8dd3ce8b503ea8f715a0578c0aa2ac5e31d14919aed71c75131469",
+      "license": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "build": "f5db49f2f14419b974d8dc13bfbd47bbfc0e185d91f1fbda770457f026b5a9c4"
+    },
+    "harness_changes": [
+      "Extract only original TSVC s000 loop body; omit all other kernels, runtime selector, suite-wide checksum/reporting, and RVV intrinsic references.",
+      "Reproduce original s000 init assignments for X/Y/Z/U/V in a separate support translation unit; retain original dummy call and its no-op semantics.",
+      "Bound ntimes to 10 while preserving the original 2*ntimes outer loop and LEN=32000.",
+      "Replace original clock timing with fence-ordered rdcycle reads; marker writes remain outside the timed region.",
+      "Verify every X element against independently computed Y+1 after timing and compare full-array FNV-1a hash."
+    ]
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 custom Saturn build",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "common_kernel_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DTSVC_ITERATIONS=10"
+    ],
+    "support_objects": "Same support, driver and dummy objects are linked for every role. Only kernel translation unit uses role-specific vectorization/tune flags.",
+    "role_flags": {
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "stock": [
+        "-mtune=rocket"
+      ],
+      "saturn": [
+        "-mtune=saturn-refv256d128"
+      ]
+    }
+  },
+  "dimensions": {
+    "kernel": "s000",
+    "element_type": "float32",
+    "len_1d": 32000,
+    "iterations": 10,
+    "outer_loop_count": 20,
+    "fresh_process_per_role": true
+  },
+  "measurement": {
+    "protocol": "original portable TSVC s000 single-kernel exploratory rdcycle",
+    "counter": "rdcycle",
+    "cycle_boundary": "fence iorw,iorw before each rdcycle; full-array result oracle after stop",
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "note": "One short QEMU validation per role only so far; QEMU cycle output is not performance data. Target pilot and repeatability remain pending."
+  },
+  "correctness": {
+    "expected_exit_status": 0,
+    "full_array_fnv1a64": "72cd2ffe2c0e38af",
+    "oracle": "Check all 32000 X floats against expected Y+1 after timing; compare complete output FNV across roles.",
+    "checksum_is_not_oracle": true
+  },
+  "progress": {
+    "device": "/dev/console",
+    "per_role_phases": [
+      "main-entry",
+      "init-complete",
+      "kernel-start",
+      "kernel-complete",
+      "oracle-pass",
+      "main-complete"
+    ],
+    "extra_or_missing_markers_fail": true
+  },
+  "qemu_validation": {
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "performance_data": false,
+    "role_transcript_sha256": {
+      "scalar": "6d55128941151c3c49a66f6b3814bce57bafb8130bd771b5b58c116ce9a19c85",
+      "stock": "517ac31602eaae834e6f111800272da64d933f113e41316574a8bd9b1ebb5ac0",
+      "saturn": "781d0f88e3669d47748d2908c5d656fc0abf3c6d3d690c610b33a13284f08540"
+    }
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar/program",
+      "elf_sha256": "5cb3478ed3ac45047fa81fc938f76bb9dfcee9b4d75962c60dfa1eb73a513aee",
+      "role": "scalar",
+      "selector": "s000"
+    },
+    "stock": {
+      "path": "programs/stock/program",
+      "elf_sha256": "5212967bd96aad1f40dd79ee446ab02dbb9c4dcbfdf722d375a805d6e5adb6a0",
+      "role": "stock",
+      "selector": "s000"
+    }
+  },
+  "runner_contract": {
+    "fresh_process_per_role": true,
+    "commands": {
+      "scalar": [],
+      "stock": []
+    },
+    "clean_shutdown_required": true
+  },
+  "codegen_aliases": {
+    "saturn-refv256d128": "stock",
+    "sha256": "5212967bd96aad1f40dd79ee446ab02dbb9c4dcbfdf722d375a805d6e5adb6a0",
+    "interpretation": "Saturn-tuned and stock-tuned s000 ELFs were byte-identical in this fixed build; do not dispatch a duplicate role."
+  }
+}

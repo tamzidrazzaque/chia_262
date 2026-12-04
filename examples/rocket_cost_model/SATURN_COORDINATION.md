@@ -1,5 +1,57 @@
 # Saturn cost-model coordination
 
+### Recovery checkpoint: original portable TSVC s000 (Dec 4, 2026)
+
+- **Original C source obtained:** downloaded the Internet Archive capture of
+  the portable TSVC `TSVC.tar.gz`, SHA-256
+  `16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785`.
+  Its original `tsc.c` SHA-256 is
+  `198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b`; the
+  extracted original s000 function SHA-256 is
+  `4e3f9bfb8721ccdfecc6a243c7db5d81b53b786f8e49a55fafc9b03d9090674e`. This
+  is distinct from the updated TSVC-2 C source and TSVC-RVV.
+- **Standalone original s000 built and QEMU-correct:** scalar-only ELF
+  `5cb3478ed3ac45047fa81fc938f76bb9dfcee9b4d75962c60dfa1eb73a513aee`; stock
+  autovectorized ELF `5212967bd96aad1f40dd79ee446ab02dbb9c4dcbfdf722d375a805d6e5adb6a0`.
+  The Saturn-tuned build has the same SHA as stock, so only scalar and stock
+  roles belong in the target bundle. The kernel loop is original `X[i]=Y[i]+1`
+  over LEN=32000 and outer count 2*10; initialization matches TSVC-RVV's
+  deterministic s000 input. Scalar disassembly has no RVV; stock emits
+  `vle32.v`, `vfadd.vv`, and `vse32.v`. All QEMU roles match full-array FNV
+  `72cd2ffe2c0e38af`, mismatches zero. QEMU cycles are not performance data.
+- Fixed contract is
+  [`tsvc-original-s000-v1.json`](microbench/generic_c_lane_v1/tsvc-original-s000-v1.json)
+  (manifest SHA-256
+  `1c294846dbe4f68383dea1350413eec7d620c54c72381cc2f02f849a72fbbc0e`). The
+  private exact bundle and build/QEMU evidence are under
+  `/scratch/trazzaque/Corey/tsvc-original-s000-bundle-20261204/` and
+  `/scratch/trazzaque/Corey/tsvc-original-s000-build-20261204/`. Archive/source
+  and extracted standalone code retain the upstream license. Adapter parser,
+  manifest source hashes, exact per-role progress, and focused tests now cover
+  this contract; full generic-C lane: 65 tests pass.
+- This isolates the benchmark body from TSVC-RVV's multi-kernel selector and
+  explicit `_ref` paths, but has **not yet been run on FireSim**. Manager SSH
+  succeeded and showed no active FireSim/runworkload/infrasetup process. That
+  was a read-only manager check, not worker preflight. Do not stage until this
+  code is checkpointed/present in the manager's reviewed source path, then run
+  fresh strict preflight and use only the existing guarded generic-C path.
+- **Home storage is exhausted:** NFS Home reports 60 GB used, 0 bytes free at
+  the start of this checkpoint. `.codex` accounts for about 16 GB; session
+  directories include many 100–280 MB rollouts. Some recent rollout files have
+  live writer lockfiles, so no session file or database was moved/deleted.
+  The full-home `du` audit was stopped to avoid an expensive NFS traversal.
+  Cache inspection found about 870 MB under `.cache`; standard `pip cache purge`
+  and `ccache -C` only recovered about 1.2 MB. An attempted exact removal of
+  replaceable model/package caches was rejected by command review, so nothing
+  from those directories was deleted. Large completed histories need exact
+  active-session mapping and archive verification before any proposed removal.
+  Until more space is recovered, avoid Home writes and new subagent creation.
+- **Current focus:** refresh read-only worker admission, run original s000 only
+  if the exact existing stage/image guards pass, and use its phase markers to
+  compare actual guest benchmark progress against the prior TSVC-RVV behavior.
+  Continue TSVC-RVV debugging independently; this one kernel is not grounds to
+  replace TSVC-RVV as the standardized suite.
+
 ### Active checkpoint (Dec 4, 2026, after TSVC batch QEMU validation)
 
 - **Prepared a new fixed generic-C batch from the original TSVC-RVV kernels:**

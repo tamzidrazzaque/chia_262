@@ -1,0 +1,150 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc2-portable-s000-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "repository": "https://github.com/UoB-HPC/TSVC_2",
+    "upstream_commit": "911fc639b933df38a7728477ce4b2e68e9c8eeff",
+    "upstream_tsvc_c_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
+    "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "upstream_s000_function_sha256": "ed619949a257b0cb991ef5b06d10c1f15d7eeb4c5a10a09a7bb4ca5783352773",
+    "source_files": {
+      "kernel": "kernel_s000.c",
+      "support": "support.c",
+      "driver": "driver.c",
+      "dummy": "dummy.c",
+      "common": "common.h",
+      "arrays": "array_defs.h",
+      "license": "LICENSE.txt"
+    },
+    "source_sha256": {
+      "kernel": "299e17b5422ee85e8c407cbfba6c708eb9d0a7dbe65e7a3d8d3a1b465fd9955e",
+      "support": "bcccf1f767ac618d9f4eabb214d1b1c4843639a7366bce55c471d032a59235e3",
+      "driver": "0e98e3d7878ebf3bc9a4103103f01a486d4ec870ec7daffc23ceb46c6a7cfdb2",
+      "dummy": "199f8ad1fe3071876e6008b3c0da353e9939988265f8ac158f606f18815ce09f",
+      "common": "8b1078a0ca4733b8055e46ec15362a1af9e4554b345863c3c79cefc6f3d68202",
+      "arrays": "fa2c6a8d138d0eeaa129ebe4df4454e2ac8fe2a03023cbb9f6aefd7f31f9b8ec",
+      "license": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd"
+    },
+    "harness_changes": [
+      "Extract only the upstream s000 primary C function; omit every unrelated kernel, all explicit RVV reference code, and the suite runtime selector.",
+      "Replace the upstream gettimeofday timing boundary with the lane rdcycle wrapper and place progress markers outside the timed body.",
+      "Use the upstream s000 deterministic initialization and 2*10 outer iterations instead of the upstream 2*100000 iteration count.",
+      "Add an independent post-timing scalar full-array oracle and FNV-1a hash."
+    ]
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 custom Saturn build",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "common_kernel_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DSIMULATOR",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DTSVC_ITERATIONS=10"
+    ],
+    "support_objects": "Identical support, driver and upstream dummy object files are linked into all roles. Only the original s000 kernel translation unit uses role-specific vectorization/tuning flags.",
+    "role_flags": {
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "stock": [
+        "-mtune=rocket"
+      ],
+      "saturn": [
+        "-mtune=saturn-refv256d128"
+      ]
+    }
+  },
+  "dimensions": {
+    "kernel": "s000",
+    "element_type": "float32",
+    "len_1d": 32000,
+    "iterations": 10,
+    "outer_loop_count": 20,
+    "fresh_process_per_role": true,
+    "warmup_invocations": 1
+  },
+  "measurement": {
+    "protocol": "TSVC portable s000 single-kernel rdcycle",
+    "counter": "rdcycle",
+    "cycle_boundary": "fence rw,rw; rdcycle immediately before and after the original outer-loop region",
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "note": "One short pilot call per role. QEMU cycles are never performance data. Counter boundary and repeatability audits remain required."
+  },
+  "correctness": {
+    "expected_exit_status": 0,
+    "full_array_fnv1a64": "72cd2ffe2c0e38af",
+    "oracle": "Check all 32000 output floats against an independently computed b[i]+1 scalar value after the timed region; compare full-array FNV as an additional cross-role identity.",
+    "checksum_is_not_oracle": true,
+    "checksum_note": "The TSVC sum checksum is reported for context only; full-array equality is the correctness gate."
+  },
+  "progress": {
+    "device": "/dev/console",
+    "per_role_phases": [
+      "main-entry",
+      "init-complete",
+      "kernel-start",
+      "kernel-complete",
+      "oracle-pass",
+      "main-complete"
+    ],
+    "extra_or_missing_markers_fail": true
+  },
+  "qemu_validation": {
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "performance_data": false,
+    "role_transcript_sha256": {
+      "scalar": "195490d34fd5dcc03cdf1ee4af94658c80e8652f4cc8faf54bb2d4ea85851bc4",
+      "stock": "a3eb1b559d59f20ee86016eb9f8ffa7711a3f96e8463cd416777c9b4219e2235",
+      "saturn": "83f572d31dcb1415372998656cb0b9408b0bf921fc2bb092b6a1d74bf642777b"
+    },
+    "all_roles_full_array_oracle_pass": true
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar",
+      "elf_sha256": "c2a34bbf31b99c91dee6081df3822e6ae7e82a94d4c36776f0d19bee3a941aa1",
+      "role": "scalar",
+      "selector": "s000"
+    },
+    "stock": {
+      "path": "programs/stock",
+      "elf_sha256": "b8692e52c618e9aa7acd6f4471a7ba310652d66303494df9449798dcb744984a",
+      "role": "stock",
+      "selector": "s000"
+    },
+    "saturn": {
+      "path": "programs/saturn",
+      "elf_sha256": "b8692e52c618e9aa7acd6f4471a7ba310652d66303494df9449798dcb744984a",
+      "role": "saturn",
+      "selector": "s000"
+    }
+  },
+  "runner_contract": {
+    "fresh_process_per_role": true,
+    "commands": {
+      "scalar": [],
+      "stock": [],
+      "saturn": []
+    },
+    "clean_shutdown_required": true
+  }
+}

@@ -56,6 +56,8 @@ MANIFEST_PATHS = {
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
+    "tsvc-original-s000-v1": HERE / "tsvc-original-s000-v1.json",
+    "tsvc2-portable-s000-v1": HERE / "tsvc2-portable-s000-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
     "tsvc-validation-batch-v1": HERE / "tsvc-validation-batch-v1.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
@@ -237,6 +239,24 @@ def verify_bundle(bundle: Path) -> dict:
         if (not patch.is_file()
                 or sha256(patch) != manifest["source"]["guest_progress_patch_sha256"]):
             raise ValueError("TSVC guest progress patch differs from fixed contract")
+    if manifest["workload_id"] == "tsvc2-portable-s000-v1":
+        source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                       / "compiler_kernels_c/tsvc2_portable_s000_v1")
+        for field, filename in manifest["source"]["source_files"].items():
+            source = source_root / filename
+            _reject_symlink_components(source)
+            if (not source.is_file()
+                    or sha256(source) != manifest["source"]["source_sha256"][field]):
+                raise ValueError("portable TSVC source differs from fixed contract: " + filename)
+    if manifest["workload_id"] == "tsvc-original-s000-v1":
+        source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                       / "compiler_kernels_c/tsvc_original_s000_v1")
+        for field, filename in manifest["source"]["source_files"].items():
+            source = source_root / filename
+            _reject_symlink_components(source)
+            if (not source.is_file()
+                    or sha256(source) != manifest["source"]["source_sha256"][field]):
+                raise ValueError("original TSVC source differs from fixed contract: " + filename)
     for name, variant in manifest["variants"].items():
         binary = bundle / variant["path"]
         if sha256(binary) != variant["elf_sha256"]:
@@ -582,6 +602,10 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         return _validate_s114_stdout(text, manifest, selector)
     if manifest["workload_id"] == "tsvc-validation-batch-v1":
         return _validate_tsvc_validation_batch_stdout(text, manifest, selector)
+    if manifest["workload_id"] == "tsvc2-portable-s000-v1":
+        return _validate_tsvc2_portable_s000_stdout(text, manifest, selector)
+    if manifest["workload_id"] == "tsvc-original-s000-v1":
+        return _validate_tsvc_original_s000_stdout(text, manifest, selector)
     if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
                                     "tsvc-s31111-cycle-v1", "tracerv-transport-smoke-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
@@ -1091,6 +1115,63 @@ def _validate_s114_bounded_stdout(text: str, manifest: dict) -> dict:
             "hardware_cycle_semantics_verified": False}
 
 
+
+def _validate_tsvc2_portable_s000_stdout(text: str, manifest: dict,
+                                         selector: str | None = None) -> dict:
+    """Validate standalone portable-C s000 and its post-timing full-array oracle."""
+    if selector != "s000":
+        raise ValueError("portable TSVC result selector differs from fixed s000")
+    lines = text.splitlines()
+    if len(lines) != 1:
+        raise ValueError("portable TSVC guest stdout must contain exactly one result record")
+    match = re.fullmatch(
+        r"TSVC_PORTABLE_RESULT\|kernel=s000\|cycles=([1-9][0-9]*)"
+        r"\|checksum=([-+0-9a-fA-Fx.pP]+)\|actual_fnv=([0-9a-f]{16})"
+        r"\|expected_fnv=([0-9a-f]{16})\|mismatches=([0-9]+)", lines[0])
+    if not match:
+        raise ValueError("portable TSVC result record is malformed")
+    cycles = int(match.group(1))
+    try:
+        checksum = float.fromhex(match.group(2))
+    except ValueError as exc:
+        raise ValueError("portable TSVC checksum is not a hexadecimal float") from exc
+    actual, expected, mismatch_count = match.group(3), match.group(4), int(match.group(5))
+    oracle = manifest["correctness"]["full_array_fnv1a64"]
+    if (not math.isfinite(checksum) or mismatch_count != 0
+            or actual != expected or actual != oracle):
+        raise ValueError("portable TSVC full-array oracle failed")
+    return {"status": "correct-exploratory-cycles", "selector": "s000",
+            "cycles": cycles, "timing_valid": False,
+            "hardware_cycle_semantics_verified": False,
+            "checksum": match.group(2), "output_hash": actual,
+            "expected_output_hash": oracle, "mismatches": mismatch_count,
+            "rows": [], "row_count": 0}
+
+
+def _validate_tsvc_original_s000_stdout(text: str, manifest: dict,
+                                        selector: str | None = None) -> dict:
+    """Validate original portable-C s000 and its full-array oracle."""
+    if selector != "s000":
+        raise ValueError("original TSVC result selector differs from fixed s000")
+    lines = text.splitlines()
+    if len(lines) != 1:
+        raise ValueError("original TSVC guest stdout must contain exactly one result record")
+    match = re.fullmatch(
+        r"TSVC_ORIGINAL_RESULT\|kernel=s000\|cycles=([1-9][0-9]*)"
+        r"\|actual_fnv=([0-9a-f]{16})\|expected_fnv=([0-9a-f]{16})"
+        r"\|mismatches=([0-9]+)", lines[0])
+    if not match:
+        raise ValueError("original TSVC result record is malformed")
+    actual, expected, mismatch_count = match.group(2), match.group(3), int(match.group(4))
+    oracle = manifest["correctness"]["full_array_fnv1a64"]
+    if mismatch_count != 0 or actual != expected or actual != oracle:
+        raise ValueError("original TSVC full-array oracle failed")
+    return {"status": "correct-exploratory-cycles", "selector": "s000",
+            "cycles": int(match.group(1)), "timing_valid": False,
+            "hardware_cycle_semantics_verified": False,
+            "output_hash": actual, "expected_output_hash": oracle,
+            "mismatches": mismatch_count, "rows": [], "row_count": 0}
+
 def _validate_tsvc_stdout(text: str, manifest: dict, selector: str | None = None) -> dict:
     """Accept one selected TSVC timing row and its fixed post-timing oracle."""
     lines = text.splitlines()
@@ -1518,6 +1599,12 @@ def _runner(identity: dict) -> str:
         role_env = (f"SATURN_ROLE_NAME={shlex.quote(name)} "
                     if manifest["workload_id"] == "s114-bounded-cycle-v1" else "")
         if manifest["workload_id"] == "tsvc-validation-batch-v1":
+            role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
+                        "SATURN_PROGRESS_DEVICE=/dev/console ")
+        if manifest["workload_id"] == "tsvc2-portable-s000-v1":
+            role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
+                        "SATURN_PROGRESS_DEVICE=/dev/console ")
+        if manifest["workload_id"] == "tsvc-original-s000-v1":
             role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
                         "SATURN_PROGRESS_DEVICE=/dev/console ")
         invocation = (f"(cd {shlex.quote(work)} && {role_env}exec ./program"
@@ -1994,6 +2081,8 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                if "SATURN_GENERIC_C_" in line or "SATURN_ROLE_" in line
                or "SATURN_TSVC_PROCESS|" in line
                or "SATURN_TSVC_PROGRESS|" in line
+               or "TSVC_PORTABLE_PROGRESS|" in line
+               or "TSVC_ORIGINAL_PROGRESS|" in line
                or "SATURN_S114_GUEST_PROGRESS|" in line
                or "SATURN_S114_ISOLATE|" in line
                or "SATURN_S114_TAIL|" in line]
@@ -2068,6 +2157,28 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                 raise ValueError("TSVC main-complete marker is missing")
             benchmark_progress.append({"phase": "main-complete", "status": "complete"})
             index += 1
+        if manifest["workload_id"] == "tsvc2-portable-s000-v1":
+            phases = ("main-entry", "init-complete", "kernel-start",
+                      "kernel-complete", "oracle-pass", "main-complete")
+            for phase in phases:
+                expected = (f"TSVC_PORTABLE_PROGRESS|role={variant['role']}|"
+                            f"kernel=s000|phase={phase}")
+                if index >= len(markers) or markers[index] != expected:
+                    raise ValueError("portable TSVC progress sequence differs from contract")
+                benchmark_progress.append({"phase": phase,
+                                           "status": "entered" if phase == "main-entry" else "complete"})
+                index += 1
+        if manifest["workload_id"] == "tsvc-original-s000-v1":
+            phases = ("main-entry", "init-complete", "kernel-start",
+                      "kernel-complete", "oracle-pass", "main-complete")
+            for phase in phases:
+                expected = (f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|"
+                            f"kernel=s000|phase={phase}")
+                if index >= len(markers) or markers[index] != expected:
+                    raise ValueError("original TSVC progress sequence differs from contract")
+                benchmark_progress.append({"phase": phase,
+                                           "status": "entered" if phase == "main-entry" else "complete"})
+                index += 1
         if manifest["workload_id"] == "s114-sequence-isolation-v1":
             expected_cases = manifest["correctness"]["case_names"]
             if index >= len(markers) or markers[index] != (
@@ -2223,6 +2334,12 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             if tuple(stdout.splitlines()) != tuple(manifest["correctness"]["prefix_lines"]):
                 raise ValueError("trace probe correctness marker differs from fixed contract")
             results[name] = {"status": "correct-no-timing"}
+        elif manifest["workload_id"] == "tsvc2-portable-s000-v1":
+            results[name] = _validate_tsvc2_portable_s000_stdout(
+                stdout, manifest, selector=variant.get("selector"))
+        elif manifest["workload_id"] == "tsvc-original-s000-v1":
+            results[name] = _validate_tsvc_original_s000_stdout(
+                stdout, manifest, selector=variant.get("selector"))
         else:
             results[name] = validate_cycle_stdout(stdout, manifest,
                                                   selector=variant.get("selector"))
@@ -2259,6 +2376,24 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             raise ValueError("s31111 role full-array checksums differ")
     if manifest["workload_id"] == "tsvc-validation-batch-v1":
         comparison_groups.update(_validate_tsvc_validation_batch_groups(manifest, results))
+    if manifest["workload_id"] == "tsvc2-portable-s000-v1":
+        if len(results) != len(manifest["variants"]) or len({r["output_hash"] for r in results.values()}) != 1:
+            raise ValueError("portable TSVC role outputs differ or a role is missing")
+        comparison_groups["s000"] = {
+            "status": "correct-exploratory-cycles",
+            "roles": list(results),
+            "timing_valid": False,
+            "note": "One sample per role; cycle semantics and repeatability are not validated.",
+        }
+    if manifest["workload_id"] == "tsvc-original-s000-v1":
+        if len(results) != len(manifest["variants"]) or len({r["output_hash"] for r in results.values()}) != 1:
+            raise ValueError("original TSVC role outputs differ or a role is missing")
+        comparison_groups["s000"] = {
+            "status": "correct-exploratory-cycles",
+            "roles": list(results),
+            "timing_valid": False,
+            "note": "One sample per role; cycle semantics and repeatability are not validated.",
+        }
     if manifest["workload_id"] == "tsvc-s114-direct-strided-cycle-v1":
         if (set(results) != set(manifest["variants"])
                 or len({record["output_hash"] for record in results.values()}) != 1):
