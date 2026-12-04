@@ -92,10 +92,11 @@ def configure_leaf_image(config, name: str, rootfs: Path, image_dir: Path) -> Pa
 
 
 def validate_image_graph(tasks: list[dict], image_path: Path,
-                         base_rootfs: Path) -> dict:
+                         base_rootfs: Path, overlay_path: Path) -> dict:
     """Reject an action graph that can touch any target except the new image."""
     image_path = Path(image_path).resolve()
     base_rootfs = Path(base_rootfs).resolve()
+    overlay_path = Path(overlay_path).resolve()
     if image_path == base_rootfs:
         raise ValueError("workload image target aliases the accepted base rootfs")
     named = {task.get("name"): task for task in tasks}
@@ -119,6 +120,11 @@ def validate_image_graph(tasks: list[dict], image_path: Path,
     calc_actions = [item[0] for item in calc.get("actions", []) if isinstance(item, tuple)]
     if len(calc_actions) != 1 or getattr(calc_actions[0], "__name__", "") != "fileDeps":
         raise ValueError("overlay dependency scan is not FireMarshal fileDeps")
+    calc_action = [item for item in calc.get("actions", []) if isinstance(item, tuple)][0]
+    calc_args = calc_action[1]
+    if (not isinstance(calc_args, (list, tuple)) or len(calc_args) != 2
+            or Path(calc_args[0]).resolve() != overlay_path or calc_args[1] is not None):
+        raise ValueError("overlay dependency scan differs from the exact staged overlay")
 
     # No task in this isolated graph may write the accepted base or any
     # protected compiler, Linux, trigger, driver, SDK, or FPGA artifact. The
@@ -137,6 +143,11 @@ def validate_image_graph(tasks: list[dict], image_path: Path,
                                             for item in target.get("file_dep", [])),
         "target_task_dependencies": target.get("task_dep", []),
         "overlay_calc_dependencies": calc_names,
+        "overlay_path": str(overlay_path),
+        "overlay_file_list_is_absent": True,
+        "unreferenced_task_names": sorted(
+            str(task.get("name")) for task in tasks
+            if task.get("name") not in {str(image_path), *calc_names}),
         "accepted_base_is_input_only": True,
         "accepted_base_is_build_target": False,
     }
@@ -206,7 +217,8 @@ def build(stage: Path, plan_only: bool = False) -> dict:
     loader = doitLoader()
     loader.workloads = []
     addDep(loader, config)
-    graph_receipt = validate_image_graph(loader.workloads, image_path, base_rootfs)
+    graph_receipt = validate_image_graph(
+        loader.workloads, image_path, base_rootfs, Path(config["overlay"]))
     before_base_sha = _sha256(base_rootfs)
     if plan_only:
         return {

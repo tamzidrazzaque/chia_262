@@ -80,6 +80,19 @@
   preserved. The leaf config now forces `use-parent-bin=false`, with a local
   regression test. This version is not yet committed or tested on the manager;
   preserve sample-005 and use a new stage after checkpointing.
+- **Sample-006 passed the first manager plan-only graph validation.** Plan SHA
+  `19e81ee7099d1f0c5e2c7956c76702650a7aab07e35c8df8f366d5e2ff1a9b15`, image
+  ID `2350ec6c0e381b2a618f0c1df652b7f58cef26b570171a3553a2cbeeb625f3cf`, and
+  plan-only receipt SHA
+  `3fa67743504056f91e1f3289f29b79885f0fcc5cff3bc3df809b693e50faaab2`. The
+  action target had no task dependencies; the accepted rootfs was an input,
+  not a target; FireMarshal HEAD matched the pinned gitlink
+  `21119e5ce922ff9302f0bc9d2d7349c77f7ac064`; and accepted rootfs/bootbinary
+  hashes remained `593aacae…b9c4ee5c` / `dbdf30ca…9673eb8`. No image action
+  ran. After this pass, local validation was tightened to bind the lazy
+  `fileDeps` scan to the exact staged overlay and report FireMarshal's
+  unreferenced helper task. Sample-006 uses the older builder hash; preserve it
+  as plan-only evidence and use a fresh stage to test the stricter receipt.
 - **Next manager gate:** use a new unique stage with
   `image_build_mode="locked-rootfs-overlay-v1"`; run only `--plan-only` first
   on the manager's pinned FireMarshal checkout. Inspect its graph, exact

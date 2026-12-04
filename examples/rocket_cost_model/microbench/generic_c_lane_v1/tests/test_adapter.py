@@ -15,6 +15,7 @@ class GenericCLaneTests(unittest.TestCase):
         from pathlib import Path
         root = Path("/tmp/saturn-image-graph-test").resolve()
         base, image = root / "br-base.img", root / "workload.img"
+        overlay = root / "overlay"
 
         def makeImage():
             pass
@@ -33,17 +34,24 @@ class GenericCLaneTests(unittest.TestCase):
             {"name": "build_busybox", "targets": [root / "busybox"],
              "file_dep": [], "task_dep": [], "actions": []},
         ]
-        receipt = locked_rootfs_image.validate_image_graph(tasks, image, base)
+        tasks[1]["actions"] = [(fileDeps, [overlay, None])]
+        receipt = locked_rootfs_image.validate_image_graph(tasks, image, base, overlay)
         self.assertTrue(receipt["accepted_base_is_input_only"])
         self.assertFalse(receipt["accepted_base_is_build_target"])
         self.assertEqual(receipt["target_task_dependencies"], [])
+        self.assertEqual(receipt["overlay_path"], str(overlay))
+        self.assertEqual(receipt["unreferenced_task_names"], ["build_busybox"])
 
         base_target = [*tasks, {"name": "bad-base", "targets": [base], "actions": []}]
         with self.assertRaisesRegex(ValueError, "base rootfs appears as a build target"):
-            locked_rootfs_image.validate_image_graph(base_target, image, base)
+            locked_rootfs_image.validate_image_graph(base_target, image, base, overlay)
         dependent = [dict(tasks[0], task_dep=["build_busybox"]), *tasks[1:]]
         with self.assertRaisesRegex(ValueError, "depends on a build task"):
-            locked_rootfs_image.validate_image_graph(dependent, image, base)
+            locked_rootfs_image.validate_image_graph(dependent, image, base, overlay)
+        bad_overlay = [dict(tasks[0]), dict(tasks[1]), dict(tasks[2])]
+        bad_overlay[1]["actions"] = [(fileDeps, [root / "other-overlay", None])]
+        with self.assertRaisesRegex(ValueError, "exact staged overlay"):
+            locked_rootfs_image.validate_image_graph(bad_overlay, image, base, overlay)
 
     def test_locked_rootfs_builder_uses_and_pins_firemarshal_from_base_path(self):
         with tempfile.TemporaryDirectory() as temp:
