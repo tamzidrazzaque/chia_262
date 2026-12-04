@@ -44,6 +44,17 @@
   images fail; compare rootfs manifests, startup files and overlays against an
   exact successful generic-C image before selecting another guest-construction
   path.
+- Rootfs inspection narrowed that comparison: sample008's trap was an illegal
+  instruction in kernel `do_raw_spin_unlock+0x88` while PID 60 (`rcS`) ran, at
+  guest uptime 0.368 s, after the FireSim root device was remounted and before
+  any workload marker. Against successful worker-2 DIV/REM sample 002, both
+  1-GiB images use the same bootbinary and byte-identical `/etc/inittab`,
+  `rcS`, `S10mdev`, `S99run`, and `/bin/busybox`. The exact file digests are in
+  `hardware_review/tsvc-rvv-pilot/original-portable-tsvc-diagnostic-20261204.md`.
+  The workload runner/manifest and full image hashes differ; the samples also
+  ran on different workers. This narrows away startup-script/BusyBox content,
+  but does not distinguish worker-specific from intermittent kernel/FireSim
+  behavior. Do not attribute it to the portable C kernel or TSVC-RVV selector.
 - The failure archive is under the private sample008 stage as
   `failed-run-evidence.tar.gz`; raw run UART/log remain private beside the
   stage and worker result. This exact failed guest has not been deleted from

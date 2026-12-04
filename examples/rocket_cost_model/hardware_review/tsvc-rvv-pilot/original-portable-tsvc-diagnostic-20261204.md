@@ -80,6 +80,33 @@ postflight passed: worker 1 is idle, reservation released, accepted AGFI,
 driver and SDK match, and 8,104,792,064 bytes were free. No second worker was
 used.
 
+The saved trap detail places the failure in Linux, not the benchmark: PID 60
+(`rcS`) reports `Oops - illegal instruction`, EPC at
+`do_raw_spin_unlock+0x88`, `badaddr=0x00000000000f0007`, cause 2, followed by
+the `Fatal exception in interrupt` panic. The kernel had mounted and
+remounted the FireSim block root (`EXT4-fs ... re-mounted`) just before the
+trap. FireMarshal's workload launch and the benchmark's progress markers had
+not appeared.
+
+I compared the ext4 contents of this failed s000 rootfs against a previously
+successful generic-C DIV/REM sample. Both images are 1 GiB and use the same
+accepted bootbinary. These boot-path files are byte-identical in both images:
+`/etc/inittab` SHA
+`ad46146b6dd32b47213e5327f1bb2f962ef838a4b707ef7445fa2dbc9019b44f`,
+`/etc/init.d/rcS` SHA
+`1b8fd9159bda96d3355fa9a3aa4dbc160725184c88ee78bbfed30a15ebb9e466`,
+`/etc/init.d/S10mdev` SHA
+`f9253a25567b80579c278a65c8cb447e326bf53d285ba47daaa55297194df599`,
+`/etc/init.d/S99run` SHA
+`4ebce06409a204b18a77aea22a91a5f8c1ab3e9273275f1ce352a36197f4c098`,
+and `/bin/busybox` SHA
+`ebd61bbbbaf8b4b0db25c6714d775bccf8538a403bd82291921e69689ba8ea52`.
+The generic runner and bundle manifest differ as expected
+because they contain different workloads. Thus changed init-script or BusyBox
+bytes do not explain this failure. The images ran on different workers and
+have different full-rootfs hashes; worker-specific versus intermittent
+kernel/FireSim behavior remains unresolved.
+
 This result **does not show that portable TSVC works better than TSVC-RVV**,
 and it does not implicate the portable s000 body: the guest failed before
 either role entered `main`. It does establish that the current common Linux /
