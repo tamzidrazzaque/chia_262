@@ -26,6 +26,17 @@
       "worker_label": "worker1"
     },
     {
+      "workload_id": "saturn-spec-2c3ff63f6fcebc9f101a91b4",
+      "image_id": "2c3ff63f6fcebc9f101a91b4372b7e36a7cff2e53c5b73e7fdd72e89f70352ab",
+      "plan_sha256": "e02638b9eb4c2db95793183326c4a52ea18afabfeeebc99cc5ed3eeaf38b255c",
+      "manifest_sha256": "dfa51d2e40c1f415d5d0c302c884f069a3b561f2923e6f01c713b8bc9254c56f",
+      "elf_sha256": "2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e",
+      "application": "mcf",
+      "benchmark": "605.mcf_s",
+      "compiler_role": "2-generic-vector",
+      "worker_label": "worker1"
+    },
+    {
       "workload_id": "saturn-spec-51fc3e40c6efeac4bc004246",
       "image_id": "51fc3e40c6efeac4bc004246227af64a906fbdac800d97e983a9382c25737339",
       "plan_sha256": "103ba89b24149c13f37a2ae83cc9e101f447d38ae24141fab35dfa744a350ff3",

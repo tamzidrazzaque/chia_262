@@ -21,7 +21,7 @@ ARTIFACTS = {'driver', 'driver_bundle', 'base_rootfs', 'base_bootbinary', 'linux
 SPEC_WORKLOAD_ALLOWLIST = Path(__file__).with_name('spec_workload_allowlist.json')
 SPEC_WORKLOAD_ALLOWLIST_SHA256 = 'f38f73a79ea6ce7027cc4444ede6a9c835f7b7122047598f1e1cbedc53619759'
 APPLICATION_STAGE_ALLOWLIST = Path(__file__).with_name('application_stage_allowlist_20261204.json')
-APPLICATION_STAGE_ALLOWLIST_SHA256 = '8aa559fd80f87365534d99ef2fd2f39af0d78d8ad2b5a86cf75b34a9cd7c95cc'
+APPLICATION_STAGE_ALLOWLIST_SHA256 = '2b68b8e35d8789cfc3537748e0367ed2a6552649532ba0588eff1739ccb55913'
 
 
 def _spec_workload_names():
@@ -50,7 +50,7 @@ def _application_stage_names():
     if (document.get('schema') != 'saturn-spec-application-stage-allowlist-v1'
             or document.get('source_revision') != '426e5c0d8'
             or document.get('cycle_protocol') != 'riscv-rdcycle-process-v1'
-            or not isinstance(entries, list) or len(entries) != 6):
+            or not isinstance(entries, list) or len(entries) != 7):
         raise ValueError('application stage allowlist is malformed')
     names = []
     for entry in entries:

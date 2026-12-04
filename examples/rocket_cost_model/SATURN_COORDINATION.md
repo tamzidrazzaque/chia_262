@@ -1,5 +1,41 @@
 # Saturn cost-model coordination
 
+### Native adapter import-path checkpoint (Dec 4, 2026, 10:54 UTC)
+
+The first root-bound MCF stock stage image passed `verify-image`, but its first
+guarded `infrasetup` attempt exited before FireSim dispatch. Two issues were
+encountered and preserved: the installed descriptor's
+`common_bootbinary` initially pointed to a nonexistent stage-specific `-bin`
+instead of the accepted `br-base-bin`, and the first guarded attempt then
+could not import CHIA's `chia.firesim.runtime_policy`. The descriptor fix
+changed only `common_bootbinary`, with pre/post descriptor copies and a
+hash-bound receipt. The later failure happened after the guard's `.started`
+receipt, so that stage is consumed even though the worker received no task.
+Worker 1 is idle and the accepted base/rootfs/driver/bootbinary and trigger
+helpers remain unchanged.
+
+The import check established the manager runtime dependency: CHIA checkout
+`eb09192caaf3caca07dcfbfb2e4e33b536ef48ee`, with
+`chia/firesim/runtime_policy.py` SHA-256
+`ad7b59d7a21a66f8091bf88f15ec9550229da2035702214c49a572182a7e65e5`.
+The root-bound adapter needs that existing source on `PYTHONPATH` in addition
+to the isolated verifier package. Future task invocations must preserve both
+paths and verify this exact repository/file identity before calling the
+staged adapter. The failure receipt remains under the consumed MCF stock
+sample-1 stage; do not retry it.
+
+A fresh MCF stock sample-2 stage was prepared at
+`application-evaluation-20261204-rootbound-r3`; it uses the same test bundle,
+ELF, cycle wrapper, platform lock, isolated FireSim root and verified image
+construction recipe, with a new workload/image identity. The exact seventh
+entry is now added to the fixed application allowlist while retaining the
+consumed sample-1 descriptor ID for source-status admission. Commit and push
+the allowlist update before transferring the verifier and refreshing worker
+preflight. The other five unconsumed root-bound sample-1 stages remain
+available. Next, rerun only the fresh MCF stock sample through descriptor
+install, image verification, preflight, guarded infrasetup and workload pilot;
+then prepare/run NAB stock on worker 2. No performance result exists yet.
+
 ### Root-bound SPEC stage checkpoint (Dec 4, 2026, 10:36 UTC)
 
 The staging mismatch is fixed in `426e5c0d8`: the SPEC stage generator now
