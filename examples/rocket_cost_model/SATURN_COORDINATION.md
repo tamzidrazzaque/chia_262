@@ -1,5 +1,64 @@
 # Saturn cost-model coordination
 
+### Live research checkpoint (Dec 4, 2026, 09:52 UTC)
+
+Canonical worktree `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`, is at `b7714291e` before this
+checkpoint, with local SPEC scratch-output support and TraceRV parser tests in
+progress. The complete charter and plan remain governing documents. The new
+sanitized application report is
+[`spec-test-local-screen-20261204.json`](hardware_review/application-evaluation/spec-test-local-screen-20261204.json).
+
+**Application correctness gate:** MCF and NAB `test` variants were rebuilt and
+validated with SPEC CPU2017 `runcpu` v6612, using QEMU only as the local guest
+backend. Scalar role 1, stock GCC RVV role 2, Saturn-parent role 3, and the
+historical numerical-only role 3 all passed. MCF's `mcf.out` hash is identical
+across all four roles. NAB's `hkrdenq.out` is byte-identical across all roles
+and the official harness reported success. All eight content-addressed bundles
+also pass the checked-in `saturn_spec.bundle.verify()` implementation. Bundle
+and ELF hashes are in the JSON report; licensed binaries, inputs, references,
+logs, and raw bundles remain private under scratch.
+
+Integrated V2 remains excluded as a duplicate: its MCF and NAB ELFs are
+byte-identical to the parent. Parent and stock also have identical vectorizer
+decision summaries/RVV function sequences in this test. The numerical-only
+candidate alone changes emitted RVV sequences. Separate gcov diagnostic builds
+show its MCF changes are executed by the test input, while NAB's `rot4p` is
+not called; these counts do not attribute cycles. No F2 application cycles
+have been collected, and QEMU runtime is not performance evidence.
+
+The existing TraceRV stage passed guest correctness and clean shutdown, but
+its trace contract failed as intended: 429 valid PC records were captured,
+only one coincided with the 13-address probe path, and most belonged to a
+kernel-PC window. The raw trace is preserved privately. The adapter already
+accepts the comma-joined clock header and retains failed capture evidence; new
+unit coverage now checks exact path, missing/duplicate/unexpected PCs, framing,
+cycle monotonicity, and zero-filled tail beats. The real capture remains a
+failed diagnostic, not evidence that transport is correct or a cause of the
+kernel panic. No TraceRV retry is authorized by this checkpoint.
+
+Latest read-only manager scan at 09:16 UTC found no active FireSim,
+FireMarshal, or `runworkload` process. Formal worker preflights have expired;
+worker availability is therefore not currently admitted. Historical
+`marshal-build.started` files for prior stride-176 stages remain untouched.
+Home is full; all generated work stays on scratch (about 160 GB free).
+
+Next: commit/push the coherent scratch-output and TraceRV test milestone, then
+refresh manager source-bound preflight. Admit only the exact generated MCF/NAB
+bundle IDs; stage distinct stock, parent, and numerical-only roles, skipping
+V2 aliases. Obtain workload-invocation `rdcycle` measurements on the accepted
+image, preserve output checks and receipts, and stop on any guard rejection or
+protected-component rebuild. Once target data arrives, send it with compiler
+traces/hotness evidence to CHIA for a substantive next model proposal.
+
+The objective remains incomplete: there are no validated F2 application
+measurements from this app set, no repeated app comparison, and no application
+improvement demonstrated over stock. Continue CHIA proposal/implementation/
+measurement/feedback iterations, held-out kernel validation, target-counter
+validation, and independent application testing. Two requested code agents
+could not start because their execution host is missing; no worker or repository
+changes resulted from those failed delegations.
+
 ### Live research checkpoint (Dec 4, 2026, 08:23 UTC)
 
 The N=24/N=48 local holdout is committed and pushed as `148414b8b`. Its

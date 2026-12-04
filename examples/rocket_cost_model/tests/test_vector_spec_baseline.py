@@ -22,6 +22,7 @@ from examples.rocket_cost_model.spec_vector_baseline import (
     VECT_DIAGNOSTIC_FLAGS,
     candidate_name,
     render_config,
+    runcpu_command,
     role_settings,
     validate_candidate_manifest,
     validate_exchange2_output,
@@ -35,6 +36,7 @@ TEMPLATE = """%define label riscv # comment
 %   define model      -march=rv64imafdc  -mabi=lp64d
 %endif
 ignore_errors        = 1
+reportable           = 0
 default:
    CC = compiler %{model} -static
 """
@@ -201,6 +203,16 @@ class VectorSpecBaselineTests(unittest.TestCase):
         self.assertIn("-cpu rv64,v=true,vlen=256,elen=64 ${command}", config)
         self.assertNotIn("rv64imafdc", config)
 
+    def test_scratch_output_root_is_bound_in_config_before_spec_initialization(self):
+        output_root = Path("/scratch/private/spec-output")
+        config = render_config(TEMPLATE, "saturn_role2_generic_vector",
+                               VECTOR_FLAGS, Path("/scratch/qemu-riscv64"),
+                               True, output_root)
+        self.assertIn("output_root           = /scratch/private/spec-output", config)
+        with self.assertRaisesRegex(ValueError, "must be absolute"):
+            render_config(TEMPLATE, "saturn_role2_generic_vector", VECTOR_FLAGS,
+                          Path("/scratch/qemu-riscv64"), True, Path("relative"))
+
     def test_scalar_config_does_not_request_vector_qemu(self):
         config = render_config(
             TEMPLATE, "saturn_role1_scalar", SCALAR_FLAGS,
@@ -219,6 +231,20 @@ class VectorSpecBaselineTests(unittest.TestCase):
                                   "648.exchange2_s", "test"))
         self.assertFalse(validated(" Success 648.exchange2_s base train ratio=0\n",
                                    "648.exchange2_s", "test"))
+
+    def test_runcpu_command_binds_absolute_scratch_config_and_output_root(self):
+        command = runcpu_command(
+            Path("/scratch/private/config/saturn.cfg"), "test", "build",
+            "605.mcf_s", Path("/scratch/private/spec-output"),
+        )
+        self.assertEqual(command[:2], ["bash", "-c"])
+        self.assertIn("--config=/scratch/private/config/saturn.cfg", command[2])
+        self.assertIn("--output_root=/scratch/private/spec-output", command[2])
+        self.assertIn("605.mcf_s", command[2])
+        self.assertNotIn("/home/", command[2])
+        with self.assertRaisesRegex(ValueError, "must be absolute"):
+            runcpu_command(Path("/tmp/test.cfg"), "test", "validate",
+                           "605.mcf_s", Path("relative"))
 
     def test_non_exchange2_screen_uses_spec_success_gate(self):
         result = validate_spec_output(

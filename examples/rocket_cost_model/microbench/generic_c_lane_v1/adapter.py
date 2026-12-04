@@ -688,6 +688,7 @@ def validate_tracerv_test_output(text: str, manifest: dict) -> dict:
                              for line in lines[1:]):
         raise ValueError("TracerV test output has a malformed or truncated beat")
     pcs, cycles = [], []
+    empty_tail_started = False
     for line in lines[1:]:
         # tracerv.cc writes word 7 through word 0; reverse to recover the
         # bridge's little-endian beat: cycle counter followed by seven slots.
@@ -697,12 +698,15 @@ def validate_tracerv_test_output(text: str, manifest: dict) -> dict:
         for word in words[1:]:
             if word & (1 << 63):
                 beat_pcs.append(word & ((1 << 63) - 1))
-        # The pinned stream reader writes whole 512-bit beats, including
-        # zero-filled tail slots after the hardware queue drains. Ignore only
-        # an entirely empty zero beat; retain nonzero cycle-only beats and any
-        # beat with a valid PC for monotonicity checks.
-        if words[0] != 0 or beat_pcs:
-            cycles.append(words[0])
+        # The pinned stream reader writes whole 512-bit beats, including an
+        # all-zero suffix after the hardware queue drains. Ignore only that
+        # suffix. A zero beat in the middle could hide a dropped record.
+        if not any(words):
+            empty_tail_started = True
+            continue
+        if empty_tail_started:
+            raise ValueError("TracerV zero-filled beat appears before the capture tail")
+        cycles.append(words[0])
         pcs.extend(beat_pcs)
     if any(right < left for left, right in zip(cycles, cycles[1:])):
         raise ValueError("TracerV beat cycle counters moved backwards")

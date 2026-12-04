@@ -1,0 +1,212 @@
+{
+  "schema": "saturn-spec-test-local-screen-v1",
+  "date": "2026-12-04",
+  "status": "official-runcpu-test-correctness-passed-on-local-QEMU; target performance not measured",
+  "workloads": {
+    "605.mcf_s": {
+      "test_input_bundle_manifest_sha256": {
+        "role1": "f1a745c3dd15e3097ca7f7cd6e8d011e9a444985c3a5b89404ef501d50818cb3",
+        "role2": "929f23b500822a642f0d79741f8a44b19868919579fa7c282e04c62eb3fad9da"
+      },
+      "expected_mcf_out_sha256": "b272028fe374deea3865a5d29e71762a6c974558e97606b40292ed9744010530",
+      "roles": {
+        "stock": {
+          "elf_sha256": "2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e",
+          "qemu_exit": 0,
+          "oracle_match": true,
+          "static_rvv_instructions": 220
+        },
+        "saturn_parent": {
+          "elf_sha256": "8100891a988bf2ea1d5788c1953dd1ccea95604c1d39e8e7e814de216a50b9ad",
+          "qemu_exit": 0,
+          "oracle_match": true,
+          "static_rvv_instructions": 220
+        },
+        "numerical_only": {
+          "elf_sha256": "f87547612516b4c3d451175fa61c9a473fe7b88d3ed4a712d117235a7e9a4ae0",
+          "qemu_exit": 0,
+          "oracle_match": true,
+          "static_rvv_instructions": 241
+        },
+        "integrated_v2": {
+          "elf_sha256": "8100891a988bf2ea1d5788c1953dd1ccea95604c1d39e8e7e814de216a50b9ad",
+          "aliases": "saturn_parent",
+          "qemu_exit": 0,
+          "oracle_match": true
+        }
+      },
+      "changed_rvv_function_hotness": {
+        "marc_arcs": {
+          "calls": 10,
+          "max_line_count": 1726314
+        },
+        "price_out_impl": {
+          "calls": 10,
+          "max_line_count": 179131050
+        },
+        "suspend_impl": {
+          "calls": 9,
+          "max_line_count": 1755720
+        },
+        "spec_qsort": {
+          "calls": 10745915,
+          "max_line_count": 274558883
+        }
+      },
+      "separate_instrumented_profile_elf_sha256": "ca4ca88a78d73a7e4a36b5a6863fe4f6a4710427037f4aff06b4b0d04916bd85"
+    },
+    "644.nab_s": {
+      "test_input_bundle_manifest_sha256": {
+        "role1": "3143b88095a702d2b4b028fc62b1580d8ac87db02a0cd8b6ca5bfd995d88c368",
+        "role2": "9aa5d0dcf54c0e4ba05b50bd22f7cd80de9812386cac55f65a5dbcf10575dde9"
+      },
+      "expected_hkrdenq_out_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+      "roles": {
+        "stock": {
+          "elf_sha256": "479aec53e1de208e0ca5fa90de75ab4d9d11e499d1a367f42fe3ac87d207e9ec",
+          "qemu_exit": 0,
+          "oracle_match": true,
+          "static_rvv_instructions": 3760
+        },
+        "saturn_parent": {
+          "elf_sha256": "6cf35aa00a1b27975c274be1d87ed5e7ad4ae77dd8175164e82e3720485cf360",
+          "qemu_exit": 0,
+          "oracle_match": true,
+          "static_rvv_instructions": 3760
+        },
+        "numerical_only": {
+          "elf_sha256": "9dcd75b5ba279731e997fc5f330828d63bf603b4cb0df4c915c031268e5ff587",
+          "qemu_exit": 0,
+          "oracle_match": true,
+          "static_rvv_instructions": 4271
+        },
+        "integrated_v2": {
+          "elf_sha256": "6cf35aa00a1b27975c274be1d87ed5e7ad4ae77dd8175164e82e3720485cf360",
+          "aliases": "saturn_parent",
+          "qemu_exit": 0,
+          "oracle_match": true
+        }
+      },
+      "changed_rvv_function_hotness": {
+        "mme34": {
+          "calls": 2007,
+          "max_line_count": 747492
+        },
+        "md": {
+          "calls": 2,
+          "max_line_count": 746000
+        },
+        "regcomp": {
+          "calls": 2,
+          "max_line_count": 22
+        },
+        "p_bre": {
+          "calls": 2,
+          "max_line_count": 10
+        },
+        "rot4p": {
+          "calls": 0,
+          "max_line_count": 0
+        },
+        "chirvol": {
+          "calls": 0,
+          "max_line_count": 0
+        },
+        "NAB_arc": {
+          "calls": 0,
+          "max_line_count": 0
+        },
+        "NAB_ari": {
+          "calls": 0,
+          "max_line_count": 0
+        },
+        "NAB_mri": {
+          "calls": 0,
+          "max_line_count": 0
+        },
+        "NAB_rri": {
+          "calls": 0,
+          "max_line_count": 0
+        }
+      },
+      "separate_instrumented_profile_elf_sha256": "6caafa412edffa2fd1fde861e6616f1697bf0ce0d8b492086880ed87fa6a01ec"
+    }
+  },
+  "measurement": {
+    "target_cycles_collected": false,
+    "qemu_cycles_used": false,
+    "dynamic_profile": "separate gcov-instrumented numerical-only diagnostic builds under QEMU",
+    "interpretation": "Function/line reachability only. Instrumentation is not a timing build and does not measure cycles or establish total-workload hotness."
+  },
+  "compiler_flags": "-std=c99 -march=rv64gcv_zvbb -mabi=lp64d -mtune=rocket -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all -static -O3 -fopenmp -DSPEC_OPENMP -DSPEC_LP64; MCF also -fno-strict-aliasing",
+  "codegen_findings": {
+    "stock_vs_parent_vectorizer_decisions_identical": true,
+    "parent_vs_integrated_v2_vectorizer_decisions_identical": true,
+    "parent_vs_integrated_v2_elf_byte_identical": true,
+    "numerical_only_changed_rvv_function_count": {
+      "605.mcf_s": 4,
+      "644.nab_s": 23
+    }
+  },
+  "next_gate": "Refresh the strict manager-side source-bound preflight, admit the exact eight new content-addressed SPEC workload IDs, then prepare a bounded worker evaluation. Use target rdcycle workload-invocation cycles; no local QEMU runtime or cycle is performance evidence.",
+  "official_runcpu_test_validation": {
+    "harness": "SPEC CPU2017 runcpu v6612, test size, action=validate",
+    "execution_backend": "qemu-riscv64-static; scalar role uses rv64gc; vector roles use rv64,v=true,vlen=256,elen=64",
+    "source": "unchanged licensed SPEC CPU2017 sources and official test inputs",
+    "roles": {
+      "stock": {
+        "role": "2-generic-vector",
+        "candidate_id": null,
+        "validated": true
+      },
+      "saturn_parent": {
+        "role": "3-saturn-aware",
+        "candidate_id": "72fc8d252bf5fc4988d7089fb3ee627c",
+        "validated": true
+      },
+      "numerical_only": {
+        "role": "3-saturn-aware",
+        "candidate_id": "88a22f77095e368cb4e292665799f621",
+        "validated": true
+      },
+      "scalar_control": {
+        "role": "1-scalar",
+        "candidate_id": null,
+        "validated": true
+      },
+      "integrated_v2": {
+        "status": "not separately built: byte-identical to saturn_parent for both workloads"
+      }
+    },
+    "workload_output_checks": {
+      "605.mcf_s": {
+        "all_roles_spec_success": true,
+        "all_role_outputs_sha256": "b272028fe374deea3865a5d29e71762a6c974558e97606b40292ed9744010530"
+      },
+      "644.nab_s": {
+        "all_roles_spec_success": true,
+        "all_role_outputs_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+        "oracle": "validated scalar role; all vector outputs byte-identical"
+      }
+    },
+    "bundle_manifest_sha256": {
+      "605.mcf_s": {
+        "scalar": "955db5c7f39d4480cedeabe073676875f037d47edfc42a93c91e37f7632f5d9f",
+        "stock": "dfa51d2e40c1f415d5d0c302c884f069a3b561f2923e6f01c713b8bc9254c56f",
+        "saturn_parent": "aaa118ccc3e85dfefdc5fa0e441adffb08661a2f5f9b9acb6aa6173456aa0e83",
+        "numerical_only": "a87e310c54cfbee5b622886ff854ee70c71a498d9607956f59ed61354f6157c4"
+      },
+      "644.nab_s": {
+        "scalar": "3f1185bd239d836c68babbf1630457b7b237a3a63d3d285cbdc225c98776d968",
+        "stock": "bd36bd7f34c7bbaea39522a26984afb4fc43ae0dd0e7825ab3269c89195385b1",
+        "saturn_parent": "f5ef6524a00c786f2cddb12e6d7e9222009d0e1077df1889598aa41891218551",
+        "numerical_only": "6ac615ed332b5f388758ab747227140611c74f81707e6c0e316720d205a8a566"
+      }
+    },
+    "performance_status": {
+      "target_cycles_collected": false,
+      "qemu_time_used_as_performance": false,
+      "f2_dispatch": false
+    }
+  }
+}

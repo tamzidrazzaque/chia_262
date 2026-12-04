@@ -8,9 +8,33 @@ Read it when resuming this roadmap, including after context compaction. This
 file remains the technical roadmap; live ownership, worker state and immediate
 actions belong in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
 
-### Current execution state (Dec 4, 2026; see the latest coordination checkpoint)
+### Current execution state (Dec 4, 2026; latest checkpoint in coordination)
 
-The latest live status is in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
+MCF and NAB test-sized scalar, stock RVV, Saturn-parent, and numerical-only
+variants passed SPEC CPU2017 `runcpu` v6612 correctness validation with the
+local QEMU backend. The eight exact bundle manifests passed the repository
+verifier. This closes the *local workload correctness/package gate* only; it is
+not target performance. All licensed artifacts remain in private scratch.
+
+The structural/numerical integrated V2 binaries alias Saturn parent for both
+workloads, so the app campaign must not schedule them as separate roles.
+The historical numerical-only candidate is codegen-distinct and reaches
+changed MCF regions; NAB test exercises `mme34`/`md` but not `rot4p`. The
+separate gcov data establish reach, not cycle share.
+
+No F2 application-cycle result exists yet. Refresh strict manager preflight,
+admit the exact generated workload identities, and use target workload-invocation
+`rdcycle` with the accepted image. Do not interpret local QEMU times or
+whole-boot cycles as application performance. The latest worker and TraceRV
+state, exact manifest digests, uncommitted changes, and immediate gates are
+maintained in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
+
+The previous TraceRV pilot is correctness-passing but trace-validation-failing;
+its private capture contained a coherent kernel-PC window rather than the fixed
+probe sequence. Keep that failure preserved and the parser fail-closed. The
+TraceRV transport question does not block app evaluation or other cost-model
+experiments.
+
 The integrated v2 profile (direct-strided entry=8 plus DIV/REM element=4) is
 locally correct and remains experimental, not default. Its local four-cell
 factorial shows the two terms affect separate benchmark ELFs: the combined
