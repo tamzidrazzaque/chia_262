@@ -21,7 +21,7 @@ ARTIFACTS = {'driver', 'driver_bundle', 'base_rootfs', 'base_bootbinary', 'linux
 SPEC_WORKLOAD_ALLOWLIST = Path(__file__).with_name('spec_workload_allowlist.json')
 SPEC_WORKLOAD_ALLOWLIST_SHA256 = 'f38f73a79ea6ce7027cc4444ede6a9c835f7b7122047598f1e1cbedc53619759'
 APPLICATION_STAGE_ALLOWLIST = Path(__file__).with_name('application_stage_allowlist_20261204.json')
-APPLICATION_STAGE_ALLOWLIST_SHA256 = 'ba9a2c2adc1ba827beaa54273d3575f5cb807728b1ad82504b2a5378640078fb'
+APPLICATION_STAGE_ALLOWLIST_SHA256 = '11f4fa990505a1eb375b89a3d2428aca9916d7595c8b596c0bc4b7333bea334a'
 
 
 def _spec_workload_names():
@@ -51,7 +51,7 @@ def _application_stage_names():
             or document.get('source_revision') != '426e5c0d8'
             or document.get('cycle_protocols') != [
                 'riscv-rdcycle-process-v1', 'riscv-rdcycle-process-v2']
-            or not isinstance(entries, list) or len(entries) != 7):
+            or not isinstance(entries, list) or len(entries) != 9):
         raise ValueError('application stage allowlist is malformed')
     names = []
     for entry in entries:
@@ -66,7 +66,7 @@ def _application_stage_names():
                        for key in ('plan_sha256', 'manifest_sha256', 'elf_sha256'))
                 or (entry['application'], entry['benchmark']) not in
                    {('mcf', '605.mcf_s'), ('nab', '644.nab_s')}
-                or entry['compiler_role'] not in ('2-generic-vector', '3-saturn-aware')
+                or entry['compiler_role'] not in ('2-generic-vector', '3-numeric-only', '3-saturn-aware')
                 or entry['worker_label'] not in ('worker1', 'worker2')
                 or entry['cycle_protocol'] not in document['cycle_protocols']):
             raise ValueError('application stage allowlist entry is invalid')

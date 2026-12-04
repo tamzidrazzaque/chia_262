@@ -1,5 +1,56 @@
 # Saturn cost-model coordination
 
+### Active checkpoint (Dec 4, 2026, 15:22 UTC)
+
+- **CHIA consumed the held-out hardware outcome and proposed a concrete next
+  coefficient test.** `gpt-6-sol` proposal
+  [`saturn-proposal-20261204t151230z-0b26afa0.json`](hardware_review/characterization/saturn-proposal-20261204t151230z-0b26afa0.json)
+  asks to test direct-strided entry cost 16 against 8. It predicts N=24 stays
+  scalar, N=48 becomes scalar, and requires N=32 be checked because entry=8
+  had retained vector code there. It leaves performance direction unknown,
+  correctly does not translate cycles into GCC units, and notes the single
+  boot and uncertified counter. Its input evidence and hashes are in
+  [`chia-direct-strided-entry-holdout-feedback-20261204.json`](hardware_review/characterization/chia-direct-strided-entry-holdout-feedback-20261204.json).
+  This is a genuine evidence-informed numeric follow-up, not an implemented
+  cost change. The existing entry=16 ELF is already locally built and QEMU
+  checked for N=24/48, but the next controlled batch must add N=32 and freeze a
+  fresh exact bundle/manifest before hardware.
+- **Application source-status issue is understood and narrowly repaired.**
+  The failed preflight had found two SPEC descriptors omitted from the exact
+  application retention list: worker1 MCF stock sample004
+  `saturn-spec-c8540ab246616465d4bb4fb1` and worker2 MCF numeric sample004
+  `saturn-spec-0208946cebb90a2376e1f8e0`. Their plan, manifest and ELF hashes
+  are already recorded in
+  [`application-evaluation-20261204.json`](hardware_review/application-evaluation-20261204.json);
+  their UART evidence independently confirms shutdown/early-boot panics with
+  no validated benchmark result or cycle row. The exact identities are now in
+  the strict allowlist as consumed, non-retry stages. The verifier still
+  allows only each exact descriptor and README. Generic-C lane tests pass
+  59/59 after this change.
+- **Fresh formal worker preflight passed both idle workers** at 15:18:35 UTC
+  (worker1) and 15:18:37 UTC (worker2), after updating the manager's isolated
+  verifier package with the exact checked-in allowlist/source-status files.
+  Worker1 free space was 6,083,477,504 bytes and worker2 10,000,117,760 bytes;
+  both reported accepted AGFI/driver/SDK and no reservation. Receipts expire
+  after 300 seconds and must be refreshed immediately before any later task.
+  No image build
+  or task dispatch occurred. Manager temporary preflight receipt hashes are
+  worker1 `0f3fd89e0de989437831578116da16cbedfae86097c522ff3472853e259dbd4e`
+  and worker2 `c3746004662ab5ea3d9f13e149803b56f33a61474093c48f455370ec487a3169`.
+- **Next execution order:** (1) make a short target 1x/2x/4x cycle-scaling
+  control for memory and reduction, with result dependencies and clean
+  completion; (2) start a fresh MCF stock/parent application pilot using the
+  ordered v2 process wrapper and explicit guest start/exit evidence; (3) run
+  an independent NAB stock/Saturn pilot on the other worker only after its own
+  fresh stage and preflight. Keep app cycles exploratory until scaling passes.
+  MCF integrated V2 aliases parent byte-for-byte, so do not schedule it as a
+  separate role. Batch image operations sequentially to avoid overlapping the
+  prior broad FireMarshal sync; run guests concurrently only after each image
+  independently verifies.
+- **Storage/delegation:** home remains full; use scratch. Subagent execution
+  remains unavailable (agents report missing code-mode-host), so no unreturned
+  peer analysis is being treated as evidence.
+
 ### Active checkpoint (Dec 4, 2026, 15:10 UTC)
 
 - **Direct-strided entry holdout completed on worker2.** The exact parent,

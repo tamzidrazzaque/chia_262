@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+      "sha256": "77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+      "kind": "hardware-result",
+      "observation": "On worker2, entry=8 scalarizes stride-176 N=24 and has 164.141 raw cycles/call versus parent 215.727; at N=48 it remains vector and has 395.578 versus parent 384.883, with scalar at 309.133. All tested cases passed and guest shutdown was clean.",
+      "uncertainty": "Single worker and one boot; target rdcycle semantics are not certified, so performance claims are explicitly disabled. N=24/48 were not the prior entry=8 proposal's exact N=8/16/32 prediction set."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-local-screen-20261204.json",
+      "sha256": "6b12a3be86873b239218eddb2834bf316f9206b61a26efa7d027cb9a10b50fa9",
+      "kind": "compiler-dump",
+      "observation": "The same-source local GCC screen records entry-cost sensitivity at held-out trip counts N=24 and N=48, including code-generation and profitability traces.",
+      "uncertainty": "Local compiler sensitivity and QEMU correctness do not establish hardware benefit; entry=16 N=48 is a predicted follow-up, not measured here."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t135140z-80f4c021.json",
+      "sha256": "fad6dd69dc232d1f1c64a99ff2970af69c7788741bb760855950df2b88c60876",
+      "kind": "prior-proposal",
+      "observation": "Prior CHIA numeric proposal selected direct-strided entry cost 8 to scalarize short stride-176 loops and retain a longer vector loop. This hardware result tests a different held-out pair of trip counts.",
+      "uncertainty": "The prior prediction did not specifically state N=24/48; assess it as inconclusive/partial, not as confirmed or refuted globally."
+    }
+  ]
+}

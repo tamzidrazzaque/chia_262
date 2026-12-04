@@ -377,9 +377,14 @@ def test_no_dispatch_or_build_cli():
 
 
 def test_source_status_only_allows_named_runtime_installs():
-    from examples.rocket_cost_model.saturn_spec.platform import validate_source_status, _spec_workload_names
+    from examples.rocket_cost_model.saturn_spec.platform import (
+        validate_source_status, _spec_workload_names, _application_stage_names)
     admitted = sorted(_spec_workload_names())[0]
     validate_source_status('?? deploy/workloads/' + admitted + '.json\n', 'sims/firesim')
+    app_stages = _application_stage_names()
+    assert len(app_stages) == 9
+    assert 'saturn-spec-c8540ab246616465d4bb4fb1' in app_stages
+    assert 'saturn-spec-0208946cebb90a2376e1f8e0' in app_stages
     consumed = 'saturn-generic-c-636d7a86c617a96d7fc3043c'
     validate_source_status(
         '?? deploy/workloads/' + consumed + '.json\n'

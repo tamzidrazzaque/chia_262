@@ -166,7 +166,9 @@ class GenericCLaneTests(unittest.TestCase):
         )
         from examples.rocket_cost_model.saturn_spec.source_status import retained_generic_workload_ids
         app_names = _application_stage_names()
-        self.assertEqual(len(app_names), 7)
+        self.assertEqual(len(app_names), 9)
+        self.assertIn("saturn-spec-c8540ab246616465d4bb4fb1", app_names)
+        self.assertIn("saturn-spec-0208946cebb90a2376e1f8e0", app_names)
         self.assertTrue(all(name.startswith("saturn-spec-") for name in app_names))
         retained = sorted(retained_generic_workload_ids())
         status = "".join(

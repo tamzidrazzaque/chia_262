@@ -3,6 +3,18 @@
   "source_revision": "426e5c0d8",
   "entries": [
     {
+      "workload_id": "saturn-spec-0208946cebb90a2376e1f8e0",
+      "image_id": "0208946cebb90a2376e1f8e0fdef4e5c4a0f8bcaa5c7401e5bb67e2e984e7751",
+      "plan_sha256": "99eb2a9eaf91e87c43a93088b0550f979708b00bb3fbc72d64432fd1789c88e3",
+      "manifest_sha256": "12f0a3e4923f7e9542b54ba55973b7866d3a33841ed905ed8b9ff40301e051ec",
+      "elf_sha256": "f87547612516b4c3d451175fa61c9a473fe7b88d3ed4a712d117235a7e9a4ae0",
+      "application": "mcf",
+      "benchmark": "605.mcf_s",
+      "compiler_role": "3-numeric-only",
+      "worker_label": "worker2",
+      "cycle_protocol": "riscv-rdcycle-process-v1"
+    },
+    {
       "workload_id": "saturn-spec-06de25dbcb2f6768e525b32d",
       "image_id": "06de25dbcb2f6768e525b32d5d7d0f87c8f74c6746dd1f00d0ab9402080b6dbe",
       "plan_sha256": "af0b199400721152c52e20d5aac99b92423de24a309e2b7d25452f887e6313fa",
@@ -71,6 +83,18 @@
       "application": "mcf",
       "benchmark": "605.mcf_s",
       "compiler_role": "3-saturn-aware",
+      "worker_label": "worker1",
+      "cycle_protocol": "riscv-rdcycle-process-v1"
+    },
+    {
+      "workload_id": "saturn-spec-c8540ab246616465d4bb4fb1",
+      "image_id": "c8540ab246616465d4bb4fb1975f357163541fd88ada77d716c5ddf0cc7132f3",
+      "plan_sha256": "a5c70fe4c1c310f005372a91cfb1a4c2f5e42e334c3b2c3c5d60fb4808069213",
+      "manifest_sha256": "62f3b9f0494c32ea8363ea738e59cf14ee941d877308688e2c567150548ecca6",
+      "elf_sha256": "2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e",
+      "application": "mcf",
+      "benchmark": "605.mcf_s",
+      "compiler_role": "2-generic-vector",
       "worker_label": "worker1",
       "cycle_protocol": "riscv-rdcycle-process-v1"
     },
