@@ -13,33 +13,41 @@ actions belong in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
 This is the authoritative live status; later dated sections preserve older
 milestone snapshots and should be read as historical where they disagree.
 
-The newest local work advances two evidence-backed experiments without
-changing the accepted hardware. First, direct-strided request cost 1→2 has a
-separate-translation-unit compiler boundary screen at 64/512-byte strides and
-N=8/16/32: nine QEMU-correct kernels change from vector to scalar, with trace
-deltas of 8 GCC units per direct-strided operation in the tested modes. This
-is a held-out code-generation result; target timing is pending and `rdcycle`
-semantics remain uncertified. Second, a six-case explicit-intrinsic s114
-correctness probe passes QEMU at VLEN128/256 and compares matched memory
-footprints with/without FP arithmetic. It is diagnostic localization only,
-not GCC output, an explanation of the old TSVC timeout, or proof of an RTL
-cause. Neither task has been staged on hardware yet. See the latest
-[`SATURN_COORDINATION.md`](SATURN_COORDINATION.md) checkpoint and
-[`evidence-manifest-v3.json`](hardware_review/characterization/saturn-integrated-profile-followup-20261204/evidence-manifest-v3.json)
-for exact identities and limits.
+New hardware work on the fixed accepted target provides two additional
+decision points. First, the direct-strided-entry=8 candidate passed all
+correctness rows and, in one boot with five samples per case, reduced raw
+median cycles/call by 59–67% against the vector parent on six N=8/16 cases;
+it was neutral at N=32. The candidate was chosen from the same short-trip
+corpus, so this is promising in-sample evidence, not held-out confirmation.
+`rdcycle` semantics remain uncertified. Second, the s114 tail diagnostic
+passed at DIM64/256-byte stride for counts 56–63, while the earlier full-vector
+sequence passed at DIM256/1024-byte stride. Their untested intersection—partial
+tails at stride 1024—remains the shortest useful correctness discriminator.
+Neither result explains the prior multi-hour TSVC timeout.
 
-The request=2 plus DIV/REM element=4 profile remains a coordinator-composed
-evaluation profile. The local 2x2 screen attributes each parameter to its own
-separate kernel; it does not test interaction or support a global default.
-CHIA has not received the new cross-stride screen yet, and its latest proposal
-repeats request=2 while mislabeling the mechanism as indexed memory. The next
-agent iteration must correct that scope and make a retain/revise/reject
-decision using held-out target results rather than repeating measurement
-without a new discriminator.
+A local four-cell factorial profile now composes direct-strided-entry 0/8 and
+DIV/REM-element 0/4. The direct-strided and DIV/REM kernels each respond only
+to their matching parameter; the integrated profile reproduces those
+mechanism-specific ELFs exactly, and a reduction sentinel remains byte
+identical across all four cells. QEMU correctness passes. This verifies local
+parameter independence and creates an integrated experimental candidate,
+not an interaction result or global model recommendation. The reduction
+mechanism remains an independent target-backed result and has no new
+coefficient in this profile. Exact hardware and local validation identities
+are in the newest [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md) entry.
 
-No fresh worker preflight or hardware dispatch has occurred for these new
-contracts. Obtain independent current preflights before staging; preserve the
-accepted AGFI/driver/compiler/base and stop on any protected-build request.
+CHIA received the direct-entry target result together with its local trace,
+DIV/REM, and reduction evidence. It generated a bounded numeric proposal to
+test entry=8 on a new held-out source/trip/stride set. This is a substantive
+proposal informed by the first target result, but it does not yet integrate
+DIV/REM or reduction. Continue with that proposed holdout, challenge the
+coefficient against the factorial profile, and use the results in a new
+evidence-informed follow-up. Keep the composite profile experimental.
+
+Both workers completed their prior jobs and had idle postflight; a manager
+process scan found no active FireSim task at 06:06 UTC. Obtain fresh formal
+worker preflights before any new stage/dispatch. Preserve the accepted
+AGFI/driver/compiler/base and stop on any protected-build request.
 
 | Work package | State now | Next gate |
 |---|---|---|

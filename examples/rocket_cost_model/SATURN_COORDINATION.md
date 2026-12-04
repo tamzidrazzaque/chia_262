@@ -1,5 +1,88 @@
 # Saturn cost-model coordination
 
+### Live research checkpoint (Dec 4, 2026, 06:15 UTC)
+
+Canonical worktree: `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`, base commit `2b1fb738c`. The current
+checkpoint adds two sanitized hardware records, an integrated experimental
+profile, its factorial local build, and a CHIA follow-up review. No accepted
+FPGA/driver/bootbinary/base image was modified. Raw logs and manager archives
+remain outside Git on scratch.
+
+- **Direct-strided entry-cost target result:** worker 1 completed one matched
+  boot for scalar, stock, parent, entry2/4/8 across nine kernels. All six roles
+  passed identical correctness transcripts, 45 validation rows/role, and
+  clean shutdown. Entry=8 produced scalar code at N=8/16 and retained RVV at
+  N=32. Raw median cycles/call versus parent fell 59.0–67.1% on six short
+  cases and changed by less than 0.03% on the three N=32 cases; the short
+  candidate medians were close to scalar. This is an encouraging, in-sample,
+  one-boot result, not a confirmed/general performance claim; `rdcycle`
+  semantics remain uncertified. Sanitized record:
+  [`direct-strided-entry-v1-hardware-20261204.json`](hardware_review/characterization/direct-strided-entry-v1-hardware-20261204.json),
+  manifest SHA `cee1b8ca…93198f`, image ID
+  `1e3c71426ec7ae615d12a39914aa9b1cdb97a0026393a3119da016a3e86dd876`.
+  Raw evidence archive SHA `a4c5852d…265aa` is preserved privately.
+- **s114 diagnostic:** worker 2 completed a correctness-only explicit-RVV
+  sweep at DIM64/stride256 for tail counts 56–63; all eight passed with
+  workload markers, clean shutdown and idle postflight. Earlier
+  sequence-isolation passed at DIM256/stride1024 only for a full-vector inner
+  count. The stride1024+partial-tail intersection remains untested. Thus a
+  tail-only explanation at the smaller stride is weakened, but the failure is
+  not localized to an instruction, and this says nothing about the older
+  multi-hour TSVC timeouts. See
+  [`s114-tail-sweep-v2-hardware-20261204.json`](hardware_review/characterization/s114-tail-sweep-v2-hardware-20261204.json);
+  raw archive SHA `10519249…f275e` remains private. Next diagnostic is a
+  correctness-only DIM256/stride1024 sweep with inner counts 40–47, then
+  operation-by-operation controls only if it reproduces.
+- **Integrated candidate v2:**
+  [`candidates/saturn-integrated-profile-v2`](candidates/saturn-integrated-profile-v2/README.md)
+  composes entry=8 with the independently supported DIV/REM element=4 term;
+  request=1, direct issue=0, and DIV issue=1 stay fixed. A four-cell local
+  factorial build (parent, entry-only, DIV-only, integrated) passed QEMU for
+  direct-strided and DIV/REM correctness. The integrated ELFs exactly match
+  the corresponding component ELFs; the unrelated mechanism remains
+  byte-identical to parent. The reduction N=8 ELF is byte-identical across all
+  four cells and is only a negative control. The direct-strided source tests
+  176-byte read/add/write and 1024-byte constant-store loops: entry=8
+  scalarizes the former at N=8/16 and keeps its vector path at N=32; the
+  constant-store loop was scalar under both profiles. This local factorial
+  result does not test a mixed-resource interaction or the integrated
+  candidate’s target performance. Machine-readable validation:
+  [`saturn-integrated-profile-v2-local-validation-20261204.json`](hardware_review/characterization/saturn-integrated-profile-v2-local-validation-20261204.json),
+  SHA `d6c1eb89…9467b`.
+- **CHIA feedback:** the restored proposal-only runtime (`gpt-6-sol`, high
+  reasoning) consumed the direct-entry target result, compiler screen,
+  DIV/REM evidence and reduction evidence. It generated a concrete numeric
+  holdout proposal to test entry=8 on unseen source/trip/stride cases, not a
+  measurement-only request. Review found the output uses alias `entry_cost`
+  instead of exact GCC parameter spelling and cites only direct-strided
+  artifacts; it is not an integrated or structural proposal. Preserve the
+  raw output and review at
+  [`chia-integrated-feedback-20261204`](hardware_review/characterization/chia-integrated-feedback-20261204/).
+  The next CHIA cycle should consume the factorial result and held-out target
+  feedback, and must not rediscover entry=8 without a new decision or
+  mechanism.
+- **Workers/storage:** exact manager SSH read-only scan at 06:06 UTC found no
+  active FireSim/infrasetup/runworkload process. The previous accepted
+  postflights report worker 1 idle with 10.55 GB free and worker 2 idle with
+  14.47 GB free. These are not current formal preflights; obtain fresh,
+  independent worker receipts before staging. A failed JSON formatting call
+  for worker 1 stopped before the adapter `.started` marker; it consumed no
+  hardware attempt. s114 v2 also left one generated descriptor/README in the
+  shared FireSim tree during an install without explicit
+  `MARSHAL_FIRESIM_DIR`; it was not used and must remain untouched. The
+  successful stage used the plan-pinned root explicitly. Always bind that
+  variable to the stage plan before install.
+
+**Next actions:** commit this checkpoint; prepare distinct direct-strided
+N=24/48 held-out roles and the DIM256/stride1024 s114 tail diagnostic; run
+local disassembly/oracle checks; then obtain fresh formal preflights and use
+the two workers for those independent experiments if both gates pass. Keep
+the cost profile experimental. Feed their actual outcomes to CHIA and revise
+the integrated candidate based on held-out correctness, codegen and target
+cycles. Do not explain the historical TSVC timeout from the s114 correctness
+matrix.
+
 ### Live research checkpoint (Dec 4, 2026, 05:02 UTC)
 
 Canonical worktree: `/tmp/saturn-canonical`, branch

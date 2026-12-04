@@ -1,0 +1,20 @@
+{
+  "schema": "saturn-gcc-integrated-cost-profile-v2",
+  "profile_id": "saturn-integrated-profile-v2-exploratory",
+  "target_tune": "saturn-refv256d128",
+  "isa": "rv64gcv_zvbb; scalable RVV semantics",
+  "coefficients": {
+    "indexed_setup_per_vector_op": 1,
+    "direct_strided_request": 1,
+    "direct_strided_issue": 0,
+    "direct_strided_entry": 8,
+    "int_div_issue": 1,
+    "int_div_element": 4
+  },
+  "status": "experimental-not-default",
+  "evidence_scope": {
+    "direct_strided_entry": "one target boot; nine hot-cache FP32 kernels; entry=8 improved six in-sample N=8/16 cases and was neutral at N=32; independent holdout remains required",
+    "int_div_element": "two successful boots reproduce selected N=8 behavior; N=256 has incomplete candidate validity and operand-distribution confounding",
+    "reduction": "not changed by this profile; two successful N=8 characterization boots are retained as an independent mechanism-level result, not an integrated coefficient"
+  }
+}

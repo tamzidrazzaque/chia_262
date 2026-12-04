@@ -48,15 +48,24 @@ direct-strided load/store statement in GCC's vector prologue. It is a GCC
 cost-unit hypothesis and is not converted from Saturn cycles or claimed to be
 a literal hardware launch latency.
 
-The current nine cases establish that the hook is reachable and that a shared
-coefficient can reproduce this particular compiler-decision boundary. They do
-not establish generality. A fresh target pilot should compare scalar, stock,
-parent, and distinct sensitivity candidates under the fixed manifest; raw
-cycles remain primary, and the existing `rdcycle` semantics caveat applies.
-Reserve new trip counts/access patterns as held-out tests. Reject or revise
-the model if entry=8 harms those cases or fails to predict useful compiler
-decisions. Keep the entry term independent from request and issue costs to
-avoid folding per-iteration demand into startup.
+The one-boot target pilot is now recorded in
+[`direct-strided-entry-v1-hardware-20261204.json`](../../hardware_review/characterization/direct-strided-entry-v1-hardware-20261204.json).
+All six roles (scalar, stock, parent, entry2/4/8) passed the same correctness
+transcript, with five samples per kernel and a clean shutdown. Relative to the
+parent vector path, entry=8 lowered raw median cycles/call by 59.0–67.1% on
+the six N=8/16 cases and was effectively neutral (within 0.03%) on the three
+N=32 cases. On N=8/16, its raw medians were close to the scalar controls.
+These are exploratory within-boot comparisons; raw `rdcycle` semantics remain
+uncertified, and the measured corpus helped select entry=8. This does not
+establish a held-out performance gain, statistical confirmation, or an
+application-level result.
+
+The next validation uses a new source/pattern and unseen trip counts, with
+parent, entry=8, stock, and scalar controls. Retain request=1 and issue=0 so
+the prologue term remains isolated. Reject or revise entry=8 if it scalarizes
+longer held-out loops that benefit from vectors or fails to improve short
+held-out loops. Keep this one-time term separate from recurring request and
+issue demand; do not infer a literal hardware launch latency from GCC units.
 
 ## Scope and validation
 
@@ -69,9 +78,9 @@ Saturn gather/scatter cost predicate. ISA flags, scalable vector semantics,
 Rocket costing, and generated instructions are unchanged except for decisions
 made by the profitability model.
 
-This is a proposed structural mechanism, not yet a validated performance
-improvement. The source patch was developed against the configured GCC 15.1
-source tree used by the Saturn profile build. A fresh matched GCC build,
+This remains an experimental structural mechanism. A fresh matched GCC build,
 cost-trace inspection, final-ELF comparison, and QEMU correctness screen are
-complete for the nine-case exploratory corpus; target-cycle comparison and
-held-out generalization remain outstanding before acceptance.
+complete for the calibration corpus. A single target boot gives a promising
+but in-sample result. Independent trip-count/pattern validation, another-boot
+repeat, verified counter semantics, and representative application evaluation
+remain outstanding before acceptance.

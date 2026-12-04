@@ -1,0 +1,306 @@
+{
+  "schema": "saturn-integrated-profile-build-v2",
+  "profiles": {
+    "parent": {
+      "coefficients": {
+        "direct_strided_entry": 0,
+        "direct_strided_request": 1,
+        "int_div_element": 0
+      },
+      "workloads": {
+        "direct_strided": {
+          "elf_sha256": "83a0dfc2dbc9cc47e917db2c5d9301cf7f2684c8f27cc7eec83be30034f5e87a",
+          "qemu_correct": true,
+          "qemu_rows": 30,
+          "timing_is_performance": false,
+          "codegen_sha256": "c7dedb0a687cd1dd7435a4d9b99e9f49d7ed5660848be9ad90fc13f2f04e282d",
+          "codegen_by_function": {
+            "direct_store_n8": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "direct_store_n16": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "direct_store_n32": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "rw176_n8": {
+              "rvv_instruction_counts": {
+                "vsetivli": 2,
+                "vlse32.v": 2,
+                "vsetvli": 2,
+                "vadd.vv": 2,
+                "vsse32.v": 2
+              },
+              "contains_selected_rvv_memory_or_arithmetic": true
+            },
+            "rw176_n16": {
+              "rvv_instruction_counts": {
+                "vsetvli": 2,
+                "vlse32.v": 1,
+                "vadd.vv": 1,
+                "vsse32.v": 1
+              },
+              "contains_selected_rvv_memory_or_arithmetic": true
+            },
+            "rw176_n32": {
+              "rvv_instruction_counts": {
+                "vsetvli": 2,
+                "vlse32.v": 1,
+                "vadd.vv": 1,
+                "vsse32.v": 1
+              },
+              "contains_selected_rvv_memory_or_arithmetic": true
+            }
+          },
+          "vect_dump_sha256": "863a97c6eb97ceb8b38acb26a2798dce5cd5f4de99ade4afffee7c313aefa39b"
+        },
+        "divrem": {
+          "elf_sha256": "b1e8133d8232f582f2c69183ee6765e76a60c88e4a2dde0035af3e6cc252a7bf",
+          "qemu_oracle_pass": true,
+          "qemu_timing_is_performance": false,
+          "codegen_sha256": "d0b7e55cf16c35ff13bf971c93c78c928273314a272ddcd4d3d8283f4d6262fa",
+          "vect_dump_sha256": "7bc0182027730d2157ac9c51efdb7a7f4aa4ced23a7146b80ec5a3c46bbb8494"
+        },
+        "reduction_sentinel": {
+          "elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+          "qemu_correct": true,
+          "timing_is_performance": false,
+          "codegen_sha256": "176cfbdf1cdce9fe3ac15dfc0c9ca2d3ec23abccb5fe8b8cb9d213c30ecfb7da"
+        }
+      }
+    },
+    "entry8": {
+      "coefficients": {
+        "direct_strided_entry": 8,
+        "direct_strided_request": 1,
+        "int_div_element": 0
+      },
+      "workloads": {
+        "direct_strided": {
+          "elf_sha256": "8526cdb5f6a810daddc6c2745f728b4b554b3915312cca94fc9eaec2782b1541",
+          "qemu_correct": true,
+          "qemu_rows": 30,
+          "timing_is_performance": false,
+          "codegen_sha256": "32ba958629a6c65654e47436dcda5d673a89e63f69862172d04e645fc291033f",
+          "codegen_by_function": {
+            "direct_store_n8": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "direct_store_n16": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "direct_store_n32": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "rw176_n8": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "rw176_n16": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "rw176_n32": {
+              "rvv_instruction_counts": {
+                "vsetvli": 2,
+                "vlse32.v": 1,
+                "vadd.vv": 1,
+                "vsse32.v": 1
+              },
+              "contains_selected_rvv_memory_or_arithmetic": true
+            }
+          },
+          "vect_dump_sha256": "e4249102a3f83d76fc8466a0ace30beed95c9c8c58f03100d48e76868f4a5c1d"
+        },
+        "divrem": {
+          "elf_sha256": "b1e8133d8232f582f2c69183ee6765e76a60c88e4a2dde0035af3e6cc252a7bf",
+          "qemu_oracle_pass": true,
+          "qemu_timing_is_performance": false,
+          "codegen_sha256": "d9cd96f8edce70f572ffcd385108519a7d7fc53d5d00ba4332161bd4457437f3",
+          "vect_dump_sha256": "f99b01498ead252a7bcc7db64356e6b36cf0a40bfd42bcd5107ff9f82fbca01e"
+        },
+        "reduction_sentinel": {
+          "elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+          "qemu_correct": true,
+          "timing_is_performance": false,
+          "codegen_sha256": "fb3a0fc0f4485df6c3a8c39681b2df7cd642b7e275c731c88eb948f23e1bebac"
+        }
+      }
+    },
+    "div-element4": {
+      "coefficients": {
+        "direct_strided_entry": 0,
+        "direct_strided_request": 1,
+        "int_div_element": 4
+      },
+      "workloads": {
+        "direct_strided": {
+          "elf_sha256": "83a0dfc2dbc9cc47e917db2c5d9301cf7f2684c8f27cc7eec83be30034f5e87a",
+          "qemu_correct": true,
+          "qemu_rows": 30,
+          "timing_is_performance": false,
+          "codegen_sha256": "518faa6e4fc78078f408262ab17e5edb2eea3d0cab079e6f94fe0c8ab3b45443",
+          "codegen_by_function": {
+            "direct_store_n8": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "direct_store_n16": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "direct_store_n32": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "rw176_n8": {
+              "rvv_instruction_counts": {
+                "vsetivli": 2,
+                "vlse32.v": 2,
+                "vsetvli": 2,
+                "vadd.vv": 2,
+                "vsse32.v": 2
+              },
+              "contains_selected_rvv_memory_or_arithmetic": true
+            },
+            "rw176_n16": {
+              "rvv_instruction_counts": {
+                "vsetvli": 2,
+                "vlse32.v": 1,
+                "vadd.vv": 1,
+                "vsse32.v": 1
+              },
+              "contains_selected_rvv_memory_or_arithmetic": true
+            },
+            "rw176_n32": {
+              "rvv_instruction_counts": {
+                "vsetvli": 2,
+                "vlse32.v": 1,
+                "vadd.vv": 1,
+                "vsse32.v": 1
+              },
+              "contains_selected_rvv_memory_or_arithmetic": true
+            }
+          },
+          "vect_dump_sha256": "c1e655cb79ce02180d633a7d1e3eb821a062cea951a367ae1caf9c57292d1d4e"
+        },
+        "divrem": {
+          "elf_sha256": "201303118ea63fabd310b7572cb3f408a830ec8b4ae7e8b5a84f51efb9ec79f9",
+          "qemu_oracle_pass": true,
+          "qemu_timing_is_performance": false,
+          "codegen_sha256": "4cd93bba811fb8ec84b8c379683f0b7d26ab6a7e8327c6b3acb4a79981d15862",
+          "vect_dump_sha256": "8cfd7d78f801d0c220c3a1d702c7c680f7c39737580588f6e16fbf91f5f2f529"
+        },
+        "reduction_sentinel": {
+          "elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+          "qemu_correct": true,
+          "timing_is_performance": false,
+          "codegen_sha256": "b38d8f3d4e51e92f351f01f8f13ed1abcebd0b69dd5eeea7f4c06a32f545cbf6"
+        }
+      }
+    },
+    "integrated": {
+      "coefficients": {
+        "direct_strided_entry": 8,
+        "direct_strided_request": 1,
+        "int_div_element": 4
+      },
+      "workloads": {
+        "direct_strided": {
+          "elf_sha256": "8526cdb5f6a810daddc6c2745f728b4b554b3915312cca94fc9eaec2782b1541",
+          "qemu_correct": true,
+          "qemu_rows": 30,
+          "timing_is_performance": false,
+          "codegen_sha256": "b8df475919a25b208ef92be16e0e89c09f6c42bff9fd9f1e96e778f14620b9e6",
+          "codegen_by_function": {
+            "direct_store_n8": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "direct_store_n16": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "direct_store_n32": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "rw176_n8": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "rw176_n16": {
+              "rvv_instruction_counts": {},
+              "contains_selected_rvv_memory_or_arithmetic": false
+            },
+            "rw176_n32": {
+              "rvv_instruction_counts": {
+                "vsetvli": 2,
+                "vlse32.v": 1,
+                "vadd.vv": 1,
+                "vsse32.v": 1
+              },
+              "contains_selected_rvv_memory_or_arithmetic": true
+            }
+          },
+          "vect_dump_sha256": "4d658cb8a1464a9b4d528eb8932e422ab8bf69684c5d64b82c6d77e1c84ef6d9"
+        },
+        "divrem": {
+          "elf_sha256": "201303118ea63fabd310b7572cb3f408a830ec8b4ae7e8b5a84f51efb9ec79f9",
+          "qemu_oracle_pass": true,
+          "qemu_timing_is_performance": false,
+          "codegen_sha256": "d9cd1a76ff9a3740ca523afb2e92d2c5601512022c6fd78c95c92119b6e0c2b8",
+          "vect_dump_sha256": "aa30f9611e7873e81002fcc79b53ed3abdfe3dafa54550dcee67ffa2afa318f5"
+        },
+        "reduction_sentinel": {
+          "elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+          "qemu_correct": true,
+          "timing_is_performance": false,
+          "codegen_sha256": "b1b64512824b0193ca3a9273db2ff323ec5407af1f6bb638473156dea7cd232b"
+        }
+      }
+    }
+  },
+  "source_sha256": {
+    "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_boundary_v1/bench.c": "657efc73007a8a1a38718ccfe282c87d8d17fc2ad3e3b5e6c33aed8e8f8d1f0a",
+    "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_boundary_v1/kernels.c": "87d53061234a06438ab1c1831a631f891b43f1aaaf973e4f2876dd86448ace39",
+    "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a",
+    "examples/rocket_cost_model/microbench/compiler_kernels_c/reduction_cycle_probe_v2/cycle_probe.c": "5561b19834545191deecbb80b60db7577b345c1176b52ea5720f5fda75153767",
+    "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85"
+  },
+  "compiler_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+  "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+  "compiler_version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+  "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+  "qemu_is_functional_only": true,
+  "params": {
+    "riscv-saturn-direct-strided-entry-cost": [
+      0,
+      8
+    ],
+    "riscv-saturn-direct-strided-request-cost": [
+      1
+    ],
+    "riscv-saturn-int-div-element-cost": [
+      0,
+      4
+    ]
+  },
+  "fixed_params": {
+    "riscv-saturn-direct-strided-issue-cost": 0,
+    "riscv-saturn-int-div-issue-cost": 1,
+    "riscv-saturn-indexed-setup-per-vector-op-cost": 1
+  },
+  "reduction_sentinel_invariant": {
+    "all_profiles_byte_identical": true,
+    "elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+    "interpretation": "Reduction is only an unchanged negative control; no reduction coefficient was evaluated."
+  }
+}

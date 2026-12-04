@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t060519z-a4c424a4",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-04T06:05:19.412163Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A one-time direct-strided entry charge can make GCC choose faster scalar code for short loops while retaining vector code for longer loops on the fixed Saturn target.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-hardware-20261204.json",
+        "revision": "sha256:2c8b9f05a88d8607ae545516b69a3c1c283180ec128ab3fc2d6fbdcc5ea9ab64",
+        "observation": "On one target boot, entry=8 selected scalar paths for N=8/16 and stayed vector at N=32; raw target medians improved by about 59\u201367% versus vector parent on six short cases and were neutral at N=32.",
+        "uncertainty": "Same cases informed coefficient choice; one boot; rdcycle semantics unverified; hot-cache microbench only."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json",
+        "revision": "sha256:94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306",
+        "observation": "Entry=8 is a reachable one-time prologue coefficient; all nine N=8/16 kernels scalarize and all three N=32 remain vector, while entry=1 is ELF-identical to parent.",
+        "uncertainty": "Compiler profitability thresholds vary by mode trial; this is not a cycle-to-cost mapping."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate does not change the predicted profitability decision on held-out short direct-strided loops.",
+      "Held-out short loops that scalarize do not improve raw cycles relative to the parent.",
+      "Held-out longer loops regress because the candidate selects scalar code."
+    ],
+    "known_limits": [
+      "The tested kernels helped select the candidate, so they are not independent validation.",
+      "Target timing comes from one exploratory boot with unverified rdcycle semantics and hot-cache kernels.",
+      "The result does not establish an optimal GCC cost value or application-level benefit."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Evaluate a bounded one-time prologue charge for supported direct-strided vector loads and stores on a held-out source, trip-count, and stride set.",
+    "scope": [
+      "Fixed Saturn GCC revision and target",
+      "Supported direct-strided load and store statements only; indexed memory retains separate costing"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare parent and candidate on identical held-out sources, inputs, compiler flags, and target.",
+      "Hold direct-strided body request and issue coefficients at 1 and 0, respectively.",
+      "Check vectorizer dumps and assembly alongside correctness and raw target cycles."
+    ],
+    "parameters": [
+      {
+        "name": "entry_cost",
+        "baseline": 0,
+        "candidate": 8,
+        "justification": "The local screen shows this value reaches the prologue profitability decision [1]; the exploratory target result favors its scalar choices for the tested short loops while retaining vector choices at N=32 [0]."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "Some held-out short direct-strided loops will scalarize; longer loops should retain their vector memory instructions.",
+    "cost_records": [
+      "Each supported direct-strided load or store receives the candidate's one-time prologue charge.",
+      "Direct-strided body coefficients and indexed-memory cost records stay fixed."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Raise the short-loop profitability threshold for supported direct-strided accesses, subject to each loop's mode-specific costs."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The coefficient reaches a GCC decision and produced a code-generation contrast [1]. The matching target cases showed lower raw cycles for the resulting short scalar paths and little median change where N=32 stayed vector [0]. The next comparison tests whether that direction holds on independent loops; one boot and unverified counter semantics limit the present performance claim [0].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-hardware-20261204.json\", \"sha256\": \"2c8b9f05a88d8607ae545516b69a3c1c283180ec128ab3fc2d6fbdcc5ea9ab64\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json\", \"sha256\": \"94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-next-integrated-feedback-20261204.json\", \"manifest_sha256\": \"eeddef64d833983e6b17881a26a09a6593fd1af8a8d71ad1e7d81682d0678ccd\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

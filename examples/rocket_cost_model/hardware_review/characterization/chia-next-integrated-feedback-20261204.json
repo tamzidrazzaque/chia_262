@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-hardware-20261204.json",
+      "sha256": "2c8b9f05a88d8607ae545516b69a3c1c283180ec128ab3fc2d6fbdcc5ea9ab64",
+      "kind": "hardware-result",
+      "observation": "On one target boot, entry=8 selected scalar paths for N=8/16 and stayed vector at N=32; raw target medians improved by about 59\u201367% versus vector parent on six short cases and were neutral at N=32.",
+      "uncertainty": "Same cases informed coefficient choice; one boot; rdcycle semantics unverified; hot-cache microbench only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json",
+      "sha256": "94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306",
+      "kind": "compiler-dump",
+      "observation": "Entry=8 is a reachable one-time prologue coefficient; all nine N=8/16 kernels scalarize and all three N=32 remain vector, while entry=1 is ELF-identical to parent.",
+      "uncertainty": "Compiler profitability thresholds vary by mode trial; this is not a cycle-to-cost mapping."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "The repeated N=8 DIV/REM target comparison reproduces scalar vs vector rankings for exact tested kernels; N=256 has a partial set and one role is rejected by counter-scale gate.",
+      "uncertainty": "Operand-width classes co-vary numerator/divisor/quotient distributions; no direct mapping to GCC units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Two correctness-passing boots reproduced N=8 reduction raw cycle rankings; one separate boot panicked and remains excluded.",
+      "uncertainty": "N=8 only; one fixed role order; rdcycle semantics unverified; no application-level inference."
+    }
+  ]
+}

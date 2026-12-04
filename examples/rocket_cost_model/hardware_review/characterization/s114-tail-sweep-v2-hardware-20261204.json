@@ -1,0 +1,87 @@
+{
+  "schema": "saturn-s114-tail-sweep-hardware-correctness-v1",
+  "workload_id": "s114-tail-sweep-v2",
+  "sample": 1,
+  "worker_label": "worker2",
+  "target": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "identity": {
+    "manifest_sha256": "e39553f9a76b3dc2fb2fbf93dfbbc688e9941de131251feb86d68f41cfc93e1e",
+    "source_sha256": "8d3e7c10e2c16142e41772f224c1ce143817c8995657bc35fa53a8325f5790c2",
+    "elf_sha256": "93e8e2fcc365fe157bba5085533534c2c4f3d3102844b497a9d7426940ed02d5",
+    "image_id": "ff55ae150604d05b44131a9087377ddc709109f119d2b83d3be8bd12d6170ffc",
+    "plan_sha256": "44d19bacd54e12b4fd92152f445710eef81d0b1f88dab77f4bb7787a8253c35a"
+  },
+  "execution": {
+    "main_marker_observed": true,
+    "guest_case_markers_observed": true,
+    "outer_counts": [
+      {
+        "outer": 56,
+        "status": "pass"
+      },
+      {
+        "outer": 57,
+        "status": "pass"
+      },
+      {
+        "outer": 58,
+        "status": "pass"
+      },
+      {
+        "outer": 59,
+        "status": "pass"
+      },
+      {
+        "outer": 60,
+        "status": "pass"
+      },
+      {
+        "outer": 61,
+        "status": "pass"
+      },
+      {
+        "outer": 62,
+        "status": "pass"
+      },
+      {
+        "outer": 63,
+        "status": "pass"
+      }
+    ],
+    "correctness_passed": true,
+    "clean_shutdown": true,
+    "worker_idle_postflight": true,
+    "timing_rows": 0,
+    "performance_claim_allowed": false,
+    "whole_boot_cycles_context_only": 3903277457
+  },
+  "limits": {
+    "matrix_dimension": 64,
+    "strided_load_byte_stride": 256,
+    "inner_tail_classes": [
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "explicit_intrinsics": true,
+    "not_gcc_autovectorized": true,
+    "does_not_explain_historical_tsvc_timeout": true,
+    "does_not_test_original_1024_byte_stride_with_partial_tail": true
+  },
+  "interpretation": "All eight partial-count cases passed on the accepted Saturn target. This weakens a tail-only explanation at the tested 256-byte stride. Earlier s114 sequence isolation passed at 1024-byte stride with a full-vector 48-element inner loop. The discriminating cross-condition\u20141024-byte stride plus partial tails\u2014remains untested.",
+  "raw_evidence": {
+    "archive_sha256": "105192491ab5080970442233812606e54a54bf0bdbf0df40965065acfa3f275e",
+    "guest_validation_sha256": "1a179ef9219e175b9d7260ad11c0cc4e25856c928c8a04836c78e64ad5562248",
+    "private_archive_id": "s114-tail-sweep-v2-worker2-20261204/manager-raw-evidence.tar.gz"
+  }
+}
