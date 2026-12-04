@@ -1,0 +1,336 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-validation-batch-v1",
+  "source": {
+    "repository": "https://github.com/nthu-pllab/tsvc_rvv",
+    "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_not_in_bundle": true,
+    "upstream_translation_unit_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "guest_progress_patch": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_validation_batch_v1/guest-progress.patch",
+    "guest_progress_patch_sha256": "c3e364b697bc4725d949e9c4b0b9868f9f97c0ff76b5384c023b27e3c8e0a77d",
+    "patched_translation_unit_sha256": "e98e2f54e67cda7861ebbde2c2d9c7abfec6686cd4611208cf70beb4d418d21f",
+    "common_c_sha256": "676296ed2c31417829eb2af94fc792d904adb9a350cf989e684efe34d97135e4",
+    "common_h_sha256": "c3e53628735f6ed6c79ff456bc66534c0fee1a00d8ee2ad468f4ffcc820ed3b5",
+    "reference_source_sha256": "9eb8bc32e1e6d73797b6cf616c47f14e81f84df70c8b989188f778ab1c8510ba",
+    "harness_modification": "Adds fail-closed /dev/console main-entry, init-complete, selected-kernel start/completion, and main-complete markers. Computational kernels and selector implementation remain unchanged. Marker I/O occurs outside each kernel timing interval. Function mnemonic and RVV mnemonic sequences for s000/s112/s122 plus references are identical to the matching no-marker Saturn parent build. QEMU shows compiler-role differences in checksum accumulation: each role is pinned to its own checksum oracle, primary must equal its same-binary explicit reference, and cross-role values must stay within the frozen 10 ppm tolerance."
+  },
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "compiler": {
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a + direct-strided entry patch",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "common_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DSIMULATOR",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DSATURN_PROGRESS",
+      "-DTSVC_ITERATIONS=10",
+      "-DTSVC_S116_DIAGNOSTIC_INPUT"
+    ],
+    "saturn_default_cost_params": {
+      "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+      "riscv-saturn-direct-strided-entry-cost": 0,
+      "riscv-saturn-direct-strided-issue-cost": 0,
+      "riscv-saturn-direct-strided-request-cost": 1,
+      "riscv-saturn-int-div-issue-cost": 1,
+      "riscv-saturn-int-div-element-cost": 0
+    },
+    "role_flags": {
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "stock": [
+        "-mtune=rocket"
+      ],
+      "saturn": [
+        "-mtune=saturn-refv256d128"
+      ],
+      "bypass": [
+        "-mtune=saturn-refv256d128",
+        "-fvect-cost-model=unlimited",
+        "--param=vect-max-version-for-alias-checks=1000"
+      ]
+    },
+    "build_logs_sha256": {
+      "scalar": "7554d5ca5a4f5d0865717848f26cd2ed8a2454591d1d2ca398081fb04deaccab",
+      "stock": "082d167d95f4889ec3cda7779277ad2a6b2d21f0d0a530db2cb1834a6c2f5fee",
+      "saturn": "6c7c205231d7c188c7b36f8e1dd332d5661b8b1f6996b0ec2c80983d2f58b338",
+      "bypass": "9c541fa953e4d7630eb6b169f8356563454b119f881fc36798c306b50e56aa5b"
+    },
+    "role_elf_sha256": {
+      "scalar": "37e1712d7192ed1fae5c98258d4333ee8a7114b2938b39ecfb8b7b7c6aa5d1e9",
+      "stock": "34a832e9a655d1b9217ae6c4c7f4065bee5389864a75f198c4223277cfa1df7d",
+      "saturn": "27728f07416b263ba4febe2c4bc52753777a9fd716c0a05eda47596d41959a73",
+      "bypass": "30ddfa42cbbbc8fcab471764b1685da78c7e500e52bf02ac65181ec4bf84d66c"
+    }
+  },
+  "dimensions": {
+    "LEN_1D": 32000,
+    "TSVC_ITERATIONS": 10,
+    "input": "custom_seed=17",
+    "kernels": [
+      "s000",
+      "s112",
+      "s122"
+    ],
+    "fresh_process_per_role_kernel": true,
+    "each_process_runs_primary_then_explicit_reference": true
+  },
+  "measurement": {
+    "counter": "rdcycle in TSVC USE_CYCLE harness",
+    "raw_cycle_delta_primary": true,
+    "counter_scope": "one primary and one explicit _ref selector invocation per fresh process, each reports a separate cycle row",
+    "harness_counter_header": "InstCount is a stale label for the cycle field",
+    "fence": "fence rw,rw in existing pilot common.h; not an I/O/CSR ordering proof",
+    "hardware_cycle_semantics_verified": false,
+    "measurement_valid_for_final_claim": false,
+    "note": "Exploratory target cycle rows only; target 1x/2x/4x scaling and cycle-boundary semantics remain pending."
+  },
+  "correctness": {
+    "roles": [
+      "scalar",
+      "stock",
+      "saturn",
+      "bypass"
+    ],
+    "kernels": [
+      "s000",
+      "s112",
+      "s122"
+    ],
+    "paired_reference_required": true,
+    "cross_role_exact_hex_checksum_required": true,
+    "output_hash_available": false,
+    "limits": "Checks standard TSVC decimal/hex checksum against its explicit _ref selector and fixed cross-role oracle; weaker than a full-array hash. QEMU screening found role-dependent checksum rounding; the role-specific checksums are frozen, each primary equals its explicit reference, and cross-role values are bounded by 10 ppm. This is checksum-based validation, not a full-array oracle.",
+    "expected_checksums_by_role": {
+      "scalar": {
+        "s000": "0x1.76c176p+15",
+        "s112": "0x1.e349bcp+18",
+        "s122": "0x1.573af2p+17"
+      },
+      "stock": {
+        "s000": "0x1.76c1aep+15",
+        "s112": "0x1.e34a8ep+18",
+        "s122": "0x1.573b64p+17"
+      },
+      "saturn": {
+        "s000": "0x1.76c1aep+15",
+        "s112": "0x1.e34a8ep+18",
+        "s122": "0x1.573b64p+17"
+      },
+      "bypass": {
+        "s000": "0x1.76c1aep+15",
+        "s112": "0x1.e34a8ep+18",
+        "s122": "0x1.573b64p+17"
+      }
+    },
+    "cross_role_relative_tolerance": 1e-05
+  },
+  "progress": {
+    "device": "/dev/console",
+    "markers": [
+      "main-entry",
+      "init-complete",
+      "kernel-start",
+      "kernel-complete",
+      "main-complete"
+    ],
+    "marker_channel": "Guest process writes directly to console; marker writes occur outside timed kernel function. Missing start/complete sequence is a stage failure. These markers prove exact selected kernel invocation entered/completed, not individual loop-iteration progress."
+  },
+  "runner_contract": {
+    "fresh_process_per_case": true,
+    "role_order": [
+      "scalar",
+      "stock",
+      "saturn",
+      "bypass"
+    ],
+    "kernel_order": [
+      "s000",
+      "s112",
+      "s122"
+    ],
+    "commands": {
+      "scalar_s000": [
+        "s000",
+        "s000_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "scalar_s112": [
+        "s112",
+        "s112_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "scalar_s122": [
+        "s122",
+        "s122_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "stock_s000": [
+        "s000",
+        "s000_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "stock_s112": [
+        "s112",
+        "s112_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "stock_s122": [
+        "s122",
+        "s122_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "saturn_s000": [
+        "s000",
+        "s000_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "saturn_s112": [
+        "s112",
+        "s112_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "saturn_s122": [
+        "s122",
+        "s122_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "bypass_s000": [
+        "s000",
+        "s000_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "bypass_s112": [
+        "s112",
+        "s112_ref",
+        "--init_mode=custom_seed=17"
+      ],
+      "bypass_s122": [
+        "s122",
+        "s122_ref",
+        "--init_mode=custom_seed=17"
+      ]
+    },
+    "expected_rows_per_variant": 2,
+    "clean_shutdown_required": true
+  },
+  "variants": {
+    "scalar_s000": {
+      "path": "programs/scalar",
+      "elf_sha256": "37e1712d7192ed1fae5c98258d4333ee8a7114b2938b39ecfb8b7b7c6aa5d1e9",
+      "role": "scalar",
+      "kernel": "s000",
+      "selector": "scalar_s000"
+    },
+    "scalar_s112": {
+      "path": "programs/scalar",
+      "elf_sha256": "37e1712d7192ed1fae5c98258d4333ee8a7114b2938b39ecfb8b7b7c6aa5d1e9",
+      "role": "scalar",
+      "kernel": "s112",
+      "selector": "scalar_s112"
+    },
+    "scalar_s122": {
+      "path": "programs/scalar",
+      "elf_sha256": "37e1712d7192ed1fae5c98258d4333ee8a7114b2938b39ecfb8b7b7c6aa5d1e9",
+      "role": "scalar",
+      "kernel": "s122",
+      "selector": "scalar_s122"
+    },
+    "stock_s000": {
+      "path": "programs/stock",
+      "elf_sha256": "34a832e9a655d1b9217ae6c4c7f4065bee5389864a75f198c4223277cfa1df7d",
+      "role": "stock",
+      "kernel": "s000",
+      "selector": "stock_s000"
+    },
+    "stock_s112": {
+      "path": "programs/stock",
+      "elf_sha256": "34a832e9a655d1b9217ae6c4c7f4065bee5389864a75f198c4223277cfa1df7d",
+      "role": "stock",
+      "kernel": "s112",
+      "selector": "stock_s112"
+    },
+    "stock_s122": {
+      "path": "programs/stock",
+      "elf_sha256": "34a832e9a655d1b9217ae6c4c7f4065bee5389864a75f198c4223277cfa1df7d",
+      "role": "stock",
+      "kernel": "s122",
+      "selector": "stock_s122"
+    },
+    "saturn_s000": {
+      "path": "programs/saturn",
+      "elf_sha256": "27728f07416b263ba4febe2c4bc52753777a9fd716c0a05eda47596d41959a73",
+      "role": "saturn",
+      "kernel": "s000",
+      "selector": "saturn_s000"
+    },
+    "saturn_s112": {
+      "path": "programs/saturn",
+      "elf_sha256": "27728f07416b263ba4febe2c4bc52753777a9fd716c0a05eda47596d41959a73",
+      "role": "saturn",
+      "kernel": "s112",
+      "selector": "saturn_s112"
+    },
+    "saturn_s122": {
+      "path": "programs/saturn",
+      "elf_sha256": "27728f07416b263ba4febe2c4bc52753777a9fd716c0a05eda47596d41959a73",
+      "role": "saturn",
+      "kernel": "s122",
+      "selector": "saturn_s122"
+    },
+    "bypass_s000": {
+      "path": "programs/bypass",
+      "elf_sha256": "30ddfa42cbbbc8fcab471764b1685da78c7e500e52bf02ac65181ec4bf84d66c",
+      "role": "bypass",
+      "kernel": "s000",
+      "selector": "bypass_s000"
+    },
+    "bypass_s112": {
+      "path": "programs/bypass",
+      "elf_sha256": "30ddfa42cbbbc8fcab471764b1685da78c7e500e52bf02ac65181ec4bf84d66c",
+      "role": "bypass",
+      "kernel": "s112",
+      "selector": "bypass_s112"
+    },
+    "bypass_s122": {
+      "path": "programs/bypass",
+      "elf_sha256": "30ddfa42cbbbc8fcab471764b1685da78c7e500e52bf02ac65181ec4bf84d66c",
+      "role": "bypass",
+      "kernel": "s122",
+      "selector": "bypass_s122"
+    }
+  },
+  "codegen": {
+    "stock_saturn_changes": {
+      "s000": "unchanged negative control",
+      "s112": "function mnemonic sequence differs",
+      "s122": "function mnemonic sequence differs"
+    },
+    "bypass": "Retained as a profitability control; no performance inference from vectorization status.",
+    "entry16": "Local entry=16 rebuild is function-identical to Saturn parent on s000,s112,s122; omitted as a redundant hardware role."
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "functional_only": true,
+    "all_roles_reference_checks_pending": false
+  }
+}

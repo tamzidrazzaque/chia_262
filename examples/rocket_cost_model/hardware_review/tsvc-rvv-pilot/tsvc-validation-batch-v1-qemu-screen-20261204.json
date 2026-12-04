@@ -1,0 +1,125 @@
+{
+  "all_exit_zero": true,
+  "checksum_screen": {
+    "s000": {
+      "all_primary_equal_same_role_reference": true,
+      "max_relative_delta_vs_scalar_ppm": 2.280131,
+      "role_checksum_hex": {
+        "bypass": "0x1.76c1aep+15",
+        "saturn": "0x1.76c1aep+15",
+        "scalar": "0x1.76c176p+15",
+        "stock": "0x1.76c1aep+15"
+      }
+    },
+    "s112": {
+      "all_primary_equal_same_role_reference": true,
+      "max_relative_delta_vs_scalar_ppm": 6.630302,
+      "role_checksum_hex": {
+        "bypass": "0x1.e34a8ep+18",
+        "saturn": "0x1.e34a8ep+18",
+        "scalar": "0x1.e349bcp+18",
+        "stock": "0x1.e34a8ep+18"
+      }
+    },
+    "s122": {
+      "all_primary_equal_same_role_reference": true,
+      "max_relative_delta_vs_scalar_ppm": 5.068032,
+      "role_checksum_hex": {
+        "bypass": "0x1.573b64p+17",
+        "saturn": "0x1.573b64p+17",
+        "scalar": "0x1.573af2p+17",
+        "stock": "0x1.573b64p+17"
+      }
+    }
+  },
+  "compiler": {
+    "build_logs_sha256": {
+      "bypass": "9c541fa953e4d7630eb6b169f8356563454b119f881fc36798c306b50e56aa5b",
+      "saturn": "6c7c205231d7c188c7b36f8e1dd332d5661b8b1f6996b0ec2c80983d2f58b338",
+      "scalar": "7554d5ca5a4f5d0865717848f26cd2ed8a2454591d1d2ca398081fb04deaccab",
+      "stock": "082d167d95f4889ec3cda7779277ad2a6b2d21f0d0a530db2cb1834a6c2f5fee"
+    },
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "common_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DSIMULATOR",
+      "-DUSE_CYCLE",
+      "-DPREFAULT",
+      "-DSATURN_PROGRESS",
+      "-DTSVC_ITERATIONS=10",
+      "-DTSVC_S116_DIAGNOSTIC_INPUT"
+    ],
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a + direct-strided entry patch",
+    "role_elf_sha256": {
+      "bypass": "30ddfa42cbbbc8fcab471764b1685da78c7e500e52bf02ac65181ec4bf84d66c",
+      "saturn": "27728f07416b263ba4febe2c4bc52753777a9fd716c0a05eda47596d41959a73",
+      "scalar": "37e1712d7192ed1fae5c98258d4333ee8a7114b2938b39ecfb8b7b7c6aa5d1e9",
+      "stock": "34a832e9a655d1b9217ae6c4c7f4065bee5389864a75f198c4223277cfa1df7d"
+    },
+    "role_flags": {
+      "bypass": [
+        "-mtune=saturn-refv256d128",
+        "-fvect-cost-model=unlimited",
+        "--param=vect-max-version-for-alias-checks=1000"
+      ],
+      "saturn": [
+        "-mtune=saturn-refv256d128"
+      ],
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "stock": [
+        "-mtune=rocket"
+      ]
+    },
+    "saturn_default_cost_params": {
+      "riscv-saturn-direct-strided-entry-cost": 0,
+      "riscv-saturn-direct-strided-issue-cost": 0,
+      "riscv-saturn-direct-strided-request-cost": 1,
+      "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+      "riscv-saturn-int-div-element-cost": 0,
+      "riscv-saturn-int-div-issue-cost": 1
+    },
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c"
+  },
+  "frozen_cross_role_relative_tolerance": 1e-05,
+  "guest_progress_patch_sha256": "c3e364b697bc4725d949e9c4b0b9868f9f97c0ff76b5384c023b27e3c8e0a77d",
+  "input": "custom_seed=17; LEN_1D=32000; TSVC_ITERATIONS=10",
+  "limitations": [
+    "Checksum validation is weaker than full-array hashing.",
+    "Each role has an exact frozen QEMU checksum; cross-role checksum drift is bounded by 10 ppm because sum1d is compiled differently and vectorized in the auto-vector roles.",
+    "The selected kernels were seen during prior static compiler screening and are not held-out.",
+    "Hardware cycle semantics and fence rw,rw completion behavior remain unverified."
+  ],
+  "main_init_primary_ref_completion_markers_pass": true,
+  "manifest_sha256": "818422c588f421923910445c919c172e898712108a2a7c796148e80295c0b1ee",
+  "patched_translation_unit_sha256": "e98e2f54e67cda7861ebbde2c2d9c7abfec6686cd4611208cf70beb4d418d21f",
+  "performance_interpretation": "QEMU cycle values omitted and are not performance evidence.",
+  "processes": 12,
+  "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+  "qemu_version": "qemu-riscv64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+  "roles": [
+    "scalar",
+    "stock",
+    "saturn",
+    "bypass"
+  ],
+  "schema": "tsvc-validation-batch-qemu-checksum-screen-v1",
+  "selected_kernels": [
+    "s000",
+    "s112",
+    "s122"
+  ],
+  "status": "pass-screen-only",
+  "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+  "upstream_translation_unit_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+  "workload_id": "tsvc-validation-batch-v1"
+}

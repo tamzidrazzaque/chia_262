@@ -1,0 +1,65 @@
+--- /tmp/tsvc-rvv-saturn-pilot/src/tsvc.c	2026-12-01 16:45:43.244167534 -0800
++++ /scratch/trazzaque/Corey/tsvc-validation-batch-build-20261204/src/tsvc.c	2026-12-04 10:31:27.237554297 -0800
+@@ -28,6 +28,8 @@
+ #include <string.h>
+ #include <math.h>
+ #include <sys/time.h>
++#include <fcntl.h>
++#include <unistd.h>
+ 
+ #include "common.h"
+ #include "array_defs.h"
+@@ -4030,14 +4032,30 @@
+ }
+ 
+ int main(int argc, char ** argv){
++#ifdef SATURN_PROGRESS
++    const char *progress_role = getenv("SATURN_ROLE_NAME");
++    const char *progress_device = getenv("SATURN_PROGRESS_DEVICE");
++    int progress_fd = (progress_device && *progress_device)
++        ? open(progress_device, O_WRONLY | O_APPEND) : -1;
++    if (!progress_role || !*progress_role || progress_fd < 0) {
++        fprintf(stderr, "SATURN_TSVC_PROGRESS|setup-fail\n");
++        return 126;
++    }
++#endif
+     //run_params_t params = parse_args(argc, argv);
+     parse_args(argc, argv); // wcwang: params is now a global variable declared in common.c
++#ifdef SATURN_PROGRESS
++    dprintf(progress_fd, "SATURN_TSVC_PROGRESS|role=%s|phase=main-entry\n", progress_role);
++#endif
+ 
+     int n1 = 1;
+     int n3 = 1;
+     int* ip;
+     real_t s1,s2;
+     init(&ip, &s1, &s2);
++#ifdef SATURN_PROGRESS
++    dprintf(progress_fd, "SATURN_TSVC_PROGRESS|role=%s|phase=init-complete\n", progress_role);
++#endif
+ 
+ 
+     struct loop_t {
+@@ -4370,10 +4388,22 @@
+ 
+     for (int i = 0; i < num_loops; i++) {
+         if (is_selected(all_loops[i].name, all_loops[i].tags, &params)) {
++#ifdef SATURN_PROGRESS
++            dprintf(progress_fd, "SATURN_TSVC_PROGRESS|role=%s|phase=kernel-start|kernel=%s\n",
++                    progress_role, all_loops[i].name);
++#endif
+             printf("%-14s | ", all_loops[i].name);
+             time_function(all_loops[i].name, all_loops[i].func, all_loops[i].arg);
++#ifdef SATURN_PROGRESS
++            dprintf(progress_fd, "SATURN_TSVC_PROGRESS|role=%s|phase=kernel-complete|kernel=%s\n",
++                    progress_role, all_loops[i].name);
++#endif
+         }
+     }
++#ifdef SATURN_PROGRESS
++    dprintf(progress_fd, "SATURN_TSVC_PROGRESS|role=%s|phase=main-complete\n", progress_role);
++    close(progress_fd);
++#endif
+ 
+     return EXIT_SUCCESS;
+ }

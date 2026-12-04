@@ -1055,6 +1055,86 @@ class GenericCLaneTests(unittest.TestCase):
             with self.subTest(alter=alter), self.assertRaisesRegex(ValueError, "fixed"):
                 adapter.validate_manifest(changed)
 
+    def test_tsvc_validation_batch_is_fixed_and_pairs_original_references(self):
+        manifest = adapter.fixed_manifest("tsvc-validation-batch-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(manifest["correctness"]["kernels"], ["s000", "s112", "s122"])
+        self.assertEqual(len(manifest["variants"]), 12)
+        self.assertFalse(manifest["measurement"]["measurement_valid_for_final_claim"])
+        parsed_results = {}
+        for name, item in manifest["variants"].items():
+            kernel = item["kernel"]
+            expected = manifest["correctness"]["expected_checksums_by_role"][item["role"]][kernel]
+            decimal = format(float.fromhex(expected), ".9g")
+            stdout = (
+                "Custom seed initialization with seed: 17\n"
+                "Loop | InstCount | Checksum | Checksum(Hex)\n"
+                f"{kernel} | 1000 | {decimal} | {expected}\n"
+                f"{kernel}_ref | 2000 | {decimal} | {expected}\n")
+            parsed = adapter.validate_cycle_stdout(stdout, manifest, name)
+            parsed_results[name] = parsed
+            self.assertEqual(parsed["kernel"], kernel)
+            self.assertEqual(parsed["row_count"], 2)
+            self.assertFalse(parsed["timing_valid"])
+            for invalid in (
+                    stdout.replace(f"{kernel}_ref |", "s999_ref |"),
+                    stdout.replace(f"{kernel}_ref | 2000", f"{kernel}_ref | 0"),
+                    stdout.replace(expected, "0x1p+1", 1),
+                    stdout.rsplit("\n", 2)[0] + "\n"):
+                with self.subTest(variant=name, invalid=invalid), self.assertRaises(ValueError):
+                    adapter.validate_cycle_stdout(invalid, manifest, name)
+        runner = adapter._runner({"workload_id": manifest["workload_id"]})
+        self.assertIn("SATURN_TSVC_PROCESS|phase=start|role=scalar|kernel=s000|elf=", runner)
+        self.assertIn("SATURN_TSVC_PROCESS|phase=complete|role=scalar|kernel=s000|status=%s", runner)
+        self.assertIn("SATURN_PROGRESS_DEVICE=/dev/console", runner)
+        self.assertNotIn("SATURN_ROLE_PROGRESS|", runner)
+        groups = adapter._validate_tsvc_validation_batch_groups(manifest, parsed_results)
+        self.assertEqual(groups["s112"]["cross_role_checksum_within_tolerance"], 1e-5)
+        drifted = dict(parsed_results)
+        changed = dict(parsed_results["bypass_s000"])
+        changed["checksums"] = dict(changed["checksums"],
+                                     s000="0x1.7p+15", s000_ref="0x1.7p+15")
+        drifted["bypass_s000"] = changed
+        with self.assertRaisesRegex(ValueError, "frozen oracle"):
+            adapter._validate_tsvc_validation_batch_groups(manifest, drifted)
+
+    def test_tsvc_validation_batch_guest_progress_is_exact_and_fail_closed(self):
+        manifest = adapter.fixed_manifest("tsvc-validation-batch-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 2,
+                    "nonce": "tsvc-marker-test", "progress_interval_seconds": 0}
+        lines = [
+            "SATURN_GENERIC_C_BEGIN|workload=tsvc-validation-batch-v1|sample=2|nonce=tsvc-marker-test",
+            "SATURN_GENERIC_C_PROBE_PASS|sha=" + "a" * 64,
+        ]
+        for name, variant in manifest["variants"].items():
+            role, kernel, elf = variant["role"], variant["kernel"], variant["elf_sha256"]
+            lines.extend([
+                f"SATURN_ROLE_BEGIN|{name}|elf={elf}",
+                f"SATURN_TSVC_PROCESS|phase=start|role={role}|kernel={kernel}|elf={elf}",
+                f"SATURN_TSVC_PROGRESS|role={role}|phase=main-entry",
+                f"SATURN_TSVC_PROGRESS|role={role}|phase=init-complete",
+                f"SATURN_TSVC_PROGRESS|role={role}|phase=kernel-start|kernel={kernel}",
+                f"SATURN_TSVC_PROGRESS|role={role}|phase=kernel-complete|kernel={kernel}",
+                f"SATURN_TSVC_PROGRESS|role={role}|phase=kernel-start|kernel={kernel}_ref",
+                f"SATURN_TSVC_PROGRESS|role={role}|phase=kernel-complete|kernel={kernel}_ref",
+                f"SATURN_TSVC_PROGRESS|role={role}|phase=main-complete",
+                f"SATURN_TSVC_PROCESS|phase=complete|role={role}|kernel={kernel}|status=0",
+                f"SATURN_ROLE_END|{name}|status=0",
+            ])
+        lines.append("SATURN_GENERIC_C_COLLECTION=0")
+        parsed = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertTrue(parsed["runner_entered"])
+        self.assertEqual(len(parsed["roles"]), 12)
+        self.assertEqual(parsed["roles"]["saturn_s112"]["benchmark_progress"][-1],
+                         {"phase": "main-complete", "status": "complete"})
+        for alteration in (
+                lambda data: data[:8] + data[9:],
+                lambda data: data[:5] + [data[6], data[5]] + data[7:],
+                lambda data: data[:-1],
+                lambda data: data[:3] + [data[3].replace("role=scalar", "role=saturn")] + data[4:]):
+            with self.subTest(alteration=alteration), self.assertRaises(ValueError):
+                adapter.validate_guest_progress_markers("\n".join(alteration(lines)), identity, manifest)
+
     def test_s31111_fixed_contract_keeps_intrinsic_as_unique_elf_alias(self):
         manifest = adapter.fixed_manifest("tsvc-s31111-cycle-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

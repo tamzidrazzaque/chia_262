@@ -3,6 +3,40 @@
 Status: updated December 4, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### Bounded TSVC validation batch checkpoint (Dec 4, 2026)
+
+A fixed batch now covers original `s000`, `s112`, and `s122` plus each explicit
+`_ref` selector under scalar, stock-tuned, Saturn-tuned, and profitability-
+bypass roles. The guest harness adds only `/dev/console` progress markers at
+main entry, after initialization, around the selected kernel/reference, and at
+main completion. Original kernel bodies, compiler vectorization decisions,
+input seed, ISA/ABI, compiler flags, array extent, and iteration count remain
+fixed. The patch, admitted ELFs, and correctness rules are hash-bound in the
+generic-C manifest.
+
+All 12 exact marker-enabled executables passed QEMU functional screening and
+the ordered kernel/reference marker check. This is not target performance
+evidence. QEMU showed role-dependent checksum accumulation because the TSVC
+`sum1d` helper is scalar in the scalar role and vectorized in the auto-vector
+roles; the observed max cross-role drift is 6.63 ppm. The batch freezes a
+checksum oracle for each role, requires exact primary/reference agreement
+within each role, and bounds cross-role variation at 10 ppm. This screening
+rule is explicitly weaker than full-array equivalence; report the limitation
+and preserve all per-role outputs.
+
+No target stage was installed or dispatched at this checkpoint. Manager
+process inspection showed no active FireSim task, but the last worker idle
+receipts are stale; formal fresh preflight and exact source-status admission
+remain mandatory before any worker mutation. Use the short generic-C path and
+progress markers; do not retry the old multi-hour TSVC stages unchanged.
+
+The selected kernels were chosen after the existing full static screen, so
+they are validation cases, not held out. The split remains frozen in
+`TSVC_EVALUATION_SPLIT_20261204.json`. A numerical-only 28-parameter control is
+not included in this four-role batch because no exact matched candidate/build
+was admitted; do not infer comparison with numerical-only tuning from these
+roles. Add that role only as a separately hashed, correctness-screened bundle.
+
 ### TSVC-RVV primary evaluation and entry-cost result (Dec 4, 2026)
 
 TSVC-RVV at pinned commit `70718d5eaf03e8112be95d1f7439f81278f13881` is now

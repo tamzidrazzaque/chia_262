@@ -1,5 +1,54 @@
 # Saturn cost-model coordination
 
+### Active checkpoint (Dec 4, 2026, after TSVC batch QEMU validation)
+
+- **Prepared a new fixed generic-C batch from the original TSVC-RVV kernels:**
+  `s000`, `s112`, and `s122`, each paired with the suite's explicit `_ref`
+  selector. The four roles are scalar, stock-tuned GCC, Saturn-tuned parent,
+  and profitability bypass. No evaluation kernel was hand-vectorized. The
+  batch supplies main/init/kernel start+completion markers outside the timed
+  function; it avoids a concurrent CPU monitor and rejects a nonzero monitor
+  interval. Contract and harness patch are
+  [`tsvc-validation-batch-v1.json`](microbench/generic_c_lane_v1/tsvc-validation-batch-v1.json)
+  and [`guest-progress.patch`](microbench/compiler_kernels_c/tsvc_validation_batch_v1/guest-progress.patch).
+- **All 12 exact marker-enabled ELFs passed the current QEMU screen.** Each
+  process exited zero, emitted the full ordered progress sequence, and its
+  primary checksum matched its same-binary `_ref`. QEMU is correctness-only;
+  its cycle outputs are retained privately, never treated as performance.
+  Sanitized result:
+  [`tsvc-validation-batch-v1-qemu-screen-20261204.json`](hardware_review/tsvc-rvv-pilot/tsvc-validation-batch-v1-qemu-screen-20261204.json).
+- The rerun surfaced compiler-role checksum drift in TSVC's `sum1d` checksum
+  helper: `objdump` shows scalar code in the scalar role and vector code in
+  stock/Saturn/bypass. Cross-role delta is at most 6.63 ppm on these fixed
+  inputs. The contract now pins exact role-specific checksums, requires
+  primary/reference equality within each role, and applies a frozen 10 ppm
+  cross-role screen. This remains checksum validation, not full-array
+  equivalence, and is a limitation to revisit before declaring correctness
+  coverage complete.
+- The generic-C focused/full lane suite passes **62 tests**; Python compile,
+  diff whitespace checks, exact bundle member/hash verification, and all QEMU
+  role/reference/progress checks pass. Private bundle manifest SHA-256 is
+  `818422c588f421923910445c919c172e898712108a2a7c796148e80295c0b1ee`.
+- **Hardware has not been staged or dispatched for this batch.** A bounded
+  manager check at 18:49 UTC found no FireMarshal, FireSim or QEMU task process.
+  Latest worker idle receipts remain historical (worker1 3.89 GB free and
+  worker2 7.73 GB free, both older than the current batch); they are not fresh
+  admission. Before install/build/dispatch, create a unique plan, refresh the
+  strict per-worker preflight, and inspect source-status admission. No manager
+  or worker state was changed in this checkpoint.
+- Requested independent subagent audits could not execute: the agent runtime
+  reports `codex-code-mode-host` unavailable. A and B were retried and returned
+  the same limitation. No independent timeout, s114, platform/TraceRV, cycle
+  methodology, or TSVC selection audit is claimed. Continue those audits
+  directly while the bounded batch moves through admission; do not rerun the
+  consumed long TSVC stages.
+- **Next:** finish the exact bundle and stage-plan verification, refresh formal
+  preflight, then run a short, bounded target batch only if the generic-C
+  adapter admits it without protected rebuilds. Preserve markers and per-role
+  correctness; report cycles as exploratory until the counter-boundary audit
+  and independent-boot repeatability pass. Continue short TSVC validation
+  kernels rather than waiting on s114/s2102/s31111.
+
 ### Active checkpoint (Dec 4, 2026, 18:10 UTC)
 
 - **The entry=16 coefficient pilot completed on two independent workers.** Both

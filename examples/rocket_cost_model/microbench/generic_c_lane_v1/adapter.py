@@ -57,6 +57,7 @@ MANIFEST_PATHS = {
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
+    "tsvc-validation-batch-v1": HERE / "tsvc-validation-batch-v1.json",
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
@@ -230,6 +231,12 @@ def verify_bundle(bundle: Path) -> dict:
     expected_names = {"manifest.json", *(item["path"] for item in manifest["variants"].values())}
     if names != expected_names:
         raise ValueError("bundle members differ from the fixed ELF allowlist")
+    if manifest["workload_id"] == "tsvc-validation-batch-v1":
+        patch = HERE.parents[3] / manifest["source"]["guest_progress_patch"]
+        _reject_symlink_components(patch)
+        if (not patch.is_file()
+                or sha256(patch) != manifest["source"]["guest_progress_patch_sha256"]):
+            raise ValueError("TSVC guest progress patch differs from fixed contract")
     for name, variant in manifest["variants"].items():
         binary = bundle / variant["path"]
         if sha256(binary) != variant["elf_sha256"]:
@@ -573,6 +580,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         return _validate_integer_divrem_v2_stdout(text, manifest, selector)
     if manifest["workload_id"] == "tsvc-s114-direct-strided-cycle-v1":
         return _validate_s114_stdout(text, manifest, selector)
+    if manifest["workload_id"] == "tsvc-validation-batch-v1":
+        return _validate_tsvc_validation_batch_stdout(text, manifest, selector)
     if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
                                     "tsvc-s31111-cycle-v1", "tracerv-transport-smoke-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
@@ -1135,6 +1144,83 @@ def _validate_tsvc_stdout(text: str, manifest: dict, selector: str | None = None
             "raw_cycles_primary": True}
 
 
+def _validate_tsvc_validation_batch_stdout(text: str, manifest: dict,
+                                           variant_name: str | None) -> dict:
+    """Validate one fixed original TSVC kernel/reference process pair."""
+    if variant_name not in manifest["variants"]:
+        raise ValueError("TSVC batch output requires an exact role/kernel variant")
+    kernel = manifest["variants"][variant_name]["kernel"]
+    expected_names = (kernel, kernel + "_ref")
+    pattern = re.compile(
+        r"^\s*(s[0-9]+(?:_ref)?)\s*\|\s*([0-9]+)\s*\|\s*"
+        r"([-+0-9.eE]+)\s*\|\s*([-+0-9a-fA-Fx.pP]+)\s*$")
+    rows = []
+    for line in text.splitlines():
+        match = pattern.fullmatch(line)
+        if not match:
+            continue
+        name, cycle_text, decimal_text, hex_text = match.groups()
+        if name not in expected_names or int(cycle_text) <= 0:
+            raise ValueError("TSVC batch emitted an unexpected row or nonpositive cycle field")
+        try:
+            decimal_value = float(decimal_text)
+            hex_value = float.fromhex(hex_text)
+        except ValueError as exc:
+            raise ValueError("TSVC batch checksum is malformed") from exc
+        if (not math.isfinite(decimal_value) or not math.isfinite(hex_value)
+                or not math.isclose(decimal_value, hex_value,
+                                    rel_tol=1e-7, abs_tol=1e-12)):
+            raise ValueError("TSVC batch decimal and hexadecimal checksums disagree")
+        rows.append({"selector": name, "raw_cycles": int(cycle_text),
+                     "checksum": decimal_text, "hex_checksum": hex_text,
+                     "checksum_value": hex_value})
+    if [row["selector"] for row in rows] != list(expected_names):
+        raise ValueError("TSVC batch must emit exactly the selected kernel and reference in order")
+    if rows[0]["hex_checksum"] != rows[1]["hex_checksum"]:
+        raise ValueError("TSVC primary and explicit-reference checksums differ")
+    expected_checksum = manifest["correctness"]["expected_checksums_by_role"][
+        manifest["variants"][variant_name]["role"]][kernel]
+    if rows[0]["hex_checksum"] != expected_checksum:
+        raise ValueError("TSVC primary/reference checksums differ from the fixed oracle")
+    return {"kernel": kernel, "rows": rows, "row_count": len(rows),
+            "checksums": {row["selector"]: row["hex_checksum"] for row in rows},
+            "timing_valid": False, "raw_cycles_primary": True,
+            "hardware_cycle_semantics_verified": False}
+
+
+def _validate_tsvc_validation_batch_groups(manifest: dict,
+                                           results: dict[str, dict]) -> dict[str, dict]:
+    """Validate role-pinned TSVC checksums and bounded cross-role drift."""
+    roles = manifest["correctness"]["roles"]
+    kernels = manifest["correctness"]["kernels"]
+    expected = manifest["correctness"]["expected_checksums_by_role"]
+    tolerance = manifest["correctness"]["cross_role_relative_tolerance"]
+    groups = {}
+    for kernel in kernels:
+        records = {role: results[f"{role}_{kernel}"] for role in roles}
+        primary = [float.fromhex(records[role]["checksums"][kernel]) for role in roles]
+        references = [float.fromhex(records[role]["checksums"][kernel + "_ref"])
+                      for role in roles]
+        for role in roles:
+            if (records[role]["checksums"][kernel] != expected[role][kernel]
+                    or records[role]["checksums"][kernel + "_ref"] != expected[role][kernel]):
+                raise ValueError(f"TSVC {kernel} {role} checksum differs from its frozen oracle")
+        reference = primary[0]
+        if (not all(math.isclose(value, reference, rel_tol=tolerance, abs_tol=1e-12)
+                    for value in primary[1:])
+                or not all(math.isclose(value, reference, rel_tol=tolerance, abs_tol=1e-12)
+                           for value in references)):
+            raise ValueError(f"TSVC {kernel} cross-role checksum exceeds tolerance")
+        groups[kernel] = {
+            "status": "correctness-passed-exploratory-cycles",
+            "roles": list(roles), "reference_matched": True,
+            "cross_role_checksum_matched": False,
+            "cross_role_checksum_within_tolerance": tolerance,
+            "timing_validated": False,
+        }
+    return groups
+
+
 def _validate_s114_stdout(text: str, manifest: dict,
                           selector: str | None = None) -> dict:
     """Validate s114 correctness and independently gate its one target-cycle row."""
@@ -1425,8 +1511,15 @@ def _runner(identity: dict) -> str:
             f"printf '%s  %s\\n' {shlex.quote(item['elf_sha256'])} {shlex.quote(work + '/program')} | sha256sum -c - >/dev/null",
             f"printf 'SATURN_ROLE_BEGIN|{name}|elf={item['elf_sha256']}\\n'",
         ]
+        if manifest["workload_id"] == "tsvc-validation-batch-v1":
+            lines.append(
+                f"printf 'SATURN_TSVC_PROCESS|phase=start|role={item['role']}|"
+                f"kernel={item['kernel']}|elf={item['elf_sha256']}\\n'")
         role_env = (f"SATURN_ROLE_NAME={shlex.quote(name)} "
                     if manifest["workload_id"] == "s114-bounded-cycle-v1" else "")
+        if manifest["workload_id"] == "tsvc-validation-batch-v1":
+            role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
+                        "SATURN_PROGRESS_DEVICE=/dev/console ")
         invocation = (f"(cd {shlex.quote(work)} && {role_env}exec ./program"
                       + (" " + " ".join(shlex.quote(arg) for arg in argv) if argv else "")
                       + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')}"
@@ -1463,6 +1556,10 @@ def _runner(identity: dict) -> str:
                       'wait "$pid"', 'status=$?', "set -e"]
         else:
             lines += ["set +e", invocation, "status=$?", "set -e"]
+        if manifest["workload_id"] == "tsvc-validation-batch-v1":
+            lines.append(
+                f"printf 'SATURN_TSVC_PROCESS|phase=complete|role={item['role']}|"
+                f"kernel={item['kernel']}|status=%s\\n' \"$status\"")
         lines += [
             f"printf '%s\\n' \"$status\" > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.status')}",
             f"sha256sum {shlex.quote(work + '/program')} > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.elf.sha256')}",
@@ -1493,6 +1590,9 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
         raise ValueError("diagnostic progress interval must be 0 or 1..600 simulated seconds")
     bundle_receipt = verify_bundle(bundle)
     manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
+    if (manifest["workload_id"] == "tsvc-validation-batch-v1"
+            and progress_interval_seconds != 0):
+        raise ValueError("TSVC in-program progress markers replace the perturbing CPU monitor")
     site = verify_platform(
         platform_path,
         allowed_workload=stage_workload_allowlist(manifest["workload_id"]))
@@ -1892,6 +1992,8 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
     """Bind guest-side process markers to the staged run, not simulator heartbeat."""
     markers = [line.strip() for line in uart.splitlines()
                if "SATURN_GENERIC_C_" in line or "SATURN_ROLE_" in line
+               or "SATURN_TSVC_PROCESS|" in line
+               or "SATURN_TSVC_PROGRESS|" in line
                or "SATURN_S114_GUEST_PROGRESS|" in line
                or "SATURN_S114_ISOLATE|" in line
                or "SATURN_S114_TAIL|" in line]
@@ -1935,6 +2037,37 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
             exec_confirmed = True
             index += 1
         benchmark_progress = []
+        if manifest["workload_id"] == "tsvc-validation-batch-v1":
+            kernel = variant["kernel"]
+            role = variant["role"]
+            expected_start = (f"SATURN_TSVC_PROCESS|phase=start|role={role}|"
+                              f"kernel={kernel}|elf={variant['elf_sha256']}")
+            if index >= len(markers) or markers[index] != expected_start:
+                raise ValueError("TSVC process start marker is missing or misattributed")
+            index += 1
+            if index >= len(markers) or markers[index] != (
+                    f"SATURN_TSVC_PROGRESS|role={role}|phase=main-entry"):
+                raise ValueError("TSVC main-entry marker is missing")
+            benchmark_progress.append({"phase": "main-entry", "status": "entered"})
+            index += 1
+            if index >= len(markers) or markers[index] != (
+                    f"SATURN_TSVC_PROGRESS|role={role}|phase=init-complete"):
+                raise ValueError("TSVC initialization-complete marker is missing")
+            benchmark_progress.append({"phase": "init-complete", "status": "complete"})
+            index += 1
+            for selector in (kernel, kernel + "_ref"):
+                for phase in ("kernel-start", "kernel-complete"):
+                    expected = (f"SATURN_TSVC_PROGRESS|role={role}|phase={phase}"
+                                f"|kernel={selector}")
+                    if index >= len(markers) or markers[index] != expected:
+                        raise ValueError(f"TSVC {phase} marker is missing or out of order")
+                    benchmark_progress.append({"phase": phase, "kernel": selector})
+                    index += 1
+            if index >= len(markers) or markers[index] != (
+                    f"SATURN_TSVC_PROGRESS|role={role}|phase=main-complete"):
+                raise ValueError("TSVC main-complete marker is missing")
+            benchmark_progress.append({"phase": "main-complete", "status": "complete"})
+            index += 1
         if manifest["workload_id"] == "s114-sequence-isolation-v1":
             expected_cases = manifest["correctness"]["case_names"]
             if index >= len(markers) or markers[index] != (
@@ -2038,6 +2171,14 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
             index += 1
         if pulses and not diagnostic_monitor:
             raise ValueError("CPU-progress markers appear in a performance-candidate UART")
+        if manifest["workload_id"] == "tsvc-validation-batch-v1":
+            kernel = variant["kernel"]
+            role = variant["role"]
+            expected_complete = (f"SATURN_TSVC_PROCESS|phase=complete|role={role}|"
+                                 f"kernel={kernel}|status=0")
+            if index >= len(markers) or markers[index] != expected_complete:
+                raise ValueError("TSVC process completion marker is missing or unsuccessful")
+            index += 1
         expected_end = f"SATURN_ROLE_END|{name}|status=0"
         if index >= len(markers) or markers[index] != expected_end:
             raise ValueError("UART role-completion marker/order differs from staged manifest")
@@ -2116,6 +2257,8 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                                         rel_tol=1e-7, abs_tol=1e-12)
                            for value in checksums[1:])):
             raise ValueError("s31111 role full-array checksums differ")
+    if manifest["workload_id"] == "tsvc-validation-batch-v1":
+        comparison_groups.update(_validate_tsvc_validation_batch_groups(manifest, results))
     if manifest["workload_id"] == "tsvc-s114-direct-strided-cycle-v1":
         if (set(results) != set(manifest["variants"])
                 or len({record["output_hash"] for record in results.values()}) != 1):
