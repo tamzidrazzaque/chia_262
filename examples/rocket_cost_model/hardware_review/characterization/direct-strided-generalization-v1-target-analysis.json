@@ -1,0 +1,233 @@
+{
+  "schema": "saturn-direct-strided-target-analysis-v1",
+  "source_result": "direct-strided-generalization-v1-worker1-sample001-20261204.json",
+  "source_result_sha256": "856f2bae302e8cbc0c9cb79b085b8cb5ff796d2acbfa12633ea990d3675a6ebf",
+  "status": "one-boot-exploratory-rdcycle-semantics-unverified",
+  "worker": "worker1",
+  "image_id": "c9cdea5aa0e9b320e3a07e2507ab01d3a38ff70011431f7242a9126a4d6340a6",
+  "manifest_sha256": "c49e94d4b02f6e7446485e06a85a00409038404c99cebbd7d3427e5b3076d948",
+  "plan_sha256": "43ba4a2f61a414298e57190e46da767da6970969e9655a02e9b0e4acf3e849fa",
+  "all_roles_correctness_passed": true,
+  "all_roles_rows_per_kernel": 5,
+  "results": [
+    {
+      "case": "stride512-one-n16",
+      "scalar": {
+        "raw_median": 64.148438,
+        "raw_min": 64.132812,
+        "raw_max": 67.742188,
+        "adjusted_median_diagnostic_only": 54.054688
+      },
+      "parent": {
+        "raw_median": 169.507812,
+        "raw_min": 169.3125,
+        "raw_max": 170.40625,
+        "adjusted_median_diagnostic_only": 159.382812
+      },
+      "request2": {
+        "raw_median": 64.320312,
+        "raw_min": 64.132812,
+        "raw_max": 69.828125,
+        "adjusted_median_diagnostic_only": 54.195312
+      },
+      "request2_over_parent_raw_median_ratio": 0.379453,
+      "scalar_over_parent_raw_median_ratio": 0.378439
+    },
+    {
+      "case": "stride512-one-n32",
+      "scalar": {
+        "raw_median": 347.078125,
+        "raw_min": 347.054688,
+        "raw_max": 356.734375,
+        "adjusted_median_diagnostic_only": 336.960938
+      },
+      "parent": {
+        "raw_median": 291.734375,
+        "raw_min": 291.625,
+        "raw_max": 293.375,
+        "adjusted_median_diagnostic_only": 281.640625
+      },
+      "request2": {
+        "raw_median": 347.078125,
+        "raw_min": 347.054688,
+        "raw_max": 366.367188,
+        "adjusted_median_diagnostic_only": 336.960938
+      },
+      "request2_over_parent_raw_median_ratio": 1.189706,
+      "scalar_over_parent_raw_median_ratio": 1.189706
+    },
+    {
+      "case": "stride512-one-n8",
+      "scalar": {
+        "raw_median": 37.140625,
+        "raw_min": 37.125,
+        "raw_max": 39.476562,
+        "adjusted_median_diagnostic_only": 27.046875
+      },
+      "parent": {
+        "raw_median": 105.320312,
+        "raw_min": 105.203125,
+        "raw_max": 106.710938,
+        "adjusted_median_diagnostic_only": 95.226562
+      },
+      "request2": {
+        "raw_median": 37.40625,
+        "raw_min": 37.125,
+        "raw_max": 39.28125,
+        "adjusted_median_diagnostic_only": 27.28125
+      },
+      "request2_over_parent_raw_median_ratio": 0.355167,
+      "scalar_over_parent_raw_median_ratio": 0.352644
+    },
+    {
+      "case": "stride64-one-n16",
+      "scalar": {
+        "raw_median": 58.148438,
+        "raw_min": 58.132812,
+        "raw_max": 62.125,
+        "adjusted_median_diagnostic_only": 48.054688
+      },
+      "parent": {
+        "raw_median": 167.484375,
+        "raw_min": 167.367188,
+        "raw_max": 169.734375,
+        "adjusted_median_diagnostic_only": 157.335938
+      },
+      "request2": {
+        "raw_median": 58.351562,
+        "raw_min": 58.132812,
+        "raw_max": 62.039062,
+        "adjusted_median_diagnostic_only": 48.257812
+      },
+      "request2_over_parent_raw_median_ratio": 0.3484,
+      "scalar_over_parent_raw_median_ratio": 0.347187
+    },
+    {
+      "case": "stride64-one-n32",
+      "scalar": {
+        "raw_median": 341.226562,
+        "raw_min": 341.15625,
+        "raw_max": 344.367188,
+        "adjusted_median_diagnostic_only": 331.132812
+      },
+      "parent": {
+        "raw_median": 290.617188,
+        "raw_min": 290.59375,
+        "raw_max": 292.765625,
+        "adjusted_median_diagnostic_only": 280.5
+      },
+      "request2": {
+        "raw_median": 341.320312,
+        "raw_min": 341.15625,
+        "raw_max": 344.804688,
+        "adjusted_median_diagnostic_only": 331.226562
+      },
+      "request2_over_parent_raw_median_ratio": 1.174467,
+      "scalar_over_parent_raw_median_ratio": 1.174144
+    },
+    {
+      "case": "stride64-one-n8",
+      "scalar": {
+        "raw_median": 34.328125,
+        "raw_min": 34.132812,
+        "raw_max": 36.617188,
+        "adjusted_median_diagnostic_only": 24.210938
+      },
+      "parent": {
+        "raw_median": 104.3125,
+        "raw_min": 104.210938,
+        "raw_max": 139.71875,
+        "adjusted_median_diagnostic_only": 94.140625
+      },
+      "request2": {
+        "raw_median": 34.140625,
+        "raw_min": 34.132812,
+        "raw_max": 36.421875,
+        "adjusted_median_diagnostic_only": 24.046875
+      },
+      "request2_over_parent_raw_median_ratio": 0.327292,
+      "scalar_over_parent_raw_median_ratio": 0.329089
+    },
+    {
+      "case": "stride64-two-n16",
+      "scalar": {
+        "raw_median": 92.21875,
+        "raw_min": 92.125,
+        "raw_max": 95.789062,
+        "adjusted_median_diagnostic_only": 82.09375
+      },
+      "parent": {
+        "raw_median": 226.898438,
+        "raw_min": 226.46875,
+        "raw_max": 228.1875,
+        "adjusted_median_diagnostic_only": 216.773438
+      },
+      "request2": {
+        "raw_median": 92.234375,
+        "raw_min": 92.125,
+        "raw_max": 98.3125,
+        "adjusted_median_diagnostic_only": 82.140625
+      },
+      "request2_over_parent_raw_median_ratio": 0.406501,
+      "scalar_over_parent_raw_median_ratio": 0.406432
+    },
+    {
+      "case": "stride64-two-n32",
+      "scalar": {
+        "raw_median": 571.164062,
+        "raw_min": 571.0,
+        "raw_max": 577.96875,
+        "adjusted_median_diagnostic_only": 561.015625
+      },
+      "parent": {
+        "raw_median": 397.640625,
+        "raw_min": 396.828125,
+        "raw_max": 399.054688,
+        "adjusted_median_diagnostic_only": 387.523438
+      },
+      "request2": {
+        "raw_median": 571.375,
+        "raw_min": 571.1875,
+        "raw_max": 576.398438,
+        "adjusted_median_diagnostic_only": 561.226562
+      },
+      "request2_over_parent_raw_median_ratio": 1.436913,
+      "scalar_over_parent_raw_median_ratio": 1.436383
+    },
+    {
+      "case": "stride64-two-n8",
+      "scalar": {
+        "raw_median": 53.148438,
+        "raw_min": 53.132812,
+        "raw_max": 56.765625,
+        "adjusted_median_diagnostic_only": 43.054688
+      },
+      "parent": {
+        "raw_median": 130.265625,
+        "raw_min": 130.21875,
+        "raw_max": 131.21875,
+        "adjusted_median_diagnostic_only": 120.125
+      },
+      "request2": {
+        "raw_median": 53.25,
+        "raw_min": 53.132812,
+        "raw_max": 56.617188,
+        "adjusted_median_diagnostic_only": 43.15625
+      },
+      "request2_over_parent_raw_median_ratio": 0.40878,
+      "scalar_over_parent_raw_median_ratio": 0.408
+    }
+  ],
+  "interpretation": {
+    "N8_N16": "scalar and request=2 raw medians are much lower than parent vector medians across stride64/512 one-load and stride64 two-load cases.",
+    "N32": "parent vector raw medians are lower than scalar and request=2 across all three N32 cases.",
+    "model_implication": "request=2 is too blunt because it scalarizes all tested trip counts, losing parent-vector wins at N32. A fixed direct-strided prologue term with recurring request=1 is a testable alternative that shifts profitability boundaries without increasing recurring vector-body cost.",
+    "limitations": [
+      "One FireSim boot only.",
+      "rdcycle semantics are not independently verified; performance claims are not allowed.",
+      "Hot small working sets; not application performance.",
+      "Control-adjusted values are diagnostic only; raw cycles are the primary recorded values.",
+      "GCC cost units are not calibrated from these cycles."
+    ]
+  }
+}

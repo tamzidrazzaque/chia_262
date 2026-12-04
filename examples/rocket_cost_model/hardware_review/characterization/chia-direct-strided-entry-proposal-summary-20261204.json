@@ -1,0 +1,86 @@
+{
+  "schema": "saturn-chia-proposal-summary-v1",
+  "proposal_id": "saturn-proposal-20261204t043538z-6ad349a1",
+  "proposal_sha256": "a72f7688297dc7b5df3f1c6cf5cb6eab0403911cf0c282f16f8259ca74b5a84c",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Revise the prior request-cost-2 proposal. A one-time direct-strided setup charge may move the vectorization crossover past N8 and N16 while preserving vectorization at N32. A recurring request cost of 2 scalarizes all nine tested kernels, including the N32 cases where the recorded target result favors the parent vector code. [0, 1, 5]",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-target-analysis.json",
+        "revision": "sha256:eb8bc9b78b51ebadb4145081a5d2a36bade04efb89938cc25af8fd4ea4af0de6",
+        "observation": "One Saturn boot: request=2 scalar code is much faster than request=1 vector code at N8/N16, but slower at N32 across all three direct-strided kernel shapes; all four original roles passed correctness, 45 rows each, clean shutdown. Raw samples are in the source record.",
+        "uncertainty": "Counter progression passed but rdcycle semantics are not fully verified; small hot-cache kernels; no conversion to GCC units."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-local-screen.json",
+        "revision": "sha256:1a52d232c0faa61ad41c49cea9893c0965ccf5b30eeb0d3a02df21b9abaccd35",
+        "observation": "GCC request=2 raises direct-strided vector body costs from 18 to34 for one-load and 27 to51 for two-load cases, scalar iteration costs 3/5, and scalarizes all nine cases including N32.",
+        "uncertainty": "This is a compile-time estimate/codegen screen; it does not say whether the hardware favors scalar at each trip count."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/chia-proposal-20261204t022535z-c6b0895f.json",
+        "revision": "sha256:642e04b78b2e7297b12500978bb5c0ab580058af51e69c5c7fecdac1c023b09b",
+        "observation": "Previous CHIA proposal selected direct-strided request=2, but labels the evidence indexed-strided and overgeneralizes short-trip results.",
+        "uncertainty": "Review narrowed evidence to direct-strided; target result contradicts global request=2 at N32. The next proposal should explicitly retain/revise/reject request=2 and offer a distinct structural or numeric model candidate, with controls."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate does not produce a scalar decision at N8/N16 and a vector decision at N32 in the matched direct-strided kernels.",
+      "A correctness-passing, repeated target comparison with verified counter semantics does not support the predicted short-trip benefit or shows an N32 regression."
+    ],
+    "known_limits": [
+      "The N8/N16 versus N32 target contrast comes from one boot of small, hot-cache kernels; rdcycle semantics remain unverified, so performance direction is unknown. [0]",
+      "The compiler screen establishes decisions and cost records, not target performance; its estimated factor is not a runtime active VL. [1]",
+      "This direct-strided evidence does not establish an indexed-memory cost or justify changing the indexed proposal. [5]"
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "For supported direct-strided IFNs, add to the vectorizer's one-time prologue cost one copy of each operation's existing direct-strided memory cost record. Keep its recurring request cost at 1. This changes where the cost is represented, rather than sweeping an existing coefficient.",
+    "scope": [
+      "Fixed Saturn GCC target and scalable RVV settings",
+      "Supported direct-strided vectorizer cost path only"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare matched parent, one-time-charge candidate, and recurring-request-cost-2 builds with identical source, flags, inputs, and target.",
+      "Hold all other cost coefficients fixed; inspect one-load and two-load cases separately at both recorded strides and N8/N16/N32.",
+      "Retain scalar and stock-vector builds as references and require full-output correctness before comparing target records."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The candidate should retain the parent's RVV strided loop at N32 while selecting scalar loops at some N8/N16 points; the exact crossover must be checked in GCC dumps and assembly.",
+    "cost_records": [
+      "Recurring direct-strided body costs remain at the parent values of 18 and 27 for the recorded one-load and two-load cases. [1]",
+      "The prologue gains one copy of the existing direct-strided memory cost per affected operation, charged once per loop rather than per vector iteration."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Raise the short-trip profitability threshold without the across-trip-count scalarization observed for recurring request cost 2. [1]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  }
+}

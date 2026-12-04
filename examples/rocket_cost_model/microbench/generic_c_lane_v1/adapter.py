@@ -40,9 +40,12 @@ MANIFEST_PATHS = {
     "memory-stride176-smoke-v1": HERE / "memory-stride176-smoke-v1.json",
     "direct-strided-boundary-v1": HERE / "direct-strided-boundary-v1.json",
     "direct-strided-generalization-v1": HERE / "direct-strided-generalization-v1.json",
+    "direct-strided-entry-v1": HERE / "direct-strided-entry-v1.json",
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
     "s114-bounded-cycle-v1": HERE / "s114-bounded-cycle-v1.json",
     "s114-sequence-isolation-v1": HERE / "s114-sequence-isolation-v1.json",
+    "s114-tail-sweep-v1": HERE / "s114-tail-sweep-v1.json",
+    "s114-tail-sweep-v2": HERE / "s114-tail-sweep-v2.json",
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
@@ -143,6 +146,7 @@ KERNELS = REDUCTION_KERNELS  # retained for callers of the v1 reduction contract
 REDUCTION_COLUMNS = ("kernel", "trial", "repetitions", "raw_cycles", "control_cycles",
                      "adjusted_cycles", "raw_cycles_per_call", "adjusted_cycles_per_call")
 CSV_COLUMNS = REDUCTION_COLUMNS  # retained for callers of the v1 reduction contract
+S114_TAIL_SWEEP_WORKLOADS = {"s114-tail-sweep-v1", "s114-tail-sweep-v2"}
 
 
 def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:
@@ -306,13 +310,20 @@ def verify_bundle(bundle: Path) -> dict:
                     or sha256(source) != manifest["source"]["assembly_sha256"]:
                 raise ValueError("trace probe assembly source hash differs from fixed contract")
             trace_probe_metadata(binary, manifest["trace_transport"])
-    if manifest["workload_id"] == "direct-strided-generalization-v1":
+    if manifest["workload_id"] in {
+            "direct-strided-generalization-v1", "direct-strided-entry-v1"}:
         source_root = HERE.parents[3] / "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1"
         for field, filename in (("bench_sha256", "bench.c"), ("kernels_sha256", "kernels.c")):
             source = source_root / filename
             _reject_symlink_components(source)
             if not source.is_file() or sha256(source) != manifest["source"][field]:
                 raise ValueError("direct-strided holdout source differs from fixed contract")
+        if manifest["workload_id"] == "direct-strided-entry-v1":
+            patch = HERE.parents[3] / "examples/rocket_cost_model/candidates/saturn-direct-strided-entry-v1/entry-cost.patch"
+            _reject_symlink_components(patch)
+            if (not patch.is_file()
+                    or sha256(patch) != manifest["source"]["cost_patch_sha256"]):
+                raise ValueError("direct-strided entry patch differs from fixed contract")
     if manifest["workload_id"] == "tsvc-s114-direct-strided-cycle-v1":
         patch_name = manifest["source"]["ordered_cycle_patch"]
         if Path(patch_name).is_absolute() or ".." in Path(patch_name).parts:
@@ -340,6 +351,15 @@ def verify_bundle(bundle: Path) -> dict:
         if (not source_path.is_file()
                 or sha256(source_path) != manifest["source"]["kernel_sha256"]):
             raise ValueError("s114 isolation source differs from fixed contract")
+    if manifest["workload_id"] in S114_TAIL_SWEEP_WORKLOADS:
+        source_name = manifest["source"]["kernel_source"]
+        if Path(source_name).is_absolute() or ".." in Path(source_name).parts:
+            raise ValueError("s114 tail-sweep source path escapes the repository")
+        source_path = HERE.parents[3] / source_name
+        _reject_symlink_components(source_path)
+        if (not source_path.is_file()
+                or sha256(source_path) != manifest["source"]["kernel_sha256"]):
+            raise ValueError("s114 tail-sweep source differs from fixed contract")
     return {
         "schema": "saturn-generic-c-intake-v1",
         "workload_id": manifest["workload_id"],
@@ -515,6 +535,31 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         failures = sum(item["status"] == "fail" for item in case_results)
         if lines[-1] != protocol["final_line"].format(count=failures):
             raise ValueError("s114 isolation final failure count differs from case results")
+        passed = failures == 0
+        return {"status": "correct-no-timing" if passed else "diagnostic-complete-no-timing",
+                "timing_valid": False, "hardware_cycle_semantics_verified": False,
+                "rows": [], "row_count": 0, "correctness_passed": passed,
+                "case_results": case_results, "failed_cases": failures,
+                "output_lines": lines}
+    if manifest["workload_id"] in S114_TAIL_SWEEP_WORKLOADS:
+        lines = text.splitlines()
+        protocol = manifest["correctness"]["stdout_protocol"]
+        counts = manifest["correctness"]["outer_counts"]
+        if len(lines) != 2 * len(counts) + 2 or lines[0] != protocol["main_entry"]:
+            raise ValueError("s114 tail sweep output does not contain the complete fixed case set")
+        case_results = []
+        for i, count in enumerate(counts):
+            start, result = lines[1 + 2 * i:3 + 2 * i]
+            if start != protocol["start_line"].format(outer=count):
+                raise ValueError("s114 tail sweep cases differ from the fixed order")
+            match = re.fullmatch(
+                rf"SATURN_S114_TAIL\|outer={count}\|status=(pass|fail)", result)
+            if not match:
+                raise ValueError("s114 tail sweep result line is malformed or out of order")
+            case_results.append({"outer": count, "status": match.group(1)})
+        failures = sum(item["status"] == "fail" for item in case_results)
+        if lines[-1] != protocol["final_line"].format(count=failures):
+            raise ValueError("s114 tail sweep final failure count differs from case results")
         passed = failures == 0
         return {"status": "correct-no-timing" if passed else "diagnostic-complete-no-timing",
                 "timing_valid": False, "hardware_cycle_semantics_verified": False,
@@ -1842,7 +1887,8 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
     markers = [line.strip() for line in uart.splitlines()
                if "SATURN_GENERIC_C_" in line or "SATURN_ROLE_" in line
                or "SATURN_S114_GUEST_PROGRESS|" in line
-               or "SATURN_S114_ISOLATE|" in line]
+               or "SATURN_S114_ISOLATE|" in line
+               or "SATURN_S114_TAIL|" in line]
     expected_begin = (
         f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}"
         f"|sample={identity['sample']}|nonce={identity['nonce']}"
@@ -1909,6 +1955,32 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                 raise ValueError("s114 isolation guest completion marker/count is missing or incorrect")
             benchmark_progress.append({"case": "all", "status": "complete",
                                        "failed_cases": failures})
+            index += 1
+        if manifest["workload_id"] in S114_TAIL_SWEEP_WORKLOADS:
+            counts = manifest["correctness"]["outer_counts"]
+            if index >= len(markers) or markers[index] != (
+                    "SATURN_S114_TAIL|phase=main-entry"):
+                raise ValueError("s114 tail sweep guest main-entry marker is missing")
+            benchmark_progress.append({"phase": "main-entry", "status": "entered"})
+            index += 1
+            for count in counts:
+                if index >= len(markers) or markers[index] != (
+                        f"SATURN_S114_TAIL|outer={count}|start"):
+                    raise ValueError("s114 tail sweep guest case-start markers are missing or unordered")
+                benchmark_progress.append({"outer": count, "status": "start"})
+                index += 1
+                if index >= len(markers) or not re.fullmatch(
+                        rf"SATURN_S114_TAIL\|outer={count}\|status=(pass|fail)",
+                        markers[index]):
+                    raise ValueError("s114 tail sweep guest case-result marker is missing or incorrect")
+                status = markers[index].rsplit("=", 1)[-1]
+                benchmark_progress.append({"outer": count, "status": status})
+                index += 1
+            failures = sum(event["status"] == "fail" for event in benchmark_progress)
+            if index >= len(markers) or markers[index] != (
+                    f"SATURN_S114_TAIL|result=complete|failed={failures}"):
+                raise ValueError("s114 tail sweep guest completion marker/count is missing or incorrect")
+            benchmark_progress.append({"phase": "complete", "failed_cases": failures})
             index += 1
         if manifest["workload_id"] == "s114-bounded-cycle-v1":
             progress_pattern = re.compile(
@@ -2180,6 +2252,22 @@ def validate_execution(plan: dict, image: dict, completion: dict, preflight: dic
             if role_result.get("case_results") != parsed["case_results"] \
                     or role_result.get("failed_cases") != parsed["failed_cases"]:
                 raise ValueError("s114 isolation guest stdout case results differ from UART")
+    if identity["workload_id"] in S114_TAIL_SWEEP_WORKLOADS:
+        parsed = guest["guest_results"][next(iter(fixed_manifest(
+            identity["workload_id"])["variants"]))]
+        expected = ([{"phase": "main-entry", "status": "entered"}]
+                    + [{"outer": count, "status": status}
+                       for case in parsed["case_results"]
+                       for count, status in ((case["outer"], "start"),
+                                             (case["outer"], case["status"]))]
+                    + [{"phase": "complete", "failed_cases": parsed["failed_cases"]}])
+        for name, role_progress in progress["roles"].items():
+            if role_progress["benchmark_progress"] != expected:
+                raise ValueError("UART s114 tail-sweep markers do not match the fixed case order")
+            role_result = guest["guest_results"][name]
+            if role_result.get("case_results") != parsed["case_results"] \
+                    or role_result.get("failed_cases") != parsed["failed_cases"]:
+                raise ValueError("s114 tail-sweep guest stdout case results differ from UART")
     if identity["workload_id"] == "tracerv-transport-smoke-v1":
         if collected_sha256 is None:
             raise ValueError("trace smoke requires manager-bound guest/UART/trace hashes")
@@ -2205,6 +2293,11 @@ def validate_execution(plan: dict, image: dict, completion: dict, preflight: dic
     if identity["workload_id"] == "s114-sequence-isolation-v1":
         isolation_result = next(iter(guest["guest_results"].values()))
         correctness_passed = isolation_result["correctness_passed"]
+        result_status = ("correctness-diagnostic-clean-shutdown" if correctness_passed
+                         else "diagnostic-correctness-failure-clean-shutdown")
+    if identity["workload_id"] in S114_TAIL_SWEEP_WORKLOADS:
+        tail_result = next(iter(guest["guest_results"].values()))
+        correctness_passed = tail_result["correctness_passed"]
         result_status = ("correctness-diagnostic-clean-shutdown" if correctness_passed
                          else "diagnostic-correctness-failure-clean-shutdown")
     return {

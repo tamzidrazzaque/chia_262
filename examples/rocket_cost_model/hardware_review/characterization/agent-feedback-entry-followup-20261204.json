@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry-proposal-summary-20261204.json",
+      "sha256": "24b2b47a92a489ff63b075525b1f7b3ec37f537e86e1fdf1208a95be9cfadbe5",
+      "kind": "prior-proposal",
+      "observation": "CHIA proposed adding one per-operation existing direct-strided cost record to the prologue. The fixed per-operation base record was one, so this implies entry coefficient 1; the local final-ELF screen found coefficient 1 byte-identical to parent and no codegen decision change.",
+      "uncertainty": "Proposal text is preserved unchanged. A no-codegen result does not disprove the structural idea; it shows the proposed magnitude is below the tested compiler decision boundary."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json",
+      "sha256": "94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306",
+      "kind": "compiler-dump",
+      "observation": "Fresh matched GCC screen tested entry coefficients 0/1/2/4/8 with request=1 and issue=0 fixed. Coefficient 8 changed all tested N8/N16 kernels to scalar while retaining vector code at N32; all QEMU correctness checks passed.",
+      "uncertainty": "Thresholds are mode-trial-specific; this is codegen/correctness only, not a hardware result or evidence that coefficient 8 generalizes."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-target-analysis.json",
+      "sha256": "eb8bc9b78b51ebadb4145081a5d2a36bade04efb89938cc25af8fd4ea4af0de6",
+      "kind": "hardware-result",
+      "observation": "One hardware boot found scalar faster at N8/16 but parent vector faster at N32 for the nine small direct-strided kernels.",
+      "uncertainty": "Raw cycles are exploratory and rdcycle semantics are not certified; holdout tests are required."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "Repeated DIV/REM hardware data demonstrates nonuniform profitability across trip count, width/distribution, and operation; N8 feedback should not be generalized to N256.",
+      "uncertainty": "N256 rows were suppressed by counter-scale failure; cycles-to-GCC-unit mapping is not justified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Two successful N8 boots reproduce scalar versus Saturn reduction-wrapper ranking; vector path is slower in this mixed reduction/extraction kernel.",
+      "uncertainty": "This is not isolated reduction latency, and one scalar-transfer outlier plus one boot panic are preserved."
+    }
+  ]
+}

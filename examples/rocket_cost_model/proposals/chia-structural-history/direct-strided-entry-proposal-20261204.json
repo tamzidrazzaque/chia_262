@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t043538z-6ad349a1",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-04T04:35:38.119792Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Revise the prior request-cost-2 proposal. A one-time direct-strided setup charge may move the vectorization crossover past N8 and N16 while preserving vectorization at N32. A recurring request cost of 2 scalarizes all nine tested kernels, including the N32 cases where the recorded target result favors the parent vector code. [0, 1, 5]",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-target-analysis.json",
+        "revision": "sha256:eb8bc9b78b51ebadb4145081a5d2a36bade04efb89938cc25af8fd4ea4af0de6",
+        "observation": "One Saturn boot: request=2 scalar code is much faster than request=1 vector code at N8/N16, but slower at N32 across all three direct-strided kernel shapes; all four original roles passed correctness, 45 rows each, clean shutdown. Raw samples are in the source record.",
+        "uncertainty": "Counter progression passed but rdcycle semantics are not fully verified; small hot-cache kernels; no conversion to GCC units."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-local-screen.json",
+        "revision": "sha256:1a52d232c0faa61ad41c49cea9893c0965ccf5b30eeb0d3a02df21b9abaccd35",
+        "observation": "GCC request=2 raises direct-strided vector body costs from 18 to34 for one-load and 27 to51 for two-load cases, scalar iteration costs 3/5, and scalarizes all nine cases including N32.",
+        "uncertainty": "This is a compile-time estimate/codegen screen; it does not say whether the hardware favors scalar at each trip count."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/chia-proposal-20261204t022535z-c6b0895f.json",
+        "revision": "sha256:642e04b78b2e7297b12500978bb5c0ab580058af51e69c5c7fecdac1c023b09b",
+        "observation": "Previous CHIA proposal selected direct-strided request=2, but labels the evidence indexed-strided and overgeneralizes short-trip results.",
+        "uncertainty": "Review narrowed evidence to direct-strided; target result contradicts global request=2 at N32. The next proposal should explicitly retain/revise/reject request=2 and offer a distinct structural or numeric model candidate, with controls."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate does not produce a scalar decision at N8/N16 and a vector decision at N32 in the matched direct-strided kernels.",
+      "A correctness-passing, repeated target comparison with verified counter semantics does not support the predicted short-trip benefit or shows an N32 regression."
+    ],
+    "known_limits": [
+      "The N8/N16 versus N32 target contrast comes from one boot of small, hot-cache kernels; rdcycle semantics remain unverified, so performance direction is unknown. [0]",
+      "The compiler screen establishes decisions and cost records, not target performance; its estimated factor is not a runtime active VL. [1]",
+      "This direct-strided evidence does not establish an indexed-memory cost or justify changing the indexed proposal. [5]"
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "For supported direct-strided IFNs, add to the vectorizer's one-time prologue cost one copy of each operation's existing direct-strided memory cost record. Keep its recurring request cost at 1. This changes where the cost is represented, rather than sweeping an existing coefficient.",
+    "scope": [
+      "Fixed Saturn GCC target and scalable RVV settings",
+      "Supported direct-strided vectorizer cost path only"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare matched parent, one-time-charge candidate, and recurring-request-cost-2 builds with identical source, flags, inputs, and target.",
+      "Hold all other cost coefficients fixed; inspect one-load and two-load cases separately at both recorded strides and N8/N16/N32.",
+      "Retain scalar and stock-vector builds as references and require full-output correctness before comparing target records."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The candidate should retain the parent's RVV strided loop at N32 while selecting scalar loops at some N8/N16 points; the exact crossover must be checked in GCC dumps and assembly.",
+    "cost_records": [
+      "Recurring direct-strided body costs remain at the parent values of 18 and 27 for the recorded one-load and two-load cases. [1]",
+      "The prologue gains one copy of the existing direct-strided memory cost per affected operation, charged once per loop rather than per vector iteration."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Raise the short-trip profitability threshold without the across-trip-count scalarization observed for recurring request cost 2. [1]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new target record reverses the preferred code shape between N16 and N32, while the local GCC screen shows that recurring request cost 2 rejects vectorization at every tested trip count. A one-time charge tests a trip-count-dependent decision at the reachable direct-strided cost consumer without converting target cycles into GCC units. [0, 1]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-target-analysis.json\", \"sha256\": \"eb8bc9b78b51ebadb4145081a5d2a36bade04efb89938cc25af8fd4ea4af0de6\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-local-screen.json\", \"sha256\": \"1a52d232c0faa61ad41c49cea9893c0965ccf5b30eeb0d3a02df21b9abaccd35\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s114-bounded-hardware-correctness-20261203.json\", \"sha256\": \"688a89eaffb1e290cc9dd357c99138a98ed048da513d6df458b0433e021b69c9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/chia-proposal-20261204t022535z-c6b0895f.json\", \"sha256\": \"642e04b78b2e7297b12500978bb5c0ab580058af51e69c5c7fecdac1c023b09b\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/agent-feedback-multimechanism-20261204.json\", \"manifest_sha256\": \"1ced9c5012913bbd85e2cdd62f2d1f138b9f13c64786daa32aa0e1c5fe5ca0c9\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

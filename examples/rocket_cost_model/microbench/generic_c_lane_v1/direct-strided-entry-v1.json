@@ -1,0 +1,233 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "direct-strided-entry-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "bench_sha256": "c147f2a12ae4b5c4da5f42219112ff4fab698a43193ed815ed6a5ba07bdcf5af",
+    "kernels_sha256": "205727928897fe1d891a8dcd978c5d341c10eb4411756067147835f1b5d1f108",
+    "cost_patch_sha256": "8fe6217c73b44bfb202074221cbb302432e0e30cdfdf723d550803b1d6d3b498",
+    "purpose": "Matched parent versus one-time direct-strided entry-cost comparison on the fixed held-out FP32 corpus."
+  },
+  "compiler": {
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a + direct-strided-entry patch",
+    "driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "linker_sha256": "04f180be0e3ca2a9f68689a84379fb1fd6e475ce49f53b045349c4cc9711e1e9",
+    "assembler_sha256": "b63515f7536c606e10a059a3698a4669b1d4e629396cc0725860bdfd21f18a97",
+    "static_runtime_sha256": {
+      "crtbeginT.o": "3c306360e45cc6b132717b4f5b044720f237a63d1f979b0e6aeb1295598158e6",
+      "crtend.o": "b6f363c9c727341d209b013adc69257d8a4fd2ba80332a6c98c93f99a6705586",
+      "libgcc.a": "603adfe77214f9bb2dc6389555a7e10add565fa5f21d07fd0b5d8e0510666efc",
+      "libgcc_eh.a": "c49ff2f5e5ca80611af754914dce595e3cae1c91f031d3dfcfb4a866c786125e"
+    },
+    "candidate_cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "cost_patch_sha256": "8fe6217c73b44bfb202074221cbb302432e0e30cdfdf723d550803b1d6d3b498",
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d"
+    ],
+    "bench_flags": [
+      "-march=rv64gc",
+      "-mtune=rocket",
+      "-fno-tree-vectorize",
+      "-fno-tree-slp-vectorize",
+      "-fno-tree-loop-distribute-patterns"
+    ],
+    "link_flags": [
+      "-march=rv64gcv_zvbb",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "profiles": {
+      "scalar": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ],
+      "stock": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=rocket",
+        "-mrvv-vector-bits=scalable"
+      ],
+      "parent": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=0"
+      ],
+      "entry2": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=2"
+      ],
+      "entry4": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=4"
+      ],
+      "entry8": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=8"
+      ]
+    }
+  },
+  "qemu_validation": {
+    "version": "8.2.2",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen={128,256},elen=64,vext_spec=v1.0",
+    "passed_variants": [
+      "scalar",
+      "stock",
+      "parent",
+      "entry2",
+      "entry4",
+      "entry8"
+    ],
+    "performance_data": false,
+    "rows_per_variant": 45
+  },
+  "measurement": {
+    "protocol": "direct-strided-entry-v1",
+    "kernels": [
+      "stride64-one-n8",
+      "stride64-one-n16",
+      "stride64-one-n32",
+      "stride512-one-n8",
+      "stride512-one-n16",
+      "stride512-one-n32",
+      "stride64-two-n8",
+      "stride64-two-n16",
+      "stride64-two-n32"
+    ],
+    "calls_per_sample": 128,
+    "trials_per_kernel": 5,
+    "counter": "rdcycle",
+    "ordered_boundary": "fence iorw,iorw before and after rdcycle; repeated kernel returns accumulated before ending read; full output-array oracle after each treatment sample",
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "hardware_cycle_semantics_verified": false,
+    "csv_columns": [
+      "kernel",
+      "trial",
+      "order",
+      "repetitions",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles",
+      "raw_cycles_per_call",
+      "control_cycles_per_call",
+      "adjusted_cycles_per_call"
+    ]
+  },
+  "correctness": {
+    "prefix_lines": [
+      "DIRECT_STRIDED_HOLDOUT|case=stride64-one-n8|status=pass",
+      "DIRECT_STRIDED_HOLDOUT|case=stride64-one-n16|status=pass",
+      "DIRECT_STRIDED_HOLDOUT|case=stride64-one-n32|status=pass",
+      "DIRECT_STRIDED_HOLDOUT|case=stride512-one-n8|status=pass",
+      "DIRECT_STRIDED_HOLDOUT|case=stride512-one-n16|status=pass",
+      "DIRECT_STRIDED_HOLDOUT|case=stride512-one-n32|status=pass",
+      "DIRECT_STRIDED_HOLDOUT|case=stride64-two-n8|status=pass",
+      "DIRECT_STRIDED_HOLDOUT|case=stride64-two-n16|status=pass",
+      "DIRECT_STRIDED_HOLDOUT|case=stride64-two-n32|status=pass",
+      "DIRECT_STRIDED_HOLDOUT|result=complete|failed_cases=0|sink=84860",
+      "# direct-strided-generalization-v1,calls=128,trials=5,ordered-fence=iorw",
+      "kernel,trial,order,repetitions,raw_cycles,control_cycles,adjusted_cycles,raw_cycles_per_call,control_cycles_per_call,adjusted_cycles_per_call"
+    ],
+    "exit_status": 0,
+    "oracle": "Exact FP32 values and every touched/untouched destination word are checked after each treatment sample; accumulated return value covers all 128 calls. The contract admits only nine named cases and requires every case to pass."
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar",
+      "elf_sha256": "596498c93ef04556ef202866598c7424c26ab887766b39eaccd808df78c218b9",
+      "role_flags": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ]
+    },
+    "stock": {
+      "path": "programs/stock",
+      "elf_sha256": "defb4f8f7ed3291b26ef4864a208b7881f3f3a18f6d126fc79de664c852e59df",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=rocket",
+        "-mrvv-vector-bits=scalable"
+      ]
+    },
+    "parent": {
+      "path": "programs/parent",
+      "elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=0"
+      ]
+    },
+    "entry2": {
+      "path": "programs/entry2",
+      "elf_sha256": "b608e5c25504d1b852747dac14569e20b2b9de58286c9fc747d5c376f343c94b",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=2"
+      ]
+    },
+    "entry4": {
+      "path": "programs/entry4",
+      "elf_sha256": "b0ed520c72b8b0cb4d18b27a346fbec994617d6a8aa0de52c7d50c3150602c3d",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=4"
+      ]
+    },
+    "entry8": {
+      "path": "programs/entry8",
+      "elf_sha256": "8e846c8ba1c0316ee655ee8566be488f78dda223bef042ca441b4ee39581e2b2",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=8"
+      ]
+    }
+  }
+}

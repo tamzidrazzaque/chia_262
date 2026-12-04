@@ -1,0 +1,76 @@
+--- a/gcc/target.h
++++ b/gcc/target.h
+@@ -207,6 +207,9 @@
+   /* Separate per-lane costs for native direct-strided memory operations.  */
+   vector_strided_request_load,
+   vector_strided_request_store,
++  /* One-time vector-loop entry term for supported direct-strided accesses.  */
++  vector_strided_entry_load,
++  vector_strided_entry_store,
+   /* Per vector-body operation term for supported e32 direct-strided IFNs.  */
+   vector_strided_issue_load,
+   vector_strided_issue_store,
+--- a/gcc/tree-vectorizer.cc
++++ b/gcc/tree-vectorizer.cc
+@@ -165,6 +165,12 @@
+     case vector_strided_request_store:
+       ks = "vector_strided_request_store";
+       break;
++    case vector_strided_entry_load:
++      ks = "vector_strided_entry_load";
++      break;
++    case vector_strided_entry_store:
++      ks = "vector_strided_entry_store";
++      break;
+     case vector_strided_issue_load:
+       ks = "vector_strided_issue_load";
+       break;
+--- a/gcc/tree-vect-stmts.cc
++++ b/gcc/tree-vect-stmts.cc
+@@ -9497,6 +9497,9 @@
+ 		  if (targetm.vectorize.use_native_gather_scatter_cost ()
+ 		      && direct_strided)
+ 		    {
++		      prologue_cost += record_stmt_cost
++			(cost_vec, 1, vector_strided_entry_store, stmt_info,
++			 slp_node, 0, vect_prologue);
+ 		      inside_cost += record_stmt_cost
+ 			(cost_vec, 1, vector_strided_issue_store, stmt_info,
+ 			 slp_node, 0, vect_body);
+@@ -11647,6 +11650,9 @@
+ 		      if (targetm.vectorize.use_native_gather_scatter_cost ()
+ 			  && direct_strided)
+ 			{
++			  prologue_cost += record_stmt_cost
++			    (cost_vec, 1, vector_strided_entry_load, stmt_info,
++			     slp_node, 0, vect_prologue);
+ 			  inside_cost = record_stmt_cost
+ 			    (cost_vec, cnunits, vector_strided_request_load, stmt_info,
+ 			     slp_node, 0, vect_body);
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1257,6 +1257,10 @@
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_request_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Cost multiplier per estimated Saturn direct-strided lane request, in GCC cost units.
+ 
++-param=riscv-saturn-direct-strided-entry-cost=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_entry_cost) Init(0) IntegerRange(0, 64) Param Optimization
++One-time cost per direct-strided load or store in the vector-loop prologue, in GCC cost units.
++
+ -param=riscv-saturn-int-div-issue-cost=
+ Common Joined UInteger Var(param_riscv_saturn_int_div_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Replacement issue component for one Saturn vector integer DIV/REM statement, in GCC cost units.
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -12608,6 +12608,11 @@
+ 	      ? param_riscv_saturn_direct_strided_request_cost
+ 		* costs->scalar_store_cost : costs->scalar_store_cost);
+ 
++    case vector_strided_entry_load:
++    case vector_strided_entry_store:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? param_riscv_saturn_direct_strided_entry_cost : 0);
++
+     case vector_strided_issue_load:
+     case vector_strided_issue_store:
+       /* vectype carries a compile-time vector element mode, not runtime VL.  */

@@ -1,0 +1,66 @@
+{
+  "schema": "saturn-s114-sequence-isolation-target-result-v1",
+  "workload_id": "s114-sequence-isolation-v1",
+  "status": "correctness-diagnostic-pass-no-timing",
+  "sample": 1,
+  "worker": "worker2",
+  "target": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "identity": {
+    "image_id": "8329f51c622dea98d1a7a85a068ba62365fb5e4cb5d204eee517c0ac6864bf6f",
+    "manifest_sha256": "ad952355e235e92384d09c12a49c35ec8124719ad2756ba45c0097d29bfbb901",
+    "plan_sha256": "5809ed4f9f4e4bbd4d0fb9db9addddafeafe1a34b2d2aa4f1a335ce43a00b820",
+    "platform_sha256": "b17e6b1ef3eb73bae989cd7eed89b7e3945672bfd77a32c2d0cacbe817921c49",
+    "elf_sha256": "bcdfcf0422d8f70d2bd62062cf0d3533d5840417fde5b1d501df5ae1cb10be6f",
+    "image_receipt_sha256": "ff8719de74ae327da427a417aeb8b5a5a1030350d182157f478e7a7a4eccb625",
+    "descriptor_binding_receipt_sha256": "7b979814096da6d1c4fc2d26a6c18dcd104bc060a0a15debfadfda38e328584b",
+    "rootfs_sha256": "472779e6232e825cb4b5a4897542074392dfc8d860bef40a55584652b02d706a",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8"
+  },
+  "execution": {
+    "guest_main_entry": true,
+    "case_count": 6,
+    "cases_passed": [
+      "strided-copy",
+      "contiguous-copy",
+      "dual-load-no-fp",
+      "contiguous-fp-add",
+      "s114-combined-in-place-matched",
+      "s114-combined-in-place"
+    ],
+    "failed_cases": 0,
+    "correctness_passed": true,
+    "clean_shutdown": true,
+    "worker_idle_postflight": true,
+    "target_cycle_rows": 0,
+    "performance_claim_allowed": false,
+    "whole_boot_cycles_context_only": 3925329872,
+    "hardware_rdcycle_semantics_verified": false
+  },
+  "diagnostic_scope": {
+    "implementation": "explicit RVV intrinsics; not GCC-autovectorized output",
+    "instruction_shape": [
+      "vlse32.v with 1024-byte stride",
+      "vle32.v",
+      "vfadd.vv",
+      "vse32.v"
+    ],
+    "fixed_inner_elements": 48,
+    "partial_vector_tail_exercised": false,
+    "cross_outer_iteration_alias_or_dependency_exercised": false,
+    "interpretation": "The exact isolated handwritten sequences and tested footprints passed once on the accepted Saturn target. This does not rule out GCC-generated register allocation, mode/tail handling, loop-context interactions, or a defect in a different exact sequence. It does not explain prior TSVC s114/s2102 timeouts."
+  },
+  "raw_evidence": {
+    "stage_archive_scratch": "/scratch/trazzaque/Corey/s114-sequence-isolation-v1-worker2-sample001-20261204-raw.tar.gz",
+    "stage_archive_sha256": "0de6aed15ccd3e5a6f17ed932575f7c330a4134c6d608f3f7be0f96a4a1a9676",
+    "run_archive_scratch": "/scratch/trazzaque/Corey/s114-sequence-isolation-v1-worker2-sample001-20261204-run-raw.tar.gz",
+    "run_archive_sha256": "806d25184a98bab9af9daf3f3c10e3e8b45d5ab979de178508f8bf05800ea459",
+    "guest_stdout_sha256": "adb5c957d67f7cfea89c5b09fc137cc4982daa3930a95f2f5d895391e839d518",
+    "uart_sha256": "e9d2d2e29160968c83f343d4defc67177f304e44f067492473382479fe28639f",
+    "raw_artifacts_committed": false
+  }
+}

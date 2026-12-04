@@ -1,0 +1,2598 @@
+{
+  "bench_source_sha256": "c147f2a12ae4b5c4da5f42219112ff4fab698a43193ed815ed6a5ba07bdcf5af",
+  "compiler": {
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a + direct-strided-entry patch"
+  },
+  "cost_model_observation": {
+    "body_request_and_issue_coefficients_held_fixed": {
+      "issue": 0,
+      "request": 1
+    },
+    "charged_once_per_direct_strided_load_or_store_statement": true,
+    "cycles_are_not_converted_to_gcc_cost_units": true,
+    "entry_cost_bucket": "vect_prologue",
+    "profitability_thresholds_are_mode_trial_specific": true
+  },
+  "cost_patch_sha256": "8fe6217c73b44bfb202074221cbb302432e0e30cdfdf723d550803b1d6d3b498",
+  "duplicate_profile_excluded": {
+    "elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+    "evidence": "prior coefficient-1 screen output; no distinct executable; omitted from fixed hardware bundle",
+    "profile": "entry1",
+    "same_as": "parent"
+  },
+  "fixed_manifest": "examples/rocket_cost_model/microbench/generic_c_lane_v1/direct-strided-entry-v1.json",
+  "kernel_results": [
+    {
+      "byte_stride": 64,
+      "generated": {
+        "entry2": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "entry4": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "entry8": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "parent": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 7,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "scalar": {
+          "interpretation": "Scalar control compiled with tree/SLP vectorization disabled.",
+          "rvv_memory_or_setup_instruction_count": 0,
+          "vectorized_in_final_elf": false
+        },
+        "stock": {
+          "entry_cost_events_seen_in_dump": [],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 7,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        }
+      },
+      "kernel": "stride64_one_n8",
+      "strided_loads": 1,
+      "trip_count": 8
+    },
+    {
+      "byte_stride": 64,
+      "generated": {
+        "entry2": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry4": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry8": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "parent": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "scalar": {
+          "interpretation": "Scalar control compiled with tree/SLP vectorization disabled.",
+          "rvv_memory_or_setup_instruction_count": 0,
+          "vectorized_in_final_elf": false
+        },
+        "stock": {
+          "entry_cost_events_seen_in_dump": [],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        }
+      },
+      "kernel": "stride64_one_n16",
+      "strided_loads": 1,
+      "trip_count": 16
+    },
+    {
+      "byte_stride": 64,
+      "generated": {
+        "entry2": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry4": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry8": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "parent": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "scalar": {
+          "interpretation": "Scalar control compiled with tree/SLP vectorization disabled.",
+          "rvv_memory_or_setup_instruction_count": 0,
+          "vectorized_in_final_elf": false
+        },
+        "stock": {
+          "entry_cost_events_seen_in_dump": [],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        }
+      },
+      "kernel": "stride64_one_n32",
+      "strided_loads": 1,
+      "trip_count": 32
+    },
+    {
+      "byte_stride": 512,
+      "generated": {
+        "entry2": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "entry4": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "entry8": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "parent": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 7,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "scalar": {
+          "interpretation": "Scalar control compiled with tree/SLP vectorization disabled.",
+          "rvv_memory_or_setup_instruction_count": 0,
+          "vectorized_in_final_elf": false
+        },
+        "stock": {
+          "entry_cost_events_seen_in_dump": [],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 7,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        }
+      },
+      "kernel": "stride512_one_n8",
+      "strided_loads": 1,
+      "trip_count": 8
+    },
+    {
+      "byte_stride": 512,
+      "generated": {
+        "entry2": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry4": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry8": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "parent": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "scalar": {
+          "interpretation": "Scalar control compiled with tree/SLP vectorization disabled.",
+          "rvv_memory_or_setup_instruction_count": 0,
+          "vectorized_in_final_elf": false
+        },
+        "stock": {
+          "entry_cost_events_seen_in_dump": [],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        }
+      },
+      "kernel": "stride512_one_n16",
+      "strided_loads": 1,
+      "trip_count": 16
+    },
+    {
+      "byte_stride": 512,
+      "generated": {
+        "entry2": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry4": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry8": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "parent": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "scalar": {
+          "interpretation": "Scalar control compiled with tree/SLP vectorization disabled.",
+          "rvv_memory_or_setup_instruction_count": 0,
+          "vectorized_in_final_elf": false
+        },
+        "stock": {
+          "entry_cost_events_seen_in_dump": [],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 4,
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        }
+      },
+      "kernel": "stride512_one_n32",
+      "strided_loads": 1,
+      "trip_count": 32
+    },
+    {
+      "byte_stride": 64,
+      "generated": {
+        "entry2": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 11,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            8
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry4": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            12,
+            14
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            14
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "entry8": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            22,
+            24
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            26
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "parent": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "rvv_memory_or_setup_instruction_count": 11,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "scalar": {
+          "interpretation": "Scalar control compiled with tree/SLP vectorization disabled.",
+          "rvv_memory_or_setup_instruction_count": 0,
+          "vectorized_in_final_elf": false
+        },
+        "stock": {
+          "entry_cost_events_seen_in_dump": [],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "rvv_memory_or_setup_instruction_count": 11,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            9,
+            15
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        }
+      },
+      "kernel": "stride64_two_n8",
+      "strided_loads": 2,
+      "trip_count": 8
+    },
+    {
+      "byte_stride": 64,
+      "generated": {
+        "entry2": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 6,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            8
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry4": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            12,
+            14
+          ],
+          "rvv_memory_or_setup_instruction_count": 6,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            14
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry8": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            22,
+            24
+          ],
+          "rvv_memory_or_setup_instruction_count": 0,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            26
+          ],
+          "vectorized_in_final_elf": false
+        },
+        "parent": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "rvv_memory_or_setup_instruction_count": 6,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "scalar": {
+          "interpretation": "Scalar control compiled with tree/SLP vectorization disabled.",
+          "rvv_memory_or_setup_instruction_count": 0,
+          "vectorized_in_final_elf": false
+        },
+        "stock": {
+          "entry_cost_events_seen_in_dump": [],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "rvv_memory_or_setup_instruction_count": 6,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            9,
+            15
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        }
+      },
+      "kernel": "stride64_two_n16",
+      "strided_loads": 2,
+      "trip_count": 16
+    },
+    {
+      "byte_stride": 64,
+      "generated": {
+        "entry2": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "load"
+            },
+            {
+              "cost": 2,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "rvv_memory_or_setup_instruction_count": 6,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            8
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry4": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "load"
+            },
+            {
+              "cost": 4,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            12,
+            14
+          ],
+          "rvv_memory_or_setup_instruction_count": 6,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            14
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "entry8": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "load"
+            },
+            {
+              "cost": 8,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            22,
+            24
+          ],
+          "rvv_memory_or_setup_instruction_count": 6,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            26
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "parent": {
+          "entry_cost_events_seen_in_dump": [
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "load"
+            },
+            {
+              "cost": 0,
+              "kind": "store"
+            }
+          ],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "rvv_memory_or_setup_instruction_count": 6,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        },
+        "scalar": {
+          "interpretation": "Scalar control compiled with tree/SLP vectorization disabled.",
+          "rvv_memory_or_setup_instruction_count": 0,
+          "vectorized_in_final_elf": false
+        },
+        "stock": {
+          "entry_cost_events_seen_in_dump": [],
+          "interpretation": "Final codegen classification comes from the linked ELF disassembly; vect dump contains multiple mode trials.",
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "rvv_memory_or_setup_instruction_count": 6,
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            9,
+            15
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "vectorized_in_final_elf": true
+        }
+      },
+      "kernel": "stride64_two_n32",
+      "strided_loads": 2,
+      "trip_count": 32
+    }
+  ],
+  "manifest_sha256": "cee1b8ca64db90e3acf35a8e7736a84c0af2a1dc602dbf2329ec19d60293198f",
+  "prior_target_evidence": {
+    "record": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-target-analysis.json",
+    "record_sha256": "eb8bc9b78b51ebadb4145081a5d2a36bade04efb89938cc25af8fd4ea4af0de6",
+    "status": "one boot; counter scale/progression only; rdcycle semantics uncertified; raw cycles primary; control subtraction diagnostic only"
+  },
+  "qemu": {
+    "all_variants_full_oracle_passed": true,
+    "sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "timing_valid": false,
+    "vlen_bits": [
+      128,
+      256
+    ]
+  },
+  "schema": "saturn-direct-strided-entry-local-screen-v1",
+  "source_sha256": "205727928897fe1d891a8dcd978c5d341c10eb4411756067147835f1b5d1f108",
+  "status": "local-compiler-screen-qemu-correct-target-pilot-pending",
+  "variants": {
+    "entry2": {
+      "disassembly_sha256": "24953f4b19691e7bdd13f9c24c402c2132fdb8df8f583993639f7cb2b75a28fb",
+      "elf_sha256": "b608e5c25504d1b852747dac14569e20b2b9de58286c9fc747d5c376f343c94b",
+      "flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=2"
+      ],
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [
+        "stride64_one_n8",
+        "stride512_one_n8"
+      ],
+      "vect_dump_sha256": "863488cd0c405c7165aaee27094dfccf31ec696351df2fc55e22962fb834b4bf",
+      "vectorized_cases": [
+        "stride64_one_n16",
+        "stride64_one_n32",
+        "stride512_one_n16",
+        "stride512_one_n32",
+        "stride64_two_n8",
+        "stride64_two_n16",
+        "stride64_two_n32"
+      ]
+    },
+    "entry4": {
+      "disassembly_sha256": "c832f15dabef82b81b36665d406ac9bddfaaa0320596d4b5e24d95826f83dae7",
+      "elf_sha256": "b0ed520c72b8b0cb4d18b27a346fbec994617d6a8aa0de52c7d50c3150602c3d",
+      "flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=4"
+      ],
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [
+        "stride64_one_n8",
+        "stride512_one_n8",
+        "stride64_two_n8"
+      ],
+      "vect_dump_sha256": "a946700c407b1b0195581633095c231eba74d78ec96bd5b430a0db3118d3ca33",
+      "vectorized_cases": [
+        "stride64_one_n16",
+        "stride64_one_n32",
+        "stride512_one_n16",
+        "stride512_one_n32",
+        "stride64_two_n16",
+        "stride64_two_n32"
+      ]
+    },
+    "entry8": {
+      "disassembly_sha256": "3247a9a4d4bc476e4da200242292c2c05bb593326eed5060e362d8de0844c6c8",
+      "elf_sha256": "8e846c8ba1c0316ee655ee8566be488f78dda223bef042ca441b4ee39581e2b2",
+      "flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=8"
+      ],
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [
+        "stride64_one_n8",
+        "stride64_one_n16",
+        "stride512_one_n8",
+        "stride512_one_n16",
+        "stride64_two_n8",
+        "stride64_two_n16"
+      ],
+      "vect_dump_sha256": "849295ed290f10f35ccc55512a343dc0561d9a3b4fa2bca9ee7ed18a5d8198e1",
+      "vectorized_cases": [
+        "stride64_one_n32",
+        "stride512_one_n32",
+        "stride64_two_n32"
+      ]
+    },
+    "parent": {
+      "disassembly_sha256": "742ab52abcf4b6bd411204af68784b36d03d283603c3cf3953cc6dd71a2e1d57",
+      "elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+      "flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=0"
+      ],
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [],
+      "vect_dump_sha256": "ad5f4b11e4f82da1784024000c7ffe8bef4e29724d52de3e452ea41a77db0fb6",
+      "vectorized_cases": [
+        "stride64_one_n8",
+        "stride64_one_n16",
+        "stride64_one_n32",
+        "stride512_one_n8",
+        "stride512_one_n16",
+        "stride512_one_n32",
+        "stride64_two_n8",
+        "stride64_two_n16",
+        "stride64_two_n32"
+      ]
+    },
+    "scalar": {
+      "disassembly_sha256": "e389a10896aaff45838943b9d1f010b0950d109048285b902363571c8d427615",
+      "elf_sha256": "596498c93ef04556ef202866598c7424c26ab887766b39eaccd808df78c218b9",
+      "flags": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ],
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [
+        "stride64_one_n8",
+        "stride64_one_n16",
+        "stride64_one_n32",
+        "stride512_one_n8",
+        "stride512_one_n16",
+        "stride512_one_n32",
+        "stride64_two_n8",
+        "stride64_two_n16",
+        "stride64_two_n32"
+      ],
+      "vect_dump_sha256": null,
+      "vectorized_cases": []
+    },
+    "stock": {
+      "disassembly_sha256": "3df567b4d5e42a5722acba7da6281fc00c0cf9f3466ad4ed91293139308f7e1f",
+      "elf_sha256": "defb4f8f7ed3291b26ef4864a208b7881f3f3a18f6d126fc79de664c852e59df",
+      "flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=rocket",
+        "-mrvv-vector-bits=scalable"
+      ],
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [],
+      "vect_dump_sha256": "feecf98b23ee5cbd8212f2bab277bbd18f13701bfb153d759472e3d30c0622ce",
+      "vectorized_cases": [
+        "stride64_one_n8",
+        "stride64_one_n16",
+        "stride64_one_n32",
+        "stride512_one_n8",
+        "stride512_one_n16",
+        "stride512_one_n32",
+        "stride64_two_n8",
+        "stride64_two_n16",
+        "stride64_two_n32"
+      ]
+    }
+  },
+  "workload_id": "direct-strided-entry-v1"
+}

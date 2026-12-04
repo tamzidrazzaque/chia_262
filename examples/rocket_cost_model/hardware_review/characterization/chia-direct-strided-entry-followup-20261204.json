@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t045809z-0334cb45",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-04T04:58:09.489190Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "For the tested direct-strided kernels, raising the experimental one-time entry coefficient from 1 to 8 selects scalar code at N8 and N16 while retaining vector code at N32. Coefficient 1 produced no final-ELF change; coefficient 8 produced this crossover in the local compiler screen. [0, 1]",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry-proposal-summary-20261204.json",
+        "revision": "sha256:24b2b47a92a489ff63b075525b1f7b3ec37f537e86e1fdf1208a95be9cfadbe5",
+        "observation": "CHIA proposed adding one per-operation existing direct-strided cost record to the prologue. The fixed per-operation base record was one, so this implies entry coefficient 1; the local final-ELF screen found coefficient 1 byte-identical to parent and no codegen decision change.",
+        "uncertainty": "Proposal text is preserved unchanged. A no-codegen result does not disprove the structural idea; it shows the proposed magnitude is below the tested compiler decision boundary."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json",
+        "revision": "sha256:94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306",
+        "observation": "Fresh matched GCC screen tested entry coefficients 0/1/2/4/8 with request=1 and issue=0 fixed. Coefficient 8 changed all tested N8/N16 kernels to scalar while retaining vector code at N32; all QEMU correctness checks passed.",
+        "uncertainty": "Thresholds are mode-trial-specific; this is codegen/correctness only, not a hardware result or evidence that coefficient 8 generalizes."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-target-analysis.json",
+        "revision": "sha256:eb8bc9b78b51ebadb4145081a5d2a36bade04efb89938cc25af8fd4ea4af0de6",
+        "observation": "One hardware boot found scalar faster at N8/16 but parent vector faster at N32 for the nine small direct-strided kernels.",
+        "uncertainty": "Raw cycles are exploratory and rdcycle semantics are not certified; holdout tests are required."
+      }
+    ],
+    "falsification_conditions": [
+      "A matched build with coefficient 8 fails to select scalar code at N8/N16 or retain vector code at N32 for any of the nine tested kernels.",
+      "The change alters recurring body costs or indexed-memory costs.",
+      "A repeated, correctness-passing target comparison with verified counter semantics fails to support the predicted short-trip benefit or shows an N32 regression."
+    ],
+    "known_limits": [
+      "The coefficient-8 result establishes code generation and QEMU correctness, not target performance or generality beyond these kernels; profitability thresholds vary by mode trial. [1]",
+      "The scalar-at-N8/N16 and vector-at-N32 target ranking comes from one boot of small hot-cache kernels, with uncertified rdcycle semantics. [2]",
+      "Direct-strided results provide no indexed-memory cost evidence."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Advance the existing experimental direct-strided prologue-charge model by changing only its one-time entry coefficient. Keep the charge once per supported direct-strided operation, with recurring request cost 1 and issue cost 0.",
+    "scope": [
+      "Fixed Saturn target and scalable RVV settings",
+      "Supported direct-strided vectorizer cost path in the experimental entry-charge model"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare matched coefficient-1 and coefficient-8 builds with identical source, flags, inputs, and target; retain parent, scalar, and recurring-request-cost-2 builds as references.",
+      "Hold recurring request, issue, and all indexed-memory costs fixed.",
+      "Inspect one-load and two-load kernels separately at the recorded strides and N8/N16/N32; require full-output correctness before target comparison."
+    ],
+    "parameters": [
+      {
+        "name": "direct_strided_entry_coefficient",
+        "baseline": 1,
+        "candidate": 8,
+        "justification": "The baseline was below the observed GCC decision boundary; 8 is the screened value that selects scalar code at N8/N16 and vector code at N32. It is a compiler sensitivity choice, not a conversion from target cycles. [0, 1]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "Coefficient 8 selects scalar loops for all tested N8/N16 cases and retains RVV strided loops for all tested N32 cases. [1]",
+    "cost_records": [
+      "Recurring direct-strided vector body costs remain at the screened values: 10/18 across mode trials for one-load cases and 15/27 for two-load cases. [1]",
+      "The one-time vector prologue cost becomes 18 for one-load cases and 26 for two-load cases in the screened mode trials. [1]"
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Move the direct-strided profitability crossover past N16 while preserving vectorization at N32 in the matched kernels. [1]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new screen identifies a reachable GCC decision and a coefficient that yields the trip-count crossover suggested by exploratory target rankings. It also shows why the earlier coefficient-1 proposal had no final-ELF effect. The uncertain counter semantics limit any performance claim; they do not erase the observed compiler decision contrast. [0, 1, 2]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry-proposal-summary-20261204.json\", \"sha256\": \"24b2b47a92a489ff63b075525b1f7b3ec37f537e86e1fdf1208a95be9cfadbe5\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json\", \"sha256\": \"94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-target-analysis.json\", \"sha256\": \"eb8bc9b78b51ebadb4145081a5d2a36bade04efb89938cc25af8fd4ea4af0de6\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/agent-feedback-entry-followup-20261204.json\", \"manifest_sha256\": \"8351df411d76d16ffdc84f44a8945b620376ebf0b8cda7156736fe20377bc67a\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

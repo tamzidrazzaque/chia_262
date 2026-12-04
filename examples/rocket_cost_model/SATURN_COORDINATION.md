@@ -1,5 +1,80 @@
 # Saturn cost-model coordination
 
+### Live research checkpoint (Dec 4, 2026, 05:02 UTC)
+
+Canonical worktree: `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`, current base `4414b9a4a` before
+this checkpoint is committed. Keep builds, raw binaries, and private manager
+artifacts on `/scratch`; the shared home filesystem is critically low on
+space (~563 MiB free at the last check). No session/authentication data was
+modified.
+
+- **Direct-strided entry candidate:** a new Saturn-only one-time prologue
+  charge, separate from recurring request and issue costs, is implemented in
+  `candidates/saturn-direct-strided-entry-v1/entry-cost.patch`. The parameter
+  defaults to zero and ordinary Rocket receives zero. A fresh matched GCC
+  screen tested 0/1/2/4/8 with request=1 and issue=0. Entry=1 is byte-identical
+  to parent; entry=8 scalarizes all nine N=8/16 cases but retains vector code
+  for all N=32 cases. All six unique ELF roles pass QEMU at VLEN128/256. Exact
+  dump/ELF/codegen/correctness evidence is
+  `hardware_review/characterization/direct-strided-entry-v1-local-screen.json`
+  (SHA-256 `8fd1aecdc1d1b9a778770787edd2aaa45006a7fd59e490426cf84ad31ae75677`);
+  compact CHIA evidence summary is alongside it. This is a local compiler
+  boundary result, not a measured performance gain or a held-out result.
+- **CHIA feedback:** the first CHIA structural proposal added one existing
+  direct-strided cost record to the vector prologue. That implies coefficient
+  1, which did not change final codegen. We supplied that proposal, the local
+  sensitivity screen, the one-boot direct-strided target result, and prior
+  DIV/REM/reduction feedback to the existing CHIA proposer. Its follow-up
+  changed only the proposed numeric entry coefficient from 1 to 8; it keeps
+  request=1/issue=0 and explicitly leaves performance direction unknown.
+  The immutable proposal and input/evaluation record are in
+  `proposals/chia-structural-history/` and
+  `hardware_review/characterization/chia-direct-strided-entry-feedback-20261204.json`.
+  The current work is a real proposal -> patch/profile -> matched GCC build ->
+  cost trace/final codegen -> QEMU -> evidence-informed follow-up iteration;
+  target evaluation is the remaining gate.
+- **s114 correctness diagnosis:** an explicit intrinsic sequence using
+  `vlse32.v`, `vle32.v`, `vfadd.vv`, and `vse32.v`, with a full 64x64 scalar
+  oracle, passes QEMU for outer counts 56–63 at VLEN128 and VLEN256. The
+  fixed contract is `microbench/generic_c_lane_v1/s114-tail-sweep-v2.json`
+  (SHA-256 `e39553f9a76b3dc2fb2fbf93dfbbc688e9941de131251feb86d68f41cfc93e1e`);
+  source SHA is `8d3e7c10e2c16142e41772f224c1ce143817c8995657bc35fa53a8325f5790c2`,
+  ELF SHA `93e8e2fcc365fe157bba5085533534c2c4f3d3102844b497a9d7426940ed02d5`.
+  The private bundle is
+  `/scratch/trazzaque/Corey/s114-tail-sweep-bundle-v2-20261204.tar.gz`
+  (SHA-256 `be2a4fb1d2c3641fb5b399586a31b2851c8a1c87620f3ce04460a0689fd12861`)
+  and passed exact adapter intake. This weakens only the QEMU hypothesis that
+  these partial lengths alone are a software-tail error; it does not establish
+  Saturn correctness or explain the older TSVC timeout. No hardware run yet.
+  The next useful hardware matrix changes one factor at a time: exact failing
+  GCC ELF; padded no-tail vector loop; contiguous materialization of strided
+  input; integer add substitution; scalarized stores; optional fence control
+  only if ambiguity remains. Capture first mismatch index/value and per-case
+  guest progress; no performance rows for failed correctness cases.
+- **Prior evidence reuse:** DIV/REM, direct-strided, and reduction hardware
+  records remain exploratory with the existing `rdcycle` semantics caveat.
+  Their mixed trip-count ranking argues against one global multiplier. Keep
+  exact role ELFs, boot IDs, correctness gates, counter-gate failures, and
+  raw private evidence separate; do not convert target cycles into GCC cost
+  units. TSVC s114/s2102 multi-hour simulator progress is not workload
+  progress; guest markers are required.
+- **Workers:** both formal worker preflights are stale and must be refreshed
+  (≤300 seconds at dispatch); the last manager-only process check is not a
+  worker status receipt. No worker image/task operation or dispatch was made
+  during this checkpoint. Once this commit is pushed, acquire fresh worker
+  preflights and use both workers for independent, correctness-gated work if
+  free space and exact source/image guards pass: direct-entry coefficient
+  comparison on one worker, s114 correctness diagnostics on the other. Do not
+  reuse consumed stages or change accepted FPGA/driver/boot artifacts.
+- **Validation in this checkpoint:** generic-C lane unittest suite 56/56,
+  memory-profile suite 7/7, Python compile checks, fixed v2 bundle intake,
+  QEMU VLEN128/256 for s114, and `git diff --check` pass. Independent review
+  agents could not access the shared code-mode host; their context-only
+  review cautions that entry=8 supports a hardware pilot, not a performance
+  claim, and that s114 still implicates only the generated vector path as a
+  whole. This is recorded as a limitation, not treated as source review.
+
 ### Live execution checkpoint (Dec 4, 2026, 02:20 UTC)
 
 Canonical worktree `/tmp/saturn-canonical`, branch

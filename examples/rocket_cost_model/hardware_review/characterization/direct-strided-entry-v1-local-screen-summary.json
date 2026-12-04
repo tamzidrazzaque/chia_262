@@ -1,0 +1,1238 @@
+{
+  "schema": "saturn-direct-strided-entry-local-screen-v1",
+  "workload_id": "direct-strided-entry-v1",
+  "status": "local-compiler-screen-qemu-correct-target-pilot-pending",
+  "manifest_sha256": "cee1b8ca64db90e3acf35a8e7736a84c0af2a1dc602dbf2329ec19d60293198f",
+  "cost_patch_sha256": "8fe6217c73b44bfb202074221cbb302432e0e30cdfdf723d550803b1d6d3b498",
+  "fixed_manifest": "examples/rocket_cost_model/microbench/generic_c_lane_v1/direct-strided-entry-v1.json",
+  "compiler": {
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a + direct-strided-entry patch"
+  },
+  "cost_model_observation": {
+    "body_request_and_issue_coefficients_held_fixed": {
+      "issue": 0,
+      "request": 1
+    },
+    "charged_once_per_direct_strided_load_or_store_statement": true,
+    "cycles_are_not_converted_to_gcc_cost_units": true,
+    "entry_cost_bucket": "vect_prologue",
+    "profitability_thresholds_are_mode_trial_specific": true
+  },
+  "duplicate_profile_excluded": {
+    "elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+    "evidence": "prior coefficient-1 screen output; no distinct executable; omitted from fixed hardware bundle",
+    "profile": "entry1",
+    "same_as": "parent"
+  },
+  "qemu": {
+    "all_variants_full_oracle_passed": true,
+    "sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "timing_valid": false,
+    "vlen_bits": [
+      128,
+      256
+    ]
+  },
+  "source_sha256": "205727928897fe1d891a8dcd978c5d341c10eb4411756067147835f1b5d1f108",
+  "bench_source_sha256": "c147f2a12ae4b5c4da5f42219112ff4fab698a43193ed815ed6a5ba07bdcf5af",
+  "variants": {
+    "entry2": {
+      "elf_sha256": "b608e5c25504d1b852747dac14569e20b2b9de58286c9fc747d5c376f343c94b",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [
+        "stride64_one_n8",
+        "stride512_one_n8"
+      ],
+      "vectorized_cases": [
+        "stride64_one_n16",
+        "stride64_one_n32",
+        "stride512_one_n16",
+        "stride512_one_n32",
+        "stride64_two_n8",
+        "stride64_two_n16",
+        "stride64_two_n32"
+      ]
+    },
+    "entry4": {
+      "elf_sha256": "b0ed520c72b8b0cb4d18b27a346fbec994617d6a8aa0de52c7d50c3150602c3d",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [
+        "stride64_one_n8",
+        "stride512_one_n8",
+        "stride64_two_n8"
+      ],
+      "vectorized_cases": [
+        "stride64_one_n16",
+        "stride64_one_n32",
+        "stride512_one_n16",
+        "stride512_one_n32",
+        "stride64_two_n16",
+        "stride64_two_n32"
+      ]
+    },
+    "entry8": {
+      "elf_sha256": "8e846c8ba1c0316ee655ee8566be488f78dda223bef042ca441b4ee39581e2b2",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [
+        "stride64_one_n8",
+        "stride64_one_n16",
+        "stride512_one_n8",
+        "stride512_one_n16",
+        "stride64_two_n8",
+        "stride64_two_n16"
+      ],
+      "vectorized_cases": [
+        "stride64_one_n32",
+        "stride512_one_n32",
+        "stride64_two_n32"
+      ]
+    },
+    "parent": {
+      "elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [],
+      "vectorized_cases": [
+        "stride64_one_n8",
+        "stride64_one_n16",
+        "stride64_one_n32",
+        "stride512_one_n8",
+        "stride512_one_n16",
+        "stride512_one_n32",
+        "stride64_two_n8",
+        "stride64_two_n16",
+        "stride64_two_n32"
+      ]
+    },
+    "scalar": {
+      "elf_sha256": "596498c93ef04556ef202866598c7424c26ab887766b39eaccd808df78c218b9",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [
+        "stride64_one_n8",
+        "stride64_one_n16",
+        "stride64_one_n32",
+        "stride512_one_n8",
+        "stride512_one_n16",
+        "stride512_one_n32",
+        "stride64_two_n8",
+        "stride64_two_n16",
+        "stride64_two_n32"
+      ],
+      "vectorized_cases": []
+    },
+    "stock": {
+      "elf_sha256": "defb4f8f7ed3291b26ef4864a208b7881f3f3a18f6d126fc79de664c852e59df",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "scalarized_cases": [],
+      "vectorized_cases": [
+        "stride64_one_n8",
+        "stride64_one_n16",
+        "stride64_one_n32",
+        "stride512_one_n8",
+        "stride512_one_n16",
+        "stride512_one_n32",
+        "stride64_two_n8",
+        "stride64_two_n16",
+        "stride64_two_n32"
+      ]
+    }
+  },
+  "kernel_results": [
+    {
+      "kernel": "stride64_one_n8",
+      "byte_stride": 64,
+      "trip_count": 8,
+      "strided_loads": 1,
+      "generated": {
+        "entry2": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:2": 4,
+            "store:2": 4
+          }
+        },
+        "entry4": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:4": 4,
+            "store:4": 4
+          }
+        },
+        "entry8": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:8": 4,
+            "store:8": 4
+          }
+        },
+        "parent": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 7,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:0": 4,
+            "store:0": 4
+          }
+        },
+        "scalar": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0
+        },
+        "stock": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 7,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "kernel": "stride64_one_n16",
+      "byte_stride": 64,
+      "trip_count": 16,
+      "strided_loads": 1,
+      "generated": {
+        "entry2": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:2": 4,
+            "store:2": 4
+          }
+        },
+        "entry4": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:4": 4,
+            "store:4": 4
+          }
+        },
+        "entry8": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:8": 4,
+            "store:8": 4
+          }
+        },
+        "parent": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:0": 4,
+            "store:0": 4
+          }
+        },
+        "scalar": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0
+        },
+        "stock": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "kernel": "stride64_one_n32",
+      "byte_stride": 64,
+      "trip_count": 32,
+      "strided_loads": 1,
+      "generated": {
+        "entry2": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:2": 4,
+            "store:2": 4
+          }
+        },
+        "entry4": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:4": 4,
+            "store:4": 4
+          }
+        },
+        "entry8": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:8": 4,
+            "store:8": 4
+          }
+        },
+        "parent": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:0": 4,
+            "store:0": 4
+          }
+        },
+        "scalar": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0
+        },
+        "stock": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "kernel": "stride512_one_n8",
+      "byte_stride": 512,
+      "trip_count": 8,
+      "strided_loads": 1,
+      "generated": {
+        "entry2": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:2": 4,
+            "store:2": 4
+          }
+        },
+        "entry4": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:4": 4,
+            "store:4": 4
+          }
+        },
+        "entry8": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:8": 4,
+            "store:8": 4
+          }
+        },
+        "parent": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 7,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:0": 4,
+            "store:0": 4
+          }
+        },
+        "scalar": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0
+        },
+        "stock": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 7,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "kernel": "stride512_one_n16",
+      "byte_stride": 512,
+      "trip_count": 16,
+      "strided_loads": 1,
+      "generated": {
+        "entry2": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:2": 4,
+            "store:2": 4
+          }
+        },
+        "entry4": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:4": 4,
+            "store:4": 4
+          }
+        },
+        "entry8": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:8": 4,
+            "store:8": 4
+          }
+        },
+        "parent": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:0": 4,
+            "store:0": 4
+          }
+        },
+        "scalar": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0
+        },
+        "stock": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "kernel": "stride512_one_n32",
+      "byte_stride": 512,
+      "trip_count": 32,
+      "strided_loads": 1,
+      "generated": {
+        "entry2": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            15,
+            16
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            6
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:2": 4,
+            "store:2": 4
+          }
+        },
+        "entry4": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            16,
+            24
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            10
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:4": 4,
+            "store:4": 4
+          }
+        },
+        "entry8": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            31,
+            40
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            18
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:8": 4,
+            "store:8": 4
+          }
+        },
+        "parent": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            7,
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            10,
+            18
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "entry_cost_event_count": 8,
+          "entry_cost_event_histogram": {
+            "load:0": 4,
+            "store:0": 4
+          }
+        },
+        "scalar": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0
+        },
+        "stock": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 4,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            3
+          ],
+          "vector_body_costs_across_mode_trials": [
+            6,
+            10
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "kernel": "stride64_two_n8",
+      "byte_stride": 64,
+      "trip_count": 8,
+      "strided_loads": 2,
+      "generated": {
+        "entry2": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 11,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            8
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:2": 8,
+            "store:2": 4
+          }
+        },
+        "entry4": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            12,
+            14
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            14
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:4": 8,
+            "store:4": 4
+          }
+        },
+        "entry8": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            22,
+            24
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            26
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:8": 8,
+            "store:8": 4
+          }
+        },
+        "parent": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 11,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:0": 8,
+            "store:0": 4
+          }
+        },
+        "scalar": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0
+        },
+        "stock": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 11,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            9,
+            15
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "kernel": "stride64_two_n16",
+      "byte_stride": 64,
+      "trip_count": 16,
+      "strided_loads": 2,
+      "generated": {
+        "entry2": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 6,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            8
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:2": 8,
+            "store:2": 4
+          }
+        },
+        "entry4": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 6,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            12,
+            14
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            14
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:4": 8,
+            "store:4": 4
+          }
+        },
+        "entry8": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            22,
+            24
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            26
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:8": 8,
+            "store:8": 4
+          }
+        },
+        "parent": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 6,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:0": 8,
+            "store:0": 4
+          }
+        },
+        "scalar": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0
+        },
+        "stock": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 6,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            9,
+            15
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ]
+        }
+      }
+    },
+    {
+      "kernel": "stride64_two_n32",
+      "byte_stride": 64,
+      "trip_count": 32,
+      "strided_loads": 2,
+      "generated": {
+        "entry2": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 6,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            8
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            8
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:2": 8,
+            "store:2": 4
+          }
+        },
+        "entry4": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 6,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            12,
+            14
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            14
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:4": 8,
+            "store:4": 4
+          }
+        },
+        "entry8": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 6,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            22,
+            24
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            26
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:8": 8,
+            "store:8": 4
+          }
+        },
+        "parent": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 6,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            15,
+            27
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ],
+          "entry_cost_event_count": 12,
+          "entry_cost_event_histogram": {
+            "load:0": 8,
+            "store:0": 4
+          }
+        },
+        "scalar": {
+          "vectorized_in_final_elf": false,
+          "rvv_memory_or_setup_instruction_count": 0
+        },
+        "stock": {
+          "vectorized_in_final_elf": true,
+          "rvv_memory_or_setup_instruction_count": 6,
+          "runtime_profitability_thresholds_across_mode_trials": [
+            4,
+            6
+          ],
+          "scalar_iteration_costs_across_mode_trials": [
+            5
+          ],
+          "vector_body_costs_across_mode_trials": [
+            9,
+            15
+          ],
+          "vector_prologue_costs_across_mode_trials": [
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

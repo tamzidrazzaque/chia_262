@@ -1,0 +1,38 @@
+{
+  "schema": "saturn-chia-structural-proposal-feedback-v1",
+  "prior_proposal": {
+    "path": "examples/rocket_cost_model/proposals/chia-structural-history/direct-strided-entry-proposal-20261204.json",
+    "sha256": "a72f7688297dc7b5df3f1c6cf5cb6eab0403911cf0c282f16f8259ca74b5a84c",
+    "result": "coefficient 1 was below the observed codegen boundary; entry1 ELF is byte-identical to parent."
+  },
+  "followup_proposal": {
+    "path": "examples/rocket_cost_model/proposals/chia-structural-history/direct-strided-entry-followup-20261204.json",
+    "sha256": "b8343b4b5b2c3e2d551aa6dfcb0550228268b5ade9863776091fe93736c458d5",
+    "result": "CHIA revised the numeric value to direct_strided_entry_coefficient=8 while keeping recurring request=1 and issue=0; performance direction remains unknown."
+  },
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json",
+      "sha256": "94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306",
+      "role": "matched build, vectorizer cost trace, final ELF decisions, and QEMU correctness at entry 0/1/2/4/8"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-target-analysis.json",
+      "sha256": "eb8bc9b78b51ebadb4145081a5d2a36bade04efb89938cc25af8fd4ea4af0de6",
+      "role": "one-boot preliminary target ranking by trip count"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/agent-feedback-entry-followup-20261204.json",
+      "sha256": "8351df411d76d16ffdc84f44a8945b620376ebf0b8cda7156736fe20377bc67a",
+      "role": "exact evidence packet supplied to CHIA"
+    }
+  ],
+  "validation_state": {
+    "compile": "completed matched fresh GCC build, exact ELF hashes in local screen",
+    "correctness": "all six distinct roles passed QEMU at VLEN128 and VLEN256",
+    "codegen": "coefficient 1 equals parent; coefficient 8 scalarizes all tested N8/N16 and preserves vectors at N32",
+    "hardware": "not yet run for entry-cost candidates; old parent/request2 target data is exploratory and rdcycle semantics are not certified",
+    "generalization": "unseen strides/trips remain held out"
+  },
+  "interpretation": "This is a genuine evidence-informed CHIA follow-up: the first proposal predicted a one-record startup term, but its implied coefficient 1 did not alter the ELF. CHIA consumed that result and proposed coefficient 8, which crosses the local profitability boundary. The updated candidate is not accepted as a performance improvement until target comparison and held-out validation."
+}

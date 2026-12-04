@@ -556,6 +556,96 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn("SATURN_ROLE_BEGIN|s114-isolation", script)
         self.assertNotIn("SATURN_ROLE_NAME=", script)
 
+    def test_s114_tail_sweep_is_complete_correctness_only_protocol(self):
+        manifest = adapter.fixed_manifest("s114-tail-sweep-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertFalse(manifest["measurement"]["performance_claim_allowed"])
+        protocol = manifest["correctness"]["stdout_protocol"]
+        counts = manifest["correctness"]["outer_counts"]
+        lines = [protocol["main_entry"]]
+        for count in counts:
+            lines.extend([protocol["start_line"].format(outer=count),
+                          protocol["case_line"].format(
+                              outer=count, pass_or_fail="pass")])
+        lines.append(protocol["final_line"].format(count=0))
+        parsed = adapter.validate_cycle_stdout("\n".join(lines), manifest)
+        self.assertTrue(parsed["correctness_passed"])
+        self.assertFalse(parsed["timing_valid"])
+        self.assertEqual(parsed["row_count"], 0)
+        self.assertEqual(len(parsed["case_results"]), len(counts))
+        failed = list(lines)
+        failed[4] = protocol["case_line"].format(outer=41, pass_or_fail="fail")
+        failed[-1] = protocol["final_line"].format(count=1)
+        failed_parsed = adapter.validate_cycle_stdout("\n".join(failed), manifest)
+        self.assertFalse(failed_parsed["correctness_passed"])
+        self.assertEqual(failed_parsed["failed_cases"], 1)
+        with self.assertRaisesRegex(ValueError, "complete fixed case set"):
+            adapter.validate_cycle_stdout("\n".join(lines[:-2]), manifest)
+        reordered = list(lines)
+        reordered[1], reordered[3] = reordered[3], reordered[1]
+        with self.assertRaisesRegex(ValueError, "fixed order"):
+            adapter.validate_cycle_stdout("\n".join(reordered), manifest)
+
+    def test_s114_tail_sweep_uart_records_every_guest_case(self):
+        manifest = adapter.fixed_manifest("s114-tail-sweep-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 1,
+                    "nonce": "tail-sweep-test", "progress_interval_seconds": 0}
+        role, variant = next(iter(manifest["variants"].items()))
+        lines = [
+            f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=1|nonce=tail-sweep-test",
+            "SATURN_GENERIC_C_PROBE_PASS|sha=" + "c" * 64,
+            f"SATURN_ROLE_BEGIN|{role}|elf={variant['elf_sha256']}",
+            "SATURN_S114_TAIL|phase=main-entry",
+        ]
+        for count in manifest["correctness"]["outer_counts"]:
+            lines.extend([f"SATURN_S114_TAIL|outer={count}|start",
+                          f"SATURN_S114_TAIL|outer={count}|status=pass"])
+        lines.extend(["SATURN_S114_TAIL|result=complete|failed=0",
+                      f"SATURN_ROLE_END|{role}|status=0",
+                      "SATURN_GENERIC_C_COLLECTION=0"])
+        result = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertEqual(len(result["roles"][role]["benchmark_progress"]), 34)
+        self.assertEqual(result["roles"][role]["benchmark_progress"][-1],
+                         {"phase": "complete", "failed_cases": 0})
+        reordered = list(lines)
+        start = reordered.index("SATURN_S114_TAIL|outer=41|start")
+        reordered[start], reordered[start + 1] = reordered[start + 1], reordered[start]
+        with self.assertRaisesRegex(ValueError, "case-start"):
+            adapter.validate_guest_progress_markers("\n".join(reordered), identity, manifest)
+
+    def test_s114_tail_sweep_v2_binds_failure_boundary_and_qemu_contract(self):
+        manifest = adapter.fixed_manifest("s114-tail-sweep-v2")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(manifest["correctness"]["outer_counts"], list(range(56, 64)))
+        source = adapter.HERE.parents[3] / manifest["source"]["kernel_source"]
+        self.assertEqual(adapter.sha256(source), manifest["source"]["kernel_sha256"])
+        protocol = manifest["correctness"]["stdout_protocol"]
+        lines = [protocol["main_entry"]]
+        for count in manifest["correctness"]["outer_counts"]:
+            lines.extend([protocol["start_line"].format(outer=count),
+                          protocol["case_line"].format(outer=count, pass_or_fail="pass")])
+        lines.append(protocol["final_line"].format(count=0))
+        parsed = adapter.validate_cycle_stdout("\n".join(lines), manifest)
+        self.assertTrue(parsed["correctness_passed"])
+        self.assertFalse(parsed["timing_valid"])
+        self.assertEqual(parsed["row_count"], 0)
+        identity = {"workload_id": "s114-tail-sweep-v2", "sample": 1,
+                    "nonce": "tail-v2", "progress_interval_seconds": 0}
+        role, variant = next(iter(manifest["variants"].items()))
+        markers = [
+            f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=1|nonce=tail-v2",
+            "SATURN_GENERIC_C_PROBE_PASS|sha=" + "c" * 64,
+            f"SATURN_ROLE_BEGIN|{role}|elf={variant['elf_sha256']}",
+            protocol["main_entry"],
+        ]
+        for count in manifest["correctness"]["outer_counts"]:
+            markers.extend([protocol["start_line"].format(outer=count),
+                            protocol["case_line"].format(outer=count, pass_or_fail="pass")])
+        markers.extend([protocol["final_line"].format(count=0),
+                        f"SATURN_ROLE_END|{role}|status=0", "SATURN_GENERIC_C_COLLECTION=0"])
+        progress = adapter.validate_guest_progress_markers("\n".join(markers), identity, manifest)
+        self.assertEqual(len(progress["roles"][role]["benchmark_progress"]), 18)
+
     def valid_integer_divrem_stdout(self, manifest=None):
         manifest = manifest or adapter.fixed_manifest("integer-divrem-cost-sensitivity-v1")
         out = io.StringIO()
@@ -1247,6 +1337,37 @@ class GenericCLaneTests(unittest.TestCase):
                         stdout.replace(",128,20000,1000,19000,", ",128,20000,1000,18000,", 1)):
             with self.assertRaises(ValueError):
                 adapter.validate_cycle_stdout(invalid, manifest)
+
+    def test_direct_strided_entry_cost_sweep_contract_and_rows(self):
+        manifest = adapter.fixed_manifest("direct-strided-entry-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]),
+                         {"scalar", "stock", "parent", "entry2", "entry4", "entry8"})
+        self.assertEqual(len({item["elf_sha256"]
+                              for item in manifest["variants"].values()}), 6)
+        self.assertFalse(manifest["measurement"]["hardware_cycle_semantics_verified"])
+        for role, coefficient in (("entry2", 2), ("entry4", 4), ("entry8", 8)):
+            self.assertIn(
+                f"--param=riscv-saturn-direct-strided-entry-cost={coefficient}",
+                manifest["variants"][role]["role_flags"])
+
+        prefix = manifest["correctness"]["prefix_lines"]
+        rows = []
+        calls = manifest["measurement"]["calls_per_sample"]
+        for trial in range(manifest["measurement"]["trials_per_kernel"]):
+            for kernel in manifest["measurement"]["kernels"]:
+                raw, control = 30000 + trial, 1024
+                adjusted = raw - control
+                rows.append(
+                    f"{kernel},{trial},{trial & 1},{calls},{raw},{control},{adjusted},"
+                    f"{raw / calls:.6f},{control / calls:.6f},{adjusted / calls:.6f}")
+        result = adapter.validate_cycle_stdout("\n".join([*prefix, *rows]) + "\n", manifest)
+        self.assertEqual(result["row_count"], 45)
+        self.assertTrue(result["raw_cycles_primary"])
+        self.assertTrue(result["adjusted_cycles_diagnostic_only"])
+        self.assertEqual(result["rows"][0]["kernel"], "stride64-one-n8")
+        with self.assertRaises(ValueError):
+            adapter.validate_cycle_stdout("\n".join([*prefix, *rows[:-1]]) + "\n", manifest)
 
     def test_verify_image_binds_overlay_and_accepted_bootbinary(self):
         with tempfile.TemporaryDirectory() as temp:

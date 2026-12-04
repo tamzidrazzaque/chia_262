@@ -1,0 +1,44 @@
+{
+  "schema": "saturn-s114-tail-boundary-qemu-v1",
+  "workload_id": "s114-tail-sweep-v2",
+  "source": {
+    "repo_path": "examples/rocket_cost_model/microbench/s114_tail_sweep_v2/s114_tail_sweep.c",
+    "sha256": "8d3e7c10e2c16142e41772f224c1ce143817c8995657bc35fa53a8325f5790c2"
+  },
+  "binary": {
+    "compiler": "configured GCC 15.1 Saturn snapshot",
+    "flags": ["-O2", "-static", "-march=rv64gcv_zvbb", "-mabi=lp64d", "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable", "-fno-tree-loop-vectorize", "-fno-tree-slp-vectorize"],
+    "elf_sha256": "93e8e2fcc365fe157bba5085533534c2c4f3d3102844b497a9d7426940ed02d5",
+    "objdump_sha256": "61ca56e1779f345c67a401ce1a7b14b8291895a962d3c4332b8700495e11c6c3"
+  },
+  "question": "Does the explicit s114-shaped strided-load, contiguous-load, vector-fp-add, strided-store sequence fail solely because the loop reaches partial vector lengths near the failing N=64 boundary?",
+  "cases": {
+    "outer_counts": [56, 57, 58, 59, 60, 61, 62, 63],
+    "operations": ["vlse32.v", "vle32.v", "vfadd.vv", "vse32.v"],
+    "oracle": "Full 64x64 in-place triangular state compared against a scalar oracle for every outer count.",
+    "markers": "A start and status marker are emitted for each count; final completion requires failed=0."
+  },
+  "qemu": {
+    "status": "passed",
+    "vlens": [128, 256],
+    "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "vlen128_stdout_sha256": "061af4e4519ee290e5b0a147dc035e90f2e39c025d6c9b8094e94a950bb94924",
+    "vlen256_stdout_sha256": "061af4e4519ee290e5b0a147dc035e90f2e39c025d6c9b8094e94a950bb94924",
+    "all_cases_passed": true
+  },
+  "interpretation": {
+    "supports": "The explicit RVV sequence and full-state scalar oracle pass QEMU for outer counts 56-63, so these partial lengths alone do not reproduce the hardware correctness failure in QEMU.",
+    "does_not_establish": ["hardware correctness", "that Saturn's tail/VL behavior is correct", "that the exact GCC-generated instruction ordering is harmless", "a cause for older TSVC simulation timeouts"],
+    "target_status": "not-run",
+    "timing_rows": 0
+  },
+  "next_discriminating_hardware_matrix": [
+    "Exact failing GCC-generated N64 ELF with first mismatch index/value.",
+    "Same operation/dataflow padded to remove partial AVL while retaining vlse32/vle32/vfadd/vse.",
+    "Original loop with strided input materialized into contiguous scratch, retaining vector add/store.",
+    "Original memory path and loop with vfadd.vv replaced by vadd.vv over controlled bit patterns.",
+    "Original vector loop with vector store replaced by lane extraction/scalar stores.",
+    "Only if unresolved, add a fence-around-body diagnostic as a separate control."
+  ],
+  "limitations": ["Explicit intrinsic sequence, not GCC scheduling/register allocation.", "QEMU functional evidence only.", "Single-threaded matrix kernel; no timing or target run.", "Old TSVC timeout is a separate issue without causal evidence."]
+}

@@ -16,7 +16,8 @@
       "properties": {
         "indexed_setup_per_vector_op": {"type": "integer", "minimum": 0, "maximum": 64},
         "direct_strided_issue": {"type": "integer", "minimum": 0, "maximum": 64},
-        "direct_strided_request": {"type": "integer", "minimum": 0, "maximum": 64}
+        "direct_strided_request": {"type": "integer", "minimum": 0, "maximum": 64},
+        "direct_strided_entry": {"type": "integer", "minimum": 0, "maximum": 64}
       }
     }
   }

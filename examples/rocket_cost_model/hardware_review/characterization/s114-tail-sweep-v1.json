@@ -1,0 +1,47 @@
+{
+  "schema": "saturn-s114-tail-sweep-local-validation-v1",
+  "workload_id": "s114-tail-sweep-v1",
+  "status": "qemu-correct-target-not-run",
+  "source_sha256": "ee8a947b00d501235f8865db498f87644504621ba633336f8bd85b9f4c9fcff1",
+  "manifest_sha256": "14173800802b44f2b47adc65e5895347ce8167281e367448939e7061eb4ea0bc",
+  "elf_sha256": "5e57de18ae17b21e070adf6fe8f126ab10dd2db98369475522de14918ee23929",
+  "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+  "qemu_vlen_bits": [
+    128,
+    256
+  ],
+  "all_outer_counts": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55
+  ],
+  "all_full_matrix_oracles_passed": true,
+  "target_attempted": false,
+  "timing_rows": 0,
+  "limitations": [
+    "QEMU establishes functional behavior only.",
+    "The explicit intrinsic sequence is not the GCC-generated failing loop.",
+    "The earlier fixed 48-element diagnostic had no partial vector tail.",
+    "A passing target sweep would not prove the original compiler-generated failure fixed or explain prior TSVC timeouts."
+  ],
+  "private_local_artifacts": {
+    "bundle_tar_scratch": "/scratch/trazzaque/Corey/s114-tail-sweep-bundle-v1-20261204.tar.gz",
+    "bundle_tar_sha256": "b27312102f757aab09f9c951f90073d9d20f9cdade6987861816c2113aa7f5f7",
+    "elf_scratch": "/scratch/trazzaque/Corey/s114-tail-sweep-local-20261204/s114-tail-sweep",
+    "qemu_vlen128_stdout_sha256": "bea014cc3a06113368fa3de732f69dc5ddd2963e42f29ee132c6721037344346",
+    "qemu_vlen256_stdout_sha256": "bea014cc3a06113368fa3de732f69dc5ddd2963e42f29ee132c6721037344346"
+  }
+}

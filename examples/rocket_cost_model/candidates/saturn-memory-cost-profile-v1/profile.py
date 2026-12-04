@@ -11,7 +11,11 @@ PARAMS = {
     "indexed_setup_per_vector_op": "riscv-saturn-indexed-setup-per-vector-op-cost",
     "direct_strided_issue": "riscv-saturn-direct-strided-issue-cost",
     "direct_strided_request": "riscv-saturn-direct-strided-request-cost",
+    "direct_strided_entry": "riscv-saturn-direct-strided-entry-cost",
 }
+DEFAULTS = {"indexed_setup_per_vector_op": 1, "direct_strided_issue": 0,
+            "direct_strided_request": 1, "direct_strided_entry": 0}
+LEGACY_COEFFICIENTS = frozenset(PARAMS) - {"direct_strided_entry"}
 
 
 def validate_profile(value: object) -> dict:
@@ -28,12 +32,16 @@ def validate_profile(value: object) -> dict:
     if value["target_tune"] != TARGET_TUNE:
         raise ValueError(f"profile target_tune must be {TARGET_TUNE!r}")
     coefficients = value["coefficients"]
-    if not isinstance(coefficients, dict) or set(coefficients) != set(PARAMS):
-        raise ValueError(f"coefficients must contain exactly {', '.join(PARAMS)}")
+    if not isinstance(coefficients, dict) or set(coefficients) not in (
+            LEGACY_COEFFICIENTS, set(PARAMS)):
+        raise ValueError("coefficients must contain all memory profile fields; "
+                         "direct_strided_entry may be omitted for legacy profiles")
     for name, coefficient in coefficients.items():
         if type(coefficient) is not int or not 0 <= coefficient <= 64:
             raise ValueError(f"{name} must be an integer GCC cost multiplier from 0 through 64")
-    return value
+    normalized = dict(value)
+    normalized["coefficients"] = {**DEFAULTS, **coefficients}
+    return normalized
 
 
 def load_profile(path: str | Path) -> dict:

@@ -16,13 +16,25 @@ class ProfileTest(unittest.TestCase):
         profile = cost_profile.load_profile(ROOT / "profile-x1.json")
         self.assertEqual(profile["coefficients"], {
             "indexed_setup_per_vector_op": 1, "direct_strided_issue": 0,
-            "direct_strided_request": 1,
+            "direct_strided_request": 1, "direct_strided_entry": 0,
         })
         self.assertEqual(cost_profile.gcc_param_args(profile, cost_profile.TARGET_TUNE), [
             "--param=riscv-saturn-indexed-setup-per-vector-op-cost=1",
             "--param=riscv-saturn-direct-strided-issue-cost=0",
             "--param=riscv-saturn-direct-strided-request-cost=1",
+            "--param=riscv-saturn-direct-strided-entry-cost=0",
         ])
+
+    def test_entry8_profile_changes_only_the_prologue_coefficient(self):
+        entry = cost_profile.load_profile(
+            ROOT.parents[1] / "candidates/saturn-direct-strided-entry-v1/profile-entry8.json")
+        parent = cost_profile.load_profile(ROOT / "profile-x1.json")
+        self.assertEqual({k for k in entry["coefficients"]
+                          if entry["coefficients"][k] != parent["coefficients"][k]},
+                         {"direct_strided_entry"})
+        self.assertEqual(entry["coefficients"]["direct_strided_entry"], 8)
+        self.assertEqual(cost_profile.gcc_param_args(entry, cost_profile.TARGET_TUNE)[-1],
+                         "--param=riscv-saturn-direct-strided-entry-cost=8")
 
     def test_x2_changes_only_direct_strided_request(self):
         x1 = cost_profile.load_profile(ROOT / "profile-x1.json")["coefficients"]
@@ -37,6 +49,7 @@ class ProfileTest(unittest.TestCase):
             "indexed_setup_per_vector_op": 1,
             "direct_strided_issue": 1,
             "direct_strided_request": 1,
+            "direct_strided_entry": 0,
         })
 
     def test_invalid_bounds_types_and_fields_rejected(self):
@@ -65,6 +78,11 @@ class ProfileTest(unittest.TestCase):
         self.assertIn("cost_vec, cnunits, vector_strided_request_load", patch)
         self.assertIn("cost_vec, 1, vector_strided_issue_store", patch)
         self.assertIn("cost_vec, cnunits, vector_strided_request_store", patch)
+        entry_patch = (ROOT.parents[1]
+                       / "candidates/saturn-direct-strided-entry-v1/entry-cost.patch").read_text()
+        self.assertIn("riscv-saturn-direct-strided-entry-cost", entry_patch)
+        self.assertIn("vector_strided_entry_load", entry_patch)
+        self.assertIn("vector_strided_entry_store", entry_patch)
 
 
 if __name__ == "__main__":
