@@ -1,0 +1,40 @@
+{
+  "schema": "saturn-generic-c-source-status-retention-v1",
+  "preflight_attempt": {
+    "result": "rejected-before-worker-ssh",
+    "reason": "All five hardware source HEAD pins matched. verify_platform rejected only two untracked FireMarshal descriptor/README pairs absent from the exact retention list.",
+    "accepted_hardware_artifacts_or_worker_state_changed": false,
+    "date_utc": "2026-12-04"
+  },
+  "exact_retained_stages": [
+    {
+      "worker_label": "worker1",
+      "workload_id": "saturn-generic-c-c9cdea5aa0e9b320e3a07e25",
+      "stage_kind": "direct-strided-generalization-v1",
+      "descriptor_sha256": "0af19416a1e9361afc5915693dc5f3601fbe109fc7e18b8c2a89f585a8947f40",
+      "readme_sha256": "9018567e1acd6f2458b7b364da0549d2eb5f4b0594fcbabe2c04340377817e2b",
+      "plan_sha256": "43ba4a2f61a414298e57190e46da767da6970969e9655a02e9b0e4acf3e849fa",
+      "completion_receipt_sha256": "485305eb7225db4875e6ae2932b4021eb488890cb332eab800065a24522062ae",
+      "postflight_sha256": "a6dc4897caabe4c67d60c19adc62e160987964e31d3927e4893bd4ba68a20b4f",
+      "postflight_idle": true,
+      "existing_sanitized_result": "direct-strided-generalization-v1-worker1-sample001-20261204.json",
+      "retention_scope": "Allow only this exact descriptor/README pair during pinned-source checks; never reuse the consumed stage."
+    },
+    {
+      "worker_label": "worker2",
+      "workload_id": "saturn-generic-c-8329f51c622dea98d1a7a85a",
+      "stage_kind": "s114-sequence-isolation-v1",
+      "descriptor_sha256": "e61856517b58c84429e57c175ffa9bc169a24663b72a26e1ad1a9433b99cb79f",
+      "readme_sha256": "df8d5314a7dceb089f3e584efa10ca220ae8f66def0280567b64e81d2a3dbe8c",
+      "plan_sha256": "5809ed4f9f4e4bbd4d0fb9db9addddafeafe1a34b2d2aa4f1a335ce43a00b820",
+      "validated_result_sha256": "af325e84a5fcd1b0a974d3614b0544fc7e24ea200d2656ecf20acf26e0427f92",
+      "postflight_sha256": "8cab153c2c050a01133da3840053b13709daf9c9109c9b46e101bdea7ca22564",
+      "result_status": "correctness-diagnostic-clean-shutdown",
+      "correctness_passed": true,
+      "timing_rows": 0,
+      "postflight_idle": true,
+      "retention_scope": "Allow only this exact descriptor/README pair during pinned-source checks; correctness-only stage is consumed."
+    }
+  ],
+  "policy": "This records two already-generated, receipt-backed stage descriptors so an otherwise strict read-only source preflight can recognize their exact paths. It does not authorize retry, image construction, or dispatch. No wildcard or directory-wide status exception is introduced."
+}

@@ -118,6 +118,12 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Reduction-cycle-v2 worker2 completed exploratory N=8 measurements;
     # preserve this exact completed stage, never reuse it for another run.
     "saturn-generic-c-fa4f492a78432a418de70fbb",
+    # Completed direct-strided generalization worker1 sample 001; retain only
+    # its descriptor/README for strict pinned-source checks, never reuse it.
+    "saturn-generic-c-c9cdea5aa0e9b320e3a07e25",
+    # Completed s114 explicit-sequence isolation worker2 sample 001; its
+    # correctness-only result is preserved, but the stage is consumed.
+    "saturn-generic-c-8329f51c622dea98d1a7a85a",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

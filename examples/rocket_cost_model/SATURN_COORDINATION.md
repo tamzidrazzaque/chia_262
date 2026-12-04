@@ -59,14 +59,22 @@ modified.
   raw private evidence separate; do not convert target cycles into GCC cost
   units. TSVC s114/s2102 multi-hour simulator progress is not workload
   progress; guest markers are required.
-- **Workers:** both formal worker preflights are stale and must be refreshed
-  (≤300 seconds at dispatch); the last manager-only process check is not a
-  worker status receipt. No worker image/task operation or dispatch was made
-  during this checkpoint. Once this commit is pushed, acquire fresh worker
-  preflights and use both workers for independent, correctness-gated work if
-  free space and exact source/image guards pass: direct-entry coefficient
-  comparison on one worker, s114 correctness diagnostics on the other. Do not
-  reuse consumed stages or change accepted FPGA/driver/boot artifacts.
+- **Worker admission:** the first fresh formal preflight rejected before
+  worker SSH. All five pinned hardware source HEADs matched; the cause was
+  exactly two already-installed, receipt-backed descriptor/README pairs
+  missing from the retention list: worker1 direct-strided generalization
+  sample 001 and worker2 s114 sequence-isolation sample 001. Their exact
+  descriptor/readme/plan/completion/postflight hashes and consumed status are
+  recorded in
+  `hardware_review/characterization/source-status-retention-20261204.json`.
+  The only allowlist change adds these two exact IDs for source-status
+  validation; it grants no retry or task permission. Both previous tasks have
+  idle postflight, and worker2's correctness-only run passed. Re-run formal
+  preflight after this small commit and require fresh receipts (≤300 seconds)
+  before any staging or dispatch. No worker image/task operation was started
+  in this checkpoint. If both workers pass, prioritize the direct-entry
+  coefficient comparison on one and s114 correctness isolation on the other.
+  Do not reuse consumed stages or change accepted FPGA/driver/boot artifacts.
 - **Validation in this checkpoint:** generic-C lane unittest suite 56/56,
   memory-profile suite 7/7, Python compile checks, fixed v2 bundle intake,
   QEMU VLEN128/256 for s114, and `git diff --check` pass. Independent review
