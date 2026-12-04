@@ -1,0 +1,144 @@
+{
+  "schema": "saturn-bounded-s114-hardware-correctness-record-v1",
+  "workload_id": "s114-bounded-cycle-v1",
+  "sample": 1,
+  "manifest_sha256": "c38b1cff5e8ae20d88ca9dfdd30ecb90936a9397a68d5b5ebf6cc6da585542e2",
+  "plan_sha256": "04889c6539ee67b39296dfbf7ed4ccc486c7ed3c59e202f5fa670733e19f6c0e",
+  "source_sha256": "1ef3d7fa8cad095d76e1223f7e5ece528088c9b20f24424d8ec2d6d616f64b53",
+  "image_id": "22b649a939e797a150548900bdfc6b086beecd393324fd1685f2e004e99e815e",
+  "environment": {
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "completion": {
+    "guest_main_marker": true,
+    "all_four_counter_scale_gates_passed": true,
+    "all_roles_exit_zero": true,
+    "per_role_case_markers": 15,
+    "simulation_wallclock_seconds": 100.4,
+    "manager_elapsed_seconds": 176.862,
+    "clean_shutdown": true,
+    "worker_postflight_idle": true
+  },
+  "correctness": {
+    "overall_passed": false,
+    "validator_rejection": "s114 bounded full-array checksum rows differ across roles",
+    "reference_checksums_by_n": {
+      "16": "c53c56bee9eb64c4",
+      "32": "590ad1a2d2a7fc72",
+      "64": "b06ba292decb7521"
+    },
+    "roles": {
+      "scalar": {
+        "elf_sha256": "3cca84db083f19af4327829697cb810cddb482b8104bfc5e0b9c891383cc602d",
+        "process_exit_status": 0,
+        "counter_scale_ratio": 2.004438,
+        "counter_gate_passed": true,
+        "checksum_values_by_n": {
+          "16": [
+            "c53c56bee9eb64c4"
+          ],
+          "32": [
+            "590ad1a2d2a7fc72"
+          ],
+          "64": [
+            "b06ba292decb7521"
+          ]
+        },
+        "matches_reference_by_n": {
+          "16": true,
+          "32": true,
+          "64": true
+        }
+      },
+      "stock": {
+        "elf_sha256": "a59e979acc56ab914f8ccf6e8d70de74f29b1d78dcc5e5809ccebf53391709d3",
+        "process_exit_status": 0,
+        "counter_scale_ratio": 1.949987,
+        "counter_gate_passed": true,
+        "checksum_values_by_n": {
+          "16": [
+            "2ca42c5af63b9633",
+            "543962660ae40d89",
+            "66545932dc349726",
+            "fda02b946bb9a2a0"
+          ],
+          "32": [
+            "5b7e2a6a4ce9043a",
+            "7d9f8bd960b8be3e",
+            "883e8d0b48143c38"
+          ],
+          "64": [
+            "1c89bd0f610832d6",
+            "a13c136b522263d4",
+            "c654d9874ac52fd5",
+            "cf7352b2d3902cf2"
+          ]
+        },
+        "matches_reference_by_n": {
+          "16": false,
+          "32": false,
+          "64": false
+        }
+      },
+      "saturn-request3-issue3": {
+        "elf_sha256": "1f75a058e0b1453176801d2c9d8b2ea11d212211fe5a3e17d943c2c0534615e5",
+        "process_exit_status": 0,
+        "counter_scale_ratio": 1.997838,
+        "counter_gate_passed": true,
+        "checksum_values_by_n": {
+          "16": [
+            "c53c56bee9eb64c4"
+          ],
+          "32": [
+            "590ad1a2d2a7fc72"
+          ],
+          "64": [
+            "3ad29e1ed88414fa",
+            "7a7ee6dec1fce704",
+            "a95b1f9316a520f1"
+          ]
+        },
+        "matches_reference_by_n": {
+          "16": true,
+          "32": true,
+          "64": false
+        }
+      },
+      "saturn-request3-issue4": {
+        "elf_sha256": "09528bdc153f979a8932299e52e5a92cc70e5ef28eef231eee3aea09523df396",
+        "process_exit_status": 0,
+        "counter_scale_ratio": 1.980586,
+        "counter_gate_passed": true,
+        "checksum_values_by_n": {
+          "16": [
+            "c53c56bee9eb64c4"
+          ],
+          "32": [
+            "590ad1a2d2a7fc72"
+          ],
+          "64": [
+            "b06ba292decb7521"
+          ]
+        },
+        "matches_reference_by_n": {
+          "16": true,
+          "32": true,
+          "64": true
+        }
+      }
+    }
+  },
+  "timing": {
+    "performance_eligible": false,
+    "rdcycle_semantics_verified": false,
+    "disposition": "All target-cycle rows are retained only in private raw evidence; no role passed cross-role correctness, so no cycle comparison or performance claim is valid."
+  },
+  "artifact_hashes": {
+    "raw_uart_sha256": "86b7650aea796aac23682367d2f384c4a48e440b8754f7ad86ed8824bd9479c0",
+    "raw_guest_result_tar_sha256": "27e8927f15a6dd8c249fa47d89ebaac97f2e11780929cb0eaa93ea1e16dd9ca9",
+    "raw_firesim_log_sha256": "6882d139cef062ae1f993f29b6e17395f6f61322819f43dad2b6b2a41e6452a0",
+    "private_evidence_archive_sha256": "f72ad01fb1831eba1e3f036124960aa78d11b4003a34ab85346be5eb9bfc43f7"
+  },
+  "private_evidence": "Raw UART, result rows, manager/FireSim logs and receipts are archived outside the repository; the archive hash above binds the preserved copy."
+}

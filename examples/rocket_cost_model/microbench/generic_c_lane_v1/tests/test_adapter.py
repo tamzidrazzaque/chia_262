@@ -83,6 +83,7 @@ class GenericCLaneTests(unittest.TestCase):
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
         self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+
         self.assertIn(completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(divrem_v2, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -123,6 +124,17 @@ class GenericCLaneTests(unittest.TestCase):
             validate_source_status(
                 "?? deploy/workloads/saturn-generic-c-" + "0" * 24 + ".json\n",
                 "sims/firesim", allowed_workload=admitted)
+
+    def test_verified_historical_stage_ids_are_narrow_source_status_retention(self):
+        known = {
+            "saturn-generic-c-41c2bd930941bbe1db87e39f",  # VLS pre-workload panic
+            "saturn-generic-c-cebc5beb6320ca6aaa1a6547",  # completed DIV/REM sample
+        }
+        self.assertTrue(known.issubset(set(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)))
+        current = "saturn-generic-c-" + "a" * 24
+        admitted = set(adapter.stage_workload_allowlist("s114-bounded-cycle-v1", current))
+        self.assertTrue(known.issubset(admitted))
+        self.assertNotIn("saturn-generic-c-" + "b" * 24, admitted)
 
     def test_s31111_timeout_descriptor_is_retained_only_for_source_status(self):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
@@ -352,6 +364,35 @@ class GenericCLaneTests(unittest.TestCase):
                                  calls, raw, control, raw - control])
         return out.getvalue()
 
+    def valid_s114_bounded_stdout(self, gate_cycles=(100000, 200000)):
+        manifest = adapter.fixed_manifest("s114-bounded-cycle-v1")
+        out = ["SATURN_S114_PROGRESS|phase=main-entry"]
+        for count, cycles in zip(manifest["measurement"]["counter_scale_work"],
+                                 gate_cycles, strict=True):
+            out.append(f"SATURN_S114_COUNTER_SCALE|work={count}|cycles={cycles}")
+        if not all(gate_cycles):
+            out.append("SATURN_S114_COUNTER_SCALE_FAIL|zero-delta")
+            timing_valid = False
+        else:
+            ratio = gate_cycles[1] / gate_cycles[0]
+            out += [f"SATURN_S114_COUNTER_SCALE_RATIO|{ratio:.6f}"]
+            timing_valid = (manifest["measurement"]["counter_scale_ratio_min"]
+                            <= ratio <= manifest["measurement"]["counter_scale_ratio_max"])
+            out.append("SATURN_S114_COUNTER_SCALE_PASS" if timing_valid
+                       else "SATURN_S114_COUNTER_SCALE_FAIL|ratio")
+        last_checksum = "0000000000000000"
+        for n in manifest["measurement"]["outer_limits"]:
+            reps = manifest["measurement"]["repetitions_by_outer_limit"][str(n)]
+            for trial in range(manifest["measurement"]["trials"]):
+                checksum = f"{n:04x}{trial:04x}" + "a" * 8
+                last_checksum = checksum
+                out += [f"SATURN_S114_PROGRESS|phase=kernel-start|n={n}|trial={trial}",
+                        f"SATURN_S114_BOUNDED_RESULT|n={n}|trial={trial}|repetitions={reps}|checksum={checksum}"]
+                if timing_valid:
+                    out.append(f"SATURN_S114_BOUNDED_CYCLE|n={n}|trial={trial}|repetitions={reps}|cycles={1000+n+trial}")
+        out.append(f"SATURN_S114_BOUNDED_PASS|timing_valid={int(timing_valid)}|checksum={last_checksum}")
+        return "\n".join(out) + "\n"
+
     def test_fixed_manifest_accepts_only_checked_in_contract(self):
         self.assertEqual(adapter.validate_manifest(adapter.fixed_manifest()), adapter.fixed_manifest())
         arithmetic = adapter.fixed_manifest("arithmetic-autovec-boundary-cycle-v2")
@@ -373,6 +414,70 @@ class GenericCLaneTests(unittest.TestCase):
         lines.pop()
         with self.assertRaisesRegex(ValueError, "row count"):
             adapter.validate_cycle_stdout("\n".join(lines), manifest)
+
+    def test_s114_bounded_stdout_validates_correctness_and_raw_rows(self):
+        manifest = adapter.fixed_manifest("s114-bounded-cycle-v1")
+        parsed = adapter.validate_cycle_stdout(self.valid_s114_bounded_stdout(), manifest)
+        self.assertTrue(parsed["timing_valid"])
+        self.assertEqual(parsed["row_count"], 15)
+        self.assertTrue(parsed["correctness_passed"])
+        self.assertFalse(parsed["hardware_cycle_semantics_verified"])
+        lines = self.valid_s114_bounded_stdout().splitlines()
+        lines[5], lines[6] = lines[6], lines[5]
+        with self.assertRaisesRegex(ValueError, "kernel-start"):
+            adapter.validate_cycle_stdout("\n".join(lines), manifest)
+
+    def test_s114_bounded_counter_gate_failure_preserves_correctness_only(self):
+        manifest = adapter.fixed_manifest("s114-bounded-cycle-v1")
+        text = self.valid_s114_bounded_stdout((0, 0))
+        parsed = adapter.validate_cycle_stdout(text, manifest)
+        self.assertFalse(parsed["timing_valid"])
+        self.assertTrue(parsed["correctness_passed"])
+        self.assertEqual(parsed["row_count"], 15)
+        self.assertTrue(all("cycles" not in row for row in parsed["rows"]))
+        with self.assertRaisesRegex(ValueError, "correctness result"):
+            adapter.validate_cycle_stdout(text.replace(
+                "SATURN_S114_PROGRESS|phase=kernel-start|n=16|trial=0",
+                "SATURN_S114_PROGRESS|phase=kernel-start|n=16|trial=0\n"
+                "SATURN_S114_BOUNDED_CYCLE|n=16|trial=0|repetitions=128|cycles=10"),
+                manifest)
+
+    def test_s114_bounded_guest_progress_is_role_and_case_bound(self):
+        manifest = adapter.fixed_manifest("s114-bounded-cycle-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 3,
+                    "nonce": "progress-test", "progress_interval_seconds": 0}
+        lines = [f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=3|nonce=progress-test",
+                 "SATURN_GENERIC_C_PROBE_PASS|sha=" + "b" * 64]
+        checksum = "0000000000000000"
+        for name, variant in manifest["variants"].items():
+            lines.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+            def marker(phase, n=0, trial=0, value="0000000000000000"):
+                return (f"SATURN_S114_GUEST_PROGRESS|role={name}|phase={phase}|n={n}"
+                        f"|trial={trial}|checksum={value}")
+            lines.extend([marker("main-entry"), marker("counter-gate-pass")])
+            for n in manifest["measurement"]["outer_limits"]:
+                for trial in range(manifest["measurement"]["trials"]):
+                    value = f"{n:04x}{trial:04x}" + "a" * 8
+                    checksum = value
+                    lines.extend([marker("kernel-start", n, trial),
+                                  marker("kernel-complete", n, trial, value)])
+            lines.append(f"SATURN_ROLE_END|{name}|status=0")
+        lines.append("SATURN_GENERIC_C_COLLECTION=0")
+        parsed = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertEqual(len(parsed["roles"]), 4)
+        self.assertEqual(len(parsed["roles"]["stock"]["benchmark_progress"]), 32)
+        lines.remove(marker("kernel-start", 16, 0))
+        with self.assertRaisesRegex(ValueError, "progress"):
+            adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+
+    def test_s114_bounded_runner_binds_console_progress_to_role(self):
+        manifest = adapter.fixed_manifest("s114-bounded-cycle-v1")
+        script = adapter._runner({"workload_id": manifest["workload_id"],
+                                  "sample": 1, "nonce": "runner-test"})
+        checked = adapter.subprocess.run(["sh", "-n"], input=script, text=True,
+                                         capture_output=True, check=False)
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        self.assertIn("SATURN_ROLE_NAME=scalar exec ./program", script)
 
     def valid_integer_divrem_stdout(self, manifest=None):
         manifest = manifest or adapter.fixed_manifest("integer-divrem-cost-sensitivity-v1")

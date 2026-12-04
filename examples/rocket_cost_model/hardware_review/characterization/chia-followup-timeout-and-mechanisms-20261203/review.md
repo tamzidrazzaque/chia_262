@@ -11,7 +11,7 @@
   SHA-256 `64826f9ab1dd1103bf5cb6cbf6fca922d4a3af01e9bbfd4df08114d183e70e63`.
 - No compiler source, coefficients, guest, image, or worker state changed.
 
-## What CHIA concluded
+## What CHIA concluded and review decision
 
 CHIA chose a measurement-only follow-up: trace the existing NAB indexed-load
 guard for the test input, and establish whether the V3 versus width-only
@@ -24,9 +24,18 @@ transferring scalar-versus-direct-strided timing into indexed costing.
 The proposal's specific prediction is that the V3 guard change matters only if
 an invocation falls in the differing threshold interval; if no such invocation
 occurs, the observed static code delta is not a plausible explanation for NAB
-runtime. This remains a proposal: it has no implementation, correctness, or
-hardware gate passed. Its guard-range claim must be checked against the bound
-compiler dump and branch semantics before instrumentation is built.
+runtime. The bound local validation says the branch compares `n-1`, and the
+scalar path covers up to 7 elements under width-only versus 13 under V3, so
+lengths 8 through 13 are the differing interval.
+
+**Review decision: do not implement this proposal now.** It repeats the
+already-recorded V3 review recommendation: avoid a NAB pilot until dynamic
+importance is known, and use profiling only if it is inexpensive. The new
+direct-strided result does not change that recommendation because it measures a
+different memory path. The direct local evidence check adds no new code,
+correctness, or performance result. Therefore this is a correctly cited CHIA
+proposal, but not a novel next experiment or a completed optimization loop.
+Do not count it as a new cost-model iteration.
 
 ## Feedback-loop validation finding
 
@@ -45,14 +54,16 @@ not evidence of an optimization.
 
 ## Next validation
 
-1. Verify the claimed V3/width-only guard interval using the saved full NAB
-   compiler dump, exact comparison instruction, and branch predicate.
-2. Determine whether the relevant NAB test input reaches that guard and at
-   what lengths using existing profiling/instrumentation paths. Keep this
-   profiling binary separate from performance binaries.
-3. If reachable, perform the narrow local trace and correctness check. If it is
-   not reachable, reject this proposal and ask CHIA to use the new hardware
-   evidence on an actually exercised kernel/decision.
+1. Do not spend another cycle rebuilding the already-audited NAB artifacts.
+   Dynamic reachability remains an optional low-cost profile question, not a
+   prerequisite to the development workload campaign.
+2. Ask CHIA to compare the new DIV/REM feedback against its earlier
+   element-cost proposal and review. Require it to explain the prior counter
+   gate failure and prior runtime/boot variability before suggesting another
+   target task.
+3. Select the next short candidate from available compiler decision traces
+   where at least two legal code shapes and correctness-passing ELFs already
+   exist. Keep calibration and held-out cases separate.
 4. Do not change indexed or direct-strided coefficients from the current
    evidence alone. A later candidate needs a changed executable, correctness,
    and a short target-cycle result before it is called a cost-model improvement.

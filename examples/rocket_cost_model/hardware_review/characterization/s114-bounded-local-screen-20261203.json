@@ -1,0 +1,158 @@
+{
+  "schema": "saturn-s114-bounded-local-screen-v1",
+  "workload_id": "s114-bounded-cycle-v1",
+  "manifest_sha256": "c38b1cff5e8ae20d88ca9dfdd30ecb90936a9397a68d5b5ebf6cc6da585542e2",
+  "source_sha256": "1ef3d7fa8cad095d76e1223f7e5ece528088c9b20f24424d8ec2d6d616f64b53",
+  "compiler": {
+    "version": "GCC 15.1.0",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0"
+  },
+  "qemu": {
+    "version": "8.2.2 Debian 1:8.2.2+ds-0ubuntu1.18",
+    "target_cpu": "rv64,v=true,vlen=256,elen=64",
+    "functional_validation_only": true,
+    "performance_interpretation": "none"
+  },
+  "roles": {
+    "scalar": {
+      "elf_sha256": "3cca84db083f19af4327829697cb810cddb482b8104bfc5e0b9c891383cc602d",
+      "qemu_exit_zero": true,
+      "counter_gate_passed_in_qemu": true,
+      "correctness_rows": 15,
+      "cycle_rows_non_timing": 15,
+      "checksums_match_scalar": true,
+      "final_checksum": "b06ba292decb7521",
+      "qemu_log_sha256": "8406dc763cac1231dc7cd1b087a974cc4c4db9653794907e77bd0527906e3a1e",
+      "qemu_counter_scale_ratio_non_timing": 1.687691
+    },
+    "stock": {
+      "elf_sha256": "a59e979acc56ab914f8ccf6e8d70de74f29b1d78dcc5e5809ccebf53391709d3",
+      "qemu_exit_zero": true,
+      "counter_gate_passed_in_qemu": true,
+      "correctness_rows": 15,
+      "cycle_rows_non_timing": 15,
+      "checksums_match_scalar": true,
+      "final_checksum": "b06ba292decb7521",
+      "qemu_log_sha256": "8fefd3701d6dd01890eec8cf3b82dd55c38421e4005ab8fb9004e6ed7a1baa5c",
+      "qemu_counter_scale_ratio_non_timing": 1.751446
+    },
+    "saturn-request3-issue3": {
+      "elf_sha256": "1f75a058e0b1453176801d2c9d8b2ea11d212211fe5a3e17d943c2c0534615e5",
+      "qemu_exit_zero": true,
+      "counter_gate_passed_in_qemu": true,
+      "correctness_rows": 15,
+      "cycle_rows_non_timing": 15,
+      "checksums_match_scalar": true,
+      "final_checksum": "b06ba292decb7521",
+      "qemu_log_sha256": "94366507a5389c99026c042baf7da9eaa2023d1e30c9f896caf36de4b45b071e",
+      "qemu_counter_scale_ratio_non_timing": 1.851479
+    },
+    "saturn-request3-issue4": {
+      "elf_sha256": "09528bdc153f979a8932299e52e5a92cc70e5ef28eef231eee3aea09523df396",
+      "qemu_exit_zero": true,
+      "counter_gate_passed_in_qemu": true,
+      "correctness_rows": 15,
+      "cycle_rows_non_timing": 15,
+      "checksums_match_scalar": true,
+      "final_checksum": "b06ba292decb7521",
+      "qemu_log_sha256": "4b0021693204d7ceba1e39db65bdbf1a6e7e486f42a87d9f30a9e0aed5355f48",
+      "qemu_counter_scale_ratio_non_timing": 1.807104
+    }
+  },
+  "artifact_hashes": {
+    "scalar": {
+      "elf_sha256": "3cca84db083f19af4327829697cb810cddb482b8104bfc5e0b9c891383cc602d",
+      "vect_dump_sha256": null,
+      "vecinfo_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kernel_assembly_sha256": "30f88934a13ab02a45d0ae09f8fbf316c47075ed970e05370069228f3fd5e9de"
+    },
+    "stock": {
+      "elf_sha256": "a59e979acc56ab914f8ccf6e8d70de74f29b1d78dcc5e5809ccebf53391709d3",
+      "vect_dump_sha256": "cd4a5f97780d0fd3fd2a0061e5e4225e0db8c59dcc35b923dd8edd6bb23c2912",
+      "vecinfo_sha256": "61be306d846fd090d1ebcfd1ed1abb545901b9bebfb6b85e27e64642a38ed26d",
+      "kernel_assembly_sha256": "6d39e576333e3dbfd7c2691f839ad1d574a5c90a47d1270c8140c0609705bb5a"
+    },
+    "saturn-request3-issue3": {
+      "elf_sha256": "1f75a058e0b1453176801d2c9d8b2ea11d212211fe5a3e17d943c2c0534615e5",
+      "vect_dump_sha256": "a699811bf509f769b6a5c2cc86d84ab584caf1fef6a07ca469f0fdc661a47a07",
+      "vecinfo_sha256": "faf06d88d82b416a576604d49c3788534178a662600a9e8f9ec9c8f9f0d1471d",
+      "kernel_assembly_sha256": "8c1cec128123e6dbc17bc23f292fd4055886c6ed1dd4d2436adad12a0cdc0ec9"
+    },
+    "saturn-request3-issue4": {
+      "elf_sha256": "09528bdc153f979a8932299e52e5a92cc70e5ef28eef231eee3aea09523df396",
+      "vect_dump_sha256": "7b45ef99bf9cf0cf318dceb91a5937e450ae827db304b03f19819d431dbde311",
+      "vecinfo_sha256": "b8a3f16084d36a41e3b5c3b270f7ec80b6edfbf749edbbc15d4903b6e2af1fc4",
+      "kernel_assembly_sha256": "91fc55e91a779aa0d0ef938b3eec697edea3c1bd058b813cdb8233c3b3e5eee5"
+    }
+  },
+  "codegen": {
+    "trip_variable": "Inner trip count is i; runtime N bounds outer iterations, so emitted vector path executes only for i values meeting the compiler guard.",
+    "stock": {
+      "vector_body_cost": 8,
+      "scalar_iteration_cost": 4,
+      "vf": 8,
+      "runtime_threshold": 4,
+      "static_threshold": 4,
+      "instructions": [
+        "vsetvli e32,m1",
+        "vlse32.v",
+        "vle32.v",
+        "vfadd.vv",
+        "vse32.v"
+      ],
+      "scalar_fallback": [
+        "flw",
+        "flw",
+        "fadd.s",
+        "fsw"
+      ],
+      "dynamic_effect": "Disassembly sets the guard threshold to 3 and branches to scalar when threshold >= i; vector path runs for i >= 4."
+    },
+    "saturn_request3_issue3": {
+      "strided_request_cost": 24,
+      "strided_issue_cost": 3,
+      "vector_body_cost": 31,
+      "scalar_iteration_cost": 4,
+      "vf": 8,
+      "runtime_threshold": 40,
+      "static_threshold": 56,
+      "instructions": [
+        "vsetvli e32,m1",
+        "vlse32.v",
+        "vle32.v",
+        "vfadd.vv",
+        "vse32.v"
+      ],
+      "scalar_fallback": [
+        "flw",
+        "flw",
+        "fadd.s",
+        "fsw"
+      ],
+      "dynamic_effect": "Disassembly sets the guard threshold to 39 and branches to scalar when threshold >= i; vector path runs for i >= 40. Therefore limits N=16/32 do not enter RVV; N=64 enters RVV for i=40..63."
+    },
+    "saturn_request3_issue4": {
+      "strided_request_cost": 24,
+      "strided_issue_cost": 4,
+      "vector_body_cost": 32,
+      "scalar_iteration_cost": 4,
+      "vf": 8,
+      "decision": "rejected: 32/4 >= 8",
+      "emitted_kernel": "scalar only",
+      "instructions": [
+        "flw",
+        "flw",
+        "fadd.s",
+        "fsw"
+      ],
+      "dynamic_effect": "No RVV kernel body is emitted; the full kernel uses scalar FP32 loads/add/store for all i."
+    }
+  },
+  "interpretation_limits": [
+    "QEMU CSR readings are not performance evidence.",
+    "Target rdcycle semantics remain uncertified.",
+    "Direct /dev/console progress delivery must be confirmed on a real guest UART.",
+    "No FireSim execution has been dispatched for this new bounded workload."
+  ]
+}

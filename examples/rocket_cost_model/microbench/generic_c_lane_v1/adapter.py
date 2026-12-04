@@ -40,6 +40,7 @@ MANIFEST_PATHS = {
     "memory-stride176-smoke-v1": HERE / "memory-stride176-smoke-v1.json",
     "direct-strided-boundary-v1": HERE / "direct-strided-boundary-v1.json",
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
+    "s114-bounded-cycle-v1": HERE / "s114-bounded-cycle-v1.json",
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
@@ -76,6 +77,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Completed DIV/REM hardware sample; preserve its installed descriptor for
     # source-status verification only, never as permission to retry the task.
     "saturn-generic-c-b9264b47f13dd6f61a9f8f00",
+    # Preserved VLS sample-002 boot panic; source-status retention only.
+    "saturn-generic-c-41c2bd930941bbe1db87e39f",
+    # Completed DIV/REM v2 worker2 sample-003; retention only, never retry.
+    "saturn-generic-c-cebc5beb6320ca6aaa1a6547",
     # Completed TraceRV transport smoke (trace contract failed); source-status
     # retention only, never permission to reuse its stage or dispatch again.
     "saturn-generic-c-2b6e21c4a28fc84a30102c2d",
@@ -308,6 +313,15 @@ def verify_bundle(bundle: Path) -> dict:
         if (not patch_path.is_file()
                 or sha256(patch_path) != manifest["source"]["ordered_cycle_patch_sha256"]):
             raise ValueError("s114 ordered-cycle source patch differs from fixed contract")
+    if manifest["workload_id"] == "s114-bounded-cycle-v1":
+        source_name = manifest["source"]["kernel_source"]
+        if Path(source_name).is_absolute() or ".." in Path(source_name).parts:
+            raise ValueError("s114 bounded source path escapes the repository")
+        source_path = HERE.parents[3] / source_name
+        _reject_symlink_components(source_path)
+        if (not source_path.is_file()
+                or sha256(source_path) != manifest["source"]["kernel_sha256"]):
+            raise ValueError("s114 bounded kernel source differs from fixed contract")
     return {
         "schema": "saturn-generic-c-intake-v1",
         "workload_id": manifest["workload_id"],
@@ -464,6 +478,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     manifest = validate_manifest(manifest)
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         return _validate_arithmetic_boundary_stdout(text, manifest)
+    if manifest["workload_id"] == "s114-bounded-cycle-v1":
+        return _validate_s114_bounded_stdout(text, manifest)
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v1":
         return _validate_integer_divrem_stdout(text, manifest)
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
@@ -895,6 +911,85 @@ def _validate_arithmetic_boundary_stdout(text: str, manifest: dict) -> dict:
             "adjusted_cycles_diagnostic_only": True}
 
 
+def _validate_s114_bounded_stdout(text: str, manifest: dict) -> dict:
+    """Validate bounded s114 oracle rows and a role-local counter-scale gate."""
+    correctness = manifest["correctness"]
+    measurement = manifest["measurement"]
+    lines = text.splitlines()
+    cursor = 0
+
+    def take():
+        nonlocal cursor
+        if cursor >= len(lines):
+            raise ValueError("s114 bounded transcript ended early")
+        value = lines[cursor]
+        cursor += 1
+        return value
+
+    if take() != "SATURN_S114_PROGRESS|phase=main-entry":
+        raise ValueError("s114 bounded main-entry marker is missing")
+    gate_cycles = []
+    for expected_count in measurement["counter_scale_work"]:
+        match = re.fullmatch(
+            r"SATURN_S114_COUNTER_SCALE\|work=([0-9]+)\|cycles=([0-9]+)", take())
+        if not match or int(match.group(1)) != expected_count:
+            raise ValueError("s114 bounded counter-scale rows differ from contract")
+        gate_cycles.append(int(match.group(2)))
+    if not all(gate_cycles):
+        ratio = None
+        timing_valid = False
+        if take() != "SATURN_S114_COUNTER_SCALE_FAIL|zero-delta":
+            raise ValueError("s114 bounded zero-cycle counter gate marker is invalid")
+    else:
+        ratio_match = re.fullmatch(
+            r"SATURN_S114_COUNTER_SCALE_RATIO\|([0-9]+\.[0-9]{6})", take())
+        if not ratio_match:
+            raise ValueError("s114 bounded counter-scale ratio is malformed")
+        ratio = float(ratio_match.group(1))
+        ratio_expected = gate_cycles[1] / gate_cycles[0]
+        if abs(ratio - ratio_expected) > 0.000002:
+            raise ValueError("s114 bounded counter-scale ratio disagrees with raw cycles")
+        timing_valid = (measurement["counter_scale_ratio_min"] <= ratio
+                        <= measurement["counter_scale_ratio_max"])
+        if take() != ("SATURN_S114_COUNTER_SCALE_PASS" if timing_valid
+                      else "SATURN_S114_COUNTER_SCALE_FAIL|ratio"):
+            raise ValueError("s114 bounded counter-scale gate marker disagrees with ratio")
+
+    rows = []
+    for n in measurement["outer_limits"]:
+        repetitions = measurement["repetitions_by_outer_limit"][str(n)]
+        for trial in range(measurement["trials"]):
+            if take() != f"SATURN_S114_PROGRESS|phase=kernel-start|n={n}|trial={trial}":
+                raise ValueError("s114 bounded kernel-start rows are missing or out of order")
+            result = re.fullmatch(
+                r"SATURN_S114_BOUNDED_RESULT\|n=([0-9]+)\|trial=([0-9]+)"
+                r"\|repetitions=([0-9]+)\|checksum=([0-9a-f]{16})", take())
+            if (not result or tuple(map(int, result.group(1, 2, 3)))
+                    != (n, trial, repetitions)):
+                raise ValueError("s114 bounded correctness result differs from contract")
+            row = {"n": n, "trial": trial, "repetitions": repetitions,
+                   "checksum": result.group(4)}
+            if timing_valid:
+                timed = re.fullmatch(
+                    r"SATURN_S114_BOUNDED_CYCLE\|n=([0-9]+)\|trial=([0-9]+)"
+                    r"\|repetitions=([0-9]+)\|cycles=([0-9]+)", take())
+                if (not timed or tuple(map(int, timed.group(1, 2, 3)))
+                        != (n, trial, repetitions) or int(timed.group(4)) <= 0):
+                    raise ValueError("s114 bounded target-cycle row is malformed")
+                row["cycles"] = int(timed.group(4))
+            rows.append(row)
+    final = re.fullmatch(
+        r"SATURN_S114_BOUNDED_PASS\|timing_valid=([01])\|checksum=([0-9a-f]{16})",
+        take())
+    if (not final or bool(int(final.group(1))) != timing_valid
+            or final.group(2) != rows[-1]["checksum"] or cursor != len(lines)):
+        raise ValueError("s114 bounded completion marker/checksum is invalid")
+    return {"counter_scale_cycles": gate_cycles, "counter_scale_ratio": ratio,
+            "timing_valid": timing_valid, "rows": rows, "row_count": len(rows),
+            "correctness_passed": True, "raw_cycles_primary": True,
+            "hardware_cycle_semantics_verified": False}
+
+
 def _validate_tsvc_stdout(text: str, manifest: dict, selector: str | None = None) -> dict:
     """Accept one selected TSVC timing row and its fixed post-timing oracle."""
     lines = text.splitlines()
@@ -1238,7 +1333,9 @@ def _runner(identity: dict) -> str:
             f"printf '%s  %s\\n' {shlex.quote(item['elf_sha256'])} {shlex.quote(work + '/program')} | sha256sum -c - >/dev/null",
             f"printf 'SATURN_ROLE_BEGIN|{name}|elf={item['elf_sha256']}\\n'",
         ]
-        invocation = (f"(cd {shlex.quote(work)} && exec ./program"
+        role_env = (f"SATURN_ROLE_NAME={shlex.quote(name)} "
+                    if manifest["workload_id"] == "s114-bounded-cycle-v1" else "")
+        invocation = (f"(cd {shlex.quote(work)} && {role_env}exec ./program"
                       + (" " + " ".join(shlex.quote(arg) for arg in argv) if argv else "")
                       + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')}"
                       + f" 2> {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}")
@@ -1702,7 +1799,8 @@ def validate_integer_divrem_v2_groups(manifest: dict,
 def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -> dict:
     """Bind guest-side process markers to the staged run, not simulator heartbeat."""
     markers = [line.strip() for line in uart.splitlines()
-               if "SATURN_GENERIC_C_" in line or "SATURN_ROLE_" in line]
+               if "SATURN_GENERIC_C_" in line or "SATURN_ROLE_" in line
+               or "SATURN_S114_GUEST_PROGRESS|" in line]
     expected_begin = (
         f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}"
         f"|sample={identity['sample']}|nonce={identity['nonce']}"
@@ -1742,6 +1840,45 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                 raise ValueError("malformed or misattributed guest exec marker")
             exec_confirmed = True
             index += 1
+        benchmark_progress = []
+        if manifest["workload_id"] == "s114-bounded-cycle-v1":
+            progress_pattern = re.compile(
+                r"SATURN_S114_GUEST_PROGRESS\|role=([A-Za-z0-9_-]+)"
+                r"\|phase=([a-z-]+)\|n=([0-9]+)\|trial=([0-9]+)"
+                r"\|checksum=([0-9a-f]{16})")
+
+            def take_progress(phase, n, trial):
+                nonlocal index
+                if index >= len(markers):
+                    raise ValueError("s114 guest progress marker is missing")
+                match = progress_pattern.fullmatch(markers[index])
+                if (not match or match.group(1) != name
+                        or (match.group(2), int(match.group(3)), int(match.group(4)))
+                        != (phase, n, trial)):
+                    raise ValueError("s114 guest progress markers are malformed or out of order")
+                benchmark_progress.append({"phase": phase, "n": n, "trial": trial,
+                                           "checksum": match.group(5)})
+                index += 1
+
+            take_progress("main-entry", 0, 0)
+            gate_phase = None
+            if index < len(markers) and markers[index].startswith(
+                    "SATURN_S114_GUEST_PROGRESS|"):
+                gate_match = progress_pattern.fullmatch(markers[index])
+                if (gate_match and gate_match.group(1) == name
+                        and gate_match.group(2) in {"counter-gate-pass", "counter-gate-fail"}
+                        and gate_match.group(3) == "0" and gate_match.group(4) == "0"
+                        and gate_match.group(5) == "0000000000000000"):
+                    gate_phase = gate_match.group(2)
+                    benchmark_progress.append({"phase": gate_phase, "n": 0, "trial": 0,
+                                               "checksum": gate_match.group(5)})
+                    index += 1
+            if gate_phase is None:
+                raise ValueError("s114 guest counter-gate progress marker is missing")
+            for n in manifest["measurement"]["outer_limits"]:
+                for trial in range(manifest["measurement"]["trials"]):
+                    take_progress("kernel-start", n, trial)
+                    take_progress("kernel-complete", n, trial)
         pulses = []
         while index < len(markers) and markers[index].startswith("SATURN_ROLE_PROGRESS|"):
             match = progress_re.fullmatch(markers[index])
@@ -1766,6 +1903,7 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
             "cpu_ticks": [list(ticks) for ticks in pulses],
             "cpu_ticks_increased_between_samples": any(tick_delta),
             "cpu_ticks_observed": any(any(ticks) for ticks in pulses),
+            "benchmark_progress": benchmark_progress,
         }
     if index != len(markers) - 1 or markers[index] != "SATURN_GENERIC_C_COLLECTION=0":
         raise ValueError("UART collection marker is missing, duplicated, or out of order")
@@ -1842,6 +1980,23 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             "roles_without_timing": [name for name in results if name not in valid_roles],
             "comparison_usable": len(valid_roles) >= 2,
             "trials_per_role": 1,
+        }
+    if manifest["workload_id"] == "s114-bounded-cycle-v1":
+        role_names = list(results)
+        if len(results) != len(manifest["variants"]):
+            raise ValueError("s114 bounded role set differs from fixed contract")
+        rows_by_role = [results[name]["rows"] for name in role_names]
+        reference_checksums = [row["checksum"] for row in rows_by_role[0]]
+        if any([row["checksum"] for row in rows] != reference_checksums
+               for rows in rows_by_role[1:]):
+            raise ValueError("s114 bounded full-array checksum rows differ across roles")
+        valid_roles = [name for name in role_names if results[name]["timing_valid"]]
+        comparison_groups["s114-bounded"] = {
+            "status": "complete" if len(valid_roles) == len(results) else "partial",
+            "roles_with_valid_timing": valid_roles,
+            "roles_without_timing": [name for name in role_names if name not in valid_roles],
+            "comparison_usable": len(valid_roles) >= 2,
+            "rows_per_role": len(reference_checksums),
         }
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v1":
         records = list(results.values())
@@ -1928,6 +2083,17 @@ def validate_execution(plan: dict, image: dict, completion: dict, preflight: dic
     progress = validate_guest_progress_markers(
         uart, identity, fixed_manifest(identity["workload_id"]))
     guest = validate_guest_result(guest_result, identity)
+    if identity["workload_id"] == "s114-bounded-cycle-v1":
+        for name, role_progress in progress["roles"].items():
+            role_result = guest["guest_results"][name]
+            expected = [row["checksum"] for row in role_result["rows"]]
+            observed = [event["checksum"] for event in role_progress["benchmark_progress"]
+                        if event["phase"] == "kernel-complete"]
+            gate_event = next(event["phase"] for event in role_progress["benchmark_progress"]
+                              if event["phase"].startswith("counter-gate-"))
+            if (observed != expected
+                    or (gate_event == "counter-gate-pass") != role_result["timing_valid"]):
+                raise ValueError("UART kernel-completion checksums differ from guest result rows")
     if identity["workload_id"] == "tracerv-transport-smoke-v1":
         if collected_sha256 is None:
             raise ValueError("trace smoke requires manager-bound guest/UART/trace hashes")

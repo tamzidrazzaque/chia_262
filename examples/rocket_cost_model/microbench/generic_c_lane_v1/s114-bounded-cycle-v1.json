@@ -1,0 +1,65 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "s114-bounded-cycle-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "kernel_source": "examples/rocket_cost_model/microbench/s114_bounded_v1/s114_bounded.c",
+    "kernel_sha256": "1ef3d7fa8cad095d76e1223f7e5ece528088c9b20f24424d8ec2d6d616f64b53",
+    "source_lineage": "TSVC-RVV s114 loop shape, independently transcribed from revision 70718d5eaf03e8112be95d1f7439f81278f13881",
+    "timed_region": "Repeated s114_bounded_kernel calls only; initialization, checksums, and progress syscalls are outside rdcycle boundaries."
+  },
+  "build": {
+    "compiler": "GCC 15.1.0",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_flags": ["-static", "-O3", "-ffast-math", "-mabi=lp64d", "-fdump-tree-vect-details"],
+    "variants": {
+      "scalar": ["-march=rv64gc", "-mtune=rocket", "-fno-tree-loop-vectorize", "-fno-tree-slp-vectorize", "-fno-tree-loop-distribute-patterns"],
+      "stock": ["-march=rv64gcv_zvbb", "-mtune=rocket", "-mrvv-vector-bits=scalable"],
+      "saturn-request3-issue3": ["-march=rv64gcv_zvbb", "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable", "--param=riscv-saturn-direct-strided-request-cost=3", "--param=riscv-saturn-direct-strided-issue-cost=3"],
+      "saturn-request3-issue4": ["-march=rv64gcv_zvbb", "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable", "--param=riscv-saturn-direct-strided-request-cost=3", "--param=riscv-saturn-direct-strided-issue-cost=4"]
+    }
+  },
+  "correctness": {
+    "protocol": "s114-bounded-cycle-v1",
+    "outer_limits": [16, 32, 64],
+    "trials": 5,
+    "repetitions_by_outer_limit": {"16": 128, "32": 32, "64": 8},
+    "oracle": "Each role must emit all 15 result rows and its per-(N,trial) 64-bit full-array FNV checksum must match every other role.",
+    "exit_status": 0
+  },
+  "measurement": {
+    "protocol": "s114-bounded-cycle-v1",
+    "counter": "rdcycle",
+    "counter_scale_work": [100000, 200000],
+    "counter_scale_ratio_min": 1.5,
+    "counter_scale_ratio_max": 2.5,
+    "outer_limits": [16, 32, 64],
+    "trials": 5,
+    "repetitions_by_outer_limit": {"16": 128, "32": 32, "64": 8},
+    "progress": "Role-bound main-entry, counter-gate, case-start, and case-complete markers are written directly to guest /dev/console; case-complete checksums are checked against collected stdout.",
+    "raw_cycles_primary": true,
+    "hardware_cycle_semantics_verified": false,
+    "qemu_cycle_output_is_performance": false
+  },
+  "qemu_validation": {
+    "status": "passed",
+    "qemu_version": "8.2.2 Debian 1:8.2.2+ds-0ubuntu1.18",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "functional_only": true
+  },
+  "runner_contract": {"commands": {}},
+  "variants": {
+    "scalar": {"path": "programs/scalar", "elf_sha256": "3cca84db083f19af4327829697cb810cddb482b8104bfc5e0b9c891383cc602d", "role": "scalar"},
+    "stock": {"path": "programs/stock", "elf_sha256": "a59e979acc56ab914f8ccf6e8d70de74f29b1d78dcc5e5809ccebf53391709d3", "role": "stock-gcc-autovectorized"},
+    "saturn-request3-issue3": {"path": "programs/saturn-request3-issue3", "elf_sha256": "1f75a058e0b1453176801d2c9d8b2ea11d212211fe5a3e17d943c2c0534615e5", "role": "saturn-direct-strided-issue3"},
+    "saturn-request3-issue4": {"path": "programs/saturn-request3-issue4", "elf_sha256": "09528bdc153f979a8932299e52e5a92cc70e5ef28eef231eee3aea09523df396", "role": "saturn-direct-strided-issue4-scalarized"}
+  }
+}

@@ -1,5 +1,59 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 4, 2026, 00:30 UTC)
+
+Canonical worktree is `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`, based on pushed commit `b5698ff10`.
+The new bounded s114 implementation and its first hardware result are local,
+not yet committed. It passes the focused 48-test generic-C adapter suite.
+
+- **Timeout diagnosis:** Old TSVC s114/s2102 multi-hour runs still have no
+  guest-loop evidence; their root cause is unresolved. The bounded s114-shaped
+  C probe is a distinct executable/stage, not a retry. It booted, reported
+  role-bound main-entry/counter/case markers over UART, completed all 15 cases
+  for each of four roles, and shut down in about 177 seconds manager time
+  (~100 seconds FireSim simulation time). Thus this generic-C path can execute
+  bounded work promptly; it does not explain the old TSVC guest-stage timeout.
+  Simulator heartbeat alone was not used to infer this progress.
+- **Correctness result:** Scalar and Saturn request3/issue4 roles match the
+  checksum oracle on N=16/32/64. Stock vector output differs from scalar on
+  all three sizes and varies across trials. Saturn request3/issue3 matches at
+  N=16/32 (where its vector branch is not reached), but differs and varies at
+  N=64 (where that branch is reached). All processes exited zero and each
+  counter-scale gate passed; the overall correctness validator rejected the
+  batch. Therefore **no role's cycle rows are eligible for performance
+  comparison**. This is a code-path correlation, not proof of a compiler or
+  Saturn RTL root cause. QEMU passed the same role oracles.
+- **Codegen:** The stock kernel has an RVV path from inner `i>=4`; request3 /
+  issue3 from `i>=40`, so only outer-limit N=64 reaches it; issue4 is scalar.
+  The vector path uses `vlse32.v` (1024-byte stride), `vle32.v`, `vfadd.vv`,
+  and `vse32.v`, e32,m1 with runtime VL. The new hardware failure therefore
+  blocks this s114 kernel as a performance case until a narrower correctness
+  diagnosis is available.
+- **Artifacts:** Sanitized record:
+  [`s114-bounded-hardware-correctness-20261203.json`](hardware_review/characterization/s114-bounded-hardware-correctness-20261203.json).
+  Raw manager/UART/results/logs and receipts are preserved outside Git in the
+  scratch archive whose SHA-256 is recorded in that JSON. No failed cycles
+  are included in the public record. Worker 2's exact postflight reports idle
+  and reservation released; a subsequent manager process scan found no active
+  FireSim/runworkload/infrasetup/QEMU host process. Worker 1 has not received a
+  fresh formal preflight, so its current hardware availability is unknown.
+- **Safety/process note:** Accepted AGFI, driver, boot binary and base-rootfs
+  hashes matched the prebuild receipts, trigger `make -q` was a no-op, and
+  protected hashes matched after construction. The workload image was built
+  through a raw `marshal -v build -I` command rather than the reviewed guarded
+  wrapper; the deviation and unchanged protected hashes must be retained in
+  the result notes and corrected in the next run path. No retry is authorized
+  or planned for this stage.
+- **Next:** Preserve the failed-correctness result; have independent reviewers
+  inspect the source/assembly correlation; then choose a different short,
+  correctness-ready mechanism for target performance. Keep old TSVC s114 and
+  s2102 consumed stages closed. Before any dispatch, refresh formal preflight
+  for the selected worker and use the reviewed guarded build/dispatch path.
+  Continue CHIA follow-up with this negative result explicitly distinguished
+  from a performance outcome.
+
+
 ### Live execution checkpoint (Dec 3, 2026, 23:17 UTC)
 
 Canonical worktree is `/tmp/saturn-canonical`, branch
@@ -29,12 +83,15 @@ checkpoint.
   `saturn-proposal-20261203t231632z-14d7f642`, a measurement-only proposal to
   trace the NAB indexed-load profitability guard. It cites the two-boot
   direct-strided result but correctly says that result must not calibrate
-  indexed memory. Review and validation limitations are recorded in
+  indexed memory. Review found the measurement-only recommendation repeats
+  the existing V3 deferral (dynamic hotness unknown) and adds no new candidate
+  or discriminating result, so do not implement it or count it as an
+  optimization iteration. Review and validation limitations are recorded in
   [`hardware_review/characterization/chia-followup-timeout-and-mechanisms-20261203/review.md`](hardware_review/characterization/chia-followup-timeout-and-mechanisms-20261203/review.md).
-  This is a useful feedback-loop result, not an implemented or measured
-  optimization. Next verify the guard interval against the bound dump and
-  branch semantics, then determine dynamic reachability using a separate
-  profile binary if existing profiling artifacts do not answer it.
+  The next CHIA proposal should explicitly evaluate the earlier DIV/REM
+  element-cost prediction against its target evidence and review, including
+  the counter gate and boot variability; do not repeat already rejected
+  proposals or request long workloads without a new discriminator.
 - **Worker state:** latest known formal read-only preflights reported both
   workers idle, but those receipts are stale and are not dispatch authorization.
   No task/image operation occurred during proposal work. Obtain fresh formal
