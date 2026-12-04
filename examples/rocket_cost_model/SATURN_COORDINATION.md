@@ -1,5 +1,39 @@
 # Saturn cost-model coordination
 
+### Active checkpoint (Dec 4, 2026, 16:54 UTC)
+
+- **Entry-cost sensitivity is now a fixed, locally validated candidate.** The
+  new `direct-strided-entry16-eval-v1` contract compares Saturn parent
+  entry=0, entry=8, and CHIA-proposed entry=16 on N=24/32/48. It includes
+  1024-byte direct-store controls and 176-byte read/write kernels, 128 calls
+  per sample, five alternating trials, full output oracles, and a pre-timing
+  1x/2x/4x target-cycle gate. Exact source, compiler, and ELF identities are
+  in its manifest and local validation record. QEMU passes all six correctness
+  cases for all three roles at VLEN=128 and 256; QEMU fails the scale gate and
+  emits zero timing rows, as expected. No target timing is claimed.
+- The generic-C lane's **60 tests pass**, including strict counter-gate parsing
+  (correctness-only on gate failure) and exact source/bundle checks. Bundle
+  manifest SHA-256 is `164e486a5fe0c841dc06b506480b99c83a7ec4e1a73ad66d2a865f6366d27547`.
+  The private bundle remains on scratch; raw QEMU outputs are not committed.
+- **Live hardware state:** strict read-only preflight passed both workers at
+  16:53 UTC. Worker1 is idle with 6,083,366,912 bytes free; worker2 is idle
+  with 9,922,301,952 bytes free. Manager receipt hashes are
+  `a5bbdff50a056dfadcb3e869fa96ec77c45c4f17b5e9620213949d4f0f5fcc13`
+  and `209b8e83e96af9e9a862f09ef5c3cc30a901c8cd87302d12bf0bc45e123be435`.
+  They expire after 300 seconds and authorize no image or task operation.
+  No stage, image build, lease, or hardware task has been created for this
+  contract. Host identity was verified against the recorded ED25519
+  fingerprint `SHA256:u0sG2Ieo5O8CDVshnLRm3sYP5DeMH7Jjnc7Ep8KKVSs`.
+- **Next gates:** push this fixed contract and local evidence, then stage a
+  fresh unique worker-bound plan through the reviewed generic-C adapter. Admit
+  only the exact generated workload descriptor, verify the manifest/ELFs and
+  accepted image binding, and obtain fresh preflight immediately before any
+  task. Do not reuse old VLS/TSVC stages. If the target scale gate fails, retain
+  correctness only and do not launch or interpret performance rows.
+- Two subagent review attempts remain blocked by unavailable execution hosts;
+  no independent review is claimed. The existing s114/TraceRV and panic
+  investigations remain separate from this kernel experiment.
+
 ### Active checkpoint (Dec 4, 2026, 16:40 UTC)
 
 - **CHIA consumed new application and multi-mechanism evidence.** The existing

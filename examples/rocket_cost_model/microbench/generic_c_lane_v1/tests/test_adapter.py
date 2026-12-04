@@ -1499,6 +1499,66 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fixed generic C contract"):
             adapter.validate_manifest(changed)
 
+    def test_direct_strided_entry16_scale_gate_and_rows(self):
+        manifest = adapter.fixed_manifest("direct-strided-entry16-eval-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {"parent", "entry8", "entry16"})
+        self.assertEqual(len({item["elf_sha256"]
+                              for item in manifest["variants"].values()}), 3)
+        scale_contract = manifest["measurement"]["counter_scale"]
+        prefix = manifest["correctness"]["prefix_lines"]
+
+        def scale_lines(cycles, status):
+            iterations = scale_contract["iterations"]
+            checksums = scale_contract["expected_checksums"]
+            ratio2 = cycles[1] / cycles[0]
+            ratio4 = cycles[2] / cycles[0]
+            return [
+                f"COUNTER_SCALE|iters={n}|cycles={cycle}|checksum={checksum}"
+                for n, cycle, checksum in zip(iterations, cycles, checksums, strict=True)
+            ] + [f"COUNTER_SCALE_SUMMARY|ratio2={ratio2:.6f}|ratio4={ratio4:.6f}|status={status}",
+                 f"COUNTER_GATE|{'pass' if status == 'pass' else 'fail'}|"
+                 f"timing={'enabled' if status == 'pass' else 'not-run'}"]
+
+        rows = []
+        calls = manifest["measurement"]["calls_per_sample"]
+        for trial in range(manifest["measurement"]["trials_per_kernel"]):
+            for kernel in manifest["measurement"]["kernels"]:
+                raw, control = 30000 + trial, 1024
+                adjusted = raw - control
+                rows.append(
+                    f"{kernel},{trial},{trial & 1},{calls},{raw},{control},{adjusted},"
+                    f"{raw / calls:.6f},{control / calls:.6f},{adjusted / calls:.6f}")
+        passing = "\n".join([prefix[0], *scale_lines([100000, 200000, 400000], "pass"),
+                               *prefix[1:], *rows]) + "\n"
+        result = adapter.validate_cycle_stdout(passing, manifest)
+        self.assertEqual(result["row_count"], 30)
+        self.assertTrue(result["raw_cycles_primary"])
+        self.assertEqual(result["rows"][0]["kernel"], "direct_store_n24")
+
+        failed = "\n".join([prefix[0], *scale_lines([100000, 100000, 100000], "fail"),
+                              *prefix[1:-1]]) + "\n"
+        result = adapter.validate_cycle_stdout(failed, manifest)
+        self.assertTrue(result["correctness_passed"])
+        self.assertFalse(result["timing_valid"])
+        self.assertEqual(result["row_count"], 0)
+        for invalid in (
+                passing.replace("checksum=1618265a55efddef", "checksum=0000000000000000", 1),
+                passing.replace("COUNTER_GATE|pass|timing=enabled",
+                                "COUNTER_GATE|fail|timing=not-run", 1),
+                failed + "kernel,trial,order,repetitions,raw_cycles,control_cycles,"
+                         "adjusted_cycles,raw_cycles_per_call,control_cycles_per_call,"
+                         "adjusted_cycles_per_call\n"):
+            with self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(invalid, manifest)
+
+        source_root = Path(__file__).parents[2] / "compiler_kernels_c" \
+            / "direct_strided_entry16_eval_v1"
+        self.assertEqual(adapter.sha256(source_root / "bench.c"),
+                         manifest["source"]["bench_sha256"])
+        self.assertEqual(adapter.sha256(source_root / "kernels.c"),
+                         manifest["source"]["kernels_sha256"])
+
     def test_verify_image_binds_overlay_and_accepted_bootbinary(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

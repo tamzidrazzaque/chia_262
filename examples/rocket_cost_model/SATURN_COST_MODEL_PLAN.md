@@ -26,6 +26,14 @@ counter-scale/completion gates. This remains numerical calibration of an
 existing structural cost category; it is not a new structural contribution.
 The proposal and both reviews are in the Dec 4 characterization records.
 
+The fixed `direct-strided-entry16-eval-v1` candidate now includes N24/N32/N48,
+entry=0/8/16 roles, direct-store controls, full output oracles, and an explicit
+target-only 1x/2x/4x counter-scale gate. Local QEMU correctness passes for all
+roles at VLEN=128/256, but QEMU fails the timing gate and emits no rows. The
+candidate is ready only for a fresh reviewed stage/preflight; no target data
+exist yet. Treat a target gate failure as correctness-only evidence and keep
+the coefficient exploratory until repeated/held-out target measurements.
+
 ### Near-term experimental priorities (Dec 4, 2026)
 
 #### Application role tune/provenance gate

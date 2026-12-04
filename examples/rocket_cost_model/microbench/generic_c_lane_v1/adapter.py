@@ -46,6 +46,7 @@ MANIFEST_PATHS = {
     "direct-strided-generalization-v1": HERE / "direct-strided-generalization-v1.json",
     "direct-strided-entry-v1": HERE / "direct-strided-entry-v1.json",
     "direct-strided-entry-holdout-v1": HERE / "direct-strided-entry-holdout-v1.json",
+    "direct-strided-entry16-eval-v1": HERE / "direct-strided-entry16-eval-v1.json",
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
     "s114-bounded-cycle-v1": HERE / "s114-bounded-cycle-v1.json",
     "s114-sequence-isolation-v1": HERE / "s114-sequence-isolation-v1.json",
@@ -254,8 +255,12 @@ def verify_bundle(bundle: Path) -> dict:
             if (not patch.is_file()
                     or sha256(patch) != manifest["source"]["cost_patch_sha256"]):
                 raise ValueError("direct-strided entry patch differs from fixed contract")
-    if manifest["workload_id"] == "direct-strided-entry-holdout-v1":
-        source_root = HERE.parents[3] / "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1"
+    if manifest["workload_id"] in {
+            "direct-strided-entry-holdout-v1", "direct-strided-entry16-eval-v1"}:
+        source_dir = ("direct_strided_entry_holdout_v1"
+                      if manifest["workload_id"] == "direct-strided-entry-holdout-v1"
+                      else "direct_strided_entry16_eval_v1")
+        source_root = HERE.parents[3] / "examples/rocket_cost_model/microbench/compiler_kernels_c" / source_dir
         for field, filename in (("bench_sha256", "bench.c"), ("kernels_sha256", "kernels.c")):
             source = source_root / filename
             _reject_symlink_components(source)
@@ -457,6 +462,61 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     manifest = validate_manifest(manifest)
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         return _validate_arithmetic_boundary_stdout(text, manifest)
+    if manifest["workload_id"] == "direct-strided-entry16-eval-v1":
+        lines = text.splitlines()
+        measurement = manifest["measurement"]
+        scale_contract = measurement["counter_scale"]
+        scale_pattern = re.compile(
+            r"^COUNTER_SCALE\|iters=([0-9]+)\|cycles=([0-9]+)\|checksum=([0-9a-f]{16})$")
+        scale_lines = [line for line in lines if line.startswith("COUNTER_SCALE|")]
+        scales = [scale_pattern.fullmatch(line) for line in scale_lines]
+        expected_checksums = scale_contract["expected_checksums"]
+        expected_iterations = scale_contract["iterations"]
+        if (len(scales) != 3 or any(item is None for item in scales)
+                or [int(item.group(1)) for item in scales] != expected_iterations
+                or [item.group(3) for item in scales] != expected_checksums):
+            raise ValueError("entry16 counter-scale records differ from the fixed contract")
+        cycles = [int(item.group(2)) for item in scales]
+        ratio2 = cycles[1] / cycles[0] if cycles[0] else 0.0
+        ratio4 = cycles[2] / cycles[0] if cycles[0] else 0.0
+        summary_pattern = re.compile(
+            r"^COUNTER_SCALE_SUMMARY\|ratio2=([0-9]+\.[0-9]{6})"
+            r"\|ratio4=([0-9]+\.[0-9]{6})\|status=(pass|fail)$")
+        summaries = [summary_pattern.fullmatch(line) for line in lines
+                     if line.startswith("COUNTER_SCALE_SUMMARY|")]
+        if len(summaries) != 1 or summaries[0] is None:
+            raise ValueError("entry16 counter-scale summary is missing or malformed")
+        summary = summaries[0]
+        if (abs(float(summary.group(1)) - ratio2) > 1e-5
+                or abs(float(summary.group(2)) - ratio4) > 1e-5):
+            raise ValueError("entry16 counter-scale ratios disagree with raw cycles")
+        scale_pass = (all(value > 0 for value in cycles)
+                      and scale_contract["ratio2_min"] <= ratio2 <= scale_contract["ratio2_max"]
+                      and scale_contract["ratio4_min"] <= ratio4 <= scale_contract["ratio4_max"])
+        if (summary.group(3) == "pass") != scale_pass:
+            raise ValueError("entry16 counter-scale status disagrees with raw cycles")
+        gate_lines = [line for line in lines if line.startswith("COUNTER_GATE|")]
+        expected_gate = ("COUNTER_GATE|pass|timing=enabled" if scale_pass
+                         else "COUNTER_GATE|fail|timing=not-run")
+        if gate_lines != [expected_gate]:
+            raise ValueError("entry16 counter timing gate is missing or inconsistent")
+        without_gate = [line for line in lines if not line.startswith((
+            "COUNTER_SCALE|", "COUNTER_SCALE_SUMMARY|", "COUNTER_GATE|"))]
+        prefix = _expected_prefix(manifest)
+        if tuple(without_gate[:len(prefix) - (0 if scale_pass else 1)]) != \
+                prefix[:len(prefix) - (0 if scale_pass else 1)]:
+            raise ValueError("entry16 fixed correctness prefix differs from contract")
+        if not scale_pass:
+            if len(without_gate) != len(prefix) - 1:
+                raise ValueError("failed counter gate must suppress all timing rows")
+            return {"status": "correctness-only-counter-scale-failed",
+                    "timing_valid": False, "hardware_cycle_semantics_verified": False,
+                    "counter_scale": {"iterations": expected_iterations,
+                                      "cycles": cycles, "ratio2": ratio2,
+                                      "ratio4": ratio4, "status": "fail"},
+                    "rows": [], "row_count": 0, "correctness_passed": True,
+                    "output_lines": lines}
+        text = "\n".join(without_gate) + "\n"
     if manifest["workload_id"] == "s114-bounded-cycle-v1":
         return _validate_s114_bounded_stdout(text, manifest)
     if manifest["workload_id"] == "s114-sequence-isolation-v1":
@@ -529,7 +589,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         expected_order = [(measurement["case_name"], n, trial, trial & 1)
                           for n in measurement["trip_counts"] for trial in range(trials)]
     else:
-        expected_order = [(kernel, None, trial, None)
+        expected_order = [(kernel, None, trial,
+                           trial & 1 if measurement.get("alternating_trial_order") else None)
                           for trial in range(trials)
                           for kernel in measurement.get("kernels", REDUCTION_KERNELS)]
     if len(rows) != len(expected_order):

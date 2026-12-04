@@ -1,0 +1,80 @@
+{
+  "schema": "saturn-local-kernel-validation-v1",
+  "workload_id": "direct-strided-entry16-eval-v1",
+  "contract_sha256": "164e486a5fe0c841dc06b506480b99c83a7ec4e1a73ad66d2a865f6366d27547",
+  "private_bundle_path": "/scratch/trazzaque/Corey/direct-strided-entry16-eval-v1-20261204/bundle",
+  "bundle_members": {
+    "manifest.json": "164e486a5fe0c841dc06b506480b99c83a7ec4e1a73ad66d2a865f6366d27547",
+    "programs/parent": "36199c590a5b04bb54d9fc6fb75840700f007a71c984ae029c0643c976ef5fa7",
+    "programs/entry8": "53e4e026b4c967726a24deb9d048742e6676d31f6ace4cdffef4d65ea1dc62b5",
+    "programs/entry16": "08ac9e9e8d3581808d003d16db04f61db6f6c199c60e3c1866812aad96143f04"
+  },
+  "source": {
+    "bench_sha256": "65ee94dc690236cb0c0f3866760859fa6717ec64d536822877d80d2d64ea81b9",
+    "kernels_sha256": "ed64f739dad9a8820e76f9b2f846f440651e9d40ea3be2a012f7c41722c1647e",
+    "compiler_version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "compiler_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a + direct-strided entry patch",
+    "compiler_driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88"
+  },
+  "qemu": {
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "architectures": {
+      "128": {
+        "cpu": "rv64,v=true,vlen=128,elen=64,vext_spec=v1.0",
+        "roles": {
+          "parent": {
+            "stdout_sha256": "f3da1556b5da0ef41215e8be9317363faeb188266cb9c7397598afb315533c4e",
+            "correctness_passed": true,
+            "counter_scale_status": "fail",
+            "timing_rows": 0
+          },
+          "entry8": {
+            "stdout_sha256": "a8efea201ee60f96b989bdce384eec4194d640337e939bbc4a5a11b641b66bf1",
+            "correctness_passed": true,
+            "counter_scale_status": "fail",
+            "timing_rows": 0
+          },
+          "entry16": {
+            "stdout_sha256": "89cc5d85ecd6a0786a1653c024718d652a8d5b57f23c70da5cc3a3240b2aac68",
+            "correctness_passed": true,
+            "counter_scale_status": "fail",
+            "timing_rows": 0
+          }
+        },
+        "counter_scale_is_performance_evidence": false
+      },
+      "256": {
+        "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+        "roles": {
+          "parent": {
+            "stdout_sha256": "296d29e88693f8234b0e071717c9ee851f5de643081e40bfdcca01fd9e2ddac3",
+            "correctness_passed": true,
+            "counter_scale_status": "fail",
+            "timing_rows": 0
+          },
+          "entry8": {
+            "stdout_sha256": "9532689f8fae8c80d41b0b34b7e2134eb99a117568f94db076ab504862cb3ee5",
+            "correctness_passed": true,
+            "counter_scale_status": "fail",
+            "timing_rows": 0
+          },
+          "entry16": {
+            "stdout_sha256": "dab3cfbd5c379be093660d25b4cccea2030ac991a7f6880e222ca23223461f0f",
+            "correctness_passed": true,
+            "counter_scale_status": "fail",
+            "timing_rows": 0
+          }
+        },
+        "counter_scale_is_performance_evidence": false
+      }
+    }
+  },
+  "hardware": {
+    "stage_created": false,
+    "image_created": false,
+    "dispatch_occurred": false,
+    "target_cycles": null,
+    "status": "local-correctness-only; QEMU counter gate fails as expected"
+  }
+}

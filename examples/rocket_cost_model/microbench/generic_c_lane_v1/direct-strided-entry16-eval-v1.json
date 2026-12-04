@@ -1,0 +1,237 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "direct-strided-entry16-eval-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "bench_sha256": "65ee94dc690236cb0c0f3866760859fa6717ec64d536822877d80d2d64ea81b9",
+    "kernels_sha256": "ed64f739dad9a8820e76f9b2f846f440651e9d40ea3be2a012f7c41722c1647e",
+    "cost_patch_sha256": "8fe6217c73b44bfb202074221cbb302432e0e30cdfdf723d550803b1d6d3b498",
+    "purpose": "Bounded matched entry8-versus-entry16 test at N=24/32/48 with a pre-timing 1x/2x/4x target rdcycle scale gate; entry0 is the structural parent control."
+  },
+  "compiler": {
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a + direct-strided entry patch",
+    "driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "linker_sha256": "04f180be0e3ca2a9f68689a84379fb1fd6e475ce49f53b045349c4cc9711e1e9",
+    "assembler_sha256": "b63515f7536c606e10a059a3698a4669b1d4e629396cc0725860bdfd21f18a97",
+    "runtime_files": {
+      "crtbeginT.o": "3c306360e45cc6b132717b4f5b044720f237a63d1f979b0e6aeb1295598158e6",
+      "crtend.o": "b6f363c9c727341d209b013adc69257d8a4fd2ba80332a6c98c93f99a6705586",
+      "libgcc.a": "603adfe77214f9bb2dc6389555a7e10add565fa5f21d07fd0b5d8e0510666efc",
+      "libgcc_eh.a": "c49ff2f5e5ca80611af754914dce595e3cae1c91f031d3dfcfb4a866c786125e"
+    },
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d"
+    ],
+    "bench_flags": [
+      "-march=rv64gc",
+      "-mtune=rocket",
+      "-fno-tree-vectorize",
+      "-fno-tree-slp-vectorize",
+      "-fno-tree-loop-distribute-patterns"
+    ],
+    "link_flags": [
+      "-march=rv64gcv_zvbb",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "profiles": {
+      "scalar": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ],
+      "parent": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=0"
+      ],
+      "entry8": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=8"
+      ],
+      "entry16": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=16"
+      ]
+    },
+    "stock_alias": {
+      "matches": "parent",
+      "elf_sha256": "36199c590a5b04bb54d9fc6fb75840700f007a71c984ae029c0643c976ef5fa7",
+      "included_as_separate_role": false
+    }
+  },
+  "qemu_validation": {
+    "version": "QEMU 8.2.2",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen={128,256},elen=64,vext_spec=v1.0",
+    "passed_variants": [
+      "parent",
+      "entry8",
+      "entry16"
+    ],
+    "performance_data": false,
+    "target_counter_scale_gate_expected_to_fail_under_qemu": true,
+    "rows_per_variant_if_target_gate_passes": 30,
+    "tested_vlen_bits": [
+      128,
+      256
+    ],
+    "qemu_stdout_sha256_by_vlen": {
+      "128": {
+        "parent": "f3da1556b5da0ef41215e8be9317363faeb188266cb9c7397598afb315533c4e",
+        "entry8": "a8efea201ee60f96b989bdce384eec4194d640337e939bbc4a5a11b641b66bf1",
+        "entry16": "89cc5d85ecd6a0786a1653c024718d652a8d5b57f23c70da5cc3a3240b2aac68"
+      },
+      "256": {
+        "parent": "296d29e88693f8234b0e071717c9ee851f5de643081e40bfdcca01fd9e2ddac3",
+        "entry8": "9532689f8fae8c80d41b0b34b7e2134eb99a117568f94db076ab504862cb3ee5",
+        "entry16": "dab3cfbd5c379be093660d25b4cccea2030ac991a7f6880e222ca23223461f0f"
+      }
+    },
+    "all_roles_correct_at_each_vlen": true,
+    "all_counter_scale_gates_fail_without_rows": true,
+    "passed_vlen_bits": [
+      128,
+      256
+    ],
+    "correctness_passed_for_all_variants_at_all_vlens": true,
+    "counter_scale_gate": {
+      "all_variants_failed": true,
+      "timing_rows_emitted": 0,
+      "interpretation": "QEMU rdcycle is not performance evidence; failure correctly suppresses timing."
+    }
+  },
+  "measurement": {
+    "protocol": "direct-strided-entry16-eval-v1",
+    "kernels": [
+      "direct_store_n24",
+      "direct_store_n32",
+      "direct_store_n48",
+      "rw176_n24",
+      "rw176_n32",
+      "rw176_n48"
+    ],
+    "calls_per_sample": 128,
+    "trials_per_kernel": 5,
+    "counter": "rdcycle",
+    "alternating_trial_order": true,
+    "ordered_boundary": "fence iorw,iorw before and after cycle reads; scale-loop result is consumed and stored before stop read; timed kernel return accumulation is compiler-barriered before stop read; full touched/untouched oracle after every treatment sample",
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "hardware_cycle_semantics_verified": false,
+    "counter_scale": {
+      "iterations": [
+        8192,
+        16384,
+        32768
+      ],
+      "expected_checksums": [
+        "1618265a55efddef",
+        "7599b9cb9633edef",
+        "cdc3a02972bc0def"
+      ],
+      "ratio2_min": 1.7,
+      "ratio2_max": 2.3,
+      "ratio4_min": 3.4,
+      "ratio4_max": 4.6
+    },
+    "csv_columns": [
+      "kernel",
+      "trial",
+      "order",
+      "repetitions",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles",
+      "raw_cycles_per_call",
+      "control_cycles_per_call",
+      "adjusted_cycles_per_call"
+    ]
+  },
+  "correctness": {
+    "prefix_lines": [
+      "SATURN_DIRECT_STRIDED_ENTRY16_EVAL|phase=main-entry",
+      "SATURN_DIRECT_STRIDED_ENTRY16_EVAL|case=direct_store_n24|status=pass",
+      "SATURN_DIRECT_STRIDED_ENTRY16_EVAL|case=direct_store_n32|status=pass",
+      "SATURN_DIRECT_STRIDED_ENTRY16_EVAL|case=direct_store_n48|status=pass",
+      "SATURN_DIRECT_STRIDED_ENTRY16_EVAL|case=rw176_n24|status=pass",
+      "SATURN_DIRECT_STRIDED_ENTRY16_EVAL|case=rw176_n32|status=pass",
+      "SATURN_DIRECT_STRIDED_ENTRY16_EVAL|case=rw176_n48|status=pass",
+      "SATURN_DIRECT_STRIDED_ENTRY16_EVAL|result=complete|failed_cases=0",
+      "# direct-strided-entry16-eval-v1,calls=128,trials=5,ordered-fence=iorw",
+      "kernel,trial,order,repetitions,raw_cycles,control_cycles,adjusted_cycles,raw_cycles_per_call,control_cycles_per_call,adjusted_cycles_per_call"
+    ],
+    "exit_status": 0,
+    "case_names": [
+      "direct_store_n24",
+      "direct_store_n32",
+      "direct_store_n48",
+      "rw176_n24",
+      "rw176_n32",
+      "rw176_n48"
+    ],
+    "oracle": "Each case checks return accumulation across 128 calls and every touched/untouched destination word. If the target counter scaling gate fails, the same correctness oracle runs but the benchmark emits no timing rows."
+  },
+  "variants": {
+    "parent": {
+      "path": "programs/parent",
+      "elf_sha256": "36199c590a5b04bb54d9fc6fb75840700f007a71c984ae029c0643c976ef5fa7",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=0"
+      ]
+    },
+    "entry8": {
+      "path": "programs/entry8",
+      "elf_sha256": "53e4e026b4c967726a24deb9d048742e6676d31f6ace4cdffef4d65ea1dc62b5",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=8"
+      ]
+    },
+    "entry16": {
+      "path": "programs/entry16",
+      "elf_sha256": "08ac9e9e8d3581808d003d16db04f61db6f6c199c60e3c1866812aad96143f04",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=16"
+      ]
+    }
+  }
+}
