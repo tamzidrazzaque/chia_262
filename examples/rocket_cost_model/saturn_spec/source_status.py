@@ -84,6 +84,8 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # s114-bounded worker2 sample001 completed with cross-role oracle failure;
     # preserve its exact descriptor for source checks, never retry.
     "saturn-generic-c-22b649a939e797a150548900",
+    # s114-tail-sweep-v3 completed correctness-only with no timing rows.
+    "saturn-generic-c-cc26638b9c5e3cadf01ed4ad",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

@@ -15,7 +15,9 @@ The completed s114-tail-sweep-v3 result is correctness-only: all eight
 explicit-RVV cases passed and the guest shut down cleanly, but it emitted zero
 target timing rows. Its report correctly marks target-cycle semantics
 unverified and performance claims disallowed. This result does not explain the
-earlier GCC-generated s114 mismatch or TSVC timeout.
+earlier GCC-generated s114 mismatch or TSVC timeout. Its exact FireMarshal
+descriptor `saturn-generic-c-cc26638b9c5e3cadf01ed4ad` is now retained by the
+shared source-status helper for this reason; this is not permission to rerun it.
 
 The manager is reachable. A fresh read-only scan at 09:56 UTC found no
 FireSim, `runworkload`, `infrasetup`, or marshal task and 67 GB free on its root
