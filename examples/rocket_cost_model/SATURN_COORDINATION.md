@@ -1,20 +1,30 @@
 # Saturn cost-model coordination
 
-### Live execution checkpoint (Dec 4, 2026, 00:30 UTC)
+### Live execution checkpoint (Dec 4, 2026, 00:40 UTC)
 
 Canonical worktree is `/tmp/saturn-canonical`, branch
-`codex/saturn-cost-model-implementation`, based on pushed commit `b5698ff10`.
-The new bounded s114 implementation and its first hardware result are local,
-not yet committed. It passes the focused 48-test generic-C adapter suite.
+`codex/saturn-cost-model-implementation`, at pushed commit `312afa494`. The bounded s114 implementation, its first
+hardware correctness failure, and the 48-test generic-C adapter validation
+are committed and pushed.
 
 - **Timeout diagnosis:** Old TSVC s114/s2102 multi-hour runs still have no
-  guest-loop evidence; their root cause is unresolved. The bounded s114-shaped
+  guest-loop evidence; their root cause is unresolved. Exact contract review
+  shows `TSVC_ITERATIONS=10`, not the default 100,000: s114 executes one
+  triangular sweep (32,640 updates per selected function); s2102 executes 100
+  256x256 sweeps (6.55M cell stores). This rules out an accidental huge-repeat
+  build, but does not establish why the old guests stalled. Old s114 sample003
+  printed `ROLE_BEGIN` before exec and slept 60 guest seconds before its first
+  `/proc` CPU tick; none was captured within the 900s host budget. A separate
+  bounded s114-shaped C probe
   C probe is a distinct executable/stage, not a retry. It booted, reported
   role-bound main-entry/counter/case markers over UART, completed all 15 cases
   for each of four roles, and shut down in about 177 seconds manager time
   (~100 seconds FireSim simulation time). Thus this generic-C path can execute
   bounded work promptly; it does not explain the old TSVC guest-stage timeout.
-  Simulator heartbeat alone was not used to infer this progress.
+  Its time ratio also contradicts using the earlier coarse ~170:1 estimate as a
+  general slowdown factor. See the bounded timeout analysis for the exact
+  workload loop counts and evidence limits. Simulator heartbeat alone was not
+  used to infer progress.
 - **Correctness result:** Scalar and Saturn request3/issue4 roles match the
   checksum oracle on N=16/32/64. Stock vector output differs from scalar on
   all three sizes and varies across trials. Saturn request3/issue3 matches at
@@ -45,10 +55,16 @@ not yet committed. It passes the focused 48-test generic-C adapter suite.
   wrapper; the deviation and unchanged protected hashes must be retained in
   the result notes and corrected in the next run path. No retry is authorized
   or planned for this stage.
-- **Next:** Preserve the failed-correctness result; have independent reviewers
-  inspect the source/assembly correlation; then choose a different short,
-  correctness-ready mechanism for target performance. Keep old TSVC s114 and
-  s2102 consumed stages closed. Before any dispatch, refresh formal preflight
+- **Review status:** Two independent reviewer follow-ups could not inspect
+  files because the code-mode host executable is missing. The coordinator
+  inspected exact source, manifests, runner script and assembly; no root cause
+  for either timeout or the vector output mismatch is established.
+- **Next:** Keep old TSVC s114 and s2102 stages closed. Choose a different
+  short, correctness-ready mechanism for target performance while retaining
+  this correctness failure as CHIA feedback. If exact TSVC progress diagnosis
+  is still needed, use a new scalar-only stage with the exact scalar ELF and
+  one-second guest CPU-tick markers; no performance timing. Before any
+  dispatch, refresh formal preflight
   for the selected worker and use the reviewed guarded build/dispatch path.
   Continue CHIA follow-up with this negative result explicitly distinguished
   from a performance outcome.
