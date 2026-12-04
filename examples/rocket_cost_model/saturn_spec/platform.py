@@ -21,7 +21,7 @@ ARTIFACTS = {'driver', 'driver_bundle', 'base_rootfs', 'base_bootbinary', 'linux
 SPEC_WORKLOAD_ALLOWLIST = Path(__file__).with_name('spec_workload_allowlist.json')
 SPEC_WORKLOAD_ALLOWLIST_SHA256 = 'f38f73a79ea6ce7027cc4444ede6a9c835f7b7122047598f1e1cbedc53619759'
 APPLICATION_STAGE_ALLOWLIST = Path(__file__).with_name('application_stage_allowlist_20261204.json')
-APPLICATION_STAGE_ALLOWLIST_SHA256 = 'b8f482adcb5448cabbb889cfb0d7e037df9ad9e4bf5a76fb154f22bd6950a105'
+APPLICATION_STAGE_ALLOWLIST_SHA256 = '8aa559fd80f87365534d99ef2fd2f39af0d78d8ad2b5a86cf75b34a9cd7c95cc'
 
 
 def _spec_workload_names():

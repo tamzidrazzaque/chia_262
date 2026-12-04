@@ -1,5 +1,31 @@
 # Saturn cost-model coordination
 
+### Root-bound SPEC stage checkpoint (Dec 4, 2026, 10:36 UTC)
+
+The staging mismatch is fixed in `426e5c0d8`: the SPEC stage generator now
+binds its copied native FireSim adapter to the platform lock's exact isolated
+FireSim root. The accepted manager adapter remains byte-identical. A fresh
+root-bound stage set was created separately from the original six plans at
+`application-evaluation-20261204-rootbound-r2`; all six passed
+`verify_stage()`, retain the exact previously validated test bundles and
+cycle-wrapper hash, and point to the worker-specific isolated roots. Their
+exact plan/image/manifest/ELF bindings are in the pending application-stage
+allowlist update. No descriptor has been installed, no guest image built, and
+no worker task dispatched.
+
+The earlier `application-evaluation-20261204` stage set is preserved but
+must not be installed or run because its adapter targets the shared FireSim
+checkout. The fresh read-only preflights still show both workers idle; refresh
+before any task. Protected trigger hashes match and `make -q` returned 0.
+Local `py_compile`, `git diff --check`, and direct root-rewrite sanity checks
+passed. `pytest` is unavailable in this shell, so the SPEC lane suite could
+not be run here. The exact six new IDs are now pinned in
+`application_stage_allowlist_20261204.json`; next push that allowlist/digest
+update, transfer the verifier to the manager, verify all six new plans again,
+then install/build only the two stock pilot images under their pinned roots.
+Stop if FireMarshal requests a base/trigger rebuild or the adapter resolves to
+any other FireSim root.
+
 ### Application staging correction (Dec 4, 2026, 10:28 UTC)
 
 The first exact-readiness review caught a source-root mismatch before any

@@ -1,12 +1,23 @@
 {
   "schema": "saturn-spec-application-stage-allowlist-v1",
-  "source_revision": "4ce0bbcab581038a6bfe50a48f849a9fd45f0ff0",
+  "source_revision": "426e5c0d8",
   "cycle_protocol": "riscv-rdcycle-process-v1",
   "entries": [
     {
-      "workload_id": "saturn-spec-0e0b4ca35c696bf34791ab5c",
-      "image_id": "0e0b4ca35c696bf34791ab5c1fcfff9a70a8523fcf76aed262d1bdf114b01671",
-      "plan_sha256": "52e56d33980b46d48ae95149b43f9ef348f87e211ba698f403f350fd48e7c962",
+      "workload_id": "saturn-spec-06de25dbcb2f6768e525b32d",
+      "image_id": "06de25dbcb2f6768e525b32d5d7d0f87c8f74c6746dd1f00d0ab9402080b6dbe",
+      "plan_sha256": "af0b199400721152c52e20d5aac99b92423de24a309e2b7d25452f887e6313fa",
+      "manifest_sha256": "bd36bd7f34c7bbaea39522a26984afb4fc43ae0dd0e7825ab3269c89195385b1",
+      "elf_sha256": "479aec53e1de208e0ca5fa90de75ab4d9d11e499d1a367f42fe3ac87d207e9ec",
+      "application": "nab",
+      "benchmark": "644.nab_s",
+      "compiler_role": "2-generic-vector",
+      "worker_label": "worker2"
+    },
+    {
+      "workload_id": "saturn-spec-128cf32ba73eca765a95f092",
+      "image_id": "128cf32ba73eca765a95f092d0657158d1b6c2a2b91a2ecef7056e59eaf62a02",
+      "plan_sha256": "25d3b96e1f9291a714299dfdf33261ef6a52b75ac431379bebe23467bdf9a3ef",
       "manifest_sha256": "aaa118ccc3e85dfefdc5fa0e441adffb08661a2f5f9b9acb6aa6173456aa0e83",
       "elf_sha256": "8100891a988bf2ea1d5788c1953dd1ccea95604c1d39e8e7e814de216a50b9ad",
       "application": "mcf",
@@ -15,9 +26,9 @@
       "worker_label": "worker1"
     },
     {
-      "workload_id": "saturn-spec-2a8f77482dde3b54300ab496",
-      "image_id": "2a8f77482dde3b54300ab496b24b849c803da7273c44e5931474516055cb043e",
-      "plan_sha256": "8565e737976dae581fde72025e21916e4d627dc5007d7e9470dd0c749e24ed3c",
+      "workload_id": "saturn-spec-51fc3e40c6efeac4bc004246",
+      "image_id": "51fc3e40c6efeac4bc004246227af64a906fbdac800d97e983a9382c25737339",
+      "plan_sha256": "103ba89b24149c13f37a2ae83cc9e101f447d38ae24141fab35dfa744a350ff3",
       "manifest_sha256": "f5ef6524a00c786f2cddb12e6d7e9222009d0e1077df1889598aa41891218551",
       "elf_sha256": "6cf35aa00a1b27975c274be1d87ed5e7ad4ae77dd8175164e82e3720485cf360",
       "application": "nab",
@@ -26,31 +37,9 @@
       "worker_label": "worker2"
     },
     {
-      "workload_id": "saturn-spec-35e3aa2764ae083c4ce437f0",
-      "image_id": "35e3aa2764ae083c4ce437f0119528e1e5c4fc41b900df9506c831d099e7d9e9",
-      "plan_sha256": "1f10c1d6b39bd994008e1dcc77ed8f97d91a7679e98e262508d2763344c82dba",
-      "manifest_sha256": "a87e310c54cfbee5b622886ff854ee70c71a498d9607956f59ed61354f6157c4",
-      "elf_sha256": "f87547612516b4c3d451175fa61c9a473fe7b88d3ed4a712d117235a7e9a4ae0",
-      "application": "mcf",
-      "benchmark": "605.mcf_s",
-      "compiler_role": "3-saturn-aware",
-      "worker_label": "worker1"
-    },
-    {
-      "workload_id": "saturn-spec-9a2280df6faaaf8544942e60",
-      "image_id": "9a2280df6faaaf8544942e60f3430155d8773283d41f2afd5f7aa6d7c7e17b6a",
-      "plan_sha256": "b699786cf839d4f30f550c010571f48d649e3b9515a205c71be2d7467651ec54",
-      "manifest_sha256": "dfa51d2e40c1f415d5d0c302c884f069a3b561f2923e6f01c713b8bc9254c56f",
-      "elf_sha256": "2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e",
-      "application": "mcf",
-      "benchmark": "605.mcf_s",
-      "compiler_role": "2-generic-vector",
-      "worker_label": "worker1"
-    },
-    {
-      "workload_id": "saturn-spec-d6649ddf70e75f179817021a",
-      "image_id": "d6649ddf70e75f179817021abf9a1979bf0e5ce018a42a54ee3d50f0a92fcabe",
-      "plan_sha256": "00e0a3ef5298838e5940325010c72623659cf73ef4a441e8a6fd45c41c58ca37",
+      "workload_id": "saturn-spec-6fc63af0bf87f4d522481b3b",
+      "image_id": "6fc63af0bf87f4d522481b3bd677133f38d5a1b3f89f9deeec8c29c920027104",
+      "plan_sha256": "04cd4ab6b67d821e099b4a378d985da2f6b8a68b4a36a0af7be2c172d547804b",
       "manifest_sha256": "6ac615ed332b5f388758ab747227140611c74f81707e6c0e316720d205a8a566",
       "elf_sha256": "9dcd75b5ba279731e997fc5f330828d63bf603b4cb0df4c915c031268e5ff587",
       "application": "nab",
@@ -59,15 +48,26 @@
       "worker_label": "worker2"
     },
     {
-      "workload_id": "saturn-spec-f6d85df931fe1cf306f6842d",
-      "image_id": "f6d85df931fe1cf306f6842d05a80c699a0e248235a3feab076b2a2a68259fe9",
-      "plan_sha256": "c247ae23a641fcf4aae7dad5e71de7c89cf5517ffced057bda6faf53edfb11ec",
-      "manifest_sha256": "bd36bd7f34c7bbaea39522a26984afb4fc43ae0dd0e7825ab3269c89195385b1",
-      "elf_sha256": "479aec53e1de208e0ca5fa90de75ab4d9d11e499d1a367f42fe3ac87d207e9ec",
-      "application": "nab",
-      "benchmark": "644.nab_s",
+      "workload_id": "saturn-spec-82701a81e1c9cdb55d810501",
+      "image_id": "82701a81e1c9cdb55d810501cc1926f2c1d03dcafb0f3322ab03a74bebfce87a",
+      "plan_sha256": "36bfe0036e40493b4ac2ada3e5233a37be51003f855c64556c7f085da431769c",
+      "manifest_sha256": "a87e310c54cfbee5b622886ff854ee70c71a498d9607956f59ed61354f6157c4",
+      "elf_sha256": "f87547612516b4c3d451175fa61c9a473fe7b88d3ed4a712d117235a7e9a4ae0",
+      "application": "mcf",
+      "benchmark": "605.mcf_s",
+      "compiler_role": "3-saturn-aware",
+      "worker_label": "worker1"
+    },
+    {
+      "workload_id": "saturn-spec-d431a56c00e0627a0bce9e18",
+      "image_id": "d431a56c00e0627a0bce9e183a10e62f384d36fd974953825e1c9f9fe16fa254",
+      "plan_sha256": "364f3d06a630f8d6de6b8bad4576bf806e7951bdc1c2a378794423a64ed3ceea",
+      "manifest_sha256": "dfa51d2e40c1f415d5d0c302c884f069a3b561f2923e6f01c713b8bc9254c56f",
+      "elf_sha256": "2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e",
+      "application": "mcf",
+      "benchmark": "605.mcf_s",
       "compiler_role": "2-generic-vector",
-      "worker_label": "worker2"
+      "worker_label": "worker1"
     }
   ]
 }
