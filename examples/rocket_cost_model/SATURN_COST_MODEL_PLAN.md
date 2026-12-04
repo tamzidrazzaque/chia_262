@@ -3,6 +3,30 @@
 Status: updated December 4, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### Application evaluation and admission gate (Dec 4, 2026)
+
+The next evaluation should use the already correctness-validated MCF and NAB
+SPEC test bundles. Compare stock GCC, Saturn parent, and the historical
+numerical-only candidate with identical official inputs, ISA/ABI, flags, image,
+and process-cycle wrapper. The integrated V2 candidate is byte-identical to
+the Saturn parent on both test ELFs; record this alias and skip a duplicate
+hardware run. Keep scalar correctness as an oracle, not a substitute for the
+stock vector baseline.
+
+Target data is not yet available. The current `rdcycle` wrapper includes
+process launch, the unchanged benchmark invocation, OS scheduling, and exit
+handling. First results are workload-invocation-cycle evidence and remain
+exploratory until counter scaling, outstanding-work completion, and
+independent-boot repeatability are checked. Report raw samples, correctness,
+excluded attempts, and whole-boot/simulation counters separately.
+
+The manager source trees contain exact retained generic-C descriptor/README
+pairs. Share their existing bounded exact-ID source-status list with the SPEC
+preflight and stage verifier; do not relax path patterns or accept arbitrary
+untracked files. Use each worker's existing isolated pinned FireSim root and
+fresh source-bound preflight. Never stage or dispatch through the shared tree
+while its untracked source status is unresolved.
+
 Standing research and engineering guidance: [`SATURN_RESEARCH_CHARTER.md`](SATURN_RESEARCH_CHARTER.md).
 Read it when resuming this roadmap, including after context compaction. This
 file remains the technical roadmap; live ownership, worker state and immediate

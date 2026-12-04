@@ -29,6 +29,10 @@ import yaml
 
 from examples.rocket_cost_model.saturn_spec.bundle import AGFI, DRIVER_SHA, read_json
 from examples.rocket_cost_model.saturn_spec.platform import REMOTE_CHECK, SDK, verify_platform
+from examples.rocket_cost_model.saturn_spec.source_status import (
+    RETAINED_GENERIC_WORKLOAD, RETAINED_CONSUMED_GENERIC_STAGE_IDS,
+    TSVC_RETRY_PRIOR_STAGE_IDS, TSVC_ACTIVE_STAGE_IDS,
+)
 from examples.rocket_cost_model.rvv_gate.validate import validate as validate_probe
 
 
@@ -58,103 +62,8 @@ MANIFEST_PATHS = {
 }
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
-# Prior generic-C staging descriptors remain in the manager's generated
-# FireMarshal workload directory. Admit only these exact IDs alongside the
-# current stage; do not broaden source-status checks to arbitrary names.
-RETAINED_GENERIC_WORKLOAD = "saturn-generic-c-cb34220b7c28cc2da0fd893c"
-# Exact generated descriptors from consumed or superseded generic-C stages.
-# This list permits only their descriptor and README during source-status
-# checks; it does not authorize rebuilding or retrying any listed stage.
-RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
-    "saturn-generic-c-9741dba80fa4fdfcdbbeca50",
-    # Arithmetic boundary guest panicked before its workload launch; no timing.
-    "saturn-generic-c-5f675ed8800c27c3e965e14e",
-    # Prior stride-176 partial aggregate; scalar rows passed, vector roles failed.
-    "saturn-generic-c-91817da2a7e5c6fca5ba6d56",
-    # Superseded isolated-root smoke descriptor; never dispatch it.
-    "saturn-generic-c-5d058af58fd5fb4d803d8d07",
-    # Consumed DIV/REM v2 worker1 attempt; guest panicked before workload.
-    "saturn-generic-c-8683e46b79d8082b76edc1a6",
-    # Consumed DIV/REM v2 worker2 attempt; preserve evidence, never retry.
-    "saturn-generic-c-807dc455f3013da5f0877579",
-    # Historical generated descriptor retained only to permit strict source audit.
-    "saturn-generic-c-7e6b0f440c39a6208ee4a8d0",
-    # Completed, single-role smoke; retain its result but do not rerun this ID.
-    "saturn-generic-c-547734ff66c56414eef017f8",
-    # Completed DIV/REM hardware sample; preserve its installed descriptor for
-    # source-status verification only, never as permission to retry the task.
-    "saturn-generic-c-b9264b47f13dd6f61a9f8f00",
-    # Preserved VLS sample-002 boot panic; source-status retention only.
-    "saturn-generic-c-41c2bd930941bbe1db87e39f",
-    # Completed DIV/REM v2 worker2 sample-003; retention only, never retry.
-    "saturn-generic-c-cebc5beb6320ca6aaa1a6547",
-    # Completed TraceRV transport smoke (trace contract failed); source-status
-    # retention only, never permission to reuse its stage or dispatch again.
-    "saturn-generic-c-2b6e21c4a28fc84a30102c2d",
-    # Direct-strided pilot sample 001 panicked before runner entry on worker2;
-    # source-status retention only, never permission to reuse or retry it.
-    "saturn-generic-c-ea03ea63c82b9723586aa870",
-    # Direct-strided worker1 sample001 and worker2 sample002 completed; retain
-    # only their exact descriptors so fresh stages pass strict source audit.
-    "saturn-generic-c-cbc7f977ff2ccc75dbc92a13",
-    "saturn-generic-c-85dae049f225a52b9dcecee5",
-    # s31111 sample 001 reached S99run but timed out without workload rows;
-    # retain the exact descriptor for source-status verification only.
-    "saturn-generic-c-056e8a376589f9758de2aa6b",
-    # s114 sample 002 timed out in S99run without workload rows; retain only
-    # its exact descriptor for source-status verification, never retry it.
-    "saturn-generic-c-8ae1b947693c86065abfa095",
-    # s2102 sample 002 timed out in S99run without workload rows; retain only
-    # its exact descriptor for source-status verification, never retry it.
-    "saturn-generic-c-cbac8d4ce38bf3c276b99b37",
-    # s114 progress-diagnostic sample 003 reached the scalar role launch point,
-    # then was stopped by its bounded watchdog without workload rows. Retain
-    # its exact descriptor for source-status verification only.
-    "saturn-generic-c-b0f208cc2b9e89ec78df5576",
-    # Reduction-v2 worker1 sample 002 completed and was collected; retain its
-    # exact descriptor so future strict preflights accept the pinned source.
-    "saturn-generic-c-8bebdfa8a26d4a169c4bbf9a",
-    # Reduction-cycle-v2 worker1 guest panic during ext4 writeback; preserve
-    # this exact stage for source-status verification only.
-    "saturn-generic-c-78857345b9dcec862744ebfc",
-    # Reduction-cycle-v2 worker2 completed exploratory N=8 measurements;
-    # preserve this exact completed stage, never reuse it for another run.
-    "saturn-generic-c-fa4f492a78432a418de70fbb",
-    # Completed direct-strided generalization worker1 sample 001; retain only
-    # its descriptor/README for strict pinned-source checks, never reuse it.
-    "saturn-generic-c-c9cdea5aa0e9b320e3a07e25",
-    # Completed s114 explicit-sequence isolation worker2 sample 001; its
-    # correctness-only result is preserved, but the stage is consumed.
-    "saturn-generic-c-8329f51c622dea98d1a7a85a",
-    # Completed direct-strided-entry worker1 sample 001; preserve the exact
-    # descriptor for source-status validation only, never as retry permission.
-    "saturn-generic-c-1e3c71426ec7ae615d12a399",
-    # Completed s114 tail-sweep-v2 worker2 sample 001; source-status retention
-    # only. The new stride/tail intersection uses a fresh stage ID.
-    "saturn-generic-c-ff55ae150604d05b44131a90",
-    # Direct-strided-entry worker1 sample002 boot panic; receipt and UART are
-    # preserved under the exact sample path. Retention only, never retry.
-    "saturn-generic-c-aa53f0081401062ec37b07bd",
-    # s114-bounded worker2 sample001 completed with cross-role oracle failure;
-    # preserve its exact descriptor for source checks, never retry.
-    "saturn-generic-c-22b649a939e797a150548900",
-)
-TSVC_RETRY_PRIOR_STAGE_IDS = (
-    "saturn-generic-c-94bde4a9e22932a054a016be",
-    "saturn-generic-c-fcf973a8af3f06b85aef78c2",
-    # Exact stage retained after retry-02 failed before FireSim dispatch.
-    "saturn-generic-c-5db4ccb17fb7056291628f8c",
-    # Preserved s2102 sample-002 descriptor; infrasetup failed and the guest
-    # workload was never dispatched. Admit its source status without retrying it.
-    "saturn-generic-c-e17cd238679d890cb1772dae",
-)
-# Exact TSVC stages remain present in the shared FireSim source checkout while
-# other fixed generic-C contracts are staged. Keep these names admitted for
-# every generic workload; they do not authorize execution or alter their
-# consumed stage receipts.
-TSVC_ACTIVE_STAGE_IDS = (
-    "saturn-generic-c-c879884bcaefa91e5de3560c",
-)
+WORKLOAD_ROOT = "/root/saturn-generic-c"
+RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
 SIM_PASS = re.compile(r"\*\*\* PASSED \*\*\* after ([0-9]+) cycles")
 DIVREM_KERNELS = ("u32_div_single", "u32_rem_single", "u64_div_single", "u64_rem_single",
                   "u32_div_pair_independent", "u64_div_pair_independent",

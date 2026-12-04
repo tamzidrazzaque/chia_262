@@ -1,5 +1,47 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 4, 2026, 10:05 UTC)
+
+Canonical branch `codex/saturn-cost-model-implementation` is pushed through
+`cde1805de`; a follow-up source-status compatibility patch is in progress and
+has passed 87 focused tests. It moves the reviewed exact list of retained
+generic-C descriptor IDs into a shared module so SPEC admission can tolerate
+those same descriptor/README pairs while still rejecting arbitrary IDs and
+extra files. This is needed because the two isolated worker FireSim roots
+contain retained generic-C descriptors; the shared root has 502 untracked
+generic-C status lines and is unsuitable for a fresh stage.
+
+The completed s114-tail-sweep-v3 result is correctness-only: all eight
+explicit-RVV cases passed and the guest shut down cleanly, but it emitted zero
+target timing rows. Its report correctly marks target-cycle semantics
+unverified and performance claims disallowed. This result does not explain the
+earlier GCC-generated s114 mismatch or TSVC timeout.
+
+The manager is reachable. A fresh read-only scan at 09:56 UTC found no
+FireSim, `runworkload`, `infrasetup`, or marshal task and 67 GB free on its root
+filesystem. This is not worker admission: all historical preflights are stale.
+Worker 1 and worker 2 have separate pinned platform-lock files bound to
+isolated source roots; the shared root contains too many stale generic-C
+descriptors. Before any app stage, finish and push the shared exact-ID helper,
+transfer that reviewed verifier into an isolated manager package, and obtain
+fresh preflight against each worker lock.
+
+MCF and NAB test bundles are ready privately under
+`/scratch/trazzaque/Corey/spec-app-v2-20261204/application-bundles/`. Their
+official SPEC `runcpu` test validation and exact output hashes are recorded in
+[`spec-test-local-screen-20261204.json`](hardware_review/application-evaluation/spec-test-local-screen-20261204.json).
+Stock, Saturn parent, and numerical-only roles are distinct; integrated V2
+ELFs are byte-identical to the parent and should not consume hardware runs.
+The target wrapper measures process-invocation cycles, including launch and
+exit overhead. Use the same frozen inputs and cycle wrapper for roles, capture
+raw values and clean-shutdown receipts, and label any initial rankings
+exploratory until counter semantics and scaling controls are validated.
+
+Home remains full; do all builds, copies, and receipts under scratch. Two
+requested reviewer agents remain unable to execute because the code-mode host
+is missing. Their bounded independent checks and limitations are recorded in
+the conversation; no file or worker changes came from those attempts.
+
 ### Live research checkpoint (Dec 4, 2026, 09:52 UTC)
 
 Canonical worktree `/tmp/saturn-canonical`, branch

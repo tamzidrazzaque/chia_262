@@ -7,6 +7,7 @@ import subprocess
 import time
 
 from .bundle import AGFI, DRIVER_SHA, QUINTUPLET, digest, read_json, sha
+from .source_status import retained_generic_workload_ids
 
 SDK = '80b34d3c25aff03353c0b4f2d304bb6067a5011d'
 RECORDS = {'saturn-driver-acceptance.json': '4da1edcc654b58822e470a2b952ff0e0c35b8923dcbacf3d00feac0c7f960f3a',
@@ -50,7 +51,11 @@ def validate_source_status(status, source, allowed_workload=None):
         raise ValueError('invalid admitted generic workload name')
     spec_workloads = _spec_workload_names() | {
         name for name in allowed_workloads if name.startswith('saturn-spec-')}
-    generic_workloads = {name for name in allowed_workloads if name.startswith('saturn-generic-c-')}
+    # Generic-C descriptors are retained by the common FireSim source roots.
+    # Admit only the exact reviewed descriptor/README paths; the current stage
+    # still has to be supplied explicitly by the caller.
+    generic_workloads = retained_generic_workload_ids() | {
+        name for name in allowed_workloads if name.startswith('saturn-generic-c-')}
     for line in status.splitlines():
         # Only the exact manager-observed SPEC generated IDs and exact current
         # stage IDs may contribute their descriptor and FireMarshal README.

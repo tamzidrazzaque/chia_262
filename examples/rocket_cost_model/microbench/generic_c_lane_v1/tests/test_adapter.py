@@ -219,6 +219,21 @@ class GenericCLaneTests(unittest.TestCase):
                                    "sims/firesim")
         validate_source_status("?? deploy/workloads/" + fresh_spec + ".json\n",
                                "sims/firesim", allowed_workload=fresh_spec)
+        # SPEC staging shares the pinned FireSim roots with retained generic-C
+        # descriptors. The common exact-ID retention list permits those files
+        # while the current SPEC stage remains an explicit admission.
+        retained_generic = adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS[0]
+        validate_source_status(
+            "?? deploy/workloads/" + retained_generic + ".json\n"
+            "?? deploy/workloads/" + retained_generic + "/README\n"
+            "?? deploy/workloads/" + fresh_spec + ".json\n"
+            "?? deploy/workloads/" + fresh_spec + "/README\n",
+            "sims/firesim", allowed_workload=fresh_spec)
+        with self.assertRaisesRegex(ValueError, "source pin/status"):
+            validate_source_status(
+                "?? deploy/workloads/" + retained_generic + "/unexpected.py\n"
+                "?? deploy/workloads/" + fresh_spec + ".json\n",
+                "sims/firesim", allowed_workload=fresh_spec)
         with self.assertRaisesRegex(ValueError, "invalid admitted generic"):
             validate_source_status("", "sims/firesim", allowed_workload="saturn-generic-c-test")
 
