@@ -47,34 +47,54 @@ ordinary C and has no explicit intrinsic reference. This is a genuinely
 scalar-only executable for this test. QEMU is correctness screening only; its
 cycle counts are not performance evidence.
 
-## FireSim status and concrete blocker
+## FireSim outcome and interpretation
 
-The workload is staged under the reviewed generic-C lane, and worker 1 passed
-fresh read-only preflight with the accepted AGFI and driver. No image or task
-was constructed or dispatched. Worker 2's isolated source lock failed source-
-status validation before the live worker was queried.
+The standalone original-source s000 guest was constructed from the accepted,
+hash-locked Linux base and completed guarded infrasetup on worker 1. The exact
+stage was `tsvc-original-s000-worker1-sample008-ff0ccc8e0`, workload
+`saturn-generic-c-328bd805f400015874d70df9`, image
+`328bd805f400015874d70df98352fbe32661d450bed615bb854bf7334c96af7d`. Its
+plan SHA-256 is `8e24e8525f52575ad27401a4f8d3f53099a1a770251f2b6c2e5134dd04023fbc`.
+The bundle manifest and both role ELF hashes are unchanged from the local
+QEMU-valid contract above. The accepted bootbinary hash remained
+`dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`.
 
-The normal FireMarshal graph marks the accepted `br-base.img` for rebuild
-because seven old file dependencies were removed from its build record. The
-target's file list includes the removed base init scripts, network files,
-BusyBox page, and trigger helpers. `host-init.sh`'s `make -q -C trigger` is
-currently a no-op, but the rootfs target itself is not up to date. Running the
-normal `marshal build -I` command would therefore rewrite the accepted base
-image. That action is blocked; it is not a TSVC or compiler failure.
+One guarded `runworkload` attempt was dispatched, then stopped using the
+job-bound failure helper after it found exactly one matching accepted driver
+and conclusive panic evidence. The saved UART is 15,968 bytes with SHA-256
+`30a7f76fd76f991e9ec7d1936a8807308a878771ee52554b409da27349650b34`; the
+failure receipt is `5880ab994ac5905d8469bd29478e1796bc3b9436769e1812c8a1cfb2fab7fa89`.
+The compressed two-file evidence archive is
+`ee96fa2973521869a19ce5e097818f3a2efa037cc4285b91e74cf92dac43bcb0`; its
+members were extracted to a temporary private directory and both member hashes
+matched the preserved originals. The FireSim manager log SHA-256 is
+`6a9e499508544a6dc602e9a455898390c8f4691382f1a722a71a93bd9980b85a`.
+These private files remain under the exact manager stage and run directory;
+raw UART/log data are not committed.
 
-The next safe step is a narrow, reviewed FireMarshal image-only path whose
-graph copies the hash-locked accepted rootfs to a new workload-specific image
-and applies only this stage's overlay. Tests must prove that the accepted
-rootfs is only an input dependency and never a target, and that no base,
-trigger, compiler, Linux, driver, SDK, or FPGA build action is reachable.
-Use a fresh stage identity for that construction mode, verify its resulting
-image against the accepted bootbinary, and then obtain a fresh worker preflight
-before one paired scalar/auto-vectorized pilot.
+The UART reached a Linux panic at approximately 0.368 seconds guest uptime.
+It contains no `launching firemarshal workload`, `TSVC_ORIGINAL_PROGRESS`, or
+benchmark-entry marker. The task completion receipt binds the exact stage and
+has return code 1; no guest result or timing rows exist. A fresh read-only
+postflight passed: worker 1 is idle, reservation released, accepted AGFI,
+driver and SDK match, and 8,104,792,064 bytes were free. No second worker was
+used.
 
-Until that pilot completes, the evidence supports using original portable C
-as a simpler diagnostic route, but does not justify replacing TSVC-RVV as the
-standardized evaluation suite. Preserve the TSVC-RVV investigation in
-parallel.
+This result **does not show that portable TSVC works better than TSVC-RVV**,
+and it does not implicate the portable s000 body: the guest failed before
+either role entered `main`. It does establish that the current common Linux /
+generic-C boot path can fail before workload launch, even with standalone
+ordinary C and no explicit RVV reference. Consequently, the prior TSVC-RVV
+timeouts/correctness concerns cannot be attributed solely to its multi-kernel
+selector on the basis of this test. The root cause of this Linux boot panic
+remains an independent platform-reliability issue; this benchmark attempt is
+consumed and will not be retried.
+
+Keep TSVC-RVV as the standardized suite for now. Continue the original
+portable-C route as a cleaner compiler diagnostic, beginning with local
+validation and additional original kernels; do not claim target evaluation or
+replace the standardized suite until a guest reaches the workload markers and
+comparable kernels complete correctly on Saturn.
 
 ## Reproduction and private artifacts
 

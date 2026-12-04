@@ -1,5 +1,57 @@
 # Saturn cost-model coordination
 
+### Recovery checkpoint: original portable TSVC s000 reached the platform panic (Dec 4, 2026)
+
+- **The first original portable-C TSVC hardware attempt did not execute its
+  kernel.** Fresh sample008 was constructed with the locked accepted rootfs,
+  passed image verification and infrasetup, then dispatched once. UART showed
+  `Kernel panic - not syncing: Fatal exception in interrupt` at about 0.368 s
+  guest uptime. It had no FireMarshal workload-dispatch marker and no
+  `TSVC_ORIGINAL_PROGRESS` marker, so neither scalar nor auto-vectorized s000
+  reached `main`. This is not evidence for or against the original kernel or
+  TSVC-RVV's selector; it points to a common pre-workload guest/platform
+  failure. Do not retry this consumed stage.
+- Exact private stage suffix: `tsvc-original-s000-worker1-sample008-ff0ccc8e0`;
+  workload `saturn-generic-c-328bd805f400015874d70df9`; image
+  `328bd805f400015874d70df98352fbe32661d450bed615bb854bf7334c96af7d`; plan
+  SHA-256 `8e24e8525f52575ad27401a4f8d3f53099a1a770251f2b6c2e5134dd04023fbc`.
+  The run completion receipt records return code 1. The UART SHA-256 is
+  `30a7f76fd76f991e9ec7d1936a8807308a878771ee52554b409da27349650b34`, the
+  failure receipt SHA-256 is
+  `5880ab994ac5905d8469bd29478e1796bc3b9436769e1812c8a1cfb2fab7fa89`, and
+  the private two-file compressed archive SHA-256 is
+  `ee96fa2973521869a19ce5e097818f3a2efa037cc4285b91e74cf92dac43bcb0`. The
+  archive was decompressed and both member hashes matched. FireSim manager log
+  SHA-256: `6a9e499508544a6dc602e9a455898390c8f4691382f1a722a71a93bd9980b85a`.
+  Raw UART/log and complete receipts remain in the private manager stage/run
+  directory; no raw output is committed.
+- The job-bound failure helper matched exactly one driver for the admitted
+  workload and captured UART before SIGTERM. Fresh worker-1 postflight then
+  verified idle/no reservation, accepted AGFI/driver/SDK unchanged, with
+  `8,104,792,064` free bytes. A fresh worker-2 preflight could not run because
+  its old isolated source lock fails source-status validation before querying
+  worker liveness. No worker-2 task was started; treat its current availability
+  as unverified.
+- Original C remains a cleaner compiler diagnostic than the TSVC-RVV multi-
+  kernel harness: s000 scalar has no RVV instructions, stock GCC emits RVV,
+  and both pass full-array QEMU correctness with identical inputs and
+  iteration count. But original C has **not yet executed on target**, so keep
+  TSVC-RVV as the standardized suite and do not attribute its previous
+  failures solely to explicit reference intrinsics or kernel selection.
+- The failure archive is under the private sample008 stage as
+  `failed-run-evidence.tar.gz`; raw run UART/log remain private beside the
+  stage and worker result. This exact failed guest has not been deleted from
+  the worker cache because the generic-C path has no stage-bound failed-image
+  cleanup verifier yet. Worker free space is adequate for the current bounded
+  diagnostic, but add/reuse a fail-closed cleanup path before staging another
+  large guest there.
+- Focused delegation still fails at session persistence (`failed to persist
+  spawned agent relationship`); the two previously finished agents could not
+  inspect artifacts because their execution host was unavailable. No
+  independent result is claimed. Continue local portable-TSVC source and
+  harness checks, and platform analysis in parallel; do not dispatch another
+  target until there is a concrete change or verified known-good boot path.
+
 ### Recovery checkpoint: original portable TSVC s000 / worker cache recovery (Dec 4, 2026)
 
 - **Original portable TSVC remains the current diagnostic focus.** The exact
