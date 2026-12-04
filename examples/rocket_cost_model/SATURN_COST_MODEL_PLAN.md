@@ -3,6 +3,27 @@
 Status: updated December 4, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### Near-term experimental priorities (Dec 4, 2026)
+
+CHIA's current proposal selects the existing direct-strided entry coefficient
+at 8. The held-out N=24/48 contract is already built, hash-verified and QEMU
+correct; it is the next bounded target comparison after the exact source-status
+retention repair passes a fresh manager preflight. This candidate is numeric
+calibration, not a new structural model. Keep the DIV element coefficient
+frozen in both roles, omit byte-identical aliases, and report the N=24 scalar
+transition separately from the N=48 vector control. The prior request-cost
+measurements are supporting motivation only, not a measurement of entry=8.
+
+In parallel, application evaluation must use a new process-cycle wrapper
+version with compiler ordering and explicit `fence iorw,iorw` boundaries. The
+existing v1 application wrapper remains unqualified. Before using its output
+for performance claims, pass target-side 1x/2x/4x scaling, result completion,
+and repeated-boot controls; keep the process-launch/wait interval and guest
+elapsed time clearly labeled. The corrected MCF r8 attempts panicked before
+validated workload execution, so they contribute no application sample. Do
+not repeatedly retry the same guest configuration in the absence of a new
+falsifiable platform/workload hypothesis.
+
 ### Application evaluation and admission gate (Dec 4, 2026)
 
 The next evaluation should use the already correctness-validated MCF and NAB

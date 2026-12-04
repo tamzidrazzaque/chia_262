@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "For N=8 unsigned DIV cases, the element=4 candidate changes selected vector DIV loops to scalar code and measured lower raw cycles/call than parent; selected rankings reproduced on a second boot.",
+      "uncertainty": "Counter semantics remain exploratory, N=256 is incomplete, and operand width/distribution effects are coupled."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json",
+      "sha256": "70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc",
+      "kind": "hardware-result",
+      "observation": "Two independent boots reproduce large raw-cycle differences between scalar and vector implementations for short hot-cache stride-176 loops; correctness and raw medians are recorded.",
+      "uncertainty": "This varies request cost rather than entry cost; reused hot addresses do not establish streaming-memory or application behavior, and rdcycle semantics are not fully certified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json",
+      "sha256": "94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306",
+      "kind": "compiler-dump",
+      "observation": "Local matched GCC screening shows entry cost 1 is ELF-identical to parent, while entry cost 8 scalarizes N=8/16 and retains N=32 vector code; all screened outputs pass QEMU at VLEN128 and VLEN256.",
+      "uncertainty": "This is a compiler decision boundary, not target performance; the entry=8 hardware pilot did not produce valid timing."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-profile-v2-local-matrix-20261204.json",
+      "sha256": "d6c1eb893b1e252c5f5376d3c5f62bfb25d0aa7f9aa44a59156d831f8d69467b",
+      "kind": "correctness",
+      "observation": "The four-profile local screen shows direct-strided entry=8 affects only the direct-strided ELF, DIV element=4 affects only the DIV/REM ELF, and integrated binaries alias the corresponding single-component ELF; reduction sentinel is unchanged.",
+      "uncertainty": "The kernels are independent. This demonstrates model composition but does not demonstrate a cross-mechanism interaction or integrated application speedup."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry-feedback-20261204.json",
+      "sha256": "8f0a1cc9c61d0be8d04e1dbab4a5367c53486b9055a28eaeb54f38f91ab714b9",
+      "kind": "prior-proposal",
+      "observation": "CHIA revised a below-boundary entry-cost suggestion to entry=8 after local evidence showed coefficient 1 was codegen-identical to parent.",
+      "uncertainty": "The entry=8 candidate remains unmeasured on target; its proposal is not evidence of a performance gain."
+    }
+  ]
+}

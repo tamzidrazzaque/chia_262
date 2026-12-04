@@ -1,5 +1,70 @@
 # Saturn cost-model coordination
 
+### Active checkpoint (Dec 4, 2026, 13:55 UTC)
+
+- **Current CHIA feedback iteration:** CHIA's validated proposal
+  [`saturn-proposal-20261204t135140z-80f4c021.json`](hardware_review/characterization/saturn-proposal-20261204t135140z-80f4c021.json)
+  assesses the previous N=8 u32 DIV prediction as confirmed within its
+  exploratory scope, then proposes the existing direct-strided entry cost
+  `0 -> 8`. It cites the DIV/REM repeat, two-boot direct-strided request-cost
+  evidence, local entry sensitivity and integrated-profile aliases. The
+  independent evidence review is
+  [`chia-integrated-proposal-review-20261204.md`](hardware_review/characterization/chia-integrated-proposal-review-20261204.md).
+  This is a numeric calibration proposal, not a structural revision. The
+  entry=8 target result remains unmeasured; the earlier request-cost timing is
+  not a substitute.
+- **Candidate ready locally:** fixed bundle
+  `direct-strided-entry-holdout-v1` is already present on manager incoming and
+  verified storage. It contains scalar, parent and entry=8 binaries for N=24
+  and N=48; entry=8 changes only N=24 from a vector strided loop to scalar and
+  retains vectorization at N=48. QEMU passed at VLEN=128/256. Exact archive
+  SHA-256 is `c9a21997bda5eb33c06a111c08ec3e107911b79612c44039f71606ac0e81e53d`;
+  manifest SHA-256 is `96ba35ea711ca8fb6de830b911441cbc0ddbc296df0784c32904cd175b854723`.
+  A fresh target pilot can proceed only after current formal preflight,
+  stage/image verification and guarded task gates. The previous five-minute
+  worker receipts are expired.
+- **Admission blocker diagnosed:** fresh preflight using the older isolated
+  verifier failed because two manager-observed generated descriptors were
+  absent from exact source-status retention: DIV/REM v2 worker2 sample002
+  (`saturn-generic-c-10af739a1d5cf74fe2bdc868`) and the superseded s114
+  direct-strided stage (`saturn-generic-c-938d98e82ad7b6d4016a3ffd`). The
+  manager source otherwise has 251 workload IDs; 249 were already admitted.
+  Both missing entries are exact descriptor+README pairs with stage receipts;
+  the allowlist and narrow regression test now include only these IDs. The
+  source-status verifier still rejects any extra path. Focused generic-C tests
+  pass 59/59. This exact-ID repair must be transferred to an isolated manager
+  verifier, then fresh read-only preflight must pass before staging or dispatch.
+- **Application evaluation remains gated:** corrected MCF sample004 failed
+  during guest startup/launch with two distinct panics, before executable entry
+  or validated output. It contributes no correctness or cycle row. The Rocket
+  source audit confirms `rdcycle` reads the active core-cycle counter, but the
+  SPEC process wrapper has no CSR ordering fence or compiler memory clobber;
+  application invocation cycles remain unavailable pending a corrected wrapper
+  and target scaling/completion controls. Keep application binaries and MCF
+  failures separate from kernel performance evidence.
+- **s114 correctness remains separate:** GCC issue3 fails a full-array oracle
+  at N=64; scalarized issue4 passes. Explicit RVV sequence controls pass but
+  do not isolate the compiler-generated failure. No new s114 hardware run is
+  authorized by this checkpoint; preserve this as an open correctness issue,
+  not an explanation for previous TSVC timeouts.
+- **Worker operation:** manager is reachable and no FireSim manager process
+  was observed. Both worker IDs passed a strict preflight earlier at 13:37 UTC,
+  but those receipts expired; no subsequent task or image operation has been
+  started. The next target action is the exact entry holdout on one worker
+  after fresh preflight. Use the second worker for an independent experiment
+  only after it has its own fresh admission and a non-duplicative workload.
+- **Storage/delegation:** `/home` is full and `/scratch` has 160 GiB free.
+  Do not alter Codex session files, histories, metadata or databases. Two
+  attempted follow-up reviewer threads failed because the Codex execution
+  host could not persist/read their metadata; continue analysis in this
+  coordinator session and record this limitation. Large evidence remains on
+  scratch.
+- New local evidence: the CHIA feedback manifest, integrated-profile matrix,
+  CHIA proposal JSON, review note, two exact source-status admissions and one
+  test expectation correction are pending a coherent commit. The proposal
+  runner output and previous evaluation remain private on scratch.
+
+
 ### Read-only recovery check (Dec 4, 2026, 13:37 UTC)
 
 The manager was reachable with the established SSH identity. A fresh formal

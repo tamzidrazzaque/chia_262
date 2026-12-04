@@ -134,6 +134,8 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-aa53f0081401062ec37b07bd",  # direct-entry boot panic
             "saturn-generic-c-22b649a939e797a150548900",  # s114 oracle failure
             "saturn-generic-c-cc26638b9c5e3cadf01ed4ad",  # s114 explicit correctness diagnostic
+            "saturn-generic-c-10af739a1d5cf74fe2bdc868",  # DIV/REM v2 worker2 sample002
+            "saturn-generic-c-938d98e82ad7b6d4016a3ffd",  # superseded s114 direct-strided stage
         }
         self.assertTrue(known.issubset(set(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)))
         current = "saturn-generic-c-" + "a" * 24
@@ -164,7 +166,7 @@ class GenericCLaneTests(unittest.TestCase):
         )
         from examples.rocket_cost_model.saturn_spec.source_status import retained_generic_workload_ids
         app_names = _application_stage_names()
-        self.assertEqual(len(app_names), 6)
+        self.assertEqual(len(app_names), 7)
         self.assertTrue(all(name.startswith("saturn-spec-") for name in app_names))
         retained = sorted(retained_generic_workload_ids())
         status = "".join(

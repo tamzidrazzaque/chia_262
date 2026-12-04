@@ -86,6 +86,13 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     "saturn-generic-c-22b649a939e797a150548900",
     # s114-tail-sweep-v3 completed correctness-only with no timing rows.
     "saturn-generic-c-cc26638b9c5e3cadf01ed4ad",
+    # DIV/REM v2 worker-2 sample 002; the guest failed before producing a
+    # valid workload result. Retain only its exact descriptor/README for
+    # source-status validation, never as permission to retry it.
+    "saturn-generic-c-10af739a1d5cf74fe2bdc868",
+    # Superseded s114 direct-strided worker-2 stage; retain only its exact
+    # descriptor/README for source-status validation, never as retry permission.
+    "saturn-generic-c-938d98e82ad7b6d4016a3ffd",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
