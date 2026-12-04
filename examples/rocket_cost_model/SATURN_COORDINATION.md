@@ -19,9 +19,12 @@ checkout. The fresh read-only preflights still show both workers idle; refresh
 before any task. Protected trigger hashes match and `make -q` returned 0.
 Local `py_compile`, `git diff --check`, and direct root-rewrite sanity checks
 passed. `pytest` is unavailable in this shell, so the SPEC lane suite could
-not be run here. The exact six new IDs are now pinned in
-`application_stage_allowlist_20261204.json`; next push that allowlist/digest
-update, transfer the verifier to the manager, verify all six new plans again,
+not be run here. The exact six new IDs are pinned in
+`application_stage_allowlist_20261204.json`. An initial remote verification
+found that `platform.py` still required the prior allowlist's source revision;
+its pin is now updated to `426e5c0d8`. No stage, image, or task operation
+occurred during that failed verification. Next push this fix, transfer the
+verifier to the manager, verify all six new plans again,
 then install/build only the two stock pilot images under their pinned roots.
 Stop if FireMarshal requests a base/trigger rebuild or the adapter resolves to
 any other FireSim root.

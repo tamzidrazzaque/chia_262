@@ -48,7 +48,7 @@ def _application_stage_names():
     required = {'workload_id', 'image_id', 'plan_sha256', 'manifest_sha256', 'elf_sha256',
                 'application', 'benchmark', 'compiler_role', 'worker_label'}
     if (document.get('schema') != 'saturn-spec-application-stage-allowlist-v1'
-            or document.get('source_revision') != '4ce0bbcab581038a6bfe50a48f849a9fd45f0ff0'
+            or document.get('source_revision') != '426e5c0d8'
             or document.get('cycle_protocol') != 'riscv-rdcycle-process-v1'
             or not isinstance(entries, list) or len(entries) != 6):
         raise ValueError('application stage allowlist is malformed')
