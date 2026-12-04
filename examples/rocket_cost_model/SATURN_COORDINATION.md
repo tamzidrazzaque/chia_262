@@ -4132,3 +4132,22 @@ guard or substitute artifacts.
   not reuse either consumed pilot. Only a correctness-passing target run may
   enter CHIA application feedback. Continue kernel-level CHIA work and
   decision-boundary evaluation while FireSim stages are prepared.
+
+#### TSVC validation batch attempt (2026-12-04)
+
+- Batch v1 sample 2 was staged and run once on worker 2 after QEMU passed its
+  twelve role/kernel checks. The guest entered Linux, but the target run is
+  invalid: scalar `s000` faulted while the marker stream reported `s4115_ref`,
+  scalar `s112` emitted progress for loops beyond its requested pair, and the
+  stock `s000` role stopped before a complete initialization marker. The
+  900-second manager invocation timed out; simulator heartbeat was not treated
+  as guest progress. No cycle samples were accepted.
+- The exact admitted driver was stopped through the reviewed hash-bound
+  diagnostic cleanup. Worker 2 strict postflight passed and worker 1 fresh
+  preflight passed. Current free space is about 5.54 GB (worker 2) and 3.89 GB
+  (worker 1). No second worker task was dispatched.
+- Identities, exclusions, and private evidence hashes are in
+  [`hardware_review/TSVC_VALIDATION_BATCH_20261204.md`](hardware_review/TSVC_VALIDATION_BATCH_20261204.md).
+- Next gate: resolve the selector/marker mismatch and stock initialization
+  stall, then prepare a smaller exact-kernel batch with QEMU marker-contract
+  tests. Do not reuse this consumed sample or claim a performance result.

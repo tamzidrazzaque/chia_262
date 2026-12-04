@@ -1251,6 +1251,32 @@ worker and only the designated hardware owner may dispatch. Do not wait for a
 comprehensive framework or for one mechanism to improve performance before
 testing the next independently understood mechanism.
 
+### TSVC-RVV primary-evaluation addendum (2026-12-04)
+
+TSVC-RVV is now the primary CHIA calibration and evaluation workload; SPEC is
+secondary application validation and remains deferred until kernel-level
+improvements justify it. Reuse the pinned upstream kernels, existing full-suite
+screening and code-generation analysis, and current fixed hardware configuration
+(Rocket + Saturn, VLEN=256, DLEN=128). Keep optimization, validation, and held-out
+sets frozen and disclose kernels already used in model development. Do not
+hand-vectorize evaluation kernels. Include scalar, stock GCC, Saturn-parent,
+numerical-only, and structural-plus-numerical CHIA roles under comparable
+budgets where correctness and execution permit.
+
+The first fixed small batch reached hardware but is not a performance result:
+QEMU showed the requested primary/reference selectors, while target UART showed
+unexpected extra loops after the same selectors, a scalar-role load fault, and
+a stock-role stall before completed initialization. The 900-second manager
+invocation was bounded and the exact driver was stopped; no target cycle rows
+were accepted. Preserve this failed sample and investigate selector state and
+the initialization path before reusing the batch. This result is not an
+explanation of historical TSVC timeouts or the s114 correctness failure.
+Continue other short TSVC batches once they pass exact selection and correctness
+gates; do not block the campaign on panic or TraceRV work. Keep cycle results
+exploratory until completion/order semantics and independent-boot repeatability
+are validated. Use per-kernel outcomes, correctness/execution coverage,
+regressions, and defined matched-set aggregate speedups; report exclusions.
+
 Publish model code/patches, tests, source references, sanitized decision summaries,
 protocols and result manifests. Keep licensed sources/inputs/outputs, raw assembly,
 binaries, manager logs and credentials private. A phase completes only when its
