@@ -13,12 +13,32 @@ the Saturn parent on both test ELFs; record this alias and skip a duplicate
 hardware run. Keep scalar correctness as an oracle, not a substitute for the
 stock vector baseline.
 
-Target data is not yet available. The current `rdcycle` wrapper includes
-process launch, the unchanged benchmark invocation, OS scheduling, and exit
-handling. First results are workload-invocation-cycle evidence and remain
-exploratory until counter scaling, outstanding-work completion, and
-independent-boot repeatability are checked. Report raw samples, correctness,
-excluded attempts, and whole-boot/simulation counters separately.
+No valid target application-cycle data are available yet. Two fresh r8 MCF
+sample-004 guests were constructed from locally correct, hash-verified
+bundles, but both panicked in Linux before a benchmark result: the worker-2
+numeric-only guest failed in `rcS`; the worker-1 stock guest reached the
+FireMarshal launch marker and then faulted in `__schedule`. The launch marker
+does not establish that MCF executed. Preserve both as boot failures, not
+application timing or correctness results; details and raw-evidence hashes
+are in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md) and
+[`hardware_review/application-evaluation-20261204.json`](hardware_review/application-evaluation-20261204.json).
+
+The current `riscv-rdcycle-process-v1` helper reads `rdcycle` in a forked
+child before `execvp`, then in the parent after `waitpid`. Its interval
+includes launch, the unchanged benchmark invocation, OS scheduling and exit
+handling. The helper source has no explicit `fence` or compiler memory
+clobber around either CSR read. The generic-C kernel contracts use separate
+in-kernel ordered boundaries; do not treat those as proof that this process
+wrapper is ordered or that the two protocols are interchangeable. Before
+claiming workload-cycle improvements, validate CSR ordering and completion,
+1x/2x/4x scaling, and independent-boot repeatability. Report raw samples,
+correctness, excluded attempts, and whole-boot/simulation counters separately.
+The pinned Rocket source confirms `cycle` maps to its active core-cycle
+counter (the accepted `enableCommitLog` setting is false), so ordinary
+pipeline/vector wait cycles count. Firmware's runtime counter-inhibit state
+and the v1 application's memory-completion boundary remain unverified. See
+the exact source/ELF audit in
+[`rdcycle-rocket-semantics-20261204.md`](hardware_review/characterization/rdcycle-rocket-semantics-20261204.md).
 
 The manager source trees contain exact retained generic-C descriptor/README
 pairs. Share their existing bounded exact-ID source-status list with the SPEC
@@ -46,22 +66,29 @@ The historical numerical-only candidate is codegen-distinct and reaches
 changed MCF regions; NAB test exercises `mme34`/`md` but not `rot4p`. The
 separate gcov data establish reach, not cycle share.
 
-No F2 application-cycle result exists yet. Refresh strict manager preflight,
-admit the exact generated workload identities, and use target workload-invocation
-`rdcycle` with the accepted image. Do not interpret local QEMU times or
-whole-boot cycles as application performance. The latest worker and TraceRV
-state, exact manifest digests, uncommitted changes, and immediate gates are
-maintained in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
+No F2 application-cycle result exists yet. The exact r8 bundles passed local
+QEMU and strict intake, but sample-004 guest panics prevented benchmark output.
+Both failed worker image copies were removed through the reviewed
+hash-bound cleanup path after archiving evidence; post-cleanup reports showed
+both workers idle with adequate free space. Obtain fresh strict manager
+preflights before any new stage, and do not reuse sample-004. Do not interpret
+local QEMU times or whole-boot cycles as application performance. The latest
+worker and TraceRV state, exact manifest digests, uncommitted changes, and
+immediate gates are maintained in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
 
-The first six exact test-sized application stage plans now exist privately on
-the manager: MCF and NAB each have stock, Saturn-parent, and numerical-only
-roles. Their workload IDs and hashes are pinned in
-`saturn_spec/application_stage_allowlist_20261204.json`; the allowlist grants
+The initial six test-sized application stage plans and fresh MCF sample-004
+plans exist privately on the manager. MCF and NAB each have locally
+correctness-validated stock, Saturn-parent, and numerical-only roles; their
+workload IDs and hashes are pinned in
+`saturn_spec/application_stage_allowlist_20261204.json`. The allowlist grants
 source-status recognition only, while each plan/image/preflight/task remains
-independently verified. No FireMarshal install, image build, or F2 task has
-occurred for this campaign. Re-run both fresh preflights before construction;
-the prior preflight is expired. Checkpoint any correctness-only or failed boot
-separately from target timing.
+independently verified. Sample-004 MCF workload images were constructed on
+the accepted base/bootbinary and both hardware attempts ended in guest
+panics. The two failed worker copies were removed through reviewed cleanup;
+the receipt-bound manager images and evidence remain. Neither attempt
+produced valid application cycles. Before any new stage, run fresh worker
+preflights and use new unique workload IDs. Keep correctness-only and failed
+boots separate from target timing.
 
 The previous TraceRV pilot is correctness-passing but trace-validation-failing;
 its private capture contained a coherent kernel-PC window rather than the fixed

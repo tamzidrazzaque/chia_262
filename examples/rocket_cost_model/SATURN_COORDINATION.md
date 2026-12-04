@@ -1,6 +1,112 @@
 # Saturn cost-model coordination
 
+### Read-only recovery check (Dec 4, 2026, 13:37 UTC)
+
+The manager was reachable with the established SSH identity. A fresh formal
+read-only preflight passed on both workers using the current checked-in
+verifier and only the exact consumed sample-004 MCF IDs to account for their
+retained source descriptors. Both workers report idle, no reservation, the
+accepted Saturn AGFI, shell, SDK and driver. Worker 1 has 8,273,215,488 bytes
+free; worker 2 has 12,189,769,728 bytes free. These receipts expire after five
+minutes and authorize no task. Copies are preserved under
+`/scratch/trazzaque/Corey/spec-app-v2-20261204/hardware-artifacts/readonly-preflight-1337/`
+(worker1 receipt SHA-256 `c10db3b059e8177483cd0d8f2e36b3688a9e0e13008ce98f170f99e254cad75f`;
+worker2 `08d3061f846d72ea2f20fdded37264f48bd5262abe8a28c832343781d229a90f`).
+No hardware task or image operation was started. The manager itself showed no
+active FireSim process. Do not interpret
+that manager process scan alone as worker admission; the separate live
+preflights are the evidence for the two worker states.
+
+The counter audit is complete for the pinned Rocket source: `rdcycle` reads
+the active core-cycle counter, and ordinary pipeline/vector waits contribute
+to it, but the current application process wrapper has no CSR-ordering fence
+or compiler memory clobber. This makes application workload-cycle numbers
+unavailable until a new wrapper protocol passes target scaling and completion
+controls. The exact source/ELF evidence is in
+[`rdcycle-rocket-semantics-20261204.md`](hardware_review/characterization/rdcycle-rocket-semantics-20261204.md).
+Both MCF sample-004 failures remain boot failures without a benchmark exec,
+output, or cycle row; do not send them to CHIA as performance feedback.
+
+### Corrected application pilot checkpoint (Dec 4, 2026, 13:20 UTC)
+
+The r8 MCF bundles resolve an additional provenance gap found during the
+application-lane audit. Do not use the earlier `verified-inputs/mcf-role2`
+snapshot or rootbound-r4 stage: that snapshot's oracle list omitted expected
+stdout `inp.out`. Fresh bundles were rebuilt from the exact role ELFs and the
+successful SPEC CPU2017 `605.mcf_s` test run artifacts. The packaged input
+and both expected outputs hash-match the existing `505.mcf_r` test fixture;
+the workload and benchmark identity remain `605.mcf_s`. Each bundle includes
+both `inp.out` and `mcf.out`, passes the independent QEMU output check, and
+passes strict manager intake. The stock
+bundle now in use is manifest `62f3b9f0494c32ea8363ea738e59cf14ee941d877308688e2c567150548ecca6`
+(ELF `2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e`);
+the numeric-only bundle is manifest
+`12f0a3e4923f7e9542b54ba55973b7866d3a33841ed905ed8b9ff40301e051ec` (ELF
+`f87547612516b4c3d451175fa61c9a473fe7b88d3ed4a712d117235a7e9a4ae0`). The
+prior c5 stock manifest and r4 incomplete-oracle stage remain preserved as
+historical artifacts and are superseded for new execution.
+
+Fresh rootbound-r5 stages were built on the accepted platform, with accepted
+base rootfs/bootbinary hashes and all six trigger-helper hashes unchanged.
+The sample-004 stock image on worker 1 passed `verify-image` (rootfs SHA
+`ff0681d4524b562677072f173d72a2e37001694463ac1fdf52e61dbc55c35224`); the
+numeric image on worker 2 passed `verify-image` (rootfs SHA
+`e6ae815f2ea30cfef8065ba1bb588b28fbeec3f39815b0e691939ab7bd8c7a68`). Both
+installed descriptors were rebound through the reviewed artifact-path
+helper, and their fields resolve to the exact receipt-bound image files.
+
+Both sample-004 MCF attempts are now terminal and invalid for performance.
+Worker 2's numeric-only guest panicked in Linux `rcS` at guest uptime 0.365463
+seconds before the FireMarshal launch marker. The UART records an
+illegal-instruction exception (`cause=2`, `do_raw_spin_unlock+0x88`,
+`badaddr=0x00000000000f0007`; UART SHA-256
+`d2e1177916ee7a064af002dabde845a3dc4352d85f06c3c00a33e534686fb5c9`).
+Worker 1's stock guest emitted the `S99run` marker
+`launching firemarshal workload run/command`, then panicked at guest uptime
+5.384837 seconds in `__schedule+0x4a6/0x77c` (`cause=2`,
+`badaddr=0x0000000002060c07`; UART SHA-256
+`10e26adcbfb117824cf92fe6c46737b4356bacfb6f56c9bc93916162d60fa931`).
+That marker proves the init script reached the FireMarshal launch path, not
+that the MCF executable began or completed. Neither UART contains
+`SATURN_SPEC_JOB_EXIT`; neither attempt has validated output or a cycle row.
+The manager wrappers returned zero after reviewed cleanup, which does not
+make either guest successful. These distinct panic locations do not yet
+establish a common cause or workload relationship.
+
+Each exact driver was stopped through the reviewed `stop_failed_guest` path;
+both worker postflights were idle. Raw UARTs, stage receipts, cleanup receipts,
+and hash-bound failure archives are preserved privately under
+`/scratch/trazzaque/Corey/spec-app-v2-20261204/hardware-artifacts/mcf-{stock,numeric}-sample004/`.
+Only the two failed workloads' worker-side rootfs copies were removed through
+the reviewed `saturn_space.py --prune-failed-worker-images` path. The manager
+images, accepted platform artifacts, and evidence remain intact. The cleanup
+removed 4,294,987,776 bytes from worker 1 and 4,294,975,488 bytes from worker
+2; fresh cleanup preflights report 8,273,223,680 bytes and 12,189,802,496
+bytes free respectively. Both workers are idle and have room for another
+bounded stage, subject to a new formal preflight. The after-cleanup idle
+preflights were worker 1 at 13:16:47 UTC and worker 2 at 13:17:20 UTC; both
+expire after five minutes and are not current admission now.
+
+The r8 parent, numeric-only, and stock bundles remain distinct and pass the
+local QEMU and strict-intake gates, but application-level hardware feedback is
+still blocked by guest panics. Do not treat these attempts as MCF timing,
+correctness, or cost-model evidence. Continue independent kernel-level
+optimization and bounded platform reliability work; do not repeat sample 004.
+Any next application task must use a fresh stage and include explicit guest
+start/progress/exit markers, strict output checks, and workload-cycle boundary
+validation. Even then, rdcycle results remain exploratory until CSR ordering
+and scaling controls are validated. The pinned Rocket counter and exact v1
+application-wrapper audit is recorded in
+[`rdcycle-rocket-semantics-20261204.md`](hardware_review/characterization/rdcycle-rocket-semantics-20261204.md).
+
 ### Application-evaluation recovery (Dec 4, 2026, 12:09 UTC)
+
+Historical note: the c5 stock bundle described in this checkpoint was later
+audited and found invalid. Its `input.in` was actually expected `inp.out`, and
+it omitted that expected output from the oracle list. The current corrected
+r8 bundle details and sample-004 guest failures are in the newer checkpoint
+above and the machine-readable evaluation record. Do not treat c5 as a valid
+bundle or use it for new staging.
 
 The two initial application pilots have both been preserved, but neither is a
 valid performance sample. MCF stock sample 2 on worker 1 completed with

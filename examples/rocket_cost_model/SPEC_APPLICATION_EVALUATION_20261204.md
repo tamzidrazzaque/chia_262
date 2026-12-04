@@ -1,5 +1,33 @@
 # SPEC application evaluation checkpoint — Dec 4, 2026
 
+### Superseding bundle and second-pilot update (13:20 UTC)
+
+An audit found the earlier c5 stock role-2 bundle described below was still
+invalid: its `payload/input.in` hash is the expected stdout `inp.out` hash
+`b8a0d3...95a6c`, and its oracle list contains only `mcf.out`. The earlier
+statement that c5 used the official input and both output oracles is
+incorrect. Preserve c5 and its receipt as a superseded artifact; do not use
+it for hardware evaluation. The corrected r8 packages are for SPEC CPU2017
+`605.mcf_s`; their input and both output hashes match the files in the
+successful `605.mcf_s` test run directory and the existing `505.mcf_r` test
+fixture. The stock bundle uses input hash `c9b31a...2d9cd` and both output
+references, with manifest
+`62f3b9f0494c32ea8363ea738e59cf14ee941d877308688e2c567150548ecca6`. The
+parent and numerical-only r8 bundles also use that exact input and both
+oracles. All three exact bundles pass QEMU and strict intake.
+
+Fresh rootbound-r5 sample-004 stages use those r8 bundles. The numeric-only
+role on worker 2 panicked during `rcS` before the FireMarshal launch marker.
+The stock role on worker 1 reached the `S99run` launch marker, then panicked
+in `__schedule`; that marker does not prove the MCF executable started. Both
+exact guests were stopped through the reviewed cleanup path, both workers
+passed idle postflight, and only their two failed worker-side image copies
+were removed. UART, receipt, failure archives and cleanup receipts are
+preserved privately with verified hashes. Neither attempt produced a valid
+output or cycle row, so there is still no valid MCF performance sample. See
+the live execution details and hashes in `SATURN_COORDINATION.md` and the
+machine-readable record `hardware_review/application-evaluation-20261204.json`.
+
 ## Status
 
 The first MCF and NAB stock pilots do not provide performance evidence. Both
