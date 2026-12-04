@@ -1,5 +1,61 @@
 # Saturn cost-model coordination
 
+### Live research checkpoint (Dec 4, 2026, 08:14 UTC)
+
+Canonical worktree `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`, is pushed through `6e133d3da`;
+current local changes add the direct-strided entry N=24/N=48 holdout contract
+and test. The heldout code compiles with the existing GCC build, passes its
+four-case correctness oracle on QEMU at VLEN128 and VLEN256, and is admitted
+by a private exact bundle check. All 58 generic-C lane tests pass. No image
+construction or hardware task has started.
+
+- **New compiler decision:** at the held-out N=24 stride-176 loop, Saturn
+  parent (entry=0) and stock both emit `vlse32.v` / `vadd.vv` / `vsse32.v`;
+  entry=8 emits scalar `lw` / `addw` / `sw`. At N=48, parent and entry=8
+  remain vectorized. The two direct-store cases remain scalar. Entry=2 and 4
+  compile byte-identically to parent. Therefore the hardware bundle contains
+  only scalar, parent/stock alias, and entry=8 roles. This is a held-out code
+  generation boundary, not evidence entry=8 is faster. Cost traces show the
+  direct-strided load/store prologue record increasing 0→8; vector candidate
+  costs remain 33/3 at VF4 and 17/3 at VF2. The vectorizer dump has multiple
+  mode trials; do not claim a single algebraic trip threshold. Record:
+  [`direct-strided-entry-holdout-v1-local-screen-20261204.json`](hardware_review/characterization/direct-strided-entry-holdout-v1-local-screen-20261204.json).
+- **Next hardware gate:** local fixed contract is
+  `direct-strided-entry-holdout-v1.json`, manifest SHA
+  `96ba35ea711ca8fb6de830b911441cbc0ddbc296df0784c32904cd175b854723`.
+  Private bundle is under
+  `/scratch/trazzaque/Corey/direct-strided-entry-holdout-v1-bundle-20261204`.
+  It has three distinct ELF hashes: scalar `f068de35…c90751`, parent
+  `4ecd44b5…b8b67d`, entry8 `c1133d12…abc43`. Run the strict lane tests and
+  diff review, commit/push, then refresh the manager adapter and obtain a new
+  source-bound preflight before stage construction. Keep the accepted AGFI,
+  driver, base image and trigger hashes fixed. No QEMU cycle values are
+  performance data; `rdcycle` semantics remain uncertified.
+- **Workers:** a strict-identity manager SSH scan at 08:10 UTC saw no active
+  FireSim, infrasetup, runworkload or marshal process. This did not query
+  physical worker idleness or free space. Last worker postflights are stale:
+  worker1 8.36 GB free at 06:56 UTC and worker2 12.28 GB at 07:04 UTC; fresh
+  per-worker preflight is mandatory before staging or dispatch. Prefer one
+  worker for this bounded batch; do not overlap large FireMarshal syncs.
+- **s114:** exact cause of the vector correctness failure is still unknown.
+  Existing explicit operation and tail controls pass but do not reproduce
+  GCC's complete loop. Agent review also could not inspect because their code
+  host is unavailable. Continue local exact-bound/dependence and instruction
+  schedule analysis in parallel; do not use it to explain historical TSVC
+  timeout without evidence.
+- **Home storage:** NFS home reached 100% with 138 MB free. Official
+  `python3 -m pip cache purge` removed 298 MB of replaceable pip cache, leaving
+  about 437 MB free; no session history, credentials, research artifacts or
+  compiler builds were modified. Monitor before push/build milestones. Scratch
+  has about 160 GB free. Further cache removal was blocked by the command
+  safety layer for a raw recursive delete; use package-owned cleanup tools or
+  preserve data until a safe method is available.
+
+The canonical cost model remains experimental. Continue with target evidence,
+CHIA review of actual compiler decisions, and held-out validation; do not stop
+at this local milestone.
+
 ### Live research checkpoint (Dec 4, 2026, 07:46 UTC)
 
 Canonical worktree `/tmp/saturn-canonical`, branch

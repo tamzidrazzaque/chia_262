@@ -41,6 +41,7 @@ MANIFEST_PATHS = {
     "direct-strided-boundary-v1": HERE / "direct-strided-boundary-v1.json",
     "direct-strided-generalization-v1": HERE / "direct-strided-generalization-v1.json",
     "direct-strided-entry-v1": HERE / "direct-strided-entry-v1.json",
+    "direct-strided-entry-holdout-v1": HERE / "direct-strided-entry-holdout-v1.json",
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
     "s114-bounded-cycle-v1": HERE / "s114-bounded-cycle-v1.json",
     "s114-sequence-isolation-v1": HERE / "s114-sequence-isolation-v1.json",
@@ -338,6 +339,17 @@ def verify_bundle(bundle: Path) -> dict:
             if (not patch.is_file()
                     or sha256(patch) != manifest["source"]["cost_patch_sha256"]):
                 raise ValueError("direct-strided entry patch differs from fixed contract")
+    if manifest["workload_id"] == "direct-strided-entry-holdout-v1":
+        source_root = HERE.parents[3] / "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1"
+        for field, filename in (("bench_sha256", "bench.c"), ("kernels_sha256", "kernels.c")):
+            source = source_root / filename
+            _reject_symlink_components(source)
+            if not source.is_file() or sha256(source) != manifest["source"][field]:
+                raise ValueError("direct-strided entry holdout source differs from fixed contract")
+        patch = HERE.parents[3] / "examples/rocket_cost_model/candidates/saturn-direct-strided-entry-v1/entry-cost.patch"
+        _reject_symlink_components(patch)
+        if not patch.is_file() or sha256(patch) != manifest["source"]["cost_patch_sha256"]:
+            raise ValueError("direct-strided entry holdout patch differs from fixed contract")
     if manifest["workload_id"] == "tsvc-s114-direct-strided-cycle-v1":
         patch_name = manifest["source"]["ordered_cycle_patch"]
         if Path(patch_name).is_absolute() or ".." in Path(patch_name).parts:

@@ -1,0 +1,142 @@
+{
+  "schema": "saturn-local-compiler-screen-v1",
+  "experiment_id": "direct-strided-entry-holdout-v1-local-20261204",
+  "status": "local-correctness-and-codegen-screen-complete-hardware-pending",
+  "source": {
+    "bench_path": "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1/bench.c",
+    "bench_sha256": "d6221a6a5be9d47270a61e972e7a43f9cec37a6468966d7e36fc0d5ecc772a12",
+    "kernels_path": "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1/kernels.c",
+    "kernels_sha256": "56e9c4fb5194a03666b72a08265844996db856622b4352db61756993512977c4",
+    "held_out_trip_counts": [
+      24,
+      48
+    ],
+    "training_trip_counts": [
+      8,
+      16,
+      32
+    ]
+  },
+  "compiler": {
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a + saturn direct-strided entry patch",
+    "driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "direct_strided_issue_cost": 0,
+    "direct_strided_request_cost": 1,
+    "tested_entry_costs": [
+      0,
+      2,
+      4,
+      8
+    ]
+  },
+  "cost_trace": {
+    "parent_and_entry8_same_vector_cost_components": true,
+    "candidate_vector_modes": [
+      {
+        "estimated_vf": 4,
+        "vector_iteration_cost": 33,
+        "scalar_iteration_cost": 3
+      },
+      {
+        "estimated_vf": 2,
+        "vector_iteration_cost": 17,
+        "scalar_iteration_cost": 3
+      }
+    ],
+    "parent_direct_strided_load_and_store_prologue_cost": 0,
+    "entry8_direct_strided_load_and_store_prologue_cost": 8,
+    "decision": {
+      "n24": "parent vectorizes; entry8 scalarizes",
+      "n48": "parent and entry8 vectorize"
+    },
+    "caveat": "The dump contains multiple mode/VF profitability trials. These figures identify cost records and observed choices; they are not a single algebraic trip-count threshold."
+  },
+  "generated_code": {
+    "parent_vs_stock_same_elf": true,
+    "distinct_entry_cost_2_or_4_elf": false,
+    "entry8_changes_only_observed_rw176_n24_decision": true,
+    "direct_store_cases_vectorized": false,
+    "n48_vector_loop": "VLSE32/VSSE32 with e32,m1 and vadd.vv; runtime VL chosen from AVL",
+    "n24_parent_to_entry8": "strided vector load/add/store loop becomes scalar load/add/store loop"
+  },
+  "qemu": {
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen={128,256},elen=64,vext_spec=v1.0",
+    "per_variant_per_vlen": {
+      "scalar": {
+        "vlen128": "pass",
+        "vlen256": "pass",
+        "protocol_rows": 20
+      },
+      "stock": {
+        "vlen128": "pass",
+        "vlen256": "pass",
+        "protocol_rows": 20
+      },
+      "parent": {
+        "vlen128": "pass",
+        "vlen256": "pass",
+        "protocol_rows": 20
+      },
+      "entry8": {
+        "vlen128": "pass",
+        "vlen256": "pass",
+        "protocol_rows": 20
+      }
+    },
+    "performance_data": false
+  },
+  "roles": {
+    "scalar": {
+      "elf_sha256": "f068de35bffa29f373c2a860111137bba6653f0545ea2683218516efc6c90751",
+      "qemu_vlen128": "pass",
+      "qemu_vlen256": "pass",
+      "codegen": {
+        "direct_store_n24": "scalar",
+        "direct_store_n48": "scalar",
+        "rw176_n24": "scalar",
+        "rw176_n48": "scalar"
+      }
+    },
+    "stock": {
+      "elf_sha256": "4ecd44b51294caba4114e25379f116f71c3a97b3404b113900beccc36fb8b67d",
+      "qemu_vlen128": "pass",
+      "qemu_vlen256": "pass",
+      "alias_of": "parent"
+    },
+    "parent": {
+      "elf_sha256": "4ecd44b51294caba4114e25379f116f71c3a97b3404b113900beccc36fb8b67d",
+      "qemu_vlen128": "pass",
+      "qemu_vlen256": "pass",
+      "codegen": {
+        "direct_store_n24": "scalar",
+        "direct_store_n48": "scalar",
+        "rw176_n24": "vector e32/m1: vlse32.v, vadd.vv, vsse32.v",
+        "rw176_n48": "vector e32/m1: vlse32.v, vadd.vv, vsse32.v"
+      }
+    },
+    "entry8": {
+      "elf_sha256": "c1133d12205690b392bc077ecae2acedd70baafa2018546fa5db7c51dd3abc43",
+      "qemu_vlen128": "pass",
+      "qemu_vlen256": "pass",
+      "codegen": {
+        "direct_store_n24": "scalar",
+        "direct_store_n48": "scalar",
+        "rw176_n24": "scalar lw/addw/sw loop",
+        "rw176_n48": "vector e32/m1: vlse32.v, vadd.vv, vsse32.v"
+      }
+    }
+  },
+  "hardware": {
+    "status": "not-run",
+    "reason": "Requires new unique stage, current source-bound worker preflight, and guarded image/task gates.",
+    "cycle_semantics_verified": false
+  },
+  "limits": [
+    "QEMU validates functional behavior only, not performance.",
+    "Stock and Saturn parent are byte-identical, so must not be separately dispatched.",
+    "Entry costs 2 and 4 were ELF-identical to parent and are omitted from the hardware bundle.",
+    "This small hot-memory probe does not model cold or application-scale memory behavior."
+  ]
+}

@@ -1410,6 +1410,50 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             adapter.validate_cycle_stdout("\n".join([*prefix, *rows[:-1]]) + "\n", manifest)
 
+    def test_direct_strided_entry_holdout_contract_source_and_rows(self):
+        manifest = adapter.fixed_manifest("direct-strided-entry-holdout-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {"scalar", "parent", "entry8"})
+        self.assertEqual(len({item["elf_sha256"]
+                              for item in manifest["variants"].values()}), 3)
+        self.assertEqual(manifest["compiler"]["stock_alias"]["matches"], "parent")
+        self.assertFalse(manifest["measurement"]["hardware_cycle_semantics_verified"])
+        prefix = manifest["correctness"]["prefix_lines"]
+        rows = []
+        calls = manifest["measurement"]["calls_per_sample"]
+        for trial in range(manifest["measurement"]["trials_per_kernel"]):
+            for kernel in manifest["measurement"]["kernels"]:
+                raw, control = 30000 + trial, 1024
+                adjusted = raw - control
+                rows.append(
+                    f"{kernel},{trial},{trial & 1},{calls},{raw},{control},{adjusted},"
+                    f"{raw / calls:.6f},{control / calls:.6f},{adjusted / calls:.6f}")
+        stdout = "\n".join([*prefix, *rows]) + "\n"
+        result = adapter.validate_cycle_stdout(stdout, manifest)
+        self.assertEqual(result["row_count"], 20)
+        self.assertTrue(result["raw_cycles_primary"])
+        self.assertTrue(result["adjusted_cycles_diagnostic_only"])
+        self.assertEqual(result["rows"][0]["kernel"], "direct_store_n24")
+        for invalid in (
+                "\n".join([*prefix, *rows[:-1]]) + "\n",
+                stdout.replace("rw176_n24,0,0,128", "rw176_n48,0,0,128", 1),
+                stdout.replace(",128,30000,1024,28976,", ",128,30000,1024,28975,", 1)):
+            with self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(invalid, manifest)
+
+        manifest_path = adapter.MANIFEST_PATHS["direct-strided-entry-holdout-v1"]
+        self.assertEqual(adapter.sha256(manifest_path),
+                         adapter.sha256(Path(__file__).parents[1]
+                                        / "direct-strided-entry-holdout-v1.json"))
+        source_path = Path(__file__).parents[2] / "compiler_kernels_c" \
+            / "direct_strided_entry_holdout_v1" / "kernels.c"
+        self.assertEqual(adapter.sha256(source_path), manifest["source"]["kernels_sha256"])
+        changed = dict(manifest)
+        changed["source"] = dict(manifest["source"])
+        changed["source"]["kernels_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "fixed generic C contract"):
+            adapter.validate_manifest(changed)
+
     def test_verify_image_binds_overlay_and_accepted_bootbinary(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

@@ -50,6 +50,15 @@ obtain fresh source-bound receipts before any task. Worker1 had 8.36 GB and
 worker2 12.28 GB free at their last postflights. Preserve the accepted
 AGFI/driver/compiler/base and stop on any protected-build request.
 
+The N=24/N=48 direct-strided entry-cost holdout now has a local fixed contract,
+three distinct static ELFs, and a sanitized compiler/QEMU screen. Parent and
+stock emit the same ELF; entry costs 2 and 4 also emit that ELF. Entry=8
+scalarizes only the N=24 stride-176 loop while N=48 remains vectorized. All
+four kernels pass QEMU at VLEN128 and VLEN256. This is a real held-out compiler
+decision, but not a performance result. Dispatch only after the contract and
+bundle pass fresh source-bound admission and image guards; the target counter
+semantics remain uncertified.
+
 The table below preserves per-work-package snapshots from earlier stages; the
 newest live state and next-action ownership are in
 [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
