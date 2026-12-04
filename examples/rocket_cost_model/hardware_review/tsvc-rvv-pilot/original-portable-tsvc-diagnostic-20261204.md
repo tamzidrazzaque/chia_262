@@ -90,6 +90,13 @@ selector on the basis of this test. The root cause of this Linux boot panic
 remains an independent platform-reliability issue; this benchmark attempt is
 consumed and will not be retried.
 
+There is also a guest-construction confound: this s000 image used the
+contract's `locked-rootfs-overlay-v1` builder, not the inherited normal
+FireMarshal image path used by earlier successful generic-C work. The panic
+cannot yet be generalized to every generic-C guest. The right comparison is a
+file-level rootfs/overlay/startup diff against the exact successful guest,
+before deciding whether a fresh, reviewed construction path is worth testing.
+
 Keep TSVC-RVV as the standardized suite for now. Continue the original
 portable-C route as a cleaner compiler diagnostic, beginning with local
 validation and additional original kernels; do not claim target evaluation or

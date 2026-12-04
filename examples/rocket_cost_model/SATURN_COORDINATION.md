@@ -38,6 +38,12 @@
   iteration count. But original C has **not yet executed on target**, so keep
   TSVC-RVV as the standardized suite and do not attribute its previous
   failures solely to explicit reference intrinsics or kernel selection.
+- Important confound: sample008 used the restricted `locked-rootfs-overlay-v1`
+  builder. Earlier successful generic-C workload runs used the inherited
+  FireMarshal path. Therefore this panic is not evidence that all generic-C
+  images fail; compare rootfs manifests, startup files and overlays against an
+  exact successful generic-C image before selecting another guest-construction
+  path.
 - The failure archive is under the private sample008 stage as
   `failed-run-evidence.tar.gz`; raw run UART/log remain private beside the
   stage and worker result. This exact failed guest has not been deleted from
