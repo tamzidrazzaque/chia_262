@@ -1,5 +1,43 @@
 # Saturn cost-model coordination
 
+### Live research checkpoint (Dec 4, 2026, 08:23 UTC)
+
+The N=24/N=48 local holdout is committed and pushed as `148414b8b`. Its
+manifest, bundle and 58-test generic-lane result are recorded below. Fresh
+manager preflight using that source initially stopped at source-status
+validation before connecting to either worker. Read-only receipt inspection
+resolved the two extra exact IDs:
+
+- `saturn-generic-c-aa53f0081401062ec37b07bd`: direct-strided entry sample002
+  on worker1, image identity `aa53f008…846567`, plan SHA
+  `03650ddb…964fc2`; guest UART SHA `2881ddb9…adf3e`, panic before generic
+  runner entry. Worker postflight was idle (8,364,023,808 bytes free).
+- `saturn-generic-c-22b649a939e797a150548900`: s114 bounded sample001 on
+  worker2, image identity `22b649a9…e815e`, plan SHA
+  `04889c65…19f6c0e`; validation rejected the cross-role full-array oracle.
+  Worker postflight was idle (18,852,016,128 bytes free).
+
+Both descriptor/README pairs have matching stage plans and completed task
+receipts. The only code change is adding these exact IDs to the retained
+source-status list with explicit no-retry comments; arbitrary workload files
+remain rejected. Focused generic-lane tests pass (58). Commit/push this narrow
+fix, refresh the isolated manager source, then rerun strict preflight before
+any stage or worker operation. The latest successful read-only manager scan
+still found no active FireSim/marshal task. Only worker1/worker2 physical
+idleness becomes current after a passing formal preflight.
+
+The user has now directed us to begin NAB and MCF application evaluation in
+parallel with kernel work. Keep SPEC licensed data private; inventory existing
+matched executables, inputs, workload-only cycle collection and CHIA artifacts
+before rebuilding. Use workload-only cycles, check dynamic relevance of model
+decisions, and distinguish stock gains from regression recovery. Do not wait
+for the N=24/48 hardware result to prepare those paths.
+
+Home storage is still constrained: after clearing only the replaceable pip
+cache through pip's cache command, home has approximately 437 MB free. Do not
+touch Codex sessions, active state, credentials, research files or builds.
+Continue placing bundles, logs, test output and raw data on scratch.
+
 ### Live research checkpoint (Dec 4, 2026, 08:14 UTC)
 
 Canonical worktree `/tmp/saturn-canonical`, branch

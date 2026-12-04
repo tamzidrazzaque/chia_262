@@ -131,6 +131,8 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-cebc5beb6320ca6aaa1a6547",  # completed DIV/REM sample
             "saturn-generic-c-1e3c71426ec7ae615d12a399",  # completed direct-entry sample
             "saturn-generic-c-ff55ae150604d05b44131a90",  # completed s114 tail v2
+            "saturn-generic-c-aa53f0081401062ec37b07bd",  # direct-entry boot panic
+            "saturn-generic-c-22b649a939e797a150548900",  # s114 oracle failure
         }
         self.assertTrue(known.issubset(set(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)))
         current = "saturn-generic-c-" + "a" * 24

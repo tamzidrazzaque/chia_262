@@ -132,6 +132,12 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Completed s114 tail-sweep-v2 worker2 sample 001; source-status retention
     # only. The new stride/tail intersection uses a fresh stage ID.
     "saturn-generic-c-ff55ae150604d05b44131a90",
+    # Direct-strided-entry worker1 sample002 boot panic; receipt and UART are
+    # preserved under the exact sample path. Retention only, never retry.
+    "saturn-generic-c-aa53f0081401062ec37b07bd",
+    # s114-bounded worker2 sample001 completed with cross-role oracle failure;
+    # preserve its exact descriptor for source checks, never retry.
+    "saturn-generic-c-22b649a939e797a150548900",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
