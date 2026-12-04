@@ -1,0 +1,76 @@
+{
+  "schema": "saturn-spec-application-evaluation-checkpoint-v1",
+  "date_utc": "2026-12-04",
+  "cycle_protocol": "riscv-rdcycle-process-v1",
+  "accepted_agfi": "agfi-012e92467d7d2149a",
+  "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+  "attempts": [
+    {
+      "benchmark": "605.mcf_s",
+      "role": "2-generic-vector",
+      "worker": "worker1",
+      "sample": 2,
+      "workload_id": "saturn-spec-2c3ff63f6fcebc9f101a91b4",
+      "image_id": "2c3ff63f6fcebc9f101a91b4372b7e36a7cff2e53c5b73e7fdd72e89f70352ab",
+      "plan_sha256": "e02638b9eb4c2db95793183326c4a52ea18afabfeeebc99cc5ed3eeaf38b255c",
+      "bundle_manifest_sha256": "dfa51d2e40c1f415d5d0c302c884f069a3b561f2923e6f01c713b8bc9254c56f",
+      "elf_sha256": "2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e",
+      "guest_job_started": true,
+      "guest_exit_status": 255,
+      "cycle_delta": 1774430,
+      "cycle_row_valid": false,
+      "failure": "The bundle supplied SPEC expected stdout inp.out as input inp.in; MCF exited with read error.",
+      "postflight_idle": true,
+      "postflight_receipt_sha256": "a9fa3f58bd7e6b68738992589ae65ad07869f39a14d0c8ee4572710c64eac9f0",
+      "stage_receipts_archive_sha256": "17e574f950145d78cac21c129963534ba3db48830ba861de356bf7c9a7fb9e40",
+      "raw_evidence_sha256": "e4718c4858234ebf817054910fa6e113f25acd498a61e3b2fe88db8c7cbe2a42"
+    },
+    {
+      "benchmark": "644.nab_s",
+      "role": "2-generic-vector",
+      "worker": "worker2",
+      "sample": 1,
+      "workload_id": "saturn-spec-06de25dbcb2f6768e525b32d",
+      "image_id": "06de25dbcb2f6768e525b32d5d7d0f87c8f74c6746dd1f00d0ab9402080b6dbe",
+      "plan_sha256": "af0b1994",
+      "bundle_manifest_sha256": "bd36bd7f34c7bbaea39522a26984afb4fc43ae0dd0e7825ab3269c89195385b1",
+      "elf_sha256": "479aec53e1de208e0ca5fa90de75ab4d9d11e499d1a367f42fe3ac87d207e9ec",
+      "guest_job_started": false,
+      "guest_exit_status": null,
+      "cycle_delta": null,
+      "cycle_row_valid": false,
+      "failure": "Guest illegal-instruction panic during S10mdev find before SPEC launch.",
+      "panic": {
+        "cause": "2",
+        "epc_symbol": "do_raw_spin_unlock+0x88",
+        "badaddr": "0x00000000000f0007",
+        "guest_uptime_seconds": 1.273309
+      },
+      "postflight_idle": true,
+      "postflight_receipt_sha256": "e244cda88dc37a207f4e3fb8cb5d400238c1c3d9dacbe4a446dc3a022e97f156",
+      "raw_uart_sha256": "d6a3a92af697094a4eb866710bd2ab8880674854d0bca4d99adc01b3998f999b",
+      "raw_stage_receipts_sha256": "aa64ce55e9d9286b24781a6dd0996f57316baafe917e480e544b6b19e9afd952"
+    }
+  ],
+  "corrected_mcf_stock_role2_bundle": {
+    "hardware_run": false,
+    "manifest_sha256": "c5bf689d86d0cd53cae5733a7c1b8d2fe60b3745b755c5b5dcd68636cd3c2518",
+    "elf_sha256": "2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e",
+    "input_inp_in_sha256": "c9b31a805bfc70c771f53eecbe9531cd7b7e3fb9ecf591eec505bb1dee82d9cd",
+    "expected_inp_out_sha256": "b8a0d3ecba350c7f07063bb58799fa579fe46a2e5911b12fdfffdbf7f1895a6c",
+    "expected_mcf_out_sha256": "b272028fe374deea3865a5d29e71762a6c974558e97606b40292ed9744010530",
+    "qemu_outputs_match": true,
+    "strict_bundle_intake_passed": true
+  },
+  "corrected_mcf_scalar_role1_bundle": {
+    "hardware_run": false,
+    "manifest_sha256": "7ca650b0350ed8da6735bfe7dce2a8e84fb0e00f2c98e49333b6dbe0df371ccc",
+    "elf_sha256": "ad6151c2265cb429d193d6e15d969bca2fb577da6c33524426e989fff17f8210",
+    "input_inp_in_sha256": "c9b31a805bfc70c771f53eecbe9531cd7b7e3fb9ecf591eec505bb1dee82d9cd",
+    "expected_inp_out_sha256": "b8a0d3ecba350c7f07063bb58799fa579fe46a2e5911b12fdfffdbf7f1895a6c",
+    "expected_mcf_out_sha256": "b272028fe374deea3865a5d29e71762a6c974558e97606b40292ed9744010530",
+    "static_rvv_instruction_count": 0,
+    "qemu_outputs_match": true,
+    "strict_bundle_intake_passed": true
+  }
+}

@@ -1,5 +1,59 @@
 # Saturn cost-model coordination
 
+### Application-evaluation recovery (Dec 4, 2026, 12:01 UTC)
+
+The two initial application pilots have both been preserved, but neither is a
+valid performance sample. MCF stock sample 2 on worker 1 completed with
+`command_status=255` because its private bundle contained the SPEC expected
+`inp.out` file as `inp.in`; the FireSim cycle delta was 1,774,430 and must be
+excluded. The producer bug is fixed locally: MCF input now comes from the
+official `505.mcf_r/data/test/input/inp.in`, and the bundle includes and checks
+both `inp.out` and `mcf.out`. A fresh stock role-2 bundle passed exact QEMU
+output checks and the existing intake/ELF validator. Its manifest SHA is
+`c5bf689d86d0cd53cae5733a7c1b8d2fe60b3745b755c5b5dcd68636cd3c2518`; ELF SHA
+`2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e`; input
+SHA `c9b31a805bfc70c771f53eecbe9531cd7b7e3fb9ecf591eec505bb1dee82d9cd`.
+Expected `inp.out` and `mcf.out` hashes are respectively `b8a0d3ec...95a6c`
+and `b272028f...010530`. Keep this corrected bundle private. The producer,
+three focused regressions, and this coordination update are not yet committed.
+The matching scalar role-1 bundle was regenerated from its own SPEC output root
+and passed the same QEMU and strict intake checks (manifest SHA
+`7ca650b0350ed8da6735bfe7dce2a8e84fb0e00f2c98e49333b6dbe0df371ccc`; ELF SHA
+`ad6151c2265cb429d193d6e15d969bca2fb577da6c33524426e989fff17f8210`; zero
+RVV instructions). Both MCF roles use the identical official input and output
+references, but neither has a valid target measurement yet.
+
+NAB stock sample 1 on worker 2 reached Linux `S10mdev`, then panicked in
+`find`/VFS before the guest launched the SPEC command. UART records an illegal
+instruction (`cause=2`, EPC `do_raw_spin_unlock+0x88`, `badaddr=0x00000000000f0007`)
+at guest uptime 1.273 s. The watchdog captured the matching UART and stopped
+the exact driver. FireSim's own final status said `PASSED` and its wrapped
+process returned zero, but there is no `SATURN_SPEC_JOB_EXIT`, output, or valid
+cycle measurement; treat the sample as a guest-boot failure. This is a new
+signature within the existing early-boot panic class, not a diagnosis of root
+cause and not evidence about NAB vector code.
+
+Raw MCF evidence is archived privately at
+`/scratch/trazzaque/Corey/spec-app-v2-20261204/hardware-artifacts/mcf-stock-sample002/raw-evidence.tar.gz`
+(SHA-256 `e4718c4858234ebf817054910fa6e113f25acd498a61e3b2fe88db8c7cbe2a42`).
+NAB raw UART/receipts are at
+`/scratch/trazzaque/Corey/spec-app-v2-20261204/hardware-artifacts/nab-stock-sample001/`
+and its private stage-evidence archive has SHA-256
+`aa64ce55e9d9286b24781a6dd0996f57316baafe917e480e544b6b19e9afd952`.
+Both workers passed read-only idle postflight afterward. Worker 1 had
+4,017,647,616 free bytes; worker 2 had about 7.95 GB. Accepted AGFI/driver and
+protected components remain unchanged.
+
+Next: commit the MCF producer repair and sanitized evidence report; rebuild
+the MCF stock/scalar/parent/numerical/integrated role bundles using the correct
+input source, exact per-role compiler output root, RISC-V ELF audit, and QEMU
+checks; run each through strict intake. Then create fresh uniquely admitted
+application stages (never reuse the invalid MCF or panicked NAB stage IDs),
+refresh worker preflights, and pilot correct MCF and NAB candidates on separate
+workers where possible. No SPEC application performance result is valid yet.
+Continue local CHIA work and bounded kernel evaluation while application
+stages are prepared; the boot panic investigation remains parallel.
+
 ### Native adapter import-path checkpoint (Dec 4, 2026, 10:54 UTC)
 
 The first root-bound MCF stock stage image passed `verify-image`, but its first
