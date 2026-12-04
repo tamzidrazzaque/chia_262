@@ -178,7 +178,7 @@ def build(stage: Path, plan_only: bool = False) -> dict:
     bootbinary = bootbinary.resolve()
 
     firemarshal_root, firemarshal_head = resolve_pinned_firemarshal(
-        Path(plan["chipyard_root"]), base_rootfs)
+        Path(platform["chipyard_root"]), base_rootfs)
     sys.path.insert(0, str(firemarshal_root))
     import wlutil
     from wlutil.config import ConfigManager

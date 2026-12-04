@@ -63,6 +63,14 @@
   preceding builder hash, so preserve it as superseded and create a new unique
   stage after committing the corrected manager package. It was not installed
   into FireSim, built, or dispatched.
+- **Latest plan-only attempt stopped before FireMarshal initialization.** On
+  sample-004 (`589becab3faac0a07ee3169313cda8b1e1bbceca85d33efb3c6e5cc2d40d2da8`),
+  the builder looked for `chipyard_root` at the top level of the stage plan;
+  the verified platform lock stores that path inside the platform record.
+  The lookup raised `KeyError` before the FireMarshal graph was loaded. No
+  image action ran and no accepted artifact changed. The zero-byte plan-only
+  output is preserved. The code now reads the root from the verified platform
+  lock; use a new stage after publishing this correction.
 - **Next manager gate:** use a new unique stage with
   `image_build_mode="locked-rootfs-overlay-v1"`; run only `--plan-only` first
   on the manager's pinned FireMarshal checkout. Inspect its graph, exact
