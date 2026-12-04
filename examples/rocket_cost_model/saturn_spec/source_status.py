@@ -12,6 +12,11 @@ RETAINED_GENERIC_WORKLOAD = "saturn-generic-c-cb34220b7c28cc2da0fd893c"
 # This list permits only their descriptor and README during source-status
 # checks; it does not authorize rebuilding or retrying any listed stage.
 RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
+    # Original portable TSVC s000 worker1 sample007 completed image staging,
+    # but infrasetup was interrupted while copying the stale worker cache;
+    # no guest or benchmark launched. Retain its descriptor for exact source
+    # status checks only. The consumed stage must never be retried.
+    "saturn-generic-c-61be19f05b8e392806833173",
     "saturn-generic-c-9741dba80fa4fdfcdbbeca50",
     # Arithmetic boundary guest panicked before its workload launch; no timing.
     "saturn-generic-c-5f675ed8800c27c3e965e14e",

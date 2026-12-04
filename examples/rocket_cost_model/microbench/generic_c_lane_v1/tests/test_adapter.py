@@ -315,6 +315,7 @@ class GenericCLaneTests(unittest.TestCase):
 
     def test_verified_historical_stage_ids_are_narrow_source_status_retention(self):
         known = {
+            "saturn-generic-c-61be19f05b8e392806833173",  # original TSVC s000 infrasetup stopped
             "saturn-generic-c-41c2bd930941bbe1db87e39f",  # VLS pre-workload panic
             "saturn-generic-c-cebc5beb6320ca6aaa1a6547",  # completed DIV/REM sample
             "saturn-generic-c-1e3c71426ec7ae615d12a399",  # completed direct-entry sample

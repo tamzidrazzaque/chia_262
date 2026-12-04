@@ -1,5 +1,48 @@
 # Saturn cost-model coordination
 
+### Recovery checkpoint: original portable TSVC s000 / worker cache recovery (Dec 4, 2026)
+
+- **Original portable TSVC remains the current diagnostic focus.** The exact
+  upstream s000 kernel was isolated from the original portable archive; its
+  scalar-only ELF has no RVV instructions and the stock GCC ELF contains
+  compiler-generated RVV. Both pass the full-array oracle in QEMU. This is
+  compiler/correctness evidence only; no original portable TSVC kernel has yet
+  run on Saturn, so TSVC-RVV remains the standardized suite for now.
+- **The first s000 hardware stage did not reach the guest.** Consumed stage
+  `tsvc-original-s000-worker1-sample007-e04ffbd30` passed image verification,
+  but FireSim `infrasetup` stalled copying its accumulated worker cache and
+  was stopped under the existing low-space/no-progress guard. No `runworkload`
+  was dispatched and no benchmark result exists. Preserve the stage and stop
+  receipt; any later attempt requires a fresh unique stage.
+- **Worker 1 cache space was recovered safely.** Two stale 2-GiB SPEC image
+  cache entries had no matching current FireSim descriptor, manager incoming
+  bundle, or private-stage copy. Their `rsyncdir` and slot copies matched by
+  SHA-256. One copy of each was archived and member-hash verified on scratch
+  before removing the four exact worker copies under the worker lock. The
+  private archive and deletion manifest are in
+  `storage-backup/worker1-stale-spec-images-20261204/`; archive SHA-256 is
+  `f1723803ca8f5a78c9ae0c1ee9cf9ac3308528f98c933e908bb2335488c2a013`.
+  Worker 1 had 8,358,985,728 bytes free after cleanup. No accepted hardware
+  artifact or unique trace/UART evidence was modified.
+- **The consumed sample is retained for source audit only.** Its exact generic
+  descriptor ID is now in the bounded consumed-stage list; tests continue to
+  reject any other untracked descriptor paths. The generic-C lane test suite
+  passes 71 tests.
+- **Delegation remains unavailable.** A focused subagent start failed while
+  persisting its relationship. No independent review is claimed. Home NFS was
+  observed at roughly 435 MiB free (rounded to 100% used); research/build data
+  remain untouched. Continue with direct, bounded work and inspect disposable
+  caches separately before cleanup.
+- **Next:** commit/push the exact consumed-stage retention change, refresh the
+  manager-side canonical package without changing the shared dirty root, then
+  create a fresh s000 stage. Require fresh formal preflight and the reviewed
+  locked-rootfs image-only action graph. Monitor infrasetup bytes/free space
+  and actual guest `main-entry`/kernel markers; do not treat simulator
+  heartbeat as workload execution. If s000 completes, compare original
+  portable scalar and GCC-autovectorized roles on Saturn, then add another
+  original portable kernel such as s112. Continue TSVC-RVV diagnosis
+  independently.
+
 ### Current recovery checkpoint: locked-rootfs s000 image path under local validation (Dec 4, 2026)
 
 - **Original portable TSVC s000 is a valid differential diagnostic.** Its
