@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-n32-local-screen-20261204.json",
+      "sha256": "e6c2d865deabb19e7773e717b33cb16702249b7253b0ba613b409b2749aa4658",
+      "kind": "compiler-dump",
+      "observation": "At stride 176, entry cost 8 keeps N=32 vectorized while entry 16 scalarizes it; N=24 is scalarized at 8, N=48 at 16, and direct-store negative controls remain scalar. Parent/entry8/entry16 all pass the six-case QEMU oracle at VLEN128 and VLEN256.",
+      "uncertainty": "QEMU establishes correctness and code-generation reachability, not target performance."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+      "sha256": "77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+      "kind": "hardware-result",
+      "observation": "One worker2 boot showed parent and entry8 raw cycle differences across N=24 and N=48, including entry8 faster at N=24 but slower at N=48; all rows passed correctness and shutdown.",
+      "uncertainty": "The run is single-boot, hardware cycle semantics remain uncertified, scalar flags differ, and the result cannot select a global coefficient."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t151230z-0b26afa0.json",
+      "sha256": "880c0839964121a63fc0e2acbff22358d98bed22d5b73424fb6c62baaaed7481",
+      "kind": "prior-proposal",
+      "observation": "CHIA proposed entry 16 as a code-generation boundary experiment and explicitly required an N=32 local check; performance direction remained unknown.",
+      "uncertainty": "The proposal is pending hardware evaluation and does not establish that scalarization improves performance."
+    }
+  ]
+}

@@ -1,5 +1,74 @@
 # SPEC application evaluation checkpoint — Dec 4, 2026
 
+### Saturn-tune provenance correction (after 15:22 UTC)
+
+An audit of the role build receipts found a material configuration error in
+the earlier MCF application candidates. The bundles labeled parent and
+integrated V2 were compiled with `-mtune=rocket`, so the GCC build's
+Saturn-specific cost hooks were disabled. They are not valid evaluations of
+the Saturn cost model. This correction supersedes their earlier description
+as Saturn-aware application candidates; their artifacts and failed hardware
+receipts remain preserved as historical records.
+
+The cause is explicit in the pinned GCC source: `riscv_saturn_tune` is set
+only when the selected tune is `saturn-refv256d128` (`riscv.cc` in the GCC
+15.1 experimental source), and `riscv_use_native_gather_scatter_cost()`
+returns that flag. The old MCF build receipts record `target_tune: rocket`;
+their manifests also lack the schema-2 model identity. Consequently, the
+custom direct-strided and Saturn DIV/REM costing paths were not selected for
+those old executables. The numerical-only candidate intentionally keeps the
+Rocket tune and remains a conventional numerical-search comparison, subject
+to its own later matched target evaluation.
+
+A new, separate MCF test build was produced with an explicit final
+`-mtune=saturn-refv256d128` option and the existing integrated-V2 wrapper.
+This does not repair or reproduce the old bundles. The parent and integrated
+V2 executables are byte-identical at SHA-256
+`c61c287d73a87f9916d7e419770bcb4f59b53f439b19d3f9073ff1eb5784e294`;
+therefore they are one executable and must not receive duplicate hardware
+runs. Both exact executables pass the MCF test-input QEMU correctness check:
+stdout SHA-256 `b8a0d3ecba350c7f07063bb58799fa579fe46a2e5911b12fdfffdbf7f1895a6c`
+and `mcf.out` SHA-256
+`b272028fe374deea3865a5d29e71762a6c974558e97606b40292ed9744010530`, which
+match the official test references. QEMU is functional validation, not
+performance evidence.
+
+The corrected build's exact binary, logs and vectorizer dumps remain on
+private scratch. The executable has 220 static RVV instructions; five of 11
+translation-unit vectorizer dumps report a vectorized loop. These static
+counts do not establish runtime hotness. No target run or application-cycle
+measurement has been made with this corrected build. Before hardware use,
+the candidate needs a fresh strict bundle with complete schema-2 provenance,
+correct role flags, exact official input/output hashes, new stage identities,
+and current worker preflight. Do not reuse the old parent/integrated stage
+IDs or claim that this local build improves MCF.
+
+The strict bundle path was checked directly. Existing stock and numerical-only
+MCF bundles pass local schema-1 validation with their exact ELFs and official
+test inputs. The corrected Saturn-tune ELF does not yet have an admissible
+schema-2 compiler/model snapshot: the retained structural manifest records
+`independent-source-review-passed`, while the verifier requires an `approved`
+review bound to the exact composite patch digest. Keep the candidate out of a
+hardware comparison until that provenance receives a real review and is
+packaged. No verifier rule was changed.
+
+An existing instrumented MCF profile gives a useful but incomplete hotness
+screen. Its binary is Rocket-tuned and has GCOV instrumentation, and the
+retained profile artifacts do not bind the exact input bundle, so its counts
+are diagnostic line/loop executions rather than validated workload time
+shares. In that profile, `pbeampp.c:131` executes about 309 million iterations;
+the corrected Saturn-tune vectorizer dump says this loop was not vectorized
+because GCC cannot compute its iteration count. This is a loop-form/capability
+barrier, not a profitability-cost rejection. A different loop,
+`implicit.c:566`, is vectorized by the corrected build and has about 38 million
+iterations in the retained profile. `psimplex.c:163` is vectorized and counted
+about 40,600 iterations, while the vectorized `psimplex.c:104` path was not
+executed in this profile. These counts do not predict cycle share, but they
+show why static loop counts alone are inadequate and why the current memory
+coefficients may not affect MCF's hottest scan. Preserve the profile as a
+screen, then bind a fresh diagnostic run to the exact official input before
+using it to choose application candidates.
+
 ### Superseding bundle and second-pilot update (13:20 UTC)
 
 An audit found the earlier c5 stock role-2 bundle described below was still

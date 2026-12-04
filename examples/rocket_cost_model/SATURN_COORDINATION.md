@@ -1,5 +1,127 @@
 # Saturn cost-model coordination
 
+### Active checkpoint (Dec 4, 2026, after 15:58 UTC)
+
+- **Fresh read-only preflight renewed at 16:08 UTC from the exact canonical
+  verifier files.** Both accepted workers are idle on the accepted AGFI,
+  driver, shell and SDK. Worker1 has 6,083,416,064 bytes free; worker2 has
+  10,000,039,936 bytes free. Receipts are manager-private under
+  `/tmp/saturn-preflight-current-20261204/receipts/`, SHA-256
+  `0f39a12b95d0552d553b4edc4e4b184c3fb89e4be85f0705a6c8ab286dc11c8a`
+  (worker1) and
+  `94726537d1cca7c43e97f26a32b2edb5ff62ed188d954f84dafa8bd4971b8a01`
+  (worker2). They expire after 300 seconds. The manager-side isolated package
+  was staged from exact checked-in verifier/allowlist hashes; the previous
+  15:58 package had stale module/allowlist digests and was not reused. No
+  descriptor, image, lease or task was changed.
+- **Application bundle gate is now specific:** the existing stock and
+  numerical-only MCF bundles pass strict local schema-1 intake and preserve
+  valid controls. The corrected Saturn-tune MCF ELF is QEMU-correct, but has
+  no schema-2 bundle bound to the exact composite model snapshot. The existing
+  memory-model review record is `independent-source-review-passed`, while the
+  strict bundle validator requires a review record with status `approved`
+  bound to the exact patch hash. Do not fabricate that status, claim the
+  historical Rocket-tuned bundles are Saturn-aware, or weaken intake. The
+  immediate work is to obtain a real independent review of the exact model
+  identity/patch and then package the corrected ELF; stock/numeric pilot
+  preparation can proceed separately if new exact stage IDs and plans pass
+  their gates.
+- Focused generic-C adapter regression suite passed **59/59**. All staged
+  execution remains blocked on exact workload/stage admission; no hardware
+  workload was dispatched in this checkpoint.
+
+- **Application provenance correction:** a source audit found that the earlier
+  MCF parent and integrated-V2 role-3 build receipts use `-mtune=rocket`.
+  GCC's `riscv_saturn_tune` gate therefore left the Saturn-only memory and
+  DIV/REM cost hooks inactive. Those historical builds are not Saturn-model
+  application evaluations. Their previous startup/input failures remain
+  preserved as failed attempts; none produced valid performance data.
+- A distinct corrected MCF test build appends
+  `-mtune=saturn-refv256d128` to the same GCC wrapper/flags. Corrected parent
+  and integrated-V2 ELFs are byte-identical
+  (`c61c287d73a87f9916d7e419770bcb4f59b53f439b19d3f9073ff1eb5784e294`), so
+  only one hardware role is needed. Both exact ELFs pass QEMU against the
+  official MCF test outputs (`inp.out` `b8a0d3ec…f1895a6c`, `mcf.out`
+  `b272028f…4010530`). QEMU is correctness-only. The corrected binary has 220
+  static RVV instructions and five of eleven translation-unit vector dumps
+  report a vectorized loop; no dynamic-hotness or target-cycle conclusion
+  follows from those counts.
+- Corrected Saturn-tuned application candidate still needs a strict schema-2
+  bundle with complete source/build/model provenance before staging. Do not
+  relabel the old schema-1 bundle or reuse any consumed sample-004 stage.
+  Stock and numeric-only role bundles are separately valid controls, but this
+  first application comparison should include the corrected integrated
+  candidate once its provenance package is admitted.
+- **Both workers passed fresh read-only formal preflight** at 15:58 UTC. They
+  were idle on the accepted AGFI/driver/SDK; free space was 6,083,432,448 bytes
+  on worker1 and 10,000,056,320 bytes on worker2. Receipts are private on the
+  manager at `/tmp/saturn-recovery-preflight-worker{1,2}-20261204-1559.json`
+  with SHA-256 `88576b0b…a6f1b941` and `a6df3f85…6a3919c0`. The receipts expire
+  after five minutes. No descriptor, image, reservation, or worker task was
+  changed. A new stage must have its own exact allowlist entry and fresh
+  preflight immediately before manager work.
+- CHIA's evidence-informed entry-cost-16 proposal was locally screened at
+  N=32. Parent/entry8 stay vector while entry16 scalarizes `rw176_n32`; entry8
+  changes only N=24 across N=24/32/48; direct-store controls stay scalar. QEMU
+  correctness passes at VLEN128/256. No hardware result exists for this
+  proposal, so it remains unselected. The report, JSON, supplemental CHIA
+  manifest and proposal are pending a coherent checkpoint commit.
+- **Next:** package the corrected tuned MCF candidate using an exact
+  reproducible compiler/model snapshot, then perform a fresh stock-versus-
+  integrated pilot with the v2 cycle wrapper while a separate bounded target
+  cycle-scaling/completion control runs on the other worker if its own image
+  and admission gates pass. If provenance cannot be bound without fabricating
+  approvals or relaxing the verifier, keep hardware evaluation at the valid
+  stock/numeric roles and resolve the schema gap locally. Continue application
+  and cost-model analysis independently.
+- Two focused agents were asked to audit application provenance and existing
+  gcov hotness. Their execution host remains unavailable; no peer results were
+  assumed. Keep bulky and raw evidence on scratch; do not write to full home.
+
+### Active checkpoint (Dec 4, 2026, after 15:22 UTC)
+
+- **The exact MCF stage-retention fix and CHIA evidence were committed and
+  pushed** as `ec060f5e4`. The generic-C lane suite passes 59/59. This commit
+  records two consumed failed MCF stages as exact non-retry source-status
+  admissions and preserves CHIA's entry-cost-16 proposal plus its
+  supplemental evidence manifest.
+- **CHIA's N=32 decision prediction has now been tested locally.** With the
+  existing GCC build, parent/entry0 and entry8 emit strided RVV code for
+  `rw176_n32`; entry16 scalarizes it. Across N=24/32/48, entry8 changes only
+  N=24 to scalar, while entry16 scalarizes all three; direct-store controls
+  remain scalar for all. All three executable roles passed the complete six
+  case oracle under QEMU VLEN128 and VLEN256. This confirms codegen
+  sensitivity, not hardware benefit. See
+  [`direct-strided-entry16-n32-local-screen-20261204.md`](hardware_review/characterization/direct-strided-entry16-n32-local-screen-20261204.md)
+  and its JSON record. Private raw dumps/disassembly remain on scratch; no
+  target task was launched for this screen.
+- **The next useful cost-model experiment is now fixed:** matched parent,
+  entry8, entry16, and scalar comparison on N=24/32/48, retaining direct-store
+  negative controls. Before deployment, build an exact fixed manifest, verify
+  artifact identity and full outputs, and validate target-cycle scale. Entry16
+  remains a proposal pending hardware evidence; do not claim a gain from the
+  earlier one-boot holdout.
+- **Application evaluation remains live but has not restarted.** The only
+  current MCF sample004 stage IDs were the failed boots already described in
+  the application checkpoint; allowlist correction preserves those consumed
+  IDs and does not authorize retry. Corrected private bundles and the v2
+  process-cycle wrapper exist on scratch. A fresh MCF stock/parent run still
+  needs exact v2 bundle intake, generated stage identities, updated exact
+  admission records, image verification, and fresh worker preflight. Do not
+  reuse the failed sample004 stages. NAB remains a separate later pilot.
+- **Worker availability is not current.** The last formal preflights at
+  15:18 UTC passed both workers idle, but the 300-second receipts are expired.
+  No hardware task or image build has started since; obtain fresh read-only
+  preflight before staging or dispatch. The last reported free space was about
+  6.1 GB on worker1 and 10.0 GB on worker2. Subagent creation was attempted
+  for independent cycle and application reviews, but the collaboration host
+  failed to persist the agent relationship; no peer result is being assumed.
+- **Cycle semantics remain uncertified.** The v2 wrapper orders both counter
+  reads with `fence iorw,iorw` and compiler memory clobbers, but target 1x/2x/4x
+  scaling and outstanding-work completion have not passed. Use workload
+  cycles only as exploratory until those controls pass. Previous SPEC panics
+  and failed launches remain excluded, not performance results.
+
 ### Active checkpoint (Dec 4, 2026, 15:22 UTC)
 
 - **CHIA consumed the held-out hardware outcome and proposed a concrete next

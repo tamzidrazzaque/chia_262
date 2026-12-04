@@ -237,5 +237,126 @@
       "strict_bundle_intake_passed": true,
       "static_rvv_instruction_count": 0
     }
+  },
+  "saturn_tune_provenance_audit": {
+    "status": "historical_role3_application_artifacts_invalid_for_saturn_cost_model_evaluation",
+    "reason": "The old parent and integrated-V2 MCF build receipts specify -mtune=rocket. GCC selects Saturn-specific cost hooks only for saturn-refv256d128. These artifacts remain historical; their prior boot failures remain failures and no valid application performance result exists.",
+    "source_evidence": {
+      "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "hook": "riscv_use_native_gather_scatter_cost returns riscv_saturn_tune",
+      "tune_selector": "riscv_saturn_tune is true only when cpu->tune_param == &saturn_refv256d128_tune_info",
+      "historical_parent_target_flags": "-march=rv64gcv_zvbb -mabi=lp64d -mtune=rocket -mrvv-vector-bits=scalable -fvect-cost-model=dynamic -fopt-info-vec-all",
+      "historical_parent_manifest_sha256": "c3d5ac4f874c9e92ad95da7dae333430c5705ee5315c8da65c123fc32ca8df9d",
+      "historical_parent_elf_sha256": "8100891a988bf2ea1d5788c1953dd1ccea95604c1d39e8e7e814de216a50b9ad",
+      "historical_integrated_elf_sha256": "8100891a988bf2ea1d5788c1953dd1ccea95604c1d39e8e7e814de216a50b9ad"
+    },
+    "new_local_correct_tune_mcf_test_build": {
+      "status": "qemu_correct_hardware_not_run_bundle_admission_pending",
+      "target_flags_suffix": "-mtune=saturn-refv256d128",
+      "parent_elf_sha256": "c61c287d73a87f9916d7e419770bcb4f59b53f439b19d3f9073ff1eb5784e294",
+      "integrated_v2_elf_sha256": "c61c287d73a87f9916d7e419770bcb4f59b53f439b19d3f9073ff1eb5784e294",
+      "byte_identical_parent_integrated_v2": true,
+      "stock_elf_sha256": "2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e",
+      "numeric_only_elf_sha256": "f87547612516b4c3d451175fa61c9a473fe7b88d3ed4a712d117235a7e9a4ae0",
+      "official_test_input_sha256": "c9b31a805bfc70c771f53eecbe9531cd7b7e3fb9ecf591eec505bb1dee82d9cd",
+      "qemu_stdout_sha256": "b8a0d3ecba350c7f07063bb58799fa579fe46a2e5911b12fdfffdbf7f1895a6c",
+      "qemu_mcf_out_sha256": "b272028fe374deea3865a5d29e71762a6c974558e97606b40292ed9744010530",
+      "static_rvv_instruction_count": 220,
+      "translation_unit_vectorizer_dumps": 11,
+      "dumps_with_vectorized_loop": 5,
+      "interpretation": "Static counts do not establish dynamic importance. This is correctness-only QEMU validation; no target cycles or performance claim.",
+      "private_artifacts_root": "/scratch/trazzaque/Corey/spec-app-v2-20261204/builds/mcf-parent-saturn-tune-corrected-20261204 and sibling integrated-v2 directory"
+    }
+  },
+  "mcf_dynamic_profile_screen": {
+    "status": "existing_instrumented_profile_inspected_input_identity_not_fully_bound",
+    "profile_executable_sha256": "ca4ca88a78d73a7e4a36b5a6863fe4f6a4710427037f4aff06b4b0d04916bd85",
+    "compile_tune": "rocket",
+    "coverage_instrumentation": "-fprofile-arcs -ftest-coverage -fprofile-update=atomic",
+    "source_profile_summary_sha256": "57c3ac7d2409985982d52d90290b1696069205c3b427e170f25e57dffa790c57",
+    "gcda_sha256": {
+      "pbeampp": "7cf70734adcda1ef84539f2224ff947c7eef4367f1ee1d5b2de79ce440f53f3d",
+      "implicit": "3fa812a5349e2d163422fc3003f7f9d142c6256da284915f5d70c0c102bac80c1",
+      "mcfutil": "0c8bed618aa27a98ba1363729d01556bdb4d120da12146c14f5c0c102bac80c1",
+      "psimplex": "9d6e6c78dd991072fdee62623cbfe9b69f26a116a3a02db170b228947325d43a"
+    },
+    "observations": [
+      {
+        "source": "pbeampp.c",
+        "line": 131,
+        "count": 309105766,
+        "compiler_decision": "not vectorized",
+        "reason": "GCC reports that the loop iteration count cannot be computed; not a profitability rejection."
+      },
+      {
+        "source": "implicit.c",
+        "line": 566,
+        "count": 37966797,
+        "compiler_decision": "vectorized in the corrected Saturn-tune vectorizer dump",
+        "caveat": "Profile and corrected compiler dump are from different tune/build identities; source-line correlation only."
+      },
+      {
+        "source": "psimplex.c",
+        "line": 163,
+        "count": 40610,
+        "compiler_decision": "vectorized in corrected Saturn-tune dump"
+      },
+      {
+        "source": "psimplex.c",
+        "line": 104,
+        "count": 0,
+        "compiler_decision": "vectorized in corrected Saturn-tune dump but unexecuted in this gcov profile"
+      },
+      {
+        "source": "pbeampp.c",
+        "line": 158,
+        "count": 155994,
+        "compiler_decision": "vectorized in corrected Saturn-tune dump"
+      }
+    ],
+    "limitations": "Counts are instrumented line/loop execution counts, not time shares or cycle samples. The gcov record does not currently bind the exact input bundle, so treat as diagnostic screening only. The dominant unvectorized arc scan is not repairable by a cost coefficient unless its loop-form/capability analysis changes."
+  },
+  "corrected_saturn_candidate_intake_gate": {
+    "status": "blocked_pending_exact_composite_model_review_and_schema2_bundle",
+    "strict_validator": "examples/rocket_cost_model/saturn_spec/bundle.py",
+    "existing_controls": {
+      "stock_mcf": {
+        "manifest_sha256": "62f3b9f0494c32ea8363ea738e59cf14ee941d877308688e2c567150548ecca6",
+        "schema_version": 1,
+        "validation": "strict local intake passed",
+        "elf_sha256": "2a1a5f608d44c27090079ab60a089f2a91f23491a0aae143e9fe4448454d273e"
+      },
+      "numeric_only_mcf": {
+        "manifest_sha256": "12f0a3e4923f7e9542b54ba55973b7866d3a33841ed905ed8b9ff40301e051ec",
+        "schema_version": 1,
+        "validation": "strict local intake passed",
+        "elf_sha256": "f87547612516b4c3d451175fa61c9a473fe7b88d3ed4a712d117235a7e9a4ae0"
+      }
+    },
+    "corrected_saturn_candidate": {
+      "elf_sha256": "c61c287d73a87f9916d7e419770bcb4f59b53f439b19d3f9073ff1eb5784e294",
+      "schema2_bundle": "not yet available",
+      "model_review_record": "independent-source-review-passed; strict validator requires approved status bound to exact composite patch SHA-256",
+      "action": "Do not construct an approval record or weaken strict validation; obtain review and bind a fresh bundle before staging."
+    }
+  },
+  "read_only_worker_preflight_20261204T1608Z": {
+    "status": "both_passed_idle",
+    "read_only": true,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "sdk_revision": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+    "worker1": {
+      "instance_id": "i-06397d31ea48ce801",
+      "free_bytes": 6083416064,
+      "receipt_sha256": "0f39a12b95d0552d553b4edc4e4b184c3fb89e4be85f0705a6c8ab286dc11c8a"
+    },
+    "worker2": {
+      "instance_id": "i-004583aa06559da95",
+      "free_bytes": 10000039936,
+      "receipt_sha256": "94726537d1cca7c43e97f26a32b2edb5ff62ed188d954f84dafa8bd4971b8a01"
+    },
+    "expires_after_seconds": 300,
+    "no_stage_image_or_task_change": true
   }
 }

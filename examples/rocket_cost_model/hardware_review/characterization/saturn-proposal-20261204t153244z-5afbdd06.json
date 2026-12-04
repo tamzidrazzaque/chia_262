@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t153244z-5afbdd06",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-04T15:32:44.902999Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "An entry charge of 16 is a bounded candidate for stride-176 loops because it changes reachable GCC vectorization decisions at N=32 and N=48. Its performance effect remains unknown. [0]",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-n32-local-screen-20261204.json",
+        "revision": "sha256:e6c2d865deabb19e7773e717b33cb16702249b7253b0ba613b409b2749aa4658",
+        "observation": "At stride 176, entry cost 8 keeps N=32 vectorized while entry 16 scalarizes it; N=24 is scalarized at 8, N=48 at 16, and direct-store negative controls remain scalar. Parent/entry8/entry16 all pass the six-case QEMU oracle at VLEN128 and VLEN256.",
+        "uncertainty": "QEMU establishes correctness and code-generation reachability, not target performance."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+        "revision": "sha256:77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+        "observation": "One worker2 boot showed parent and entry8 raw cycle differences across N=24 and N=48, including entry8 faster at N=24 but slower at N=48; all rows passed correctness and shutdown.",
+        "uncertainty": "The run is single-boot, hardware cycle semantics remain uncertified, scalar flags differ, and the result cannot select a global coefficient."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t151230z-0b26afa0.json",
+        "revision": "sha256:880c0839964121a63fc0e2acbff22358d98bed22d5b73424fb6c62baaaed7481",
+        "observation": "CHIA proposed entry 16 as a code-generation boundary experiment and explicitly required an N=32 local check; performance direction remained unknown.",
+        "uncertainty": "The proposal is pending hardware evaluation and does not establish that scalarization improves performance."
+      }
+    ],
+    "falsification_conditions": [
+      "Under matched compiler controls, N=32 or N=48 does not change from vector code at entry 8 to scalar code at entry 16.",
+      "A valid matched target comparison shows no N=48 benefit or a material N=32 loss.",
+      "The candidate changes indexed-memory costs or fails the existing correctness oracle."
+    ],
+    "known_limits": [
+      "The N=32 and N=48 decision contrast is a local compiler result; QEMU correctness does not establish target performance. [0]",
+      "The available target result has one valid worker boot, uncertified cycle semantics, and a scalar reference built with different flags. It cannot select the coefficient. [1]",
+      "Entry 16 has no supplied target timing; the prior proposal left its performance direction unknown. [2]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Compare the existing entry-8 setting with entry 16 on the fixed target for the stride-176 N=32 and N=48 kernels, using matched builds and raw target cycles. Retain N=24 and direct-store cases as decision controls.",
+    "scope": [
+      "Fixed GCC revision and Saturn target",
+      "Direct-strided stride-176 vectorizer profitability at N=24, N=32, and N=48"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, ISA flags, scalable RVV semantics, inputs, and target runtime protocol fixed across candidate builds.",
+      "Hold direct-strided issue and request charges at 0 and 1, respectively.",
+      "Hold indexed-memory costs fixed and inspect indexed cost records as a separate negative control."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-entry-cost",
+        "baseline": 8,
+        "candidate": 16,
+        "justification": "The local screen shows this exact change scalarizes N=32 and N=48 while N=24 remains scalar. The earlier single-boot result motivates a matched target comparison but does not calibrate GCC cost units. [0][1]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "N=24 and direct-store controls remain scalar; stride-176 N=32 and N=48 change from vector at entry 8 to scalar at entry 16. [0]",
+    "cost_records": [
+      "Each affected direct-strided load or store receives an entry charge of 16 instead of 8.",
+      "Recurring direct-strided charges and indexed-memory records remain fixed."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Reject vectorization for the tested stride-176 N=32 and N=48 loops at entry 16; retain the existing scalar decision at N=24. [0]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The requested N=32 check is complete and shows a reachable decision change, alongside the N=48 change. [0][2] The next comparison tests whether those changed decisions help on the fixed target. The existing N=24/N=48 timing is exploratory and cannot resolve the N=32 effect or validate entry 16. [1]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-n32-local-screen-20261204.json\", \"sha256\": \"e6c2d865deabb19e7773e717b33cb16702249b7253b0ba613b409b2749aa4658\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json\", \"sha256\": \"77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t151230z-0b26afa0.json\", \"sha256\": \"880c0839964121a63fc0e2acbff22358d98bed22d5b73424fb6c62baaaed7481\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry16-n32-followup-evidence-20261204.json\", \"manifest_sha256\": \"d97370808ff1c54ed167b28d47d56d9c4b7ed4c716370daceff102b64a39d88f\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

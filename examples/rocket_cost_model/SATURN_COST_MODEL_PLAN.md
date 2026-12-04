@@ -5,6 +5,41 @@ remain evidence, not instructions to restart old campaigns.
 
 ### Near-term experimental priorities (Dec 4, 2026)
 
+#### Application role tune/provenance gate
+
+The MCF application audit found that prior bundles labeled Saturn parent and
+integrated V2 were built with `-mtune=rocket`. In GCC 15.1, the memory and
+other Saturn-only cost hooks are selected only when `riscv_saturn_tune` is
+true, which requires `-mtune=saturn-refv256d128`. Those old bundles therefore
+do not test the Saturn cost model and must not be compared as such. Preserve
+their failed stage records and artifacts, but classify them as invalid for
+Saturn application evaluation.
+
+A new MCF test executable built with the explicit Saturn tune is QEMU-correct
+on the exact official input and references. Its integrated-V2 ELF aliases the
+corrected parent byte-for-byte. Before hardware use, produce and admit a new
+strict schema-2 bundle that binds the exact tune, compiler snapshot, model
+patch set/profile and validation records. Do not weaken the bundle verifier or
+manufacture a review status. The static instruction/vector-dump counts are not
+a substitute for dynamic hotness or measured performance.
+
+Strict local intake currently accepts the stock and numerical-only MCF control
+bundles, but not the corrected Saturn candidate: the retained model review
+status is `independent-source-review-passed`, whereas schema-2 admission
+requires `approved` bound to the exact composite model patch. Until that review
+and package exist, do not stage the corrected candidate. The two hardware
+workers passed a fresh read-only preflight at 16:08 UTC and remain unused by
+this application checkpoint; their 300-second receipts are not standing
+authorization for later stage or dispatch operations.
+
+Begin application validation as soon as a correctly bound candidate is
+admissible, in parallel with target-cycle scaling controls. Keep cycle results
+exploratory until `rdcycle` 1x/2x/4x scaling, result dependencies and completion
+boundaries are validated. The application comparison should include stock,
+the correctly Saturn-tuned parent/integrated candidate, and the numerical-only
+control; omit byte-identical executable aliases. Match official input, flags,
+ISA/ABI and worker conditions. Prior sample-004 MCF failures remain excluded.
+
 CHIA's current proposal selects the existing direct-strided entry coefficient
 at 8. The held-out N=24/48 contract is already built, hash-verified and QEMU
 correct; it is the next bounded target comparison after the exact source-status

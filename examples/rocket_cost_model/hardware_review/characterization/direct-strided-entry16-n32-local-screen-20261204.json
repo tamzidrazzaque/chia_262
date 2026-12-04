@@ -1,0 +1,63 @@
+{
+  "schema": "saturn-direct-strided-entry-n32-local-screen-v1",
+  "date_utc": "2026-12-04",
+  "proposal_id": "saturn-proposal-20261204t151230z-0b26afa0",
+  "purpose": "Locally test CHIA's requested N=32 code-generation check for direct-strided entry cost 16, with entry 0 and entry 8 as controls.",
+  "scope": {
+    "source": "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1/kernels.c plus an N=32 instantiation",
+    "kernel_sha256": "ed64f739dad9a8820e76f9b2f846f440651e9d40ea3be2a012f7c41722c1647e",
+    "bench_source_sha256": "53c6cd934466cce26c970fda82a858dc4e95b8f38162aea4a9eb867ce7c065b9",
+    "bench_object_sha256": "8b87b463a9d335692501853a3de8874e56dfb2f11a71fd475909aa553b08f0e1",
+    "compiler_revision": "GCC 15.1.0, build-fullsource at pinned source revision 1b306039ac49f8ad91ca71d3de3150a3c9fa792a with Saturn structural patch",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "qemu_user_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "target_flags": ["-O3", "-static", "-fno-lto", "-mabi=lp64d", "-march=rv64gcv_zvbb", "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable"],
+    "fixed_costs": {"direct_strided_issue": 0, "direct_strided_request": 1},
+    "tested_entry_costs": [0, 8, 16]
+  },
+  "codegen": {
+    "entry0": {
+      "elf_sha256": "6ec76d99969c4c91ca27dbf170f12e8e57f7199f81e94f012ab0956a2e9ea57c",
+      "rw176_n24": "vector",
+      "rw176_n32": "vector",
+      "rw176_n48": "vector",
+      "direct_store_n24_n32_n48": "scalar"
+    },
+    "entry8": {
+      "elf_sha256": "a01dc4a6e99fa0a6f9f46116ca1eab4aafd409c951f0dfc19a2605975230946e",
+      "rw176_n24": "scalar",
+      "rw176_n32": "vector",
+      "rw176_n48": "vector",
+      "direct_store_n24_n32_n48": "scalar"
+    },
+    "entry16": {
+      "elf_sha256": "44a433d883ed34ec5ee66931681dd5c7e63002b9315d8c8ca73dce1698c0b018",
+      "rw176_n24": "scalar",
+      "rw176_n32": "scalar",
+      "rw176_n48": "scalar",
+      "direct_store_n24_n32_n48": "scalar"
+    }
+  },
+  "correctness": {
+    "qemu_cpu": "rv64,v=true,vlen={128,256},elen=64,vext_spec=v1.0",
+    "all_roles_passed_vlen128": true,
+    "all_roles_passed_vlen256": true,
+    "oracle": "The fixed six-case harness checks return accumulations and every touched/untouched output word for direct-store and stride-176 read-modify-write kernels at N=24, 32, 48.",
+    "performance_data": false
+  },
+  "interpretation": {
+    "result": "CHIA's local decision prediction is confirmed for N=32: entry 8 keeps rw176_n32 vectorized, while entry 16 scalarizes it. Entry 16 also scalarizes N=48; entry 8 scalarizes N=24 but keeps N=32 and N=48 vectorized. The direct-store negative control remains scalar under all three costs.",
+    "hardware_status": "not-run",
+    "limits": [
+      "QEMU establishes correctness only, not performance.",
+      "This is one stride (176 bytes), one arithmetic form, and one working-set scale; it does not justify a global coefficient change.",
+      "The result validates reachability and the coefficient boundary only; hardware pilot and counter scaling remain required before accepting entry 16."
+    ]
+  },
+  "private_artifacts": {
+    "location": "private scratch artifact bundle, outside the repository",
+    "summary_sha256": "c653ffa1cd34b6eeb9aea09170747a9116130b9e6ff32b9e07a0f16fd5b00ee6",
+    "raw_dumps_and_disassembly": "preserved outside Git; per-role N=32 disassembly hashes are recorded in the local scratch summary"
+  }
+}
