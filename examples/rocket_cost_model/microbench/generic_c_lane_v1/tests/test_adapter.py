@@ -158,6 +158,29 @@ class GenericCLaneTests(unittest.TestCase):
                 "sims/firesim",
                 admitted)
 
+    def test_fixed_application_stages_are_exact_source_status_admissions(self):
+        from examples.rocket_cost_model.saturn_spec.platform import (
+            _application_stage_names, validate_source_status,
+        )
+        from examples.rocket_cost_model.saturn_spec.source_status import retained_generic_workload_ids
+        app_names = _application_stage_names()
+        self.assertEqual(len(app_names), 6)
+        self.assertTrue(all(name.startswith("saturn-spec-") for name in app_names))
+        retained = sorted(retained_generic_workload_ids())
+        status = "".join(
+            "?? deploy/workloads/" + name + ".json\n"
+            "?? deploy/workloads/" + name + "/README\n"
+            for name in [*retained, *sorted(app_names)])
+        validate_source_status(status, "sims/firesim")
+        with self.assertRaisesRegex(ValueError, "source pin/status"):
+            validate_source_status(
+                status + "?? deploy/workloads/saturn-spec-" + "0" * 24 + ".json\n",
+                "sims/firesim")
+        with self.assertRaisesRegex(ValueError, "source pin/status"):
+            validate_source_status(
+                "?? deploy/workloads/" + sorted(app_names)[0] + "/unexpected.py\n",
+                "sims/firesim")
+
     def test_platform_status_allows_only_this_generic_install(self):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
         admitted = "saturn-generic-c-" + "a" * 24

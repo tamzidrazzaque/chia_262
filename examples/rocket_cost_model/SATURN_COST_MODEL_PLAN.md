@@ -53,6 +53,16 @@ whole-boot cycles as application performance. The latest worker and TraceRV
 state, exact manifest digests, uncommitted changes, and immediate gates are
 maintained in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
 
+The first six exact test-sized application stage plans now exist privately on
+the manager: MCF and NAB each have stock, Saturn-parent, and numerical-only
+roles. Their workload IDs and hashes are pinned in
+`saturn_spec/application_stage_allowlist_20261204.json`; the allowlist grants
+source-status recognition only, while each plan/image/preflight/task remains
+independently verified. No FireMarshal install, image build, or F2 task has
+occurred for this campaign. Re-run both fresh preflights before construction;
+the prior preflight is expired. Checkpoint any correctness-only or failed boot
+separately from target timing.
+
 The previous TraceRV pilot is correctness-passing but trace-validation-failing;
 its private capture contained a coherent kernel-PC window rather than the fixed
 probe sequence. Keep that failure preserved and the parser fail-closed. The

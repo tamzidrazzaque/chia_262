@@ -1,5 +1,43 @@
 # Saturn cost-model coordination
 
+### Live application-stage checkpoint (Dec 4, 2026, 10:21 UTC)
+
+The exact retained-descriptor source-status policy is now pushed through
+`4ce0bbcab`; the SPEC verifier and generic-C lane share the same reviewed
+exact generic-C stage list. A second sanitized allowlist is being committed for
+six generated SPEC stage IDs, each bound to its image, plan, bundle manifest,
+ELF, application, compiler role, and worker label. No arbitrary IDs or extra
+workload files are admitted.
+
+Six private MCF/NAB test bundle snapshots have passed manager-side independent
+ELF and manifest verification. Three distinct binaries per app are staged for
+Stock, Saturn parent, and numerical-only; integrated V2 is omitted because its
+ELFs alias parent. All six workload images are planned at 2 GiB and use the
+same process-cycle helper (`026a3c4f…e781dc00`), built with the existing GCC
+15.1.0 toolchain (`e46d7107…26700b0c`). The helper's target interval includes
+exec, the benchmark, and OS/wait overhead; results remain exploratory.
+
+The six plan-only directories and private stage index are under the manager's
+application-evaluation staging area. FireMarshal has not installed their
+descriptors, no guest images have been constructed, and no task has been
+dispatched. The earlier read-only preflights passed both isolated platform
+locks at 10:10 UTC, reporting idle workers and 8.36 GB / 12.28 GB free, but
+those receipts have expired. Obtain new receipts after the allowlist update.
+The main shared FireSim tree remains unsuitable because of 502 unrelated
+untracked generic-C status lines; use only the pinned worker-specific roots.
+
+Before dispatch: transfer the new verifier package into a fresh manager `/tmp`
+directory; verify all six stage plans and generated allowlist IDs; run fresh
+preflights; then use only the reviewed `marshal install` and image-only
+`marshal -v build -I` commands with FireMarshal and `FIRESIM_DIR` bound to the
+stage's pinned root. Verify no base/trigger rebuild is requested, check the
+no-op trigger hashes, and verify the resulting image against the accepted
+bootbinary. Build/infrasetup one image at a time to avoid overlapping large
+syncs. For the pilot, run one MCF and one NAB role on separate workers and
+inspect actual guest progress, output checks, cycle records, clean shutdown,
+and idle postflight. Keep both apps' remaining roles ready, but never reuse a
+consumed task stage.
+
 ### Live execution checkpoint (Dec 4, 2026, 10:05 UTC)
 
 Canonical branch `codex/saturn-cost-model-implementation` is pushed through

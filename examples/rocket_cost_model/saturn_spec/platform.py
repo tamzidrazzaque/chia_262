@@ -20,6 +20,8 @@ ARTIFACTS = {'driver', 'driver_bundle', 'base_rootfs', 'base_bootbinary', 'linux
              'busybox_config', 'native_manager_adapter', 'rvv_probe', 'runtime_template', 'readelf', 'objdump'}
 SPEC_WORKLOAD_ALLOWLIST = Path(__file__).with_name('spec_workload_allowlist.json')
 SPEC_WORKLOAD_ALLOWLIST_SHA256 = 'f38f73a79ea6ce7027cc4444ede6a9c835f7b7122047598f1e1cbedc53619759'
+APPLICATION_STAGE_ALLOWLIST = Path(__file__).with_name('application_stage_allowlist_20261204.json')
+APPLICATION_STAGE_ALLOWLIST_SHA256 = 'b8f482adcb5448cabbb889cfb0d7e037df9ad9e4bf5a76fb154f22bd6950a105'
 
 
 def _spec_workload_names():
@@ -34,6 +36,41 @@ def _spec_workload_names():
             or any(not isinstance(name, str)
                    or not re.fullmatch(r'saturn-spec-[0-9a-f]{24}', name) for name in names)):
         raise ValueError('generated SPEC workload allowlist is malformed')
+    return set(names) | _application_stage_names()
+
+
+def _application_stage_names():
+    if (APPLICATION_STAGE_ALLOWLIST.is_symlink()
+            or sha(APPLICATION_STAGE_ALLOWLIST) != APPLICATION_STAGE_ALLOWLIST_SHA256):
+        raise ValueError('application stage allowlist changed')
+    document = read_json(APPLICATION_STAGE_ALLOWLIST)
+    entries = document.get('entries')
+    required = {'workload_id', 'image_id', 'plan_sha256', 'manifest_sha256', 'elf_sha256',
+                'application', 'benchmark', 'compiler_role', 'worker_label'}
+    if (document.get('schema') != 'saturn-spec-application-stage-allowlist-v1'
+            or document.get('source_revision') != '4ce0bbcab581038a6bfe50a48f849a9fd45f0ff0'
+            or document.get('cycle_protocol') != 'riscv-rdcycle-process-v1'
+            or not isinstance(entries, list) or len(entries) != 6):
+        raise ValueError('application stage allowlist is malformed')
+    names = []
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != required:
+            raise ValueError('application stage allowlist entry is malformed')
+        name = entry['workload_id']
+        if (not isinstance(name, str) or not re.fullmatch(r'saturn-spec-[0-9a-f]{24}', name)
+                or not isinstance(entry['image_id'], str)
+                or not re.fullmatch(r'[0-9a-f]{64}', entry['image_id'])
+                or not entry['image_id'].startswith(name.removeprefix('saturn-spec-'))
+                or any(not isinstance(entry[key], str) or not re.fullmatch(r'[0-9a-f]{64}', entry[key])
+                       for key in ('plan_sha256', 'manifest_sha256', 'elf_sha256'))
+                or (entry['application'], entry['benchmark']) not in
+                   {('mcf', '605.mcf_s'), ('nab', '644.nab_s')}
+                or entry['compiler_role'] not in ('2-generic-vector', '3-saturn-aware')
+                or entry['worker_label'] not in ('worker1', 'worker2')):
+            raise ValueError('application stage allowlist entry is invalid')
+        names.append(name)
+    if names != sorted(set(names)):
+        raise ValueError('application workload IDs must be unique and sorted')
     return set(names)
 
 
