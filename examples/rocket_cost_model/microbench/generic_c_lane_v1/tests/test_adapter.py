@@ -1978,6 +1978,66 @@ class GenericCLaneTests(unittest.TestCase):
                     "b" * 64, "c" * 64)
             self.assertEqual(adapter.sha256(descriptor), before)
 
+    def test_locked_rootfs_image_receipt_accepts_only_bound_builder_provenance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / "stage"
+            directory.mkdir()
+            workload_name = "saturn-generic-c-" + "a" * 24
+            base = root / "chipyard/software/firemarshal/images/firechip/br-base/br-base.img"
+            base.parent.mkdir(parents=True)
+            base.write_bytes(b"accepted rootfs")
+            rootfs = directory / "firemarshal-images" / workload_name / (workload_name + ".img")
+            rootfs.parent.mkdir(parents=True)
+            rootfs.write_bytes(b"overlay image")
+            bootbinary = root / "chipyard/software/firemarshal/images/firechip/br-base/br-base-bin"
+            bootbinary.parent.mkdir(parents=True, exist_ok=True)
+            bootbinary.write_bytes(b"accepted bootbinary")
+            plan = {"name": workload_name, "image_build_mode": "locked-rootfs-overlay-v1",
+                    "image_builder_sha256": "1" * 64,
+                    "locked_base_rootfs_sha256": adapter.sha256(base)}
+            verified = {"schema_version": 1, "image_id": "2" * 64,
+                        "plan_sha256": "3" * 64, "rootfs": str(rootfs),
+                        "rootfs_sha256": adapter.sha256(rootfs),
+                        "bootbinary": str(bootbinary),
+                        "bootbinary_sha256": adapter.sha256(bootbinary),
+                        "runtime_sha256": "4" * 64, "overlay_sha256": {}}
+            firemarshal_root = str(base.resolve().parents[3])
+            firemarshal_head = "5" * 40
+            graph = {"requested_target": str(rootfs),
+                     "target_file_dependencies": sorted((str(base.resolve()),
+                                                          str(directory / "workload.json"))),
+                     "target_task_dependencies": [],
+                     "overlay_calc_dependencies": ["calc_" + workload_name + "_dep"],
+                     "overlay_path": str(directory / "overlay"),
+                     "overlay_file_list_is_absent": True,
+                     "unreferenced_task_names": ["build_busybox"],
+                     "accepted_base_is_input_only": True,
+                     "accepted_base_is_build_target": False}
+            image = dict(verified, construction={
+                "mode": "locked-rootfs-overlay-v1",
+                "firemarshal_root": firemarshal_root,
+                "firemarshal_head": firemarshal_head,
+                "builder_sha256": plan["image_builder_sha256"],
+                "base_rootfs_sha256_before": plan["locked_base_rootfs_sha256"],
+                "base_rootfs_sha256_after": plan["locked_base_rootfs_sha256"],
+                "action_graph": graph})
+            site = {"chipyard_root": str(root / "chipyard"),
+                    "artifacts": {"base_rootfs": {"path": str(base)}}}
+            with mock.patch.object(adapter.subprocess, "check_output",
+                                   return_value=firemarshal_head):
+                adapter.validate_image_receipt_construction(
+                    image, verified, plan, directory, site)
+                bad_graph = json.loads(json.dumps(image))
+                bad_graph["construction"]["action_graph"]["target_task_dependencies"] = ["br-base.img"]
+                with self.assertRaisesRegex(ValueError, "action graph"):
+                    adapter.validate_image_receipt_construction(
+                        bad_graph, verified, plan, directory, site)
+                extra = dict(image, unbound_extra="unexpected")
+                with self.assertRaisesRegex(ValueError, "unexpected fields"):
+                    adapter.validate_image_receipt_construction(
+                        extra, verified, plan, directory, site)
+
     def test_generic_guard_wraps_infrasetup_and_runworkload_with_lease(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

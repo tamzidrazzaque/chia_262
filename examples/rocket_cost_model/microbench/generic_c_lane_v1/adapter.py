@@ -1932,6 +1932,73 @@ def verify_image(directory: Path, rootfs: Path, bootbinary: Path) -> dict:
             "overlay_sha256": plan["overlay_sha256"]}
 
 
+def validate_image_receipt_construction(image: dict, verified: dict, plan: dict,
+                                        directory: Path, site: dict) -> None:
+    """Validate the optional, stage-bound provenance added by the leaf builder.
+
+    ``verify_image`` returns the artifact identity, while the locked-rootfs
+    builder adds a construction receipt. Comparing those dictionaries for
+    equality incorrectly rejected every successfully built locked-rootfs
+    image. Keep the artifact fields exact, and validate the added provenance
+    independently instead of discarding it.
+    """
+    if not isinstance(image, dict) or not isinstance(verified, dict):
+        raise ValueError("generic image receipt is malformed")
+    if any(image.get(key) != value for key, value in verified.items()):
+        raise ValueError("generic image receipt differs from verified image artifacts")
+
+    mode = plan.get("image_build_mode", "marshal-inherited")
+    if mode != "locked-rootfs-overlay-v1":
+        if set(image) != set(verified):
+            raise ValueError("unexpected fields in generic image receipt")
+        return
+
+    if set(image) != {*verified, "construction"}:
+        raise ValueError("locked-rootfs image receipt has unexpected fields")
+    construction = image.get("construction")
+    required_construction = {
+        "mode", "firemarshal_root", "firemarshal_head", "builder_sha256",
+        "base_rootfs_sha256_before", "base_rootfs_sha256_after", "action_graph",
+    }
+    if not isinstance(construction, dict) or set(construction) != required_construction:
+        raise ValueError("locked-rootfs construction receipt is malformed")
+    base = site["artifacts"]["base_rootfs"]
+    accepted_base = Path(base["path"]).resolve()
+    expected_firemarshal_root = accepted_base.parents[3]
+    expected_firemarshal_head = subprocess.check_output(
+        ["git", "-C", str(site["chipyard_root"]), "rev-parse",
+         "HEAD:software/firemarshal"], text=True).strip()
+    if (construction.get("mode") != mode
+            or construction.get("firemarshal_root") != str(expected_firemarshal_root)
+            or construction.get("firemarshal_head") != expected_firemarshal_head
+            or construction.get("builder_sha256") != plan.get("image_builder_sha256")
+            or construction.get("base_rootfs_sha256_before") != plan.get("locked_base_rootfs_sha256")
+            or construction.get("base_rootfs_sha256_after") != plan.get("locked_base_rootfs_sha256")):
+        raise ValueError("locked-rootfs construction receipt differs from the staged platform")
+
+    graph = construction.get("action_graph")
+    required_graph = {
+        "requested_target", "target_file_dependencies", "target_task_dependencies",
+        "overlay_calc_dependencies", "overlay_path", "overlay_file_list_is_absent",
+        "unreferenced_task_names", "accepted_base_is_input_only",
+        "accepted_base_is_build_target",
+    }
+    expected_overlay = str(Path(directory).resolve() / "overlay")
+    expected_deps = sorted((str(accepted_base),
+                            str(Path(directory).resolve() / "workload.json")))
+    if (not isinstance(graph, dict) or set(graph) != required_graph
+            or graph.get("requested_target") != image.get("rootfs")
+            or graph.get("target_file_dependencies") != expected_deps
+            or graph.get("target_task_dependencies") != []
+            or graph.get("overlay_calc_dependencies") != [
+                "calc_" + plan["name"] + "_dep"]
+            or graph.get("overlay_path") != expected_overlay
+            or graph.get("overlay_file_list_is_absent") is not True
+            or graph.get("accepted_base_is_input_only") is not True
+            or graph.get("accepted_base_is_build_target") is not False):
+        raise ValueError("locked-rootfs action graph differs from the reviewed leaf-image path")
+
+
 def bind_installed_descriptor_artifacts(descriptor_path: Path, resolution_base: Path,
                                         image: dict, receipt_path: Path,
                                         plan_sha256: str,
@@ -2026,12 +2093,11 @@ def bind_installed_generic_descriptor(directory: Path) -> dict:
     image_path = directory / "image-receipt.json"
     image = _strict_json(image_path)
     verified = verify_image(directory, Path(image["rootfs"]), Path(image["bootbinary"]))
-    if verified != image:
-        raise ValueError("generic image receipt differs from verified image artifacts")
     site = verify_platform(
         Path(plan["platform_path"]),
         allowed_workload=stage_workload_allowlist(
             plan["identity"]["workload_id"], plan["name"]))
+    validate_image_receipt_construction(image, verified, plan, directory, site)
     workload_dir = (Path(site["chipyard_root"]).resolve()
                     / "sims/firesim/deploy/workloads")
     descriptor_path = workload_dir / (plan["name"] + ".json")
