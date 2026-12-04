@@ -1,6 +1,6 @@
 # Saturn cost-model coordination
 
-### Application-evaluation recovery (Dec 4, 2026, 12:01 UTC)
+### Application-evaluation recovery (Dec 4, 2026, 12:09 UTC)
 
 The two initial application pilots have both been preserved, but neither is a
 valid performance sample. MCF stock sample 2 on worker 1 completed with
@@ -22,6 +22,16 @@ and passed the same QEMU and strict intake checks (manifest SHA
 `ad6151c2265cb429d193d6e15d969bca2fb577da6c33524426e989fff17f8210`; zero
 RVV instructions). Both MCF roles use the identical official input and output
 references, but neither has a valid target measurement yet.
+The old MCF parent and numerical-only candidate bundles had the same data
+packaging bug; both are now repaired using the same official files, exact
+candidate metadata, QEMU check and strict intake. Corrected parent manifest
+SHA is `c3d5ac4f...ca8df9d` (ELF `8100891a...a50b9ad`); numerical-only manifest
+SHA is `12f0a3e4...01e051ec` (ELF `f8754761...e9a4ae0`). Integrated-V2's MCF
+ELF is byte-identical to parent, and its existing local QEMU output files match
+the official input and both references. Count this as a single executable for
+hardware dispatch; it does not merit a duplicate run. Thus four distinct MCF
+ELFs are now locally correctness-ready, but still need fresh unique stage
+admission and hardware execution.
 
 NAB stock sample 1 on worker 2 reached Linux `S10mdev`, then panicked in
 `find`/VFS before the guest launched the SPEC command. UART records an illegal

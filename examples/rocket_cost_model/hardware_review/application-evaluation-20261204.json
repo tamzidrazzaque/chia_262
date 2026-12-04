@@ -72,5 +72,26 @@
     "static_rvv_instruction_count": 0,
     "qemu_outputs_match": true,
     "strict_bundle_intake_passed": true
+  },
+  "corrected_mcf_parent_candidate": {
+    "candidate_id": "72fc8d252bf5fc4988d7089fb3ee627c",
+    "manifest_sha256": "c3d5ac4f874c9e92ad95da7dae333430c5705ee5315c8da65c123fc32ca8df9d",
+    "elf_sha256": "8100891a988bf2ea1d5788c1953dd1ccea95604c1d39e8e7e814de216a50b9ad",
+    "qemu_outputs_match": true,
+    "strict_bundle_intake_passed": true
+  },
+  "corrected_mcf_numeric_candidate": {
+    "candidate_id": "88a22f77095e368cb4e292665799f621",
+    "manifest_sha256": "12f0a3e4923f7e9542b54ba55973b7866d3a33841ed905ed8b9ff40301e051ec",
+    "elf_sha256": "f87547612516b4c3d451175fa61c9a473fe7b88d3ed4a712d117235a7e9a4ae0",
+    "qemu_outputs_match": true,
+    "strict_bundle_intake_passed": true
+  },
+  "integrated_v2_mcf_codegen": {
+    "candidate_id": "6addfd14389832a648de9a5041aff13a74a4673247f5b02028e7a6c1a89f7bb9",
+    "elf_sha256": "8100891a988bf2ea1d5788c1953dd1ccea95604c1d39e8e7e814de216a50b9ad",
+    "byte_identical_to_parent": true,
+    "separate_hardware_run_needed": false,
+    "existing_local_qemu_outputs_match": true
   }
 }

@@ -49,6 +49,27 @@ SHA is `ad6151c2265cb429d193d6e15d969bca2fb577da6c33524426e989fff17f8210`,
 and the independent ISA audit found zero RVV instructions. Both role bundles
 use the same official input and output references.
 
+The existing parent and numerical-only role-3 bundles had the same wrong
+input defect. Both were repaired from the official data while preserving and
+revalidating their existing candidate/compiler metadata and exact ELF. The
+parent candidate (`72fc8d252bf5fc4988d7089fb3ee627c`) passed QEMU and strict
+intake with corrected manifest SHA
+`c3d5ac4f874c9e92ad95da7dae333430c5705ee5315c8da65c123fc32ca8df9d` and ELF
+SHA `8100891a988bf2ea1d5788c1953dd1ccea95604c1d39e8e7e814de216a50b9ad`.
+The numerical-only candidate (`88a22f77095e368cb4e292665799f621`) passed with
+manifest SHA `12f0a3e4923f7e9542b54ba55973b7866d3a33841ed905ed8b9ff40301e051ec`
+and ELF SHA `f87547612516b4c3d451175fa61c9a473fe7b88d3ed4a712d117235a7e9a4ae0`.
+
+The integrated-V2 MCF ELF has SHA
+`8100891a988bf2ea1d5788c1953dd1ccea95604c1d39e8e7e814de216a50b9ad`, exactly
+matching the parent ELF byte for byte. Its existing local QEMU record also has
+the corrected official input and both expected output hashes. This means
+integrated V2 and parent do not need separate target runs for MCF; report the
+same executable identity and avoid duplicate hardware dispatch. The four
+distinct MCF executables currently prepared are scalar, stock generic-vector,
+parent/integrated-V2, and numerical-only. None has a valid Saturn performance
+measurement yet.
+
 This corrected bundle has not been staged or run on hardware. Historical MCF
 bundles must be treated as suspect until their actual inputs and both outputs
 are revalidated.
