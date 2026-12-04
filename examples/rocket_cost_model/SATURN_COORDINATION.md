@@ -35,17 +35,16 @@
   blocker, not a TSVC kernel or compiler failure. Preserve this installed
   stage and descriptor; do not repair dependencies in the shared FireMarshal
   tree or retry its build.
-- **Bounded workaround implementation is in the shared worktree, not yet
-  committed or used on the manager.** `locked_rootfs_image.py` constructs a
+- **Bounded workaround implementation is committed as `1feac60be` and pushed,
+  but not yet used on the manager.** `locked_rootfs_image.py` constructs a
   leaf FireMarshal config with the platform-locked `br-base.img` as an
   input-only file, validates the resolved action graph, and provides a
   `--plan-only` mode that executes no build action. Stage identity binds the
   mode, builder hash, and accepted rootfs hash; this mode is restricted to the
   original portable s000 contract. Tests cover protected-base and task-dep
   rejection. The complete generic-C lane suite passes 68 tests locally.
-  Remaining local gates: review the exact diff and `git diff --check`, then
-  commit/push. No manager package refresh, new stage, image build, or task
-  dispatch has occurred using this code.
+  No manager package refresh, new stage, image build, or task dispatch has
+  occurred using this code.
 - **Next manager gate:** use a new unique stage with
   `image_build_mode="locked-rootfs-overlay-v1"`; run only `--plan-only` first
   on the manager's pinned FireMarshal checkout. Inspect its graph, exact
@@ -56,6 +55,17 @@
   bootbinary hashes, obtain fresh preflight, and dispatch one paired
   scalar/stock s000 pilot. Do not modify accepted artifacts, old stages, or
   the FireMarshal dependency tree.
+- **Source-status mismatch was isolated.** The pinned worker-1 FireSim tree
+  had exactly one unrecognized generic-C descriptor pair:
+  `saturn-generic-c-8a5d13f1a35ed1177e8ece7f.json` and its `README`. These map
+  to the completed `direct-strided-entry16-eval-v1` worker-1 sample 000:
+  stage plan SHA-256 `9128f7454ca5963c7bc65bc53a7b23ec0f425076aaa4bf9129ba470612b1a6a3`, image receipt
+  `346e59ba14bd07572eaeba555695beaf3875659217c4b677995e59b29bba9b61`, and
+  clean workload completion `9586e0c912dade6752ddfe133ce08f051a57a71f7d4e8a87349b262824d9bae2`
+  with return code 0. Only this exact historical ID is being added to the
+  source-status retention list. It permits descriptor/README audit only,
+  never image construction or retry. The other observed source entries pass
+  the existing exact-path filter.
 - **Home recovery:** Home was completely full. With no active Coursier/Java
   process, the 463,925,544-byte, 5,856-file Coursier cache was copied to
   `/scratch/trazzaque/Corey/storage-backup/coursier-cache-20261204/`, verified

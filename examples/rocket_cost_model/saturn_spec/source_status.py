@@ -100,6 +100,9 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Superseded s114 direct-strided worker-2 stage; retain only its exact
     # descriptor/README for source-status validation, never as retry permission.
     "saturn-generic-c-938d98e82ad7b6d4016a3ffd",
+    # Completed direct-strided entry16 worker1 sample000; retain only its
+    # exact descriptor/README for source status, never reuse the stage.
+    "saturn-generic-c-8a5d13f1a35ed1177e8ece7f",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
