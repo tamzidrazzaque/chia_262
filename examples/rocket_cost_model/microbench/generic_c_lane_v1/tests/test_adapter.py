@@ -71,6 +71,47 @@ class GenericCLaneTests(unittest.TestCase):
                  self.assertRaisesRegex(ValueError, "differs from pinned Chipyard gitlink"):
                 locked_rootfs_image.resolve_pinned_firemarshal(chipyard, base)
 
+    def test_locked_rootfs_config_strips_inherited_base_build_inputs(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            base = root / "base.img"
+            base.write_bytes(b"accepted rootfs")
+            config = {
+                "name": "saturn-generic-c-" + "a" * 24,
+                "base": "br-base.json",
+                "runSpec": SimpleNamespace(command="sh /root/saturn-generic-c/run.sh",
+                                            path=None),
+                "builder": object(),
+                "overlay": root / "overlay",
+                "files": ["inherited trigger files"],
+                "host-init": "inherited host script",
+                "linux": {"source": "inherited kernel"},
+                "firmware": {"source": "inherited firmware"},
+                "base-deps": ["protected base task"],
+                "out-dir": root / "ignored-out-dir",
+                "img-sz": 1024,
+                "cfg-file": root / "workload.json",
+                "workdir": root,
+                "use-parent-bin": False,
+                "nodisk": False,
+            }
+            expected = root / "private-images"
+            result = locked_rootfs_image.configure_leaf_image(
+                config, config["name"], base, expected)
+            self.assertEqual(result, expected / config["name"] / (config["name"] + ".img"))
+            self.assertEqual(config["base-img"], base)
+            self.assertEqual(config["base-deps"], [])
+            for key in ("files", "host-init", "linux", "firmware", "base"):
+                self.assertNotIn(key, config)
+            self.assertIsNotNone(config["builder"])
+
+            config["base"] = "br-base.json"
+            config["runSpec"] = SimpleNamespace(command="false", path=None)
+            with self.assertRaisesRegex(ValueError, "guest command differs"):
+                locked_rootfs_image.configure_leaf_image(
+                    config, config["name"], base, expected)
+
     def test_locked_rootfs_image_mode_is_restricted_to_portable_s000(self):
         manifest = adapter.fixed_manifest("memory-stride176-cycle-v1")
         with tempfile.TemporaryDirectory() as temp:

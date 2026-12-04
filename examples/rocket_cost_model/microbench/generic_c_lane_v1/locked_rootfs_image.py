@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -50,6 +51,43 @@ def resolve_pinned_firemarshal(chipyard_root: Path, base_rootfs: Path) -> tuple[
     if not (firemarshal_root / "marshal").is_file():
         raise ValueError("pinned FireMarshal checkout is unavailable")
     return firemarshal_root, actual
+
+
+def configure_leaf_image(config, name: str, rootfs: Path, image_dir: Path) -> Path:
+    """Strip inherited build hooks and keep only the accepted-rootfs overlay."""
+    if config.get("name") != name or config.get("base") != "br-base.json":
+        raise ValueError("staged descriptor changed from the reviewed generic base")
+    if "builder" not in config or "runSpec" not in config:
+        raise ValueError("FireMarshal base did not provide the guest run-script builder")
+    run_spec = config["runSpec"]
+    if (getattr(run_spec, "command", None) != "sh /root/saturn-generic-c/run.sh"
+            or getattr(run_spec, "path", None) is not None):
+        raise ValueError("guest command differs from the fixed generic-C runner")
+    config["base-img"] = Path(rootfs)
+    config["base-deps"] = []
+    config["img-hardcoded"] = False
+    config["img"] = Path(image_dir) / name / (name + ".img")
+
+    # ConfigManager applies br-base.json so the distro's RunSpec image builder
+    # is available. Drop all inherited host, compiler, kernel, firmware, and
+    # base-file inputs: these already exist in the accepted rootfs and must
+    # not become task dependencies or be overlaid again.
+    keep = {
+        "name", "cfg-file", "workdir", "out-dir", "img", "img-hardcoded",
+        "img-sz", "base-img", "base-deps", "runSpec", "builder", "overlay",
+        "rootfs-size", "mem", "cpus", "use-parent-bin", "nodisk", "launch",
+    }
+    for key in list(config.keys()):
+        if key not in keep:
+            del config[key]
+    if any(key in config for key in
+           ("host-init", "post-bin", "guest-init", "linux", "firmware", "files",
+            "bin", "dwarf", "base-bin", "base-dwarf", "base")):
+        raise ValueError("protected base build hook survived leaf-image filtering")
+    image_path = Path(config["img"]).resolve()
+    if image_path == Path(rootfs).resolve() or Path(rootfs).resolve() in image_path.parents:
+        raise ValueError("workload image output is inside the accepted base rootfs")
+    return image_path
 
 
 def validate_image_graph(tasks: list[dict], image_path: Path,
@@ -143,23 +181,24 @@ def build(stage: Path, plan_only: bool = False) -> dict:
         Path(plan["chipyard_root"]), base_rootfs)
     sys.path.insert(0, str(firemarshal_root))
     import wlutil
-    from wlutil.config import Config
+    from wlutil.config import ConfigManager
     from wlutil.build import addDep, doitLoader
     from doit.doit_cmd import DoitMain
 
+    image_dir = stage / "firemarshal-images"
+    mount_dir = stage / "firemarshal-mount"
+    image_dir.mkdir(mode=0o700, exist_ok=True)
+    os.environ["MARSHAL_IMAGE_DIR"] = str(image_dir)
+    os.environ["MARSHAL_MOUNT_DIR"] = str(mount_dir)
     wlutil.initialize()
-    config = Config(cfgFile=stage / "workload.json")
-    if config.get("name") != plan["name"] or config.get("base") != "br-base.json":
-        raise ValueError("staged descriptor changed from the reviewed generic base")
-    if any(key in config for key in
-           ("distro", "linux", "firmware", "host-init", "post-bin", "guest-init")):
-        raise ValueError("leaf image config contains a protected build hook")
-    config.pop("base", None)
-    config["base-img"] = base_rootfs
-    config["base-deps"] = []
-    config["img"] = Path(config["out-dir"]) / (plan["name"] + ".img")
-    config["img-hardcoded"] = False
-    image_path = Path(config["img"]).resolve()
+    if (wlutil.getOpt("image-dir").resolve() != image_dir.resolve()
+            or wlutil.getOpt("mount-dir").resolve() != mount_dir.resolve()
+            or wlutil.getOpt("firesim-dir").resolve() != Path(plan["firesim_dir"]).resolve()):
+        raise ValueError("FireMarshal output or FireSim roots differ from the stage binding")
+    manager = ConfigManager([stage / "workload.json"],
+                           [stage, wlutil.getOpt("workdir-builtin")])
+    config = manager["workload.json"]
+    image_path = configure_leaf_image(config, plan["name"], base_rootfs, image_dir)
     if image_path.exists() or image_path.is_symlink():
         raise ValueError("workload image target already exists")
 

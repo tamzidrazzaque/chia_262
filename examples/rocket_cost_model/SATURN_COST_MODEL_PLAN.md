@@ -1340,12 +1340,16 @@ The first Saturn pilot was admitted to worker 1, but normal FireMarshal image
 construction is blocked because its action graph marks the accepted base image
 stale after historical dependencies disappeared. Do not let the inherited
 graph rebuild the accepted base. A narrow `locked-rootfs-overlay-v1` path is
-under local review for this fixed diagnostic: it uses the exact platform-locked
-rootfs as an input-only file and requests only a fresh workload image. Its
-`--plan-only` mode must show the exact image target, no task dependencies, and
-no protected target before construction. If that graph is rejected or the
-accepted rootfs hash changes, stop. If it passes manager review and image
-verification, run one paired scalar/stock pilot. Continue TSVC-RVV debugging
-independently; adopt original portable TSVC as the primary suite only if
-hardware execution demonstrates a reliable path and broader kernel coverage
-preserves comparable semantics, flags, and inputs.
+under local review for this fixed diagnostic: FireMarshal `ConfigManager`
+resolves the normal distro run-script builder, then the adapter removes
+inherited host-init, kernel, firmware and trigger-file inputs, uses the exact
+platform-locked rootfs as an input-only file, and directs the fresh image and
+mount paths into the private stage. Its `--plan-only` mode must show the exact
+image target, no task dependencies, and no protected target before construction.
+The FireMarshal checkout is derived from the accepted rootfs path and checked
+against the pinned Chipyard gitlink. If that graph or source binding is
+rejected, or the accepted rootfs hash changes, stop. If manager graph review
+and image verification pass, run one paired scalar/stock pilot. Continue
+TSVC-RVV debugging independently; adopt original portable TSVC as the primary
+suite only if hardware execution demonstrates a reliable path and broader
+kernel coverage preserves comparable semantics, flags, and inputs.

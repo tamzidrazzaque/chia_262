@@ -35,20 +35,34 @@
   blocker, not a TSVC kernel or compiler failure. Preserve this installed
   stage and descriptor; do not repair dependencies in the shared FireMarshal
   tree or retry its build.
-- **Bounded workaround implementation is committed as `1feac60be` and pushed,
-  with a local follow-up in progress.** `locked_rootfs_image.py` constructs a
+- **The initial bounded workaround is committed as `1feac60be`; a tested
+  follow-up is in progress.** `locked_rootfs_image.py` constructs a
   leaf FireMarshal config with the platform-locked `br-base.img` as an
   input-only file, validates the resolved action graph, and provides a
   `--plan-only` mode that executes no build action. Stage identity binds the
   mode, builder hash, and accepted rootfs hash; this mode is restricted to the
   original portable s000 contract. Tests cover protected-base and task-dep
-  rejection. The complete generic-C lane suite passes 68 tests locally.
-  The builder's manager path was corrected after inspection showed the
-  platform-locked Chipyard worktree has an empty FireMarshal submodule
-  directory. It now derives FireMarshal from the accepted rootfs path and
-  requires its HEAD to equal the submodule gitlink recorded by the pinned
-  Chipyard commit. This follow-up is not yet tested, committed, or used on the
-  manager. No image build or task dispatch has occurred using this code.
+  rejection. The complete generic-C lane suite passes 70 tests locally.
+  Manager FireMarshal inspection showed the platform-locked Chipyard worktree
+  has an empty FireMarshal submodule directory. The builder now derives
+  FireMarshal from the accepted rootfs and verifies its HEAD against the
+  platform-pinned Chipyard gitlink. It uses FireMarshal `ConfigManager` to
+  retain the normal distro run-script builder, strips inherited host-init,
+  kernel, firmware and trigger-file actions/inputs, and redirects image and
+  mount outputs into the private stage. Its `--plan-only` mode still runs no
+  doit actions. These latest changes pass local tests but are not yet
+  committed or used for construction.
+- **Fresh stage generated but superseded before construction.** The updated
+  source-status list admitted the exact completed entry16 descriptor and the
+  `142ebb0a4` package verified the bundle and platform. A fresh sample-003
+  stage was generated with plan SHA-256
+  `c277a748dc3fd14bd3465cc49dddb66a985cae430cfa394feae090f28c75854a` and
+  workload descriptor SHA-256
+  `fbee558201e3eaaaf26023bfecab12d47f47a22ba1d0f7b5b9738d6458bbdc08`.
+  The rootfs/bootbinary hashes match the accepted lock. The stage uses the
+  preceding builder hash, so preserve it as superseded and create a new unique
+  stage after committing the corrected manager package. It was not installed
+  into FireSim, built, or dispatched.
 - **Next manager gate:** use a new unique stage with
   `image_build_mode="locked-rootfs-overlay-v1"`; run only `--plan-only` first
   on the manager's pinned FireMarshal checkout. Inspect its graph, exact

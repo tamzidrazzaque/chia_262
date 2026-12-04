@@ -32,17 +32,20 @@ The new `direct-strided-entry16-eval-v1` contract tests the entry=8→16 coeffic
 
 For the fixed original portable TSVC s000 contract only, `stage(...,
 image_build_mode="locked-rootfs-overlay-v1")` selects
-`locked_rootfs_image.py`. It creates a leaf FireMarshal config whose only base
-is the platform-locked `br-base.img` as an input file and whose output is a
-new workload-specific image. Before invoking FireMarshal's existing
-`makeImage` action, it requires the workload image task to have no task
-dependencies, an exact overlay file-scan dependency, and no protected base
-image target. The builder hashes the accepted rootfs before and after the
-copy/overlay, then verifies the output image and bootbinary. The build mode and
-builder-source hash are bound into the stage identity. This avoids the normal
-inherited `br-base` task when FireMarshal's historical dependency database
-marks the accepted base image stale. The mode is unavailable to other
-workloads, and the generated action graph must still be reviewed before use.
+`locked_rootfs_image.py`. It lets FireMarshal's `ConfigManager` resolve the
+normal `br-base` configuration and distro run-script builder, then removes
+inherited host-init, kernel, firmware, and base trigger-file inputs. The
+platform-locked `br-base.img` is bound as the leaf's input-only base, while its
+new image and mount directory are directed into the private stage. Before
+invoking FireMarshal's existing `makeImage` action, it requires the workload
+image task to have no task dependencies, an exact overlay file-scan dependency,
+and no protected base-image target. The builder hashes the accepted rootfs
+before and after the copy/overlay, then verifies the output image and
+bootbinary. The build mode and builder-source hash are bound into the stage
+identity. This avoids the normal inherited `br-base` task when FireMarshal's
+historical dependency database marks the accepted base image stale. The mode
+is unavailable to other workloads, and the generated action graph must still
+be reviewed before use.
 
 After the canonical package has been copied to the manager's isolated reviewed
 package root and the pinned FireSim manager environment is sourced, invoke the
