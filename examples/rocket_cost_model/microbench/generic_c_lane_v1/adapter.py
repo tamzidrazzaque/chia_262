@@ -1667,7 +1667,8 @@ def _file_hashes(root: Path) -> dict[str, str]:
 
 
 def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
-          progress_interval_seconds: int = 0) -> dict:
+          progress_interval_seconds: int = 0,
+          image_build_mode: str = "marshal-inherited") -> dict:
     """Write a private FireMarshal stage; this function never builds or dispatches."""
     if type(sample) is not int or sample < 0:
         raise ValueError("sample must be a nonnegative integer")
@@ -1675,8 +1676,13 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
             or (progress_interval_seconds != 0
                 and not 1 <= progress_interval_seconds <= 600)):
         raise ValueError("diagnostic progress interval must be 0 or 1..600 simulated seconds")
+    if image_build_mode not in ("marshal-inherited", "locked-rootfs-overlay-v1"):
+        raise ValueError("unsupported generic image construction mode")
     bundle_receipt = verify_bundle(bundle)
     manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
+    if (image_build_mode == "locked-rootfs-overlay-v1"
+            and manifest["workload_id"] != "tsvc-original-s000-v1"):
+        raise ValueError("locked-rootfs image mode is restricted to original portable s000")
     if (manifest["workload_id"] == "tsvc-validation-batch-v1"
             and progress_interval_seconds != 0):
         raise ValueError("TSVC in-program progress markers replace the perturbing CPU monitor")
@@ -1701,6 +1707,7 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
         "agfi": AGFI, "driver_sha256": DRIVER_SHA, "vlen_bits": 256, "dlen_bits": 128,
         "sample": sample, "nonce": uuid.uuid4().hex,
         "progress_interval_seconds": progress_interval_seconds,
+        "image_build_mode": image_build_mode,
     }
     script = _runner(identity)
     image_id = hashlib.sha256((canonical(identity) + hashlib.sha256(script.encode()).hexdigest()).encode()).hexdigest()
@@ -1793,6 +1800,7 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
     plan = {
         "schema": "saturn-generic-c-stage-v1", "state": "staged-only-not-constructed",
         "image_id": image_id, "name": name, "identity": identity,
+        "image_build_mode": image_build_mode,
         "execution_mode": ("progress-diagnostic" if progress_interval_seconds
                            else "performance-candidate"),
         "bundle": bundle_receipt, "platform_sha256": identity["platform_sha256"],
@@ -1813,6 +1821,10 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
         "chia_runtime_policy_path": str(runtime_policy.resolve()),
         "chia_runtime_policy_sha256": runtime_policy_sha256,
     }
+    if image_build_mode == "locked-rootfs-overlay-v1":
+        builder = HERE / "locked_rootfs_image.py"
+        plan["image_builder_sha256"] = sha256(builder)
+        plan["locked_base_rootfs_sha256"] = site["artifacts"]["base_rootfs"]["sha256"]
     (output / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
     return plan
 
@@ -1832,6 +1844,17 @@ def verify_stage(directory: Path) -> dict:
         raise ValueError("staged manager FireSim root differs from the pinned source root")
     if plan.get("state") != "staged-only-not-constructed":
         raise ValueError("generic lane stage must not claim image construction")
+    mode = plan.get("image_build_mode", "marshal-inherited")
+    if (mode not in ("marshal-inherited", "locked-rootfs-overlay-v1")
+            or plan["identity"].get("image_build_mode", "marshal-inherited") != mode):
+        raise ValueError("generic image build mode is missing or inconsistent")
+    if mode == "locked-rootfs-overlay-v1":
+        builder = HERE / "locked_rootfs_image.py"
+        if (plan["identity"]["workload_id"] != "tsvc-original-s000-v1"
+                or plan.get("image_builder_sha256") != sha256(builder)
+                or plan.get("locked_base_rootfs_sha256")
+                != site["artifacts"]["base_rootfs"]["sha256"]):
+            raise ValueError("locked-rootfs image builder or accepted base identity changed")
     interval = plan["identity"].get("progress_interval_seconds", 0)
     if (type(interval) is not int
             or (interval != 0 and not 1 <= interval <= 600)):

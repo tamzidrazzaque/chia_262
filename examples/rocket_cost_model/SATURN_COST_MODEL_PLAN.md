@@ -1324,3 +1324,28 @@ Publish model code/patches, tests, source references, sanitized decision summari
 protocols and result manifests. Keep licensed sources/inputs/outputs, raw assembly,
 binaries, manager logs and credentials private. A phase completes only when its
 listed evidence exists; this draft does not mark those implementations complete.
+
+### Original portable TSVC isolation (2026-12-04)
+
+To determine whether prior runtime and selection failures are specific to
+TSVC-RVV, the campaign includes an isolated diagnostic from the original
+portable C TSVC source. The first case, s000, is a standalone extraction of the
+original `X[i] = Y[i] + 1` loop with only its initialization and full-array
+oracle. It links neither the TSVC-RVV selector nor explicit RVV reference
+intrinsics. Its scalar-only and ordinary GCC auto-vectorized ELFs both pass
+QEMU correctness, and their semantics and deterministic inputs match TSVC-RVV
+s000. This is not standardized-suite evidence or hardware performance data.
+
+The first Saturn pilot was admitted to worker 1, but normal FireMarshal image
+construction is blocked because its action graph marks the accepted base image
+stale after historical dependencies disappeared. Do not let the inherited
+graph rebuild the accepted base. A narrow `locked-rootfs-overlay-v1` path is
+under local review for this fixed diagnostic: it uses the exact platform-locked
+rootfs as an input-only file and requests only a fresh workload image. Its
+`--plan-only` mode must show the exact image target, no task dependencies, and
+no protected target before construction. If that graph is rejected or the
+accepted rootfs hash changes, stop. If it passes manager review and image
+verification, run one paired scalar/stock pilot. Continue TSVC-RVV debugging
+independently; adopt original portable TSVC as the primary suite only if
+hardware execution demonstrates a reliable path and broader kernel coverage
+preserves comparable semantics, flags, and inputs.

@@ -7,10 +7,122 @@ import time
 import unittest
 from unittest import mock
 from pathlib import Path
-from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter
+from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter, locked_rootfs_image
 
 
 class GenericCLaneTests(unittest.TestCase):
+    def test_locked_rootfs_image_graph_has_only_new_image_write_target(self):
+        from pathlib import Path
+        root = Path("/tmp/saturn-image-graph-test").resolve()
+        base, image = root / "br-base.img", root / "workload.img"
+
+        def makeImage():
+            pass
+
+        def fileDeps():
+            pass
+
+        tasks = [
+            {"name": str(image), "targets": [image], "file_dep": [base, root / "workload.json"],
+             "task_dep": [], "calc_dep": ["calc_s000_dep"],
+             "actions": [(makeImage, [])]},
+            {"name": "calc_s000_dep", "targets": [], "file_dep": [],
+             "task_dep": [], "actions": [(fileDeps, [])]},
+            # FireMarshal registers this helper globally, but the image task
+            # must not depend on it for a prebuilt accepted base rootfs.
+            {"name": "build_busybox", "targets": [root / "busybox"],
+             "file_dep": [], "task_dep": [], "actions": []},
+        ]
+        receipt = locked_rootfs_image.validate_image_graph(tasks, image, base)
+        self.assertTrue(receipt["accepted_base_is_input_only"])
+        self.assertFalse(receipt["accepted_base_is_build_target"])
+        self.assertEqual(receipt["target_task_dependencies"], [])
+
+        base_target = [*tasks, {"name": "bad-base", "targets": [base], "actions": []}]
+        with self.assertRaisesRegex(ValueError, "base rootfs appears as a build target"):
+            locked_rootfs_image.validate_image_graph(base_target, image, base)
+        dependent = [dict(tasks[0], task_dep=["build_busybox"]), *tasks[1:]]
+        with self.assertRaisesRegex(ValueError, "depends on a build task"):
+            locked_rootfs_image.validate_image_graph(dependent, image, base)
+
+    def test_locked_rootfs_image_mode_is_restricted_to_portable_s000(self):
+        manifest = adapter.fixed_manifest("memory-stride176-cycle-v1")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bundle = root / "bundle"
+            bundle.mkdir()
+            (bundle / "manifest.json").write_text(json.dumps(manifest))
+            with mock.patch.object(adapter, "verify_bundle", return_value={}), \
+                 self.assertRaisesRegex(ValueError, "restricted to original portable s000"):
+                adapter.stage(bundle, root / "platform.json", root / "stage",
+                              image_build_mode=locked_rootfs_image.MODE)
+
+    def test_portable_s000_locked_rootfs_stage_binds_mode_and_builder(self):
+        import yaml
+        manifest = adapter.fixed_manifest("tsvc-original-s000-v1")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bundle = root / "bundle"
+            (bundle / "programs").mkdir(parents=True)
+            (bundle / "manifest.json").write_text(json.dumps(manifest))
+            for variant in manifest["variants"].values():
+                program = bundle / variant["path"]
+                program.parent.mkdir(parents=True, exist_ok=True)
+                program.write_bytes(b"ELF test payload")
+            chipyard, chia = root / "chipyard", root / "chia_262"
+            runtime_policy = chia / "chia/firesim/runtime_policy.py"
+            runtime_policy.parent.mkdir(parents=True)
+            runtime_policy.write_text("# policy\n")
+            runtime = root / "runtime.yaml"
+            runtime.write_text(yaml.safe_dump({"run_farm": {}, "metasimulation": {},
+                                               "target_config": {}, "workload": {}}))
+            boot, rootfs, probe = root / "boot.bin", root / "br-base.img", root / "probe"
+            bundle_tar, manager_adapter = root / "driver.tar", root / "manager.py"
+            boot.write_bytes(b"accepted boot")
+            rootfs.write_bytes(b"accepted rootfs")
+            probe.write_bytes(b"RVV probe")
+            bundle_tar.write_bytes(b"driver bundle")
+            manager_adapter.write_text(
+                "'config_runtime_saturn_gate.yaml'\n'config_hwdb.yaml'\n"
+                'FIRESIM_DIR = "/home/ray/firesim"\n'
+                'DEPLOY_DIR = f"{FIRESIM_DIR}/deploy"\n'
+                "system_known_hosts='/home/ubuntu/.ssh/known_hosts'\n")
+            site = {"worker_id": "i-06397d31ea48ce801", "chipyard_root": str(chipyard),
+                    "worker_ip": "192.0.2.10", "known_hosts": str(root / "known_hosts"),
+                    "artifacts": {
+                        "driver": {"sha256": adapter.DRIVER_SHA},
+                        "base_rootfs": {"path": str(rootfs),
+                                        "sha256": adapter.sha256(rootfs)},
+                        "base_bootbinary": {"path": str(boot),
+                                             "sha256": adapter.sha256(boot)},
+                        "runtime_template": {"path": str(runtime)},
+                        "rvv_probe": {"path": str(probe)},
+                        "driver_bundle": {"path": str(bundle_tar)},
+                        "native_manager_adapter": {"path": str(manager_adapter)}}}
+            platform_path = root / "platform.json"
+            platform_path.write_text("{}\n")
+            receipt = {"schema": "saturn-generic-c-intake-v1",
+                       "workload_id": manifest["workload_id"],
+                       "manifest_sha256": adapter.sha256(bundle / "manifest.json"),
+                       "elf_sha256": {key: value["elf_sha256"]
+                                      for key, value in manifest["variants"].items()}}
+            with mock.patch.object(adapter, "verify_bundle", return_value=receipt), \
+                 mock.patch.object(adapter, "verify_platform", return_value=site):
+                plan = adapter.stage(bundle, platform_path, root / "stage",
+                                     image_build_mode=locked_rootfs_image.MODE)
+                self.assertEqual(adapter.verify_stage(root / "stage"), plan)
+                self.assertEqual(plan["identity"]["image_build_mode"],
+                                 locked_rootfs_image.MODE)
+                self.assertEqual(plan["image_builder_sha256"],
+                                 adapter.sha256(adapter.HERE / "locked_rootfs_image.py"))
+                self.assertEqual(plan["locked_base_rootfs_sha256"],
+                                 adapter.sha256(rootfs))
+                changed = dict(plan)
+                changed["image_builder_sha256"] = "0" * 64
+                (root / "stage/plan.json").write_text(json.dumps(changed, indent=2) + "\n")
+                with self.assertRaisesRegex(ValueError, "builder or accepted base identity"):
+                    adapter.verify_stage(root / "stage")
+
     def test_native_manager_firesim_root_binding_is_exact_and_fail_closed(self):
         source = ('FIRESIM_DIR = "/home/ray/firesim"\n'
                   'DEPLOY_DIR = f"{FIRESIM_DIR}/deploy"\n')

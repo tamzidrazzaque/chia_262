@@ -1,6 +1,6 @@
 # Saturn cost-model coordination
 
-### Current recovery checkpoint: portable TSVC s000 stage blocked at base-image dependency (Dec 4, 2026)
+### Current recovery checkpoint: locked-rootfs s000 image path under local validation (Dec 4, 2026)
 
 - **Original portable TSVC s000 is a valid differential diagnostic.** Its
   source loop `X[i] = Y[i] + 1` and TSVC-RVV `s000` loop `a[i] = b[i] + 1`
@@ -24,7 +24,7 @@
   by source-status validation before its live worker was queried; its current
   liveness is therefore unknown. A bounded manager process check found no
   FireSim, FireMarshal, or QEMU task process.
-- **Construction is blocked by a real protected-base dependency.** FireMarshal
+- **The inherited construction path is blocked by a real protected-base dependency.** FireMarshal
   read-only `doit info` for `br-base.img` reports status `run` because seven
   previously recorded file dependencies disappeared: `S10mdev`, `S40network`,
   `rcS`, network interfaces, the BusyBox web page, and `trigger/start` plus
@@ -35,14 +35,27 @@
   blocker, not a TSVC kernel or compiler failure. Preserve this installed
   stage and descriptor; do not repair dependencies in the shared FireMarshal
   tree or retry its build.
-- **Safe next construction step:** add a narrow reviewed image-only path for
-  generic-C workloads that uses the locked, hash-verified `br-base.img` solely
-  as a `base-img` file dependency and writes only a fresh workload-specific
-  image. Its action graph must contain no `br-base.img`, base trigger, compiler,
-  kernel, driver, SDK, or FPGA output target. Add tests for that graph and bind
-  its mode/source hashes into a new unique stage; then install, verify the
-  image against the accepted bootbinary, obtain fresh preflight, and run one
-  paired scalar/stock pilot. Do not change or reuse the current stage plan.
+- **Bounded workaround implementation is in the shared worktree, not yet
+  committed or used on the manager.** `locked_rootfs_image.py` constructs a
+  leaf FireMarshal config with the platform-locked `br-base.img` as an
+  input-only file, validates the resolved action graph, and provides a
+  `--plan-only` mode that executes no build action. Stage identity binds the
+  mode, builder hash, and accepted rootfs hash; this mode is restricted to the
+  original portable s000 contract. Tests cover protected-base and task-dep
+  rejection. The complete generic-C lane suite passes 68 tests locally.
+  Remaining local gates: review the exact diff and `git diff --check`, then
+  commit/push. No manager package refresh, new stage, image build, or task
+  dispatch has occurred using this code.
+- **Next manager gate:** use a new unique stage with
+  `image_build_mode="locked-rootfs-overlay-v1"`; run only `--plan-only` first
+  on the manager's pinned FireMarshal checkout. Inspect its graph, exact
+  FireMarshal commit, stage/descriptor/platform hashes, base-rootfs hash, and
+  target path. Continue only if it has exactly the new workload image as its
+  sole output target, no task dependencies, and the accepted base rootfs only
+  as an input. Then run the guarded builder, verify image and accepted
+  bootbinary hashes, obtain fresh preflight, and dispatch one paired
+  scalar/stock s000 pilot. Do not modify accepted artifacts, old stages, or
+  the FireMarshal dependency tree.
 - **Home recovery:** Home was completely full. With no active Coursier/Java
   process, the 463,925,544-byte, 5,856-file Coursier cache was copied to
   `/scratch/trazzaque/Corey/storage-backup/coursier-cache-20261204/`, verified
@@ -56,8 +69,8 @@
   agent-host failures. No Codex session, database, authentication file, or
   research artifact was touched.
 - **Continue:** after the new guarded image-only path is implemented and
-  reviewed, proceed with original portable C kernels as a minimal diagnostic
-  track. Keep TSVC-RVV as the standardized evaluation suite until target
+  validated against the manager's exact action graph, proceed with original
+  portable C kernels as a minimal diagnostic track. Keep TSVC-RVV as the standardized evaluation suite until target
   execution shows that the original path is more reliable and broader kernel
   coverage is established. Keep panic/TraceRV investigation parallel; do not
   let it block this or other safe cost-model experiments.
