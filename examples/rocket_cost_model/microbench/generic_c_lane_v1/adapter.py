@@ -125,6 +125,12 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Completed s114 explicit-sequence isolation worker2 sample 001; its
     # correctness-only result is preserved, but the stage is consumed.
     "saturn-generic-c-8329f51c622dea98d1a7a85a",
+    # Completed direct-strided-entry worker1 sample 001; preserve the exact
+    # descriptor for source-status validation only, never as retry permission.
+    "saturn-generic-c-1e3c71426ec7ae615d12a399",
+    # Completed s114 tail-sweep-v2 worker2 sample 001; source-status retention
+    # only. The new stride/tail intersection uses a fresh stage ID.
+    "saturn-generic-c-ff55ae150604d05b44131a90",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

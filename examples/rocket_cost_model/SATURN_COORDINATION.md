@@ -38,9 +38,16 @@ tail-intersection contract and local QEMU record; they are not yet committed.
 - **Workers:** a read-only SSH scan at 06:20 UTC saw no active FireSim,
   infrasetup, runworkload, or QEMU task on the manager. The most recent
   per-worker formal preflights on manager were at 05:31 (worker1) and 05:46
-  (worker2), so both are expired. The manager has 68 GB free, but current
-  worker free space and formal admission must be refreshed independently
-  before any task. No new stage, image, reservation, or dispatch has occurred.
+  (worker2), so both are expired. The first fresh verifier attempt stopped
+  before contacting either worker because one completed descriptor was
+  missing from each pinned FireSim source-status retention set: worker1
+  `saturn-generic-c-1e3c71426ec7ae615d12a399` (completed entry-cost sample),
+  worker2 `saturn-generic-c-ff55ae150604d05b44131a90` (completed s114 tail
+  v2). Both are now added as exact descriptor/README-only retained IDs with
+  no retry permission. The adapter test covers both. A fresh formal
+  preflight still must pass before staging. The manager has 68 GB free, but
+  current worker free space is not yet known. No new stage, image,
+  reservation, or dispatch has occurred.
 - **Agent review:** independent s114 review agrees the missing discriminator
   is the long-stride/partial-tail intersection and provides a bounded next
   ladder if it fails. Cost-model review recommends a held-out N=24/48 matrix,
