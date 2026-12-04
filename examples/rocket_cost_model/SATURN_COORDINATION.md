@@ -68,6 +68,16 @@
   independent result is claimed. Continue local portable-TSVC source and
   harness checks, and platform analysis in parallel; do not dispatch another
   target until there is a concrete change or verified known-good boot path.
+- A bounded read-only audit resolved worker-2 source-status mismatch to one
+  missing exact retained ID, `saturn-generic-c-158f9a1c962acc63a048b18e`. Its
+  stage `direct-strided-entry16-eval-v1-worker2-sample001-ab3ca59` has plan
+  SHA `494e42cffd6b7a6072e44483c080f79a9d7951502fc7e96d0bf1a9813df78fe7`
+  and was staged but never built or run. The `22b...` descriptor was already
+  retained; the other generated IDs map to previously retained exact stages.
+  The new retention is descriptor/README-only source audit, not execution
+  authorization. After pushing it, refresh the isolated manager package and
+  require fresh worker-2 preflight. If admitted, a new worker-2 s000 run would
+  be a separate-worker diagnostic, never a retry of consumed sample008.
 
 ### Recovery checkpoint: original portable TSVC s000 / worker cache recovery (Dec 4, 2026)
 

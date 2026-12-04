@@ -96,6 +96,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # s114-bounded worker2 sample001 completed with cross-role oracle failure;
     # preserve its exact descriptor for source checks, never retry.
     "saturn-generic-c-22b649a939e797a150548900",
+    # Direct-strided-entry16 worker2 sample001 was staged but never built or
+    # dispatched. Retain only its exact descriptor/README for source audit;
+    # this does not admit or authorize that old stage.
+    "saturn-generic-c-158f9a1c962acc63a048b18e",
     # s114-tail-sweep-v3 completed correctness-only with no timing rows.
     "saturn-generic-c-cc26638b9c5e3cadf01ed4ad",
     # DIV/REM v2 worker-2 sample 002; the guest failed before producing a
