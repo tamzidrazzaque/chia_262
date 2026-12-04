@@ -3440,3 +3440,54 @@ guard or substitute artifacts.
 - The read-only hardware agent is complete. No hardware task, image, driver,
   worker, or descriptor changed during this work. The prior VLS failure remains
   closed, and all conclusions about its panic are unresolved.
+
+#### Application pilot recovery and storage checkpoint (2026-12-04 12:20 UTC)
+
+- The first MCF/NAB application pilots remain invalid for different reasons.
+  MCF worker1 sample 2 reached the executable but the generated bundle supplied
+  expected `inp.out` as `inp.in`; status 255 and 1,774,430 cycles are not a
+  performance sample. NAB worker2 sample 1 panicked in `S10mdev` before the
+  benchmark launch marker. The UART reports an illegal instruction in
+  `do_raw_spin_unlock+0x88` at guest uptime 1.273 s. This is a guest/platform
+  failure, not evidence about NAB codegen or the prior TSVC timeout. Full
+  sanitized identities and exclusions are in
+  [`SPEC_APPLICATION_EVALUATION_20261204.md`](SPEC_APPLICATION_EVALUATION_20261204.md).
+- Corrected MCF scalar, stock, Saturn-parent/integrated-V2, and numerical-only
+  bundles now use the official `inp.in`, both expected outputs, exact QEMU
+  checks, and strict bundle intake. Parent and integrated-V2 MCF ELFs are
+  byte-identical; do not schedule duplicate target work. There is still no
+  valid SPEC performance result. NAB likewise has no valid target result.
+- Fresh strict preflight using the old manager checkout fails because that
+  checkout is on `research/rocket-vector-cost-model` with unrelated dirty
+  files and an older `preflight(platform_path)` interface. Its source-status
+  mismatch is the exact untracked workload-descriptor set, not a changed
+  FireSim pin: both worker FireSim trees remain at
+  `b7927ea504c501194eaec3e993c415f2270170f8`. The canonical verifier admits a
+  stage's own exact descriptor ID and exact retained descriptor/README paths;
+  it must be run from an isolated package copy, without editing the shared
+  manager checkout or broadening allowlists.
+- A direct read-only worker check confirmed both workers idle on the accepted
+  AGFI `agfi-012e92467d7d2149a`, accepted driver SHA
+  `5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd`, and
+  SDK `80b34d3c25aff03353c0b4f2d304bb6067a5011d`. At 12:18 UTC worker1 had
+  4,017,614,848 bytes free and worker2 had 7,945,396,224 bytes free. No
+  descriptor, image, accepted artifact, or worker file was changed in this
+  checkpoint.
+- A narrowly scoped failed-stage cleanup mode is being completed in
+  `saturn_space.py`. It validates the exact failed stage and private evidence
+  archive, obtains fresh formal preflight, checks worker identity/AGFI/SDK/
+  driver/idle under the existing exclusive lock, and removes only that stage's
+  two workload-named worker rootfs copies. It preserves manager images, stage
+  receipts, raw evidence, accepted platform artifacts, and all other worker
+  files. Seven focused unit tests and bytecode/diff checks pass locally. No
+  cleanup has been run yet; the isolated manager verifier and exact receipts
+  must pass before invoking it.
+- Next: commit/push the cleanup helper and this checkpoint; stage the exact
+  canonical verifier in a unique manager `/tmp` package; verify both failed
+  stages and evidence archive hashes; fresh-preflight and clean only the two
+  failed guest image copies; preserve cleanup receipts and confirm recovered
+  free bytes. Then stage a fresh corrected MCF stock pilot on an admitted
+  worker, not either consumed sample, while independently preparing NAB's
+  next attempt. Do not dispatch until the exact bundle/image/stage gates and
+  fresh preflights pass. Continue kernel-level CHIA work in parallel; the two
+  invalid application pilots are excluded from CHIA performance feedback.

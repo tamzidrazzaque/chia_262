@@ -1,14 +1,16 @@
 """Evidence-preserving sparse image maintenance on temporary fixture files."""
 
 import hashlib
+import io
 import json
 from pathlib import Path
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
-from examples.rocket_cost_model.saturn_space import SCRIPT
+from examples.rocket_cost_model.saturn_space import SCRIPT, verify_failed_cleanup_archive
 
 
 class SpaceTests(unittest.TestCase):
@@ -66,3 +68,75 @@ class SpaceTests(unittest.TestCase):
                 text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(path.read_bytes(), b'validated worker image')
+
+    def test_failed_guest_archive_must_match_stage_uart_and_job(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = root / 'stage'
+            failure_dir = stage / 'guest-failure-evidence'
+            failure_dir.mkdir(parents=True)
+            uart = b'Linux boot\nOops - illegal instruction\nKernel panic - not syncing\n'
+            (failure_dir / 'uartlog').write_bytes(uart)
+            failure = {'job': 'saturn-spec-' + 'a' * 24,
+                       'uart_sha256': hashlib.sha256(uart).hexdigest()}
+            (failure_dir / 'failure.json').write_text(json.dumps(failure))
+            archive_path = root / 'evidence.tar.gz'
+            with tarfile.open(archive_path, 'w:gz') as archive:
+                archive.add(failure_dir / 'failure.json', arcname='stage/guest-failure-evidence/failure.json')
+                archive.add(failure_dir / 'uartlog', arcname='stage/guest-failure-evidence/uartlog')
+            plan = {'name': failure['job']}
+            _, classification = verify_failed_cleanup_archive(
+                plan, stage, archive_path, hashlib.sha256(archive_path.read_bytes()).hexdigest())
+            self.assertEqual(classification, 'guest-failure')
+
+    def test_failed_run_archive_requires_nonzero_bound_statuses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = root / 'stage'
+            stage.mkdir()
+            identity = {'benchmark': '605.mcf_s', 'bundle_sha256': 'a' * 64,
+                        'role': '2-generic-vector', 'sample': 2, 'phase': 'baseline',
+                        'worker_id': 'i-test', 'platform_sha256': 'b' * 64,
+                        'agfi': 'agfi-012e92467d7d2149a',
+                        'driver_sha256': '5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd',
+                        'protocol': 'riscv-rdcycle-process-v1'}
+            members = {'run/result/identity.json': json.dumps(identity).encode(),
+                       'run/result/job.status': b'255\n',
+                       'run/result/collection.status': b'1\n',
+                       'run/result/cycles.txt': b'command_status=255\n'}
+            archive_path = root / 'evidence.tar.gz'
+            with tarfile.open(archive_path, 'w:gz') as archive:
+                for name, data in members.items():
+                    info = tarfile.TarInfo(name)
+                    info.size = len(data)
+                    archive.addfile(info, io.BytesIO(data))
+            plan = {'name': 'saturn-spec-' + 'c' * 24, 'identity': identity}
+            _, classification = verify_failed_cleanup_archive(
+                plan, stage, archive_path, hashlib.sha256(archive_path.read_bytes()).hexdigest())
+            self.assertEqual(classification, 'workload-or-collection-failure')
+
+    def test_failed_run_archive_rejects_correct_status_or_wrong_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stage = root / 'stage'
+            stage.mkdir()
+            identity = {'benchmark': '605.mcf_s', 'bundle_sha256': 'a' * 64,
+                        'role': '2-generic-vector', 'sample': 2, 'phase': 'baseline',
+                        'worker_id': 'i-test', 'platform_sha256': 'b' * 64,
+                        'agfi': 'agfi-012e92467d7d2149a',
+                        'driver_sha256': '5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd',
+                        'protocol': 'riscv-rdcycle-process-v1'}
+            members = {'run/result/identity.json': json.dumps(identity).encode(),
+                       'run/result/job.status': b'0\n',
+                       'run/result/collection.status': b'0\n',
+                       'run/result/cycles.txt': b'command_status=0\n'}
+            archive_path = root / 'evidence.tar.gz'
+            with tarfile.open(archive_path, 'w:gz') as archive:
+                for name, data in members.items():
+                    info = tarfile.TarInfo(name)
+                    info.size = len(data)
+                    archive.addfile(info, io.BytesIO(data))
+            plan = {'name': 'saturn-spec-' + 'c' * 24, 'identity': identity}
+            with self.assertRaises(ValueError):
+                verify_failed_cleanup_archive(
+                    plan, stage, archive_path, hashlib.sha256(archive_path.read_bytes()).hexdigest())
