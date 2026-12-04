@@ -3,6 +3,48 @@
 Status: updated December 4, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### TSVC-RVV primary evaluation and entry-cost result (Dec 4, 2026)
+
+TSVC-RVV at pinned commit `70718d5eaf03e8112be95d1f7439f81278f13881` is now
+the primary calibration/validation benchmark. Use the existing source checkout,
+full-suite compiler screen, role binaries and QEMU checks. The initial
+additional-kernel screen ran original `s000`, `s1111`, `s112`, `s122`, and
+`s31111` plus their `_ref` selectors under QEMU for scalar, stock, Saturn and
+bypass roles; all primary/reference pairs and cross-role checksums matched.
+QEMU counters are not timing data. The sanitized result is
+[`first-kernel-qemu-screen-20261204.md`](hardware_review/tsvc-rvv-pilot/first-kernel-qemu-screen-20261204.md).
+The split is recorded in [`TSVC_EVALUATION_SPLIT_20261204.json`](TSVC_EVALUATION_SPLIT_20261204.json):
+s114/s2102/s31111/s116 are previously exposed calibration kernels; s000/s1111/s112/s122
+form the first validation set; s242/s4115/s323/s313 are held out from target
+calibration. Because the full static screen already exposed the suite, held-out
+means no target timing/coefficient use after the split, not unseen source or
+compiler diagnostics. Do not manually vectorize evaluation kernels.
+
+The matched `direct-strided-entry16-eval-v1` pilot has now completed on two
+independent FireSim boots. It passed correctness, clean shutdown, idle postflight
+and the target 1x/2x/4x scaling gate on both. For stride-176 read-modify-write,
+entry=16 reduced raw target-counter medians by 20.7% at N=32 and 19.6% at N=48
+versus entry=0; entry=8 was respectively 4.0% and 2.8% slower. Direct-store
+controls stayed near parity. This is a reproducible exploratory target-cycle
+signal, not a final performance claim: the role order was fixed, the kernels
+are small/hot-cache, and runtime counter inhibit plus all completion semantics
+are not fully certified. Entry=16 remains a candidate, not an integrated
+coefficient. CHIA's evidence-bound follow-up proposes N=40 and reversed-order
+falsifiers; coordinator review adds a different stride/access pattern and
+requires it to be evaluated against TSVC before promotion. See the two-worker
+result JSON/Markdown and CHIA proposal review in characterization records.
+
+Next target batches should sample the frozen TSVC validation set in short,
+correctness-gated runs, beginning with kernels whose existing codegen and
+reference checks pass. Add guest-side kernel start/completion markers where
+needed and CPU-tick progress for bounded diagnostics. Do not treat FireSim
+heartbeat as workload execution. Retain raw cycles and explicit completion
+oracles, report all kernel failures/exclusions, and postpone suite-level speedup
+claims until the cycle boundary is validated and coverage is adequate. Compare
+original stock, Saturn parent, the exact 28-parameter numerical-only control,
+and the structural/numerical CHIA candidate under matched ISA/ABI/flags/input/
+iteration conditions; omit byte-identical aliases rather than rerunning them.
+
 ### Application feedback and entry-cost follow-up (Dec 4, 2026)
 
 Corrected-tune NAB and MCF parent/integrated-V2 builds are now locally

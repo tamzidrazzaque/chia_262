@@ -1,0 +1,262 @@
+{
+  "schema": "tsvc-original-kernel-qemu-screen-v1",
+  "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+  "kernels": [
+    "s000",
+    "s1111",
+    "s112",
+    "s122",
+    "s31111"
+  ],
+  "roles": [
+    "scalar",
+    "stock",
+    "saturn",
+    "bypass"
+  ],
+  "target_semantics": "QEMU rv64 v1.0 VLEN256; no hardware timing",
+  "iteration_build": "existing TSVC_ITERATIONS=10 pilot10 binaries",
+  "input": "custom_seed=17",
+  "results": {
+    "s000": {
+      "checksums": {
+        "scalar": "0x1.76c1aep+15",
+        "stock": "0x1.76c1aep+15",
+        "saturn": "0x1.76c1aep+15",
+        "bypass": "0x1.76c1aep+15"
+      },
+      "matched_across_roles": true
+    },
+    "s1111": {
+      "checksums": {
+        "scalar": "0x1.ca822cp+14",
+        "stock": "0x1.ca822cp+14",
+        "saturn": "0x1.ca822cp+14",
+        "bypass": "0x1.ca822cp+14"
+      },
+      "matched_across_roles": true
+    },
+    "s112": {
+      "checksums": {
+        "scalar": "0x1.e34a8ep+18",
+        "stock": "0x1.e34a8ep+18",
+        "saturn": "0x1.e34a8ep+18",
+        "bypass": "0x1.e34a8ep+18"
+      },
+      "matched_across_roles": true
+    },
+    "s122": {
+      "checksums": {
+        "scalar": "0x1.573b64p+17",
+        "stock": "0x1.573b64p+17",
+        "saturn": "0x1.573b64p+17",
+        "bypass": "0x1.573b64p+17"
+      },
+      "matched_across_roles": true
+    },
+    "s31111": {
+      "checksums": {
+        "scalar": "0x1.f57466p+13",
+        "stock": "0x1.f57466p+13",
+        "saturn": "0x1.f57466p+13",
+        "bypass": "0x1.f57466p+13"
+      },
+      "matched_across_roles": true
+    }
+  },
+  "all_checksums_match": true,
+  "raw_outputs": "private scratch: /scratch/trazzaque/Corey/tsvc-first-kernel-screen-20261204/",
+  "harness": {
+    "full_translation_unit_sha256": "f83b155ee66ba597ac5cf9791738b7f29735d8baf6829ef47a579b26fbaf22f2",
+    "common_c_sha256": "676296ed2c31417829eb2af94fc792d904adb9a350cf989e684efe34d97135e4",
+    "common_h_sha256": "c3e53628735f6ed6c79ff456bc66534c0fee1a00d8ee2ad468f4ffcc820ed3b5",
+    "reference_source_sha256": "9eb8bc32e1e6d73797b6cf616c47f14e81f84df70c8b989188f778ab1c8510ba",
+    "role_manifest_sha256": "23b9020665432b04d1b4d73ffa1663a3034468755a2941cb00e747386173c73d",
+    "qemu_sha256": "a1faa422a2d6fecefaab7debe3698ed34f0ee0901326346e67c62dc6a3b6fd06",
+    "qemu_version": "8.2.2"
+  },
+  "elfs": {
+    "scalar": {
+      "path": "bin/GNU_rvv/tsvc_novec_pilot10_scalar",
+      "sha256": "e3b5bac8ffedda83f7a689ca3202d457463cbb11e291d00b880182b7060ca206"
+    },
+    "stock": {
+      "path": "bin/GNU_rvv/tsvc_vec_pilot10_stock",
+      "sha256": "a10e0b0590cd3ef67095867e695565b21616622dd7ffb44d55210065f21733d2"
+    },
+    "saturn": {
+      "path": "bin/GNU_rvv/tsvc_vec_pilot10_saturn",
+      "sha256": "308aab787c97675b6681e740abc728d01c73831f325ea1144eb63806748393c7"
+    },
+    "bypass": {
+      "path": "bin/GNU_rvv/tsvc_vec_pilot10_bypass",
+      "sha256": "4d404f6a85ce48507f50d0f1d7f58a739e23c4546e58089d4a657dbe3d1adf5d"
+    }
+  },
+  "qemu_invocation": {
+    "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+    "selectors": [
+      "s000",
+      "s000_ref",
+      "s1111",
+      "s1111_ref",
+      "s112",
+      "s112_ref",
+      "s122",
+      "s122_ref",
+      "s31111",
+      "s31111_ref"
+    ],
+    "args": [
+      "--init_mode=custom_seed=17"
+    ],
+    "timeout_seconds_per_role": 120,
+    "all_primary_reference_pairs_match": true,
+    "all_primary_checksums_match_across_roles": true,
+    "all_exit_status_zero": true
+  },
+  "roles_raw_sha256": {
+    "scalar": "5b56c0edf698a1ea9dafa8769ad4f7254bd4d181b158db5276823875f288ec01",
+    "stock": "ef1a37149c8f00add5eec8050ad1148473d42ad306423c83706c6e7a4f59bddb",
+    "saturn": "186bebba25a4d847382fb748805d4e7df1c06ad2a0b692e08c6b6c5508039d6f",
+    "bypass": "5a47346866e701c5a8b67944fa413cadfc0d9abc23105236c57a6b58b03ca48c"
+  },
+  "reference_pair_checks": {
+    "s000": {
+      "reference_selector": "s000_ref",
+      "per_role": {
+        "scalar": {
+          "primary": "0x1.76c1aep+15",
+          "reference": "0x1.76c1aep+15",
+          "match": true
+        },
+        "stock": {
+          "primary": "0x1.76c1aep+15",
+          "reference": "0x1.76c1aep+15",
+          "match": true
+        },
+        "saturn": {
+          "primary": "0x1.76c1aep+15",
+          "reference": "0x1.76c1aep+15",
+          "match": true
+        },
+        "bypass": {
+          "primary": "0x1.76c1aep+15",
+          "reference": "0x1.76c1aep+15",
+          "match": true
+        }
+      },
+      "reference_match_all_roles": true,
+      "primary_checksum_same_across_roles": true
+    },
+    "s1111": {
+      "reference_selector": "s1111_ref",
+      "per_role": {
+        "scalar": {
+          "primary": "0x1.ca822cp+14",
+          "reference": "0x1.ca822cp+14",
+          "match": true
+        },
+        "stock": {
+          "primary": "0x1.ca822cp+14",
+          "reference": "0x1.ca822cp+14",
+          "match": true
+        },
+        "saturn": {
+          "primary": "0x1.ca822cp+14",
+          "reference": "0x1.ca822cp+14",
+          "match": true
+        },
+        "bypass": {
+          "primary": "0x1.ca822cp+14",
+          "reference": "0x1.ca822cp+14",
+          "match": true
+        }
+      },
+      "reference_match_all_roles": true,
+      "primary_checksum_same_across_roles": true
+    },
+    "s112": {
+      "reference_selector": "s112_ref",
+      "per_role": {
+        "scalar": {
+          "primary": "0x1.e34a8ep+18",
+          "reference": "0x1.e34a8ep+18",
+          "match": true
+        },
+        "stock": {
+          "primary": "0x1.e34a8ep+18",
+          "reference": "0x1.e34a8ep+18",
+          "match": true
+        },
+        "saturn": {
+          "primary": "0x1.e34a8ep+18",
+          "reference": "0x1.e34a8ep+18",
+          "match": true
+        },
+        "bypass": {
+          "primary": "0x1.e34a8ep+18",
+          "reference": "0x1.e34a8ep+18",
+          "match": true
+        }
+      },
+      "reference_match_all_roles": true,
+      "primary_checksum_same_across_roles": true
+    },
+    "s122": {
+      "reference_selector": "s122_ref",
+      "per_role": {
+        "scalar": {
+          "primary": "0x1.573b64p+17",
+          "reference": "0x1.573b64p+17",
+          "match": true
+        },
+        "stock": {
+          "primary": "0x1.573b64p+17",
+          "reference": "0x1.573b64p+17",
+          "match": true
+        },
+        "saturn": {
+          "primary": "0x1.573b64p+17",
+          "reference": "0x1.573b64p+17",
+          "match": true
+        },
+        "bypass": {
+          "primary": "0x1.573b64p+17",
+          "reference": "0x1.573b64p+17",
+          "match": true
+        }
+      },
+      "reference_match_all_roles": true,
+      "primary_checksum_same_across_roles": true
+    },
+    "s31111": {
+      "reference_selector": "s31111_ref",
+      "per_role": {
+        "scalar": {
+          "primary": "0x1.f57466p+13",
+          "reference": "0x1.f57466p+13",
+          "match": true
+        },
+        "stock": {
+          "primary": "0x1.f57466p+13",
+          "reference": "0x1.f57466p+13",
+          "match": true
+        },
+        "saturn": {
+          "primary": "0x1.f57466p+13",
+          "reference": "0x1.f57466p+13",
+          "match": true
+        },
+        "bypass": {
+          "primary": "0x1.f57466p+13",
+          "reference": "0x1.f57466p+13",
+          "match": true
+        }
+      },
+      "reference_match_all_roles": true,
+      "primary_checksum_same_across_roles": true
+    }
+  },
+  "all_reference_pairs_match": true
+}

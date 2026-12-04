@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t180229z-2796c1be",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-04T18:02:29.431500Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Provisionally select an entry charge of 16 for supported direct-strided operations on the fixed Saturn target. It scalarizes the stride-176 read-modify-write loops at N=32 and N=48, where two target boots show lower raw rdcycle medians than the vectorized alternatives. This supports a bounded cost-model candidate, not a general performance claim. [0,1,2]",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+        "revision": "sha256:213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+        "observation": "Across two independent accepted-target boots, entry16 lowered raw rdcycle median by 20.7% at stride-176 N32 and 19.6% at N48 versus Saturn parent; entry8 was 4.0% and 2.8% slower.",
+        "uncertainty": "Cycle scaling passed, but full Rocket rdcycle semantics remain unverified; fixed role order and hot-cache microkernels limit causal/performance claims."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-eval-v1-local-validation-20261204.json",
+        "revision": "sha256:e3284dc9141c9b9ccf296b6cd10e41d48cb346b6792f1c75af7e74af3a11174c",
+        "observation": "Same compiler/source sensitivity screen confirms parent vectorizes N24/N32/N48; entry8 vectorizes N32/N48; entry16 scalarizes all three; direct-store controls stay scalar.",
+        "uncertainty": "Local traces and QEMU correctness do not prove target performance or generalization beyond these loops."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t163510z-ee71f099.json",
+        "revision": "sha256:7997ce1dfb1f8d78c03b6025d86966067f01e9c1633dc9036d29556abf3c696d",
+        "observation": "CHIA predicted entry16 would scalarize N32/N48 and explicitly left performance direction unknown; it requested matched independent target comparison.",
+        "uncertainty": "The measured target cycles are still exploratory because cycle semantics are not certified and only two boots were measured."
+      }
+    ],
+    "falsification_conditions": [
+      "Pinned compiler controls fail to reproduce the N=32 and N=48 vector-to-scalar decisions. [1]",
+      "A held-out stride-176 N=40 case or a role-order-reversed boot shows a repeatable loss for the candidate, or independent counter validation invalidates the observed ordering. [0]",
+      "The change alters indexed-memory cost records or produces a material regression in direct-strided cases beyond the tested loops."
+    ],
+    "known_limits": [
+      "Both target boots used fixed role order and hot-cache microkernels; full Rocket rdcycle semantics remain unverified despite passing scaling checks. [0]",
+      "Local code generation and QEMU correctness do not establish application performance or behavior across other direct-strided loops. [1]",
+      "The prior proposal left performance direction unresolved; the new result answers its matched N=32/N=48 comparison only within these limits. [0,2]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Use the existing entry coefficient at 16 as a provisional Saturn candidate, then check one held-out N=40 stride-176 loop and a role-order-reversed target boot while independently validating counter semantics.",
+    "scope": [
+      "Supported direct-strided vectorizer paths on the fixed Saturn target"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, ISA flags, scalable-vector setting, target, and issue and request coefficients fixed.",
+      "Compare the existing entry-8 build and Saturn parent with the candidate; retain direct-store cases as decision controls.",
+      "Inspect indexed-memory records separately and require them to remain unchanged."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-entry-cost",
+        "baseline": 8,
+        "candidate": 16,
+        "justification": "The value is an existing bounded sensitivity candidate: it changes the reachable GCC decision at N=32/N=48, and two boots give a repeatable favorable raw-counter signal. Target cycles do not calibrate GCC cost units. [0,1]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The tested N=32 and N=48 read-modify-write loops become scalar; N=24 and the direct-store controls remain scalar. The held-out N=40 decision must be observed. [1]",
+    "cost_records": [
+      "Affected direct-strided records gain eight entry cost units; issue and request terms stay fixed.",
+      "Indexed-memory records remain unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Move the tested N=32 and N=48 direct-strided read-modify-write loops from vector to scalar; do not infer the decision for other loops. [1]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new matched result resolves the prior proposal\u2019s N=32/N=48 comparison: the candidate selected scalar code and showed lower raw-counter medians than the parent, while entry 8 kept vector code and was slower. [0,1,2] A held-out trip count and reversed role order test whether that result extends beyond the measured cases and fixed execution order; counter validation determines how strongly the timing signal can be interpreted. [0]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json\", \"sha256\": \"213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-eval-v1-local-validation-20261204.json\", \"sha256\": \"e3284dc9141c9b9ccf296b6cd10e41d48cb346b6792f1c75af7e74af3a11174c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t163510z-ee71f099.json\", \"sha256\": \"7997ce1dfb1f8d78c03b6025d86966067f01e9c1633dc9036d29556abf3c696d\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry16-followup-evidence-20261204.json\", \"manifest_sha256\": \"cf757de61feb298a463b72192e9a5796f134359b27f8db4f0f41e9c6e079239a\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

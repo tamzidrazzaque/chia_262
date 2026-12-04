@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+      "sha256": "213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+      "kind": "hardware-result",
+      "observation": "Across two independent accepted-target boots, entry16 lowered raw rdcycle median by 20.7% at stride-176 N32 and 19.6% at N48 versus Saturn parent; entry8 was 4.0% and 2.8% slower.",
+      "uncertainty": "Cycle scaling passed, but full Rocket rdcycle semantics remain unverified; fixed role order and hot-cache microkernels limit causal/performance claims."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-eval-v1-local-validation-20261204.json",
+      "sha256": "e3284dc9141c9b9ccf296b6cd10e41d48cb346b6792f1c75af7e74af3a11174c",
+      "kind": "compiler-dump",
+      "observation": "Same compiler/source sensitivity screen confirms parent vectorizes N24/N32/N48; entry8 vectorizes N32/N48; entry16 scalarizes all three; direct-store controls stay scalar.",
+      "uncertainty": "Local traces and QEMU correctness do not prove target performance or generalization beyond these loops."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t163510z-ee71f099.json",
+      "sha256": "7997ce1dfb1f8d78c03b6025d86966067f01e9c1633dc9036d29556abf3c696d",
+      "kind": "prior-proposal",
+      "observation": "CHIA predicted entry16 would scalarize N32/N48 and explicitly left performance direction unknown; it requested matched independent target comparison.",
+      "uncertainty": "The measured target cycles are still exploratory because cycle semantics are not certified and only two boots were measured."
+    }
+  ]
+}

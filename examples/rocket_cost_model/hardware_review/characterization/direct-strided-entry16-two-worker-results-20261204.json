@@ -1,0 +1,898 @@
+{
+  "schema": "saturn-direct-strided-entry16-two-worker-result-v1",
+  "workload_id": "direct-strided-entry16-eval-v1",
+  "contract_sha256": "164e486a5fe0c841dc06b506480b99c83a7ec4e1a73ad66d2a865f6366d27547",
+  "manifest_path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/direct-strided-entry16-eval-v1.json",
+  "local_validation_path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-eval-v1-local-validation-20261204.json",
+  "compiler": {
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a + direct-strided entry patch",
+    "driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "source_sha256": "65ee94dc690236cb0c0f3866760859fa6717ec64d536822877d80d2d64ea81b9",
+    "kernels_sha256": "ed64f739dad9a8820e76f9b2f846f440651e9d40ea3be2a012f7c41722c1647e",
+    "cost_patch_sha256": "8fe6217c73b44bfb202074221cbb302432e0e30cdfdf723d550803b1d6d3b498"
+  },
+  "target": {
+    "configuration": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "variants": {
+    "parent": {
+      "entry_cost": 0,
+      "elf_sha256": "36199c590a5b04bb54d9fc6fb75840700f007a71c984ae029c0643c976ef5fa7"
+    },
+    "entry8": {
+      "entry_cost": 8,
+      "elf_sha256": "53e4e026b4c967726a24deb9d048742e6676d31f6ace4cdffef4d65ea1dc62b5"
+    },
+    "entry16": {
+      "entry_cost": 16,
+      "elf_sha256": "08ac9e9e8d3581808d003d16db04f61db6f6c199c60e3c1866812aad96143f04"
+    }
+  },
+  "cost_controls": {
+    "direct_strided_issue": 0,
+    "direct_strided_request": 1,
+    "direct_strided_entry": {
+      "parent": 0,
+      "entry8": 8,
+      "entry16": 16
+    }
+  },
+  "codegen": {
+    "rw176_n24": {
+      "parent": "vector",
+      "entry8": "scalar",
+      "entry16": "scalar"
+    },
+    "rw176_n32": {
+      "parent": "vector",
+      "entry8": "vector",
+      "entry16": "scalar"
+    },
+    "rw176_n48": {
+      "parent": "vector",
+      "entry8": "vector",
+      "entry16": "scalar"
+    },
+    "direct_store_n24_n32_n48": {
+      "parent": "scalar",
+      "entry8": "scalar",
+      "entry16": "scalar"
+    }
+  },
+  "measurement": {
+    "counter": "rdcycle",
+    "calls_per_kernel_trial": 128,
+    "trials_per_kernel_per_role_per_worker": 5,
+    "workers": 2,
+    "independent_fireSim_boots": 2,
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "counter_scale_gate": "pass on both boots",
+    "hardware_cycle_semantics_verified": false,
+    "performance_claim_allowed": false,
+    "cross_role_execution_order": "fixed parent, entry8, entry16 within each boot; within-role kernel sample order alternated",
+    "measurement_scope": "small fixed, hot-cache C microkernels; not application runtime"
+  },
+  "counter_scale": {
+    "worker1": {
+      "records": [
+        {
+          "iterations": 8192,
+          "cycles": 98443,
+          "checksum": "1618265a55efddef"
+        },
+        {
+          "iterations": 16384,
+          "cycles": 196636,
+          "checksum": "7599b9cb9633edef"
+        },
+        {
+          "iterations": 32768,
+          "cycles": 393250,
+          "checksum": "cdc3a02972bc0def"
+        }
+      ],
+      "ratio2": 1.99746,
+      "ratio4": 3.994697,
+      "gate": "pass"
+    },
+    "worker2": {
+      "records": [
+        {
+          "iterations": 8192,
+          "cycles": 98426,
+          "checksum": "1618265a55efddef"
+        },
+        {
+          "iterations": 16384,
+          "cycles": 196639,
+          "checksum": "7599b9cb9633edef"
+        },
+        {
+          "iterations": 32768,
+          "cycles": 393250,
+          "checksum": "cdc3a02972bc0def"
+        }
+      ],
+      "ratio2": 1.997836,
+      "ratio4": 3.995387,
+      "gate": "pass"
+    }
+  },
+  "per_kernel": {
+    "direct_store_n24": {
+      "parent": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 95.1875,
+            "range_raw_cycles_per_call": [
+              95.140625,
+              99.234375
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 86.078125,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              86.0,
+              90.09375
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 95.164062,
+            "range_raw_cycles_per_call": [
+              95.140625,
+              100.539062
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 86.054688,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              86.0,
+              91.375
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 95.175781,
+        "pooled_range_raw_cycles_per_call": [
+          95.140625,
+          100.539062
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 86.0664065
+      },
+      "entry8": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 95.164062,
+            "range_raw_cycles_per_call": [
+              95.140625,
+              101.6875
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 86.078125,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              86.0,
+              92.570312
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 95.164062,
+            "range_raw_cycles_per_call": [
+              95.140625,
+              100.835938
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 86.078125,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              86.0,
+              91.671875
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 95.164062,
+        "pooled_range_raw_cycles_per_call": [
+          95.140625,
+          101.6875
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 86.078125,
+        "pooled_raw_change_percent_vs_parent": -0.012
+      },
+      "entry16": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 95.1875,
+            "range_raw_cycles_per_call": [
+              95.140625,
+              100.242188
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 86.101562,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              86.0,
+              91.078125
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 95.1875,
+            "range_raw_cycles_per_call": [
+              95.140625,
+              100.945312
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 86.078125,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              86.0,
+              91.804688
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 95.1875,
+        "pooled_range_raw_cycles_per_call": [
+          95.140625,
+          100.945312
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 86.0898435,
+        "pooled_raw_change_percent_vs_parent": 0.012
+      }
+    },
+    "direct_store_n32": {
+      "parent": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 120.28125,
+            "range_raw_cycles_per_call": [
+              119.132812,
+              133.078125
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 111.195312,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              109.992188,
+              123.960938
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 119.882812,
+            "range_raw_cycles_per_call": [
+              119.132812,
+              130.453125
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 110.742188,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              109.992188,
+              121.335938
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 120.082031,
+        "pooled_range_raw_cycles_per_call": [
+          119.132812,
+          133.078125
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 110.96875
+      },
+      "entry8": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 120.109375,
+            "range_raw_cycles_per_call": [
+              119.140625,
+              129.398438
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 110.96875,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              110.0,
+              120.234375
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 119.375,
+            "range_raw_cycles_per_call": [
+              119.140625,
+              134.882812
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 110.289062,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              110.0,
+              125.742188
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 119.7421875,
+        "pooled_range_raw_cycles_per_call": [
+          119.140625,
+          134.882812
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 110.628906,
+        "pooled_raw_change_percent_vs_parent": -0.283
+      },
+      "entry16": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 120.671875,
+            "range_raw_cycles_per_call": [
+              119.140625,
+              140.625
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 111.53125,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              110.0,
+              131.460938
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 122.625,
+            "range_raw_cycles_per_call": [
+              119.140625,
+              129.117188
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 113.484375,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              110.0,
+              120.0
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 120.6796875,
+        "pooled_range_raw_cycles_per_call": [
+          119.140625,
+          140.625
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 111.566406,
+        "pooled_raw_change_percent_vs_parent": 0.498
+      }
+    },
+    "direct_store_n48": {
+      "parent": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 852.9375,
+            "range_raw_cycles_per_call": [
+              847.453125,
+              858.9375
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 843.828125,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              838.3125,
+              849.796875
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 855.445312,
+            "range_raw_cycles_per_call": [
+              847.851562,
+              868.15625
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 846.304688,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              838.742188,
+              858.992188
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 854.929687,
+        "pooled_range_raw_cycles_per_call": [
+          847.453125,
+          868.15625
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 845.789063
+      },
+      "entry8": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 858.390625,
+            "range_raw_cycles_per_call": [
+              852.382812,
+              868.828125
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 849.304688,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              843.242188,
+              859.710938
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 859.0625,
+            "range_raw_cycles_per_call": [
+              849.789062,
+              865.953125
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 849.976562,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              840.703125,
+              856.8125
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 858.7265625,
+        "pooled_range_raw_cycles_per_call": [
+          849.789062,
+          868.828125
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 849.640625,
+        "pooled_raw_change_percent_vs_parent": 0.444
+      },
+      "entry16": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 857.351562,
+            "range_raw_cycles_per_call": [
+              848.84375,
+              866.226562
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 848.242188,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              839.757812,
+              857.109375
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 860.671875,
+            "range_raw_cycles_per_call": [
+              850.234375,
+              864.148438
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 851.53125,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              841.09375,
+              855.03125
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 860.515625,
+        "pooled_range_raw_cycles_per_call": [
+          848.84375,
+          866.226562
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 851.390625,
+        "pooled_raw_change_percent_vs_parent": 0.653
+      }
+    },
+    "rw176_n24": {
+      "parent": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 213.921875,
+            "range_raw_cycles_per_call": [
+              211.59375,
+              248.945312
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 204.835938,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              202.429688,
+              239.804688
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 217.867188,
+            "range_raw_cycles_per_call": [
+              211.617188,
+              252.734375
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 208.726562,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              202.53125,
+              243.59375
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 215.8945315,
+        "pooled_range_raw_cycles_per_call": [
+          211.59375,
+          252.734375
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 206.78125
+      },
+      "entry8": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 164.140625,
+            "range_raw_cycles_per_call": [
+              164.132812,
+              164.40625
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 155.046875,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              155.0,
+              155.21875
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 164.140625,
+            "range_raw_cycles_per_call": [
+              164.132812,
+              164.570312
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 155.046875,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              155.0,
+              155.359375
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 164.140625,
+        "pooled_range_raw_cycles_per_call": [
+          164.132812,
+          164.570312
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 155.046875,
+        "pooled_raw_change_percent_vs_parent": -23.972
+      },
+      "entry16": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 164.140625,
+            "range_raw_cycles_per_call": [
+              164.132812,
+              164.34375
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 155.054688,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              155.0,
+              155.203125
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 164.140625,
+            "range_raw_cycles_per_call": [
+              164.132812,
+              164.460938
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 155.046875,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              155.0,
+              155.296875
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 164.140625,
+        "pooled_range_raw_cycles_per_call": [
+          164.132812,
+          164.460938
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 155.046875,
+        "pooled_raw_change_percent_vs_parent": -23.972
+      }
+    },
+    "rw176_n32": {
+      "parent": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 268.65625,
+            "range_raw_cycles_per_call": [
+              268.632812,
+              278.851562
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 259.546875,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              259.492188,
+              269.734375
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 268.632812,
+            "range_raw_cycles_per_call": [
+              268.609375,
+              272.007812
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 259.523438,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              259.445312,
+              262.890625
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 268.64453100000003,
+        "pooled_range_raw_cycles_per_call": [
+          268.609375,
+          278.851562
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 259.53515649999997
+      },
+      "entry8": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 279.546875,
+            "range_raw_cycles_per_call": [
+              279.429688,
+              317.148438
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 270.429688,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              270.320312,
+              308.007812
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 279.46875,
+            "range_raw_cycles_per_call": [
+              279.429688,
+              315.203125
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 270.351562,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              270.320312,
+              306.085938
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 279.5078125,
+        "pooled_range_raw_cycles_per_call": [
+          279.429688,
+          317.148438
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 270.390625,
+        "pooled_raw_change_percent_vs_parent": 4.044
+      },
+      "entry16": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 213.132812,
+            "range_raw_cycles_per_call": [
+              213.132812,
+              213.34375
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 204.046875,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              203.992188,
+              204.203125
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 213.132812,
+            "range_raw_cycles_per_call": [
+              213.132812,
+              213.945312
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 204.046875,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              203.992188,
+              204.804688
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 213.132812,
+        "pooled_range_raw_cycles_per_call": [
+          213.132812,
+          213.945312
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 204.046875,
+        "pooled_raw_change_percent_vs_parent": -20.664
+      }
+    },
+    "rw176_n48": {
+      "parent": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 384.8125,
+            "range_raw_cycles_per_call": [
+              384.796875,
+              389.226562
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 375.710938,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              375.65625,
+              380.109375
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 384.84375,
+            "range_raw_cycles_per_call": [
+              384.789062,
+              389.1875
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 375.75,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              375.671875,
+              380.070312
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 384.828125,
+        "pooled_range_raw_cycles_per_call": [
+          384.789062,
+          389.226562
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 375.73046899999997
+      },
+      "entry8": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 395.585938,
+            "range_raw_cycles_per_call": [
+              394.671875,
+              400.335938
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 386.5,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              385.554688,
+              391.21875
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 395.632812,
+            "range_raw_cycles_per_call": [
+              394.671875,
+              400.1875
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 386.539062,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              385.585938,
+              391.046875
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 395.609375,
+        "pooled_range_raw_cycles_per_call": [
+          394.671875,
+          400.335938
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 386.51953100000003,
+        "pooled_raw_change_percent_vs_parent": 2.802
+      },
+      "entry16": {
+        "workers": [
+          {
+            "median_raw_cycles_per_call": 309.226562,
+            "range_raw_cycles_per_call": [
+              309.132812,
+              310.03125
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 300.085938,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              299.992188,
+              300.890625
+            ]
+          },
+          {
+            "median_raw_cycles_per_call": 309.226562,
+            "range_raw_cycles_per_call": [
+              309.132812,
+              310.78125
+            ],
+            "median_adjusted_cycles_per_call_diagnostic": 300.085938,
+            "range_adjusted_cycles_per_call_diagnostic": [
+              299.992188,
+              301.640625
+            ]
+          }
+        ],
+        "pooled_median_raw_cycles_per_call": 309.226562,
+        "pooled_range_raw_cycles_per_call": [
+          309.132812,
+          310.78125
+        ],
+        "pooled_median_adjusted_cycles_per_call_diagnostic": 300.085938,
+        "pooled_raw_change_percent_vs_parent": -19.646
+      }
+    }
+  },
+  "runs": [
+    {
+      "worker_label": "worker1",
+      "sample": 0,
+      "stage_name": "direct-strided-entry16-eval-v1-worker1-sample000-ab3ca59",
+      "image_id": "8a5d13f1a35ed1177e8ece7f42c9fa487eadf846aa55b2f16f5af041c7c1c01a",
+      "started_at_utc": "2026-12-04T17:43:42.206179+00:00",
+      "finished_at_utc": "2026-12-04T17:46:27.585514+00:00",
+      "status": "correct-clean-shutdown",
+      "correctness": "passed-all-six-cases-all-three-roles",
+      "rows_per_role": {
+        "parent": 30,
+        "entry8": 30,
+        "entry16": 30
+      },
+      "counter_scale_gate": {
+        "records": [
+          {
+            "iterations": 8192,
+            "cycles": 98443,
+            "checksum": "1618265a55efddef"
+          },
+          {
+            "iterations": 16384,
+            "cycles": 196636,
+            "checksum": "7599b9cb9633edef"
+          },
+          {
+            "iterations": 32768,
+            "cycles": 393250,
+            "checksum": "cdc3a02972bc0def"
+          }
+        ],
+        "ratio2": 1.99746,
+        "ratio4": 3.994697,
+        "gate": "pass"
+      },
+      "vlen_bits": 256,
+      "dlen_bits": 128,
+      "accepted_agfi": "agfi-012e92467d7d2149a",
+      "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+      "image_receipt_sha256": "346e59ba14bd07572eaeba555695beaf3875659217c4b677995e59b29bba9b61",
+      "plan_sha256": "9128f7454ca5963c7bc65bc53a7b23ec0f425076aaa4bf9129ba470612b1a6a3",
+      "completion_sha256": "9586e0c912dade6752ddfe133ce08f051a57a71f7d4e8a87349b262824d9bae2",
+      "run_preflight_sha256": "a33b0e97ca329c520eecf0adc4f174a3fa60adbf305bdeb500c7cbfd37d316ed",
+      "postflight_sha256": "9545bc9526e44f8435bef2dd99bbdc2c29a8a28b3a5c2914a72fba87c7e32613",
+      "uart_sha256": "bff11cb75549894f019741a07daec298d8d4a5d56b203e5df8642c32e7e44a36",
+      "manager_log_sha256": "465a656ce926a85a875b496ab5da2f724a6d71e7c883de39004faa5bae7d1c04",
+      "archive_sha256": "398a05c113d596badb95c411f08d8500b3e1614e1a3db774e104d05676193138",
+      "archive_manifest_sha256": "01baf228e779db692366d7159e1025342de8505be7f71406a5fa5b1a6faaf8f7",
+      "private_archive": "scratch/direct-strided-entry16-eval-v1-worker1-sample000/evidence.tar.gz",
+      "final_idle_receipt_sha256": "9a1d34853168857e7b1183f7c4d89df88e926d0f039150e2a3e1a4121d24fa04",
+      "final_idle_free_bytes": 3893694464,
+      "protected_host_init_audit_sha256": "f49eddeb9832d694c86c8d7e88d0e63a853f79d355f3402fdcb609eb5995a8eb",
+      "protected_host_init_note": "bracketed no-op audit; stage-local no-op receipt absent, exact build log reports no work and six hashes match",
+      "performance_claim_allowed": false,
+      "hardware_cycle_semantics_verified": false
+    },
+    {
+      "worker_label": "worker2",
+      "sample": 1,
+      "stage_name": "direct-strided-entry16-eval-v1-worker2-sample001-ab3ca59",
+      "image_id": "158f9a1c962acc63a048b18e2988d9e6609b2a9fcf68314dfcbabf661c390fd2",
+      "started_at_utc": "2026-12-04T17:28:27.091707+00:00",
+      "finished_at_utc": "2026-12-04T17:31:13.173676+00:00",
+      "status": "correct-clean-shutdown",
+      "correctness": "passed-all-six-cases-all-three-roles",
+      "rows_per_role": {
+        "parent": 30,
+        "entry8": 30,
+        "entry16": 30
+      },
+      "counter_scale_gate": {
+        "records": [
+          {
+            "iterations": 8192,
+            "cycles": 98426,
+            "checksum": "1618265a55efddef"
+          },
+          {
+            "iterations": 16384,
+            "cycles": 196639,
+            "checksum": "7599b9cb9633edef"
+          },
+          {
+            "iterations": 32768,
+            "cycles": 393250,
+            "checksum": "cdc3a02972bc0def"
+          }
+        ],
+        "ratio2": 1.997836,
+        "ratio4": 3.995387,
+        "gate": "pass"
+      },
+      "vlen_bits": 256,
+      "dlen_bits": 128,
+      "accepted_agfi": "agfi-012e92467d7d2149a",
+      "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+      "image_receipt_sha256": "71d6a0d3f471c3c62b11a552a17c7687d28d9e53cfbbc5efbb4fa3b06f2688d7",
+      "plan_sha256": "494e42cffd6b7a6072e44483c080f79a9d7951502fc7e96d0bf1a9813df78fe7",
+      "completion_sha256": "5792132443e46a86046118d3dd30281868f14c77495bfd942fc85534a8cdf400",
+      "run_preflight_sha256": "52806bad45c0a4d94c2683e2ca0560f740c2281726f70188e6760fb894558abf",
+      "postflight_sha256": "1fd7cdc3c1a8a08b70de452c1d2ed0ac8bb1e35ec1a7bf0a0eb8b0cdf9ebb72f",
+      "uart_sha256": "2a5e6432c0cff66101d99f1d81f8fb5104fdac9cbda5754211bbef796a25a099",
+      "manager_log_sha256": "3f4cc534cd2aff5934e0880d8d73b8e98f73b72b23e828162011e262768e3dec",
+      "archive_sha256": "d5fba9d3046541f1753368a767a7c6585dc048818287614c440da052ec2540cc",
+      "archive_manifest_sha256": "227dbf5e00526b4bf039fa318c20a9e7a61bc9e90889b5019ef5cadec288dc6c",
+      "private_archive": "scratch/direct-strided-entry16-eval-v1-worker2-sample001/evidence.tar.gz",
+      "final_idle_receipt_sha256": "21b42e6a816d654fe0ea7e1608f64f2c7b544331024ee5c292c541ab9766948b",
+      "final_idle_free_bytes": 7732322304,
+      "protected_host_init_audit_sha256": null,
+      "protected_host_init_note": "stage-local no-op receipt passed",
+      "performance_claim_allowed": false,
+      "hardware_cycle_semantics_verified": false
+    }
+  ],
+  "interpretation": {
+    "status": "exploratory-repeatable-target-cycle-signal",
+    "finding": "Entry16 is consistently faster than parent on 176-byte-stride read-modify-write kernels at N=32 and N=48 across both workers; entry8 is slower than parent at these sizes. Entry8/16 are faster at N=24. Direct-store controls stay near parity.",
+    "not_claimed": "No final performance claim, no general coefficient promotion, and no SPEC application speedup; rdcycle semantics are unverified and samples are limited to two hot-cache boots with fixed cross-profile order.",
+    "next_test": "Use this result in CHIA feedback; retain coefficient 16 only as a candidate, then test at least one held-out trip count/stride and a role-order-reversed boot while independently validating target-cycle semantics."
+  },
+  "raw_private_artifacts": {
+    "worker1": {
+      "relative_scratch_path": "scratch/direct-strided-entry16-eval-v1-worker1-sample000/evidence.tar.gz",
+      "sha256": "398a05c113d596badb95c411f08d8500b3e1614e1a3db774e104d05676193138",
+      "manifest_sha256": "01baf228e779db692366d7159e1025342de8505be7f71406a5fa5b1a6faaf8f7"
+    },
+    "worker2": {
+      "relative_scratch_path": "scratch/direct-strided-entry16-eval-v1-worker2-sample001/evidence.tar.gz",
+      "sha256": "d5fba9d3046541f1753368a767a7c6585dc048818287614c440da052ec2540cc",
+      "manifest_sha256": "227dbf5e00526b4bf039fa318c20a9e7a61bc9e90889b5019ef5cadec288dc6c"
+    }
+  }
+}

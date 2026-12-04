@@ -1,5 +1,64 @@
 # Saturn cost-model coordination
 
+### Active checkpoint (Dec 4, 2026, 18:10 UTC)
+
+- **The entry=16 coefficient pilot completed on two independent workers.** Both
+  matched boots passed all six kernel correctness cases for parent/entry8/entry16,
+  emitted 30 rows per role, shut down cleanly, and passed idle postflight. The
+  1x/2x/4x target counter scale gate passed on both. At stride-176 N=32/N=48,
+  entry16 raw median `rdcycle` was 20.7%/19.6% below parent; entry8 was
+  4.0%/2.8% above parent. Entry=16 is still an experimental candidate:
+  target-cycle semantics are not fully certified, the role order was fixed, and
+  the microbenchmarks are small/hot-cache. Direct-store controls remained near
+  parity. This is not a stock-GCC comparison or an application result. Full
+  hashes, raw evidence pointers and caveats are in
+  [`direct-strided-entry16-two-worker-results-20261204.md`](hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.md)
+  and its JSON companion.
+- **CHIA completed a substantive follow-up proposal.** It consumed the exact
+  result, local compiler decision trace and prior proposal, and proposed entry
+  cost 16 as a bounded numeric candidate with N=40/reversed-order falsifiers.
+  Coordinator review retains this value for further testing but does not
+  promote it to integrated/default. Proposal and review:
+  [`saturn-proposal-20261204t180229z-2796c1be.json`](hardware_review/characterization/saturn-proposal-20261204t180229z-2796c1be.json)
+  and its review note.
+- **TSVC-RVV is now the primary evaluation benchmark.** Using the existing
+  pinned `pilot10` ELFs from upstream commit `70718d5eaf03e8112be95d1f7439f81278f13881`,
+  QEMU ran five original kernels (`s000`, `s1111`, `s112`, `s122`, `s31111`)
+  and their `_ref` selectors across scalar, stock, Saturn and bypass roles.
+  Every primary/reference pair and cross-role checksum matched. QEMU cycle
+  output was discarded as timing. Raw private files are under
+  `/scratch/trazzaque/Corey/tsvc-first-kernel-screen-20261204/`; sanitized
+  result and kernel split are checked in at
+  [`first-kernel-qemu-screen-20261204.md`](hardware_review/tsvc-rvv-pilot/first-kernel-qemu-screen-20261204.md)
+  and [`TSVC_EVALUATION_SPLIT_20261204.json`](TSVC_EVALUATION_SPLIT_20261204.json).
+- **Evaluation split frozen:** calibration kernels are s114/s2102/s31111/s116;
+  validation kernels are s000/s1111/s112/s122; target-held-out kernels are
+  s242/s4115/s323/s313. The complete static screen already exposed all these
+  sources and diagnostics, so “held out” means no target-cycle calibration
+  after the split, not unseen compiler/source data. The first QEMU screen counts
+  as validation only.
+- **Delegated failure-analysis agents could not start.** `spawn_agent` failed
+  while persisting agent relationships (thread-store I/O error). No independent
+  audit is claimed. Continue the timeout, s114 correctness, platform/TraceRV,
+  methodology, and TSVC selection analyses directly; retry delegation only if
+  the agent host becomes available.
+- **Workers:** last read-only idle postflight after the two pilot runs recorded
+  worker1 idle/3,893,694,464 bytes free (receipt
+  `9a1d3485…24fa04`) and worker2 idle/7,732,322,304 bytes free (receipt
+  `21b42e6a…6948b`). The 300-second receipts have expired; refresh both formal
+  preflights before any next stage. Worker1 has limited disk headroom, so audit
+  exact disposable staged copies before its next image sync. No task is
+  currently running.
+- **Immediate next work:** (1) use the existing TSVC source/selector and generic
+  C lane to run a small correctness-gated target batch on kernels outside the
+  previous failures; use guest role markers plus process CPU ticks, never
+  simulator heartbeat as workload progress; (2) retain `fence iorw,iorw` and
+  completion/oracle checks in the measurement contract; (3) evaluate distinct
+  compiler decisions across the frozen validation set and prepare numerical-only
+  and integrated CHIA roles under matched flags; (4) continue the old timeout
+  and s114 investigations in parallel without replaying consumed stages.
+  SPEC stays secondary until TSVC coverage and cost-model effects are clearer.
+
 ### Active checkpoint (Dec 4, 2026, 16:54 UTC)
 
 - **Entry-cost sensitivity is now a fixed, locally validated candidate.** The

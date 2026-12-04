@@ -1,0 +1,34 @@
+{
+  "schema": "saturn-tsvc-evaluation-split-v1",
+  "upstream_repository": "https://github.com/nthu-pllab/tsvc_rvv",
+  "upstream_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+  "split_frozen_at": "2026-12-04",
+  "exposure_note": "The complete translation-unit compiler screen and source-level review already exposed the listed suite. Held-out means no target-cycle calibration or coefficient selection on those kernels after this split; it does not mean unseen source or unseen compiler diagnostics.",
+  "calibration": {
+    "kernels": ["s114", "s2102", "s31111", "s116"],
+    "prior_exposure": "These kernels and related custom kernels informed existing direct-strided, reduction, FP and DIV/REM hypotheses. s114 correctness and the historical TSVC timeout causes remain unresolved."
+  },
+  "validation": {
+    "kernels": ["s000", "s1111", "s112", "s122"],
+    "coverage": ["contiguous FP32 load/arithmetic/store", "stride-2 FP32 output store", "reverse traversal/recurrence", "induction-variable and cleanup-path behavior"],
+    "qemu_screen": "hardware_review/tsvc-rvv-pilot/first-kernel-qemu-screen-20261204.json",
+    "prior_static_screened": true
+  },
+  "held_out_target_evaluation": {
+    "kernels": ["s242", "s4115", "s323", "s313"],
+    "coverage": ["recurrence/scan", "indexed gather/reduction", "recurrence", "reduction"],
+    "selection_basis": "Mechanism diversity from the existing TSVC selection and full-suite screen; not selected using target timings.",
+    "restrictions": ["Freeze candidate coefficients before target evaluation.", "Do not use these target outcomes to retune and still report them as held out.", "Source and compiler diagnostics are known; disclose this exposure."]
+  },
+  "comparison_roles": ["original stock GCC", "Saturn parent", "28-parameter numerical-only candidate", "structural-plus-numerical CHIA candidate", "same-ISA scalar control where useful"],
+  "evaluation_requirements": {
+    "same_original_kernel_source": true,
+    "same_isa_abi_flags_input_and_iteration_counts": true,
+    "no_manual_vectorization_in_evaluation_kernels": true,
+    "separate_correctness_coverage_from_timing_coverage": true,
+    "report_per_kernel_speedups_regressions_and_failures": true,
+    "aggregate_only_over_declared_matched_correctness_passing_set": true,
+    "qemu_cycles_are_performance_data": false,
+    "modified_harness_results_must_be_labeled": true
+  }
+}
