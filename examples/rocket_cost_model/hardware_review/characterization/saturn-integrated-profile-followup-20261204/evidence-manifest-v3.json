@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/build-matrix.json",
+      "sha256": "4916af74c093c67fdf726af8e54783db5912742089aa486976872e784c9f3508",
+      "kind": "compiler-dump",
+      "observation": "A 2x2 parameter matrix reproduces four local profile cells across direct-strided and DIV/REM N=8 kernels; only the mechanism-matching coefficient changes each kernel's ELF.",
+      "uncertainty": "QEMU verifies function only; the independent kernels cannot test cross-mechanism interaction."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-local-screen.json",
+      "sha256": "1a52d232c0faa61ad41c49cea9893c0965ccf5b30eeb0d3a02df21b9abaccd35",
+      "kind": "compiler-dump",
+      "observation": "At 64- and 512-byte strides and trip counts 8/16/32, request cost 1 vectorizes nine kernels while request cost 2 scalarizes them; all four roles pass QEMU full-output checks at VLEN128/256.",
+      "uncertainty": "This is a local code-generation result. The fixed target bundle has not yet run on Saturn; target-cycle semantics remain uncertified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/hardware-feedback.json",
+      "sha256": "22dd9c6bc7d231d70671055354ba52df0d4f6324eb044205609aebe0d2443281",
+      "kind": "hardware-result",
+      "observation": "Two-boot direct-strided request-cost evidence and repeated N8 DIV/REM evidence with exact ELF/run identities.",
+      "uncertainty": "Hot-cache/small-kernel scope; rdcycle semantics unverified; N256 DIV/REM is incomplete; no conversion to GCC units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/chia-proposal-20261204t014448z-4bbc93ad.json",
+      "sha256": "df654761a26f97c27131ee1eedaebcd9c071453013ed94b4fe884700298cb84f",
+      "kind": "prior-proposal",
+      "observation": "CHIA assessed its previous direct-strided request-cost prediction as narrowly supported and proposed request=2 for a held-out test.",
+      "uncertainty": "The value repeats the previous numeric intervention; its indexed-memory label is unsupported and was narrowed by review to direct-strided only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/proposer-input-v3.json",
+      "sha256": "6b72e9094b90aa5794cbabe67df067c6f3158efbcd5fc882c5c97bccbcbae89b",
+      "kind": "cost-model",
+      "observation": "Bounded machine-readable context provides exact candidate coefficient values and both fixed experiment contracts to CHIA.",
+      "uncertainty": "This packet organizes prior records; it contributes no new measurement or correctness result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s114-sequence-isolation-qemu-20261204/validation.json",
+      "sha256": "57d306807b43f103864f86ce4cf3b54c63fc095257d65de7195292b2b1caee50",
+      "kind": "correctness",
+      "observation": "All six intrinsic cases pass QEMU at VLEN128 and VLEN256 with the exact ELF and audited instruction sequences.",
+      "uncertainty": "QEMU is functional validation only. A target mismatch may localize a sequence but will not alone identify its mechanism."
+    }
+  ]
+}

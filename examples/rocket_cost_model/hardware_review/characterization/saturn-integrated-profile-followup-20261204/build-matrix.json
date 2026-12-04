@@ -1,0 +1,123 @@
+{
+  "schema": "saturn-integrated-profile-build-v1",
+  "profiles": {
+    "parent": {
+      "coefficients": {
+        "direct_strided_request": 1,
+        "int_div_element": 0
+      },
+      "workloads": {
+        "direct_strided": {
+          "elf_sha256": "83a0dfc2dbc9cc47e917db2c5d9301cf7f2684c8f27cc7eec83be30034f5e87a",
+          "qemu_correct": true,
+          "qemu_rows": 30,
+          "timing_is_performance": false,
+          "codegen_sha256": "c943a453aed6e3dc9fbe1807232070c48274b6e31d3ea2c0c37a37f820d40181",
+          "vect_dump_sha256": "aa96402a262676b31707bd662bd5b061134e772238491f3c8a65fbaadffb82c6"
+        },
+        "divrem": {
+          "elf_sha256": "b1e8133d8232f582f2c69183ee6765e76a60c88e4a2dde0035af3e6cc252a7bf",
+          "qemu_oracle_pass": true,
+          "qemu_timing_is_performance": false,
+          "codegen_sha256": "646024fb0d4e3807c6b5cf8b11a1c318a25b522a11c7814eab632b480c3d1552",
+          "vect_dump_sha256": "955f0dae574f40cd7ff3d3f780e1e72e0018deaf4476bd0ac1d895b528f98a22"
+        }
+      }
+    },
+    "memory-request2": {
+      "coefficients": {
+        "direct_strided_request": 2,
+        "int_div_element": 0
+      },
+      "workloads": {
+        "direct_strided": {
+          "elf_sha256": "e840bee613c7255ccae24aa61fda96d2ba9e1fd255f149807540f420cf305b03",
+          "qemu_correct": true,
+          "qemu_rows": 30,
+          "timing_is_performance": false,
+          "codegen_sha256": "f06b843aaa3db692a36aa201d0cc0c33576bd1f1376cc115339ee7ca3f85c251",
+          "vect_dump_sha256": "810e95c6749005d8cfbf15ea8cb3ede4ec5fe9af0358b2e54886e381266ed6e0"
+        },
+        "divrem": {
+          "elf_sha256": "b1e8133d8232f582f2c69183ee6765e76a60c88e4a2dde0035af3e6cc252a7bf",
+          "qemu_oracle_pass": true,
+          "qemu_timing_is_performance": false,
+          "codegen_sha256": "40f6a285787dd233318a96fe25c3d8e3527e99284a3ef3ebd5075c6ae3b2bc1f",
+          "vect_dump_sha256": "4972c898f545fc6a2ee1b08ea6113974fba2e4b918e3ea9af4aac84bc0b6c182"
+        }
+      }
+    },
+    "div-element4": {
+      "coefficients": {
+        "direct_strided_request": 1,
+        "int_div_element": 4
+      },
+      "workloads": {
+        "direct_strided": {
+          "elf_sha256": "83a0dfc2dbc9cc47e917db2c5d9301cf7f2684c8f27cc7eec83be30034f5e87a",
+          "qemu_correct": true,
+          "qemu_rows": 30,
+          "timing_is_performance": false,
+          "codegen_sha256": "205e9e306db0911b992ec00d7eaf696bcfcb061f90759faaa1735dc007915267",
+          "vect_dump_sha256": "f9340b28ab07dc20cc2a691e121710b2582d4d88bcbe372e8c65a9a9ab9e5784"
+        },
+        "divrem": {
+          "elf_sha256": "201303118ea63fabd310b7572cb3f408a830ec8b4ae7e8b5a84f51efb9ec79f9",
+          "qemu_oracle_pass": true,
+          "qemu_timing_is_performance": false,
+          "codegen_sha256": "3b2c1a80e0ad97335499fc80d9644256276794ac6ce94ef0195d95effbd3e2b7",
+          "vect_dump_sha256": "1b00e0d03403e8d351fc440f5c830e0bed020508377cfc3e828b6f532f423f26"
+        }
+      }
+    },
+    "composite": {
+      "coefficients": {
+        "direct_strided_request": 2,
+        "int_div_element": 4
+      },
+      "workloads": {
+        "direct_strided": {
+          "elf_sha256": "e840bee613c7255ccae24aa61fda96d2ba9e1fd255f149807540f420cf305b03",
+          "qemu_correct": true,
+          "qemu_rows": 30,
+          "timing_is_performance": false,
+          "codegen_sha256": "d739f4a2d756aadea1934dcb182d1ecb32db68492b3f4a0d92d1299bb1a46f0a",
+          "vect_dump_sha256": "8d323bf458c2f65a225cc4afe44d5351e28bfaef83183ce14fbceffe7ad4191d"
+        },
+        "divrem": {
+          "elf_sha256": "201303118ea63fabd310b7572cb3f408a830ec8b4ae7e8b5a84f51efb9ec79f9",
+          "qemu_oracle_pass": true,
+          "qemu_timing_is_performance": false,
+          "codegen_sha256": "16305373c9985d9f7450b10a8a29d590f0273e27f81efb2f48fade1755ab742e",
+          "vect_dump_sha256": "8b389deac0b48ce24d625b8b7df276d66765d5e0e0850973981831f4c5da3796"
+        }
+      }
+    }
+  },
+  "source_sha256": {
+    "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_boundary_v1/bench.c": "657efc73007a8a1a38718ccfe282c87d8d17fc2ad3e3b5e6c33aed8e8f8d1f0a",
+    "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_boundary_v1/kernels.c": "87d53061234a06438ab1c1831a631f891b43f1aaaf973e4f2876dd86448ace39",
+    "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a",
+    "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85"
+  },
+  "compiler_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+  "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+  "compiler_version": "riscv64-unknown-linux-gnu-gcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+  "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+  "qemu_is_functional_only": true,
+  "params": {
+    "riscv-saturn-direct-strided-request-cost": [
+      1,
+      2
+    ],
+    "riscv-saturn-int-div-element-cost": [
+      0,
+      4
+    ]
+  },
+  "fixed_params": {
+    "riscv-saturn-direct-strided-issue-cost": 0,
+    "riscv-saturn-int-div-issue-cost": 1,
+    "riscv-saturn-indexed-setup-per-vector-op-cost": 1
+  }
+}

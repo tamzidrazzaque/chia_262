@@ -1,6 +1,6 @@
 # Hardware-aware GCC cost-model plan for the fixed Saturn target
 
-Status: updated December 3, 2026. Historical procedures and experiment records
+Status: updated December 4, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
 Standing research and engineering guidance: [`SATURN_RESEARCH_CHARTER.md`](SATURN_RESEARCH_CHARTER.md).
@@ -8,10 +8,38 @@ Read it when resuming this roadmap, including after context compaction. This
 file remains the technical roadmap; live ownership, worker state and immediate
 actions belong in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
 
-### Current execution state (Dec 3, 2026; see the coordination checkpoint)
+### Current execution state (Dec 4, 2026; see the latest coordination checkpoint)
 
 This is the authoritative live status; later dated sections preserve older
 milestone snapshots and should be read as historical where they disagree.
+
+The newest local work advances two evidence-backed experiments without
+changing the accepted hardware. First, direct-strided request cost 1→2 has a
+separate-translation-unit compiler boundary screen at 64/512-byte strides and
+N=8/16/32: nine QEMU-correct kernels change from vector to scalar, with trace
+deltas of 8 GCC units per direct-strided operation in the tested modes. This
+is a held-out code-generation result; target timing is pending and `rdcycle`
+semantics remain uncertified. Second, a six-case explicit-intrinsic s114
+correctness probe passes QEMU at VLEN128/256 and compares matched memory
+footprints with/without FP arithmetic. It is diagnostic localization only,
+not GCC output, an explanation of the old TSVC timeout, or proof of an RTL
+cause. Neither task has been staged on hardware yet. See the latest
+[`SATURN_COORDINATION.md`](SATURN_COORDINATION.md) checkpoint and
+[`evidence-manifest-v3.json`](hardware_review/characterization/saturn-integrated-profile-followup-20261204/evidence-manifest-v3.json)
+for exact identities and limits.
+
+The request=2 plus DIV/REM element=4 profile remains a coordinator-composed
+evaluation profile. The local 2x2 screen attributes each parameter to its own
+separate kernel; it does not test interaction or support a global default.
+CHIA has not received the new cross-stride screen yet, and its latest proposal
+repeats request=2 while mislabeling the mechanism as indexed memory. The next
+agent iteration must correct that scope and make a retain/revise/reject
+decision using held-out target results rather than repeating measurement
+without a new discriminator.
+
+No fresh worker preflight or hardware dispatch has occurred for these new
+contracts. Obtain independent current preflights before staging; preserve the
+accepted AGFI/driver/compiler/base and stop on any protected-build request.
 
 | Work package | State now | Next gate |
 |---|---|---|

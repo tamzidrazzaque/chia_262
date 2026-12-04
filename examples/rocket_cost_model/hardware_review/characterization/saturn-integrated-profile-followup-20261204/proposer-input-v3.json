@@ -1,0 +1,52 @@
+{
+  "schema": "saturn-integrated-profile-chia-input-v3",
+  "scope": "Sanitized context for a CHIA follow-up proposal. This is evidence packaging, not a hardware result or compiler patch.",
+  "integrated_profile": {
+    "path": "examples/rocket_cost_model/candidates/saturn-integrated-profile-v1/profile.json",
+    "sha256": "2a75e1a6d9414243970536b2cc1d15fdfde8e32f97ed47637072714eff76f687",
+    "authorship": "Coordinator-composed evaluation profile; CHIA proposed the interventions separately.",
+    "parent": {
+      "direct_strided_request_cost": 1,
+      "int_div_element_cost": 0
+    },
+    "candidate": {
+      "direct_strided_request_cost": 2,
+      "int_div_element_cost": 4
+    },
+    "fixed": {
+      "direct_strided_issue_cost": 0,
+      "int_div_issue_cost": 1,
+      "indexed_setup_per_vector_op_cost": 1
+    }
+  },
+  "fixed_benchmark_contracts": {
+    "direct_strided_generalization": {
+      "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/direct-strided-generalization-v1.json",
+      "sha256": "c49e94d4b02f6e7446485e06a85a00409038404c99cebbd7d3427e5b3076d948",
+      "roles": ["scalar", "stock", "parent-request1", "candidate-request2"],
+      "cases": 9,
+      "byte_strides": [64, 512],
+      "trip_counts": [8, 16, 32],
+      "strided_load_counts": [1, 2],
+      "calls_per_sample": 128,
+      "trials": 5,
+      "correctness": "Full touched/untouched destination oracle after each candidate sample; all roles pass QEMU at VLEN128/256.",
+      "timing_limit": "Target rdcycle semantics remain uncertified; no performance claim until target evidence is reviewed."
+    },
+    "s114_sequence_isolation": {
+      "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/s114-sequence-isolation-v1.json",
+      "sha256": "ad952355e235e92384d09c12a49c35ec8124719ad2756ba45c0097d29bfbb901",
+      "cases": 6,
+      "mode": "Explicit RVV instruction-sequence correctness diagnostic; zero timing rows.",
+      "result": "All cases pass QEMU at VLEN128/256. No target stage exists.",
+      "limit": "Not GCC-generated code and does not explain the previous TSVC timeout."
+    }
+  },
+  "decision_constraints": [
+    "Treat direct-strided and indexed memory as separate mechanisms.",
+    "Do not convert target cycles into GCC cost units.",
+    "Do not infer mechanism interaction from separate kernels.",
+    "Use new target-heldout evidence to retain, revise, or reject request=2; do not simply repeat measurement without a discriminator.",
+    "If composing model components, retain parent, single-change, and combined controls."
+  ]
+}

@@ -120,7 +120,8 @@ def load_supplemental_evidence(manifest_path: Path) -> tuple[list[dict], list[di
             raise ValueError(f'supplemental evidence artifact {index} SHA-256 mismatch')
         if not isinstance(entry['kind'], str) or entry['kind'] not in {
                 'rtl', 'gcc-source', 'workload', 'microbenchmark', 'compiler-dump',
-                'assembly', 'correctness', 'hardware-result', 'prior-proposal'}:
+                'assembly', 'correctness', 'hardware-result', 'prior-proposal',
+                'cost-model', 'benchmark-contract'}:
             raise ValueError(f'supplemental evidence entry {index} has an invalid kind')
         for field in ('observation', 'uncertainty'):
             minimum = 5 if field == 'observation' else 1
@@ -216,7 +217,7 @@ def _validate_draft(draft: Any, evidence_count: int,
         raise ValueError(f'proposal draft must contain exactly {sorted(required)}')
     mechanism_values = {
         'expected-width', 'active-vl', 'fp-arithmetic', 'integer-arithmetic',
-        'indexed-strided-memory', 'contiguous-memory', 'segmented-memory',
+        'indexed-strided-memory', 'direct-strided-memory', 'contiguous-memory', 'segmented-memory',
         'permutation', 'scalar-vector-transfer', 'reduction', 'other',
     }
     if not isinstance(draft['mechanism'], str) or draft['mechanism'] not in mechanism_values:
@@ -645,8 +646,21 @@ def codex_structural_draft(packet: dict, model: str | None = None) -> dict:
                 'intervention accurately: structural changes the cost representation or a '
                 'reachable cost consumer; numeric changes existing coefficients; measurement-only '
                 'collects evidence without selecting or changing model values. Do not label a '
-                'coefficient sweep structural. Every numeric proposal must state exact parameter '
-                'names and distinct baseline/candidate values with a short justification. Return '
+                'coefficient sweep structural. Distinguish direct-strided from indexed memory; '
+                'the presence of both in the mechanism list does not imply shared evidence or cost. '
+                'Every numeric proposal must state exact parameter '
+                'names and distinct baseline/candidate values with a short justification; list '
+                'each parameter name exactly once. The performance_direction value must be exactly '
+                'one of: improve, regress, neutral, unknown. Do not add qualifiers to the enum. Prefer '
+                'a bounded structural or numeric candidate when supplied evidence already '
+                'identifies a reachable GCC decision and a repeatable code-generation or target-result '
+                'contrast; incomplete counter semantics should limit the claim, not automatically '
+                'force another measurement-only proposal. If choosing measurement-only, name the '
+                'specific unresolved discriminator and propose the smallest new experiment that '
+                'distinguishes it; do not request a completed measurement again. When combining '
+                'mechanisms, state the independent controls needed to separate main effects and '
+                'interactions. Never map target cycles directly to GCC cost units or infer runtime '
+                'active VL from compile-time lane counts. Return '
                 'only the requested JSON fields. Cite evidence only by the supplied indices. When '
                 'required_followup_evidence is present, evidence_indices are local zero-based '
                 'indices into that list; use those new results to explain what the next proposal '
@@ -805,7 +819,7 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
         'evidence_bindings': bindings,
         'allowed_mechanisms': [
             'expected-width', 'active-vl', 'fp-arithmetic', 'integer-arithmetic',
-            'indexed-strided-memory', 'contiguous-memory', 'segmented-memory',
+            'indexed-strided-memory', 'direct-strided-memory', 'contiguous-memory', 'segmented-memory',
             'permutation', 'scalar-vector-transfer', 'reduction', 'other',
         ],
         'output_contract': {

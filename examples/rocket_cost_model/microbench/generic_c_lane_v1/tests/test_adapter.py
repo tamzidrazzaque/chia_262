@@ -479,6 +479,83 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertEqual(checked.returncode, 0, checked.stderr)
         self.assertIn("SATURN_ROLE_NAME=scalar exec ./program", script)
 
+    def test_s114_isolation_contract_is_correctness_only_and_fixed(self):
+        manifest = adapter.fixed_manifest("s114-sequence-isolation-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertFalse(manifest["measurement"]["performance_claim_allowed"])
+        self.assertEqual(manifest["measurement"]["timing_rows"], 0)
+        protocol = manifest["correctness"]["stdout_protocol"]
+        passed = [protocol["main_entry"]]
+        failed = [protocol["main_entry"]]
+        for case in manifest["correctness"]["case_names"]:
+            passed.append(protocol["case_line"].format(case=case, pass_or_fail="pass"))
+            failed.append(protocol["case_line"].format(
+                case=case, pass_or_fail="fail" if case == "strided-copy" else "pass"))
+        passed.append(protocol["final_line"].format(count=0))
+        failed.append(protocol["final_line"].format(count=1))
+        parsed = adapter.validate_cycle_stdout(
+            "\n".join(passed), manifest)
+        self.assertTrue(parsed["correctness_passed"])
+        self.assertFalse(parsed["timing_valid"])
+        self.assertEqual(parsed["rows"], [])
+        self.assertEqual(parsed["row_count"], 0)
+        failed_parsed = adapter.validate_cycle_stdout("\n".join(failed), manifest)
+        self.assertFalse(failed_parsed["correctness_passed"])
+        self.assertEqual(failed_parsed["failed_cases"], 1)
+        self.assertEqual(failed_parsed["case_results"][0]["status"], "fail")
+        self.assertFalse(failed_parsed["timing_valid"])
+        self.assertEqual(failed_parsed["rows"], [])
+        with self.assertRaisesRegex(ValueError, "complete fixed case set"):
+            adapter.validate_cycle_stdout("\n".join(passed[:-2]), manifest)
+        invalid_count = failed[:-1] + [protocol["final_line"].format(count=0)]
+        with self.assertRaisesRegex(ValueError, "failure count"):
+            adapter.validate_cycle_stdout("\n".join(invalid_count), manifest)
+        with self.assertRaisesRegex(ValueError, "fixed"):
+            adapter.validate_manifest(dict(manifest, measurement=dict(
+                manifest["measurement"], timing_rows=1)))
+
+    def test_s114_isolation_uart_binds_every_case_to_guest_progress(self):
+        manifest = adapter.fixed_manifest("s114-sequence-isolation-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 1,
+                    "nonce": "isolation-test", "progress_interval_seconds": 0}
+        role, variant = next(iter(manifest["variants"].items()))
+        lines = [
+            f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=1|nonce=isolation-test",
+            "SATURN_GENERIC_C_PROBE_PASS|sha=" + "b" * 64,
+            f"SATURN_ROLE_BEGIN|{role}|elf={variant['elf_sha256']}",
+            "SATURN_S114_ISOLATE|phase=main-entry",
+        ]
+        expected_cases = manifest["correctness"]["case_names"]
+        for case in expected_cases:
+            status = "fail" if case == "strided-copy" else "pass"
+            lines.extend([f"SATURN_S114_ISOLATE|case={case}|status=start",
+                          f"SATURN_S114_ISOLATE|case={case}|status={status}"])
+        lines.extend(["SATURN_S114_ISOLATE|result=complete|failed_cases=1",
+                      f"SATURN_ROLE_END|{role}|status=0",
+                      "SATURN_GENERIC_C_COLLECTION=0"])
+        result = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertEqual(len(result["roles"][role]["benchmark_progress"]), 14)
+        self.assertEqual(result["roles"][role]["benchmark_progress"][-1],
+                         {"case": "all", "status": "complete", "failed_cases": 1})
+        reordered = list(lines)
+        start = reordered.index("SATURN_S114_ISOLATE|case=contiguous-copy|status=start")
+        reordered[start], reordered[start + 1] = reordered[start + 1], reordered[start]
+        with self.assertRaisesRegex(ValueError, "case-start"):
+            adapter.validate_guest_progress_markers("\n".join(reordered), identity, manifest)
+        truncated = lines[:-3] + lines[-2:]
+        with self.assertRaisesRegex(ValueError, "completion marker"):
+            adapter.validate_guest_progress_markers("\n".join(truncated), identity, manifest)
+
+    def test_s114_isolation_runner_uses_exact_single_role_without_timing(self):
+        manifest = adapter.fixed_manifest("s114-sequence-isolation-v1")
+        script = adapter._runner({"workload_id": manifest["workload_id"],
+                                  "sample": 1, "nonce": "isolation-runner"})
+        checked = adapter.subprocess.run(["sh", "-n"], input=script, text=True,
+                                         capture_output=True, check=False)
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        self.assertIn("SATURN_ROLE_BEGIN|s114-isolation", script)
+        self.assertNotIn("SATURN_ROLE_NAME=", script)
+
     def valid_integer_divrem_stdout(self, manifest=None):
         manifest = manifest or adapter.fixed_manifest("integer-divrem-cost-sensitivity-v1")
         out = io.StringIO()
@@ -1140,6 +1217,34 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertTrue(result["adjusted_cycles_diagnostic_only"])
         for invalid in ("\n".join([*prefix, *rows[:-1]]) + "\n",
                         stdout.replace("rw176_n8,0,0,256", "rw176_n16,0,0,256", 1)):
+            with self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(invalid, manifest)
+
+    def test_direct_strided_generalization_heldout_contract_and_rows(self):
+        manifest = adapter.fixed_manifest("direct-strided-generalization-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]),
+                         {"scalar", "stock", "parent", "request2"})
+        self.assertFalse(manifest["measurement"]["hardware_cycle_semantics_verified"])
+        prefix = manifest["correctness"]["prefix_lines"]
+        rows = []
+        calls = manifest["measurement"]["calls_per_sample"]
+        for trial in range(manifest["measurement"]["trials_per_kernel"]):
+            for kernel in manifest["measurement"]["kernels"]:
+                raw, control = 20000 + trial, 1000
+                adjusted = raw - control
+                rows.append(
+                    f"{kernel},{trial},{trial & 1},{calls},{raw},{control},{adjusted},"
+                    f"{raw / calls:.6f},{control / calls:.6f},{adjusted / calls:.6f}")
+        stdout = "\n".join([*prefix, *rows]) + "\n"
+        result = adapter.validate_cycle_stdout(stdout, manifest)
+        self.assertEqual(result["row_count"], 45)
+        self.assertTrue(result["raw_cycles_primary"])
+        self.assertTrue(result["adjusted_cycles_diagnostic_only"])
+        self.assertEqual(result["rows"][0]["kernel"], "stride64-one-n8")
+        for invalid in ("\n".join([*prefix, *rows[:-1]]) + "\n",
+                        stdout.replace("stride64-one-n8,0,0,128", "stride64-one-n16,0,0,128", 1),
+                        stdout.replace(",128,20000,1000,19000,", ",128,20000,1000,18000,", 1)):
             with self.assertRaises(ValueError):
                 adapter.validate_cycle_stdout(invalid, manifest)
 

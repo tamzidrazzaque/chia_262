@@ -595,6 +595,18 @@ class StructuralProposerTests(unittest.TestCase):
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
             self.assertEqual(output.parent.stat().st_mode & 0o777, 0o700)
 
+    def test_integrated_profile_evidence_manifest_is_hash_bound_and_typed(self):
+        manifest_path = (Path(__file__).parents[1] / 'hardware_review'
+                         / 'characterization' / 'saturn-integrated-profile-followup-20261204'
+                         / 'evidence-manifest-v3.json')
+        evidence, artifacts, bindings = structural.load_supplemental_evidence(
+            manifest_path.relative_to(structural._REPO_ROOT))
+        self.assertLessEqual(len(evidence), 8)
+        self.assertIn('cost-model', {item['kind'] for item in evidence})
+        self.assertIn('hardware-result', {item['kind'] for item in evidence})
+        self.assertEqual(len(artifacts), len(evidence))
+        self.assertEqual(bindings['manifest_sha256'], structural._sha256(manifest_path))
+
     def test_records_numeric_intervention_without_mislabelling_it_structural(self):
         with TemporaryDirectory() as temp:
             proposal = draft()
@@ -666,6 +678,12 @@ class StructuralProposerTests(unittest.TestCase):
         proposal['intervention']['kind'] = 'measurement-only'
         self.assertEqual(structural._validate_draft(proposal, 5)['intervention']['kind'],
                          'measurement-only')
+
+    def test_direct_strided_is_distinct_from_indexed_memory_mechanism(self):
+        proposal = draft()
+        proposal['mechanism'] = 'direct-strided-memory'
+        self.assertEqual(structural._validate_draft(proposal, 5)['mechanism'],
+                         'direct-strided-memory')
 
     def test_rejects_modified_v3_patch_binding(self):
         with TemporaryDirectory() as temp:
@@ -786,6 +804,14 @@ class StructuralProposerTests(unittest.TestCase):
         self.assertEqual(selected[0]['sandbox'], 'read-only')
         self.assertFalse(selected[0]['dangerously_bypass_approvals_and_sandbox'])
         self.assertEqual(selected[0]['extra_cli_args'], ['--disable', 'shell_tool', '--disable', 'unified_exec'])
+        self.assertIn('repeatable code-generation or target-result contrast',
+                      selected[0]['system_message'])
+        self.assertIn('performance_direction value must be exactly',
+                      selected[0]['system_message'])
+        self.assertIn('list each parameter name exactly once',
+                      selected[0]['system_message'])
+        self.assertIn('Never map target cycles directly to GCC cost units',
+                      selected[0]['system_message'])
         self.assertEqual(prompt_calls, [{'tools': []}])
 
 

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t022535z-c6b0895f",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-04T02:25:35.276895Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "For direct-strided memory on the fixed Saturn target, select request cost 2 as a bounded candidate for short hot-cache loops. It reproduces a reachable scalarization decision, while its benefit at other strides and operation counts remains untested on Saturn.",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/build-matrix.json",
+        "revision": "sha256:4916af74c093c67fdf726af8e54783db5912742089aa486976872e784c9f3508",
+        "observation": "A 2x2 parameter matrix reproduces four local profile cells across direct-strided and DIV/REM N=8 kernels; only the mechanism-matching coefficient changes each kernel's ELF.",
+        "uncertainty": "QEMU verifies function only; the independent kernels cannot test cross-mechanism interaction."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-local-screen.json",
+        "revision": "sha256:1a52d232c0faa61ad41c49cea9893c0965ccf5b30eeb0d3a02df21b9abaccd35",
+        "observation": "At 64- and 512-byte strides and trip counts 8/16/32, request cost 1 vectorizes nine kernels while request cost 2 scalarizes them; all four roles pass QEMU full-output checks at VLEN128/256.",
+        "uncertainty": "This is a local code-generation result. The fixed target bundle has not yet run on Saturn; target-cycle semantics remain uncertified."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/hardware-feedback.json",
+        "revision": "sha256:22dd9c6bc7d231d70671055354ba52df0d4f6324eb044205609aebe0d2443281",
+        "observation": "Two-boot direct-strided request-cost evidence and repeated N8 DIV/REM evidence with exact ELF/run identities.",
+        "uncertainty": "Hot-cache/small-kernel scope; rdcycle semantics unverified; N256 DIV/REM is incomplete; no conversion to GCC units."
+      }
+    ],
+    "falsification_conditions": [
+      "A matched build fails to reproduce the recorded vector-to-scalar decisions.",
+      "The candidate fails a full-output oracle on the fixed target.",
+      "Correctness-passing held-out 64- or 512-byte-stride kernels show a material target regression against cost 1."
+    ],
+    "known_limits": [
+      "The new nine-kernel contrast is compiler and QEMU evidence; that bundle has not run on Saturn. QEMU timing is not performance evidence. [1]",
+      "The favorable stride-176 target contrast covers hot-cache short loops, and rdcycle semantics are not independently certified. Target cycles do not calibrate GCC cost units. [2]",
+      "The four-profile matrix uses separate kernels, so it establishes no memory\u2013DIV interaction. [0]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Select the existing direct-strided request coefficient's candidate value for the fixed target, then compare the already built held-out kernels against the baseline on Saturn with full-output checks and raw counter records.",
+    "scope": [
+      "Fixed compiler, Saturn, Rocket, ISA, scalable RVV settings, and target configuration",
+      "Direct-strided vectorizer costing only"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare matched cost-1 and cost-2 builds with identical source, flags, inputs, and target.",
+      "Hold direct-strided issue cost at 0 and all other coefficients fixed.",
+      "Keep stock-vector and scalar builds as code-generation and target-result references."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-request-cost",
+        "baseline": 1,
+        "candidate": 2,
+        "justification": "The one-unit change reaches the vectorizer decision: it scalarizes nine held-out kernels locally, while two boots favor the resulting scalar code at the tested stride-176 short-loop points. The held-out target result remains uncertain. [1, 2]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The candidate produces scalar loops where the baseline produces RVV strided loops in the nine recorded 64- and 512-byte-stride cases; matched target builds should reproduce that contrast.",
+    "cost_records": [
+      "In the recorded traces, each direct-strided memory operation gains 8 GCC cost units using the compiler's estimated factor; one load plus one store gains 16, and two loads plus one store gains 24. This factor is not a runtime active VL. [1]"
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Reject vectorization at the recorded short-loop decision points; no decision is predicted outside the tested cases."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new held-out screen extends the compiler decision contrast to two other strides and different strided-operation counts, but supplies no Saturn timing for those cases. The existing two-boot stride-176 result supports selecting this bounded numeric candidate while the held-out target comparison tests its generality. The independent-kernel matrix isolates the memory coefficient's code-generation effect without establishing a cross-mechanism interaction. [0, 1, 2]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/build-matrix.json\", \"sha256\": \"4916af74c093c67fdf726af8e54783db5912742089aa486976872e784c9f3508\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-local-screen.json\", \"sha256\": \"1a52d232c0faa61ad41c49cea9893c0965ccf5b30eeb0d3a02df21b9abaccd35\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/hardware-feedback.json\", \"sha256\": \"22dd9c6bc7d231d70671055354ba52df0d4f6324eb044205609aebe0d2443281\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/chia-proposal-20261204t014448z-4bbc93ad.json\", \"sha256\": \"df654761a26f97c27131ee1eedaebcd9c071453013ed94b4fe884700298cb84f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/proposer-input-v3.json\", \"sha256\": \"6b72e9094b90aa5794cbabe67df067c6f3158efbcd5fc882c5c97bccbcbae89b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s114-sequence-isolation-qemu-20261204/validation.json\", \"sha256\": \"57d306807b43f103864f86ce4cf3b54c63fc095257d65de7195292b2b1caee50\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/evidence-manifest-v3.json\", \"manifest_sha256\": \"ffe3b0ad59809d3f50d8a1e7b9ce1cf2af862bcaa3100f36750968bee594bafe\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

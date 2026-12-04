@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/evidence.json",
+      "sha256": "120b93f40ca68707a00d9a5853efb216c6224e26802659dec13b1dff7dcbf613",
+      "kind": "hardware-result",
+      "observation": "Compact hash-bound synthesis of the repeated direct-strided request-cost boundary, repeated N8 DIV/REM coefficient boundary, reduction profitability result, and bounded s114 correctness failure. It defines a falsifiable 2x2 integration candidate while leaving reduction as a held-out mechanism.",
+      "uncertainty": "Target rdcycle semantics are unverified; DIV/REM N256 is incomplete; reduction N8 is a compound short kernel; s114 vector results are incorrect and cannot support timing; no cycles are converted into GCC cost units."
+    }
+  ]
+}

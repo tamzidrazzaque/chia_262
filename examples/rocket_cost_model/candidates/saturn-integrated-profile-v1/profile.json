@@ -1,0 +1,33 @@
+{
+  "schema": "saturn-cost-model-profile-candidate-v1",
+  "profile_id": "saturn-integrated-profile-v1",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "compiler_binary_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+  "target_tune": "saturn-refv256d128",
+  "isa": "rv64gcv_zvbb",
+  "vlen_bits": 256,
+  "dlen_bits": 128,
+  "scalable_vector_semantics": true,
+  "parent": {
+    "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+    "riscv-saturn-direct-strided-issue-cost": 0,
+    "riscv-saturn-direct-strided-request-cost": 1,
+    "riscv-saturn-int-div-issue-cost": 1,
+    "riscv-saturn-int-div-element-cost": 0
+  },
+  "candidate": {
+    "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+    "riscv-saturn-direct-strided-issue-cost": 0,
+    "riscv-saturn-direct-strided-request-cost": 2,
+    "riscv-saturn-int-div-issue-cost": 1,
+    "riscv-saturn-int-div-element-cost": 4
+  },
+  "proposal_lineage": {
+    "memory_request_cost": "saturn-proposal-20261204t005803z-4576b39a",
+    "integer_div_element_cost": "saturn-proposal-20261202t230614z-efe3d9b0",
+    "composite_profile_authorship": "Coordinator-composed evaluation profile; CHIA has proposed each numeric intervention independently, not this composite as one proposal."
+  },
+  "status": "exploratory-profile-screened-locally-and-bound-to-prior-target-ELFs",
+  "performance_claim_allowed": false,
+  "cycles_to_gcc_cost_conversion": false
+}

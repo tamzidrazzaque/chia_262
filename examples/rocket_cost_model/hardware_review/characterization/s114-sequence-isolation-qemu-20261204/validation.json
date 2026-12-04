@@ -1,0 +1,52 @@
+{
+  "schema": "saturn-s114-sequence-isolation-local-validation-v1",
+  "workload_id": "s114-sequence-isolation-v1",
+  "status": "local-correctness-pass-only",
+  "source_sha256": "2f37ac832d4c8878891f419ce96203bf519075bd3c35c75687728dddc86e6e63",
+  "manifest_sha256": "ad952355e235e92384d09c12a49c35ec8124719ad2756ba45c0097d29bfbb901",
+  "elf_sha256": "bcdfcf0422d8f70d2bd62062cf0d3533d5840417fde5b1d501df5ae1cb10be6f",
+  "compiler": {
+    "version": "GCC 15.1.0 Saturn-enabled snapshot",
+    "binary_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "flags": [
+      "-O2", "-static", "-march=rv64gcv_zvbb", "-mabi=lp64d",
+      "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable",
+      "-fno-tree-loop-vectorize", "-fno-tree-slp-vectorize"
+    ]
+  },
+  "qemu": {
+    "version": "qemu-riscv64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "runs": [
+      {"vlen_bits": 128, "exit_status": 0, "stdout_sha256": "adb5c957d67f7cfea89c5b09fc137cc4982daa3930a95f2f5d895391e839d518", "all_six_cases_passed": true},
+      {"vlen_bits": 256, "exit_status": 0, "stdout_sha256": "adb5c957d67f7cfea89c5b09fc137cc4982daa3930a95f2f5d895391e839d518", "all_six_cases_passed": true}
+    ],
+    "functional_validation_only": true,
+    "qemu_cycles_are_performance": false
+  },
+  "disassembly": {
+    "sha256": "68674664b09c8e14a3e4cd8488a31b67b184f19617c340da6fbf3b22eed190b6",
+    "strided_copy": ["vsetvli e8,mf4", "vlse32.v stride=1024", "vse32.v"],
+    "contiguous_copy": ["vsetvli e8,mf4", "vle32.v", "vse32.v"],
+    "dual_load_control": ["vsetvli e8,mf4", "vlse32.v stride=1024", "vle32.v", "two vse32.v"],
+    "contiguous_fp_control": ["vsetvli e32,m1", "two vle32.v", "vfadd.vv", "vse32.v"],
+    "matched_memory_fp": ["vsetvli e32,m1", "vlse32.v stride=1024", "vle32.v", "vfadd.vv", "two vse32.v"],
+    "original_s114_shape": ["vsetvli e32,m1", "vlse32.v stride=1024", "vle32.v", "vfadd.vv", "one vse32.v"],
+    "effective_emul_note": "The e8,mf4 memory configurations have effective EMUL=1 for EEW32 operations. They preserve the same maximum element count as e32,m1 at the same VLEN; this is legal RVV configuration, not an identified defect."
+  },
+  "diagnostic_design": {
+    "case_count": 6,
+    "all_cases_run_after_failure": true,
+    "exit_status_zero_means": "all diagnostic cases completed; per-case correctness is separately reported",
+    "timing_rows": 0,
+    "target_execution": "not yet performed",
+    "historical_tsvc_timeout_explanation": false
+  },
+  "interpretation_limits": [
+    "QEMU results do not establish Saturn correctness or performance.",
+    "A target mismatch can localize a failing instruction sequence but does not alone identify an RTL cause.",
+    "This new diagnostic does not explain the previous s114/s2102 multi-hour timeout.",
+    "The previous s114 timing task had incorrect vector outputs; those measurements remain invalid and separate."
+  ]
+}

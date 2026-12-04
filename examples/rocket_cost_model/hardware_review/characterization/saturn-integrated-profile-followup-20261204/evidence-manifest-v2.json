@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/build-matrix.json",
+      "sha256": "4916af74c093c67fdf726af8e54783db5912742089aa486976872e784c9f3508",
+      "kind": "compiler-dump",
+      "observation": "Four-way local profile screen with distinct ELFs and QEMU correctness.",
+      "uncertainty": "Compiler output across separate TUs; no mixed-loop interaction; QEMU is functional only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/hardware-feedback.json",
+      "sha256": "22dd9c6bc7d231d70671055354ba52df0d4f6324eb044205609aebe0d2443281",
+      "kind": "hardware-result",
+      "observation": "Two-boot direct-strided request-cost evidence and repeated N8 DIV/REM evidence with bound ELF and run identities.",
+      "uncertainty": "rdcycle semantics not certified; hot-cache probes; DIV N256 incomplete; no cycle-to-cost mapping."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/proposal-evidence.json",
+      "sha256": "18f91a3dbdb9099228eb0dc745bfdd1c02cb77855f3e921faabe53bffcfc8322",
+      "kind": "microbenchmark",
+      "observation": "Sanitized synthesis for the next evidence-informed CHIA proposal.",
+      "uncertainty": "Coordinator synthesis; underlying records remain authoritative."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s114-sequence-isolation-qemu-20261204/validation.json",
+      "sha256": "57d306807b43f103864f86ce4cf3b54c63fc095257d65de7195292b2b1caee50",
+      "kind": "correctness",
+      "observation": "All six explicit RVV isolation cases pass QEMU at VLEN128 and VLEN256; each case is emitted separately and every case continues after a mismatch.",
+      "uncertainty": "QEMU is not Saturn validation; no target execution occurred; this does not explain historic TSVC timeouts."
+    }
+  ]
+}

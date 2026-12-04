@@ -70,6 +70,7 @@
         "fp-arithmetic",
         "integer-arithmetic",
         "indexed-strided-memory",
+        "direct-strided-memory",
         "contiguous-memory",
         "segmented-memory",
         "permutation",

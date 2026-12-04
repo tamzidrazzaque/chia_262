@@ -1,0 +1,802 @@
+{
+  "candidate_bounds": {
+    "current_compiler_coefficients": "Keep indexed setup=1 and direct-strided issue=0 fixed. Test direct-strided request 1 versus 2, integer DIV/REM issue=1 element 0 versus 4, and their combination as a 2x2 factorial. Do not change ISA, VLEN assumptions, scalable-vector semantics, or scalar costs.",
+    "limitations": [
+      "hardware rdcycle semantics remain uncertified",
+      "no cycles are mapped into GCC cost units",
+      "N256 DIV/REM is incomplete",
+      "s114 vector results are incorrect and excluded from timing",
+      "hot-cache memory results do not generalize to streaming/application performance"
+    ],
+    "reduction": "Do not include reduction in the candidate coefficient set yet. The N8 result is repeatable but combines loads, adds, reduction, extraction and loop overhead; source attribution includes unresolved null scalar_stmt records. Use a held-out profitability validation and pursue a reachable reduction-specific cost trace before proposing a new reduction term.",
+    "required_controls": [
+      "same GCC build and flags across profile cells",
+      "scalar/control, parent, memory-only, DIV/REM-only, composite roles",
+      "QEMU full oracle and final assembly audits",
+      "held-out trip/stride and DIV/REM mode/width cases",
+      "raw cycles primary, control subtraction diagnostic, counter-scale gate retained"
+    ]
+  },
+  "direct_strided": {
+    "boots": [
+      {
+        "clean_shutdown": true,
+        "label": "worker1-sample001",
+        "status": "correct-clean-shutdown",
+        "worker": "worker1"
+      },
+      {
+        "clean_shutdown": true,
+        "label": "worker2-sample002",
+        "status": "correct-clean-shutdown",
+        "worker": "worker2"
+      }
+    ],
+    "codegen_by_role": {
+      "parent": {
+        "direct_store_n16": {
+          "rvv": false,
+          "vector_mnemonics": [],
+          "vectorized_loop_count": 0,
+          "vset": []
+        },
+        "direct_store_n32": {
+          "rvv": false,
+          "vector_mnemonics": [],
+          "vectorized_loop_count": 0,
+          "vset": []
+        },
+        "direct_store_n8": {
+          "rvv": false,
+          "vector_mnemonics": [],
+          "vectorized_loop_count": 0,
+          "vset": []
+        },
+        "rw176_n16": {
+          "rvv": true,
+          "vector_mnemonics": [
+            "vsetvli",
+            "vmv.v.x",
+            "vsetvli",
+            "vlse32.v",
+            "vadd.vv",
+            "vsse32.v"
+          ],
+          "vectorized_loop_count": 1,
+          "vset": [
+            "vsetvli a5,zero,e32,m1,ta,ma",
+            "vsetvli a5,a4,e32,m1,ta,ma"
+          ]
+        },
+        "rw176_n32": {
+          "rvv": true,
+          "vector_mnemonics": [
+            "vsetvli",
+            "vmv.v.x",
+            "vsetvli",
+            "vlse32.v",
+            "vadd.vv",
+            "vsse32.v"
+          ],
+          "vectorized_loop_count": 1,
+          "vset": [
+            "vsetvli a5,zero,e32,m1,ta,ma",
+            "vsetvli a5,a4,e32,m1,ta,ma"
+          ]
+        },
+        "rw176_n8": {
+          "rvv": true,
+          "vector_mnemonics": [
+            "vsetivli",
+            "vlse32.v",
+            "vsetvli",
+            "vmv.v.x",
+            "vsetivli",
+            "vadd.vv",
+            "vsse32.v",
+            "vsetvli",
+            "vlse32.v",
+            "vadd.vv",
+            "vsse32.v"
+          ],
+          "vectorized_loop_count": 1,
+          "vset": [
+            "vsetivli a5,8,e8,mf4,ta,ma",
+            "vsetvli a3,zero,e32,m1,ta,ma",
+            "vsetivli a5,8,e32,m1,ta,ma",
+            "vsetvli zero,a5,e32,m1,ta,ma"
+          ]
+        }
+      },
+      "request0": {
+        "direct_store_n16": {
+          "rvv": true,
+          "vector_mnemonics": [
+            "vsetvli",
+            "vmv.v.x",
+            "vsetvli",
+            "vsse32.v"
+          ],
+          "vectorized_loop_count": 1,
+          "vset": [
+            "vsetvli a4,zero,e32,m1,ta,ma",
+            "vsetvli a5,a4,e8,mf4,ta,ma"
+          ]
+        },
+        "direct_store_n32": {
+          "rvv": true,
+          "vector_mnemonics": [
+            "vsetvli",
+            "vmv.v.x",
+            "vsetvli",
+            "vsse32.v"
+          ],
+          "vectorized_loop_count": 1,
+          "vset": [
+            "vsetvli a4,zero,e32,m1,ta,ma",
+            "vsetvli a5,a4,e8,mf4,ta,ma"
+          ]
+        },
+        "direct_store_n8": {
+          "rvv": false,
+          "vector_mnemonics": [],
+          "vectorized_loop_count": 0,
+          "vset": []
+        },
+        "rw176_n16": {
+          "rvv": true,
+          "vector_mnemonics": [
+            "vsetvli",
+            "vmv.v.x",
+            "vsetvli",
+            "vlse32.v",
+            "vadd.vv",
+            "vsse32.v"
+          ],
+          "vectorized_loop_count": 1,
+          "vset": [
+            "vsetvli a5,zero,e32,m1,ta,ma",
+            "vsetvli a5,a4,e32,m1,ta,ma"
+          ]
+        },
+        "rw176_n32": {
+          "rvv": true,
+          "vector_mnemonics": [
+            "vsetvli",
+            "vmv.v.x",
+            "vsetvli",
+            "vlse32.v",
+            "vadd.vv",
+            "vsse32.v"
+          ],
+          "vectorized_loop_count": 1,
+          "vset": [
+            "vsetvli a5,zero,e32,m1,ta,ma",
+            "vsetvli a5,a4,e32,m1,ta,ma"
+          ]
+        },
+        "rw176_n8": {
+          "rvv": true,
+          "vector_mnemonics": [
+            "vsetivli",
+            "vlse32.v",
+            "vsetvli",
+            "vmv.v.x",
+            "vsetivli",
+            "vadd.vv",
+            "vsse32.v",
+            "vsetvli",
+            "vlse32.v",
+            "vadd.vv",
+            "vsse32.v"
+          ],
+          "vectorized_loop_count": 1,
+          "vset": [
+            "vsetivli a5,8,e8,mf4,ta,ma",
+            "vsetvli a3,zero,e32,m1,ta,ma",
+            "vsetivli a5,8,e32,m1,ta,ma",
+            "vsetvli zero,a5,e32,m1,ta,ma"
+          ]
+        }
+      },
+      "request2": {
+        "direct_store_n16": {
+          "rvv": false,
+          "vector_mnemonics": [],
+          "vectorized_loop_count": 0,
+          "vset": []
+        },
+        "direct_store_n32": {
+          "rvv": false,
+          "vector_mnemonics": [],
+          "vectorized_loop_count": 0,
+          "vset": []
+        },
+        "direct_store_n8": {
+          "rvv": false,
+          "vector_mnemonics": [],
+          "vectorized_loop_count": 0,
+          "vset": []
+        },
+        "rw176_n16": {
+          "rvv": false,
+          "vector_mnemonics": [],
+          "vectorized_loop_count": 0,
+          "vset": []
+        },
+        "rw176_n32": {
+          "rvv": false,
+          "vector_mnemonics": [],
+          "vectorized_loop_count": 0,
+          "vset": []
+        },
+        "rw176_n8": {
+          "rvv": false,
+          "vector_mnemonics": [],
+          "vectorized_loop_count": 0,
+          "vset": []
+        }
+      }
+    },
+    "codegen_manifest_sha256": "2d504355f5816494aca82a23348276f906edc13b2c267b66006a0ca307782819",
+    "interpretation": "Request cost 1 to 2 scalarized stride-176 N8/16/32; request2 matched the scalar role and beat the vector parent across two clean boots. This is hot-cache fixed-kernel evidence only; rdcycle semantics are uncertified.",
+    "raw_cycles_per_call_medians_by_boot_role": {
+      "worker1-sample001": {
+        "parent": {
+          "direct_store_n16": 38.542969,
+          "direct_store_n32": 121.082031,
+          "direct_store_n8": 26.234375,
+          "rw176_n16": 165.121094,
+          "rw176_n32": 282.28125,
+          "rw176_n8": 104.160156
+        },
+        "request0": {
+          "direct_store_n16": 126.070312,
+          "direct_store_n32": 194.222656,
+          "direct_store_n8": 26.210938,
+          "rw176_n16": 160.121094,
+          "rw176_n32": 282.296875,
+          "rw176_n8": 104.179688
+        },
+        "request2": {
+          "direct_store_n16": 38.21875,
+          "direct_store_n32": 121.082031,
+          "direct_store_n8": 26.179688,
+          "rw176_n16": 74.101562,
+          "rw176_n32": 216.105469,
+          "rw176_n8": 36.101562
+        },
+        "scalar": {
+          "direct_store_n16": 38.070312,
+          "direct_store_n32": 121.082031,
+          "direct_store_n8": 26.222656,
+          "rw176_n16": 74.101562,
+          "rw176_n32": 216.105469,
+          "rw176_n8": 36.28125
+        },
+        "stock": {
+          "direct_store_n16": 38.121094,
+          "direct_store_n32": 121.082031,
+          "direct_store_n8": 26.210938,
+          "rw176_n16": 164.761719,
+          "rw176_n32": 282.304688,
+          "rw176_n8": 36.101562
+        }
+      },
+      "worker2-sample002": {
+        "parent": {
+          "direct_store_n16": 38.070312,
+          "direct_store_n32": 121.085938,
+          "direct_store_n8": 26.183594,
+          "rw176_n16": 164.730469,
+          "rw176_n32": 282.296875,
+          "rw176_n8": 104.367188
+        },
+        "request0": {
+          "direct_store_n16": 126.207031,
+          "direct_store_n32": 194.199219,
+          "direct_store_n8": 26.269531,
+          "rw176_n16": 158.617188,
+          "rw176_n32": 282.296875,
+          "rw176_n8": 104.15625
+        },
+        "request2": {
+          "direct_store_n16": 38.070312,
+          "direct_store_n32": 121.164062,
+          "direct_store_n8": 26.273438,
+          "rw176_n16": 74.101562,
+          "rw176_n32": 216.152344,
+          "rw176_n8": 36.101562
+        },
+        "scalar": {
+          "direct_store_n16": 38.070312,
+          "direct_store_n32": 121.09375,
+          "direct_store_n8": 26.285156,
+          "rw176_n16": 74.101562,
+          "rw176_n32": 216.105469,
+          "rw176_n8": 36.101562
+        },
+        "stock": {
+          "direct_store_n16": 38.164062,
+          "direct_store_n32": 121.164062,
+          "direct_store_n8": 26.128906,
+          "rw176_n16": 164.605469,
+          "rw176_n32": 282.3125,
+          "rw176_n8": 36.089844
+        }
+      }
+    },
+    "status": "two-independent-worker-boots-correct-clean-shutdown"
+  },
+  "integer_divrem": {
+    "interpretation": "At N8 e32, element4 scalarizes u32 DIV/REM and matches same-tune scalar performance; parent/element3 retain vector code and are slower. e64 has a different boundary. Repeated exact ELFs reproduced the ranking. N256 is partial and one role failed counter scaling.",
+    "n256_group": {
+      "all_valid_timing_roles_matched": true,
+      "comparison_usable": true,
+      "matched_row_count_per_valid_role": 80,
+      "roles_with_valid_timing": [
+        "n256-rocket-scalar",
+        "n256-saturn-scalar",
+        "n256-parent",
+        "n256-element4"
+      ],
+      "roles_without_timing": [
+        "n256-element3"
+      ],
+      "status": "partial"
+    },
+    "n8_roles_raw_cycles_per_call_median_and_range": {
+      "n8-element3": {
+        "small/u32_div_pair_independent": {
+          "max": 1171.728515625,
+          "median": 1075.25390625,
+          "min": 1075.20703125
+        },
+        "small/u32_div_single": {
+          "max": 536.26953125,
+          "median": 536.228515625,
+          "min": 536.15234375
+        },
+        "small/u64_div_pair_independent": {
+          "max": 541.353515625,
+          "median": 541.107421875,
+          "min": 541.1015625
+        },
+        "small/u64_div_single": {
+          "max": 291.228515625,
+          "median": 291.1484375,
+          "min": 291.08984375
+        }
+      },
+      "n8-element4": {
+        "small/u32_div_pair_independent": {
+          "max": 469.12890625,
+          "median": 469.09375,
+          "min": 469.0703125
+        },
+        "small/u32_div_single": {
+          "max": 163.15234375,
+          "median": 163.1484375,
+          "min": 163.064453125
+        },
+        "small/u64_div_pair_independent": {
+          "max": 695.107421875,
+          "median": 541.09375,
+          "min": 541.076171875
+        },
+        "small/u64_div_single": {
+          "max": 291.17578125,
+          "median": 291.1171875,
+          "min": 291.0703125
+        }
+      },
+      "n8-parent": {
+        "small/u32_div_pair_independent": {
+          "max": 1106.48828125,
+          "median": 1072.265625,
+          "min": 1072.220703125
+        },
+        "small/u32_div_single": {
+          "max": 536.259765625,
+          "median": 536.1953125,
+          "min": 536.16796875
+        },
+        "small/u64_div_pair_independent": {
+          "max": 1180.46484375,
+          "median": 1083.271484375,
+          "min": 1083.248046875
+        },
+        "small/u64_div_single": {
+          "max": 536.248046875,
+          "median": 536.22265625,
+          "min": 536.1875
+        }
+      },
+      "n8-rocket-scalar": {
+        "small/u32_div_pair_independent": {
+          "max": 469.134765625,
+          "median": 469.087890625,
+          "min": 469.07421875
+        },
+        "small/u32_div_single": {
+          "max": 163.138671875,
+          "median": 163.083984375,
+          "min": 163.0703125
+        },
+        "small/u64_div_pair_independent": {
+          "max": 541.154296875,
+          "median": 541.076171875,
+          "min": 541.076171875
+        },
+        "small/u64_div_single": {
+          "max": 291.109375,
+          "median": 291.083984375,
+          "min": 291.0703125
+        }
+      },
+      "n8-saturn-scalar": {
+        "small/u32_div_pair_independent": {
+          "max": 469.142578125,
+          "median": 469.087890625,
+          "min": 469.07421875
+        },
+        "small/u32_div_single": {
+          "max": 247.23828125,
+          "median": 163.083984375,
+          "min": 163.0703125
+        },
+        "small/u64_div_pair_independent": {
+          "max": 541.119140625,
+          "median": 541.076171875,
+          "min": 541.076171875
+        },
+        "small/u64_div_single": {
+          "max": 291.154296875,
+          "median": 291.083984375,
+          "min": 291.083984375
+        }
+      }
+    },
+    "repeatability": {
+      "prior_report": "int-divrem-v2-worker2-pilot-20261202.json",
+      "same_manifest_and_elf_hashes": true,
+      "same_primary_rankings_reproduced": true,
+      "selected_per_call_medians": [
+        {
+          "kernel": "u32_div_single",
+          "mode": "small",
+          "relative_difference_percent": 0.0,
+          "role": "n8-rocket-scalar",
+          "sample001_median_raw_cycles_per_call": 163.083984375,
+          "sample003_median_raw_cycles_per_call": 163.083984375
+        },
+        {
+          "kernel": "u64_div_single",
+          "mode": "small",
+          "relative_difference_percent": 0.000670987828280795,
+          "role": "n8-rocket-scalar",
+          "sample001_median_raw_cycles_per_call": 291.08203125,
+          "sample003_median_raw_cycles_per_call": 291.083984375
+        },
+        {
+          "kernel": "u32_div_single",
+          "mode": "full-width",
+          "relative_difference_percent": -0.0123804512674487,
+          "role": "n8-rocket-scalar",
+          "sample001_median_raw_cycles_per_call": 63.103515625,
+          "sample003_median_raw_cycles_per_call": 63.095703125
+        },
+        {
+          "kernel": "u64_div_single",
+          "mode": "full-width",
+          "relative_difference_percent": 0.0,
+          "role": "n8-rocket-scalar",
+          "sample001_median_raw_cycles_per_call": 63.083984375,
+          "sample003_median_raw_cycles_per_call": 63.083984375
+        },
+        {
+          "kernel": "u32_div_single",
+          "mode": "small",
+          "relative_difference_percent": 0.005099847733117682,
+          "role": "n8-parent",
+          "sample001_median_raw_cycles_per_call": 536.16796875,
+          "sample003_median_raw_cycles_per_call": 536.1953125
+        },
+        {
+          "kernel": "u64_div_single",
+          "mode": "small",
+          "relative_difference_percent": 0.0,
+          "role": "n8-parent",
+          "sample001_median_raw_cycles_per_call": 536.22265625,
+          "sample003_median_raw_cycles_per_call": 536.22265625
+        },
+        {
+          "kernel": "u32_div_single",
+          "mode": "full-width",
+          "relative_difference_percent": 0.005099847733117682,
+          "role": "n8-parent",
+          "sample001_median_raw_cycles_per_call": 536.16796875,
+          "sample003_median_raw_cycles_per_call": 536.1953125
+        },
+        {
+          "kernel": "u64_div_single",
+          "mode": "full-width",
+          "relative_difference_percent": -0.0047351244245002625,
+          "role": "n8-parent",
+          "sample001_median_raw_cycles_per_call": 536.21875,
+          "sample003_median_raw_cycles_per_call": 536.193359375
+        },
+        {
+          "kernel": "u32_div_single",
+          "mode": "small",
+          "relative_difference_percent": -0.0043706134520197695,
+          "role": "n8-element3",
+          "sample001_median_raw_cycles_per_call": 536.251953125,
+          "sample003_median_raw_cycles_per_call": 536.228515625
+        },
+        {
+          "kernel": "u64_div_single",
+          "mode": "small",
+          "relative_difference_percent": -0.0073786381717076185,
+          "role": "n8-element3",
+          "sample001_median_raw_cycles_per_call": 291.169921875,
+          "sample003_median_raw_cycles_per_call": 291.1484375
+        },
+        {
+          "kernel": "u32_div_single",
+          "mode": "full-width",
+          "relative_difference_percent": -0.0007284753738899856,
+          "role": "n8-element3",
+          "sample001_median_raw_cycles_per_call": 536.22265625,
+          "sample003_median_raw_cycles_per_call": 536.21875
+        },
+        {
+          "kernel": "u64_div_single",
+          "mode": "full-width",
+          "relative_difference_percent": -0.037085110328203226,
+          "role": "n8-element3",
+          "sample001_median_raw_cycles_per_call": 63.19921875,
+          "sample003_median_raw_cycles_per_call": 63.17578125
+        },
+        {
+          "kernel": "u32_div_single",
+          "mode": "small",
+          "relative_difference_percent": 0.03832335329341317,
+          "role": "n8-element4",
+          "sample001_median_raw_cycles_per_call": 163.0859375,
+          "sample003_median_raw_cycles_per_call": 163.1484375
+        },
+        {
+          "kernel": "u64_div_single",
+          "mode": "small",
+          "relative_difference_percent": 0.0,
+          "role": "n8-element4",
+          "sample001_median_raw_cycles_per_call": 291.1171875,
+          "sample003_median_raw_cycles_per_call": 291.1171875
+        },
+        {
+          "kernel": "u32_div_single",
+          "mode": "full-width",
+          "relative_difference_percent": 0.0526332084584662,
+          "role": "n8-element4",
+          "sample001_median_raw_cycles_per_call": 63.083984375,
+          "sample003_median_raw_cycles_per_call": 63.1171875
+        },
+        {
+          "kernel": "u64_div_single",
+          "mode": "full-width",
+          "relative_difference_percent": 0.07740177714480324,
+          "role": "n8-element4",
+          "sample001_median_raw_cycles_per_call": 63.083984375,
+          "sample003_median_raw_cycles_per_call": 63.1328125
+        }
+      ]
+    },
+    "sample001_manifest_sha256": "089455fceb5c62f000c89250b286e72b784e2dba140b73d3ecadc9e15a07308f",
+    "sample003_status": "correct-clean-shutdown-partial-n256"
+  },
+  "reduction": {
+    "cost_trace": {
+      "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+      "driver_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+      "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "rocket_tune_screen_elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+      "rocket_tune_screen_identical_to_saturn": true,
+      "rocket_tune_screen_in_hardware_bundle": false,
+      "saturn_elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+      "scalar_elf_sha256": "3fea9b3a19288a6e12d923cd51e44d5f3dcde286ebd3985f81322bcd1b1a932b"
+    },
+    "cross_boot": {
+      "reduce_sum": {
+        "ratio_change_percent": -0.07047,
+        "saturn": {
+          "sample001_worker2_raw_median": 36366,
+          "sample002_vs_sample001_percent": -0.0055,
+          "sample002_worker1_raw_median": 36364
+        },
+        "saturn_to_scalar_ratio_sample001": 2.36434562,
+        "saturn_to_scalar_ratio_sample002": 2.36267949,
+        "scalar": {
+          "sample001_worker2_raw_median": 15381,
+          "sample002_vs_sample001_percent": 0.06502,
+          "sample002_worker1_raw_median": 15391
+        }
+      },
+      "scalar_transfer_sum": {
+        "ratio_change_percent": 0.03016,
+        "saturn": {
+          "sample001_worker2_raw_median": 21030,
+          "sample002_vs_sample001_percent": 0.00476,
+          "sample002_worker1_raw_median": 21031
+        },
+        "saturn_to_scalar_ratio_sample001": 1.78039282,
+        "saturn_to_scalar_ratio_sample002": 1.7809298,
+        "scalar": {
+          "sample001_worker2_raw_median": 11812,
+          "sample002_vs_sample001_percent": -0.0254,
+          "sample002_worker1_raw_median": 11809
+        }
+      }
+    },
+    "limits": [
+      "The worker1 run panicked during ext4 writeback; the two workers therefore do not form a matched pair.",
+      "The worker2 run is one exploratory boot, and scalar preceded Saturn; no order-balanced confirmation exists.",
+      "Whole-boot cycles are context only. Target rdcycle results are retained as reported, but hardware counter semantics are not fully certified.",
+      "Control-subtracted numbers can be distorted by control variability; raw cycles are primary.",
+      "The timed kernel includes loads, additions, vector reduction, extraction/materialization, function/call overhead, and harness behavior; this is not a microbenchmark of reduction latency alone.",
+      "Do not map cycle ratios directly to GCC cost units or generalize the result beyond this N=8 case.",
+      "A second valid worker1 boot reproduces the N=8 raw median ratios, but one scalar-transfer trial is a large outlier; use medians with the raw trial values and retain the earlier worker1 panic separately."
+    ],
+    "sample001": {
+      "reduce_sum": {
+        "ratio_saturn_to_scalar": 2.3643456212,
+        "saturn_raw_median": 36360,
+        "scalar_raw_median": 15380
+      },
+      "scalar_transfer_sum": {
+        "ratio_saturn_to_scalar": 1.7803928209,
+        "saturn_raw_median": 21025,
+        "scalar_raw_median": 11810
+      }
+    }
+  },
+  "s114_correctness_failure": {
+    "interpretation": "Vector checksum failures/variation at N64 are correctness-only evidence. It neither establishes the failing instruction nor explains old TSVC timeouts.",
+    "observed_vector_sequence": [
+      "vlse32.v (1024-byte stride)",
+      "vle32.v",
+      "vfadd.vv",
+      "vse32.v"
+    ],
+    "overall_passed": false,
+    "roles": {
+      "saturn-request3-issue3": {
+        "checksum_values_by_n": {
+          "16": [
+            "c53c56bee9eb64c4"
+          ],
+          "32": [
+            "590ad1a2d2a7fc72"
+          ],
+          "64": [
+            "3ad29e1ed88414fa",
+            "7a7ee6dec1fce704",
+            "a95b1f9316a520f1"
+          ]
+        },
+        "elf_sha256": "1f75a058e0b1453176801d2c9d8b2ea11d212211fe5a3e17d943c2c0534615e5",
+        "matches_reference_by_n": {
+          "16": true,
+          "32": true,
+          "64": false
+        }
+      },
+      "saturn-request3-issue4": {
+        "checksum_values_by_n": {
+          "16": [
+            "c53c56bee9eb64c4"
+          ],
+          "32": [
+            "590ad1a2d2a7fc72"
+          ],
+          "64": [
+            "b06ba292decb7521"
+          ]
+        },
+        "elf_sha256": "09528bdc153f979a8932299e52e5a92cc70e5ef28eef231eee3aea09523df396",
+        "matches_reference_by_n": {
+          "16": true,
+          "32": true,
+          "64": true
+        }
+      },
+      "scalar": {
+        "checksum_values_by_n": {
+          "16": [
+            "c53c56bee9eb64c4"
+          ],
+          "32": [
+            "590ad1a2d2a7fc72"
+          ],
+          "64": [
+            "b06ba292decb7521"
+          ]
+        },
+        "elf_sha256": "3cca84db083f19af4327829697cb810cddb482b8104bfc5e0b9c891383cc602d",
+        "matches_reference_by_n": {
+          "16": true,
+          "32": true,
+          "64": true
+        }
+      },
+      "stock": {
+        "checksum_values_by_n": {
+          "16": [
+            "2ca42c5af63b9633",
+            "543962660ae40d89",
+            "66545932dc349726",
+            "fda02b946bb9a2a0"
+          ],
+          "32": [
+            "5b7e2a6a4ce9043a",
+            "7d9f8bd960b8be3e",
+            "883e8d0b48143c38"
+          ],
+          "64": [
+            "1c89bd0f610832d6",
+            "a13c136b522263d4",
+            "c654d9874ac52fd5",
+            "cf7352b2d3902cf2"
+          ]
+        },
+        "elf_sha256": "a59e979acc56ab914f8ccf6e8d70de74f29b1d78dcc5e5809ccebf53391709d3",
+        "matches_reference_by_n": {
+          "16": false,
+          "32": false,
+          "64": false
+        }
+      }
+    },
+    "timing_eligible": false,
+    "workload_id": "s114-bounded-cycle-v1"
+  },
+  "schema": "saturn-integrated-profile-proposal-evidence-v1",
+  "scope": "Hash-bound compact synthesis of existing compiler and hardware results for CHIA proposal generation; no new measurement or performance claim.",
+  "sources": [
+    {
+      "key": "direct_repeat",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json",
+      "sha256": "70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc"
+    },
+    {
+      "key": "direct_codegen",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json",
+      "sha256": "b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105"
+    },
+    {
+      "key": "divrem_repeat",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a"
+    },
+    {
+      "key": "divrem_first",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-pilot-20261202.json",
+      "sha256": "fbed930a3f72d891d28a0fe9ae24ef5d8e3400f0d4d0d5d69815a89aa983fe33"
+    },
+    {
+      "key": "reduction",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c"
+    },
+    {
+      "key": "reduction_trace",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095"
+    },
+    {
+      "key": "s114",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s114-bounded-hardware-correctness-20261203.json",
+      "sha256": "688a89eaffb1e290cc9dd357c99138a98ed048da513d6df458b0433e021b69c9"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "saturn-integrated-profile-followup-evidence-v1",
+  "profile_id": "saturn-integrated-profile-v1",
+  "source_evidence": {
+    "build_matrix": "build-matrix.json",
+    "hardware_feedback": "hardware-feedback.json",
+    "s114_local_validation": "../s114-sequence-isolation-qemu-20261204/validation.json"
+  },
+  "matrix_observations": [
+    "The fixed 2x2 matrix independently varies direct-strided request cost 1/2 and integer DIV element cost 0/4. It builds four profiles over two distinct translation units, not a mixed-operation loop.",
+    "At the direct-strided N=16 decision point, request 1 emits a scalable vector loop and request 2 emits scalar code; DIV element cost does not change that ELF. At DIV/REM N=8, element cost 0/4 changes the ELF and codegen; request cost does not change that ELF. No interaction effect has been measured.",
+    "The composite profile is coordinator-composed from separately proposed CHIA numeric interventions. It is not a CHIA-authored integrated proposal and does not establish benefits when the mechanisms share one loop."
+  ],
+  "hardware_observations": [
+    "Direct-strided request=2 versus vector parent was correctness-passing in two independent boots. For the hot-cache 176-byte-stride probe, raw median cycles/call were approximately 36 versus 104 at N=8, 74 versus 165 at N=16, and 216 versus 282 at N=32. It aligns with the codegen switch to scalar. This is a narrow kernel result; rdcycle semantics are not independently certified, and this is not streaming or application-level evidence.",
+    "DIV/REM N=8 parent versus element=4 was correctness- and counter-scale-gate-passing in two target runs. Small-input u32 single DIV medians were about 536 versus 163 cycles/call; u64 single DIV about 536 versus 291. The intervention scalarizes the tested operations. These short-input unsigned kernels do not establish a global DIV cost; N=256 is incomplete and the full-width mode changes multiple value distributions together.",
+    "Reduction N=8 results are repeated held-out evidence, not part of this profile and not a calibrated reduction coefficient. Preserve the observed scalar-transfer outlier; do not pool it away.",
+    "All target cycle values are evidence at the recorded counter boundary, not GCC cost units. The counter semantics remain unverified."
+  ],
+  "s114_engineering_observation": "A revised explicit-RVV correctness diagnostic separates strided memory, contiguous memory, FP add, matched two-load/two-store interaction, and original one-store shape. It now executes every case after an oracle failure and reports per-case pass/fail. The current local QEMU VLEN128/256 pass does not establish Saturn correctness and does not explain the previous TSVC timeout.",
+  "next_proposal_request": "Use the repeated hardware feedback and the 2x2 compiler attribution to assess the prior direct-strided request-cost hypothesis, then propose a substantive next structural or numeric model revision that addresses generalization across operation counts/strides or a compiler cost abstraction implicated by the data. If the evidence does not support a model change, state the precise smallest held-out discriminator rather than repeating a completed boot or counter measurement. Do not convert cycles to GCC units; do not claim an interaction from the separate kernels; preserve the incomplete/divergent cases as limitations."
+}

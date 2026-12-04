@@ -1,5 +1,82 @@
 # Saturn cost-model coordination
 
+### Live execution checkpoint (Dec 4, 2026, 02:20 UTC)
+
+Canonical worktree `/tmp/saturn-canonical`, branch
+`codex/saturn-cost-model-implementation`; this checkpoint is being prepared
+from pushed base `4be4c0637`. The local tree adds a direct-strided held-out
+compiler boundary, an explicit-intrinsic s114 sequence diagnostic, CHIA
+follow-up review, and a coordinator-composed 2x2 profile record. These are
+local changes until the next commit/push; no new target stage, image, or task
+was created or dispatched.
+
+- **Concrete direct-strided decision:** a new, separate-translation-unit
+  FP32 batch covers byte strides 64 and 512, trip counts 8/16/32, and one/two
+  strided loads. The exact manifest is
+  [`direct-strided-generalization-v1.json`](microbench/generic_c_lane_v1/direct-strided-generalization-v1.json),
+  manifest SHA `c49e94d4…07d6e948`. Scalar, stock, Saturn parent request=1,
+  and request=2 ELFs pass full-output QEMU oracles at VLEN128/256. GCC trace
+  changes vectorization on all nine kernels: parent body costs 18 (one-load)
+  and 27 (two-load), while request=2 costs 34 and 51; scalar iteration costs
+  are 3 and 5. The added cost is 8 GCC units per direct-strided operation in
+  these traces, independent of tested stride/trip count. The nine kernels
+  change from vector to scalar code. This establishes a compiler sensitivity
+  boundary, not a target winner. Sanitized record:
+  [`direct-strided-generalization-v1-local-screen.json`](hardware_review/characterization/direct-strided-generalization-v1-local-screen.json),
+  SHA `1a52d232…baccd35`. Exact private bundle is under
+  `/scratch/trazzaque/Corey/direct-strided-generalization-v1.tar.gz`, SHA
+  `897cade6…6bbbce` (raw build outputs remain on scratch).
+- **Integrated profile:**
+  [`saturn-integrated-profile-v1`](candidates/saturn-integrated-profile-v1/README.md)
+  composes request cost 1→2 and DIV/REM element cost 0→4, which CHIA proposed
+  separately. The existing local 2x2 matrix reproduces distinct ELFs/QEMU
+  correctness for each matching kernel and shows the non-matching coefficient
+  leaves that kernel byte-identical. There is no mixed-operation loop, so this
+  does not test a resource interaction or an application-level win. It is a
+  coordinator-composed evaluation profile, not a CHIA-authored integrated
+  model. Do not install it as a global default. Evidence bundle v3 is
+  [`evidence-manifest-v3.json`](hardware_review/characterization/saturn-integrated-profile-followup-20261204/evidence-manifest-v3.json).
+- **CHIA feedback:** A new `gpt-6-sol` proposal,
+  [`chia-proposal-20261204t022535z-c6b0895f.json`](hardware_review/characterization/saturn-integrated-profile-followup-20261204/chia-proposal-20261204t022535z-c6b0895f.json),
+  SHA `642e04b7…c023b09b`, consumed the 64/512-byte local screen, existing
+  target feedback, and the previous proposal through the hash-bound v3 packet.
+  It recommends testing request cost 2 on the nine held-out kernels, keeps
+  issue cost fixed, and predicts scalar code at the recorded boundaries. This
+  is a numeric candidate, not a structural revision or result. CHIA again
+  labeled it indexed-strided; the raw proposal is preserved and its review
+  narrows the evidence to direct-strided only. The proposer taxonomy now has a
+  distinct `direct-strided-memory` category. After target feedback, CHIA must
+  assess this candidate and keep/revise/reject it; no repeated measurement-only
+  proposal without a new discriminator.
+- **s114 correctness investigation:** the new six-case intrinsic probe passes
+  QEMU at VLEN128/256; source/ELF/manifest identities are in
+  [`s114-sequence-isolation-qemu-20261204/validation.json`](hardware_review/characterization/s114-sequence-isolation-qemu-20261204/validation.json).
+  Cases 3/5 match the two-load/two-store footprint and differ by `vfadd.vv`;
+  cases 5/6 also differ in auxiliary-store shape. The fixed source column
+  `[0..47][48]` and destination row `[48][0..47]` are disjoint despite sharing
+  an allocation, so this probe is not a general alias-overlap test. This
+  narrows sequence hypotheses only. It is not GCC output and does not explain the old TSVC
+  timeout or establish a Saturn defect. No target stage has been created. A
+  reviewer attempt could not inspect files because the code-mode host is
+  missing; coordinator review and 87 focused tests pass, but independent file
+  review remains outstanding.
+- **Workers and storage:** a strict-identity SSH read-only manager check at
+  02:17 UTC found no active FireSim/runworkload/infrasetup/QEMU process on the
+  manager. That is not a fresh worker preflight and does not establish either
+  worker's present lock, free space, or availability. No worker mutation or
+  dispatch occurred. Previous formal preflights are stale; refresh both before
+  staging. Home has about 0.9 GiB free and scratch about 165 GiB; keep new
+  bundles/builds on scratch.
+- **Immediate gates:** rerun `git diff --check` and the focused 87-test suite;
+  review and commit/push these local changes. Then perform fresh read-only
+  admission for both worker locks. If both pass, stage the exact direct-strided
+  bundle for one guarded performance batch on one worker and the new s114
+  correctness-only diagnostic under a distinct fresh stage on the other.
+  Preserve the accepted image/driver/compiler/base; stop if a protected build
+  or source-status guard fails. Require per-case correctness, actual guest
+  markers, clean shutdown, and idle postflight. Failed s114 correctness yields
+  no timing rows. Do not reuse old s114/s116/s2102 stages.
+
 ### Live execution checkpoint (Dec 4, 2026, 00:40 UTC)
 
 Canonical worktree is `/tmp/saturn-canonical`, branch

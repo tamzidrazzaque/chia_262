@@ -1,0 +1,52 @@
+{
+  "schema": "saturn-direct-strided-local-screen-v1",
+  "workload_id": "direct-strided-generalization-v1",
+  "source": {
+    "bench_sha256": "c147f2a12ae4b5c4da5f42219112ff4fab698a43193ed815ed6a5ba07bdcf5af",
+    "kernels_sha256": "205727928897fe1d891a8dcd978c5d341c10eb4411756067147835f1b5d1f108",
+    "manifest_sha256": "c49e94d4b02f6e7446485e06a85a00409038404c99cebbd7d3427e5b3076d948"
+  },
+  "compiler": {
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "driver_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "flags_common": ["-O3", "-static", "-fno-lto", "-mabi=lp64d"],
+    "bench_flags": ["-march=rv64gc", "-mtune=rocket", "-fno-tree-vectorize", "-fno-tree-slp-vectorize", "-fno-tree-loop-distribute-patterns"],
+    "role_flags": {
+      "scalar": ["-march=rv64gc", "-mtune=rocket", "-fno-tree-vectorize", "-fno-tree-slp-vectorize", "-fno-tree-loop-distribute-patterns"],
+      "stock": ["-march=rv64gcv_zvbb", "-mtune=rocket", "-mrvv-vector-bits=scalable"],
+      "parent": ["-march=rv64gcv_zvbb", "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable", "--param=riscv-saturn-direct-strided-issue-cost=0", "--param=riscv-saturn-direct-strided-request-cost=1"],
+      "request2": ["-march=rv64gcv_zvbb", "-mtune=saturn-refv256d128", "-mrvv-vector-bits=scalable", "--param=riscv-saturn-direct-strided-issue-cost=0", "--param=riscv-saturn-direct-strided-request-cost=2"]
+    }
+  },
+  "roles": {
+    "scalar": {"elf_sha256": "596498c93ef04556ef202866598c7424c26ab887766b39eaccd808df78c218b9", "vectorized_kernels": 0},
+    "stock": {"elf_sha256": "defb4f8f7ed3291b26ef4864a208b7881f3f3a18f6d126fc79de664c852e59df", "vectorized_kernels": 9},
+    "parent": {"elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b", "vectorized_kernels": 9},
+    "request2": {"elf_sha256": "78fdfab2f3cbff0209b22ff081ea430cb4e20247e92153575376d626e7cfc9be", "vectorized_kernels": 0}
+  },
+  "decisions": [
+    {"case_group": "one strided load + add + one strided store", "byte_strides": [64, 512], "trip_counts": [8, 16, 32], "parent_vector_body_cost": 18, "request2_vector_body_cost": 34, "scalar_iteration_cost": 3, "request_change_delta": 16, "parent_profitable_minimum_trip_count": 7, "request2_rejection": "34 / 3 >= estimated vectorization factor 8", "codegen_parent": "RVV e32,m1; vlse32.v, vfadd.vf, vsse32.v", "codegen_request2": "scalar loop"},
+    {"case_group": "two strided loads + two adds + one strided store", "byte_strides": [64], "trip_counts": [8, 16, 32], "parent_vector_body_cost": 27, "request2_vector_body_cost": 51, "scalar_iteration_cost": 5, "request_change_delta": 24, "parent_profitable_minimum_trip_count": 6, "request2_rejection": "51 / 5 >= estimated vectorization factor 8", "codegen_parent": "RVV e32,m1; two vlse32.v, vfadd.vv, vfadd.vf, vsse32.v", "codegen_request2": "scalar loop"}
+  ],
+  "cost_trace_interpretation": {
+    "note": "The vect dump contains scalable mode metadata [4,4] while the profitability rejection explicitly uses factor 8. These are recorded separately: do not substitute a runtime active VL for GCC's estimated factor.",
+    "request_cost_effect": "Increasing direct-strided request cost 1 to 2 adds 8 cost units per direct-strided memory operation in these traces. One strided load plus one strided store changes by 16; two loads plus one store changes by 24. The traced charge is insensitive to byte stride and trip count within this screen.",
+    "interpretation_limit": "The local result proves a compiler decision boundary and exact code changes only. It does not establish whether request2 is faster on Saturn or whether this per-operation charge generalizes to other cache, stride, element-width, or application regimes."
+  },
+  "qemu": {
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "vlen_bits": [128, 256],
+    "all_roles_passed_all_nine_full_destination_oracles": true,
+    "qemu_cycle_output_is_performance_evidence": false
+  },
+  "target_evaluation": {
+    "status": "not-yet-run",
+    "planned_roles": ["scalar", "stock", "parent", "request2"],
+    "required": "fresh strict admission, exact-bundle verification, target correctness, clean shutdown, and raw rdcycle records; do not claim performance until counter semantics and repeatability are adequate"
+  },
+  "artifact": {
+    "local_build_summary_sha256": "08dc1ae3870498e32c8b4bac2df2b12ca473f27e39bf8e77c84d1cefe390d459",
+    "private_bundle_manifest_sha256": "c49e94d4b02f6e7446485e06a85a00409038404c99cebbd7d3427e5b3076d948"
+  }
+}

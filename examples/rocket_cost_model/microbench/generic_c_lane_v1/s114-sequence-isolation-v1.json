@@ -1,0 +1,82 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "s114-sequence-isolation-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "kernel_source": "examples/rocket_cost_model/microbench/s114_sequence_isolation_v1/s114_sequence_isolation.c",
+    "kernel_sha256": "2f37ac832d4c8878891f419ce96203bf519075bd3c35c75687728dddc86e6e63",
+    "purpose": "Correctness-only isolation of the bounded s114 RVV instruction sequence; no performance timing."
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 Saturn-enabled snapshot",
+    "xgcc_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "flags": [
+      "-O2",
+      "-static",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-fno-tree-loop-vectorize",
+      "-fno-tree-slp-vectorize"
+    ]
+  },
+  "variants": {
+    "s114-isolation": {
+      "path": "programs/s114-isolation",
+      "elf_sha256": "bcdfcf0422d8f70d2bd62062cf0d3533d5840417fde5b1d501df5ae1cb10be6f",
+      "role": "correctness-only-explicit-rvv-sequence-isolation"
+    }
+  },
+  "correctness": {
+    "protocol": "s114-sequence-isolation-v1",
+    "case_names": [
+      "strided-copy",
+      "contiguous-copy",
+      "dual-load-no-fp",
+      "contiguous-fp-add",
+      "s114-combined-in-place-matched",
+      "s114-combined-in-place"
+    ],
+    "stdout_protocol": {
+      "main_entry": "SATURN_S114_ISOLATE|phase=main-entry",
+      "case_line": "SATURN_S114_ISOLATE|case={case}|status={pass_or_fail}",
+      "allowed_case_status": [
+        "pass",
+        "fail"
+      ],
+      "final_line": "SATURN_S114_ISOLATE|result=complete|failed_cases={count}",
+      "exit_status": 0,
+      "meaning": "Exit zero means all six diagnostic cases completed; per-case correctness is reported independently."
+    },
+    "exit_status": 0,
+    "oracle": "Each case compares the entire 256x256 destination matrix against a scalar oracle, including untouched sentinels."
+  },
+  "measurement": {
+    "protocol": "correctness-only-no-timing",
+    "hardware_cycle_semantics_verified": false,
+    "timing_rows": 0,
+    "performance_claim_allowed": false
+  },
+  "runner_contract": {
+    "commands": {}
+  },
+  "qemu_validation": {
+    "status": "passed",
+    "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu_vlen_bits": [
+      128,
+      256
+    ],
+    "functional_only": true,
+    "cycle_output_is_performance": false
+  }
+}
