@@ -149,7 +149,9 @@ def staged(incoming, tmp_path, monkeypatch):
     runtime = artifact / 'runtime.yaml'
     runtime.write_text(yaml.safe_dump({'run_farm': {}, 'metasimulation': {}, 'target_config': {}, 'workload': {}}))
     adapter = artifact / 'native-manager.py'
-    adapter.write_text("runtime='config_runtime_saturn_gate.yaml'\nhwdb='config_hwdb.yaml'\n"
+    adapter.write_text("from pathlib import Path\n"
+                       "root=Path('/home/ubuntu/cs262_compiler/chipyard-saturn-19a07f6/sims/firesim/deploy')\n"
+                       "runtime='config_runtime_saturn_gate.yaml'\nhwdb='config_hwdb.yaml'\n"
                        "system_known_hosts='/home/ubuntu/.ssh/known_hosts'\n")
     platform = tmp_path / 'platform.json'
     site = {'chipyard_root': str(tmp_path / 'chipyard'), 'worker_id': 'unit-worker', 'worker_ip': '127.0.0.1',
@@ -174,6 +176,8 @@ def test_stage_only_and_hashes(staged):
     assert yaml.safe_load((out / 'config_runtime.yaml').read_text())['metasimulation']['metasimulation_enabled'] is False
     hwdb = yaml.safe_load((out / 'config_hwdb.yaml').read_text())
     assert next(iter(hwdb.values()))['driver_tar'].startswith('file://')
+    native = (out / 'native-manager-staged.py').read_text()
+    assert "root = Path(" + repr(str((Path(p['platform']).parent / 'chipyard' / 'sims/firesim').resolve())) + ") / 'deploy'" in native
     subprocess.run(['sh', '-n', str(out / 'overlay/root/saturn-spec/run.sh')], check=True)
 
 

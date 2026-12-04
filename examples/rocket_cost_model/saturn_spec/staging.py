@@ -14,6 +14,9 @@ import yaml
 
 from .bundle import AGFI, DRIVER_SHA, canonical, digest, read_json, relative, regular_tree, sha, verify
 from .platform import verify_platform
+from examples.rocket_cost_model.microbench.generic_c_lane_v1.adapter import (
+    bind_native_manager_firesim_root,
+)
 
 CYCLE_PROTOCOL = 'riscv-rdcycle-process-v1'
 LEGACY_PROTOCOL = 'busybox-time-posix-elapsed-v1'
@@ -199,6 +202,12 @@ def stage(snapshot, platform_path, output, phase, sample, scratch_mib=1024, diag
         'custom_runtime_config': None}}
     (out / 'config_hwdb.yaml').write_text(yaml.safe_dump(hwdb, sort_keys=False))
     adapter = Path(site['artifacts']['native_manager_adapter']['path']).read_text()
+    # The accepted native adapter has a fixed deploy-root assignment. Bind the
+    # staged copy to this platform lock's FireSim checkout so descriptor
+    # installation, image construction, the execution guard, and FireSim all
+    # address the same source tree.
+    firesim_dir = str((Path(site['chipyard_root']).resolve() / 'sims/firesim').resolve())
+    adapter = bind_native_manager_firesim_root(adapter, firesim_dir)
     # Reuse the tested process-local SSH/SDK adapter, changing only config paths.
     for old, new in {
         "'config_runtime_saturn_gate.yaml'": repr(str((out / 'config_runtime.yaml').resolve())),

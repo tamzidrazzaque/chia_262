@@ -1,5 +1,31 @@
 # Saturn cost-model coordination
 
+### Application staging correction (Dec 4, 2026, 10:28 UTC)
+
+The first exact-readiness review caught a source-root mismatch before any
+FireMarshal descriptor installation or image build. The six application plans
+were bound to worker-specific isolated `sims/firesim` roots, while the copied
+native manager adapter still hard-coded the shared `chipyard-saturn-19a07f6`
+deploy root. Installing in an isolated root and executing through the shared
+root would not be a valid stage. No worker task or image operation was started.
+
+`saturn_spec.staging` now reuses the generic-C lane's strict
+`bind_native_manager_firesim_root()` helper when it creates the guarded adapter.
+The fixture now checks that the emitted adapter points to the exact platform
+lock's isolated FireSim root. Local import/compile and direct root-binding
+sanity checks pass; the full unit suite could not be run in the current local
+Python because `pytest` is unavailable. The exact accepted adapter source and
+the six protected trigger hashes remain unchanged; `make -q` returned 0.
+
+The current six manager plans were generated before this fix and remain
+unmodified. Do not install or build them. Next, commit/push this correction,
+regenerate fresh unique MCF/NAB plans with the corrected adapter, bind each
+new stage to the fixed exact-ID application allowlist, refresh both worker
+preflights, and then continue image-only construction. Use each platform
+lock's isolated FireSim root for both `marshal install` and `marshal -I`;
+assert `FIRESIM_DIR`/`MARSHAL_FIRESIM_DIR` resolve to that same root. The
+first two pilots remain stock MCF on worker 1 and stock NAB on worker 2.
+
 ### Live application-stage checkpoint (Dec 4, 2026, 10:21 UTC)
 
 The exact retained-descriptor source-status policy is now pushed through
