@@ -3473,21 +3473,37 @@ guard or substitute artifacts.
   4,017,614,848 bytes free and worker2 had 7,945,396,224 bytes free. No
   descriptor, image, accepted artifact, or worker file was changed in this
   checkpoint.
-- A narrowly scoped failed-stage cleanup mode is being completed in
-  `saturn_space.py`. It validates the exact failed stage and private evidence
-  archive, obtains fresh formal preflight, checks worker identity/AGFI/SDK/
-  driver/idle under the existing exclusive lock, and removes only that stage's
-  two workload-named worker rootfs copies. It preserves manager images, stage
-  receipts, raw evidence, accepted platform artifacts, and all other worker
-  files. Seven focused unit tests and bytecode/diff checks pass locally. No
-  cleanup has been run yet; the isolated manager verifier and exact receipts
-  must pass before invoking it.
-- Next: commit/push the cleanup helper and this checkpoint; stage the exact
-  canonical verifier in a unique manager `/tmp` package; verify both failed
-  stages and evidence archive hashes; fresh-preflight and clean only the two
-  failed guest image copies; preserve cleanup receipts and confirm recovered
-  free bytes. Then stage a fresh corrected MCF stock pilot on an admitted
-  worker, not either consumed sample, while independently preparing NAB's
-  next attempt. Do not dispatch until the exact bundle/image/stage gates and
-  fresh preflights pass. Continue kernel-level CHIA work in parallel; the two
-  invalid application pilots are excluded from CHIA performance feedback.
+- The exact failed stages and both private evidence archives passed the
+  canonical isolated verifier. Cleanup commit `b669423ab` adds a narrow
+  evidence-bound mode to `saturn_space.py`; seven focused tests pass. The
+  helper used fresh per-worker preflight, acquired the existing exclusive
+  worker lock, checked the physical worker/AGFI/SDK/driver and idle state, and
+  deleted only each failed run's two workload-named rootfs copies. Manager
+  images, stage receipts, raw evidence, accepted platform artifacts and all
+  other worker files remain preserved. The worker copy modified by each guest
+  was identified by a digest mismatch and removed only because the exact
+  failed attempt and archived failure were independently bound; the untouched
+  rsync copy matched the receipt digest.
+- Worker1 reclaimed 4,294,975,488 allocated bytes and passed idle postflight
+  at 8,312,565,760 bytes free. Worker2 reclaimed 4,294,983,680 bytes and passed
+  idle postflight at 12,231,950,336 bytes free. Both still report the accepted
+  AGFI, driver, shell and SDK. Hash-bound cleanup receipts are preserved
+  privately as `mcf-stock-cleanup.json` (SHA-256
+  `cc6ec9a2afa051a557bf90a1164bd903aac66118434854cbe53057d992152ea9`) and
+  `nab-stock-cleanup.json` (SHA-256
+  `5b227fb6e7b3d7d191a282b29ccf71ae228c47090367aa13fa8156bd020e8461`). The
+  evidence archives remain unchanged and their transferred copies match the
+  original hashes recorded above.
+- The canonical verifier package was staged under a unique manager `/tmp`
+  directory from commit `b669423ab`; its source archive SHA-256 is
+  `9f71d5d0816c8379967a4b5f94a4b1dd7d6a1ae319565c6360f070efab9b174b`. The
+  manager checkout was not changed. Its older strict preflight remains
+  incompatible; do not use it for new admission. Future application stages
+  must use the isolated canonical verifier and a fresh stage-specific receipt.
+- Next: prepare a fresh corrected MCF stock stage with a new workload/image
+  identity and compare it to a distinct compiler variant only after the stock
+  invocation passes both official output oracles and clean shutdown. In
+  parallel, prepare the separate NAB stock attempt with a fresh identity; do
+  not reuse either consumed pilot. Only a correctness-passing target run may
+  enter CHIA application feedback. Continue kernel-level CHIA work and
+  decision-boundary evaluation while FireSim stages are prepared.

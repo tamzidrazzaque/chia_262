@@ -93,5 +93,26 @@
     "byte_identical_to_parent": true,
     "separate_hardware_run_needed": false,
     "existing_local_qemu_outputs_match": true
+  },
+  "failed_stage_image_cleanup": {
+    "performed_with_commit": "b669423ab",
+    "scope": "Removed only workload-named worker rootfs copies for the two invalid pilots; manager images and all evidence preserved.",
+    "mcf_worker1": {
+      "workload_id": "saturn-spec-2c3ff63f6fcebc9f101a91b4",
+      "evidence_archive_sha256": "e4718c4858234ebf817054910fa6e113f25acd498a61e3b2fe88db8c7cbe2a42",
+      "cleanup_receipt_sha256": "cc6ec9a2afa051a557bf90a1164bd903aac66118434854cbe53057d992152ea9",
+      "allocated_bytes_removed": 4294975488,
+      "postflight_idle": true,
+      "postflight_free_bytes": 8312565760
+    },
+    "nab_worker2": {
+      "workload_id": "saturn-spec-06de25dbcb2f6768e525b32d",
+      "evidence_archive_sha256": "aa64ce55e9d9286b24781a6dd0996f57316baafe917e480e544b6b19e9afd952",
+      "cleanup_receipt_sha256": "5b227fb6e7b3d7d191a282b29ccf71ae228c47090367aa13fa8156bd020e8461",
+      "allocated_bytes_removed": 4294983680,
+      "postflight_idle": true,
+      "postflight_free_bytes": 12231950336
+    },
+    "raw_cleanup_receipts_private_scratch": "/scratch/trazzaque/Corey/spec-app-v2-20261204/hardware-artifacts/"
   }
 }

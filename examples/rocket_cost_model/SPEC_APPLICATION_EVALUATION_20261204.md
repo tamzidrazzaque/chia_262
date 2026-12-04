@@ -127,3 +127,25 @@ content-addressed by the manifest SHA above.
 5. Feed those validated results into CHIA. Until then, application-level CHIA
    feedback is blocked on valid application performance measurements, while
    kernel-level proposal/measurement work continues independently.
+
+## Failed-stage storage cleanup
+
+After verifying each failed run against its exact stage plan and preserved raw
+evidence archive, the coordinator removed only the two worker-side rootfs
+copies named by each consumed stage. The manager rootfs images, raw UART/result
+archives, cleanup evidence archives, accepted hardware artifacts, and all
+other worker files remain preserved. Each first worker copy had guest-written
+bytes and did not match the pristine image receipt; the matching rsync copy did
+match. Both cases were explicitly classified as failed attempts before cleanup.
+
+- MCF worker1 sample 2: 4,294,975,488 allocated bytes removed; fresh idle
+  postflight reports 8,312,565,760 bytes free. Private cleanup receipt SHA-256
+  `cc6ec9a2afa051a557bf90a1164bd903aac66118434854cbe53057d992152ea9`.
+- NAB worker2 sample 1: 4,294,983,680 allocated bytes removed; fresh idle
+  postflight reports 12,231,950,336 bytes free. Private cleanup receipt SHA-256
+  `5b227fb6e7b3d7d191a282b29ccf71ae228c47090367aa13fa8156bd020e8461`.
+
+Both receipts and their original evidence archives are retained under private
+scratch at `/scratch/trazzaque/Corey/spec-app-v2-20261204/hardware-artifacts/`.
+This storage reclamation does not turn either run into a valid performance
+sample.
