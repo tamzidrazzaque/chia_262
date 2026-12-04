@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t163041z-1c5eeb0d.json",
+      "sha256": "8c84717d45a59f83e09207a47003959860c3f212efd05dbbaf804d3b73b80136",
+      "kind": "prior-proposal",
+      "observation": "CHIA recommended direct-strided entry cost 0 to 8, a coefficient already tested in the cited hardware record; the proposal claims target evidence at N8/N16/N32.",
+      "uncertainty": "Treat the proposal as a hypothesis to review, not an accepted result. Its cited target artifact has only N24/N48 cases."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t163041z-1c5eeb0d-review.json",
+      "sha256": "3fbef0c866026535be79f3cdd35abac7407b71d48e9175526bd4e481e50953c0",
+      "kind": "compiler-dump",
+      "observation": "Review found the proposal repeats an already measured 0-versus-8 comparison and attributes the target result to trip counts absent from its cited record.",
+      "uncertainty": "The review is coordinator assessment, not an independent approval; a new test must state a distinct question."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-n32-local-screen-20261204.json",
+      "sha256": "e6c2d865deabb19e7773e717b33cb16702249b7253b0ba613b409b2749aa4658",
+      "kind": "compiler-dump",
+      "observation": "Local builds show entry16 scalarizes rw176 at N32 and N48; entry8 keeps those loops vectorized.",
+      "uncertainty": "No target performance for entry16; N32 evidence favors the vector parent in one exploratory boot."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/nab-saturn-tune-codegen-20261204.json",
+      "sha256": "77a097b80a0a57c0755beda3d71b263671d6437b1f02bc52f55da8e244bd52ff",
+      "kind": "workload",
+      "observation": "Corrected-tune NAB is QEMU-correct, but entry8 changes cost records without changing code generation; integrated and parent ELFs alias.",
+      "uncertainty": "No workload performance contrast, and no dynamic importance is inferred."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+      "sha256": "77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+      "kind": "hardware-result",
+      "observation": "Actual hardware holdout contains N24 and N48 stride-176/direct-store cases; N24 entry8 emits scalar, N48 entry8 emits vector; raw N48 scalar median is lower than parent and entry8.",
+      "uncertainty": "One worker/boot and uncertified full cycle semantics; exploratory only. Do not claim a general speedup."
+    }
+  ]
+}

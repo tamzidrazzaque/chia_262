@@ -1,5 +1,96 @@
 # Saturn cost-model coordination
 
+### Active checkpoint (Dec 4, 2026, 16:40 UTC)
+
+- **CHIA consumed new application and multi-mechanism evidence.** The existing
+  proposer was run with hash-bound direct-strided target/local results,
+  DIV/REM and reduction records, and corrected NAB compiler feedback. Proposal
+  [`saturn-proposal-20261204t163041z-1c5eeb0d.json`](hardware_review/characterization/saturn-proposal-20261204t163041z-1c5eeb0d.json)
+  repeated entry 0 to 8 and misstated target trip counts: its cited holdout
+  covers N=24 and N=48, not N=8/16/32. The exact proposal and review are
+  preserved; it is rejected as redundant. The evidence and correction were
+  sent through CHIA again. CHIA revised to entry 8 to 16 at N=32/N=48 in
+  [`saturn-proposal-20261204t163510z-ee71f099.json`](hardware_review/characterization/saturn-proposal-20261204t163510z-ee71f099.json).
+  This has a real local compiler decision contrast but no target data; retain
+  it as an exploratory candidate, not a selected coefficient. Review records
+  state the unresolved N=32 regression risk and cycle-validation gates.
+- **Application result remains negative for codegen differentiation.** The
+  corrected-tune NAB parent/integrated pair is QEMU/specdiff correct but
+  byte-identical. Direct-strided entry changes 23 cost records without
+  crossing a compiler decision; DIV element cost has no observed NAB effect.
+  Corrected MCF parent/integrated are also byte-identical, and MCF's hot
+  pbeampp scan cannot be costed because its trip count is unknown. Therefore
+  neither application currently offers a valid target performance contrast
+  for integrated V2. Full identities and limitations are in
+  [`SPEC_APPLICATION_EVALUATION_20261204.md`](SPEC_APPLICATION_EVALUATION_20261204.md).
+- **Next bounded performance candidate:** make a fresh fixed generic-C
+  contract for entry8 versus entry16 on stride-176 N=32/N=48, retaining N=24
+  and direct-store negative controls. Reuse the exact source and compiler,
+  verify all outputs and target cycle scaling/completion first, then measure
+  only distinct ELFs. N=48 is the main entry16 hypothesis; N=32 tests the
+  vector-regression risk. This is a coefficient-calibration test, not evidence
+  for a new mechanism. No stage, image, or worker task has been created in
+  this checkpoint.
+- **Workers:** the last fresh read-only preflight at 16:08 UTC found both
+  workers idle with adequate disk, but its 300-second receipts are expired.
+  No worker operation has occurred since that preflight. Re-run the current
+  strict source-bound preflight before any staging or dispatch; do not treat
+  the historical idle status as current.
+- **s114/TraceRV remain parallel engineering issues.** The compiler-generated
+  issue3 mismatch and scalarized issue4 pass are reproduced, while explicit
+  RVV/partial-tail controls pass only their bounded cases; no cause has been
+  identified and no timing is valid. Historic s114/s2102 long runs have no
+  guest-entry proof and remain unknown outcomes. TraceRV transport smoke
+  reached the guest but failed trace validation; it does not establish a
+  fetch-cause diagnosis. Preserve these findings without blocking unrelated
+  kernel experiments.
+- Two delegated independent application reviews could not execute because
+  their execution host is unavailable. No peer review is claimed; continue
+  direct coordinator review and retry delegation only for a bounded,
+  independent task when the host is usable.
+
+### Active checkpoint (Dec 4, 2026, 16:20 UTC)
+
+- **Corrected-tune NAB local comparison is complete.** Parent and integrated V2
+  were rebuilt with the same existing GCC snapshot, both with the final
+  Saturn tune. The test ELF SHA is
+  `fd9edc3d8581ce7de4ef0abdc0026c66800c8f8f15827ca03858fe1701256084` for
+  both roles. QEMU execution passed the official `specdiff` test oracle. The
+  entry=8 profile changes 23 vector-strided cost records across 11 source
+  sites, but no profitability decision or instruction changes; DIV element=4
+  has no observed NAB trace effect. Do not dispatch duplicate parent/integrated
+  roles. Full compiler/cost/output identities are in
+  [`nab-saturn-tune-codegen-20261204.json`](hardware_review/characterization/nab-saturn-tune-codegen-20261204.json).
+- Corrected MCF parent/integrated likewise share one ELF; their 11 vectorizer
+  dumps are identical after normalizing allocation-dependent pointer values.
+  MCF's ~309M-iteration pbeampp arc scan is rejected because the loop trip count
+  cannot be computed, before profitability costing. The old gcov input is not
+  fully manifest-bound, so this is directional workload screening, not a
+  cycle-share estimate.
+- These application screens show the current integrated coefficients do
+  reach NAB compiler cost records, but do not change either MCF or NAB test
+  binaries. This means there is no app-level performance delta to measure for
+  these exact candidate pairs. It does not establish application speedup or
+  regression. Feed this result to CHIA and seek a decision that affects a
+  reachable, consequential loop; use separate held-out kernels for calibration.
+- **The corrected Saturn application role remains inadmissible** until an
+  actual reviewer approves the exact composite model patch identity for the
+  strict schema-2 bundle. The old Rocket-tuned role artifacts remain historical
+  and are not Saturn-cost-model results. No verifier or admission check was
+  relaxed.
+- Last formal read-only preflight passed both workers idle at 16:08 UTC with
+  accepted AGFI/driver/SDK. Its 300-second receipts have expired. The
+  coordinator has not staged or dispatched a task since that check. Refresh
+  immediately before any future worker operation; no task is authorized by an
+  expired receipt. Worker1/2 space then measured 6,083,416,064 / 10,000,039,936
+  bytes available.
+- **Next:** get an independent review of the exact composite model snapshot;
+  in parallel continue a short target experiment that has a distinct ELF and a
+  fixed contract. CHIA should receive the N=32 entry16 local threshold result
+  and this NAB result (cost records changed, ELF unchanged) as explicit
+  follow-up evidence. Application cycles remain unmeasured and the target
+  cycle protocol is still exploratory pending scale/completion controls.
+
 ### Active checkpoint (Dec 4, 2026, after 15:58 UTC)
 
 - **Fresh read-only preflight renewed at 16:08 UTC from the exact canonical

@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t163510z-ee71f099",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-04T16:35:10.042955Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Raising the existing direct-strided entry coefficient from 8 to 16 is a bounded candidate for the stride-176 read-modify-write case at N=48: it selects scalar code where entry 8 selects vector code. The same change also scalarizes N=32, so its net value depends on a target comparison that has not been made. [2,4]",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t163041z-1c5eeb0d-review.json",
+        "revision": "sha256:3fbef0c866026535be79f3cdd35abac7407b71d48e9175526bd4e481e50953c0",
+        "observation": "Review found the proposal repeats an already measured 0-versus-8 comparison and attributes the target result to trip counts absent from its cited record.",
+        "uncertainty": "The review is coordinator assessment, not an independent approval; a new test must state a distinct question."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-n32-local-screen-20261204.json",
+        "revision": "sha256:e6c2d865deabb19e7773e717b33cb16702249b7253b0ba613b409b2749aa4658",
+        "observation": "Local builds show entry16 scalarizes rw176 at N32 and N48; entry8 keeps those loops vectorized.",
+        "uncertainty": "No target performance for entry16; N32 evidence favors the vector parent in one exploratory boot."
+      },
+      {
+        "kind": "workload",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/nab-saturn-tune-codegen-20261204.json",
+        "revision": "sha256:77a097b80a0a57c0755beda3d71b263671d6437b1f02bc52f55da8e244bd52ff",
+        "observation": "Corrected-tune NAB is QEMU-correct, but entry8 changes cost records without changing code generation; integrated and parent ELFs alias.",
+        "uncertainty": "No workload performance contrast, and no dynamic importance is inferred."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+        "revision": "sha256:77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+        "observation": "Actual hardware holdout contains N24 and N48 stride-176/direct-store cases; N24 entry8 emits scalar, N48 entry8 emits vector; raw N48 scalar median is lower than parent and entry8.",
+        "uncertainty": "One worker/boot and uncertified full cycle semantics; exploratory only. Do not claim a general speedup."
+      }
+    ],
+    "falsification_conditions": [
+      "With pinned compiler controls, entry 16 fails to scalarize N=48 or changes indexed-memory cost records. [2]",
+      "On independent target boots with validated cycle scaling and completion, entry 16 does not repeatably outperform entry 8 at N=48, or its N=32 scalar choice repeatably loses to entry 8's vector choice."
+    ],
+    "known_limits": [
+      "The cited target holdout measured N=24 and N=48, not N=32; its single-boot cycle semantics remain uncertified. [1,4]",
+      "The N=48 scalar reference used different compilation flags, so it does not establish the performance of entry 16 under matched controls. [4]",
+      "Entry 16 has local code-generation and QEMU correctness evidence, but no target timing. [2]",
+      "The corrected-tune NAB entry-8 build is byte-identical to its parent and provides no application performance contrast. [3]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Evaluate the distinct entry-16 candidate against entry 8 on the existing stride-176 N=32 and N=48 cases. Use matched compiler and target controls, then repeat on independent boots after validating cycle scaling and completion.",
+    "scope": [
+      "Supported direct-strided vectorizer paths on the fixed Saturn target",
+      "Existing stride-176 read-modify-write cases at N=32 and N=48"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, ISA flags, scalable-vector setting, target, and existing issue and request coefficients fixed between entry 8 and entry 16.",
+      "Keep the N=24 and direct-store cases as decision controls; inspect indexed-memory records separately.",
+      "Compare matched N=32 and N=48 binaries on independent boots with counter scaling and completion checks."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-entry-cost",
+        "baseline": 8,
+        "candidate": 16,
+        "justification": "The local screen shows a new decision contrast at both N=32 and N=48; the exploratory N=48 result motivates testing the scalar choice but does not convert target cycles into GCC cost units. [2,4]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "Entry 16 emits scalar code at N=32 and N=48; entry 8 emits vector code at both. N=24 and direct-store decisions remain scalar. [2]",
+    "cost_records": [
+      "Affected direct-strided records gain eight entry cost units relative to entry 8; issue and request terms stay fixed.",
+      "Indexed-memory records remain unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Move the tested N=32 and N=48 read-modify-write cases from vector to scalar; the N=32 consequence is unresolved. [2]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The reviewed 0-to-8 proposal repeated an existing comparison and cited N=32 target data absent from its holdout. [1] Entry 8 versus 16 creates a new, confirmed GCC decision contrast. [2] The one-boot N=48 result favors scalar code, but its counter and compilation controls limit that inference; a matched target comparison at N=32 and N=48 determines whether the stronger entry charge helps or merely shifts the crossover too far. [4]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t163041z-1c5eeb0d.json\", \"sha256\": \"8c84717d45a59f83e09207a47003959860c3f212efd05dbbaf804d3b73b80136\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t163041z-1c5eeb0d-review.json\", \"sha256\": \"3fbef0c866026535be79f3cdd35abac7407b71d48e9175526bd4e481e50953c0\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-n32-local-screen-20261204.json\", \"sha256\": \"e6c2d865deabb19e7773e717b33cb16702249b7253b0ba613b409b2749aa4658\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/nab-saturn-tune-codegen-20261204.json\", \"sha256\": \"77a097b80a0a57c0755beda3d71b263671d6437b1f02bc52f55da8e244bd52ff\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json\", \"sha256\": \"77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-entry-proposal-correction-followup-20261204.json\", \"manifest_sha256\": \"17e38ca2c496ab5c03eb37c350bbc1e8772c251f0c0895053eefbc15bf5730e8\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

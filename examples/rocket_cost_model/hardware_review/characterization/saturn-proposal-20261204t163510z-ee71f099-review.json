@@ -1,0 +1,32 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261204t163510z-ee71f099",
+  "proposal_sha256": "7997ce1dfb1f8d78c03b6025d86966067f01e9c1633dc9036d29556abf3c696d",
+  "reviewer": "codex-coordinator",
+  "review_scope": "Evidence alignment, compiler reachability, and experiment readiness; this is not an independent approval.",
+  "findings": [
+    {
+      "severity": "evidence-corrected",
+      "finding": "The revised proposal correctly limits the measured holdout to N24 and N48 and identifies the N48 scalar-versus-vector signal as exploratory. It also states that the scalar reference used different compilation flags."
+    },
+    {
+      "severity": "locally-validated",
+      "finding": "The entry8-to-entry16 decision contrast is already established locally for N32 and N48, with QEMU correctness at VLEN128 and VLEN256. It adds no new mechanism; it is coefficient sensitivity on the direct-strided entry category."
+    },
+    {
+      "severity": "target-gate",
+      "finding": "The proposed N32/N48 hardware comparison is useful only with a new exact fixed bundle/stage, matched entry8/entry16 flags, independent worker boots, valid counter scaling/completion, and per-case correctness. Existing one-boot evidence is not enough for a model-selection claim."
+    },
+    {
+      "severity": "application-context",
+      "finding": "Corrected-tune NAB has byte-identical parent/integrated ELFs. Do not claim this coefficient improves NAB or spend an application slot on that alias."
+    },
+    {
+      "severity": "decision",
+      "finding": "Retain entry16 as an exploratory candidate, not the integrated default. Freeze the current entry8/parent configuration until matched target feedback is collected; compare the N32 regression risk against N48 benefit and include N24/direct-store controls."
+    }
+  ],
+  "status": "candidate-for-bounded-held-out-evaluation-not-selected",
+  "proposal_record_sha256": "7997ce1dfb1f8d78c03b6025d86966067f01e9c1633dc9036d29556abf3c696d",
+  "application_screen_sha256": "77a097b80a0a57c0755beda3d71b263671d6437b1f02bc52f55da8e244bd52ff"
+}

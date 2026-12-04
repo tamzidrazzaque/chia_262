@@ -52,6 +52,35 @@ review bound to the exact composite patch digest. Keep the candidate out of a
 hardware comparison until that provenance receives a real review and is
 packaged. No verifier rule was changed.
 
+### Corrected-tune NAB decision trace (16:15 UTC)
+
+To check the workload with more FP and memory activity, parent and integrated
+V2 NAB test executables were rebuilt with the same existing GCC build and
+final `-mtune=saturn-refv256d128`. Both passed the official NAB test oracle in
+QEMU/specdiff. Their ELF hashes are identical
+(`fd9edc3d8581ce7de4ef0abdc0026c66800c8f8f15827ca03858fe1701256084`), so a
+hardware run cannot distinguish those two models on this input.
+
+The integrated V2 cost overrides are reachable: its vectorizer dumps record
+23 direct-strided entry charges (12 loads and 11 stores across 11 source
+sites), changing each from zero to eight. In the affected `molio.c`,
+`molutil.c`, and `select_atoms.c` dumps, selected prologue/outside totals rise;
+the decisions and final ELF do not change. The DIV element override produces
+no observable vectorizer-record or ELF change for NAB test. Both parent and
+integrated emit 71 vectorized-loop records (48 unique records in these dumps),
+versus 64 records (42 unique) in the earlier Rocket-tuned parent. That last
+difference is the Saturn tune selection and is not attributable to integrated
+V2 coefficients. These static counts do not establish dynamic importance or
+performance.
+
+QEMU ran the corrected ELF against the official test `hkrdenq.prm`/`.pdb` and
+the SPEC `specdiff` tolerance check passed; the output hash matches the
+official reference. This remains functional/codegen validation only. The
+candidate has no admitted schema-2 composite-model bundle, and no target run
+or application-cycle measurement was made. Full compiler, input, output,
+coefficient and dump evidence is in
+[`nab-saturn-tune-codegen-20261204.json`](hardware_review/characterization/nab-saturn-tune-codegen-20261204.json).
+
 An existing instrumented MCF profile gives a useful but incomplete hotness
 screen. Its binary is Rocket-tuned and has GCOV instrumentation, and the
 retained profile artifacts do not bind the exact input bundle, so its counts
@@ -246,3 +275,26 @@ Both receipts and their original evidence archives are retained under private
 scratch at `/scratch/trazzaque/Corey/spec-app-v2-20261204/hardware-artifacts/`.
 This storage reclamation does not turn either run into a valid performance
 sample.
+
+### CHIA application-feedback follow-up (16:35 UTC)
+
+The existing CHIA `gpt-6-sol` structural proposer was run with hash-bound
+supplementary records for the direct-strided hardware holdout, the N32 local
+profitability screen, repeated DIV/REM evidence, reduction evidence, and the
+corrected NAB codegen screen. Its first response proposed entry 0 to 8 again,
+a comparison already evaluated, and incorrectly attributed its cited hardware
+result to N8/N16/N32 although that result contains N24/N48 rows. This was
+recorded and returned to CHIA as evidence. The second response revised the
+proposal to entry 8 to 16, correctly describing the new N32/N48 compiler
+boundary and the uncertainty of N48 performance. It is a useful, bounded
+numerical candidate, not an accepted coefficient or structural change. Both
+proposals and coordinator reviews are hash-bound in the characterization
+records. The first response's trip-count mismatch is retained as a CHIA quality
+finding rather than silently corrected in its record.
+
+The revised proposal should proceed only as a fresh exact generic-C contract
+for entry8/entry16, with N24 and direct-store controls, correctness, independent
+worker/boot repeats, and target counter-scale/completion gates. The existing
+one-boot N24/N48 result is exploratory. The corrected NAB parent and integrated
+V2 ELFs alias, so the application screen has no performance contrast. No
+application workload was dispatched and no application-cycle result exists.

@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t163041z-1c5eeb0d",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-04T16:30:41.913964Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A bounded direct-strided entry charge can avoid the slower vector choice at N=24 while retaining vectorization at N=32. The supplied target result supports the crossover direction on one boot; it does not establish a general performance gain. [0,1]",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+        "revision": "sha256:77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+        "observation": "The one-boot N8/N16/N32 comparison supports a fixed entry charge hypothesis: scalar raw medians win at N8/N16, while parent vector raw medians win at N32 across tested stride cases.",
+        "uncertainty": "Only one worker/boot; target cycle semantics are exploratory, so direction and coefficient magnitude need independent repeats and scale controls."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-n32-local-screen-20261204.json",
+        "revision": "sha256:e6c2d865deabb19e7773e717b33cb16702249b7253b0ba613b409b2749aa4658",
+        "observation": "Matched GCC screen confirms entry8 scalarizes N24 but preserves vector at N32/N48, while entry16 scalarizes N24/N32/N48; direct-store controls remain scalar.",
+        "uncertainty": "QEMU establishes correctness only; entry16 has no target timing and may overcharge larger cases."
+      },
+      {
+        "kind": "workload",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/nab-saturn-tune-codegen-20261204.json",
+        "revision": "sha256:77a097b80a0a57c0755beda3d71b263671d6437b1f02bc52f55da8e244bd52ff",
+        "observation": "Corrected-tune NAB parent and integrated V2 are byte-identical and QEMU-correct; 23 direct-strided cost records change but no code-generation decision changes.",
+        "uncertainty": "NAB test input has no candidate performance contrast; dynamic importance of changed sites is not established, so avoid hardware run of the alias."
+      }
+    ],
+    "falsification_conditions": [
+      "With the pinned controls, the candidate fails to scalarize the stride-176 read-modify-write case at N=24 or unexpectedly scalarizes it at N=32.",
+      "An independent target run of the existing cases fails to reproduce the N=24 scalar advantage or the N=32 vector advantage.",
+      "Changes to indexed-memory cost records show that the direct-strided effect was not isolated."
+    ],
+    "known_limits": [
+      "Target cycle semantics remain exploratory, and the holdout has one valid worker and boot. [0]",
+      "At N=48, the candidate still vectorizes the tested read-modify-write case, although the one-boot raw median favors scalar; this candidate does not resolve that case. [0,1]",
+      "The corrected-tune NAB build changes cost records but emits byte-identical code, so it offers no application performance contrast. [4]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Evaluate the existing direct-strided entry coefficient at 8 for the pinned Saturn tune using the existing stride-176 cases. Treat it as a bounded candidate pending target confirmation.",
+    "scope": [
+      "Supported direct-strided GCC vectorizer paths on the fixed target",
+      "Existing N=24, N=32, and N=48 read-modify-write cases"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare the same source and target with entry values 0 and 8; hold the existing issue and request coefficients fixed.",
+      "Retain the existing scalar and direct-store controls.",
+      "Keep indexed-memory costing fixed and inspect its records separately."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-entry-cost",
+        "baseline": 0,
+        "candidate": 8,
+        "justification": "The matched GCC screen shows that 8 scalarizes N=24 while preserving the N=32 vector decision; the one-boot target result favors scalar at shorter lengths and vector at N=32. The value is a sensitivity candidate, not a conversion from cycles to GCC units. [0,1]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The tested read-modify-write case remains scalar at N=24 and vector at N=32 and N=48; the direct-store control remains scalar. [1]",
+    "cost_records": [
+      "Affected direct-strided records include the higher existing entry term; issue and request terms stay fixed.",
+      "Indexed-memory records do not change."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Move the tested N=24 direct-strided case to scalar without moving N=32; no application decision change is predicted for the corrected-tune NAB build. [1,4]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "This is a numeric change to an existing coefficient. The new GCC screen establishes a reachable decision boundary, while the target holdout gives an exploratory reason to test that boundary. Independent confirmation must resolve the one-boot uncertainty, and the N=48 result limits any broader claim. [0,1]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json\", \"sha256\": \"77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-n32-local-screen-20261204.json\", \"sha256\": \"e6c2d865deabb19e7773e717b33cb16702249b7253b0ba613b409b2749aa4658\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/nab-saturn-tune-codegen-20261204.json\", \"sha256\": \"77a097b80a0a57c0755beda3d71b263671d6437b1f02bc52f55da8e244bd52ff\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-application-and-multimechanism-followup-20261204.json\", \"manifest_sha256\": \"7aba0763c30abd78ea3bee5559f2084a46597b51f555271bceb8ea8d6087f1dd\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

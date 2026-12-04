@@ -358,5 +358,29 @@
     },
     "expires_after_seconds": 300,
     "no_stage_image_or_task_change": true
+  },
+  "nab_corrected_saturn_tune_codegen_screen": {
+    "artifact": "hardware_review/characterization/nab-saturn-tune-codegen-20261204.json",
+    "artifact_sha256": "77a097b80a0a57c0755beda3d71b263671d6437b1f02bc52f55da8e244bd52ff"
+  },
+  "chia_entry8_repeat_proposal": {
+    "artifact": "hardware_review/characterization/saturn-proposal-20261204t163041z-1c5eeb0d.json",
+    "artifact_sha256": "8c84717d45a59f83e09207a47003959860c3f212efd05dbbaf804d3b73b80136",
+    "status": "generated_then_reviewed_not_selected",
+    "result": "Repeated a previously evaluated 0-to-8 comparison and misstated the cited hardware trip counts; corrected review provided as bound artifact."
+  },
+  "chia_entry8_repeat_review": {
+    "artifact": "hardware_review/characterization/saturn-proposal-20261204t163041z-1c5eeb0d-review.json",
+    "artifact_sha256": "3fbef0c866026535be79f3cdd35abac7407b71d48e9175526bd4e481e50953c0"
+  },
+  "chia_entry16_followup_proposal": {
+    "artifact": "hardware_review/characterization/saturn-proposal-20261204t163510z-ee71f099.json",
+    "artifact_sha256": "7997ce1dfb1f8d78c03b6025d86966067f01e9c1633dc9036d29556abf3c696d",
+    "status": "generated_reviewed_candidate_not_selected",
+    "result": "Proposes new 8-to-16 compiler decision comparison at N32/N48. Keep exploratory pending new matched target validation and cycle controls."
+  },
+  "chia_entry16_followup_review": {
+    "artifact": "hardware_review/characterization/saturn-proposal-20261204t163510z-ee71f099-review.json",
+    "artifact_sha256": "881a7f466a374aafc2094d91032dd7b54ec7c621a42c6f2a8a9273d31545c007"
   }
 }

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+      "sha256": "77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+      "kind": "hardware-result",
+      "observation": "The one-boot N8/N16/N32 comparison supports a fixed entry charge hypothesis: scalar raw medians win at N8/N16, while parent vector raw medians win at N32 across tested stride cases.",
+      "uncertainty": "Only one worker/boot; target cycle semantics are exploratory, so direction and coefficient magnitude need independent repeats and scale controls."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-n32-local-screen-20261204.json",
+      "sha256": "e6c2d865deabb19e7773e717b33cb16702249b7253b0ba613b409b2749aa4658",
+      "kind": "compiler-dump",
+      "observation": "Matched GCC screen confirms entry8 scalarizes N24 but preserves vector at N32/N48, while entry16 scalarizes N24/N32/N48; direct-store controls remain scalar.",
+      "uncertainty": "QEMU establishes correctness only; entry16 has no target timing and may overcharge larger cases."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "DIV/REM hardware results distinguish N8 configurations, while the N256 counter-scale control failed and correctly suppresses timing interpretation for that block.",
+      "uncertainty": "N8 effects are exploratory; N256 is invalid for comparison. Operand distribution, scalar early-out, and repeated-boot variation remain confounders."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Reduction candidate and controls have correctness-passing target samples on two boots, alongside a separate boot panic; retain per-boot results and do not pool the failure.",
+      "uncertainty": "Small targeted kernel and incomplete replication; target cycle boundary semantics remain exploratory and cannot directly calibrate GCC units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/nab-saturn-tune-codegen-20261204.json",
+      "sha256": "77a097b80a0a57c0755beda3d71b263671d6437b1f02bc52f55da8e244bd52ff",
+      "kind": "workload",
+      "observation": "Corrected-tune NAB parent and integrated V2 are byte-identical and QEMU-correct; 23 direct-strided cost records change but no code-generation decision changes.",
+      "uncertainty": "NAB test input has no candidate performance contrast; dynamic importance of changed sites is not established, so avoid hardware run of the alias."
+    }
+  ]
+}

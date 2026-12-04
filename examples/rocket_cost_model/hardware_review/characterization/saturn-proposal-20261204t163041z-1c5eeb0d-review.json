@@ -1,0 +1,35 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261204t163041z-1c5eeb0d",
+  "proposal_sha256": "8c84717d45a59f83e09207a47003959860c3f212efd05dbbaf804d3b73b80136",
+  "reviewer": "codex-coordinator",
+  "review_scope": "Evidence alignment and novelty only; not an independent source review or approval.",
+  "findings": [
+    {
+      "severity": "material-evidence-mismatch",
+      "field": "hypothesis.claim/evidence[0]",
+      "finding": "The claim says target results at N8/N16/N32, but cited direct-strided-entry-holdout-v1-hardware-20261204.json contains rw176_n24 and rw176_n48 rows. It does not contain N8, N16, or N32 target data."
+    },
+    {
+      "severity": "duplicate-candidate",
+      "field": "intervention.parameters",
+      "finding": "Entry cost 0 versus 8 has already been compiled, QEMU-validated, and measured in the cited holdout. Re-proposing the same comparison is not a new optimization iteration unless the new action is an independent repeat with a stated counter-validation purpose."
+    },
+    {
+      "severity": "application-feedback",
+      "field": "supplemental evidence",
+      "finding": "Corrected NAB parent and integrated V2 are QEMU-correct but byte-identical; the entry cost changes 23 vector cost records without changing a profitability decision or instruction. This supports deferring application-cycle measurement of this alias."
+    },
+    {
+      "severity": "next-test",
+      "field": "decision",
+      "finding": "A distinct entry16 versus entry8 comparison on N32/N48 would test a new local decision boundary, but N32 vector performance evidence cautions against scalarizing it. Any target test remains exploratory until rdcycle scaling/completion and independent-boot controls pass."
+    }
+  ],
+  "proposal_status": "not-implemented-not-approved",
+  "reproducibility": {
+    "cited_hardware_result_sha256": "77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+    "cited_local_screen_sha256": "e6c2d865deabb19e7773e717b33cb16702249b7253b0ba613b409b2749aa4658",
+    "nab_codegen_sha256": "77a097b80a0a57c0755beda3d71b263671d6437b1f02bc52f55da8e244bd52ff"
+  }
+}

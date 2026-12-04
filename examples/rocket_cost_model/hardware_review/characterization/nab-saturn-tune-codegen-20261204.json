@@ -1,0 +1,81 @@
+{
+  "schema": "saturn-nab-saturn-tune-codegen-screen-v1",
+  "date_utc": "2026-12-04",
+  "benchmark": "644.nab_s",
+  "input": {
+    "size": "test",
+    "arguments": ["hkrdenq", "1930344093", "1000"],
+    "hkrdenq_prm_sha256": "bdf8a69346a6e84505c424649a83588b6df46178217e869d58396a97be47435b",
+    "hkrdenq_pdb_sha256": "949eaab83e7a41af1c8853aa1b3ced612438fc9bc071e8f1bf19e59c31d928ee",
+    "reference_output_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd"
+  },
+  "compiler": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "gcc_xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "gcc_cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "parent_wrapper_sha256": "42ff8cf26ef33da8f6dc8a6ba42ecab218617f6fd2ec28b4d7c6a1f0ddcefbf1",
+    "integrated_wrapper_sha256": "0957ca8f9ffde6b54a37f0452ff2429bc7963da6576a5320de693e0bc62092eb",
+    "parent_final_tune": "saturn-refv256d128",
+    "integrated_final_tune": "saturn-refv256d128",
+    "integrated_cost_overrides": {
+      "direct_strided_entry": 8,
+      "integer_div_element": 4
+    },
+    "isa_flags": [
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-O3",
+      "-fopenmp",
+      "-DSPEC_OPENMP",
+      "-fvect-cost-model=dynamic",
+      "-fopt-info-vec-all",
+      "-fdump-tree-vect-details"
+    ],
+    "final_tune_override": "-mtune=saturn-refv256d128"
+  },
+  "artifacts": {
+    "corrected_parent_elf_sha256": "fd9edc3d8581ce7de4ef0abdc0026c66800c8f8f15827ca03858fe1701256084",
+    "corrected_integrated_elf_sha256": "fd9edc3d8581ce7de4ef0abdc0026c66800c8f8f15827ca03858fe1701256084",
+    "parent_integrated_byte_identical": true,
+    "corrected_parent_static_rvv_instructions": 3808,
+    "corrected_integrated_static_rvv_instructions": 3808,
+    "parent_vectorized_loop_records": 71,
+    "integrated_vectorized_loop_records": 71,
+    "parent_unique_vectorized_loop_records": 48,
+    "integrated_unique_vectorized_loop_records": 48,
+    "previous_rocket_tune_parent_vectorized_loop_records": 64,
+    "previous_rocket_tune_parent_unique_vectorized_loop_records": 42,
+    "vectorizer_dump_files": 12,
+    "dump_files_with_semantic_differences_after_pointer_normalization": [
+      "molio.c.183t.vect",
+      "molutil.c.183t.vect",
+      "select_atoms.c.183t.vect"
+    ],
+    "direct_strided_entry_records": {
+      "parent_load_cost_0": 12,
+      "parent_store_cost_0": 11,
+      "integrated_load_cost_8": 12,
+      "integrated_store_cost_8": 11,
+      "distinct_source_sites": 11
+    },
+    "interpretation": "The entry=8 override changes vectorizer cost records and selected loop prologue/outside totals, but none of the decisions or emitted code changes in this test build. The DIV element override produces no observed difference in this workload's vectorizer dumps."
+  },
+  "correctness": {
+    "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "qemu_exit_status": 0,
+    "specdiff_exit_status": 0,
+    "specdiff_mode": "-m -l 10 --reltol 0.01 --skipreltol 2",
+    "output_sha256": "2d580a95e2e596f2e06485149e9d91880bf47ded5a5495a366a80d4cea2a9afd",
+    "performance_data": false
+  },
+  "hardware_status": "not_run",
+  "limits": [
+    "This is a local QEMU correctness and code-generation screen only; QEMU time is not performance evidence.",
+    "The integrated candidate is byte-identical to its corrected parent on this workload, so a target performance comparison between these roles would be redundant.",
+    "The prior role-3 bundles with Rocket tune are historical and do not represent Saturn-aware costing.",
+    "The corrected ELF still needs an exact strict schema-2 compiler/model provenance bundle and genuine review before manager staging."
+  ],
+  "private_artifacts": "Corrected build trees and QEMU output are retained outside Git under private scratch."
+}

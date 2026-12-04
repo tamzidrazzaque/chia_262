@@ -3,6 +3,29 @@
 Status: updated December 4, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### Application feedback and entry-cost follow-up (Dec 4, 2026)
+
+Corrected-tune NAB and MCF parent/integrated-V2 builds are now locally
+correctness checked. For each application, the parent and integrated
+executable are byte-identical. NAB's entry coefficient changes 23 vectorizer
+cost records but crosses no profitability decision; DIV element costing has
+no observed effect on the test input. MCF's large pbeampp arc scan is
+profile-hot in an existing diagnostic, but GCC cannot derive its trip count,
+so these coefficients do not reach the decision. The MCF profile is not
+fully input-bound and is directional only. Do not spend application target
+cycles on byte-identical roles. Return to these applications after a distinct
+compiler decision is demonstrated, with exact candidate provenance admitted.
+
+CHIA's first Dec 4 follow-up repeated entry 0-to-8 and overstated the trip
+counts supported by its cited target artifact. That citation and novelty
+failure were fed back as evidence. Its second response revised to entry 8-to-16
+for the local N32/N48 boundary, while explicitly acknowledging the N32 risk
+and lack of entry16 target data. Keep entry16 exploratory and test it only in
+a fresh matched N32/N48 comparison, retaining N24/direct-store controls and
+counter-scale/completion gates. This remains numerical calibration of an
+existing structural cost category; it is not a new structural contribution.
+The proposal and both reviews are in the Dec 4 characterization records.
+
 ### Near-term experimental priorities (Dec 4, 2026)
 
 #### Application role tune/provenance gate
@@ -39,6 +62,15 @@ boundaries are validated. The application comparison should include stock,
 the correctly Saturn-tuned parent/integrated candidate, and the numerical-only
 control; omit byte-identical executable aliases. Match official input, flags,
 ISA/ABI and worker conditions. Prior sample-004 MCF failures remain excluded.
+
+Corrected-tune local screening shows the integrated coefficients alter 23
+direct-strided cost records in NAB test but cross no code-generation decision
+boundary: parent and integrated ELFs are identical, and the DIV element term
+has no observed NAB cost record. Do not spend a target slot on this alias.
+Feed this result to CHIA and direct the next test toward a reachable
+application decision or held-out kernel boundary. Keep the corrected
+candidate out of staging until its exact composite model identity receives
+the review required by strict schema-2 intake.
 
 CHIA's current proposal selects the existing direct-strided entry coefficient
 at 8. The held-out N=24/48 contract is already built, hash-verified and QEMU

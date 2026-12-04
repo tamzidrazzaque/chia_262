@@ -9,6 +9,54 @@
   },
   "records": [
     {
+      "id": "chia-entry-proposal-correction-followup-20261204",
+      "status": "chia-generated-entry8-to-16-candidate-review-pending-target",
+      "summary": "saturn-proposal-20261204t163510z-ee71f099-review.json",
+      "summary_sha256": "881a7f466a374aafc2094d91032dd7b54ec7c621a42c6f2a8a9273d31545c007",
+      "characterized": [
+        "After receiving exact prior proposal, correction and application evidence, CHIA proposed a new entry8-to-entry16 test at N32/N48."
+      ],
+      "correctness": {
+        "new_target_rows": 0
+      },
+      "decision_use": "Local codegen/QEMU evidence exists; no entry16 target timing, and N32 regression risk is unresolved.",
+      "limits": [
+        "Does not establish application speedup or a selected GCC coefficient."
+      ]
+    },
+    {
+      "id": "chia-application-and-multimechanism-followup-20261204",
+      "status": "chia-generated-entry8-repeat-reviewed-for-evidence-error",
+      "summary": "saturn-proposal-20261204t163041z-1c5eeb0d-review.json",
+      "summary_sha256": "3fbef0c866026535be79f3cdd35abac7407b71d48e9175526bd4e481e50953c0",
+      "characterized": [
+        "CHIA first repeated a prior 0-to-8 comparison and claimed target trip counts absent from its cited artifact; exact review and evidence packet are preserved."
+      ],
+      "correctness": {
+        "new_target_rows": 0
+      },
+      "decision_use": "Coordinator review, not independent approval; no implementation or target action.",
+      "limits": [
+        "Does not establish application speedup or a selected GCC coefficient."
+      ]
+    },
+    {
+      "id": "nab-saturn-tune-codegen-20261204",
+      "status": "application-codegen-screen-no-distinct-executable",
+      "summary": "nab-saturn-tune-codegen-20261204.json",
+      "summary_sha256": "77a097b80a0a57c0755beda3d71b263671d6437b1f02bc52f55da8e244bd52ff",
+      "characterized": [
+        "Corrected-tune NAB parent/integrated test builds; 23 direct-strided cost records change without decisions or ELF change; QEMU/specdiff correct."
+      ],
+      "correctness": {
+        "new_target_rows": 0
+      },
+      "decision_use": "No target performance contrast; parent and integrated are byte-identical.",
+      "limits": [
+        "Does not establish application speedup or a selected GCC coefficient."
+      ]
+    },
+    {
       "id": "int-divrem-v2-worker2-sample003-20261203",
       "status": "target-run-complete-n8-repeat-partial-n256",
       "summary": "int-divrem-v2-worker2-sample003-20261203.json",
