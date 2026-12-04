@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -26,6 +27,29 @@ def _sha256(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def resolve_pinned_firemarshal(chipyard_root: Path, base_rootfs: Path) -> tuple[Path, str]:
+    """Find the FireMarshal checkout containing the accepted rootfs and bind it
+    to the submodule commit recorded by the platform-pinned Chipyard checkout.
+    """
+    chipyard_root = Path(chipyard_root).resolve()
+    base_rootfs = Path(base_rootfs).resolve()
+    # The accepted rootfs is .../software/firemarshal/images/firechip/br-base/..
+    if len(base_rootfs.parents) < 4:
+        raise ValueError("accepted rootfs path cannot identify its FireMarshal root")
+    firemarshal_root = base_rootfs.parents[3]
+    expected = subprocess.check_output(
+        ["git", "-C", str(chipyard_root), "rev-parse", "HEAD:software/firemarshal"],
+        text=True).strip()
+    actual = subprocess.check_output(
+        ["git", "-C", str(firemarshal_root), "rev-parse", "HEAD"],
+        text=True).strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", expected) or actual != expected:
+        raise ValueError("FireMarshal checkout differs from pinned Chipyard gitlink")
+    if not (firemarshal_root / "marshal").is_file():
+        raise ValueError("pinned FireMarshal checkout is unavailable")
+    return firemarshal_root, actual
 
 
 def validate_image_graph(tasks: list[dict], image_path: Path,
@@ -115,9 +139,8 @@ def build(stage: Path, plan_only: bool = False) -> dict:
         raise ValueError("accepted bootbinary differs from the stage")
     bootbinary = bootbinary.resolve()
 
-    firemarshal_root = Path(platform["chipyard_root"]).resolve() / "software/firemarshal"
-    if not (firemarshal_root / "marshal").is_file():
-        raise ValueError("pinned FireMarshal checkout is unavailable")
+    firemarshal_root, firemarshal_head = resolve_pinned_firemarshal(
+        Path(plan["chipyard_root"]), base_rootfs)
     sys.path.insert(0, str(firemarshal_root))
     import wlutil
     from wlutil.config import Config
@@ -145,9 +168,6 @@ def build(stage: Path, plan_only: bool = False) -> dict:
     addDep(loader, config)
     graph_receipt = validate_image_graph(loader.workloads, image_path, base_rootfs)
     before_base_sha = _sha256(base_rootfs)
-    firemarshal_head = subprocess.check_output(
-        ["git", "-C", plan["chipyard_root"], "rev-parse", "HEAD"],
-        text=True).strip()
     if plan_only:
         return {
             "stage": str(stage),

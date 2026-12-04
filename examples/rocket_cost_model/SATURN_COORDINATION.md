@@ -36,15 +36,19 @@
   stage and descriptor; do not repair dependencies in the shared FireMarshal
   tree or retry its build.
 - **Bounded workaround implementation is committed as `1feac60be` and pushed,
-  but not yet used on the manager.** `locked_rootfs_image.py` constructs a
+  with a local follow-up in progress.** `locked_rootfs_image.py` constructs a
   leaf FireMarshal config with the platform-locked `br-base.img` as an
   input-only file, validates the resolved action graph, and provides a
   `--plan-only` mode that executes no build action. Stage identity binds the
   mode, builder hash, and accepted rootfs hash; this mode is restricted to the
   original portable s000 contract. Tests cover protected-base and task-dep
   rejection. The complete generic-C lane suite passes 68 tests locally.
-  No manager package refresh, new stage, image build, or task dispatch has
-  occurred using this code.
+  The builder's manager path was corrected after inspection showed the
+  platform-locked Chipyard worktree has an empty FireMarshal submodule
+  directory. It now derives FireMarshal from the accepted rootfs path and
+  requires its HEAD to equal the submodule gitlink recorded by the pinned
+  Chipyard commit. This follow-up is not yet tested, committed, or used on the
+  manager. No image build or task dispatch has occurred using this code.
 - **Next manager gate:** use a new unique stage with
   `image_build_mode="locked-rootfs-overlay-v1"`; run only `--plan-only` first
   on the manager's pinned FireMarshal checkout. Inspect its graph, exact

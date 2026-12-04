@@ -45,6 +45,32 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "depends on a build task"):
             locked_rootfs_image.validate_image_graph(dependent, image, base)
 
+    def test_locked_rootfs_builder_uses_and_pins_firemarshal_from_base_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            chipyard = root / "pinned-chipyard"
+            firemarshal = root / "software/firemarshal"
+            (firemarshal / "images/firechip/br-base").mkdir(parents=True)
+            (firemarshal / "marshal").write_text("#!/bin/sh\n")
+            base = firemarshal / "images/firechip/br-base/br-base.img"
+            base.write_bytes(b"locked base")
+            commit = "a" * 40
+            with mock.patch.object(
+                    locked_rootfs_image.subprocess, "check_output",
+                    side_effect=[commit + "\n", commit + "\n"]) as check:
+                resolved, actual = locked_rootfs_image.resolve_pinned_firemarshal(
+                    chipyard, base)
+            self.assertEqual(resolved, firemarshal.resolve())
+            self.assertEqual(actual, commit)
+            self.assertEqual(check.call_args_list[0].args[0][-1],
+                             "HEAD:software/firemarshal")
+
+            with mock.patch.object(
+                    locked_rootfs_image.subprocess, "check_output",
+                    side_effect=[commit + "\n", "b" * 40 + "\n"]), \
+                 self.assertRaisesRegex(ValueError, "differs from pinned Chipyard gitlink"):
+                locked_rootfs_image.resolve_pinned_firemarshal(chipyard, base)
+
     def test_locked_rootfs_image_mode_is_restricted_to_portable_s000(self):
         manifest = adapter.fixed_manifest("memory-stride176-cycle-v1")
         with tempfile.TemporaryDirectory() as temp:
