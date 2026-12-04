@@ -67,6 +67,7 @@ def configure_leaf_image(config, name: str, rootfs: Path, image_dir: Path) -> Pa
     config["base-deps"] = []
     config["img-hardcoded"] = False
     config["img"] = Path(image_dir) / name / (name + ".img")
+    config["use-parent-bin"] = False
 
     # ConfigManager applies br-base.json so the distro's RunSpec image builder
     # is available. Drop all inherited host, compiler, kernel, firmware, and

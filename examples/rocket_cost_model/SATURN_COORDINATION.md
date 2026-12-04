@@ -71,6 +71,15 @@
   image action ran and no accepted artifact changed. The zero-byte plan-only
   output is preserved. The code now reads the root from the verified platform
   lock; use a new stage after publishing this correction.
+- **Sample-005 plan-only reached FireMarshal task generation, then rejected a
+  hidden inherited binary dependency.** `ConfigManager` correctly loaded
+  `br-base`, but `use-parent-bin=true` caused `addDep` to request `base-bin`
+  even though this guest only runs an inherited-distro script. The exception
+  occurred while constructing the graph; `DoitMain.run` was never called, no
+  image was built, and accepted hashes were untouched. The output file is
+  preserved. The leaf config now forces `use-parent-bin=false`, with a local
+  regression test. This version is not yet committed or tested on the manager;
+  preserve sample-005 and use a new stage after checkpointing.
 - **Next manager gate:** use a new unique stage with
   `image_build_mode="locked-rootfs-overlay-v1"`; run only `--plan-only` first
   on the manager's pinned FireMarshal checkout. Inspect its graph, exact

@@ -93,7 +93,7 @@ class GenericCLaneTests(unittest.TestCase):
                 "img-sz": 1024,
                 "cfg-file": root / "workload.json",
                 "workdir": root,
-                "use-parent-bin": False,
+                "use-parent-bin": True,
                 "nodisk": False,
             }
             expected = root / "private-images"
@@ -102,6 +102,7 @@ class GenericCLaneTests(unittest.TestCase):
             self.assertEqual(result, expected / config["name"] / (config["name"] + ".img"))
             self.assertEqual(config["base-img"], base)
             self.assertEqual(config["base-deps"], [])
+            self.assertFalse(config["use-parent-bin"])
             for key in ("files", "host-init", "linux", "firmware", "base"):
                 self.assertNotIn(key, config)
             self.assertIsNotNone(config["builder"])
