@@ -187,6 +187,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # correctness. Retain only its descriptor/README for source audits; do not
     # reuse the consumed stage or interpret this as retry authorization.
     "saturn-generic-c-cf3ebfc39727e1b7ccfa30a5",
+    # s2102 scale-gate worker1 sample001 completed its full-array correctness
+    # checks and is recorded in s2102-scale-sample001-20261205.json. Retain
+    # only its exact descriptor/README for source-status checks; its stage is
+    # consumed and must never be reused or retried.
+    "saturn-generic-c-f3f12c1f9e0628989e2b7723",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

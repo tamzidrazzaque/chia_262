@@ -1,0 +1,98 @@
+{
+  "schema": "saturn-generic-c-s2102-scale-hardware-result-v1",
+  "workload_id": "tsvc-original-s2102-scale-reverse-v1",
+  "sample": 1,
+  "status": "correctness-failed-no-paired-performance-result",
+  "hardware": {
+    "target": "Rocket + Saturn",
+    "agfi": "agfi-012e92467d7d2149a",
+    "worker_label": "worker2",
+    "image_id": "725d620c5b5da38728d69e0f1e2b5fbb70007bb921a9a68db43eb6f2db6181eb",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "platform_lock_sha256": "b17e6b1ef3eb73bae989cd7eed89b7e3945672bfd77a32c2d0cacbe817921c49",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "provenance": {
+    "stage_plan_sha256": "b77cdf9bd527e7cc17d1d1f2a413d322e0f4a8571ce7c49617b06de3bdf618ca",
+    "image_receipt_sha256": "ca4c8f45dd10e62b1d0f0ff0b257b51860066a09b6239c8f000eca97e1ffa543",
+    "manifest_sha256": "4bccd870ce27429594629a3f4043d93122f8aaf5659462a5749a0010ad32e87e",
+    "parent_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+    "store_request0_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+    "compiler_source_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "profile_parent_sha256": "4299e39ca983c9fcb09fe2a89a6f95e3015e005a7a0a0630858f8f0b8ed34e92",
+    "profile_store_request0_sha256": "7f624af8ced461908bddb96a69cb14e0ce11180c7951b9d3b5f5d57ff7347a3f",
+    "execution_order": ["store-request0", "parent"],
+    "stock_rocket_binary_alias": "parent"
+  },
+  "execution": {
+    "manager_task_returncode": 0,
+    "guest_job_status": 1,
+    "guest_collection_status": 1,
+    "fire_simulation_reported_pass": true,
+    "simulation_shutdown": "Linux powered down after the guest wrapper returned; the store-request0 program itself failed.",
+    "postflight": {
+      "worker_idle": true,
+      "active_task": null,
+      "agfi_matches": true,
+      "receipt_sha256": "c56b5d63d69271bf37dda099de991a54fc852ff359bfe08388529b6d3f1c14e1"
+    }
+  },
+  "roles": {
+    "store-request0": {
+      "exit_status": 139,
+      "signal": "SIGSEGV",
+      "guest_markers": [
+        "25-sweep full-array oracle passed",
+        "50-sweep full-array oracle passed",
+        "100-sweep kernel-start observed",
+        "expected 100-sweep kernel-complete marker absent; malformed marker scale--686093816-kernel-complete observed",
+        "100-sweep full-array oracle not reached"
+      ],
+      "fault": {
+        "si_code": "SEGV_MAPERR",
+        "cause": "load page fault (13)",
+        "epc": "0x10430",
+        "fault_address": "0x202000",
+        "epc_instruction": "lw t1, 0(a0)",
+        "sstatus": "0x8000000200006420",
+        "pid": 111
+      },
+      "cycles": "No candidate cycle rows are accepted; stdout remained buffered and the 100-sweep oracle failed to complete."
+    },
+    "parent": {
+      "exit_status": 0,
+      "correctness": "All three full-array identity oracles passed; zero mismatches; expected FNV-1a checksum matched.",
+      "target_cycles": {
+        "25_sweeps": 49439445,
+        "50_sweeps": 98565072,
+        "100_sweeps": 197023219
+      },
+      "counter_scale_ratios": {
+        "50_over_25": 1.9936,
+        "100_over_50": 1.9989,
+        "100_over_25": 3.9846
+      },
+      "counter_scale_gate": "pass"
+    }
+  },
+  "interpretation": {
+    "valid_paired_performance_comparison": false,
+    "whole_boot_target_cycles": 4454587832,
+    "whole_boot_cycles_are_workload_timing": false,
+    "prior_same_candidate_evidence": "The exact store-request0 ELF passed the 100-sweep oracle on the earlier worker1 sample001 boot; the current reverse-order worker2 boot fails. This establishes run-to-run variability across the observed executions, but does not isolate worker, image, role order, or hardware as the cause.",
+    "causality": "The fault occurred in ordinary scalar verification code after the store-request0 s2102 call. It is associated with the vector-store candidate run but does not by itself prove whether the initiating fault is Saturn vector memory execution, compiler-generated code, corrupted state, or another transient platform effect.",
+    "action": "Reject these rows for performance comparison. Preserve the correctness failure and do not set a global direct-strided store-request cost from this candidate. Analyze the exact failure before another hardware attempt."
+  },
+  "private_evidence": {
+    "archive": "scratch:s2102-scale-reverse-sample001-20261205/evidence.tar.gz",
+    "archive_sha256": "09f1ae703678d3675b7d6a848967c880eaf2a288f6e4fbb875da6e4c6f689ed1",
+    "raw_uart_sha256": "fc2cf7d3e01d68ef9b626efd135efe863ea67caa735e10515fd40ba3a4253e2f",
+    "guest_artifacts_archive_sha256": "3149e45270a579716ca46233610ac6e7841e8eb5730a6200c26305c2747696eb",
+    "manager_receipt_archive_sha256": "4fc86dccecfc80776e28ba74caf06d5c2ca09a12f52abbe78835f37a4665ca88",
+    "adapter_validation": [
+      "validate_guest_progress_markers: rejected, s2102 scale progress is missing or out of order",
+      "validate_guest_result: rejected, guest workload did not exit cleanly"
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t212132z-3859bb58",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T21:21:32.066960Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Test whether the exact store-request0 executable also fails its 100-sweep oracle when run first on worker1. It passed there when run second [1], but failed when run first on worker2 [0].",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample001-20261205.json",
+        "revision": "sha256:0650c5b1dcaafa0d35bc4ae17d5dc6c7582bb7083ff19dd61e6dcabe15b84de2",
+        "observation": "The exact reverse-order worker-2 run used the same parent and store-request0 ELF hashes as the prior sample; the candidate failed its 100-sweep correctness path and emitted no valid candidate timing rows.",
+        "uncertainty": "The failing access occurred in scalar verification after the kernel call; cause is not isolated."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/prior-sample-success-summary.json",
+        "revision": "sha256:1aec6ef52ec06f089266d9c790228cf4ca4a1e5e14a9e5dc1ed5732079e76124",
+        "observation": "The earlier worker-1 boot with these exact ELF hashes passed all full-array oracles and the target cycle-scale gate; it reported a large candidate-parent contrast.",
+        "uncertainty": "One successful boot is exploratory, and later exact-binary execution failed correctness."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/chia-followup-proposal.json",
+        "revision": "sha256:6a6ee08940efc7181f1ec5a5eede1ccae1e37b49a5fbcabd312d266da206c9ff",
+        "observation": "The previous CHIA follow-up proposed representing scalar and vector elementwise memory request demand as common work while retaining separate direct-strided route costs.",
+        "uncertainty": "Its prediction preceded the reverse-order correctness failure."
+      },
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+        "revision": "sha256:4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+        "observation": "The local algebra audit finds identical scalar and vector request demand cancels in the current s2102 profitability difference, so a common term alone may not change the decision.",
+        "uncertainty": "Equal record counts do not establish equal hardware latency, bandwidth, or service cost."
+      }
+    ],
+    "falsification_conditions": [
+      "A worker1 candidate-first run passes the complete 100-sweep oracle, falsifying the hypothesis that candidate-first execution consistently triggers the observed failure across these workers.",
+      "A worker1 candidate-first run fails before the kernel or at a different correctness stage, weakening the proposed link to the observed post-kernel verification fault."
+    ],
+    "known_limits": [
+      "One new boot cannot separate role order, worker effects, and intermittent failure conclusively [0,1].",
+      "The earlier successful cycle contrast remains exploratory because the same executable later failed correctness [0,1].",
+      "Cancelling equal scalar and vector request demand alone leaves the recorded profitability equality unchanged; the previous structural proposal has no established decision-changing residual [2,3]."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "On one independent worker1 boot, run the existing store-request0 executable before the existing parent executable. Record the 100-sweep full-array oracle, progress markers, exit status, and any fault location. This fills the untested worker1 candidate-first condition without selecting a cost value.",
+    "scope": [
+      "The fixed Saturn target and original s2102 workload",
+      "The exact parent and store-request0 executables identified in [0,1]"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep the executable hashes, image, guest wrapper, input, compiler flags, and 100-sweep oracle fixed.",
+      "Use the prior worker1 parent-first result [1] and worker2 candidate-first result [0] as comparisons.",
+      "Reject timing rows from any run that fails correctness; do not treat whole-boot cycles as workload timing."
+    ]
+  },
+  "prediction": {
+    "code_generation": "No code-generation change.",
+    "cost_records": [
+      "No cost-record change."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "No vectorizer-decision change. A worker1 candidate-first failure would strengthen an order-related hypothesis; a pass would leave worker-specific or intermittent causes open."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The new failure occurred during scalar verification after the vector-store call, so it does not identify the initiating cause or provide a valid paired performance result [0]. The exact executable previously passed on worker1 [1]. Testing the missing worker1 candidate-first condition is the smallest new correctness experiment that informs the order question. The unresolved correctness failure and the algebraic objection to the prior proposal [2,3] prevent choosing a defensible new cost-model value or structural rule from these results.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample001-20261205.json\", \"sha256\": \"0650c5b1dcaafa0d35bc4ae17d5dc6c7582bb7083ff19dd61e6dcabe15b84de2\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/prior-sample-success-summary.json\", \"sha256\": \"1aec6ef52ec06f089266d9c790228cf4ca4a1e5e14a9e5dc1ed5732079e76124\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/chia-followup-proposal.json\", \"sha256\": \"6a6ee08940efc7181f1ec5a5eede1ccae1e37b49a5fbcabd312d266da206c9ff\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json\", \"sha256\": \"4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/proposal-evidence.json\", \"manifest_sha256\": \"cdb5f5f9c7aedc8ce3b06f2832309413eb51b69b7b0399ca9a71cf20f8bc6edb\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

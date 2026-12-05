@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample001-20261205.json",
+      "sha256": "0650c5b1dcaafa0d35bc4ae17d5dc6c7582bb7083ff19dd61e6dcabe15b84de2",
+      "kind": "hardware-result",
+      "observation": "The exact reverse-order worker-2 run used the same parent and store-request0 ELF hashes as the prior sample; the candidate failed its 100-sweep correctness path and emitted no valid candidate timing rows.",
+      "uncertainty": "The failing access occurred in scalar verification after the kernel call; cause is not isolated."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/prior-sample-success-summary.json",
+      "sha256": "1aec6ef52ec06f089266d9c790228cf4ca4a1e5e14a9e5dc1ed5732079e76124",
+      "kind": "hardware-result",
+      "observation": "The earlier worker-1 boot with these exact ELF hashes passed all full-array oracles and the target cycle-scale gate; it reported a large candidate-parent contrast.",
+      "uncertainty": "One successful boot is exploratory, and later exact-binary execution failed correctness."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/chia-followup-proposal.json",
+      "sha256": "6a6ee08940efc7181f1ec5a5eede1ccae1e37b49a5fbcabd312d266da206c9ff",
+      "kind": "prior-proposal",
+      "observation": "The previous CHIA follow-up proposed representing scalar and vector elementwise memory request demand as common work while retaining separate direct-strided route costs.",
+      "uncertainty": "Its prediction preceded the reverse-order correctness failure."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+      "sha256": "4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+      "kind": "cost-model",
+      "observation": "The local algebra audit finds identical scalar and vector request demand cancels in the current s2102 profitability difference, so a common term alone may not change the decision.",
+      "uncertainty": "Equal record counts do not establish equal hardware latency, bandwidth, or service cost."
+    }
+  ]
+}

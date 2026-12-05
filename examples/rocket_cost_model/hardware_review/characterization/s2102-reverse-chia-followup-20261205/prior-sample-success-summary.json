@@ -1,0 +1,19 @@
+{
+  "schema": "saturn-s2102-prior-sample-evidence-summary-v1",
+  "source_result": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/s2102-scale-sample001-20261205.json",
+  "source_result_sha256": "1d7e2dd3f38581ec7cf7384d2dfd299d5af0285eb0584a287cf4b3aa02b505ce",
+  "status": "single-boot-exploratory-pair-correctness-and-scale-gate-passed",
+  "parent_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+  "store_request0_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+  "execution_order": ["parent", "store-request0"],
+  "store_request0_full_array_oracle": "pass at 25, 50, and 100 sweeps",
+  "store_request0_target_cycles": {
+    "25_sweeps": 9674053,
+    "50_sweeps": 18955939,
+    "100_sweeps": 37822662
+  },
+  "limitations": [
+    "Only one boot; hardware rdcycle semantics and independent-boot reproducibility are not certified.",
+    "This report is superseded as evidence of candidate correctness by the exact-binary reverse-order worker-2 failure."
+  ]
+}

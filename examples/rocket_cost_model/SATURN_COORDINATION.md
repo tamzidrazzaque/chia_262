@@ -6007,3 +6007,77 @@ guard or substitute artifacts.
   `timing_valid=false` qualification until the broader cycle-semantics audit
   is closed.
 
+### Checkpoint: reverse-order s2102 repeat rejected on correctness (2026-12-05)
+
+- The exact reverse-order stage ran once on worker 2 with the same parent and
+  store-request0 ELF hashes and accepted AGFI as scale sample001. The worker
+  completed the FireSim task and powered down cleanly; fresh postflight passed
+  idle with the accepted AGFI and 15.09 GB free. No compiler, base image,
+  trigger, driver, or FPGA rebuild occurred.
+- The store-request0 process exited 139. Its 25- and 50-sweep full-matrix
+  oracles passed. At 100 sweeps the guest emitted `kernel-start`, then the
+  malformed marker `scale--686093816-kernel-complete`; the expected oracle did
+  not run. The guest reported SIGSEGV/SEGV_MAPERR, cause 13 (load page fault),
+  EPC `0x10430`, bad address `0x202000`; the exact ELF decodes EPC as
+  `lw t1,0(a0)` in the scalar full-array check. This is evidence of an invalid
+  read after the candidate kernel call, not proof that the vector store itself
+  caused the corruption.
+- The parent role ran afterward and passed all three full-array oracles. Its
+  cycles were 49,439,445 / 98,565,072 / 197,023,219 for 25 / 50 / 100 sweeps;
+  the scale gate passed. These parent-only cycles are not a paired result.
+  Candidate stdout was empty because it remained buffered when the process
+  faulted; candidate cycle rows are unavailable and rejected. The top-level
+  FireSim `*** PASSED ***` and return code 0 describe simulation completion,
+  not workload correctness. The adapter correctly rejects both the missing
+  progress sequence and nonzero guest status.
+- The exact candidate ELF passed its 100-sweep oracle on the prior worker-1
+  boot, while it failed here. This is inconsistent across observed runs; it
+  does not establish whether worker, image, process layout, ordering, or a
+  transient hardware condition explains the difference. Do not promote the
+  store-request0 coefficient or claim a speedup. Preserve the earlier valid
+  exploratory sample separately from this correctness failure.
+- Raw UART, result files, run log, and stage receipts were copied to private
+  scratch and verified. The evidence archive is
+  `scratch:s2102-scale-reverse-sample001-20261205/evidence.tar.gz`, SHA-256
+  `09f1ae703678d3675b7d6a848967c880eaf2a288f6e4fbb875da6e4c6f689ed1`; raw
+  UART SHA-256 is
+  `fc2cf7d3e01d68ef9b626efd135efe863ea67caa735e10515fd40ba3a4253e2f`.
+  Sanitized record:
+  [`s2102-scale-reverse-sample001-20261205.json`](hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample001-20261205.json).
+- Next: preserve the failure as a correctness gate, independently review the
+  main/checksum pointer state and exact candidate assembly, then continue CHIA
+  with this failed outcome included. Keep the next hardware diagnostic narrow:
+  distinguish a 100-sweep-only failure from state accumulated by the preceding
+  25/50 cases before considering another performance comparison. Do not use
+  the current parent-only cycle rows as candidate feedback.
+
+### Checkpoint: CHIA follow-up and worker-1 admission diagnosis (2026-12-05)
+
+- CHIA was rerun with a hash-bound packet containing the reverse-order
+  correctness failure, the earlier exact-binary passing sample, the previous
+  common-request proposal, and the local algebra audit. CHIA correctly
+  rejected coefficient tuning from the invalid pair and proposed a bounded
+  candidate-first **correctness** check on worker 1. Independent review accepts
+  that diagnostic only; one added cell will not isolate order, worker, image,
+  or intermittent effects. Proposal and review are preserved under
+  [`s2102-reverse-chia-followup-20261205`](hardware_review/characterization/s2102-reverse-chia-followup-20261205/).
+- The worker-1 formal preflight initially failed only because the exact
+  descriptor/README for its already completed s2102 scale sample001 was
+  missing from retention-only source checks. Pinned source revisions all
+  matched. Its plan, image receipt, descriptor receipt, and successful
+  full-array result bind that ID to the old consumed stage. Added only that
+  exact ID to the retention set, with a negative neighbor test; all 103
+  generic-C adapter tests pass. The old stage remains consumed and this change
+  does not authorize reuse.
+- A new strict worker-1 preflight using an isolated verifier package with that
+  exact source-status update passed at 21:27 UTC; worker 1 was idle, accepted
+  AGFI/driver matched, and free space was 46.36 GB. Worker 2's fresh
+  postflight remains idle with 15.09 GB. Neither worker has a new reservation.
+- Next: checkpoint the retention-only change, then prepare a fresh reverse
+  contract stage on worker 1 (candidate first) for the bounded correctness
+  discriminator CHIA proposed. Use only the same two manifest-bound ELFs and
+  fresh preflight. Preserve all stdout/UART/oracle records, and do not claim
+  timing or retry if candidate correctness fails. After this diagnostic,
+  continue independent TSVC and cost-model work; the s2102 coefficient remains
+  unpromoted pending repeatable correctness and held-out evidence.
+
