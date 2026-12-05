@@ -1,5 +1,45 @@
 # Saturn cost-model coordination
 
+### Latest checkpoint: portable TSVC s111 stopped by guest boot panic (Dec 5, 2026)
+
+- The standalone original portable-C `s111` stage was constructed from the
+  already verified bundle and accepted Linux base; no compiler, driver, FPGA,
+  bootbinary, or protected trigger rebuild occurred. The exact worker-2
+  FireMarshal rootfs (`555697b4…3dbb0512`) passed the generic image verifier,
+  and its worker copies matched the image receipt.
+- One guarded `runworkload` attempt was made on worker 2. It did **not** reach
+  the benchmark: UART reports an illegal-instruction fatal exception in
+  `do_raw_spin_unlock+0x88` at guest uptime 0.368 s. There is no
+  `TSVC_ORIGINAL_PROGRESS` marker and no target-cycle row. The standalone
+  scalar and GCC-autovectorized s111 binaries therefore have no target
+  correctness or performance result. The task is consumed; do not retry it.
+- The FireSim wrapper returned zero and printed simulator-level `PASSED` after
+  3,548,434,052 whole-boot cycles, while the independent guest-health watchdog
+  captured the kernel panic and raised `GuestFailure`. Treat this as a failed
+  guest attempt, not a benchmark result; neither the manager return code nor
+  FireSim simulator status is evidence of guest correctness.
+- Worker 2 postflight passed idle with the accepted AGFI, driver, SDK and shell
+  unchanged. Available space was 4,462,071,808 bytes. To recover headroom
+  before dispatch, three old 1-GiB top-level generic-C rootfs copies were
+  removed only after each worker hash matched its retained manager image and
+  the earlier cleanup manifest. The active s111 rootfs and all raw evidence
+  were preserved. Cleanup receipt:
+  `/home/ubuntu/cs262_compiler/saturn-spec-lane/private-stages/tsvc-original-s111-worker2-sample001/worker2-image-cleanup-s111-headroom.json`
+  (SHA-256 `ccc1996ee95c761dab6e488ac833dbe766c48b4d68485f9bc2a3b36441df499a`).
+- Raw run receipts and both UART streams were archived outside Git at
+  `/scratch/trazzaque/Corey/tsvc-original-s111-worker2-sample001-failure-20261205/raw/s111-failure-evidence-complete.tar.gz`
+  (SHA-256 `2760613d06b634cf5177da2cf6b562268ceb8be01cc19971d10ad4a147379cbd`).
+  The sanitized result record is
+  [`original-portable-s111-target-20261205.json`](hardware_review/tsvc-rvv-pilot/original-portable-s111-target-20261205.json).
+- This attempt does not distinguish original TSVC from TSVC-RVV because the
+  failure precedes user workload launch. The previous original portable s000
+  sample on worker 2 did reach and pass its full-array oracle, so ordinary C
+  TSVC can execute on this platform under at least one boot. Continue with
+  other standalone kernels using fresh stages; keep TSVC-RVV's selector and
+  per-kernel oracle issue as a separate investigation. Do not attribute either
+  observed platform panic to TSVC kernel selection without a workload-entry
+  trace.
+
 ### Latest checkpoint: original portable TSVC s111 is locally ready (Dec 4, 2026)
 
 - Completed a standalone extraction of original portable-C `s111`: one kernel
@@ -23,12 +63,8 @@
   exactly the fixed original s000 and s111 contracts. Progress-parser scoping
   was corrected and checked for both kernels. All 74 generic-C lane unittest
   cases pass. No worker was modified or dispatched in this local checkpoint.
-- **Next:** push the coherent code/contract/tests and refresh the manager's
-  isolated verifier. Then obtain fresh read-only worker admission and stage a
-  unique s111 sample only if the reviewed image-only path passes. Preserve
-  TSVC-RVV as the standardized benchmark until several matched-kernel target
-  results establish comparability; the s000 result alone does not attribute
-  previous suite failures to TSVC-RVV.
+- This local checkpoint was superseded by the failed target attempt above.
+  Preserve the QEMU/codegen results independently of the platform failure.
 
 ### Latest checkpoint: original portable TSVC s000 completed on worker 2 (Dec 4, 2026)
 

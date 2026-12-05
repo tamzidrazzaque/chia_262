@@ -1,0 +1,60 @@
+{
+  "schema": "saturn-original-portable-tsvc-target-attempt-v1",
+  "status": "invalid-preworkload-linux-panic",
+  "created_utc": "2026-12-05T00:56:17Z",
+  "workload": {
+    "kernel": "s111",
+    "workload_id": "tsvc-original-s111-v1",
+    "semantics_match_tsvc_rvv": true,
+    "len": 32000,
+    "outer_iterations": 20,
+    "source_bundle_manifest_sha256": "d70f82b1e27c4cc7d8df3b1238ae62269170ff1b8abbb165ceae067d45661bdb",
+    "scalar_elf_sha256": "87ac187d7a561b0097cf5bb29ab87ff678a86795537915d33403b547df5ea556",
+    "autovec_elf_sha256": "63b52755cc5c568a6a9fd5d7cc6df2fc641f3674d84118a1267dea09f176bf7c",
+    "saturn_elf_byte_identical_to_autovec": true
+  },
+  "platform": {
+    "worker_label": "worker2",
+    "worker_instance_id": "i-004583aa06559da95",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "plan_sha256": "c556b655eba9abc5b30fe1069e4551546c599a249105213351d03fcb26c05594",
+    "image_id": "50f57e52e6c356ef50169011014aaab7cb818a7fe0d7deaca4f975eacae8b041",
+    "rootfs_sha256": "555697b405fb5770df178cd7e0f12d8677680a8e4194b40098b4f0493dbb0512",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8"
+  },
+  "execution": {
+    "runworkload_started_sha256": "e98ec5761030a8334dbbc66379a0055715b5ca7c8e69efb427bc013537ee8c79",
+    "manager_completion_returncode": 0,
+    "watchdog_outcome": "GuestFailure: guest failed; archived UART and terminated its exact driver",
+    "fire_simulator_reported_pass": true,
+    "fire_sim_whole_boot_cycles": 3548434052,
+    "whole_boot_cycles_are_not_workload_timing": true,
+    "guest_uptime_at_panic_seconds": 0.368233,
+    "epc_symbol": "do_raw_spin_unlock+0x88",
+    "epc": "0xffffffff80060004",
+    "cause": "illegal instruction (2)",
+    "badaddr": "0x00000000000f0007",
+    "kernel_panic": "Fatal exception in interrupt",
+    "benchmark_progress_markers_present": false,
+    "target_cycle_rows": 0,
+    "correctness_status": "not-run",
+    "clean_guest_shutdown": false,
+    "worker_postflight_idle": true,
+    "postflight_free_bytes": 4462071808
+  },
+  "evidence": {
+    "private_archive": "/scratch/trazzaque/Corey/tsvc-original-s111-worker2-sample001-failure-20261205/raw/s111-failure-evidence-complete.tar.gz",
+    "private_archive_sha256": "2760613d06b634cf5177da2cf6b562268ceb8be01cc19971d10ad4a147379cbd",
+    "watchdog_uart_sha256": "5668dfb1b15aa517fd5e1d8a49d95fb2ce52c87c9dfb45d28a194da61f1d47cc",
+    "firesim_manager_log_sha256": "4caaf6395f38ee41128522a8a748d7b6cf08b778d2c2b3847a570a8cdc302445",
+    "host_task_log_sha256": "80e6f9d81799a090c7a2869435c80ef18560ecdde99eed313b9ddb9534e064e9",
+    "runworkload_completion_sha256": "c4950a6be5c27a94c251e964bd53439724cd4ede1d784828efcf50a421d2909d",
+    "postflight_sha256": "33f75193269433de904326d40bbf0102944271a83c80238c513a17fd5a40603e",
+    "cleanup_receipt_sha256": "ccc1996ee95c761dab6e488ac833dbe766c48b4d68485f9bc2a3b36441df499a"
+  },
+  "interpretation": "The process failed before the standalone kernel runner entered main. This attempt gives no evidence about the s111 source, scalar or vector correctness, or TSVC-RVV kernel selection. FireSim's simulator-level pass and manager returncode do not override the UART panic and missing guest progress markers.",
+  "retry_policy": "This exact stage was consumed; do not retry it. A different kernel requires a fresh uniquely staged sample and current admission."
+}

@@ -173,8 +173,8 @@ zero RVV instructions in scalar ELF
 ELF `63b52755cc5c568a6a9fd5d7cc6df2fc641f3674d84118a1267dea09f176bf7c`
 uses `vsetvli e32,m1`, `vlseg2e32.v`, `vfadd.vv`, and `vsse32.v` for the odd
 store pattern. QEMU cycle output is ignored. This is a useful, distinct
-compiler-generated decision from s000, but hardware execution is still
-pending and no speedup is claimed.
+compiler-generated decision from s000, but this kernel has not yet executed
+on target and no speedup is claimed.
 
 The exact fixed contract is
 [`tsvc-original-s111-v1.json`](../../microbench/generic_c_lane_v1/tsvc-original-s111-v1.json),
@@ -186,6 +186,46 @@ The source and QEMU transcript/build identities are captured in that manifest;
 the private bundle is under
 `/scratch/trazzaque/Corey/tsvc-original-s111-bundle-20261204/`.
 
+### s111 target attempt (Dec 5, 2026): invalid before workload entry
+
+The exact s111 bundle was staged as a fresh worker-2 sample and passed the
+locked-rootfs image verifier. Its base rootfs hash stayed
+`593aacae…b9c4ee5c`; the new task image hash is
+`555697b4…b4f0493dbb0512`, and the accepted bootbinary remained
+`dbdf30ca…39673eb8`. The accepted AGFI, driver, SDK and shell also matched
+their locks. No toolchain, base image, trigger helper, driver or FPGA rebuild
+was requested.
+
+One `runworkload` attempt started and FireSim later reported simulator-level
+`PASSED` after 3,548,434,052 whole-boot cycles. That is not a successful guest
+result: the UART records an illegal-instruction fatal exception in
+`do_raw_spin_unlock+0x88` at 0.368 seconds, with EPC `0xffffffff80060004`,
+`badaddr=0x00000000000f0007`, and `cause=2`. The watchdog captured the fatal
+UART and raised `GuestFailure`. There is no `TSVC_ORIGINAL_PROGRESS` marker,
+no user `main` entry, no full-array oracle, and no workload-cycle row. The
+manager adapter's zero return code only reflects the FireSim command exit;
+guest health and required progress markers take precedence. This is not an
+s111 correctness failure and does not distinguish portable TSVC from
+TSVC-RVV.
+
+Worker-2 postflight confirmed idle, no reservation, accepted hardware identity
+unchanged, and 4,462,071,808 free bytes. For headroom, three obsolete 1-GiB
+top-level guest images were removed only after exact SHA-256 matches against
+retained manager backups. The active s111 image and all raw evidence remained
+untouched. The private cleanup receipt is in the manager stage and has SHA-256
+`ccc1996e…1df499a`.
+
+The complete private evidence archive is
+`/scratch/trazzaque/Corey/tsvc-original-s111-worker2-sample001-failure-20261205/raw/s111-failure-evidence-complete.tar.gz`
+(SHA-256
+`2760613d06b634cf5177da2cf6b562268ceb8be01cc19971d10ad4a147379cbd`). It
+contains the watchdog and FireMarshal UARTs, manager/FireSim logs, start and
+completion receipts, plan, image receipt, preflight, verifier receipt, and
+space-cleanup receipt. The sanitized record is
+[`original-portable-s111-target-20261205.json`](original-portable-s111-target-20261205.json).
+This exact stage is consumed. Continue with a different kernel and a fresh
+stage; do not retry s111 under this identity.
+
 ## Reproduction and private artifacts
 
 - Fixed contract and source hashes:
@@ -193,5 +233,7 @@ the private bundle is under
 - Private archive and extraction: `/scratch/trazzaque/Corey/tsvc-original-download-20261204/`
 - Private ELF/QEMU build evidence: `/scratch/trazzaque/Corey/tsvc-original-s000-build-20261204/`
 - Private exact bundle: `/scratch/trazzaque/Corey/tsvc-original-s000-bundle-20261204/`
+- Private s111 panic archive:
+  `/scratch/trazzaque/Corey/tsvc-original-s111-worker2-sample001-failure-20261205/raw/s111-failure-evidence-complete.tar.gz`
 - Manager stage and receipts remain private; no raw UART or manager logs are
   committed.
