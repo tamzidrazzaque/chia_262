@@ -1,3 +1,42 @@
+### Checkpoint: standalone original portable TSVC s112 outcomes and postflight (Dec 5, 2026)
+
+- The second fresh s112 sample (worker 1) used the exact three-ELF bundle and a
+  new locked-rootfs stage. No compiler, driver, FPGA, bootbinary, base rootfs,
+  or trigger helper was rebuilt. FireMarshal setup and guarded dispatch
+  returned zero, but the watchdog found a Linux panic at guest uptime
+  0.765617 s before workload dispatch. UART reports “Fatal exception in
+  interrupt”, EPC `do_raw_spin_unlock+0x88/0x11e`, cause 2 and bad address
+  `0x00000000000f0007`. There is no runner marker, s112 entry, correctness
+  oracle, or target workload-cycle result. FireSim printed `PASSED` after
+  3,504,329,222 whole-boot cycles; those do not describe the benchmark.
+- Worker 1 passed fresh read-only postflight after the watchdog ended its exact
+  task. Worker 2 also passed fresh read-only postflight. Both retained the
+  accepted AGFI/driver/SDK/shell; free space was 5,915,398,144 bytes on worker
+  1 and 2,273,533,952 bytes on worker 2. Receipt hashes are in
+  `original-portable-s112-worker1-target-20261205.json`.
+- Worker-1 raw evidence is privately archived at
+  `/scratch/trazzaque/Corey/tsvc-original-s112-worker1-sample002-20261205-evidence.tar.gz`
+  (SHA-256 `c91b0b7dc3a9b259c7b1ba06dd6e2310ec8c6fde66f5e0d2c11802b778c99063`).
+  The sanitized record is
+  [`original-portable-s112-worker1-target-20261205.json`](hardware_review/tsvc-rvv-pilot/original-portable-s112-worker1-target-20261205.json).
+- Together with worker 2's s112 pre-workload panic, worker 2's successful
+  scalar/autovec s000 pilot, and worker 2's s111 pre-workload panic, this is
+  evidence of guest/Linux boot failure across different standalone portable-C
+  kernels, not evidence that s112 or TSVC-RVV caused it. Original portable C
+  is already a useful diagnostic path and avoids the TSVC-RVV explicit-RVV
+  scalar-baseline confound. It has not earned replacement of standardized
+  TSVC-RVV as the primary suite: current evidence is one successful kernel
+  sample, several pre-workload failures, and no matched TSVC-RVV target
+  baseline. Keep the investigations separate; never retry consumed s112
+  stages.
+- Current NFS home is full: 60 GB used, 411 MB free. `~/.codex/sessions`
+  accounts for about 15 GB; inspection found 221 subagent rollouts, of which
+  210 ended with an explicit `task_complete` event (about 13.9 GB raw). The
+  current main session was identified separately and excluded. A subagent
+  spawn failed to persist, consistent with storage pressure, but causation is
+  not proven. Do not remove historical session files until their exact
+  archive, hashes, and deletion list are verified. Scratch has 154 GB free.
+
 # Saturn cost-model coordination
 
 ### Checkpoint: s112 manager admission diagnosis (Dec 5, 2026)

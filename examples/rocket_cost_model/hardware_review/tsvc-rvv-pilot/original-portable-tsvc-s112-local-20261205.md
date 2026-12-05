@@ -57,25 +57,30 @@ three-ELF bundle is under
 is `30ce3bf4572a742573bd40209fc497a4e9e59f0038eb0623e2dd9536676a107f` and
 the generic-C bundle verifier accepted the exact members and hashes.
 
-The first s112 target attempt used a fresh sample and the accepted locked-rootfs
-path. FireSim infrasetup and the guarded run command both returned zero, but the
-independent guest watchdog captured a Linux panic at uptime 0.765617 s before
-the FireMarshal workload-dispatch marker. No generic-C runner entry, s112
-kernel marker, full-array target oracle, or workload-cycle row exists. The
-FireSim footer says `PASSED` after 3,504,329,222 whole-boot cycles; this is not
-benchmark correctness or s112 timing. Worker postflight confirmed idle on the
-accepted image/driver. The result is recorded in
-[`original-portable-s112-target-20261205.json`](original-portable-s112-target-20261205.json);
-raw private evidence is archived at
-`/scratch/trazzaque/Corey/tsvc-original-s112-run001-evidence-20261205.tar.gz`.
+Two fresh s112 target samples were attempted, one on each worker, using
+separate accepted-rootfs workload images and the same fixed ELF bundle. Both
+FireMarshal setup paths completed. Both attempts then panicked in Linux before
+the workload-dispatch marker. Worker 2 panicked at uptime 0.765617 s with
+“Fatal exception in interrupt”; worker 1 showed the same uptime and panic
+string, EPC `do_raw_spin_unlock+0x88/0x11e`, cause 2 and bad address
+`0x00000000000f0007`. Neither attempt reached the generic-C runner, s112 entry,
+target oracle, or workload-cycle measurement. Each FireSim wrapper returned
+zero and printed `PASSED` after 3,504,329,222 whole-boot cycles; these are
+simulator-level footer values, not workload correctness or performance.
+Both workers passed fresh read-only postflight afterward. Results are recorded
+in [`original-portable-s112-target-20261205.json`](original-portable-s112-target-20261205.json)
+and [`original-portable-s112-worker1-target-20261205.json`](original-portable-s112-worker1-target-20261205.json).
+Raw private evidence is preserved at
+`/scratch/trazzaque/Corey/tsvc-original-s112-run001-evidence-20261205.tar.gz`
+and `/scratch/trazzaque/Corey/tsvc-original-s112-worker1-sample002-20261205-evidence.tar.gz`.
 
-This pre-workload failure is evidence against the idea that the TSVC-RVV
-selector or its intrinsic reference functions are required to trigger the
-observed Linux boot instability. It does not establish that standalone
-portable TSVC is generally less reliable: the earlier s000 target sample
-passed, while s111 and s112 both failed in Linux before user workload entry.
-Continue target evaluation with a fresh stage, but do not retry this consumed
-s112 sample or count its whole-boot cycles as a result.
+This evidence shows that TSVC-RVV's selector or explicit intrinsic references
+are not required to trigger the observed Linux boot failure. It does not
+establish that standalone portable TSVC is generally more reliable: s000's
+true scalar and GCC auto-vectorized roles passed once on worker 2, while s111
+and both s112 samples failed in Linux before user workload entry. Treat the
+TSVC-RVV selector anomaly as a separate unresolved problem. Do not retry either
+consumed s112 stage or count whole-boot cycles as a result.
 
 ## Selector anomaly findings and limits
 
