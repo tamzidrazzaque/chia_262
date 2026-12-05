@@ -1,3 +1,42 @@
+### Checkpoint: portable TSVC batch v2 boot failure; workers released (2026-12-05 14:45 UTC)
+
+- The new ten-ELF original portable-C TSVC batch was staged and image-verified
+  on worker 1 using the exact accepted AGFI, driver, base rootfs and bootbinary.
+  FireMarshal requested only the named workload image; protected base-rootfs
+  hashes were identical before and after, and no compiler, trigger, driver or
+  FPGA artifact was rebuilt. The batch bundle manifest is
+  `12cbeceaf6eb3cb708e8532e61863cf52231111520e0896162bcd239825e92a7`.
+- One guarded `runworkload` attempt started. Linux panicked at 0.321403 seconds
+  uptime, while PID 51 (`mkdir`) was in `kobject_get+0x30/0x78`: `scause=2`,
+  `badaddr=0x60e20207`, `sstatus=0x0000000200000120` (VS Off). The runner main
+  entry and all TSVC role markers are absent. There are no correctness rows,
+  target-cycle rows, or usable benchmark observations. FireSim's task wrapper
+  returned zero after exact-job termination, but result collection reported
+  rsync exit 23 because the guest result directory was never created; this is
+  not a successful workload run.
+- The trapped word has load opcode `0x07`, consistent with a vector-memory
+  instruction while VS is Off. The dynamic predecessor and the reason the
+  kernel reached this instruction are unknown. Do not infer an RTL, compiler,
+  or TSVC-kernel cause from this attempt. The evidence is a further instance of
+  the pre-workload Linux illegal-instruction failure seen in other guests.
+- The reviewed `saturn_guest_health.stop_failed_guest` helper matched exactly
+  one driver for the stage, checked the accepted executable hash, preserved
+  UART before SIGTERM, and revalidated the PID. A fresh worker-1 postflight
+  passed idle with 57.3 GB free. Worker 2 also passed fresh read-only preflight
+  and is idle with 8.73 GB free. The earlier archive transfer has completed;
+  no manager `scp`, `rsync`, or archive process was present at the latest check.
+- Sanitized receipt:
+  [`original-portable-batch-v2-worker1-sample001-boot-failure-20261205.json`](hardware_review/tsvc-rvv-pilot/original-portable-batch-v2-worker1-sample001-boot-failure-20261205.json).
+  Raw UART, manager log, stage, and image evidence are archived privately on
+  scratch; the archive SHA-256 is recorded in that receipt. No raw artifacts
+  or private manager paths were committed.
+- Current research consequence: preserve this stage as consumed and do not
+  rerun it. The batch did not validate either TSVC variant on target. Local
+  kernel preparation, compiler-decision screening, CHIA structural proposals,
+  and the independent platform diagnosis remain active. A future cross-worker
+  attempt requires a fresh worker-2 stage and fresh admission; worker 2's
+  available space is a constraint to check before image transfer.
+
 ### Checkpoint: portable TSVC batch v2 locally validated (2026-12-05 14:06 UTC)
 
 - Added original portable-C s122 as a standalone kernel with scalar-only,

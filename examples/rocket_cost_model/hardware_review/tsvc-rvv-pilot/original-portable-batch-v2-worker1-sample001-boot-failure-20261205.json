@@ -1,0 +1,76 @@
+{
+  "schema": "saturn-original-portable-tsvc-batch-attempt-v1",
+  "workload_id": "tsvc-original-portable-batch-v2",
+  "outcome": "pre-workload-linux-kernel-panic",
+  "interpretation": "The guest panicked during Linux boot before the standalone TSVC runner or any benchmark role started. This attempt contains no correctness or timing result.",
+  "bundle": {
+    "manifest_sha256": "12cbeceaf6eb3cb708e8532e61863cf52231111520e0896162bcd239825e92a7",
+    "archive_sha256": "822fa7e47f8553d6f5db5545f9dc44cc45001f3756e54924006234b2cc06cedc",
+    "roles": 10,
+    "kernels": ["s000", "s111", "s112", "s122"],
+    "elf_sha256": {
+      "s000_scalar": "5cb3478ed3ac45047fa81fc938f76bb9dfcee9b4d75962c60dfa1eb73a513aee",
+      "s000_stock": "5212967bd96aad1f40dd79ee446ab02dbb9c4dcbfdf722d375a805d6e5adb6a0",
+      "s111_scalar": "87ac187d7a561b0097cf5bb29ab87ff678a86795537915d33403b547df5ea556",
+      "s111_stock": "63b52755cc5c568a6a9fd5d7cc6df2fc641f3674d84118a1267dea09f176bf7c",
+      "s112_scalar": "095edcedc2a237e3f68f0c940273b0a98f2c717280054152f81dfbf1838b37d2",
+      "s112_stock": "d0e5df4425ec80ba77f1988158fe95996a48eda200038015cba236b1b51aaac4",
+      "s112_saturn": "1eb5dcbd841f6230c4a53d1f77b9a1e85ee6926ec5b8062d230e3776ef4b08af",
+      "s122_scalar": "40582dc3dfc12f1901ef8b7d5b2c9b0fc8ca136db61a5c9f18fcd987a48fc209",
+      "s122_stock": "cd3ae1a6eaf8ab5de48a93af65c11977eb099a5ace82935c2535914ab0f118c4",
+      "s122_saturn": "1120e4035d09ce2a7f260a168a78985b75b27ebd9c9eafc3da63b8befb29d37f"
+    }
+  },
+  "stage": {
+    "sample": 1,
+    "worker": "worker1",
+    "image_id": "076c6e62b68c8af9e421caf754fdbb5317fce3bd59c0ca98d0d16a9a11cdb230",
+    "plan_sha256": "99511d96366c6796e871b9943c986840100e80ba456fff6cc14b35ba865f2bd4",
+    "rootfs_sha256": "2388bfa5dd365dc75dd784aa76341e564fe26a28262a9a910cdfa7170d73ad74",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "infrasetup_returncode": 0,
+    "run_started_receipt_sha256": "3f92c7706689ce53aea73953c25e8ad4a5ded289a677ee3c5abad5376965a985",
+    "run_completion_receipt_sha256": "bd6c438f112a1334a64750abc829bde0c684f8ab0f34a93fc365ee3c056b2050",
+    "manager_returncode": 0,
+    "result_collection": "rsync exit 23; expected guest result directory was absent",
+    "preflight_sha256": "ed4b388757db785b00cbcc54025f902b2248a25e991f55f33564df605f58da9f",
+    "postrun_preflight_sha256": "3b301cfca255129f03acd1368a7b6fc7e3b39f48ccd50dcaf5fef500a6289e1a"
+  },
+  "guest_failure": {
+    "uptime_seconds": 0.321403,
+    "process": "mkdir",
+    "pid": 51,
+    "exception": "illegal instruction",
+    "scause": "0x2",
+    "epc": "kobject_get+0x30/0x78",
+    "badaddr": "0x60e20207",
+    "sstatus": "0x0000000200000120",
+    "vs_state": "Off",
+    "runner_main_entered": false,
+    "role_begin_markers": 0,
+    "correctness_rows": 0,
+    "target_cycle_rows": 0,
+    "uart_sha256": "f7ae1de60d03b47e4975c0bfc1121e1add14d0a24a040b53a741285d71571b12",
+    "classification_limit": "The trapped word uses opcode 0x07 and the saved VS field is Off. This is consistent with an illegal vector-memory-class decode, but the dynamic predecessor and cause of the PC reaching this instruction are not captured. No RTL or compiler cause is established."
+  },
+  "cleanup": {
+    "method": "reviewed exact-job saturn_guest_health.stop_failed_guest helper; it matched one FireSim-f2 process, verified the accepted executable hash, archived UART, revalidated PID, then sent SIGTERM",
+    "failure_receipt_sha256": "40d943c36a3b43e111616f9770de7d4441b01dbe759819e4b11d4fac4494096d",
+    "worker_postflight_idle": true,
+    "postflight_free_bytes": 57317744640
+  },
+  "protected_platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "fire_sim_commit": "b7927ea504c501194eaec3e993c415f2270170f8",
+    "base_rootfs_pre_post_sha256": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c",
+    "protected_builds": "none"
+  },
+  "private_evidence": {
+    "archive_location": "restricted scratch outside Git; raw UART and manager logs were not committed",
+    "archive_sha256": "881463beae5e0886bc3ad3b15bbda13db86eee8a8fe04f52fe5cf19346cd2bdc",
+    "manager_run_log_sha256": "888a87cebadd073b0b4d49ca59e88c12c311fc58623200261424a32e8f0d5352",
+    "raw_data_remains_private": true
+  },
+  "performance_claim_allowed": false
+}
