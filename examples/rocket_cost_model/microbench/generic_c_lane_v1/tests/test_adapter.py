@@ -770,6 +770,79 @@ class GenericCLaneTests(unittest.TestCase):
                 text.replace(f"actual_fnv={output}", "actual_fnv=0000000000000000"),
                 manifest, selector="s2102")
 
+    def test_original_portable_s31111_manifest_and_stderr_progress_are_fixed(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s31111-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(manifest["dimensions"]["kernel"], "s31111")
+        self.assertEqual(set(manifest["variants"]), {"scalar", "stock"})
+        self.assertFalse(manifest["measurement"]["timing_valid_for_final_claim"])
+        source_root = (adapter.HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                       / "compiler_kernels_c/tsvc_original_s31111_v1")
+        support = (source_root / "support.c").read_text()
+        self.assertIn("progress_fd = STDERR_FILENO", support)
+        self.assertNotIn("open(", support)
+        runner = adapter._runner({"workload_id": manifest["workload_id"]})
+        self.assertIn("SATURN_ROLE_NAME=scalar exec ./program", runner)
+        self.assertIn("SATURN_ROLE_NAME=stock exec ./program", runner)
+        self.assertNotIn("SATURN_PROGRESS_DEVICE=", runner)
+        self.assertIn(") > /root/saturn-generic-c/result/variants/scalar.stdout\n", runner)
+        self.assertNotIn("/root/saturn-generic-c/result/variants/scalar.stderr", runner)
+
+    def test_original_portable_s31111_stdout_validates_scalar_reference(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s31111-v1")
+        valid = ("TSVC_ORIGINAL_RESULT|kernel=s31111|cycles=12345|"
+                 "actual=0x1.03be64p+2|expected=0x1.03be64p+2|"
+                 "input_fnv=c93af0ff5bce7db6|mismatches=0\n")
+        parsed = adapter.validate_cycle_stdout(valid, manifest, selector="s31111")
+        self.assertEqual(parsed["status"], "correct-exploratory-cycles")
+        self.assertFalse(parsed["timing_valid"])
+        invalid = (
+            valid.replace("cycles=12345", "cycles=0"),
+            valid.replace("actual=0x1.03be64p+2", "actual=nan"),
+            valid.replace("input_fnv=c93af0ff5bce7db6", "input_fnv=0000000000000000"),
+            valid.replace("mismatches=0", "mismatches=1"),
+            valid + valid,
+        )
+        for text in invalid:
+            with self.subTest(stdout=text):
+                self.assertRaises(ValueError, adapter.validate_cycle_stdout,
+                                  text, manifest, "s31111")
+
+    def test_original_portable_s31111_progress_sequence_is_bound_to_each_role(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s31111-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 1,
+                    "nonce": "s31111-progress", "progress_interval_seconds": 0}
+        lines = [f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=1|nonce=s31111-progress",
+                 "SATURN_GENERIC_C_PROBE_PASS|sha=" + "a" * 64]
+        for name, variant in manifest["variants"].items():
+            lines.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+            lines.extend(f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|kernel=s31111|phase={phase}"
+                         for phase in manifest["progress"]["per_role_phases"])
+            lines.append(f"SATURN_ROLE_END|{name}|status=0")
+        lines.append("SATURN_GENERIC_C_COLLECTION=0")
+        parsed = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertEqual(set(parsed["roles"]), set(manifest["variants"]))
+        self.assertEqual(len(parsed["roles"]["scalar"]["benchmark_progress"]), 6)
+        missing = lines.copy()
+        missing.remove("TSVC_ORIGINAL_PROGRESS|role=stock|kernel=s31111|phase=kernel-complete")
+        with self.assertRaisesRegex(ValueError, "reduction progress sequence"):
+            adapter.validate_guest_progress_markers("\n".join(missing), identity, manifest)
+
+    def test_original_portable_s31111_role_comparison_checks_all_oracles(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s31111-v1")
+        record = adapter.validate_cycle_stdout(
+            "TSVC_ORIGINAL_RESULT|kernel=s31111|cycles=12345|"
+            "actual=0x1.03be64p+2|expected=0x1.03be64p+2|"
+            "input_fnv=c93af0ff5bce7db6|mismatches=0\n", manifest, "s31111")
+        results = {name: dict(record) for name in manifest["variants"]}
+        group = adapter._validate_tsvc_original_reduction_roles(manifest, results)
+        self.assertEqual(group["roles"], ["scalar", "stock"])
+        changed = dict(results)
+        changed["stock"] = dict(record, actual_value=0.0)
+        with self.assertRaisesRegex(ValueError, "fixed oracle"):
+            adapter._validate_tsvc_original_reduction_roles(manifest, changed)
+
+
     def test_original_portable_tsvc_batch_is_fixed_and_validates_each_kernel_role(self):
         manifest = adapter.fixed_manifest("tsvc-original-portable-batch-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

@@ -1,0 +1,165 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-original-s31111-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "capture_date": "2022-10-06",
+    "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "upstream_s31111_function_sha256": "f74fdcf9d601f0bf2ce0dcb6384a82e3d733b6802de703b24410db4999e0e42a",
+    "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_files": {
+      "kernel": "kernel_s31111.c",
+      "support": "support.c",
+      "driver": "driver.c",
+      "dummy": "dummy.c",
+      "common": "common.h",
+      "license": "LICENSE.txt",
+      "build": "build_roles.sh"
+    },
+    "source_sha256": {
+      "kernel": "7c485c42c66ed4d487eb4fb1b51bd3deed881f8d265b2312fd0b11006ec2d3b7",
+      "support": "3312eea1e8b1b4a8a816c9e815761f377b85dfeb27c836262676d0d6c6fb8742",
+      "driver": "90f2a444dfc4c2618ccbfafe30436be215e6a83288b27fc2568cbef741e896d8",
+      "dummy": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "common": "ad8e078ddfd0f89ada82da1f335beebb9c0461001e8e3de6f221b9d4473d002e",
+      "license": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "build": "f2a138004850c3e4ff75bc36d193024a013b21a49dbc9e7dee1c9d0677ddce5c"
+    },
+    "harness_changes": [
+      "Extract only the original portable test(A) and s31111 call sequence; no suite selector, unrelated kernels, or explicit RVV references.",
+      "Retain original s311 initialization a[i]=1/(i+1), 8 adjacent four-value calls, and 2000*ntimes outer iterations with ntimes=10.",
+      "Use direct inherited stderr progress and fence-ordered rdcycle boundaries; check input hash and compare final scalar result with an independent reference outside timing.",
+      "This bounded single-kernel diagnostic is not a standardized full-suite result."
+    ]
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 custom Saturn build",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_kernel_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "support_objects": "Same non-vectorized support/driver/dummy objects; role-specific flags apply only to the kernel TU.",
+    "role_flags": {
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "stock": [
+        "-mtune=rocket"
+      ]
+    }
+  },
+  "dimensions": {
+    "kernel": "s31111",
+    "element_type": "float32",
+    "input_length": 32000,
+    "active_input_elements": 32,
+    "iterations": 10,
+    "outer_loop_count": 20000,
+    "fresh_process_per_role": true
+  },
+  "measurement": {
+    "protocol": "bounded original portable TSVC s31111 exploratory rdcycle",
+    "counter": "rdcycle",
+    "cycle_boundary": "fence iorw,iorw before both cycle reads; scalar oracle after stop",
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "note": "QEMU user-mode validation unavailable locally; target correctness must pass before interpreting any cycles."
+  },
+  "correctness": {
+    "expected_exit_status": 0,
+    "input_fnv1a64": "c93af0ff5bce7db6",
+    "reference_result_hex": "0x1.03be64p+2",
+    "relative_tolerance": 1e-05,
+    "oracle": "Check finite output against independent scalar sum of the first 32 initialized values; verify full 32000-element input hash.",
+    "checksum_is_not_oracle": true
+  },
+  "progress": {
+    "device": "inherited-stderr",
+    "per_role_phases": [
+      "main-entry",
+      "init-complete",
+      "kernel-start",
+      "kernel-complete",
+      "oracle-pass",
+      "main-complete"
+    ],
+    "extra_or_missing_markers_fail": true
+  },
+  "qemu_validation": {
+    "available": false,
+    "performance_data": false,
+    "status": "not-run",
+    "reason": "No qemu-riscv64 user emulator is installed in the research-host or manager PATH."
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar/program",
+      "elf_sha256": "44f711312afceed07bd9b5c9e46f2823ee50a7fa361ba62bb2a3feca9b8c40e7",
+      "role": "scalar",
+      "selector": "s31111"
+    },
+    "stock": {
+      "path": "programs/stock/program",
+      "elf_sha256": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a",
+      "role": "stock",
+      "selector": "s31111"
+    }
+  },
+  "runner_contract": {
+    "fresh_process_per_variant": true,
+    "commands": {
+      "scalar": [],
+      "stock": []
+    },
+    "execution_order": [
+      "scalar",
+      "stock"
+    ],
+    "clean_shutdown_required": true
+  },
+  "codegen": {
+    "scalar": {
+      "rvv_instructions_in_kernel_function": false,
+      "elf_sha256": "44f711312afceed07bd9b5c9e46f2823ee50a7fa361ba62bb2a3feca9b8c40e7"
+    },
+    "stock": {
+      "rvv_instructions_in_kernel_function": true,
+      "key_instructions": [
+        "vle32.v",
+        "vfadd.vv",
+        "vfredusum.vs",
+        "vfmv.f.s"
+      ],
+      "elf_sha256": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a"
+    }
+  },
+  "codegen_aliases": {
+    "saturn-refv256d128": "stock"
+  },
+  "comparison_policy": {
+    "roles": [
+      "scalar",
+      "stock"
+    ],
+    "stock_vs_scalar_is_primary": true,
+    "aggregate_across_kernels_allowed": false,
+    "note": "Saturn-tuned ELF is byte-identical to stock and omitted as a duplicate. Host correctness only; exact RISC-V role oracles remain pending."
+  }
+}

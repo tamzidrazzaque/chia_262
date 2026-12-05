@@ -4936,3 +4936,56 @@ guard or substitute artifacts.
   those agents. The exact 210-file completed-session archive is verified, but
   its source files remain pending the user's explicit deletion approval. Home
   remains full; raw experimental evidence and builds stay on scratch.
+
+#### Standalone original portable s2102/s31111 continuation (2026-12-05)
+
+- The worker-2 seven-ELF original-C batch result is already preserved; this
+  continuation did not retry or alter it. The earlier worker-1 status 126 is
+  still not fully attributed: its captured record lacks the open return value
+  and errno, so open failure is plausible but ELF `exec` failure was not
+  formally excluded. The seven-ELF worker-2 run demonstrated that the same
+  batch contract can enter all seven programs, pass their full-array oracles,
+  and shut down cleanly on that run. Treat the batch as correctness/execution
+  evidence only; one sample/role does not establish timing validity or reliable
+  cross-worker behavior.
+- The s31111 adapter contract is now wired end-to-end locally: manifest and
+  source hashes, scalar-result output parsing against a fixed independent
+  reference and input FNV, exact role-bound main/init/kernel/oracle/shutdown
+  marker ordering, inherited-stderr progress to guest UART while the role is
+  running, and per-role oracle comparison.
+  Its support function assigns `STDERR_FILENO` directly and returns success;
+  it does not open `/dev/console` or another progress path. The generated
+  runner sets only the role name for this contract, redirects benchmark stdout
+  to its result file, leaves stderr inherited for live UART progress, and
+  passes `sh -n`.
+- Private s31111 bundle: `/scratch/trazzaque/Corey/tsvc-original-s31111-bundle-v1-20261205/`.
+  Manifest SHA-256 `c42d4d2edb7088cc04e583ac816a65baf5b669b26953790896868820f133588a`;
+  scalar ELF SHA-256 `44f711312afceed07bd9b5c9e46f2823ee50a7fa361ba62bb2a3feca9b8c40e7`;
+  stock ELF SHA-256 `5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a`.
+  Adapter `verify_bundle()` accepts the exact files and static RISC-V ELFs.
+  Stock and Saturn ELFs are byte-identical; roles are scalar-only and stock
+  auto-vectorized. This is a fixed bounded extraction, not standardized TSVC.
+- Local validation: all 85 generic-C lane tests pass; `git diff --check`, fixed
+  manifest/source hashes, bundle intake, and runner shell syntax pass. Earlier
+  host-only s31111 oracle testing passed. No RISC-V/QEMU result or new target
+  run exists for s31111. The local s2102/s31111 screen remains in
+  `hardware_review/tsvc-rvv-pilot/original-portable-s2102-s31111-local-screen-20261205.json`.
+- Current manager read at 2026-12-05 05:11 UTC found an active SSH archive
+  transfer of two worker image files and no direct FireSim/marshal/QEMU task
+  process. It did not perform a fresh formal worker preflight; last recorded
+  postflight says worker 2 idle, while worker 1 admission remains blocked by
+  source-pin/status mismatch. Do not dispatch or infer fresh availability while
+  the archive copy is active. Remote Ray services are resident, so process-list
+  absence alone is not a worker-admission receipt.
+- Delegation retry also failed to persist an agent relationship. The already
+  completed platform-failure and TSVC-batch agents independently report their
+  execution host unavailable; they changed nothing. Continue local screening
+  and contract validation without duplicating those investigations. Home
+  remains full; scratch has room for builds and private bundles.
+- Next: once the archive transfer finishes, obtain fresh per-worker read-only
+  admission receipts. If worker 2 passes and the exact s31111 stage is admitted
+  without rebuilding protected artifacts, run a bounded correctness-only
+  pilot before considering its cycle output. Otherwise add the new fixed roles
+  to a future multi-kernel bundle, with independent semantics and no timing
+  claims until the measurement gate passes. Continue local screening of other
+  original portable kernels meanwhile.

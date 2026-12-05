@@ -1443,3 +1443,12 @@ and image verification pass, run one paired scalar/stock pilot. Continue
 TSVC-RVV debugging independently; adopt original portable TSVC as the primary
 suite only if hardware execution demonstrates a reliable path and broader
 kernel coverage preserves comparable semantics, flags, and inputs.
+
+For standalone original-C diagnostics, progress reporting must use the
+benchmark process's inherited stderr (or another channel proven not to fail
+benchmark startup); it must never gate `main()` on opening `/dev/console` or a
+per-process device path. Keep scalar-only roles free of explicit RVV reference
+intrinsics, use the same original kernel body and initialization for compiler
+variants, and perform the independent full-array/scalar oracle outside the
+timed region. These extracted-kernel results are diagnostic coverage, not a
+standardized full-suite result.

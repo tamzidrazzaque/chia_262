@@ -60,6 +60,7 @@ MANIFEST_PATHS = {
     "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
     "tsvc-original-s112-v1": HERE / "tsvc-original-s112-v1.json",
     "tsvc-original-s2102-v1": HERE / "tsvc-original-s2102-v1.json",
+    "tsvc-original-s31111-v1": HERE / "tsvc-original-s31111-v1.json",
     "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
     "tsvc2-portable-s000-v1": HERE / "tsvc2-portable-s000-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
@@ -71,6 +72,7 @@ MANIFEST_PATHS = {
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
     "tsvc-original-s112-v1", "tsvc-original-s2102-v1"}
+ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS = {"tsvc-original-s31111-v1"}
 ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {"tsvc-original-portable-batch-v1"}
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
@@ -266,6 +268,17 @@ def verify_bundle(bundle: Path) -> dict:
             if (not source.is_file()
                     or sha256(source) != manifest["source"]["source_sha256"][field]):
                 raise ValueError("original TSVC source differs from fixed contract: " + filename)
+    if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
+        kernel = manifest["dimensions"]["kernel"]
+        source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                       / f"compiler_kernels_c/tsvc_original_{kernel}_v1")
+        for field, filename in manifest["source"]["source_files"].items():
+            source = source_root / filename
+            _reject_symlink_components(source)
+            if (not source.is_file()
+                    or sha256(source) != manifest["source"]["source_sha256"][field]):
+                raise ValueError("original TSVC reduction source differs from fixed contract: "
+                                 + filename)
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
         for kernel, contract in manifest["source"]["source_contracts"].items():
             original = fixed_manifest(f"tsvc-original-{kernel}-v1")
@@ -631,6 +644,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         return _validate_tsvc2_portable_s000_stdout(text, manifest, selector)
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
         return _validate_tsvc_original_stdout(text, manifest, selector)
+    if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
+        return _validate_tsvc_original_reduction_stdout(text, manifest, selector)
     if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
                                     "tsvc-s31111-cycle-v1", "tracerv-transport-smoke-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
@@ -1199,6 +1214,65 @@ def _validate_tsvc_original_stdout(text: str, manifest: dict,
             "mismatches": mismatch_count, "rows": [], "row_count": 0}
 
 
+def _validate_tsvc_original_reduction_stdout(text: str, manifest: dict,
+                                             selector: str | None = None) -> dict:
+    """Validate the original s31111 scalar-result oracle without requiring bit identity."""
+    kernel = manifest["dimensions"]["kernel"]
+    if selector != kernel:
+        raise ValueError("original TSVC reduction selector differs from fixed kernel")
+    lines = text.splitlines()
+    if len(lines) != 1:
+        raise ValueError("original TSVC reduction stdout must contain one result record")
+    match = re.fullmatch(
+        rf"TSVC_ORIGINAL_RESULT\|kernel={re.escape(kernel)}\|cycles=([1-9][0-9]*)"
+        r"\|actual=([-+]?0x[0-9a-f]+(?:\.[0-9a-f]*)?p[-+]?[0-9]+)"
+        r"\|expected=([-+]?0x[0-9a-f]+(?:\.[0-9a-f]*)?p[-+]?[0-9]+)"
+        r"\|input_fnv=([0-9a-f]{16})\|mismatches=([0-9]+)", lines[0])
+    if not match:
+        raise ValueError("original TSVC reduction result record is malformed")
+    try:
+        actual, emitted_expected = float.fromhex(match.group(2)), float.fromhex(match.group(3))
+        reference = float.fromhex(manifest["correctness"]["reference_result_hex"])
+    except (TypeError, ValueError) as exc:
+        raise ValueError("original TSVC reduction result is not a valid hex float") from exc
+    tolerance = manifest["correctness"]["relative_tolerance"]
+    input_hash = match.group(4)
+    if (not math.isfinite(actual) or not math.isfinite(emitted_expected)
+            or input_hash != manifest["correctness"]["input_fnv1a64"]
+            or int(match.group(5)) != 0
+            or not math.isclose(emitted_expected, reference, rel_tol=tolerance, abs_tol=tolerance)
+            or not math.isclose(actual, reference, rel_tol=tolerance, abs_tol=tolerance)):
+        raise ValueError("original TSVC reduction oracle failed")
+    return {"status": "correct-exploratory-cycles", "selector": kernel,
+            "cycles": int(match.group(1)), "timing_valid": False,
+            "hardware_cycle_semantics_verified": False,
+            "actual_value": actual, "expected_value": emitted_expected,
+            "reference_value": reference, "input_fnv1a64": input_hash,
+            "mismatches": 0, "rows": [], "row_count": 0}
+
+
+def _validate_tsvc_original_reduction_roles(manifest: dict, results: dict) -> dict:
+    """Require every fixed reduction role to match the same input and scalar oracle."""
+    reference = float.fromhex(manifest["correctness"]["reference_result_hex"])
+    tolerance = manifest["correctness"]["relative_tolerance"]
+    if (set(results) != set(manifest["variants"])
+            or len({record["input_fnv1a64"] for record in results.values()}) != 1
+            or {record["input_fnv1a64"] for record in results.values()}
+            != {manifest["correctness"]["input_fnv1a64"]}
+            or not all(math.isclose(record["actual_value"], reference,
+                                    rel_tol=tolerance, abs_tol=tolerance)
+                       and math.isclose(record["reference_value"], reference,
+                                        rel_tol=tolerance, abs_tol=tolerance)
+                       for record in results.values())):
+        raise ValueError("original TSVC reduction roles disagree with fixed oracle")
+    return {
+        "status": "correct-exploratory-cycles",
+        "roles": list(results),
+        "timing_valid": False,
+        "note": "One target invocation per role; scalar reduction tolerance validated, but cycle semantics and repeatability are not validated.",
+    }
+
+
 def _validate_tsvc_original_batch_stdout(text: str, manifest: dict,
                                          selector: str | None = None) -> dict:
     """Validate one standalone original-C kernel/role in the fixed batch."""
@@ -1662,6 +1736,10 @@ def _runner(identity: dict) -> str:
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
             role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
                         "SATURN_PROGRESS_DEVICE=/proc/self/fd/2 ")
+        if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
+            # This runner's support code writes directly to inherited stderr;
+            # it must not need to open a guest device or procfs path.
+            role_env = f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
             role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
                         "SATURN_PROGRESS_DEVICE=/proc/self/fd/2 ")
@@ -1676,8 +1754,9 @@ def _runner(identity: dict) -> str:
             ]
         invocation = (f"(cd {shlex.quote(work)} && {role_env}exec ./program"
                       + (" " + " ".join(shlex.quote(arg) for arg in argv) if argv else "")
-                      + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')}"
-                      + f" 2> {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}")
+                      + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')}")
+        if manifest["workload_id"] not in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
+            invocation += (f" 2> {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}")
         if progress_interval:
             # Diagnostic-only monitor. It runs the exact role ELF, but a
             # second guest process consumes CPU, so these stages cannot be
@@ -2356,6 +2435,18 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                 benchmark_progress.append({"phase": phase,
                                            "status": "entered" if phase == "main-entry" else "complete"})
                 index += 1
+        if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
+            kernel = manifest["dimensions"]["kernel"]
+            phases = ("main-entry", "init-complete", "kernel-start",
+                      "kernel-complete", "oracle-pass", "main-complete")
+            for phase in phases:
+                expected = (f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|"
+                            f"kernel={kernel}|phase={phase}")
+                if index >= len(markers) or markers[index] != expected:
+                    raise ValueError("original TSVC reduction progress sequence differs from contract")
+                benchmark_progress.append({"phase": phase,
+                                           "status": "entered" if phase == "main-entry" else "complete"})
+                index += 1
         if manifest["workload_id"] == "s114-sequence-isolation-v1":
             expected_cases = manifest["correctness"]["case_names"]
             if index >= len(markers) or markers[index] != (
@@ -2520,6 +2611,9 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         elif manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
             results[name] = _validate_tsvc_original_batch_stdout(
                 stdout, manifest, selector=name)
+        elif manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
+            results[name] = _validate_tsvc_original_reduction_stdout(
+                stdout, manifest, selector=variant.get("selector"))
         else:
             results[name] = validate_cycle_stdout(stdout, manifest,
                                                   selector=variant.get("selector"))
@@ -2575,6 +2669,9 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             "timing_valid": False,
             "note": "One sample per role; cycle semantics and repeatability are not validated.",
         }
+    if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
+        kernel = manifest["dimensions"]["kernel"]
+        comparison_groups[kernel] = _validate_tsvc_original_reduction_roles(manifest, results)
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
         if set(results) != set(manifest["variants"]):
             raise ValueError("portable TSVC batch is missing a fixed kernel/role executable")
