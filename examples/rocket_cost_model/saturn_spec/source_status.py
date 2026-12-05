@@ -152,6 +152,16 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # correctness/cycle pilot; retain only its exact descriptor and README for
     # strict source-status checks. The stage is consumed and never retryable.
     "saturn-generic-c-b9fcc7f23efb963da530cb77",
+    # Original portable TSVC v2 worker1 sample001 panicked during Linux init
+    # before runner_main or any benchmark role. The exact attempt and private
+    # evidence are recorded in original-portable-batch-v2-worker1-sample001-
+    # boot-failure-20261205.json; retain only its descriptor/README for source
+    # audits, never as permission to reuse or retry the stage.
+    "saturn-generic-c-076c6e62b68c8af9e421caf7",
+    # Original portable TSVC v2 worker2 sample002 also panicked before runner
+    # entry. Its failure receipt is original-portable-batch-v2-worker2-
+    # sample002-boot-failure-20261205.json. Source-status retention only.
+    "saturn-generic-c-6d5d7f9d471c43ed4fa1bfd3",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

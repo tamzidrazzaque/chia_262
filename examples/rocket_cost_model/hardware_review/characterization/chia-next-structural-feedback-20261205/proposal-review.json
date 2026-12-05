@@ -1,0 +1,40 @@
+{
+  "schema": "saturn-structural-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261205t152034z-c9a0f8f0",
+  "proposal_sha256": "92cd1692dd25ffb63012d3f7914abb5bd1d27875c2b89b82aa7f0ef4bd230426",
+  "reviewed_at_utc": "2026-12-05T15:24:00Z",
+  "review_status": "not-implementable-as-written; useful structural hypothesis identified",
+  "reviewer": "coordinator, GCC reachability/source audit",
+  "findings": [
+    {
+      "result": "Parameter name is not an existing GCC parameter. The actual option is riscv-saturn-direct-strided-request-cost, default 1, shared by both memory directions."
+    },
+    {
+      "result": "Pinned gcc/config/riscv/riscv.cc around 12602-12609 maps both vector_strided_request_load and vector_strided_request_store through the same param_riscv_saturn_direct_strided_request_cost; the record types are distinct but their coefficient is shared."
+    },
+    {
+      "result": "Pinned gcc/tree-vect-stmts.cc around 9507 and 11657 emits distinct store and load request records. This makes a separated store-request coefficient structurally reachable without changing vectorizer ISA semantics."
+    },
+    {
+      "result": "The proposed numeric intervention therefore actually requires adding a new GCC parameter and changing the cost consumer. It cannot be represented or tested by passing the proposed vector_strided_request_store name as a current --param."
+    }
+  ],
+  "preserved_signal": "A store-only separation is a plausible narrow structural experiment: current request=1 to store-request=0 would change only vector_strided_request_store; load and indexed costs remain unchanged. The evidence is one correct s2102 target sample with large exploratory benefit, but no scale gate/repeat, so no adoption claim.",
+  "required_next_step": "Ask CHIA to revise the proposal as a structural introduction of a separate store-request coefficient (defaults equal to the existing shared request coefficient), then locally compile and trace the option, verify s2102 vs load/indexed negative controls, and run correctness before any hardware dispatch.",
+  "limits": [
+    "The two latest portable TSVC v2 runs panicked before role entry and provide no compiler performance data.",
+    "s2102 is one ordered sample; rdcycle semantics and repeated independent-boot behavior are not certified.",
+    "The store-specific request coefficient must not be conflated with direct-strided entry or per-vector-body issue costs."
+  ],
+  "source_bindings": {
+    "s2102_result": {
+      "path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/original-portable-s2102-target-pilot-20261205.json",
+      "sha256": "d287d8c894687b2e14926cf879c6db21c73a9e6a3abd0cd7e9488016b737d497"
+    },
+    "GCC_source_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "prior_evidence_packet": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/evidence.json",
+      "sha256": "5f476f99a310a57efa134ed94ac0260a8fc7e68f72b867623e117d9a0be27b0c"
+    }
+  }
+}

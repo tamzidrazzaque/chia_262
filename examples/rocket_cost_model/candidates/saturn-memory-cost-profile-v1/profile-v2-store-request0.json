@@ -1,0 +1,12 @@
+{
+  "schema": "saturn-gcc-memory-cost-profile-v2",
+  "profile_id": "direct-strided-store-request0",
+  "target_tune": "saturn-refv256d128",
+  "coefficients": {
+    "indexed_setup_per_vector_op": 1,
+    "direct_strided_issue": 0,
+    "direct_strided_request": 1,
+    "direct_strided_entry": 0,
+    "direct_strided_store_request": 0
+  }
+}

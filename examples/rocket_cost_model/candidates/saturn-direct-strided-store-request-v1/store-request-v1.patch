@@ -1,0 +1,14 @@
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1260,2 +1260,6 @@
++-param=riscv-saturn-direct-strided-store-request-cost=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_store_request_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Cost multiplier per estimated Saturn direct-strided store request, in GCC cost units.
++
+ -param=riscv-saturn-direct-strided-entry-cost=
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_entry_cost) Init(0) IntegerRange(0, 64) Param Optimization
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -12608 +12608 @@
+-	      ? param_riscv_saturn_direct_strided_request_cost
++	      ? param_riscv_saturn_direct_strided_store_request_cost

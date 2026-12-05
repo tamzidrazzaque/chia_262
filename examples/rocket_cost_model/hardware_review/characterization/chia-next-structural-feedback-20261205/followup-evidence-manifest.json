@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/saturn-proposal-20261205t152034z-c9a0f8f0.json",
+      "sha256": "92cd1692dd25ffb63012d3f7914abb5bd1d27875c2b89b82aa7f0ef4bd230426",
+      "kind": "prior-proposal",
+      "observation": "CHIA proposed a store-only direct-strided request coefficient, but used a name that is a cost-record enum rather than an existing GCC parameter.",
+      "uncertainty": "The candidate cannot be tested as a numeric-only change until a new parameter/cost-consumer representation exists."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/proposal-review.json",
+      "sha256": "75ce5ff7327c6b79c641e065d2a760248d47faddc7b3afb9246ce47e11f44fdc",
+      "kind": "gcc-source",
+      "observation": "Pinned GCC source audit shows load and store request records are separate, but both multiply by the same direct-strided request parameter.",
+      "uncertainty": "A store-specific split is reachable but requires a structural GCC change; s2102 timing remains one-sample exploratory evidence."
+    }
+  ]
+}

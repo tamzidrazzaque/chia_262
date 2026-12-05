@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/evidence.json",
+      "sha256": "5f476f99a310a57efa134ed94ac0260a8fc7e68f72b867623e117d9a0be27b0c",
+      "kind": "cost-model",
+      "observation": "Integrated packet of completed TSVC and custom-kernel measurements, GCC decision behavior, prior CHIA feedback, and latest boot-only exclusions.",
+      "uncertainty": "Target cycle evidence remains exploratory and latest batch boots did not reach workload execution."
+    }
+  ]
+}

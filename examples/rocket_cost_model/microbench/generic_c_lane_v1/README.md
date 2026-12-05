@@ -21,6 +21,16 @@ identities are hash-bound in each fixed manifest. QEMU is only a
 correctness/codegen check. These bounded extractions are not standardized
 full-suite results and do not by themselves explain TSVC-RVV failures.
 
+The `tsvc-original-s2102-store-split-v1` contract is a separate matched
+parent/store-request-zero experiment using the isolated portable s2102 source.
+It binds the current compiler build, the new store-only cost parameter patch,
+both profile files and both exact ELFs. The parent uses the new parameter's
+default value of 1; its ELF was byte-identical to the previous compiler build
+under the same inputs. Store-request=0 changes the GCC trace from body cost 9
+at VF 8 (rejected) to 1 (selected) and emits `vsse32.v` for the 1024-byte
+stride. Both roles pass the full-array QEMU oracle. QEMU cycles are discarded;
+the two-role target pilot remains exploratory until repeated and scale-checked.
+
 The fixed single-role `tracerv-transport-smoke-v1` contract checks a known retired-PC path through explicit compressed instructions, taken/not-taken branches and a return PC. It alone enables the stage-local TracerV test-output plusarg. Its raw trace is captured under the existing worker lease, hash-bound, and validated against fixed beat framing and ELF-derived symbol/opcode evidence. It is a collector transport check, not performance data or fetch/redirect diagnosis. See [`TRACERV_TRANSPORT_SMOKE.md`](../TRACERV_TRANSPORT_SMOKE.md).
 
 The `direct-strided-boundary-v1` contract is a short C comparison of 1024-byte direct stores and 176-byte load/add/store operations at N=8/16/32. It exists to create distinct GCC vectorization decisions while retaining a small, correctness-checkable batch. Local QEMU validation passed at VLEN=128 and VLEN=256; QEMU cycles are ignored. A sanitized codegen record is in [`direct-strided-boundary-v1-local-codegen-20261203.json`](../../hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json). Its first FireSim pilot completed correctly on worker1 with all five unique ELF roles and 30 rows per role; worker2 panicked before guest-runner entry and yielded no workload data. The result is one valid hot-cache boot with uncertified `rdcycle` semantics, not a performance claim. See [`direct-strided-boundary-v1-hardware-results-20261203.json`](../../hardware_review/characterization/direct-strided-boundary-v1-hardware-results-20261203.json).

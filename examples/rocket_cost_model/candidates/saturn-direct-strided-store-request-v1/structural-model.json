@@ -1,0 +1,110 @@
+{
+  "schema": "saturn-gcc-structural-patch-v1",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "model_id": "saturn-direct-strided-store-request-v1",
+  "model_version": 1,
+  "parent_model": "saturn-memory-cost-profile-v1",
+  "target_tune": "saturn-refv256d128",
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7"
+  },
+  "rationale": "CHIA follow-up discovered that GCC already emits distinct vector_strided_request_load and vector_strided_request_store records, but the Saturn target maps both to one direct-strided request parameter. This candidate gives the store record an independent parameter while preserving the old shared value as the default for parent parity.",
+  "hardware_hypothesis": "A narrow direct-strided store-request sensitivity may change profitability for s2102, where request=0 previously selected a correct vsse32.v path and had a large one-sample exploratory cycle advantage. That result has no scale gate or independent-boot replication and is not grounds for a performance claim. The structural split is an experiment, not a claim that store requests are universally cheaper.",
+  "cost_semantics": {
+    "existing_load_parameter": {
+      "name": "riscv-saturn-direct-strided-request-cost",
+      "default": 1,
+      "record": "vector_strided_request_load",
+      "formula": "parameter * scalar_load_cost"
+    },
+    "new_store_parameter": {
+      "name": "riscv-saturn-direct-strided-store-request-cost",
+      "default": 1,
+      "record": "vector_strided_request_store",
+      "formula": "parameter * scalar_store_cost"
+    },
+    "unchanged_terms": [
+      "direct-strided entry costs",
+      "direct-strided issue costs",
+      "indexed setup and request costs",
+      "ordinary Rocket fallback costs"
+    ]
+  },
+  "scope": "The new coefficient is used only under the existing Saturn native gather/scatter costing gate and only for the vector_strided_request_store record. It does not alter ISA legality, vector length semantics, loop VF, or operation lowering directly.",
+  "patch": {
+    "path": "store-request-v1.patch",
+    "sha256": "4b86d75aba5a470704ec0922cf99cd782cde8d302cb6315c19f492c8d2015e01"
+  },
+  "chia_proposal": {
+    "path": "../../hardware_review/characterization/chia-next-structural-feedback-20261205/saturn-proposal-20261205t152447z-208fcce2.json",
+    "sha256": "3eb8c0a12bad9a3f52609277220865bfc7e6c76489e6a2753842c26c2b313069"
+  },
+  "predicted_codegen_change": "At the store-request sensitivity value 0, only the direct-strided store request contribution is removed. The s2102 probe is predicted to cross into the vector-store candidate with vsse32.v. Load and indexed-memory negative controls and entry/issue terms should remain unchanged.",
+  "falsification_conditions": [
+    "At default store request 1, the generated costs or code differ from the existing parent model.",
+    "Setting the store-specific value to 0 changes a load or indexed cost record.",
+    "The pinned s2102 candidate does not change the relevant store decision or does not emit the predicted direct-strided vector store.",
+    "The candidate fails independent correctness checks.",
+    "Held-out direct-strided stores show regressions that invalidate a general store-wide interpretation."
+  ],
+  "validation_status": {
+    "patch_apply_dry_run": "passed against preserved GCC source tree; no shared source modified",
+    "profile_interface_tests": "passed",
+    "compiler_build": "passed in isolated scratch build; xgcc bd095a366498d505322bb8adddc4a984f5936476961c557b4452746edda35683; cc1 145f1cec5b272789134bdd9d1f203a350694d168ecc4c178dc9dbd2f1dca1fa5",
+    "compiler_decision_trace": "passed: parent vector attempt body cost 9 at estimated VF 8 is rejected; store-request=0 lowers that candidate to body cost 1 and GCC selects VLA direct-strided store",
+    "qemu_correctness": "passed for scalar, parent, shared-request0 control, and store-request0; full 256x256 oracle FNV acd96c78c2c8fb25 with zero mismatches; QEMU cycles discarded",
+    "hardware": "not-run"
+  },
+  "local_evidence": {
+    "source_kernel_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+    "compiler_source_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "compiler_patch_sha256": "f281780e87e809a51e2537b057f29b42527f52ab125f48db437921273ec6089a",
+    "compiler_binaries": {
+      "xgcc_sha256": "bd095a366498d505322bb8adddc4a984f5936476961c557b4452746edda35683",
+      "cc1_sha256": "145f1cec5b272789134bdd9d1f203a350694d168ecc4c178dc9dbd2f1dca1fa5"
+    },
+    "matched_elves": {
+      "parent": "3133b17cc9b60a78ad2eac61dacff0a6dfe945359bf9e2db33ca0f40f6c32e83",
+      "store_request_0": "f762919cc192a75a1e49bf94012404ed9b22054182123207ba1e1326eeddf91d"
+    },
+    "parent_parity": "candidate compiler default store-request=1 produced an ELF byte-identical to prior xgcc build db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8 under the same source/support inputs",
+    "cost_boundary": {
+      "parent_request_records": 8,
+      "parent_vector_body_cost": 9,
+      "scalar_iteration_cost": 1,
+      "estimated_vectorization_factor": 8,
+      "parent_decision": "not profitable",
+      "candidate_request_records": 8,
+      "candidate_vector_body_cost": 1,
+      "candidate_decision": "vectorized"
+    },
+    "codegen": {
+      "parent_strided_vector_stores": 0,
+      "candidate_strided_vector_store_instruction": "vsse32.v",
+      "candidate_vtype": "e8,mf4",
+      "candidate_memory_eew": 32,
+      "candidate_emul": "m1",
+      "candidate_stride_bytes": 1024,
+      "parent_assembly_sha256": "7718fd13948e20e130282823f1837f0fbde3e8d4fe999e06a161cf11820a58e8",
+      "store_request0_assembly_sha256": "8127788561daaa6d1eefaf4313fe100907e7e7d130d38058a6e4af6f66de2639"
+    },
+    "oracle": {
+      "qemu_user_version": "1:8.2.2+ds-0ubuntu1.18",
+      "actual_fnv1a64": "acd96c78c2c8fb25",
+      "expected_fnv1a64": "acd96c78c2c8fb25",
+      "mismatches": 0,
+      "performance_data": false
+    },
+    "private_raw_evidence": "Preserved under scratch in the saturn-store-request-split-v1-build-20261205 artifact directory; raw outputs are not committed."
+  },
+  "limitations": [
+    "The prior s2102 target result is one scalar-first sample and exploratory only.",
+    "Recent TSVC v2 manager attempts panicked before benchmark entry; they provide no performance result.",
+    "A store-only coefficient has not yet been shown to generalize across store widths, strides, or trip counts.",
+    "GCC cost units are not hardware cycles; no cycle-to-cost conversion is claimed."
+  ]
+}

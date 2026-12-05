@@ -397,11 +397,22 @@ def test_source_status_only_allows_named_runtime_installs():
     validate_source_status(
         '?? deploy/workloads/' + failed_s112 + '.json\n'
         '?? deploy/workloads/' + failed_s112 + '/README\n', 'sims/firesim')
+    # These two exact descriptors are bound to preserved pre-workload panic
+    # receipts for the portable TSVC v2 batch. Their retention is not retry
+    # permission and must not admit a nearby or inferred descriptor ID.
+    for failed_v2 in (
+            'saturn-generic-c-076c6e62b68c8af9e421caf7',
+            'saturn-generic-c-6d5d7f9d471c43ed4fa1bfd3'):
+        validate_source_status(
+            '?? deploy/workloads/' + failed_v2 + '.json\n'
+            '?? deploy/workloads/' + failed_v2 + '/README\n', 'sims/firesim')
     for status in [' M sim/src/main/scala/Changed.scala\n', '?? sim/new.scala\n',
                    '?? deploy/workloads/unknown.json\n',
                    '?? deploy/workloads/saturn-generic-c-3ec5ec50fd64a8dfada27e8a-extra.json\n',
                    '?? deploy/workloads/saturn-generic-c-636d7a86c617a96d7fc3044.json\n',
                    '?? deploy/workloads/saturn-generic-c-79643177d82437e7adefa9c5.json\n',
+                   '?? deploy/workloads/saturn-generic-c-076c6e62b68c8af9e421caf7-extra.json\n',
+                   '?? deploy/workloads/saturn-generic-c-6d5d7f9d471c43ed4fa1bfd4-extra.json\n',
                    '?? deploy/workloads/saturn-spec-' + 'a' * 24 + '.json\n',
                    '?? deploy/workloads/' + admitted + '/unexpected.py\n']:
         with pytest.raises(ValueError): validate_source_status(status, 'sims/firesim')

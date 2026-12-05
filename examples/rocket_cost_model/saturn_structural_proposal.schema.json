@@ -218,6 +218,7 @@
             "assembly",
             "correctness",
             "hardware-result",
+            "cost-model",
             "prior-proposal"
           ]
         },

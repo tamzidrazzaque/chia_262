@@ -36,6 +36,21 @@ def valid_capture(pcs: list[int] | None = None) -> str:
 
 
 class TraceRVTransportTests(unittest.TestCase):
+    def test_selector_two_uses_dynamic_exact_pc_events_not_an_address_range(self):
+        symbols = TRACE["linked_symbol_addresses"]
+        self.assertEqual(TRACE["selector"], 2)
+        self.assertEqual(TRACE["start_symbol"], "trace_call")
+        self.assertEqual(TRACE["end_symbol"], "trace_end")
+        start_pc = int(symbols[TRACE["start_symbol"]], 0)
+        end_pc = int(symbols[TRACE["end_symbol"]], 0)
+        self.assertEqual(end_pc, int(symbols["trace_return_pc"], 0))
+        self.assertEqual(end_pc, 0x100B4)
+        self.assertEqual(start_pc, 0x100B0)
+        # The function body and return target are at higher numeric addresses;
+        # selector 2 must follow exact retired-PC events in dynamic order.
+        self.assertGreater(int(symbols["trace_begin"], 0), end_pc)
+        self.assertIn(int(symbols["trace_begin"], 0), EXPECTED)
+
     def test_accepts_fixed_pc_path_comma_joined_clock_header_and_drained_zero_tail(self):
         result = validate_tracerv_test_output(valid_capture(), MANIFEST)
         self.assertEqual(result["status"], "retired-pc-sequence-passed")

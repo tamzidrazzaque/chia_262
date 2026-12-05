@@ -867,6 +867,52 @@ class GenericCLaneTests(unittest.TestCase):
                 text.replace(f"actual_fnv={output}", "actual_fnv=0000000000000000"),
                 manifest, selector="s2102")
 
+    def test_original_s2102_store_split_contract_is_exact_and_correctness_gated(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s2102-store-split-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {"parent", "store-request0"})
+        self.assertEqual(manifest["dimensions"]["kernel"], "s2102")
+        self.assertEqual(manifest["measurement"]["hardware_cycle_semantics_verified"], False)
+        self.assertEqual(manifest["codegen_aliases"]["stock-rocket"], "parent")
+        self.assertEqual(manifest["codegen"]["parent"]["vector_body_cost"], 9)
+        self.assertEqual(manifest["codegen"]["store-request0"]["vector_body_cost"], 1)
+        self.assertEqual(manifest["codegen"]["store-request0"]["key_instruction"], "vsse32.v")
+
+        source_root = (adapter.HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                       / "compiler_kernels_c/tsvc_original_s2102_v1")
+        kernel = (source_root / "kernel_s2102.c").read_text()
+        build = (source_root / "build_roles_store_split.sh").read_text()
+        self.assertNotIn("riscv_vector.h", kernel)
+        self.assertNotIn("__riscv_", kernel)
+        self.assertIn("riscv-saturn-direct-strided-store-request-cost=1", build)
+        self.assertIn("riscv-saturn-direct-strided-store-request-cost=0", build)
+        repo = adapter.HERE.parents[3]
+        model = repo / "examples/rocket_cost_model/candidates/saturn-direct-strided-store-request-v1"
+        profiles = repo / "examples/rocket_cost_model/candidates/saturn-memory-cost-profile-v1"
+        self.assertEqual(adapter.sha256(model / "store-request-v1.patch"),
+                         manifest["build"]["patch_sha256"])
+        self.assertEqual(adapter.sha256(profiles / "profile-v2-parent.json"),
+                         manifest["build"]["profiles"]["parent"]["sha256"])
+        self.assertEqual(adapter.sha256(profiles / "profile-v2-store-request0.json"),
+                         manifest["build"]["profiles"]["store_request0"]["sha256"])
+
+        output = manifest["correctness"]["full_array_fnv1a64"]
+        text = (f"TSVC_ORIGINAL_RESULT|kernel=s2102|cycles=34567|actual_fnv={output}"
+                f"|expected_fnv={output}|mismatches=0\n")
+        parsed = adapter.validate_cycle_stdout(text, manifest, selector="s2102")
+        self.assertEqual(parsed["status"], "correct-exploratory-cycles")
+        self.assertFalse(parsed["timing_valid"])
+        with self.assertRaisesRegex(ValueError, "oracle"):
+            adapter.validate_cycle_stdout(
+                text.replace(f"actual_fnv={output}", "actual_fnv=0000000000000000"),
+                manifest, selector="s2102")
+
+        current = "saturn-generic-c-" + "a" * 24
+        allowed = adapter.stage_workload_allowlist(manifest["workload_id"], current)
+        self.assertEqual(allowed[-1], current)
+        with self.assertRaisesRegex(ValueError, "generic C lane"):
+            adapter.stage_workload_allowlist(manifest["workload_id"].replace("v1", "v2"))
+
     def test_original_portable_s31111_manifest_and_stderr_progress_are_fixed(self):
         manifest = adapter.fixed_manifest("tsvc-original-s31111-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t152034z-c9a0f8f0",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T15:20:34.485688Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A store-specific reduction in direct-strided request cost is a falsifiable local candidate for the pinned Saturn target. The supplied s2102 result shows a GCC decision change and an exploratory target advantage, but does not establish a general performance gain.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/evidence.json",
+        "revision": "sha256:5f476f99a310a57efa134ed94ac0260a8fc7e68f72b867623e117d9a0be27b0c",
+        "observation": "Integrated packet of completed TSVC and custom-kernel measurements, GCC decision behavior, prior CHIA feedback, and latest boot-only exclusions.",
+        "uncertainty": "Target cycle evidence remains exploratory and latest batch boots did not reach workload execution."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate does not change the s2102 vectorizer decision or produce the expected vsse32.v path under pinned compiler controls.",
+      "Correctness fails, or repeatable, scale-gated target measurements do not favor the candidate on s2102.",
+      "Held-out direct-strided stores regress enough to outweigh the s2102 gain."
+    ],
+    "known_limits": [
+      "The s2102 timing is one scalar-first boot without certified rdcycle semantics or a scale gate.",
+      "The evidence tests one 32-bit store case; the coefficient reaches other supported direct-strided stores.",
+      "The entry-cost candidate changed N24 but missed the exploratory N48 scalar advantage. This store change does not resolve that mismatch.",
+      "The latest batch failed before workload execution and supplies no performance result."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Test a store-only request-cost candidate locally. Retain the existing entry and per-iteration issue records and leave direct-strided loads and indexed memory costs unchanged.",
+    "scope": [
+      "Pinned Saturn GCC target and supported direct-strided vector stores",
+      "s2102 at trip 256 and stride 1024 bytes as the calibration case"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare against the current parent with identical source, target, flags, inputs, and runtime.",
+      "Keep the prior entry-cost and global request-cost candidates as separate comparison builds; change only the store request coefficient in this candidate.",
+      "Check direct-strided loads and indexed memory as unaffected cost and code-generation controls.",
+      "For target validation, compare parent and candidate in both run orders across independent successful boots with a scale gate."
+    ],
+    "parameters": [
+      {
+        "name": "vector_strided_request_store",
+        "baseline": 1,
+        "candidate": 0,
+        "justification": "Changing only this cost produced a vsse32.v candidate and a large exploratory s2102 contrast. Zero is a bounded local sensitivity value, not a conversion from target cycles to GCC units."
+      }
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "The direct-strided store request contribution becomes zero; its entry and per-body-iteration issue contributions remain.",
+      "Direct-strided load and indexed-memory records remain unchanged."
+    ],
+    "vectorizer_decision": "The pinned s2102 case selects the vector store path; unrelated load and indexed decisions stay unchanged.",
+    "code_generation": "The s2102 candidate contains vsse32.v where the parent selects the scalar store path.",
+    "performance_direction": "improve"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new evidence identifies both the reachable GCC store-request record and a decision-changing s2102 contrast. Store-only scope avoids repeating the earlier global request increase, which scalarized N32 cases with an exploratory vector advantage. The timing uncertainty makes this a local candidate requiring replication before adoption.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/evidence.json\", \"sha256\": \"5f476f99a310a57efa134ed94ac0260a8fc7e68f72b867623e117d9a0be27b0c\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/evidence-manifest.json\", \"manifest_sha256\": \"465ca96b32fdd0ee1e34b7a0a92f2998b5c693b25c47f52dd8b2d51c6a256fc7\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

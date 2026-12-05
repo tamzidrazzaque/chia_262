@@ -1,0 +1,116 @@
+{
+  "schema": "saturn-chia-next-optimization-evidence-v1",
+  "purpose": "Ask CHIA for one actionable cost-model change or a justified no-change conclusion. Prioritize model decisions; failed boot attempts are platform exclusions, not compiler feedback.",
+  "fixed_target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV"
+  },
+  "current_cost_model": {
+    "direct_strided_components": [
+      "entry: one-time vector-loop entry/setup term",
+      "issue: one per vector-body iteration for supported 32-bit element modes",
+      "request: multiplier on estimated cnunits using scalar load/store surrogate"
+    ],
+    "indexed_memory_is_separate": true,
+    "GCC_source_anchor": "Pinned GCC gcc/config/riscv/riscv.cc:11850-11851 and 12600-12625; vectorizer emits distinct vector_strided_entry_{load,store}, vector_strided_issue_{load,store}, vector_strided_request_{load,store} records. Request cost receives estimated cnunits; issue cost is per body iteration. These costs are GCC abstract units, not target cycles.",
+    "important_prior_feedback": "CHIA previously proposed entry=8 as a fixed setup term; this moved some short direct-strided kernels to scalar but failed to make N=48 stride176 scalar despite scalar having lower exploratory raw cycles. Request=2 scalarized N=32 cases where the vector path was faster in that one-boot dataset. Global request inflation is therefore not justified."
+  },
+  "observations": [
+    {
+      "id": "s2102-direct-store",
+      "facts": {
+        "trip": 256,
+        "stride_bytes": 1024,
+        "candidate_insn": "vsse32.v",
+        "scalar_cycles": 197275789,
+        "request0_cycles": 37961194,
+        "correctness": "full-matrix oracle passed for both",
+        "samples_per_role": 1
+      },
+      "interpretation": "Large exploratory effect from changing only direct-strided request cost 1 to 0; one boot, scalar-first, no scale gate, and no certified rdcycle semantics. Do not adopt request=0 globally from this result."
+    },
+    {
+      "id": "entry-cost-heldout",
+      "facts": {
+        "N24_stride176": "entry8 scalar 164.141 raw cycles/call vs parent vector 215.727",
+        "N48_stride176": "entry8 remains vector 395.578 vs parent vector 384.883; scalar 309.133",
+        "correctness": "all tested cases pass",
+        "boots": 1
+      },
+      "interpretation": "Entry=8 selectively changed N24 but did not select scalar at N48, where scalar was faster in the exploratory sample. This challenges a single fixed setup term, but the values are one-worker/one-boot and cycle semantics remain uncertified."
+    },
+    {
+      "id": "direct-strided-proposal-history",
+      "facts": {
+        "prior_chia": "entry=8 structural placement of existing memory cost in loop prologue",
+        "review": "request=2 conflated indexed and direct-strided behavior; request=2 also scalarized N32 cases with vector advantage"
+      },
+      "interpretation": "New proposal must be compared with entry=8, request=2, and current parent, and must not rediscover the same one-time setup representation."
+    },
+    {
+      "id": "reduction-counterexamples",
+      "facts": {
+        "small_reduction": "N8 FP64 reduction GCC selects vector at estimated VF2; two boots show exploratory scalar lower raw cycles",
+        "s31111": "four-element multi-stream FP32 sum has one exploratory sample favoring vector; stock and Saturn ELF identical"
+      },
+      "interpretation": "Any aggregate model should distinguish recurrence/setup/extraction and independent streams; do not add a fixed extraction charge already present in GCC trace."
+    },
+    {
+      "id": "divrem-sensitivity",
+      "facts": {
+        "N8": "five roles, 80 rows each, scale gate passes; element-cost sensitivity changes code generation",
+        "N256": "partial set only, one role excluded by scale gate",
+        "correctness": "oracle passes all retained records"
+      },
+      "interpretation": "Supports further element-cost experiments for tested operand distributions only; not a direct-strided input and no cycle-to-cost mapping."
+    },
+    {
+      "id": "latest-v2-batch-failures",
+      "facts": {
+        "worker1": "boot-time illegal instruction in Linux init before runner marker",
+        "worker2": "boot-time illegal instruction in Linux init before runner marker",
+        "same_manifest": true,
+        "workload_rows": 0
+      },
+      "interpretation": "These are explicitly excluded from all compiler-performance inference; boot unreliability must not be used to justify a model change or trigger a duplicate run."
+    }
+  ],
+  "task": {
+    "instruction": "Propose one substantive reachable numeric or structural cost-model revision that uses the evidence above to improve an actual GCC decision, or reject model change if the evidence is too weak. Do not propose measurement-only work that repeats an already completed contrast. Address the entry8 N24/N48 mismatch and s2102 request0 result without overfitting. Compare against existing entry/issue/request records; if proposing new structure, name the precise GCC record consumer it replaces or extends and a double-count guard. Give exact coefficient values only if justified as a local candidate, not by translating cycles to GCC units.",
+    "required": "Provide falsifiable predicted GCC cost trace, vectorizer decision, generated instruction differences, correctness tests, a calibration case and held-out original-C TSVC kernels/trip counts, and a minimal next hardware batch. State what previous CHIA proposal is revised/rejected and how the new evidence caused that change.",
+    "uncertainty": "All cycle data are exploratory; rdcycle semantics/repeatability are not fully certified. V2 boot failures yielded no workload data. Prioritize a local sensitivity/codegen candidate that can be evaluated now."
+  },
+  "evidence_bindings": {
+    "cross_mechanism": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json",
+      "sha256": "16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f"
+    },
+    "entry_holdout_hardware": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+      "sha256": "77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca"
+    },
+    "entry_holdout_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-local-screen-20261204.json",
+      "sha256": "6b12a3be86873b239218eddb2834bf316f9206b61a26efa7d027cb9a10b50fa9"
+    },
+    "entry_chia_feedback": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry-holdout-feedback-20261204.json",
+      "sha256": "d4ca2d6cf0ac64e78866f6919f27cdce66d3011c1352457abfa7f51b6103d18a"
+    },
+    "s2102_target": {
+      "path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/original-portable-s2102-target-pilot-20261205.json",
+      "sha256": "d287d8c894687b2e14926cf879c6db21c73a9e6a3abd0cd7e9488016b737d497"
+    },
+    "v2_worker1_boot": {
+      "path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/original-portable-batch-v2-worker1-sample001-boot-failure-20261205.json",
+      "sha256": "7dcaa4584318733fec5bd5a5b21398a6dcacc9b3c108eb599fa47fc660a83854"
+    },
+    "v2_worker2_boot": {
+      "path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/original-portable-batch-v2-worker2-sample002-boot-failure-20261205.json",
+      "sha256": "49c8683cccb26da831ce8dea430d3e8c834b8c0ef2fa0070f2f51a5b906e14a7"
+    }
+  }
+}

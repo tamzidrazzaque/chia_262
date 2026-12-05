@@ -5409,3 +5409,167 @@ guard or substitute artifacts.
   `/scratch/trazzaque/Corey/tsvc-target-captures-20261205/s2102-s31111-samples-20261205.tar.gz`.
   Existing per-experiment raw archives remain canonical; this is a recovery
   copy, not a new result identity.
+
+### Resume after TSVC archive transfer and stale receipts (2026-12-05 08:05 PT)
+
+- The previously active manager archive transfer has completed. Read-only
+  manager inspection at 15:52 UTC found no active `scp`, `rsync`, FireMarshal,
+  infrasetup, runworkload, or QEMU task. The two original-portable TSVC v2
+  attempts are complete failed-boot stages, not active tasks. Their sanitized
+  failure reports and private evidence archives remain preserved; do not retry
+  either consumed stage.
+- Fresh formal read-only preflight passed both workers at 15:53 UTC with the
+  exact retained generic-C stage IDs. Both are idle on accepted AGFI
+  `agfi-012e92467d7d2149a`, driver SHA
+  `5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd`, SDK
+  `80b34d3c25aff03353c0b4f2d304bb6067a5011d`, and shell `0x10212415`.
+  Worker1 has 57,317,662,720 bytes free (platform-lock SHA
+  `53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8`);
+  worker2 has 6,543,179,776 bytes free (platform-lock SHA
+  `cf02c794741cae1d77cfcecc3b5724f4f040023de248e31309591292b0361ad0`).
+  The 300-second receipts are private in manager `/tmp/saturn-live-preflight-current/receipts/`;
+  verified receipt hashes are worker1 `6441b821c2a9d332c1cde70a73a4844141c27e98dc7fa2b3fe53d877d2d60b28`
+  and worker2 `51e6b2e8850e546aa88ff53179a080ae283f7b5f102bb4c885b582d9943b59fe`.
+  These receipts establish availability only; they do not authorize any task.
+- The two generated TSVC v2 descriptor/README pairs remain retained by exact
+  IDs only: worker1 `saturn-generic-c-076c6e62b68c8af9e421caf7` and worker2
+  `saturn-generic-c-6d5d7f9d471c43ed4fa1bfd3`. Local strict lane checks and
+  the 89 generic-C tests pass; nearby IDs remain rejected. Worker1 can be used
+  for the next correctness-ready stage. Worker2's 6.1 GiB free space is a
+  constraint; recover its obsolete failed-stage image copies only through a
+  reviewed, receipt-bound cleanup path. No image or task was changed in this
+  checkpoint.
+- CHIA's reviewed follow-up now has an implementable structural candidate:
+  split the existing direct-strided request multiplier for stores from the
+  existing load parameter, defaulting the new option to 1 for exact parent
+  parity. The patch adds `riscv-saturn-direct-strided-store-request-cost`
+  and replaces only the `vector_strided_request_store` consumer under the
+  existing Saturn costing gate. The corrected patch passes dry-run against an
+  isolated source copy; no GCC source/build outside scratch was modified.
+  The V2 profile helper, parent profile, request-zero profile, schema and
+  focused tests are present. Profile tests pass 12/12. The CHIA proposal is a
+  sensitivity hypothesis motivated by one exploratory s2102 result, not a
+  performance claim. The compiler build is in progress in the isolated
+  `/scratch/trazzaque/Corey/saturn-store-request-split-v1-build-20261205/`
+  workspace (`make ... all-gcc`, existing session 78589); no candidate ELF,
+  decision trace, QEMU result, or new hardware result exists yet. Do not start
+  a duplicate build.
+- TraceRV source semantics are now pinned more precisely: accepted Chipyard
+  root `19a07f6b8d4d1db81f5561d9aeceb2cdc43407fe`, FireSim `b7927ea504c501194eaec3e993c415f2270170f8`, and
+  `TracerVBridge.scala` SHA
+  `302a23c5873d1f21889e799b2578c7d6285a1db510467989b8a8881c5137db70`.
+  Selector 2 arms/disarms on exact dynamic retired-PC matches, not a numeric
+  PC interval; the probe's call at `0x100b0` arms and return-site event at
+  `0x100b4` stops capture after the higher-address compressed probe body.
+  This clarifies the manifest and does not diagnose fetch/redirect cause. The
+  TraceRV, structural-proposal and generic-C test sets pass 24, 89 and 12
+  focused checks respectively (125 total); `git diff --check` passes.
+- Independent review delegation remains unavailable: the attempted store
+  model reviewer reported the command host missing before execution, made no
+  edits and ran no hardware. Continue with coordinator review and record this
+  limitation rather than launching duplicative agents.
+- Current home free space is 9.3 GiB; scratch has about 84 GiB free. The
+  verified completed-session archive remains on scratch. The only current
+  active local experiment is the isolated GCC build. Next: finish that same
+  build, verify the new parameter/default and compile matched parent/store0
+  s2102 plus direct-strided load controls, validate correctness and emitted
+  code, then decide whether a fresh worker1 pilot is worth staging. In
+  parallel, expand original portable TSVC kernel selection using the existing
+  full-TU screen; do not treat the two v2 boot failures as a reason to stop
+  TSVC or as performance results.
+
+### Checkpoint: store-request split reaches matched local validation (2026-12-05 08:28 PT)
+
+- The interrupted archive transfer is no longer active. A read-only manager
+  process check at 16:13 UTC found no `scp`, `rsync`, FireMarshal,
+  `infrasetup`, `runworkload`, or QEMU task (the only process match was the
+  query shell itself). The earlier seven-ELF and v2 batch failures remain
+  preserved; neither consumed stage was retried.
+- The isolated compiler build completed in scratch. It contains the new
+  store-only Saturn parameter with default 1. `xgcc` SHA-256 is
+  `bd095a366498d505322bb8adddc4a984f5936476961c557b4452746edda35683`; `cc1`
+  is `145f1cec5b272789134bdd9d1f203a350694d168ecc4c178dc9dbd2f1dca1fa5`.
+  The new parent s2102 ELF is byte-identical to a rebuild by the prior
+  compiler with the same inputs/support objects (`3133b17c…f6c32e83`), which
+  validates default-1 parity for this probe.
+- In the same source/kernel/support build, setting only
+  `riscv-saturn-direct-strided-store-request-cost=0` produces ELF
+  `f762919cc192a75a1e49bf94012404ed9b22054182123207ba1e1326eeddf91d`.
+  Parent assembly is `7718fd13…20a58e8` and contains no strided vector store;
+  request-zero assembly `81277885…de2639` contains `vsetvli e8,mf4` and
+  `vsse32.v` (EEW32, EMUL=m1), stride 1024 bytes. The compiler trace shows a
+  selected candidate path moving from vector body cost 9 at estimated VF 8
+  (rejected) to cost 1 (selected). Earlier alternate vector-mode attempts
+  remain in the dump; do not conflate them with the final codegen decision.
+- Scalar, parent, earlier shared-request-zero control, and store-request-zero
+  ELFs pass the full 256x256 identity matrix under the extracted QEMU 8.2.2
+  user emulator. Expected/actual FNV is `acd96c78c2c8fb25`, mismatches 0.
+  QEMU cycles were discarded. This is correctness and decision evidence only,
+  not target performance evidence.
+- A new exact generic-C contract
+  `tsvc-original-s2102-store-split-v1` binds the fixed kernel/support source,
+  new reproducible role build script, CHIA patch, v2 profiles and the two
+  exact ELFs. The offline bundle hash is
+  `addc00a9e75aa00f9d97d3bd0364694f345b0e60da3b29a9ab799fd0d8d4d647`; parent
+  and candidate hashes are listed above. The adapter verifies the model patch
+  and profile hashes and admits only this exact fixed manifest. Focused
+  generic-C, profile and TraceRV tests pass (113 total); Python compilation,
+  manual bundle verification and `git diff --check` pass.
+- Independent subagent review remains unavailable because the execution host
+  fails before repository access. No manager or worker state was changed beyond
+  read-only status checks and retrieval of the matching worker1 platform-lock
+  JSON. That lock SHA is `53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8`;
+  it is a snapshot, not a current worker receipt. Current live formal preflight
+  still must be refreshed through the isolated manager verifier immediately
+  before stage/install/task operations. Worker1 remains the preferred next
+  target because worker2 has lower free space. No candidate stage or hardware
+  task has been created for this pair.
+- Next: push this local validation milestone; refresh the manager verifier
+  from that exact commit; obtain fresh read-only preflight; stage the exact
+  two-ELF pair with the locked-rootfs workload-only image path; run the bounded
+  pilot only after image and source-status gates pass. Afterward, reuse the
+  original portable TSVC compiler screen to expand the multi-kernel batch and
+  continue CHIA's feedback from the measured result. Do not promote the
+  store-request coefficient from this single s2102 boundary.
+
+### Checkpoint: local store-request candidate is coherent (2026-12-05 08:36 PT)
+
+- Recovered the staged local work without touching accepted worker images or
+  consumed task stages. The tracked patch was converted to a whitespace-clean
+  minimal unified diff, then applied to a scratch copy and byte-compared with
+  the GCC candidate source. Patch SHA is now
+  `f281780e87e809a51e2537b057f29b42527f52ab125f48db437921273ec6089a`.
+  The exact fixed workload contract and candidate metadata were updated to
+  bind that hash. Existing parent and request-zero ELF identities did not
+  change.
+- The refreshed private bundle directory is
+  `/scratch/trazzaque/Corey/tsvc-original-s2102-store-split-v1-20261205-patchfix/`;
+  the old copy is retained unchanged as a historical receipt. Its manifest is
+  SHA `281f400857729fe1b96dbbe5498d79f4cce2eed814c907d55f5a79bb7440b96a`,
+  and `adapter.verify_bundle()` accepts the exact two ELF hashes
+  `3133b17c…f6c32e83` (parent) and `f762919c…eeddf91d` (store-request-zero).
+- Re-ran generic-C adapter, V2 profile, and TraceRV-focused tests: 113 passed.
+  `git diff --check` passes. The fixed contract's offline bundle verification
+  and the isolated patch application check pass. QEMU oracle evidence is
+  unchanged and remains correctness-only; no fresh hardware measurement has
+  been made.
+- Manager process inspection at 16:34 UTC found no archive transfer, FireMarshal,
+  infrasetup, runworkload, QEMU task, or active worker operation. This confirms
+  the transfer is no longer active, but the existing worker receipts are stale.
+  No fresh formal preflight has been run in this checkpoint. The candidate has
+  not been staged, constructed, or dispatched. Next hardware gate is to refresh
+  the isolated manager verifier from the pushed commit, run a new read-only
+  formal preflight on worker1, and only then create a fresh unique stage if the
+  fixed bundle and all image/source guards pass. Worker2 is deferred because its
+  free space was last reported near 6 GiB.
+- Do not interpret the new store request coefficient as a validated improvement.
+  The only new evidence so far is a GCC profitability boundary plus QEMU
+  correctness; the previous hardware sample used a different ELF identity.
+  If admitted, compare this exact parent/candidate pair once, preserve all
+  outcomes, and stop on any base/trigger rebuild request or boot failure.
+- Independent CHIA evidence/proposal artifacts and the broader portable TSVC
+  batch pipeline are included in this checkpoint. The next local workstream is
+  to use the full-suite screening to choose a broader, compiler-sensitive
+  portable TSVC batch (including s2102/s31111 where correctness permits), with
+  original scalar semantics and distinct optimization/validation/held-out
+  labels. Do not resume SPEC campaigns or consumed failed stages.

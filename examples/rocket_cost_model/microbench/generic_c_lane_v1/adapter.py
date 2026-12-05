@@ -61,6 +61,7 @@ MANIFEST_PATHS = {
     "tsvc-original-s112-v1": HERE / "tsvc-original-s112-v1.json",
     "tsvc-original-s122-v1": HERE / "tsvc-original-s122-v1.json",
     "tsvc-original-s2102-v1": HERE / "tsvc-original-s2102-v1.json",
+    "tsvc-original-s2102-store-split-v1": HERE / "tsvc-original-s2102-store-split-v1.json",
     "tsvc-original-s31111-v1": HERE / "tsvc-original-s31111-v1.json",
     "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
     "tsvc-original-portable-batch-v2": HERE / "tsvc-original-portable-batch-v2.json",
@@ -73,7 +74,8 @@ MANIFEST_PATHS = {
 }
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
-    "tsvc-original-s112-v1", "tsvc-original-s122-v1", "tsvc-original-s2102-v1"}
+    "tsvc-original-s112-v1", "tsvc-original-s122-v1", "tsvc-original-s2102-v1",
+    "tsvc-original-s2102-store-split-v1"}
 ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS = {"tsvc-original-s31111-v1"}
 ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {
     "tsvc-original-portable-batch-v1", "tsvc-original-portable-batch-v2"}
@@ -276,6 +278,24 @@ def verify_bundle(bundle: Path) -> dict:
             if (not source.is_file()
                     or sha256(source) != manifest["source"]["source_sha256"][field]):
                 raise ValueError("original TSVC source differs from fixed contract: " + filename)
+        if manifest["workload_id"] == "tsvc-original-s2102-store-split-v1":
+            repo = HERE.parents[3]
+            candidate_root = (repo / "examples/rocket_cost_model/candidates"
+                              / "saturn-direct-strided-store-request-v1")
+            profile_root = (repo / "examples/rocket_cost_model/candidates"
+                            / "saturn-memory-cost-profile-v1")
+            checked = (
+                (candidate_root / "store-request-v1.patch",
+                 manifest["build"]["patch_sha256"]),
+                (profile_root / "profile-v2-parent.json",
+                 manifest["build"]["profiles"]["parent"]["sha256"]),
+                (profile_root / "profile-v2-store-request0.json",
+                 manifest["build"]["profiles"]["store_request0"]["sha256"]),
+            )
+            for path, expected in checked:
+                _reject_symlink_components(path)
+                if not path.is_file() or sha256(path) != expected:
+                    raise ValueError("s2102 store-split model artifact differs from fixed contract")
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
         kernel = manifest["dimensions"]["kernel"]
         source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"

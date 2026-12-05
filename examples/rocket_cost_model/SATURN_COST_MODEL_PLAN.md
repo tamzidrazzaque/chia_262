@@ -3,6 +3,20 @@
 Status: updated December 5, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### CHIA-derived direct-strided store-request split (Dec 5, 2026)
+
+CHIA follow-up proposal `saturn-proposal-20261205t152447z-208fcce2` identified
+that GCC has separate direct-strided load/store request records, while the
+Saturn hook applies one shared request multiplier to both. The bounded
+structural candidate introduces a store-only multiplier defaulting to 1,
+preserving parent behavior, and routes only the store request record through
+it. First screen the default-parity profile against the parent, then vary only
+the new coefficient on s2102 and direct-strided store controls; use strided
+loads and indexed accesses as negative controls. The motivating s2102 sample
+is exploratory and is not evidence for a global store-cost reduction. Build,
+cost-trace, codegen, QEMU and hardware gates remain pending; no model value is
+selected yet.
+
 ### Evidence update: original portable-C s31111 target pilot (Dec 5, 2026)
 
 The standalone original-C s31111 diagnostic now completed one paired scalar /
@@ -1484,3 +1498,38 @@ intrinsics, use the same original kernel body and initialization for compiler
 variants, and perform the independent full-array/scalar oracle outside the
 timed region. These extracted-kernel results are diagnostic coverage, not a
 standardized full-suite result.
+
+### Direct-strided store-cost split candidate (2026-12-05)
+
+CHIA's evidence-informed follow-up separated GCC's existing
+`vector_strided_request_store` cost record from the shared direct-strided
+request multiplier. The new Saturn-only parameter defaults to 1, preserving
+the previous profile. On the bounded portable s2102 kernel, the parent trace
+has body cost 9 at estimated VF 8 and rejects vectorization; store-request=0
+reduces the candidate body cost to 1 and changes the selected code to an RVV
+strided store. The parameter remains experimental: this is one decision
+boundary and does not justify globally treating Saturn stores as cheap.
+
+The exact matched parent/store-request-zero ELFs now have a fixed generic-C
+contract, source/profile/patch hash checks, a reproducible build script,
+full-array QEMU correctness and a local code-generation record. QEMU timing is
+discarded. One bounded target pilot may establish exploratory hardware
+feedback; final interpretation still requires counter scaling and repeated,
+balanced runs. Test other direct-strided store shapes and unchanged load/
+indexed controls before retaining a global coefficient. Continue expanding the
+original portable TSVC batch in parallel rather than making s2102 the only
+evaluation kernel.
+
+### Store-only direct-strided request split: implementation checkpoint
+
+The local s2102 store-request split now builds and changes GCC's final
+vectorization decision: the matched parent rejects the candidate vector loop
+(body cost 9 at estimated VF 8), while store-request coefficient 0 selects a
+VLA strided-store path (body cost 1). Its emitted `vsse32.v` is EEW32/EMUL=m1
+with a 1024-byte stride. The exact generated programs pass the full identity
+matrix oracle in QEMU. This remains a bounded standalone kernel and exploratory
+compiler result; QEMU is not timing evidence and the prior Saturn run used an
+older, non-identical candidate ELF. The next required evidence is one fresh,
+correctness-gated target pilot with current worker admission, followed by
+held-out trip-count/stride and multi-kernel portable TSVC evaluation. The new
+coefficient must not be promoted based on this single boundary.

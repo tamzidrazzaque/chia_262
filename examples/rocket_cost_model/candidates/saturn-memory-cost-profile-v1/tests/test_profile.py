@@ -42,6 +42,48 @@ class ProfileTest(unittest.TestCase):
         self.assertEqual({k for k in x1 if x1[k] != x2[k]}, {"direct_strided_request"})
         self.assertEqual(x2["direct_strided_request"], 2)
 
+    def test_v2_store_split_parent_preserves_v1_cost_profile(self):
+        v1 = cost_profile.load_profile(ROOT / "profile-x1.json")
+        v2 = cost_profile.load_profile(ROOT / "profile-v2-parent.json")
+        self.assertEqual(v2["coefficients"], {
+            **v1["coefficients"], "direct_strided_store_request": 1,
+        })
+        self.assertEqual(cost_profile.gcc_param_args(v2, cost_profile.TARGET_TUNE), [
+            "--param=riscv-saturn-indexed-setup-per-vector-op-cost=1",
+            "--param=riscv-saturn-direct-strided-issue-cost=0",
+            "--param=riscv-saturn-direct-strided-request-cost=1",
+            "--param=riscv-saturn-direct-strided-entry-cost=0",
+            "--param=riscv-saturn-direct-strided-store-request-cost=1",
+        ])
+
+    def test_v2_store_request_candidate_changes_only_store_record(self):
+        parent = cost_profile.load_profile(ROOT / "profile-v2-parent.json")
+        candidate = cost_profile.load_profile(ROOT / "profile-v2-store-request0.json")
+        self.assertEqual({key for key in parent["coefficients"]
+                          if parent["coefficients"][key] != candidate["coefficients"][key]},
+                         {"direct_strided_store_request"})
+        args = cost_profile.gcc_param_args(candidate, cost_profile.TARGET_TUNE)
+        self.assertEqual(args[-1], "--param=riscv-saturn-direct-strided-store-request-cost=0")
+
+    def test_v1_profile_does_not_emit_v2_parameter(self):
+        profile = cost_profile.load_profile(ROOT / "profile-x1.json")
+        args = cost_profile.gcc_param_args(profile, cost_profile.TARGET_TUNE)
+        self.assertFalse(any("store-request-cost" in arg for arg in args))
+
+    def test_v2_requires_all_coefficients(self):
+        profile = self.read("profile-v2-parent.json")
+        del profile["coefficients"]["direct_strided_store_request"]
+        with self.assertRaisesRegex(ValueError, "all five"):
+            cost_profile.validate_profile(profile)
+
+    def test_store_split_patch_changes_only_store_request_consumer(self):
+        patch = (ROOT.parents[1]
+                 / "candidates/saturn-direct-strided-store-request-v1/store-request-v1.patch").read_text()
+        self.assertIn("param_riscv_saturn_direct_strided_store_request_cost", patch)
+        self.assertIn("-param=riscv-saturn-direct-strided-store-request-cost=", patch)
+        self.assertIn("Init(1) IntegerRange(0, 64)", patch)
+        self.assertIn("-\t      ? param_riscv_saturn_direct_strided_request_cost\n+\t      ? param_riscv_saturn_direct_strided_store_request_cost", patch)
+
     def test_issue_only_control_uses_current_schema(self):
         profile = cost_profile.load_profile(
             ROOT.parents[1] / "microbench/memory_c_autovec_v1/profile-direct-strided-issue-only.json")
