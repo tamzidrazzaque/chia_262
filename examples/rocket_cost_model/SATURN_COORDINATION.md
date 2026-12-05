@@ -6244,9 +6244,19 @@ guard or substitute artifacts.
   invocation of the current isolated `platform.preflight()` then passed both
   workers. Keep that focused call for read-only status, but retain normal
   identity-bound stage and dispatch guards.
-- Next: locally screen CHIA's tie rule against saved whole-TU and portable
-  kernel decision traces, recording exact eligible ties and controls; do not
-  infer general reach from s2102 alone. Then choose a distinct bounded
-  correctness-ready candidate whose code differs under an evidence-backed
-  model. Keep the cycle-semantics review active and continue hardware-backed
-  CHIA work without waiting for the independent panic/TraceRV track.
+- Source inspection found a crucial local negative control for CHIA's tie
+  rule: saved s114 request=3/issue=4 reaches the same exact `32/4 == VF8`
+  threshold, but its noncontiguous operation is a direct-strided load and its
+  stores are contiguous. A global equality-policy change would affect s114;
+  a truly store-specific mechanism must not. The decision consumer only sees
+  aggregate costs, so the implementation would need explicit cost-kind
+  metadata/query to scope the exception. The review records the inspected
+  source hashes and warns that this external source snapshot is not yet
+  cryptographically tied to the reported `cc1`.
+- Next: finish the local tie screen with exact store/non-store record counts,
+  non-ties, indexed and ordinary controls; reject the proposal if a precise
+  compiler-side predicate cannot be implemented without broad behavior
+  changes. Independently choose a distinct bounded correctness-ready
+  candidate whose code differs under a validated model. Keep the
+  cycle-semantics review active and continue hardware-backed CHIA work without
+  waiting for the panic/TraceRV track.
