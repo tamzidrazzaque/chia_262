@@ -132,6 +132,12 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # TSVC validation batch sample002 was stopped after bounded lack of guest
     # progress; its exact descriptor remains for source audit only.
     "saturn-generic-c-97ca2750939a0941f9927508",
+    # Original portable TSVC seven-ELF sample002 completed correctness on
+    # worker2; retain only its exact descriptor/README for source audit.
+    "saturn-generic-c-2f988c458dcef7ccb287ec41",
+    # Original portable TSVC batch worker1 sample001 ended before C main;
+    # retain only its exact descriptor/README, never as retry authorization.
+    "saturn-generic-c-861e198b60c3c40e2436cdce",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

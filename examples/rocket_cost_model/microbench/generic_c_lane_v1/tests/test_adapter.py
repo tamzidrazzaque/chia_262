@@ -382,6 +382,25 @@ class GenericCLaneTests(unittest.TestCase):
                 "sims/firesim",
                 admitted)
 
+    def test_original_portable_batch_descriptors_are_exact_retention_only(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+        from examples.rocket_cost_model.saturn_spec.source_status import retained_generic_workload_ids
+
+        completed = "saturn-generic-c-2f988c458dcef7ccb287ec41"
+        failed = "saturn-generic-c-861e198b60c3c40e2436cdce"
+        retained = retained_generic_workload_ids()
+        self.assertIn(completed, retained)
+        self.assertIn(failed, retained)
+        for name in (completed, failed):
+            validate_source_status(
+                "?? deploy/workloads/" + name + ".json\n"
+                "?? deploy/workloads/" + name + "/README\n",
+                "sims/firesim")
+            for extra in ("deploy/workloads/" + name + "/unexpected.py",
+                          "deploy/workloads/saturn-generic-c-" + "0" * 24 + ".json"):
+                with self.assertRaisesRegex(ValueError, "source pin/status changed"):
+                    validate_source_status("?? " + extra + "\n", "sims/firesim")
+
     def test_fixed_application_stages_are_exact_source_status_admissions(self):
         from examples.rocket_cost_model.saturn_spec.platform import (
             _application_stage_names, validate_source_status,

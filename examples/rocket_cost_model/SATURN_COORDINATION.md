@@ -1,5 +1,47 @@
 # Saturn cost-model coordination
 
+### Recovery checkpoint: storage reclaimed; exact worker source-status gaps identified (Dec 5, 2026)
+
+- Rechecked and removed only the approved 210 completed subagent rollout JSONLs.
+  The primary compressed archive passed `zstd -t`, exact member-list
+  comparison and `tar --compare`; its SHA-256 is
+  `ead7e5d636b62ec167b2d90b8c6c035da1b89993b6a408c4e7e771a85b654c5a` and
+  manifest SHA-256 is
+  `1d26dd36f6969daac6e0a67702d30a6dc2dcbbc2613a078050b7440937875cf7`.
+  Two rollout files that had changed since the archive snapshot were separately
+  compressed, hash-checked and compared before removal. Total home space
+  recovered was 13,894,225,411 logical bytes; Home now has about 12.6 GiB free.
+  Main/active sessions, databases, authentication, and research artifacts were
+  not touched.
+- The old manager image-archive stream is still present after ~12 hours. Its
+  SSH process has negligible CPU, only ~2.2 MB received, and no recent socket
+  traffic; classify it as stalled or dormant, not completed. It was not
+  terminated. This is separate from worker task state.
+- A fresh worker-2 formal preflight was attempted and failed before remote
+  worker checks because `sims/firesim` source status contains the exact
+  unretained descriptor `saturn-generic-c-2f988c458dcef7ccb287ec41` from the
+  completed portable seven-ELF batch. Worker 1 has one separate unretained
+  exact descriptor, `saturn-generic-c-861e198b60c3c40e2436cdce`, from its
+  failed-before-main batch. All other observed generic-C untracked entries
+  were already covered by the exact retention mechanism. The source-status
+  module now retains only these two exact descriptor/README pairs; regression
+  tests reject neighboring IDs and arbitrary files. This grants no stage reuse
+  or execution permission.
+- No worker preflight currently passes with the manager's old verifier copy;
+  the new source-status module must be reviewed, copied to an isolated verifier
+  package, hash-checked, and used for fresh read-only preflight. No worker task,
+  stage, image, or hardware artifact was changed.
+- Delegation is still unavailable because child agents cannot launch the
+  missing `codex-code-mode-host`; all three focused attempts failed before
+  repository access and made no changes. Continue local TSVC extraction,
+  compiler screening, and CHIA work without further duplicate spawn attempts.
+- **Next:** push the two-ID source-status patch and this receipt; refresh only
+  the isolated verifier package and rerun fresh read-only preflight. In
+  parallel, continue validating the standalone s2102/s31111 bundle and select
+  the next original portable-C kernels from existing full-suite compiler
+  screening. Do not dispatch while the current source audit or worker
+  admission fails.
+
 ### Checkpoint: portable progress is non-fatal; s2102/s31111 local screen (Dec 5, 2026)
 
 - The original portable seven-ELF batch passed on worker 2 in sample 002:
