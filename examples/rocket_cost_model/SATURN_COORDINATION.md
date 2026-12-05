@@ -1,5 +1,54 @@
 # Saturn cost-model coordination
 
+### Checkpoint: standalone original-C s2102 exploratory target pilot complete (Dec 5, 2026)
+
+- The interrupted worker-2 stage resumed without rebuilding the compiler,
+  FPGA image, driver, accepted base rootfs, or trigger helpers. Workload image
+  construction and FireMarshal installation had already passed their guarded
+  checks. The exact run completed with clean guest shutdown and FireSim task
+  return code 0.
+- The bounded original portable-C s2102 sample ran 100 sweeps of its unchanged
+  256x256 nested loop (upstream TSVC would run 78,100 sweeps). Scalar and
+  Saturn request-cost-zero roles both passed the target full-matrix oracle:
+  FNV-1a `acd96c78c2c8fb25`, zero mismatches, status 0. The order was scalar
+  then request-cost-zero in one boot. Stock/parent kernel code aliases the
+  scalar ELF; request-cost-zero emits the direct-strided vector store.
+- Target `rdcycle` values were 197,275,789 (scalar) and 37,961,194
+  (request-cost-zero), a preliminary 5.197x ratio / 80.76% cycle reduction for
+  this one bounded case. These are **exploratory**, not a confirmed model
+  improvement: one sample per role, fixed role order, no scale gate or repeated
+  boot, and protocol validity is not certified. The full-array oracle is
+  outside the timed interval. Both cycle reads are preceded by `fence
+  iorw,iorw`; that boundary still needs the planned scale/repeat audit. The
+  4,300,220,927 FireSim whole-run target cycles are boot-plus-workload and are
+  not an application timing metric.
+- Sanitized result:
+  [`original-portable-s2102-target-pilot-20261205.json`](hardware_review/tsvc-rvv-pilot/original-portable-s2102-target-pilot-20261205.json).
+  Raw manager task, UART, per-role stdout/stderr, image and receipts are kept
+  privately in the verified archive
+  `/scratch/trazzaque/Corey/tsvc-original-s2102-run003-20261205/manager-evidence.tar.gz`
+  (SHA-256 `6175fa8cd37c2f642be5d2ac22381b6a6b8ca34367f5c0030edeb338bc5a03fb`).
+  The archive gzip check passed and the extracted result was revalidated with
+  the fixed generic-C guest validator.
+- s2102 QEMU independently passed for both ELFs with the same full-matrix
+  oracle; QEMU cycle values were discarded. The separate s31111 scalar and
+  stock ELFs both exit 1 under QEMU before any standalone progress/result
+  record, so s31111 is not correctness-ready and was not dispatched.
+- Fresh read-only admission passed after the s2102 task: worker 2 is idle with
+  8.73 GB free. Worker 1 also passes read-only preflight and is idle, with
+  3.72 GB free; no worker-1 stage was created. Both retain the accepted AGFI,
+  driver, SDK and manager shell. The old manager-to-worker image archive SSH
+  transfer is still alive after more than 12 hours but has only ~2.17 MB
+  received, zero local disk I/O and no socket activity for several minutes;
+  classify it as stalled/dormant, not completed. It was left untouched.
+- **Next:** add a repeatable, balanced s2102 measurement with scale controls;
+  expand the original-C batch using the existing full compiler screen, with
+  s31111 excluded until its exit-1 cause is resolved. Recover worker-1 space
+  only from verified, nonactive staging artifacts before installing another
+  guest. In parallel, feed this decision-boundary result (and prior
+  DIV/REM/reduction evidence) into a substantive CHIA model proposal; do not
+  claim CHIA optimization from this manually prepared pilot.
+
 ### Recovery checkpoint: storage reclaimed; exact worker source-status gaps identified (Dec 5, 2026)
 
 - Rechecked and removed only the approved 210 completed subagent rollout JSONLs.

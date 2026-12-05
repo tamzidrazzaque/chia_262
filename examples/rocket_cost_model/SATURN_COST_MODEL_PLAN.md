@@ -31,7 +31,18 @@ matrix entries against identity. The diagnostic sets ntimes=256 so the
 original `100*(ntimes/LEN2)` formula executes 100 sweeps rather than the
 upstream 78,100; report this bounded input/harness change explicitly. The
 fixed manifest SHA is `658b0d03…a18902` and local intake verification passes.
-Target/QEMU correctness is still required; no hardware task has been staged.
+
+**Evidence update, Dec 5, 2026:** Both s2102 ELFs passed QEMU and one guarded
+worker-2 target pilot. On that single ordered run, scalar completed the 100
+sweeps in 197,275,789 target cycles and the Saturn direct-strided
+request-cost-zero ELF completed them in 37,961,194 cycles; both passed the
+65,536-element identity oracle. This is an exploratory result only: no repeat,
+order balance, or counter-scale gate has yet validated the timing protocol.
+See the machine-readable
+[`s2102 target pilot`](hardware_review/tsvc-rvv-pilot/original-portable-s2102-target-pilot-20261205.json)
+and current state in [`SATURN_COORDINATION.md`](SATURN_COORDINATION.md).
+The s31111 standalone scalar and stock ELFs both exited 1 under QEMU before
+their progress or result records; no target stage was attempted for s31111.
 
 For s31111, local screen confirms stock and Saturn aliases while scalar-only
 is distinct; the vector body uses eight loads, seven vector adds, one

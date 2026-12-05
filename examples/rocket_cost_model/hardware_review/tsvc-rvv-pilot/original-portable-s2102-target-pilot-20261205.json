@@ -1,0 +1,100 @@
+{
+  "schema": "saturn-original-portable-tsvc-target-pilot-v1",
+  "date_utc": "2026-12-05",
+  "status": "exploratory-correctness-pass",
+  "workload": {
+    "name": "original portable-C TSVC s2102 standalone extraction",
+    "manifest_sha256": "658b0d03d378e0ba932da8d23a170a4d7572f55efcffac90471f4e2d84a18902",
+    "kernel_source_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+    "harness_change": "ntimes=256 preserves the upstream 100*(ntimes/LEN2) expression and yields 100 sweeps, versus 78,100 upstream sweeps; standalone extraction includes only s2102 and required support/oracle.",
+    "matrix_elements": 65536,
+    "expected_output_fnv1a64": "acd96c78c2c8fb25"
+  },
+  "platform": {
+    "configuration": "FireSim REFV256D128 Rocket, single core",
+    "agfi": "agfi-012e92467d7d2149a",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "worker_label": "worker2",
+    "sample": 3,
+    "image_id": "cf3ebfc39727e1b7ccfa30a50561ce85948689b4b167bad26bdb73fc0cdc6254",
+    "image_rootfs_sha256": "c6cbb85990b4b5d0f54d46a9328ecf79823dd669fbbed4b574002894242cfb93",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 custom Saturn build",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_flags": ["-static", "-O3", "-ffast-math", "-march=rv64gcv_zvbb", "-mabi=lp64d", "-mrvv-vector-bits=scalable"],
+    "scalar_flags": ["-mtune=rocket", "-fno-tree-loop-vectorize", "-fno-tree-slp-vectorize"],
+    "candidate_flags": ["-mtune=saturn-refv256d128", "--param=riscv-saturn-direct-strided-request-cost=0"],
+    "support_objects_matched": true
+  },
+  "roles": {
+    "scalar": {
+      "elf_sha256": "3ad88799eb83f60ceedd6e86ec9c7700703646c70a8b858fe5900cb02d87a741",
+      "status": 0,
+      "cycles": 197275789,
+      "actual_fnv1a64": "acd96c78c2c8fb25",
+      "mismatches": 0,
+      "progress_phases": ["main-entry", "init-complete", "kernel-start", "kernel-complete", "oracle-pass", "main-complete"]
+    },
+    "saturn-request0": {
+      "elf_sha256": "dff1c8e59fe93a8f95a0e3e551853a3b4b90674190e22902f467fbc3b50fd5b1",
+      "status": 0,
+      "cycles": 37961194,
+      "actual_fnv1a64": "acd96c78c2c8fb25",
+      "mismatches": 0,
+      "progress_phases": ["main-entry", "init-complete", "kernel-start", "kernel-complete", "oracle-pass", "main-complete"],
+      "codegen": "Autovectorized strided store (`vsse32.v`, VTYPE e8,mf4, AVL 256); only the direct-strided request-cost value differs."
+    }
+  },
+  "comparison": {
+    "execution_order": ["scalar", "saturn-request0"],
+    "same_boot": true,
+    "scalar_over_candidate_cycle_ratio": 5.196775133,
+    "candidate_cycle_reduction_percent": 80.7573,
+    "interpretation": "One successful, ordered target pilot shows a large exploratory cycle difference for this bounded kernel. Stock Rocket and Saturn-parent kernel ELFs are byte-identical to the scalar ELF and were deduplicated. This is not a confirmed general cost-model improvement."
+  },
+  "measurement": {
+    "counter": "user-mode rdcycle",
+    "timed_region": "the 100-sweep kernel loop only; initialization precedes BENCH_START and the full-array oracle follows BENCH_STOP",
+    "ordering": "fence iorw,iorw before each cycle read; the final fence follows the stores before the ending read",
+    "fireSim_whole_run_target_cycles": 4300220927,
+    "whole_run_cycles_are_application_metric": false,
+    "repeat_count_per_role": 1,
+    "balanced_or_randomized_order": false,
+    "counter_scale_gate": "not run for this contract",
+    "hardware_cycle_semantics_verified_for_this_protocol": false,
+    "timing_valid_for_final_claim": false,
+    "limitations": [
+      "Single sample per role; scalar always ran first.",
+      "The roles ran sequentially without a cache reset; each role initializes the matrix outside timing, but cache and system state are not randomized or controlled.",
+      "No 1x/2x/4x runtime counter-scale check or independent cycle-counter cross-check in this pilot.",
+      "The bounded standalone harness is not a standardized full TSVC run.",
+      "The result applies to this 100-sweep, 256x256 matrix and the tested direct-strided store decision only."
+    ]
+  },
+  "correctness_and_shutdown": {
+    "qemu_full_matrix_oracle_passed_before_dispatch": true,
+    "target_full_matrix_oracle_passed_for_both_roles": true,
+    "target_oracle_hashes_match": true,
+    "fireSim_task_returncode": 0,
+    "clean_guest_shutdown": true,
+    "postflight_worker_idle": true,
+    "postflight_free_bytes": 8733294592,
+    "postflight_sha256": "136d4684faf97296e1538da1bd829adfe7647eb2f0e8e0f47395e336bdccbece"
+  },
+  "provenance": {
+    "stage_plan_sha256": "35d3172de7758ddd4625b74cd7dbd2ceaae6723f71afd130f0b0d24899e59e70",
+    "image_receipt_sha256": "a92b24eed6149d49670c3546199b84f3a2f42f1fee6667dae2868c7bd721675f",
+    "infrasetup_completion_sha256": "7168f5e6f11093189e3ba7b6d93efefb00899f48384f37be7917b1db1343e751",
+    "runworkload_completion_sha256": "8e8879c80774652a660bb7178b37186f17aba2100ee40f2782644ed6687882d2",
+    "runworkload_preflight_sha256": "c19cea33daa4e5253cc9fc630c147ef1907b6ae56b0cc0ce5fac5f3d4aaeff06",
+    "raw_evidence_archive": "/scratch/trazzaque/Corey/tsvc-original-s2102-run003-20261205/manager-evidence.tar.gz",
+    "raw_evidence_archive_sha256": "6175fa8cd37c2f642be5d2ac22381b6a6b8ca34367f5c0030edeb338bc5a03fb",
+    "qemu_recheck": "original-portable-s2102-s31111-qemu-recheck-20261205.json"
+  },
+  "next": "Repeat with order-balanced independent boots and a cycle-scale gate; then evaluate a preselected second trip count or memory pattern with the same frozen model and a held-out contract."
+}

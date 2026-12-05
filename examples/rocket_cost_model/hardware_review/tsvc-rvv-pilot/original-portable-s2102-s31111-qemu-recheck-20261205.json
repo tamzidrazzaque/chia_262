@@ -1,0 +1,52 @@
+{
+  "schema": "saturn-original-portable-tsvc-qemu-recheck-v1",
+  "date_utc": "2026-12-05",
+  "emulator": {
+    "name": "qemu-riscv64-static",
+    "version": "8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+    "sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64"
+  },
+  "s2102": {
+    "manifest_sha256": "658b0d03d378e0ba932da8d23a170a4d7572f55efcffac90471f4e2d84a18902",
+    "full_matrix_oracle_fnv1a64": "acd96c78c2c8fb25",
+    "roles": {
+      "scalar": {
+        "elf_sha256": "3ad88799eb83f60ceedd6e86ec9c7700703646c70a8b858fe5900cb02d87a741",
+        "exit_status": 0,
+        "mismatches": 0,
+        "actual_fnv1a64": "acd96c78c2c8fb25",
+        "qemu_rdcycle_output": 196636948
+      },
+      "request0": {
+        "elf_sha256": "dff1c8e59fe93a8f95a0e3e551853a3b4b90674190e22902f467fbc3b50fd5b1",
+        "exit_status": 0,
+        "mismatches": 0,
+        "actual_fnv1a64": "acd96c78c2c8fb25",
+        "qemu_rdcycle_output": 335227436
+      }
+    },
+    "interpretation": "Both target ELFs pass the complete 65,536-element identity-matrix oracle under QEMU. The emitted cycle values are emulated and are not timing evidence."
+  },
+  "s31111": {
+    "manifest_sha256": "c42d4d2edb7088cc04e583ac816a65baf5b669b26953790896868820f133588a",
+    "roles": {
+      "scalar": {
+        "elf_sha256": "44f711312afceed07bd9b5c9e46f2823ee50a7fa361ba62bb2a3feca9b8c40e7",
+        "exit_status": 1,
+        "result_record": false,
+        "progress_marker": false
+      },
+      "stock": {
+        "elf_sha256": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a",
+        "exit_status": 1,
+        "result_record": false,
+        "progress_marker": false
+      }
+    },
+    "diagnostic": "Both invocations emit only QEMU's vector-version fallback warning; no standalone harness progress marker or result record is observed. The cause is unresolved, so neither correctness nor timing is established for s31111.",
+    "private_raw_logs": "/scratch/trazzaque/Corey/tsvc-qemu-correctness-recheck-20261205/"
+  },
+  "performance_claim_allowed": false,
+  "next": "The one guarded s2102 target pilot is complete and recorded separately in original-portable-s2102-target-pilot-20261205.json. Keep its cycle result exploratory pending repeat/order-balance and scaling checks. Keep s31111 separate until its QEMU exit-1 condition is understood or another independent correctness path passes."
+}
