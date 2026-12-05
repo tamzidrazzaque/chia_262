@@ -5977,3 +5977,33 @@ guard or substitute artifacts.
   manager path remain available. Retry delegation only after checking host
   availability; continue local CHIA proposal work meanwhile.
 
+### Checkpoint: exact-ELF reverse-order repeat prepared (2026-12-05)
+
+- Added fixed workload contract `tsvc-original-s2102-scale-reverse-v1` to run
+  the same parent and store-request0 ELFs from scale sample001 in reverse
+  order. Parent SHA-256 remains
+  `17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f`; the
+  store-request0 SHA-256 remains
+  `0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9`.
+  Stock Rocket remains a binary-identical alias of parent; this does not add a
+  separate stock execution.
+- Reverse bundle manifest SHA-256 is
+  `4bccd870ce27429594629a3f4043d93122f8aaf5659462a5749a0010ad32e87e`.
+  Bundle intake verified the exact two ELF members and no extras. The bundle
+  reuses already QEMU-validated ELF binaries; no compiler rebuild occurred.
+- Added exact source-status retention for the earlier completed s2102
+  worker2 sample003 descriptor `saturn-generic-c-cf3ebfc39727e1b7ccfa30a5`.
+  This permits only its descriptor/README in pinned source checks and does not
+  permit stage reuse or execution.
+- Focused validation: all 102 generic-C adapter tests pass; `git diff --check`
+  passes. No descriptor was installed and no hardware task/image operation
+  occurred in this preparation step.
+- Next: commit/push this contract, obtain new worker preflight receipts, then
+  stage the reverse-order contract as a fresh unique sample. Prefer a worker
+  with sufficient free space and exact source admission. Do not modify or
+  reuse sample001. Preserve the fixed scale gate, full-array oracle, accepted
+  platform pins and single-attempt execution guard. Compare sample001 and the
+  reverse sample as independent exploratory boots; keep the existing
+  `timing_valid=false` qualification until the broader cycle-semantics audit
+  is closed.
+

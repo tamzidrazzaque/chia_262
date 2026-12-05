@@ -436,6 +436,7 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-abd1901bcbce33e380de25b0",  # original portable s112 Linux panic
             "saturn-generic-c-4106e61a876b4a8b21dba40c",  # completed s2102 request0 pilot, consumed
             "saturn-generic-c-1a8e9dfdc796caba512ccdfe",  # completed reverse-order s2102 repeat
+            "saturn-generic-c-cf3ebfc39727e1b7ccfa30a5",  # completed earlier s2102 request0 sample
         }
         self.assertTrue(known.issubset(set(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)))
         current = "saturn-generic-c-" + "a" * 24
@@ -471,6 +472,21 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source pin/status changed"):
             validate_source_status(
                 "?? deploy/workloads/saturn-generic-c-1a8e9dfdc796caba512ccdff.json\n",
+                "sims/firesim", allowed)
+
+    def test_completed_s2102_sample003_is_retained_only_for_source_audit(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+
+        completed = "saturn-generic-c-cf3ebfc39727e1b7ccfa30a5"
+        allowed = adapter.stage_workload_allowlist("tsvc-original-s2102-scale-v1")
+        self.assertIn(completed, allowed)
+        validate_source_status(
+            "?? deploy/workloads/" + completed + ".json\n"
+            "?? deploy/workloads/" + completed + "/README\n",
+            "sims/firesim", allowed)
+        with self.assertRaisesRegex(ValueError, "source pin/status changed"):
+            validate_source_status(
+                "?? deploy/workloads/saturn-generic-c-cf3ebfc39727e1b7ccfa30a6.json\n",
                 "sims/firesim", allowed)
 
     def test_incomplete_s2102_scale_stage_is_retained_only_for_source_audit(self):
@@ -1043,6 +1059,37 @@ class GenericCLaneTests(unittest.TestCase):
                 transcript([1000, 2000, 4000], "pass").replace(
                     f"actual_fnv={oracle}", "actual_fnv=0000000000000000"),
                 manifest, "s2102")
+
+    def test_original_s2102_scale_reverse_uses_exact_same_elfs_and_reverses_roles(self):
+        parent = adapter.fixed_manifest("tsvc-original-s2102-scale-v1")
+        reverse = adapter.fixed_manifest("tsvc-original-s2102-scale-reverse-v1")
+        self.assertEqual(adapter.validate_manifest(reverse), reverse)
+        self.assertEqual(list(reverse["variants"]), ["store-request0", "parent"])
+        self.assertEqual(reverse["runner_contract"]["execution_order"],
+                         ["store-request0", "parent"])
+        for key in ("source", "build", "dimensions", "measurement", "correctness", "progress"):
+            self.assertEqual(reverse[key], parent[key], key)
+        self.assertEqual(reverse["variants"], {
+            key: parent["variants"][key] for key in ("store-request0", "parent")})
+        identity = {"workload_id": reverse["workload_id"], "sample": 2,
+                    "nonce": "s2102-scale-reverse-order", "progress_interval_seconds": 0}
+        runner = adapter._runner(identity)
+        first = runner.index("SATURN_ROLE_BEGIN|store-request0|")
+        second = runner.index("SATURN_ROLE_BEGIN|parent|")
+        self.assertLess(first, second)
+
+    def test_s2102_sample003_descriptor_is_retained_only_for_source_status(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+
+        admitted = "saturn-generic-c-cf3ebfc39727e1b7ccfa30a5"
+        validate_source_status("?? deploy/workloads/" + admitted + ".json\n"
+                               "?? deploy/workloads/" + admitted + "/README\n",
+                               "sims/firesim")
+        neighbor = "saturn-generic-c-cf3ebfc39727e1b7ccfa30a6"
+        with self.assertRaises(ValueError):
+            validate_source_status("?? deploy/workloads/" + neighbor + ".json\n"
+                                   "?? deploy/workloads/" + neighbor + "/README\n",
+                                   "sims/firesim")
 
     def test_original_s2102_scale_progress_requires_all_scales_in_order(self):
         manifest = adapter.fixed_manifest("tsvc-original-s2102-scale-v1")

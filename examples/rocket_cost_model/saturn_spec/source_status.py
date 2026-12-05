@@ -183,6 +183,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # s2102 scale-gate sample000 reported parent oracles but stalled before
     # role-end/candidate launch; source-status retention only, never retry.
     "saturn-generic-c-f895ea59de64824ebe3d1583",
+    # Historical s2102 request0 worker2 sample003 completed with full-array
+    # correctness. Retain only its descriptor/README for source audits; do not
+    # reuse the consumed stage or interpret this as retry authorization.
+    "saturn-generic-c-cf3ebfc39727e1b7ccfa30a5",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

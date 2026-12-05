@@ -64,6 +64,7 @@ MANIFEST_PATHS = {
     "tsvc-original-s2102-store-split-v1": HERE / "tsvc-original-s2102-store-split-v1.json",
     "tsvc-original-s2102-store-split-reverse-v1": HERE / "tsvc-original-s2102-store-split-reverse-v1.json",
     "tsvc-original-s2102-scale-v1": HERE / "tsvc-original-s2102-scale-v1.json",
+    "tsvc-original-s2102-scale-reverse-v1": HERE / "tsvc-original-s2102-scale-reverse-v1.json",
     "tsvc-original-s31111-v1": HERE / "tsvc-original-s31111-v1.json",
     "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
     "tsvc-original-portable-batch-v2": HERE / "tsvc-original-portable-batch-v2.json",
@@ -78,7 +79,10 @@ ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
     "tsvc-original-s112-v1", "tsvc-original-s122-v1", "tsvc-original-s2102-v1",
     "tsvc-original-s2102-store-split-v1",
-    "tsvc-original-s2102-store-split-reverse-v1", "tsvc-original-s2102-scale-v1"}
+    "tsvc-original-s2102-store-split-reverse-v1", "tsvc-original-s2102-scale-v1",
+    "tsvc-original-s2102-scale-reverse-v1"}
+S2102_SCALE_WORKLOADS = {
+    "tsvc-original-s2102-scale-v1", "tsvc-original-s2102-scale-reverse-v1"}
 ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS = {"tsvc-original-s31111-v1"}
 ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {
     "tsvc-original-portable-batch-v1", "tsvc-original-portable-batch-v2"}
@@ -274,7 +278,7 @@ def verify_bundle(bundle: Path) -> dict:
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
         kernel = manifest["dimensions"]["kernel"]
         source_directory = ("tsvc_original_s2102_scale_v1"
-                            if manifest["workload_id"] == "tsvc-original-s2102-scale-v1"
+                            if manifest["workload_id"] in S2102_SCALE_WORKLOADS
                             else f"tsvc_original_{kernel}_v1")
         source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
                        / "compiler_kernels_c" / source_directory)
@@ -287,7 +291,7 @@ def verify_bundle(bundle: Path) -> dict:
         if manifest["workload_id"] in {
                 "tsvc-original-s2102-store-split-v1",
                 "tsvc-original-s2102-store-split-reverse-v1",
-                "tsvc-original-s2102-scale-v1"}:
+                *S2102_SCALE_WORKLOADS}:
             repo = HERE.parents[3]
             candidate_root = (repo / "examples/rocket_cost_model/candidates"
                               / "saturn-direct-strided-store-request-v1")
@@ -2515,7 +2519,7 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                                            else "complete"})
                 index += 1
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
-            if manifest["workload_id"] == "tsvc-original-s2102-scale-v1":
+            if manifest["workload_id"] in S2102_SCALE_WORKLOADS:
                 expected_phases = ["main-entry"]
                 for count in manifest["dimensions"]["sweep_counts"]:
                     expected_phases.extend((f"scale-{count}-init-complete",
@@ -2714,7 +2718,7 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         elif manifest["workload_id"] == "tsvc2-portable-s000-v1":
             results[name] = _validate_tsvc2_portable_s000_stdout(
                 stdout, manifest, selector=variant.get("selector"))
-        elif manifest["workload_id"] == "tsvc-original-s2102-scale-v1":
+        elif manifest["workload_id"] in S2102_SCALE_WORKLOADS:
             results[name] = _validate_tsvc_original_s2102_scale_stdout(
                 stdout, manifest, selector=variant.get("selector"))
         elif manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
@@ -2775,7 +2779,7 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         if len(results) != len(manifest["variants"]) or len({r["output_hash"] for r in results.values()}) != 1:
             raise ValueError("original TSVC role outputs differ or a role is missing")
         kernel = manifest["dimensions"]["kernel"]
-        if manifest["workload_id"] == "tsvc-original-s2102-scale-v1":
+        if manifest["workload_id"] in S2102_SCALE_WORKLOADS:
             scale_passed = all(record["counter_scale"]["status"] == "pass"
                                for record in results.values())
             comparison_groups[kernel] = {
