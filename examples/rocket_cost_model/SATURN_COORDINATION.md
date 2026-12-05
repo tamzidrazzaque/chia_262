@@ -1,3 +1,38 @@
+### Checkpoint: portable TSVC v2 panics before workload on both workers (2026-12-05 15:02 UTC)
+
+- The already authorized worker-2 sample-002 attempt completed its FireSim
+  manager task, but the guest panicked in Linux init at 0.885295 s, before the
+  standalone runner entered. `mdev` (PID 80) trapped with `scause=2` at
+  `kernfs_get_inode+0xa8`, `badaddr=0x85260207`, and `sstatus=0x0000000200000120`
+  (VS Off). No role markers, correctness rows, or workload-cycle rows exist.
+  The FireSim footer's 4,254,111,332 simulated target cycles are boot/panic
+  simulation progress, not benchmark progress. FireMarshal's absent-result
+  rsync returned 23 even though the manager summary return code was zero.
+- Worker 1 sample 001 used the same 10-ELF manifest and accepted AGFI, driver,
+  and bootbinary, but a different freshly built rootfs/image. It also panicked
+  before workload launch, in Linux init (`mkdir`, PID 51, `kobject_get+0x30`,
+  `badaddr=0x60e20207`, VS Off). The distinct panic sites and different rootfs
+  hashes show this is not specific to one worker or one exact guest image.
+  Evidence points toward a shared boot/kernel/platform path, but does not prove
+  a cause or distinguish deterministic platform behavior from variation. Do
+  not retry this batch without a discriminating change.
+- The reviewed exact-job cleanup helper archived worker-2 UART and terminated
+  only its admitted driver after validating identity. Fresh strict read-only
+  postflights pass: worker 1 idle with 57,317,699,584 bytes free (receipt SHA
+  `2591d11f29c8ef49caa68fd9300061c4a6d5fa9a594d86a8a3b7557d2f7c3483`), worker
+  2 idle with 6,543,253,504 bytes free (receipt SHA
+  `5f1fe33474cc45799a90762c69c2cfab3480c819ba4ac3890fa0d1441a5afbf4`). The
+  prior archive transfer is complete; a fresh manager process scan found no
+  `scp`, `rsync`, `tar`, FireSim driver, FireMarshal, or workload task. Current
+  failure evidence archive on scratch is verified (57 members; archive SHA
+  `dee07b5356ed015e2b25aa1d705eb0b602091c7a6bc031006b7258337fe9bd3b`); its
+  archived rootfs rehashes to the image receipt. Raw UART/logs remain private.
+- Sanitized worker-2 attempt details are in
+  [`original-portable-batch-v2-worker2-sample002-boot-failure-20261205.json`](hardware_review/tsvc-rvv-pilot/original-portable-batch-v2-worker2-sample002-boot-failure-20261205.json).
+  Do not label this a TSVC correctness failure or use it to judge compiler
+  performance. Continue local TSVC extraction, compiler screening, correctness
+  checks, and CHIA work while the boot issue is investigated independently.
+
 ### Checkpoint: portable TSVC batch v2 boot failure; workers released (2026-12-05 14:45 UTC)
 
 - The new ten-ELF original portable-C TSVC batch was staged and image-verified

@@ -1,0 +1,83 @@
+{
+  "schema": "saturn-original-portable-tsvc-batch-attempt-v1",
+  "workload_id": "tsvc-original-portable-batch-v2",
+  "outcome": "pre-workload-linux-kernel-panic",
+  "interpretation": "The guest panicked during Linux init before the standalone TSVC runner or any benchmark role started. The FireSim footer reports simulator completion, not benchmark completion. This attempt has no correctness or workload-cycle result.",
+  "bundle": {
+    "manifest_sha256": "12cbeceaf6eb3cb708e8532e61863cf52231111520e0896162bcd239825e92a7",
+    "archive_sha256": "822fa7e47f8553d6f5db5545f9dc44cc45001f3756e54924006234b2cc06cedc",
+    "roles": 10,
+    "kernels": ["s000", "s111", "s112", "s122"]
+  },
+  "stage": {
+    "sample": 2,
+    "worker": "worker2",
+    "worker_id": "i-004583aa06559da95",
+    "image_id": "6d5d7f9d471c43ed4fa1bfd3e204436534dca4d5d2caa25bad77268ca14bad61",
+    "plan_sha256": "786719c44b52f549831bec2689c8f9b5438fd1d9adba06eced45881d7c0c8bf6",
+    "image_receipt_sha256": "656aa260c18ffa313026d65b219bbf43184ea6bd71a40388fef7cee1932a49db",
+    "rootfs_sha256": "39dd8ce83cb52c128229addcb23ea72065bee54d6f994c293349ff93e89320fa",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "infrasetup_returncode": 0,
+    "runworkload_returncode": 0,
+    "run_started_epoch": 1796482360.4742217,
+    "run_finished_epoch": 1796482526.8935049,
+    "result_collection": "Guest result directory absent; FireMarshal rsync returned 23 after the kernel panic.",
+    "simulator_footer_target_cycles": 4254111332,
+    "simulator_footer_is_workload_progress": false,
+    "preflight_sha256": "7541aae3f22796eb7a3c49f22f4c85318fbf3878f3d995606473cbe77354d85d",
+    "postflight_sha256": "5f1fe33474cc45799a90762c69c2cfab3480c819ba4ac3890fa0d1441a5afbf4"
+  },
+  "guest_failure": {
+    "uptime_seconds": 0.885295,
+    "init_stage": "S10mdev",
+    "process": "mdev",
+    "pid": 80,
+    "exception": "illegal instruction",
+    "scause": "0x2",
+    "epc": "kernfs_get_inode+0xa8/0xea",
+    "epc_address": "0xffffffff80232224",
+    "badaddr": "0x85260207",
+    "sstatus": "0x0000000200000120",
+    "vs_state": "Off",
+    "runner_main_entered": false,
+    "role_begin_markers": 0,
+    "correctness_rows": 0,
+    "target_cycle_rows": 0,
+    "uart_sha256": "85d71cbc6ef6105f1c3269b6557dcbbd491d4a409ce456963dbab9e50a8ee155",
+    "classification_limit": "The trapped word bytes are consistent with a vector-memory-class instruction while saved VS is Off. This identifies the immediate trap class only; the initiating control-flow/fetch event remains unknown."
+  },
+  "cross_worker_context": {
+    "worker1_sample": 1,
+    "worker1_image_id": "076c6e62b68c8af9e421caf754fdbb5317fce3bd59c0ca98d0d16a9a11cdb230",
+    "worker1_rootfs_sha256": "2388bfa5dd365dc75dd784aa76341e564fe26a28262a9a910cdfa7170d73ad74",
+    "worker1_failure": "Linux init, mkdir PID 51, illegal instruction at kobject_get+0x30; badaddr 0x60e20207; VS Off.",
+    "worker1_uart_sha256": "f7ae1de60d03b47e4975c0bfc1121e1add14d0a24a040b53a741285d71571b12",
+    "worker1_and_worker2_used_same_manifest_and_elf_hashes": true,
+    "worker1_and_worker2_used_same_accepted_bootbinary_driver_agfi": true,
+    "interpretation": "The failure follows neither one worker nor one exact rootfs image: two fresh workload images on separate workers, with the same fixed workload bundle and accepted platform artifacts, both panicked before workload launch. The panic sites differ. This implicates a shared boot/kernel/platform path more than the TSVC ELF, but does not establish a root cause or rule out run-to-run variation. No further same-batch retry is justified without a discriminating change."
+  },
+  "cleanup": {
+    "method": "Reviewed exact-job stop_failed_guest helper archived UART, verified one matching driver and its accepted executable hash, revalidated the PID, then sent SIGTERM.",
+    "failure_receipt_sha256": "85d71cbc6ef6105f1c3269b6557dcbbd491d4a409ce456963dbab9e50a8ee155",
+    "worker_postflight_idle": true,
+    "postflight_free_bytes": 6543253504,
+    "worker1_postflight_idle": true,
+    "worker1_postflight_free_bytes": 57317699584
+  },
+  "protected_platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "fire_sim_commit": "b7927ea504c501194eaec3e993c415f2270170f8",
+    "base_rootfs_pre_post_sha256": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c",
+    "protected_builds": "none"
+  },
+  "private_evidence": {
+    "archive_name": "worker2-sample002-evidence.tar.gz",
+    "archive_sha256": "dee07b5356ed015e2b25aa1d705eb0b602091c7a6bc031006b7258337fe9bd3b",
+    "archive_members": 57,
+    "rootfs_archive_member_rehashed": true,
+    "raw_uart_and_manager_logs_remain_private": true
+  },
+  "performance_claim_allowed": false
+}
