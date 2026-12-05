@@ -125,6 +125,13 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Original portable TSVC s112 worker1 sample002 panicked before workload
     # entry; retain only its exact descriptor/README for source status checks.
     "saturn-generic-c-abd1901bcbce33e380de25b0",
+    # Original portable TSVC s000 worker1 sample009 image-only stage was
+    # superseded by the multi-kernel batch before infrasetup/dispatch; retain
+    # only its exact descriptor/README so the new batch can pass source audit.
+    "saturn-generic-c-fb999621d8aa9d2274091116",
+    # TSVC validation batch sample002 was stopped after bounded lack of guest
+    # progress; its exact descriptor remains for source audit only.
+    "saturn-generic-c-97ca2750939a0941f9927508",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

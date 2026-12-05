@@ -61,6 +61,55 @@
 
 # Saturn cost-model coordination
 
+### Checkpoint: original portable TSVC multi-kernel batch prepared (Dec 5, 2026)
+
+- Reconciled current source-status and manager state. The previous single-kernel
+  s000 worker-1 sample009 was installed and image-built only; no infrasetup or
+  run task occurred. It is now explicitly superseded and must not be
+  dispatched. The prior worker-2 s000 success and s000/s111/s112 pre-workload
+  panics remain separately preserved.
+- Added fixed `tsvc-original-portable-batch-v1` with seven standalone original
+  portable-C ELFs: s000 scalar/stock, s111 scalar/stock, and s112
+  scalar/stock/Saturn. No runtime selector, unrelated kernels, or explicit RVV
+  reference functions are present. Each executable runs in a fresh process,
+  emits role/kernel-bound progress markers, and checks a full-array oracle.
+  Bundle verifier passed; manifest SHA-256 is
+  `6b2fac635bdc77ce034185466fadd328b7beafdb54ba2054b48234711e427f67`.
+- `python3 -m unittest discover -s
+  examples/rocket_cost_model/microbench/generic_c_lane_v1/tests -p 'test_*.py'`
+  passed (79 tests); `py_compile` and `git diff --check` passed. This is a
+  local validation checkpoint only; no new image, descriptor, or worker task
+  was created for the batch.
+- Prior same-ISA evidence does not identify a deterministic boot cause:
+  successful s000 on worker 2 and failed s000 on worker 1 used distinct
+  rootfs hashes; s112 panicked on both workers but also used distinct rootfs
+  hashes. Exact paths, image/rootfs hashes, and the limitations are recorded
+  in [`original-portable-tsvc-batch-local-20261205.md`](hardware_review/tsvc-rvv-pilot/original-portable-tsvc-batch-local-20261205.md).
+  A same-rootfs cross-worker run is needed to distinguish image-following from
+  worker/environment-following failure.
+- A fresh worker-1 read-only preflight passed. Worker-2 read-only preflight
+  was blocked by one unretained exact descriptor from a prior timed-out
+  TSVC validation batch (`saturn-generic-c-97ca2750939a0941f9927508`); a
+  narrow source-status retention entry and regression assertion are in this
+  uncommitted checkpoint. Refresh the isolated manager verifier from the
+  reviewed commit, then rerun read-only preflight before any new manager/worker
+  mutation. Worker 2 had about 2.27 GB free in the last receipt and may need
+  reviewed staging cleanup before a large FireMarshal sync.
+- Home is full. The exact 210 completed-subagent rollout files are backed up
+  and integrity-checked under
+  `/scratch/trazzaque/Corey/storage-backup/codex-completed-subagents-2026-12-05/`;
+  originals remain untouched pending approval for the exact manifest. The
+  main session, 11 unfinished/unclassified sessions, database and auth state
+  are excluded. Existing subagents reported command-host unavailability, so
+  independent execution is not currently usable; do not spawn duplicates.
+- Next: finish code review, commit and push the batch contract; refresh manager
+  verifier; resolve exact-ID admission; recover worker-2 space only through
+  the reviewed cleanup mechanism; construct one batch image using the existing
+  locked-rootfs overlay path; then attempt that same image on both workers
+  only if worker-specific binding permits exact rootfs reuse and both fresh
+  preflights pass. Track actual guest entry/oracle/shutdown markers, not
+  simulator heartbeat. Keep cycle data exploratory and per-kernel.
+
 ### Checkpoint: s112 manager admission diagnosis (Dec 5, 2026)
 
 - Resumed from pushed `61bdfac88`; canonical worktree was clean. Reverified

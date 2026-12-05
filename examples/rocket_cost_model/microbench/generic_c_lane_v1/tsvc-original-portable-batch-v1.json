@@ -1,0 +1,450 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-original-portable-batch-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "capture_date": "2022-10-06",
+    "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_contracts": {
+      "s000": {
+        "original_contract_sha256": "1c294846dbe4f68383dea1350413eec7d620c54c72381cc2f02f849a72fbbc0e",
+        "source": {
+          "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+          "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+          "capture_date": "2022-10-06",
+          "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+          "upstream_s000_function_sha256": "4e3f9bfb8721ccdfecc6a243c7db5d81b53b786f8e49a55fafc9b03d9090674e",
+          "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+          "source_files": {
+            "kernel": "kernel_s000.c",
+            "support": "support.c",
+            "driver": "driver.c",
+            "dummy": "dummy.c",
+            "common": "common.h",
+            "license": "LICENSE.txt",
+            "build": "build_roles.sh"
+          },
+          "source_sha256": {
+            "kernel": "62d4b475bf13933f48b5ed4f0055f93e1da3d329c9dcdb652f37644551216ea4",
+            "support": "3d74513785f2866936249e751b2afd5925016ecbbb58a6891345266bea29ea41",
+            "driver": "b7e95bfade23938ba7d9549665dcb798c7d2a4050dacba7a013c46d7d28e5bf8",
+            "dummy": "bc71cf7c86a70ec4a205e34058cd574f6ed9b7231a38677793ae8657511c3724",
+            "common": "e7ce0aefca8dd3ce8b503ea8f715a0578c0aa2ac5e31d14919aed71c75131469",
+            "license": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+            "build": "f5db49f2f14419b974d8dc13bfbd47bbfc0e185d91f1fbda770457f026b5a9c4"
+          },
+          "harness_changes": [
+            "Extract only original TSVC s000 loop body; omit all other kernels, runtime selector, suite-wide checksum/reporting, and RVV intrinsic references.",
+            "Reproduce original s000 init assignments for X/Y/Z/U/V in a separate support translation unit; retain original dummy call and its no-op semantics.",
+            "Bound ntimes to 10 while preserving the original 2*ntimes outer loop and LEN=32000.",
+            "Replace original clock timing with fence-ordered rdcycle reads; marker writes remain outside the timed region.",
+            "Verify every X element against independently computed Y+1 after timing and compare full-array FNV-1a hash."
+          ]
+        }
+      },
+      "s111": {
+        "original_contract_sha256": "d70f82b1e27c4cc7d8df3b1238ae62269170ff1b8abbb165ceae067d45661bdb",
+        "source": {
+          "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+          "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+          "capture_date": "2022-10-06",
+          "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+          "upstream_s111_function_sha256": "e8adddb2e4a1d9b403bb8271fffede543ef242f7a708051965ded31535f0f31b",
+          "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+          "source_files": {
+            "kernel": "kernel_s111.c",
+            "support": "support.c",
+            "driver": "driver.c",
+            "dummy": "dummy.c",
+            "common": "common.h",
+            "license": "LICENSE.txt",
+            "build": "build_roles.sh"
+          },
+          "source_sha256": {
+            "kernel": "65f732c2eb158cccee16d5524b5ea8538c0f6f3b83338c098fccc073aaeca4aa",
+            "support": "af6207981d8e8f18777621d620b1fe56fb5c08705c2d414d39e2dd212b00154e",
+            "driver": "e90e7ea80ba2e0fb047d7416702087d4e94bc0034b44c50c380a816200c74e29",
+            "dummy": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+            "common": "fcf70fffac8efbed22c458ff195ed5b7654c49c7d2500350c3f5fd5866a6a173",
+            "license": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+            "build": "e8d5b5a21cd9fa1bfe28fbac70ccc97c1b3ce741cf84acfff758c467b15a4556"
+          },
+          "tsvc_rvv": {
+            "commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+            "s111_function_sha256": "a181213930204cb1aa8e24365a3c054277608fd626110589675356055aa98e1e",
+            "semantics_match": true,
+            "init": "Both set a[i]=1 and b[i]=1/(i+1)^2; both run the same odd-index loop."
+          },
+          "harness_changes": [
+            "Extract only the original portable s111 function; omit all other kernels, selector, suite checksum/reporting, and explicit RVV references.",
+            "Reproduce init(\"s111 \"), including a=1 and b-e=1/(i+1)^2; retain original no-op dummy semantics.",
+            "Bound ntimes to 10 while preserving the original 2*ntimes outer loop and LEN=32000.",
+            "Use fence iorw,iorw before rdcycle reads and emit progress markers outside the measured loop.",
+            "After timing, check all 32000 output elements against the input-derived oracle and compare full-array FNV-1a."
+          ]
+        }
+      },
+      "s112": {
+        "original_contract_sha256": "30ce3bf4572a742573bd40209fc497a4e9e59f0038eb0623e2dd9536676a107f",
+        "source": {
+          "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+          "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+          "capture_date": "2022-10-06",
+          "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+          "upstream_s111_function_sha256": "e8adddb2e4a1d9b403bb8271fffede543ef242f7a708051965ded31535f0f31b",
+          "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+          "source_files": {
+            "kernel": "kernel_s112.c",
+            "support": "support.c",
+            "driver": "driver.c",
+            "dummy": "dummy.c",
+            "common": "common.h",
+            "license": "LICENSE.txt",
+            "build": "build_roles.sh"
+          },
+          "source_sha256": {
+            "kernel": "ea3d58fdf7afefcf3fbb28099daf088777f8fc3e8892dd734419b08593ef829c",
+            "support": "0d5657dde4d5c298584e3b1c490e6a42114c7ebf091887633ad9c280b80ea3aa",
+            "driver": "5d5d115339c6abfe269bf9a432823f95e9a9e8147266533667d77b43525f5708",
+            "dummy": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+            "common": "cd80dea8948e0ea0ec2417575117108eb01e6838e7b1947ab3110148e3291919",
+            "license": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+            "build": "9f2a4b170365532512dcc8806fc7fa4bc59202b6d52c19fd364bb1e800c5e099"
+          },
+          "tsvc_rvv": {
+            "commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+            "s111_function_sha256": "a181213930204cb1aa8e24365a3c054277608fd626110589675356055aa98e1e",
+            "semantics_match": true,
+            "init": "Both set a[i]=1 and b[i]=1/(i+1)^2; both run the same odd-index loop."
+          },
+          "harness_changes": [
+            "Extract only the original portable TSVC s112 kernel; omit all other kernels, runtime selector, suite checksum/reporting, and explicit RVV references.",
+            "Reproduce init(\"s112 \"): a[i]=1 and b[i]=1/(i+1)^2; preserve original no-op dummy call.",
+            "Bound ntimes to 10 while preserving LEN=32000 and the original 3*ntimes outer loop.",
+            "Replace original clock timing with fence-ordered rdcycle reads; progress markers stay outside the measured loop.",
+            "After timing, replay the same descending recurrence into an independent array, check all 32000 elements, and compare full-array FNV-1a."
+          ],
+          "upstream_s112_function_sha256": "e79c571db7766b626b7bc5ef182180ae2c74f3242a548d1157a1f2b067d557b6"
+        }
+      }
+    },
+    "harness_changes": [
+      "Batch only three original portable C kernel extractions (s000, s111, s112); no suite selector or unrelated kernel bodies.",
+      "Each kernel/role is a distinct executable with its own original initializer, frozen iteration count, progress markers and independent full-array oracle.",
+      "Scalar roles disable GCC loop and SLP vectorization and contain no explicit RVV reference intrinsics; stock roles use GCC auto-vectorization.",
+      "Keep byte-identical Saturn-tuned s000 and s111 roles out of the batch; include Saturn-tuned s112 because its code differs from stock."
+    ]
+  },
+  "build": {
+    "compiler_by_kernel": {
+      "s000": {
+        "compiler": "GCC 15.1.0 custom Saturn build",
+        "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+        "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+        "common_kernel_flags": [
+          "-static",
+          "-O3",
+          "-ffast-math",
+          "-march=rv64gcv_zvbb",
+          "-mabi=lp64d",
+          "-mrvv-vector-bits=scalable",
+          "-DTSVC_ITERATIONS=10"
+        ],
+        "role_flags": {
+          "scalar": [
+            "-mtune=rocket",
+            "-fno-tree-loop-vectorize",
+            "-fno-tree-slp-vectorize"
+          ],
+          "stock": [
+            "-mtune=rocket"
+          ],
+          "saturn": [
+            "-mtune=saturn-refv256d128"
+          ]
+        }
+      },
+      "s111": {
+        "compiler": "GCC 15.1.0 custom Saturn build",
+        "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+        "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+        "common_kernel_flags": [
+          "-static",
+          "-O3",
+          "-ffast-math",
+          "-march=rv64gcv_zvbb",
+          "-mabi=lp64d",
+          "-mrvv-vector-bits=scalable",
+          "-DTSVC_ITERATIONS=10"
+        ],
+        "role_flags": {
+          "scalar": [
+            "-mtune=rocket",
+            "-fno-tree-loop-vectorize",
+            "-fno-tree-slp-vectorize"
+          ],
+          "stock": [
+            "-mtune=rocket"
+          ],
+          "saturn": [
+            "-mtune=saturn-refv256d128"
+          ]
+        }
+      },
+      "s112": {
+        "compiler": "GCC 15.1.0 custom Saturn build",
+        "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+        "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+        "common_kernel_flags": [
+          "-static",
+          "-O3",
+          "-ffast-math",
+          "-march=rv64gcv_zvbb",
+          "-mabi=lp64d",
+          "-mrvv-vector-bits=scalable",
+          "-DTSVC_ITERATIONS=10"
+        ],
+        "role_flags": {
+          "scalar": [
+            "-mtune=rocket",
+            "-fno-tree-loop-vectorize",
+            "-fno-tree-slp-vectorize"
+          ],
+          "stock": [
+            "-mtune=rocket"
+          ],
+          "saturn": [
+            "-mtune=saturn-refv256d128"
+          ]
+        }
+      }
+    },
+    "support_objects": "Each executable is linked from its original-kernel TU and corresponding shared support/driver objects; scalar and auto-vectorized ELFs for a given kernel share compiler build, source, inputs and flags except tune/vectorization switches."
+  },
+  "dimensions": {
+    "kernels": [
+      "s000",
+      "s111",
+      "s112"
+    ],
+    "element_types": {
+      "s000": "float32",
+      "s111": "float32",
+      "s112": "float32"
+    },
+    "lengths": {
+      "s000": 32000,
+      "s111": 32000,
+      "s112": 32000
+    },
+    "iterations": {
+      "s000": 10,
+      "s111": 10,
+      "s112": 10
+    },
+    "fresh_process_per_variant": true
+  },
+  "measurement": {
+    "protocol": "one bounded exploratory invocation of each standalone kernel/role per guest boot",
+    "counter": "rdcycle",
+    "cycle_boundary": "per-ELF fence iorw,iorw before rdcycle; full-array oracle executes after stop",
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "note": "The batch maximizes correctness and kernel-entry evidence per successful boot. One target invocation per role is not a repeatable performance estimate."
+  },
+  "correctness": {
+    "full_array_fnv1a64_by_kernel": {
+      "s000": "72cd2ffe2c0e38af",
+      "s111": "d77eb7b9980f04fc",
+      "s112": "33a276f986fd51c8"
+    },
+    "role_sets": {
+      "s000": [
+        "scalar",
+        "stock"
+      ],
+      "s111": [
+        "scalar",
+        "stock"
+      ],
+      "s112": [
+        "scalar",
+        "stock",
+        "saturn"
+      ]
+    },
+    "oracle": "Each ELF is a standalone original portable C kernel. It validates every output element against the frozen independent oracle after timing and emits the complete output FNV-1a hash. Each role runs in its own fresh process with the exact per-kernel original initialization.",
+    "checksum_is_not_oracle": true,
+    "expected_exit_status": 0
+  },
+  "progress": {
+    "device": "/dev/console",
+    "per_variant_phases": [
+      "main-entry",
+      "init-complete",
+      "kernel-start",
+      "kernel-complete",
+      "oracle-pass",
+      "main-complete"
+    ],
+    "variant_name_and_kernel_bound": true,
+    "extra_or_missing_markers_fail": true
+  },
+  "qemu_validation": {
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "performance_data": false,
+    "role_records": {
+      "s000_scalar": {
+        "transcript_sha256": "6d55128941151c3c49a66f6b3814bce57bafb8130bd771b5b58c116ce9a19c85",
+        "exit_status": 0,
+        "full_array_oracle_passed": true
+      },
+      "s000_stock": {
+        "transcript_sha256": "517ac31602eaae834e6f111800272da64d933f113e41316574a8bd9b1ebb5ac0",
+        "exit_status": 0,
+        "full_array_oracle_passed": true
+      },
+      "s111_scalar": {
+        "exit_status": 0,
+        "stdout_sha256": "7dcf3f3e7b3ca28e13e9229779e69c55a8ea017c6ee001b8cd303b2beb53bd1e",
+        "progress_sha256": "24038b2d9e92c63dd4d4252d652d89e1b24f6cdbd0a6f39f1deac82582eb8756",
+        "full_array_oracle_passed": true
+      },
+      "s111_stock": {
+        "exit_status": 0,
+        "stdout_sha256": "cd6ec24ade248ada0ffca6097308fc8e2114317251a2db29f55c8c43ab8e5ea7",
+        "progress_sha256": "c31c1e8714233116b1fa5fba58e56c843da2957b63ae134a522a602f0f44b5f4",
+        "full_array_oracle_passed": true
+      },
+      "s112_scalar": {
+        "exit_status": 0,
+        "stdout_sha256": "c51fc8645b4138b932ac8d90819da47bad1d5953ce9131f6bee3e818686a5b7e",
+        "progress_sha256": "07fa259d378e9e4bc1aeec6eb089ad31f4bb8702cd575db9b87c05b325a4e9fa",
+        "full_array_oracle_passed": true
+      },
+      "s112_stock": {
+        "exit_status": 0,
+        "stdout_sha256": "97e8b46f81a034217ffa41177ac2d3f6cfdb96f8ad9aae5e3d7baa672a6f0eab",
+        "progress_sha256": "c461e41983957a2887622153347812fb4288730d0b16456c569bba811e047b9f",
+        "full_array_oracle_passed": true
+      },
+      "s112_saturn": {
+        "exit_status": 0,
+        "stdout_sha256": "d7742ca3118dd1e8595500ebbb8d1ddc828df55461ac4f5ffe4a3c4e19abc69f",
+        "progress_sha256": "742a7fd5fce24c9957a71702dd2f0576c75c6c5b125415edf65ce4a5953d6919",
+        "full_array_oracle_passed": true
+      }
+    },
+    "qemu_sha256_by_kernel": {
+      "s000": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+      "s111": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+      "s112": "8b8520f7078be078dff19c5dd671e38e1987834f1825bc3a5e1ba318c9b79a1c"
+    }
+  },
+  "variants": {
+    "s000_scalar": {
+      "path": "programs/s000/scalar/program",
+      "elf_sha256": "5cb3478ed3ac45047fa81fc938f76bb9dfcee9b4d75962c60dfa1eb73a513aee",
+      "role": "scalar",
+      "kernel": "s000",
+      "selector": "s000"
+    },
+    "s000_stock": {
+      "path": "programs/s000/stock/program",
+      "elf_sha256": "5212967bd96aad1f40dd79ee446ab02dbb9c4dcbfdf722d375a805d6e5adb6a0",
+      "role": "stock",
+      "kernel": "s000",
+      "selector": "s000"
+    },
+    "s111_scalar": {
+      "path": "programs/s111/scalar/program",
+      "elf_sha256": "87ac187d7a561b0097cf5bb29ab87ff678a86795537915d33403b547df5ea556",
+      "role": "scalar",
+      "kernel": "s111",
+      "selector": "s111"
+    },
+    "s111_stock": {
+      "path": "programs/s111/stock/program",
+      "elf_sha256": "63b52755cc5c568a6a9fd5d7cc6df2fc641f3674d84118a1267dea09f176bf7c",
+      "role": "stock",
+      "kernel": "s111",
+      "selector": "s111"
+    },
+    "s112_scalar": {
+      "path": "programs/s112/scalar/program",
+      "elf_sha256": "095edcedc2a237e3f68f0c940273b0a98f2c717280054152f81dfbf1838b37d2",
+      "role": "scalar",
+      "kernel": "s112",
+      "selector": "s112"
+    },
+    "s112_stock": {
+      "path": "programs/s112/stock/program",
+      "elf_sha256": "d0e5df4425ec80ba77f1988158fe95996a48eda200038015cba236b1b51aaac4",
+      "role": "stock",
+      "kernel": "s112",
+      "selector": "s112"
+    },
+    "s112_saturn": {
+      "path": "programs/s112/saturn/program",
+      "elf_sha256": "1eb5dcbd841f6230c4a53d1f77b9a1e85ee6926ec5b8062d230e3776ef4b08af",
+      "role": "saturn",
+      "kernel": "s112",
+      "selector": "s112"
+    }
+  },
+  "runner_contract": {
+    "fresh_process_per_variant": true,
+    "commands": {
+      "s000_scalar": [],
+      "s000_stock": [],
+      "s111_scalar": [],
+      "s111_stock": [],
+      "s112_scalar": [],
+      "s112_stock": [],
+      "s112_saturn": []
+    },
+    "execution_order": [
+      "s000_scalar",
+      "s000_stock",
+      "s111_scalar",
+      "s111_stock",
+      "s112_scalar",
+      "s112_stock",
+      "s112_saturn"
+    ],
+    "clean_shutdown_required": true
+  },
+  "comparison_policy": {
+    "per_kernel_roles": {
+      "s000": [
+        "scalar",
+        "stock"
+      ],
+      "s111": [
+        "scalar",
+        "stock"
+      ],
+      "s112": [
+        "scalar",
+        "stock",
+        "saturn"
+      ]
+    },
+    "stock_vs_scalar_is_primary": true,
+    "saturn_vs_stock_available_for": [
+      "s112"
+    ],
+    "aggregate_across_kernels_allowed": false,
+    "reason": "Existing per-kernel compiler builds have different binary provenance across kernels; report per-kernel exploratory cycles only."
+  }
+}

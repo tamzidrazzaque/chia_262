@@ -145,6 +145,10 @@ class GenericCLaneTests(unittest.TestCase):
         self._assert_original_portable_tsvc_locked_rootfs_stage(
             "tsvc-original-s112-v1")
 
+    def test_portable_tsvc_batch_locked_rootfs_stage_binds_mode_and_builder(self):
+        self._assert_original_portable_tsvc_locked_rootfs_stage(
+            "tsvc-original-portable-batch-v1")
+
     def _assert_original_portable_tsvc_locked_rootfs_stage(self, workload_id):
         import yaml
         manifest = adapter.fixed_manifest(workload_id)
@@ -282,6 +286,8 @@ class GenericCLaneTests(unittest.TestCase):
         direct_strided_worker2 = "saturn-generic-c-85dae049f225a52b9dcecee5"
         portable_s111_panic = "saturn-generic-c-50f57e52e6c356ef50169011"
         portable_s000_panic = "saturn-generic-c-328bd805f400015874d70df9"
+        portable_s000_superseded = "saturn-generic-c-fb999621d8aa9d2274091116"
+        tsvc_batch_timeout = "saturn-generic-c-97ca2750939a0941f9927508"
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
         self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -301,6 +307,8 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(direct_strided_worker2, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(portable_s111_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(portable_s000_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(portable_s000_superseded, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(tsvc_batch_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(consumed, admitted)
         self.assertIn(completed, admitted)
         self.assertIn(panic, admitted)
@@ -313,6 +321,7 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(direct_strided_boot_panic, admitted)
         self.assertIn(portable_s111_panic, admitted)
         self.assertIn(portable_s000_panic, admitted)
+        self.assertIn(tsvc_batch_timeout, admitted)
         for retained in adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS:
             validate_source_status(
                 "?? deploy/workloads/" + retained + ".json\n"
@@ -731,6 +740,80 @@ class GenericCLaneTests(unittest.TestCase):
             adapter.validate_cycle_stdout(
                 text.replace(f"actual_fnv={output}", "actual_fnv=0000000000000000"),
                 manifest, selector="s112")
+
+    def test_original_portable_tsvc_batch_is_fixed_and_validates_each_kernel_role(self):
+        manifest = adapter.fixed_manifest("tsvc-original-portable-batch-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(list(manifest["dimensions"]["kernels"]),
+                         ["s000", "s111", "s112"])
+        self.assertEqual(len(manifest["variants"]), 7)
+        self.assertEqual(manifest["correctness"]["role_sets"], {
+            "s000": ["scalar", "stock"],
+            "s111": ["scalar", "stock"],
+            "s112": ["scalar", "stock", "saturn"],
+        })
+        for kernel, contract in manifest["source"]["source_contracts"].items():
+            source_dir = (adapter.HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                          / f"compiler_kernels_c/tsvc_original_{kernel}_v1")
+            source = (source_dir / contract["source"]["source_files"]["kernel"]).read_text()
+            self.assertNotIn("riscv_vector.h", source)
+            self.assertNotIn("__riscv_", source)
+
+        guest = Path(tempfile.mkdtemp())
+        try:
+            (guest / "variants").mkdir()
+            identity = {"workload_id": manifest["workload_id"], "sample": 3,
+                        "nonce": "original-portable-batch", "progress_interval_seconds": 0}
+            (guest / "identity.json").write_text(json.dumps(identity))
+            (guest / "job.status").write_text("0\n")
+            (guest / "collection.status").write_text("0\n")
+            (guest / "probe.sha256").write_text("a" * 64 + "  /root/rvv-probe\n")
+            (guest / "probe.txt").write_text("RVV_GATE_PASS\n")
+            (guest / "cpuinfo.txt").write_text("processor : 0\nisa : rv64imafdcv\n")
+            (guest / "uname.txt").write_text("Linux test\n")
+            marker_lines = [
+                f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=3|nonce={identity['nonce']}",
+                "SATURN_GENERIC_C_PROBE_PASS|sha=" + "a" * 64,
+            ]
+            for name, variant in manifest["variants"].items():
+                kernel = variant["kernel"]
+                output = manifest["correctness"]["full_array_fnv1a64_by_kernel"][kernel]
+                text = (f"TSVC_ORIGINAL_RESULT|kernel={kernel}|cycles=1000"
+                        f"|actual_fnv={output}|expected_fnv={output}|mismatches=0\n")
+                result_dir = guest / "variants"
+                (result_dir / f"{name}.status").write_text("0\n")
+                (result_dir / f"{name}.elf.sha256").write_text(
+                    variant["elf_sha256"] + "  program\n")
+                (result_dir / f"{name}.stdout").write_text(text)
+                marker_lines.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+                marker_lines.extend(
+                    f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|kernel={kernel}|phase={phase}"
+                    for phase in manifest["progress"]["per_variant_phases"])
+                marker_lines.append(f"SATURN_ROLE_END|{name}|status=0")
+            marker_lines.append("SATURN_GENERIC_C_COLLECTION=0")
+            parsed_progress = adapter.validate_guest_progress_markers(
+                "\n".join(marker_lines), identity, manifest)
+            self.assertEqual(set(parsed_progress["roles"]), set(manifest["variants"]))
+            result = adapter.validate_guest_result(guest, identity)
+            self.assertEqual(set(result["comparison_groups"]), {"s000", "s111", "s112"})
+            self.assertTrue(all(not group["timing_valid"]
+                                for group in result["comparison_groups"].values()))
+            bad = (guest / "variants/s111_stock.stdout").read_text().replace(
+                "mismatches=0", "mismatches=1")
+            (guest / "variants/s111_stock.stdout").write_text(bad)
+            with self.assertRaisesRegex(ValueError, "oracle"):
+                adapter.validate_guest_result(guest, identity)
+
+            script = adapter._runner({"workload_id": manifest["workload_id"],
+                                      "sample": 3, "nonce": identity["nonce"]})
+            syntax = adapter.subprocess.run(["sh", "-n"], input=script, text=True,
+                                            capture_output=True, check=False)
+            self.assertEqual(syntax.returncode, 0, syntax.stderr)
+            self.assertTrue(all(f"bundle/{variant['path']}" in script
+                                for variant in manifest["variants"].values()))
+        finally:
+            import shutil
+            shutil.rmtree(guest)
 
     def test_original_portable_tsvc_s112_progress_and_runner_are_kernel_bound(self):
         manifest = adapter.fixed_manifest("tsvc-original-s112-v1")

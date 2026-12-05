@@ -59,6 +59,7 @@ MANIFEST_PATHS = {
     "tsvc-original-s000-v1": HERE / "tsvc-original-s000-v1.json",
     "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
     "tsvc-original-s112-v1": HERE / "tsvc-original-s112-v1.json",
+    "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
     "tsvc2-portable-s000-v1": HERE / "tsvc2-portable-s000-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
     "tsvc-validation-batch-v1": HERE / "tsvc-validation-batch-v1.json",
@@ -69,6 +70,7 @@ MANIFEST_PATHS = {
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
     "tsvc-original-s112-v1"}
+ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {"tsvc-original-portable-batch-v1"}
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
 WORKLOAD_ROOT = "/root/saturn-generic-c"
@@ -263,6 +265,22 @@ def verify_bundle(bundle: Path) -> dict:
             if (not source.is_file()
                     or sha256(source) != manifest["source"]["source_sha256"][field]):
                 raise ValueError("original TSVC source differs from fixed contract: " + filename)
+    if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
+        for kernel, contract in manifest["source"]["source_contracts"].items():
+            original = fixed_manifest(f"tsvc-original-{kernel}-v1")
+            if (sha256(MANIFEST_PATHS[f"tsvc-original-{kernel}-v1"])
+                    != contract["original_contract_sha256"]
+                    or contract["source"] != original["source"]):
+                raise ValueError("portable TSVC batch source contract changed: " + kernel)
+            source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                           / f"compiler_kernels_c/tsvc_original_{kernel}_v1")
+            for field, filename in contract["source"]["source_files"].items():
+                source = source_root / filename
+                _reject_symlink_components(source)
+                if (not source.is_file()
+                        or sha256(source) != contract["source"]["source_sha256"][field]):
+                    raise ValueError("original TSVC batch source differs from fixed contract: "
+                                     + kernel + "/" + filename)
     for name, variant in manifest["variants"].items():
         binary = bundle / variant["path"]
         if sha256(binary) != variant["elf_sha256"]:
@@ -1179,6 +1197,35 @@ def _validate_tsvc_original_stdout(text: str, manifest: dict,
             "output_hash": actual, "expected_output_hash": oracle,
             "mismatches": mismatch_count, "rows": [], "row_count": 0}
 
+
+def _validate_tsvc_original_batch_stdout(text: str, manifest: dict,
+                                         selector: str | None = None) -> dict:
+    """Validate one standalone original-C kernel/role in the fixed batch."""
+    if selector not in manifest["variants"]:
+        raise ValueError("portable TSVC batch selector is outside the fixed variant set")
+    variant = manifest["variants"][selector]
+    kernel = variant["kernel"]
+    if variant["role"] not in manifest["correctness"]["role_sets"][kernel]:
+        raise ValueError("portable TSVC batch role is not admitted for its kernel")
+    lines = text.splitlines()
+    if len(lines) != 1:
+        raise ValueError("portable TSVC batch stdout must contain one result record")
+    match = re.fullmatch(
+        rf"TSVC_ORIGINAL_RESULT\|kernel={re.escape(kernel)}\|cycles=([1-9][0-9]*)"
+        r"\|actual_fnv=([0-9a-f]{16})\|expected_fnv=([0-9a-f]{16})"
+        r"\|mismatches=([0-9]+)", lines[0])
+    if not match:
+        raise ValueError("portable TSVC batch result record is malformed")
+    actual, expected, mismatches = match.group(2), match.group(3), int(match.group(4))
+    oracle = manifest["correctness"]["full_array_fnv1a64_by_kernel"][kernel]
+    if mismatches or actual != expected or actual != oracle:
+        raise ValueError("portable TSVC batch full-array oracle failed")
+    return {"status": "correct-exploratory-cycles", "kernel": kernel,
+            "role": variant["role"], "cycles": int(match.group(1)),
+            "timing_valid": False, "hardware_cycle_semantics_verified": False,
+            "output_hash": actual, "expected_output_hash": oracle,
+            "mismatches": mismatches, "rows": [], "row_count": 0}
+
 def _validate_tsvc_stdout(text: str, manifest: dict, selector: str | None = None) -> dict:
     """Accept one selected TSVC timing row and its fixed post-timing oracle."""
     lines = text.splitlines()
@@ -1688,7 +1735,8 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
     bundle_receipt = verify_bundle(bundle)
     manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
     if (image_build_mode == "locked-rootfs-overlay-v1"
-            and manifest["workload_id"] not in ORIGINAL_PORTABLE_TSVC_WORKLOADS):
+            and manifest["workload_id"] not in (ORIGINAL_PORTABLE_TSVC_WORKLOADS
+                                                  | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS)):
         raise ValueError("locked-rootfs image mode is restricted to fixed original portable TSVC kernels")
     if (manifest["workload_id"] == "tsvc-validation-batch-v1"
             and progress_interval_seconds != 0):
@@ -1857,7 +1905,9 @@ def verify_stage(directory: Path) -> dict:
         raise ValueError("generic image build mode is missing or inconsistent")
     if mode == "locked-rootfs-overlay-v1":
         builder = HERE / "locked_rootfs_image.py"
-        if (plan["identity"]["workload_id"] not in ORIGINAL_PORTABLE_TSVC_WORKLOADS
+        if (plan["identity"]["workload_id"] not in (
+                    ORIGINAL_PORTABLE_TSVC_WORKLOADS
+                    | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS)
                 or plan.get("image_builder_sha256") != sha256(builder)
                 or plan.get("locked_base_rootfs_sha256")
                 != site["artifacts"]["base_rootfs"]["sha256"]):
@@ -2264,6 +2314,19 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                 benchmark_progress.append({"phase": phase,
                                            "status": "entered" if phase == "main-entry" else "complete"})
                 index += 1
+        if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
+            kernel = variant["kernel"]
+            phases = ("main-entry", "init-complete", "kernel-start",
+                      "kernel-complete", "oracle-pass", "main-complete")
+            for phase in phases:
+                expected = (f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|"
+                            f"kernel={kernel}|phase={phase}")
+                if index >= len(markers) or markers[index] != expected:
+                    raise ValueError("portable TSVC batch progress differs from contract")
+                benchmark_progress.append({"phase": phase, "kernel": kernel,
+                                           "status": "entered" if phase == "main-entry"
+                                           else "complete"})
+                index += 1
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
             kernel = manifest["dimensions"]["kernel"]
             phases = ("main-entry", "init-complete", "kernel-start",
@@ -2437,6 +2500,9 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         elif manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
             results[name] = _validate_tsvc_original_stdout(
                 stdout, manifest, selector=variant.get("selector"))
+        elif manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
+            results[name] = _validate_tsvc_original_batch_stdout(
+                stdout, manifest, selector=name)
         else:
             results[name] = validate_cycle_stdout(stdout, manifest,
                                                   selector=variant.get("selector"))
@@ -2492,6 +2558,21 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             "timing_valid": False,
             "note": "One sample per role; cycle semantics and repeatability are not validated.",
         }
+    if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
+        if set(results) != set(manifest["variants"]):
+            raise ValueError("portable TSVC batch is missing a fixed kernel/role executable")
+        for kernel, expected_roles in manifest["correctness"]["role_sets"].items():
+            records = {name: record for name, record in results.items()
+                       if record["kernel"] == kernel}
+            if ({record["role"] for record in records.values()} != set(expected_roles)
+                    or len({record["output_hash"] for record in records.values()}) != 1):
+                raise ValueError("portable TSVC batch roles disagree for " + kernel)
+            comparison_groups[kernel] = {
+                "status": "correct-exploratory-cycles",
+                "roles": expected_roles,
+                "timing_valid": False,
+                "note": "One target invocation per role; cycle semantics and repeatability are not validated.",
+            }
     if manifest["workload_id"] == "tsvc-s114-direct-strided-cycle-v1":
         if (set(results) != set(manifest["variants"])
                 or len({record["output_hash"] for record in results.values()}) != 1):

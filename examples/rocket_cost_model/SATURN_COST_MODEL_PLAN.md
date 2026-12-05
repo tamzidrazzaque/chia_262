@@ -3,6 +3,28 @@
 Status: updated December 4, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### Original portable-C TSVC multi-kernel diagnostic (Dec 5, 2026)
+
+The new fixed `tsvc-original-portable-batch-v1` contract packages separate
+standalone original-C executables for s000 scalar/stock, s111 scalar/stock,
+and s112 scalar/stock/Saturn. No TSVC-RVV selector or explicit RVV reference
+code is linked; each role has ordered guest progress markers and a full-array
+post-timing oracle. The exact seven-ELF private bundle passes local manifest
+verification and all 79 generic-C lane tests. Manifest SHA-256:
+`6b2fac635bdc77ce034185466fadd328b7beafdb54ba2054b48234711e427f67`.
+
+This batch replaces the pending single-kernel s000 sample009 image-only stage;
+that stage remains preserved but is not authorized for dispatch. Prior target
+evidence includes one successful original s000 image and several pre-workload
+Linux panics, but every cross-worker case used a different rootfs hash. The
+failure is therefore not yet classified as image-specific, worker-specific,
+or environmental. The next diagnostic should run one fresh multi-kernel
+image on both workers under fresh independent admission, ideally with an
+identical rootfs hash. See
+[`original-portable-tsvc-batch-local-20261205.md`](hardware_review/tsvc-rvv-pilot/original-portable-tsvc-batch-local-20261205.md)
+for identities, limitations, and the staged gates. No hardware task has been
+dispatched for this batch as of this checkpoint.
+
 ### Original portable TSVC s000 diagnostic (Dec 4, 2026)
 
 To separate the TSVC-RVV harness from the underlying benchmark code, the
