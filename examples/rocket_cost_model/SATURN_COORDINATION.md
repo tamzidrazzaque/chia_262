@@ -1,3 +1,5 @@
+# Saturn cost-model coordination
+
 ### Checkpoint: standalone original portable TSVC s112 outcomes and postflight (Dec 5, 2026)
 
 - The second fresh s112 sample (worker 1) used the exact three-ELF bundle and a
@@ -29,13 +31,25 @@
   sample, several pre-workload failures, and no matched TSVC-RVV target
   baseline. Keep the investigations separate; never retry consumed s112
   stages.
-- Current NFS home is full: 60 GB used, 411 MB free. `~/.codex/sessions`
-  accounts for about 15 GB; inspection found 221 subagent rollouts, of which
-  210 ended with an explicit `task_complete` event (about 13.9 GB raw). The
-  current main session was identified separately and excluded. A subagent
-  spawn failed to persist, consistent with storage pressure, but causation is
-  not proven. Do not remove historical session files until their exact
-  archive, hashes, and deletion list are verified. Scratch has 154 GB free.
+- Home was full at 60 GB used with 522 MB free after removing only the 117 MB
+  regenerable Codex plugin-catalog cache. `~/.codex/sessions` holds about 15 GB.
+  Of 221 subagent rollout files, 210 ended with an explicit `task_complete`
+  event (13,894,186,973 raw bytes); the current main session and the 11
+  unfinished/unclassified rollouts were excluded. A spawn attempt failed twice
+  to persist, consistent with storage pressure but not proven to be caused by
+  it. The 210 completed files have been archived to
+  `/scratch/trazzaque/Corey/storage-backup/codex-completed-subagents-2026-12-05/`
+  (archive SHA-256
+  `ead7e5d636b62ec167b2d90b8c6c035da1b89993b6a408c4e7e771a85b654c5a`;
+  manifest SHA-256
+  `1d26dd36f6969daac6e0a67702d30a6dc2dcbbc2613a078050b7440937875cf7`).
+  `zstd -t`, `tar --compare` against the originals, and exact member-list
+  comparison passed. Originals remain until approval; the exact proposed list is
+  `files-from-root.txt`. Scratch currently has about 148 GB free.
+- Cross-suite interpretation and the decision to keep standalone original C as
+  a diagnostic path, while retaining TSVC-RVV as the standardized primary
+  suite, are consolidated in
+  [`portable-tsvc-vs-tsvc-rvv-status-20261205.md`](hardware_review/tsvc-rvv-pilot/portable-tsvc-vs-tsvc-rvv-status-20261205.md).
 
 # Saturn cost-model coordination
 
