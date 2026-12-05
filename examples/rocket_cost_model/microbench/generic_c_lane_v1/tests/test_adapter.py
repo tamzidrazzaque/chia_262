@@ -705,6 +705,10 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertEqual(manifest["dimensions"]["kernel"], "s112")
         self.assertEqual(set(manifest["variants"]), {"scalar", "stock", "saturn"})
         self.assertFalse(manifest["codegen"]["scalar"]["rvv_instructions_in_kernel_function"])
+        source = (adapter.HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                  / "compiler_kernels_c/tsvc_original_s112_v1/kernel_s112.c").read_text()
+        self.assertNotIn("riscv_vector.h", source)
+        self.assertNotIn("__riscv_", source)
         output = manifest["correctness"]["full_array_fnv1a64"]
         text = (f"TSVC_ORIGINAL_RESULT|kernel=s112|cycles=23456|actual_fnv={output}"
                 f"|expected_fnv={output}|mismatches=0\n")
