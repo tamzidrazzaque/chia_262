@@ -335,6 +335,7 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-938d98e82ad7b6d4016a3ffd",  # superseded s114 direct-strided stage
             "saturn-generic-c-8a5d13f1a35ed1177e8ece7f",  # completed entry16 sample000
             "saturn-generic-c-158f9a1c962acc63a048b18e",  # staged entry16 sample001, never dispatched
+            "saturn-generic-c-fd9d4e093c51ecdefe1fe0b8",  # completed original portable s000 diagnostic
         }
         self.assertTrue(known.issubset(set(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)))
         current = "saturn-generic-c-" + "a" * 24
