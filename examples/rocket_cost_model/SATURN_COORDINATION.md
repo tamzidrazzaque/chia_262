@@ -1,3 +1,36 @@
+### Checkpoint: s2102 store-request split reproduced in reverse order (2026-12-05 18:42 UTC)
+
+- The corrected runner completed a fresh sample-002 guest boot with the
+  candidate first, then parent. Both exact ELFs entered and exited; both passed
+  the full 65,536-element output oracle (`acd96c78c2c8fb25`, zero mismatches).
+  UART progress, manager completion, collection, clean guest shutdown, the
+  generic-lane result validator, and a fresh worker-1 idle postflight all pass.
+- The reverse-order target readings are 37,916,641 cycles (store-request0) and
+  197,160,189 (parent), a 5.1998x ratio / 80.77% fewer reported cycles for the
+  candidate. The earlier independent boot was parent-first: 38,018,730 and
+  197,276,028. Across these two boots on worker 1, parent changed by -0.059%
+  and candidate by -0.269%; role order was reversed. The binaries remain exact
+  (`3133b17c…f6c32e83`, `f762919c…eedf91d`), and stock GCC is binary-identical
+  to the recorded parent under matched provenance.
+- This is stronger repeatability evidence but remains exploratory: the fixed
+  contract has no 1x/2x/4x target-cycle scale gate, and counter boundary and
+  completion semantics are not certified. The FireSim footer's
+  4,300,220,927 whole-simulation cycles are boot-plus-workload context, not the
+  comparison metric. Do not make a performance claim yet.
+- Sanitized receipt:
+  [`s2102 reverse-order repeat`](hardware_review/tsvc-rvv-pilot/s2102-store-request-reverse-repeat-20261205.json).
+  Private evidence archive:
+  `/scratch/trazzaque/Corey/s2102-reverse-validation-20261205/evidence.private.tar.gz`
+  (SHA-256 `8d48f56de04dace51ae54ce85c4c8098f3baefcf2095655146a497078a79c257`).
+- CHIA's shared scalar/vector request-demand proposal still does not specify a
+  decision-changing residual. The audited GCC savings at this site are
+  `1*8 - 8 = 0`; subtracting the same common demand from both alternatives
+  leaves equality. Keep vector request service distinct from scalar access,
+  preserve issue/entry costs and load/indexed negative controls, and do not
+  change the model from request-zero evidence alone. The next hardware gate is
+  an explicit scaling/completion control, followed by held-out strides and
+  trip counts; reduction and other CHIA work can continue locally meanwhile.
+
 ### Checkpoint: s2102 reverse pilot exposed a runner-order bug; fixed locally (2026-12-05 18:20 UTC)
 
 - The reverse-order sample `saturn-generic-c-0cff649596e0fec5e62184aa` did not

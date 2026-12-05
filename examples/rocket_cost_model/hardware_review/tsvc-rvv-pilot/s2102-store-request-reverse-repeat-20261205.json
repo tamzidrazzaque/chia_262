@@ -1,0 +1,81 @@
+{
+  "schema": "saturn-generic-c-exploratory-result-v1",
+  "date": "2026-12-05",
+  "workload_id": "tsvc-original-s2102-store-split-reverse-v1",
+  "status": "correct-clean-shutdown-exploratory-cycles",
+  "design": {
+    "workload": "original portable C TSVC s2102 isolated kernel",
+    "shape": "256x256 FP32; 100 sweeps; direct-strided store; stride 1024 bytes",
+    "order": ["store-request0", "parent"],
+    "execution": "one fresh process per role; independent guest boot from the parent-first pilot",
+    "hardware": "Rocket + Saturn, VLEN=256, DLEN=128",
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8"
+  },
+  "provenance": {
+    "canonical_commit": "52c79389e",
+    "sample": 2,
+    "worker_label": "worker1",
+    "image_id": "1a8e9dfdc796caba512ccdfe4d3de9b77e4d3a2bd5f2a8f554cdb40f28937a69",
+    "plan_sha256": "aad82b12147e028bbaa0d6b51ae1785534d23d58aa6cdb376e2a210b60d9fe55",
+    "manifest_sha256": "38451d4250e5b31ea0161a0e96a30accba5552ac801f75951a60fa977956c1c0",
+    "image_receipt_sha256": "00cc41f3b5f3c8e8066c84571be3e889628d5ded75d2227eb988f533c9fbc3a3",
+    "completion_receipt_sha256": "bcf4de1d7927d2a94530de0de815d0d4ff86a15f67dfb5d3d97400ab83884585",
+    "preflight_sha256": "f646271910aaf5032787aef0b7575698cb57235eb7ea9c59eaff19d46ab6112c",
+    "postflight_sha256": "72fc81563926a1732b0f513135fa3531d079eacbd5de32c0bdaf3e01b5898eba",
+    "parent_elf_sha256": "3133b17cc9b60a78ad2eac61dacff0a6dfe945359bf9e2db33ca0f40f6c32e83",
+    "store_request0_elf_sha256": "f762919cc192a75a1e49bf94012404ed9b22054182123207ba1e1326eeddf91d",
+    "runner_sha256": "de9ee99b6eae48fd25c4430d84221106dc7cc297ffc6320f038bd47d15e670f0",
+    "raw_private_archive": {
+      "path": "/scratch/trazzaque/Corey/s2102-reverse-validation-20261205/evidence.private.tar.gz",
+      "sha256": "8d48f56de04dace51ae54ce85c4c8098f3baefcf2095655146a497078a79c257"
+    }
+  },
+  "validation": {
+    "manager_returncode": 0,
+    "collection_status": 0,
+    "parent_exit_status": 0,
+    "candidate_exit_status": 0,
+    "target_rvv_probe_passed": true,
+    "role_order_progress_markers_match": true,
+    "full_array_oracle": {
+      "parent_fnv1a64": "acd96c78c2c8fb25",
+      "candidate_fnv1a64": "acd96c78c2c8fb25",
+      "mismatches": 0
+    },
+    "clean_guest_shutdown": true,
+    "worker_idle_postflight": true,
+    "adapter_validation": "correct-clean-shutdown",
+    "whole_boot_cycles_context_only": 4300220927
+  },
+  "result": {
+    "parent": {"cycles": 197160189},
+    "store_request0": {"cycles": 37916641},
+    "candidate_to_parent_ratio": 0.192314,
+    "percent_fewer_reported_cycles": 80.7686,
+    "speedup": 5.19983,
+    "timing_scope": "per-invocation target rdcycle values from the fixed exploratory harness"
+  },
+  "repeatability": {
+    "prior_sample": {
+      "image_id": "4106e61a876b4a8b21dba40ca54e5d095b87bcc36e6e8a95be884f57203630b0",
+      "order": ["parent", "store-request0"],
+      "parent_cycles": 197276028,
+      "store_request0_cycles": 38018730
+    },
+    "parent_cycle_change_percent": -0.05872,
+    "candidate_cycle_change_percent": -0.26852,
+    "scope": "two distinct guest images/boots on worker1 with opposite role order; not an independent-worker repeat"
+  },
+  "interpretation": {
+    "performance_claim_allowed": false,
+    "timing_valid": false,
+    "reason": "The reverse-order repeat reproduces the large contrast and passes correctness, but this fixed contract has no 1x/2x/4x counter-scaling gate. Counter-boundary/completion semantics remain unvalidated; treat the cycle comparison as exploratory.",
+    "stock_comparison": "Original stock GCC is byte-identical to the parent ELF under the recorded matched provenance; no separate stock ELF run was needed.",
+    "next": [
+      "Add and validate a 1x/2x/4x target-cycle scaling/completion control for the same s2102 work before interpreting the ratio as performance.",
+      "If the scale gate passes, obtain a counterbalanced independent-worker repeat when admitted.",
+      "Evaluate held-out strides/trip counts and preserve direct-strided-load and indexed-memory controls; do not generalize store-request0 globally."
+    ]
+  }
+}
