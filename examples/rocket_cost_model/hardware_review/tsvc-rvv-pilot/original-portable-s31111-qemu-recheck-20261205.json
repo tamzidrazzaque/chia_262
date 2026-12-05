@@ -1,0 +1,109 @@
+{
+  "schema": "saturn-original-portable-s31111-qemu-recheck-v1",
+  "date": "2026-12-05",
+  "upstream_source_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+  "source_function_sha256": "f74fdcf9d601f0bf2ce0dcb6384a82e3d733b6802de703b24410db4999e0e42a",
+  "build_manifest_sha256": "c42d4d2edb7088cc04e583ac816a65baf5b669b26953790896868820f133588a",
+  "qemu": {
+    "version": "qemu-riscv64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+    "sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "performance_data": false
+  },
+  "roles": {
+    "scalar": {
+      "elf_sha256": "44f711312afceed07bd9b5c9e46f2823ee50a7fa361ba62bb2a3feca9b8c40e7",
+      "command": [
+        "/scratch/trazzaque/Corey/qemu-user-extract-s114-20261203/usr/bin/qemu-riscv64-static",
+        "-cpu",
+        "rv64,v=true,vlen=256,elen=64,zvbb=true",
+        "/scratch/trazzaque/Corey/tsvc-original-s31111-build-20261205-r2/tsvc-original-s31111-scalar"
+      ],
+      "exit_status": 0,
+      "stdout_sha256": "7cb7684f4a22e88b0aa275850f9e8eb8475a97430b200d47d3f1cfe34317b132",
+      "stderr_sha256": "7fec83db8ac3e612675125158c55e6d43e5817a6e919d00ed9bc398aa31f834e",
+      "result_line": "TSVC_ORIGINAL_RESULT|kernel=s31111|cycles=17398224|actual=0x1.03be64p+2|expected=0x1.03be64p+2|input_fnv=c93af0ff5bce7db6|mismatches=0",
+      "progress_phases": [
+        "main-entry",
+        "init-complete",
+        "kernel-start",
+        "kernel-complete",
+        "oracle-pass",
+        "main-complete"
+      ],
+      "correctness": {
+        "full_array_oracle_passed": true,
+        "mismatches": 0,
+        "actual_hex": "0x1.03be64p+2",
+        "expected_hex": "0x1.03be64p+2",
+        "input_fnv1a64": "c93af0ff5bce7db6"
+      }
+    },
+    "stock": {
+      "elf_sha256": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a",
+      "command": [
+        "/scratch/trazzaque/Corey/qemu-user-extract-s114-20261203/usr/bin/qemu-riscv64-static",
+        "-cpu",
+        "rv64,v=true,vlen=256,elen=64,zvbb=true",
+        "/scratch/trazzaque/Corey/tsvc-original-s31111-build-20261205-r2/tsvc-original-s31111-stock"
+      ],
+      "exit_status": 0,
+      "stdout_sha256": "3e24fbf15ac46811b3c650fbdafc4e36b9f7adc0caaedb1bf67572e746395cc9",
+      "stderr_sha256": "7fec83db8ac3e612675125158c55e6d43e5817a6e919d00ed9bc398aa31f834e",
+      "result_line": "TSVC_ORIGINAL_RESULT|kernel=s31111|cycles=41733024|actual=0x1.03be64p+2|expected=0x1.03be64p+2|input_fnv=c93af0ff5bce7db6|mismatches=0",
+      "progress_phases": [
+        "main-entry",
+        "init-complete",
+        "kernel-start",
+        "kernel-complete",
+        "oracle-pass",
+        "main-complete"
+      ],
+      "correctness": {
+        "full_array_oracle_passed": true,
+        "mismatches": 0,
+        "actual_hex": "0x1.03be64p+2",
+        "expected_hex": "0x1.03be64p+2",
+        "input_fnv1a64": "c93af0ff5bce7db6"
+      }
+    },
+    "saturn": {
+      "elf_sha256": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a",
+      "command": [
+        "/scratch/trazzaque/Corey/qemu-user-extract-s114-20261203/usr/bin/qemu-riscv64-static",
+        "-cpu",
+        "rv64,v=true,vlen=256,elen=64,zvbb=true",
+        "/scratch/trazzaque/Corey/tsvc-original-s31111-build-20261205-r2/tsvc-original-s31111-saturn"
+      ],
+      "exit_status": 0,
+      "stdout_sha256": "5f5225c453d62f7b57bb95b516b8d8baa85d823214054ba28943d75488054688",
+      "stderr_sha256": "7fec83db8ac3e612675125158c55e6d43e5817a6e919d00ed9bc398aa31f834e",
+      "result_line": "TSVC_ORIGINAL_RESULT|kernel=s31111|cycles=40997792|actual=0x1.03be64p+2|expected=0x1.03be64p+2|input_fnv=c93af0ff5bce7db6|mismatches=0",
+      "progress_phases": [
+        "main-entry",
+        "init-complete",
+        "kernel-start",
+        "kernel-complete",
+        "oracle-pass",
+        "main-complete"
+      ],
+      "correctness": {
+        "full_array_oracle_passed": true,
+        "mismatches": 0,
+        "actual_hex": "0x1.03be64p+2",
+        "expected_hex": "0x1.03be64p+2",
+        "input_fnv1a64": "c93af0ff5bce7db6"
+      }
+    }
+  },
+  "comparison": {
+    "scalar_and_vectorized_outputs_match": true,
+    "stock_and_saturn_elf_identical": true,
+    "earlier_exit1_not_reproduced_on_exact_stored_elf": true
+  },
+  "limitations": [
+    "QEMU cycles are discarded and are not performance evidence.",
+    "This validates the standalone extracted harness and these exact stored ELFs only; it does not establish hardware correctness or timing.",
+    "The earlier report of exit status 1 is not explained because its exact command/output identity is unavailable here."
+  ]
+}

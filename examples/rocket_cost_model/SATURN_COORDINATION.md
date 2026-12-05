@@ -1,5 +1,47 @@
 # Saturn cost-model coordination
 
+### Follow-up checkpoint: s31111 exact-binary QEMU recheck; transfer and worker admission (Dec 5, 2026)
+
+- Rechecked the exact standalone s31111 scalar and stock/Saturn binaries with
+  QEMU user 8.2.2 (`rv64,v=true,vlen=256,elen=64,zvbb=true`). Both completed
+  all six guest phases, returned status 0, and passed the independent
+  full-array oracle with zero mismatches. Scalar ELF SHA-256 is
+  `44f711312afceed07bd9b5c9e46f2823ee50a7fa361ba62bb2a3feca9b8c40e7`;
+  stock/Saturn are identical at
+  `5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a`.
+  The new sanitized receipt is
+  [`original-portable-s31111-qemu-recheck-20261205.json`](hardware_review/tsvc-rvv-pilot/original-portable-s31111-qemu-recheck-20261205.json)
+  (SHA-256 `d71f364ea94a31e61a42698aca5d025575c601e0a40ba56b67b5a7e72bbea8be`).
+  It supersedes the earlier “exit 1” status for these exact stored ELFs only;
+  the historical failing command identity is still unknown. QEMU cycles are
+  not performance evidence and this does not establish target correctness.
+- Re-ran the generic-C lane suite: all 86 tests pass. The fixed s31111 bundle
+  verifies locally (manifest SHA-256
+  `c42d4d2edb7088cc04e583ac816a65baf5b669b26953790896868820f133588a`; scalar
+  and stock ELF hashes are recorded above). The v1 contract’s
+  `qemu_validation.available=false` remains a historical build-time statement;
+  the new receipt records the later recheck rather than rewriting that
+  contract.
+- The previously long-running archive transfer is no longer present in the
+  local or manager process lists. Manager SSH works. Fresh formal read-only
+  preflight passed worker 1 (idle, 61.705 GB free; platform SHA-256
+  `53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8`).
+  Worker 2 remains idle, but formal preflight stops at source-status checking:
+  its pinned FireSim root contains one exact untracked descriptor pair,
+  `saturn-generic-c-79643177d82437e7adefa9c4`. Its README points to the
+  completed `s2102-cycle-v1` sample 003 stage, whose plan/image/setup/run
+  receipts all exist and whose run returned 0. No active task references it.
+  This is a source-status-only admission gap; no worker artifacts changed.
+  Preserve and admit only this exact descriptor/README pair using the reviewed
+  source-status mechanism before worker 2’s next formal preflight. Do not
+  retry or reuse its consumed stage.
+- **Next:** use worker 1 for a fresh isolated original-portable s31111 stage
+  if its fresh stage-bound preflight remains valid. Keep the QEMU recheck
+  receipt separate from target correctness and timing. In parallel, screen
+  the existing original-C compiler results for a broader multi-kernel batch;
+  prioritize codegen-sensitive kernels and negative controls, and keep the
+  held-out split fixed before tuning.
+
 ### Checkpoint: worker-1 staging storage recovered from verified archive (Dec 5, 2026)
 
 - The old worker-to-manager SPEC-image archive operation was **not complete**:
