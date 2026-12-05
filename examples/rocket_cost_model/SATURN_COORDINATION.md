@@ -1,5 +1,59 @@
 # Saturn cost-model coordination
 
+### Latest checkpoint: original portable TSVC s000 completed on worker 2 (Dec 4, 2026)
+
+- **The original portable-C s000 diagnostic reached and completed the guest
+  workload on worker 2.** This is a fresh distinct stage, not a retry of
+  worker-1 sample008. FireMarshal reached the runner; UART recorded the
+  per-role main-entry, initialization, kernel-start, kernel-complete,
+  full-array oracle-pass, and main-complete markers for both roles. Both
+  statuses were zero, the collection marker was clean, Linux powered down,
+  and FireSim reported pass. The strict generic-C `validate_execution`
+  accepted it as `correct-clean-shutdown`.
+- The roles are the same frozen standalone original-source s000 bundle used
+  in QEMU: scalar-only ELF
+  `5cb3478ed3ac45047fa81fc938f76bb9dfcee9b4d75962c60dfa1eb73a513aee` (no RVV
+  instructions) and stock GCC auto-vectorized ELF
+  `5212967bd96aad1f40dd79ee446ab02dbb9c4dcbfdf722d375a805d6e5adb6a0`. Each
+  passed the independent 32,000-element oracle, FNV
+  `72cd2ffe2c0e38af`, zero mismatches. Exploratory one-sample workload
+  `rdcycle`: scalar 8,833,093; stock 1,051,292 (8.40x ratio, 88.10% fewer
+  cycles). This is **not a performance claim**: fixed scalar-then-stock order,
+  one sample per role, and cycle semantics/repeatability for this harness are
+  unvalidated. Whole-boot cycles were 4,079,696,777 and are not the app metric.
+- Exact identity is in
+  `hardware_review/tsvc-rvv-pilot/original-portable-s000-target-20261204.json`.
+  Private raw stage/result/UART/manager evidence is archived on scratch at
+  `/scratch/trazzaque/Corey/tsvc-original-s000-worker2-sample001-20261204/raw/artifacts.tar.gz`
+  (SHA-256 `455a9f4d6dd2b6ef21bdf97cdbb8a62a4a71914aab69cd1f49d4658b9f4a6bc9`).
+  The archived UART is `78dd7c989eac3a8d2321fa97f5e1e358f9f8a22a73f8d1fdfb08e57dfc9c629e`;
+  the manager log is `2555ce5260829b1e04311acad5df86026451b9281cbcbfad674ee04604116acd`.
+- The separate worker-1 sample008 attempt still panicked in Linux `rcS`
+  before workload launch. Worker 2's success proves the isolated ordinary-C
+  s000 body can execute on Saturn; it does not establish that the original
+  whole TSVC suite is more reliable or that TSVC-RVV itself caused earlier
+  failures. No target execution of the TSVC-RVV selector/reference harness
+  was made. Both images use the accepted hardware baseline; they ran on
+  different workers and have different full rootfs identities.
+- FireSim whole-boot output reported 4,079,696,777 cycles. The worker-2
+  postflight passed idle/no reservation with the same accepted AGFI/driver/SDK
+  and 3,429,974,016 bytes free. A fresh read-only worker-1 preflight also
+  passed idle/no reservation at 8,104,771,584 bytes free. Neither worker is
+  currently reserved; no further task is in flight.
+- Two early runworkload shell/guard attempts failed before the native adapter
+  created a `.started` receipt. The final attempt explicitly rebound
+  `FS_DIR`, `CL_DIR`, and `PATH` to the stage's pinned worker-2 FireSim root;
+  the adapter then required the fresh receipt at its canonical `preflight.json`
+  path. No accepted image, driver, bootbinary, base rootfs, or protected
+  trigger helper was changed.
+- **Next:** use the original portable source to prepare another genuinely
+  standalone simple kernel (for example s111) with scalar-only and GCC
+  auto-vectorized builds, no explicit RVV reference, same-size inputs, and an
+  independent full-array oracle. Screen locally first, then use one freshly
+  admitted worker for a distinct hardware sample. Keep TSVC-RVV as the
+  standardized suite until several corresponding kernels provide comparable
+  evidence; investigate the whole-suite selector/harness independently.
+
 ### Recovery checkpoint: original portable TSVC s000 reached the platform panic (Dec 4, 2026)
 
 - **The first original portable-C TSVC hardware attempt did not execute its

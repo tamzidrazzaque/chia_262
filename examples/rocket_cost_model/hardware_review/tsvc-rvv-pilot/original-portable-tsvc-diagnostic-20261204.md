@@ -4,8 +4,11 @@
 
 The earlier TSVC-RVV failures could come from its selector/reference harness,
 its kernel implementation, or the platform. This diagnostic separates the
-portable C kernel from the suite runtime. It does not yet show which path is
-more reliable on Saturn because no hardware workload has launched.
+portable C kernel from the suite runtime. A first worker-1 attempt panicked
+before launch; a distinct worker-2 attempt later completed the standalone
+portable s000 workload. The worker-2 result establishes that this original
+kernel can execute on the accepted platform, but one completed run does not
+establish that the original full-suite harness is more reliable.
 
 ## Source and semantic match
 
@@ -107,15 +110,36 @@ bytes do not explain this failure. The images ran on different workers and
 have different full-rootfs hashes; worker-specific versus intermittent
 kernel/FireSim behavior remains unresolved.
 
-This result **does not show that portable TSVC works better than TSVC-RVV**,
-and it does not implicate the portable s000 body: the guest failed before
-either role entered `main`. It does establish that the current common Linux /
-generic-C boot path can fail before workload launch, even with standalone
-ordinary C and no explicit RVV reference. Consequently, the prior TSVC-RVV
-timeouts/correctness concerns cannot be attributed solely to its multi-kernel
-selector on the basis of this test. The root cause of this Linux boot panic
-remains an independent platform-reliability issue; this benchmark attempt is
-consumed and will not be retried.
+### Separate worker-2 execution
+
+A new unique worker-2 sample then ran the same frozen two-ELF bundle through
+the locked-rootfs-overlay path. The stage passed stage/image verification,
+guarded infrasetup, fresh preflight, and guarded `runworkload`; postflight
+confirmed the worker idle and reservation released. Exact identities and
+validated results are in
+[`original-portable-s000-target-20261204.json`](original-portable-s000-target-20261204.json).
+Raw evidence remains private at
+`/scratch/trazzaque/Corey/tsvc-original-s000-worker2-sample001-20261204/raw/artifacts.tar.gz`
+(SHA-256
+`455a9f4d6dd2b6ef21bdf97cdbb8a62a4a71914aab69cd1f49d4658b9f4a6bc9`).
+
+Both the genuinely scalar-only ELF (no RVV instructions) and stock GCC's
+auto-vectorized ELF reached `main`, completed the original s000 loop, passed
+the full-array oracle with FNV-1a `72cd2ffe2c0e38af`, and exited cleanly. The
+single recorded workload `rdcycle` values were 8,833,093 scalar and 1,051,292
+stock auto-vectorized. Progress markers bracketed each role; the full-array
+oracle followed the measured section. These are exploratory only: there was
+one sample per role in fixed scalar-then-stock order, and cycle semantics and
+repeatability remain unvalidated. The 4,079,696,777 whole-boot cycles are
+context, not an application performance metric.
+
+The worker-1 failure and worker-2 success used different workers/stages and
+different full rootfs images, despite byte-identical startup scripts and
+BusyBox. This is consistent with variable platform/boot outcomes but does not
+identify a cause. The worker-1 panic still occurred before kernel entry;
+worker-2 shows the ordinary-C s000 kernel can run correctly on Saturn. There
+is no matched TSVC-RVV s000 target execution, so the evidence does not isolate
+a TSVC-RVV source or selector defect.
 
 There is also a guest-construction confound: this s000 image used the
 contract's `locked-rootfs-overlay-v1` builder, not the inherited normal
@@ -125,10 +149,9 @@ file-level rootfs/overlay/startup diff against the exact successful guest,
 before deciding whether a fresh, reviewed construction path is worth testing.
 
 Keep TSVC-RVV as the standardized suite for now. Continue the original
-portable-C route as a cleaner compiler diagnostic, beginning with local
-validation and additional original kernels; do not claim target evaluation or
-replace the standardized suite until a guest reaches the workload markers and
-comparable kernels complete correctly on Saturn.
+portable-C route as a cleaner compiler diagnostic and test additional kernels.
+Do not replace the standardized suite until more corresponding kernels have
+comparable target results and harness/input differences are understood.
 
 ## Reproduction and private artifacts
 

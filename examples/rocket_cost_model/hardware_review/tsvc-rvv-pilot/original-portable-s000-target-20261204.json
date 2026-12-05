@@ -1,0 +1,91 @@
+{
+  "schema": "saturn-original-tsvc-target-pilot-v1",
+  "date_utc": "2026-12-04",
+  "question": "Does the original portable TSVC s000 body execute correctly on Rocket+Saturn when isolated from TSVC-RVV's whole-suite selector and explicit intrinsic references?",
+  "source": {
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "original_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "tsvc_rvv_commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "semantic_match": "original X[i]=Y[i]+1 and TSVC-RVV a[i]=b[i]+1; LEN=32000 FP32; same initial values and 20 outer executions"
+  },
+  "contract": {
+    "workload_id": "tsvc-original-s000-v1",
+    "stage_sample": 1,
+    "stage_label": "worker2-sample001",
+    "image_id": "fd9d4e093c51ecdefe1fe0b821096ac71d9439481c58e43f23cca83ff6648841",
+    "plan_sha256": "0bfdb3104fed26ce49f1ec8587b1a2f02a50bea4055c142183b3c95c37f9b746",
+    "manifest_sha256": "1c294846dbe4f68383dea1350413eec7d620c54c72381cc2f02f849a72fbbc0e",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "rootfs_sha256": "781d532a3463dd5d32eaaa2f6c876cbbfff3691f25d1e326781bffa5be1a86d7",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "execution": "one fresh process per role; role order scalar then stock; marker writes and full-array oracle are outside the rdcycle interval"
+  },
+  "roles": {
+    "scalar": {
+      "elf_sha256": "5cb3478ed3ac45047fa81fc938f76bb9dfcee9b4d75962c60dfa1eb73a513aee",
+      "rvv_instructions": false,
+      "exit_status": 0,
+      "cycles_single_sample": 8833093,
+      "stdout_sha256": "69bbb24c1bc655f7773d9b28aab52254efd6ca5d12fc459e4f730d02141b3b91",
+      "oracle_fnv1a64": "72cd2ffe2c0e38af",
+      "mismatches": 0
+    },
+    "stock_autovectorized": {
+      "elf_sha256": "5212967bd96aad1f40dd79ee446ab02dbb9c4dcbfdf722d375a805d6e5adb6a0",
+      "rvv_instructions": true,
+      "exit_status": 0,
+      "cycles_single_sample": 1051292,
+      "stdout_sha256": "c8dc4925dfae3e57d90017ec2ebb2de5055ac0199b5ce4b73175b080dfde1163",
+      "oracle_fnv1a64": "72cd2ffe2c0e38af",
+      "mismatches": 0
+    },
+    "saturn_tuned": "byte-identical to stock_autovectorized; no separate execution"
+  },
+  "exploratory_cycle_comparison": {
+    "scalar_over_stock_ratio": 8.4021309018,
+    "stock_cycle_reduction_percent_vs_scalar": 88.0982573,
+    "interpretation": "single matched-source/single-boot exploratory observation only",
+    "timing_valid": false,
+    "reasons": [
+      "one sample per role",
+      "fixed scalar-before-stock order",
+      "rdcycle measurement semantics and overhead have not been fully validated for this harness",
+      "independent-boot and worker repeats are absent"
+    ],
+    "performance_claim_allowed": false
+  },
+  "execution_validation": {
+    "generic_adapter_validation": "correct-clean-shutdown",
+    "guest_progress": [
+      "runner entered",
+      "RVV platform probe passed",
+      "scalar main-entry/init/kernel-start/kernel-complete/oracle-pass/main-complete",
+      "stock main-entry/init/kernel-start/kernel-complete/oracle-pass/main-complete",
+      "both role statuses zero",
+      "SATURN_GENERIC_C_COLLECTION=0",
+      "Linux reboot: Power down",
+      "FireSim simulation passed"
+    ],
+    "whole_boot_cycles": 4079696777,
+    "whole_boot_cycles_are_application_performance": false,
+    "infrasetup_returncode": 0,
+    "runworkload_returncode": 0,
+    "postflight_idle": true,
+    "postflight_free_bytes": 3429974016,
+    "postflight_receipt_sha256": "163f59af40e661449ec9377a376a46d5c433ebfab1c6c236832f8bc6075ab346",
+    "runworkload_completion_sha256": "6e482423bc9b4224137d08c2cc2a3a1e3622a41178fde8238ada429cd210f25e",
+    "preflight_sha256": "2be402a1d2059ad58b0d0e8f9f78f1d9f28840b73d16d8af39bdb5e45addace5",
+    "uart_sha256": "78dd7c989eac3a8d2321fa97f5e1e358f9f8a22a73f8d1fdfb08e57dfc9c629e",
+    "manager_log_sha256": "2555ce5260829b1e04311acad5df86026451b9281cbcbfad674ee04604116acd",
+    "private_evidence_archive_sha256": "455a9f4d6dd2b6ef21bdf97cdbb8a62a4a71914aab69cd1f49d4658b9f4a6bc9"
+  },
+  "separate_worker1_attempt": {
+    "stage": "tsvc-original-s000-worker1-sample008-ff0ccc8e0",
+    "outcome": "Linux illegal-instruction panic in rcS before workload launch; no benchmark code executed",
+    "uart_sha256": "30a7f76fd76f991e9ec7d1936a8807308a878771ee52554b409da27349650b34",
+    "failure_receipt_sha256": "5880ab994ac5905d8469bd29478e1796bc3b9436769e1812c8a1cfb2fab7fa89"
+  },
+  "conclusion": "The portable original s000 kernel and both scalar/autovectorized roles can execute correctly on Saturn in at least one worker2 boot. The separate worker1 pre-workload panic shows platform/boot reliability remains variable. This does not prove the full original TSVC harness is more reliable, nor that prior TSVC-RVV failures are caused by TSVC-RVV code; no matching TSVC-RVV s000 target run was made.",
+  "private_evidence_location": "/scratch/trazzaque/Corey/tsvc-original-s000-worker2-sample001-20261204/raw/artifacts.tar.gz"
+}
