@@ -117,6 +117,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Retain only this descriptor/README for pinned source-status checks;
     # the stage is consumed and must not be reused or retried.
     "saturn-generic-c-79643177d82437e7adefa9c4",
+    # Original portable TSVC s000 worker1 sample001 has a bound stage plan
+    # marked staged-only-not-constructed, with no image or run receipts.
+    # Preserve only its exact descriptor/README for source-status checks; the
+    # old stage is not admitted for construction or execution.
+    "saturn-generic-c-6f9b355b17e28802e3246f1f",
     # Original portable TSVC s000 worker2 sample001 completed as a bounded
     # diagnostic; retain its exact descriptor for source status only.
     "saturn-generic-c-fd9d4e093c51ecdefe1fe0b8",

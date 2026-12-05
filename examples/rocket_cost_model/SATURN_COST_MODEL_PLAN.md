@@ -3,6 +3,36 @@
 Status: updated December 5, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### s2102 repeat and shared-request-cost evidence update (Dec 5, 2026)
+
+The store-request0 s2102 target result remains exploratory: one parent-first
+boot measured 197,276,028 versus 38,018,730 target `rdcycle` counts, with both
+full-array oracles passing. Stock Rocket and Saturn-parent use the exact same
+parent ELF for this source/flag set. A new fixed reverse-order contract repeats
+the exact parent (`3133b17c…c32e83`) and store-request0
+(`f762919c…df91d`) ELFs with store-request0 first; local QEMU and the full
+oracle pass. This controls order in a new boot but does not add a counter-scale
+gate, so cycles remain exploratory pending the separate scaling/completion
+validation. Do not broaden store-request0 globally based on this one kernel.
+
+CHIA's follow-up proposed charging common scalar/vector store demand in both
+profitability alternatives. The actual GCC rule is
+`saving_per_viter = scalar_single_iter_cost * assumed_vf - vec_inside_cost`;
+for this s2102 dump, `1*8 - 8 = 0`. Canceling an equal demand term from both
+sides leaves equality and cannot make the loop profitable. A viable revision
+must instead explain a non-common residual (for example vector request
+grouping/service versus scalar request service) from source-grounded hardware
+behavior, retain genuine entry/issue costs, and keep loads/indexed memory as
+negative controls. Matching access counts alone does not establish equal
+latency or throughput. See the source-linked
+[`shared-demand algebra audit`](hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json).
+
+The reverse-order fixed contract and exact staged-only descriptor retention
+are prepared but have not yet been staged or run. Worker 1's last formal
+preflight expired; worker 2 has one exact untracked s000 descriptor whose
+bound stage plan says staged-only and unconstructed. See the live
+[`coordination checkpoint`](SATURN_COORDINATION.md) for the current gate.
+
 ### CHIA-derived direct-strided store-request split (Dec 5, 2026)
 
 CHIA follow-up proposal `saturn-proposal-20261205t152447z-208fcce2` identified

@@ -1,3 +1,49 @@
+### Checkpoint: exact s2102 reverse-order repeat prepared; source-status gate narrowed (2026-12-05 17:53 UTC)
+
+- Canonical checkout was clean at `15792fa63` before this checkpoint. The
+  completed s2102 store-request pilot is one worker-1 boot, parent first:
+  `197,276,028` versus `38,018,730` target cycles; both exact full-matrix
+  oracles passed. This is a large exploratory contrast, not a confirmed gain:
+  no scale gate, reversed order, or independent boot existed.
+- Prepared a fixed reverse-order contract reusing the *same exact ELFs*:
+  parent `3133b17c…c32e83`, store-request0 `f762919c…df91d`. It runs
+  store-request0 then parent, records the stock-Rocket/parent ELF alias, and
+  changes no source, flags, trip count, initialization, or oracle. Local intake
+  passes (manifest SHA `38451d42…956c1c0`); both roles pass QEMU status 0 and
+  the 65,536-element oracle (`acd96c78c2c8fb25`). Emulated cycles are discarded.
+  The receipt is
+  [`s2102 reverse local validation`](hardware_review/tsvc-rvv-pilot/original-portable-s2102-reverse-local-validation-20261205.json).
+- Added an exact staged-only source-status retention for
+  `saturn-generic-c-6f9b355b17e28802e3246f1f` after inspecting its bound plan:
+  it is original portable s000, worker-1 sample 001, state
+  `staged-only-not-constructed`, and has no image/run receipts. Only its exact
+  descriptor and README are retained; this does not permit construction or
+  dispatch. Neighboring IDs and extra files remain rejected.
+- Read-only formal preflight passed worker 1 at 17:47:43 UTC (55.13 GB free;
+  accepted AGFI/driver/SDK/shell) but is now expired. Worker 2 preflight is
+  blocked by the exact staged-only s000 descriptor above; it has no known
+  active task. No new stage, image, or hardware task has been created. Refresh
+  both preflights after this code is pushed; worker 1 is the immediate repeat
+  candidate, while worker 2 requires the reviewed source-status update.
+- CHIA's shared scalar/vector request-demand proposal was source-traced and
+  its algebra audited in
+  [`shared-demand-algebra-audit.json`](hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json).
+  At s2102's current records, `1*8 - 8 = 0`; subtracting equal common demand
+  leaves `0=0`, so cancellation alone cannot change profitability. Any useful
+  revision must name a non-common service/grouping term, preserve entry/issue
+  costs, and avoid changing direct-strided-load/indexed controls. No patch is
+  justified by the single pilot yet.
+- Generic-C lane tests pass: 94 tests. The previous subagent command host
+  diagnostic found the configured VS Code extension host path is missing,
+  while another installed extension version contains the executable. No
+  symlink or extension modification was made. Current productive work remains
+  local until delegation is restored.
+- Next: commit this fixed reverse-order contract and narrow retention; refresh
+  manager/worker formal preflight; stage a fresh worker-1 image and run exactly
+  one reverse-order pair if all existing image/base/trigger guards pass. This
+  repeat does not by itself validate counter scaling; retain that as a separate
+  required gate and report timing as exploratory until it passes.
+
 ### Checkpoint: portable TSVC v2 panics before workload on both workers (2026-12-05 15:02 UTC)
 
 - The already authorized worker-2 sample-002 attempt completed its FireSim

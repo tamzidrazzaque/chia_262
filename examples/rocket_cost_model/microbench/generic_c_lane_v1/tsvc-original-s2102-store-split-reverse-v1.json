@@ -1,0 +1,181 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-original-s2102-store-split-reverse-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "capture_date": "2022-10-06",
+    "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "upstream_s2102_function_sha256": "8119906562ddba41b93f3caed079930d33537aaeb6344923babb2e3b087c84b4",
+    "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_files": {
+      "kernel": "kernel_s2102.c",
+      "support": "support.c",
+      "driver": "driver.c",
+      "dummy": "dummy.c",
+      "common": "common.h",
+      "license": "LICENSE.txt",
+      "build": "build_roles_store_split.sh"
+    },
+    "source_sha256": {
+      "kernel": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+      "support": "6b3bc40bf8631f6d2ba12ac5120d28e8e310bffffae33c498b7ad324ef5f3a45",
+      "driver": "a576061625c12def239d8d5c830b4da639087ce173207ddce4ba159f5430d30a",
+      "dummy": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "common": "bfec8f7abbe01226ffb79bb56adf412b064916b96f36766069ca953c5e25a0bc",
+      "license": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "build": "862c48c198e0945efecba9a2f0cc0774478399ef625dde6bf48a471b43163838"
+    },
+    "harness_changes": [
+      "Extract only original portable TSVC s2102 nested loop and required zero initializer; no selector, unrelated kernels or explicit RVV references.",
+      "Set ntimes=256 so the unmodified formula 100*(ntimes/LEN2) executes exactly 100 sweeps; upstream ntimes=200000 executes 78100 sweeps. LEN2 and kernel body are unchanged.",
+      "Use inherited stderr for progress and fence-ordered rdcycle reads; check all 65536 matrix elements against identity after timing.",
+      "Use one matched parent/store-request-zero compiler comparison. The parent and candidate use the same extracted kernel/support source and current compiler build; only the new direct-strided store request coefficient differs."
+    ]
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 isolated Saturn structural-store-split build",
+    "compiler_source_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "xgcc_sha256": "bd095a366498d505322bb8adddc4a984f5936476961c557b4452746edda35683",
+    "cc1_sha256": "145f1cec5b272789134bdd9d1f203a350694d168ecc4c178dc9dbd2f1dca1fa5",
+    "patch_sha256": "f281780e87e809a51e2537b057f29b42527f52ab125f48db437921273ec6089a",
+    "profiles": {
+      "parent": {
+        "path": "examples/rocket_cost_model/candidates/saturn-memory-cost-profile-v1/profile-v2-parent.json",
+        "sha256": "4299e39ca983c9fcb09fe2a89a6f95e3015e005a7a0a0630858f8f0b8ed34e92"
+      },
+      "store_request0": {
+        "path": "examples/rocket_cost_model/candidates/saturn-memory-cost-profile-v1/profile-v2-store-request0.json",
+        "sha256": "7f624af8ced461908bddb96a69cb14e0ce11180c7951b9d3b5f5d57ff7347a3f"
+      }
+    },
+    "common_kernel_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "support_objects": "One set of non-vectorized support/driver/dummy objects is shared by both roles.",
+    "role_flags": {
+      "parent": [
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-direct-strided-store-request-cost=1"
+      ],
+      "store-request0": [
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-direct-strided-store-request-cost=0"
+      ]
+    }
+  },
+  "dimensions": {
+    "kernel": "s2102",
+    "element_type": "float32",
+    "len_2d": [
+      256,
+      256
+    ],
+    "ntimes": 256,
+    "outer_loop_count": 100,
+    "fresh_process_per_role": true
+  },
+  "measurement": {
+    "protocol": "independent-boot reverse-order repeat of the exact s2102 parent/store-request0 ELF pair",
+    "counter": "rdcycle",
+    "cycle_boundary": "fence iorw,iorw before both cycle reads; full-matrix oracle after stop",
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "note": "Reverse the role order from the consumed pilot to test order sensitivity. ELFs, source, compiler, flags, input, iteration count and oracle are byte-identical; stock Rocket and Saturn parent are explicitly represented by the parent ELF alias."
+  },
+  "correctness": {
+    "expected_exit_status": 0,
+    "full_array_fnv1a64": "acd96c78c2c8fb25",
+    "oracle": "Check all 65536 float elements against the identity matrix after timing; full-array FNV-1a must equal acd96c78c2c8fb25.",
+    "checksum_is_not_oracle": true,
+    "target_qemu_status": "passed; full array exact, zero mismatches"
+  },
+  "progress": {
+    "device": "/proc/self/fd/2",
+    "per_role_phases": [
+      "main-entry",
+      "init-complete",
+      "kernel-start",
+      "kernel-complete",
+      "oracle-pass",
+      "main-complete"
+    ],
+    "extra_or_missing_markers_fail": true
+  },
+  "qemu_validation": {
+    "available": true,
+    "performance_data": false,
+    "status": "passed for both exact matched ELFs; full-array FNV acd96c78c2c8fb25 and zero mismatches",
+    "qemu_version": "1:8.2.2+ds-0ubuntu1.18"
+  },
+  "variants": {
+    "store-request0": {
+      "path": "programs/store-request0/program",
+      "elf_sha256": "f762919cc192a75a1e49bf94012404ed9b22054182123207ba1e1326eeddf91d",
+      "role": "store-request0",
+      "selector": "s2102"
+    },
+    "parent": {
+      "path": "programs/parent/program",
+      "elf_sha256": "3133b17cc9b60a78ad2eac61dacff0a6dfe945359bf9e2db33ca0f40f6c32e83",
+      "role": "parent",
+      "selector": "s2102"
+    }
+  },
+  "runner_contract": {
+    "fresh_process_per_variant": true,
+    "commands": {
+      "scalar": [],
+      "request0": []
+    },
+    "execution_order": [
+      "store-request0",
+      "parent"
+    ],
+    "clean_shutdown_required": true
+  },
+  "codegen_aliases": {
+    "stock-rocket": "parent",
+    "saturn-parent-default-store-request-1": "parent"
+  },
+  "comparison_policy": {
+    "per_kernel_roles": {
+      "s2102": [
+        "store-request0",
+        "parent"
+      ]
+    },
+    "primary": "independent-boot reverse-order repeat of the exact store-request0 versus byte-identical stock-Rocket/Saturn-parent ELF pair",
+    "aggregate_across_kernels_allowed": false,
+    "note": "This is one independent boot with the exact prior ELF pair and reversed execution order. It supplements but does not alone certify rdcycle scaling/completion or a performance claim."
+  },
+  "codegen": {
+    "compiler_decision": "Parent estimated vector body cost 9 at VF 8 and rejects the strided store. Store-request=0 reduces the candidate vector body cost to 1 and selects a VLA direct-strided store.",
+    "parent": {
+      "elf_sha256": "3133b17cc9b60a78ad2eac61dacff0a6dfe945359bf9e2db33ca0f40f6c32e83",
+      "rvv_instructions_in_kernel_function": false,
+      "vector_body_cost": 9,
+      "estimated_vf": 8
+    },
+    "store-request0": {
+      "elf_sha256": "f762919cc192a75a1e49bf94012404ed9b22054182123207ba1e1326eeddf91d",
+      "rvv_instructions_in_kernel_function": true,
+      "vector_body_cost": 1,
+      "key_instruction": "vsse32.v",
+      "configuration": "VTYPE e8,mf4, AVL 256; EEW32, EMUL=m1; stride 1024 bytes"
+    }
+  }
+}

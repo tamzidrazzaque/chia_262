@@ -62,6 +62,7 @@ MANIFEST_PATHS = {
     "tsvc-original-s122-v1": HERE / "tsvc-original-s122-v1.json",
     "tsvc-original-s2102-v1": HERE / "tsvc-original-s2102-v1.json",
     "tsvc-original-s2102-store-split-v1": HERE / "tsvc-original-s2102-store-split-v1.json",
+    "tsvc-original-s2102-store-split-reverse-v1": HERE / "tsvc-original-s2102-store-split-reverse-v1.json",
     "tsvc-original-s31111-v1": HERE / "tsvc-original-s31111-v1.json",
     "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
     "tsvc-original-portable-batch-v2": HERE / "tsvc-original-portable-batch-v2.json",
@@ -75,7 +76,8 @@ MANIFEST_PATHS = {
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
     "tsvc-original-s112-v1", "tsvc-original-s122-v1", "tsvc-original-s2102-v1",
-    "tsvc-original-s2102-store-split-v1"}
+    "tsvc-original-s2102-store-split-v1",
+    "tsvc-original-s2102-store-split-reverse-v1"}
 ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS = {"tsvc-original-s31111-v1"}
 ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {
     "tsvc-original-portable-batch-v1", "tsvc-original-portable-batch-v2"}
@@ -278,7 +280,9 @@ def verify_bundle(bundle: Path) -> dict:
             if (not source.is_file()
                     or sha256(source) != manifest["source"]["source_sha256"][field]):
                 raise ValueError("original TSVC source differs from fixed contract: " + filename)
-        if manifest["workload_id"] == "tsvc-original-s2102-store-split-v1":
+        if manifest["workload_id"] in {
+                "tsvc-original-s2102-store-split-v1",
+                "tsvc-original-s2102-store-split-reverse-v1"}:
             repo = HERE.parents[3]
             candidate_root = (repo / "examples/rocket_cost_model/candidates"
                               / "saturn-direct-strided-store-request-v1")

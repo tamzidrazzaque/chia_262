@@ -31,6 +31,13 @@ at VF 8 (rejected) to 1 (selected) and emits `vsse32.v` for the 1024-byte
 stride. Both roles pass the full-array QEMU oracle. QEMU cycles are discarded;
 the two-role target pilot remains exploratory until repeated and scale-checked.
 
+`tsvc-original-s2102-store-split-reverse-v1` is a fresh independent-boot
+repeat contract for that exact ELF pair. It changes only manifest identity and
+role execution order (store-request0, then parent) so the earlier parent-first
+order can be checked for order sensitivity. It does not add a counter scaling
+gate; cycle output remains exploratory until scaling and completion are
+validated. Do not reuse a stage from either order.
+
 The fixed single-role `tracerv-transport-smoke-v1` contract checks a known retired-PC path through explicit compressed instructions, taken/not-taken branches and a return PC. It alone enables the stage-local TracerV test-output plusarg. Its raw trace is captured under the existing worker lease, hash-bound, and validated against fixed beat framing and ELF-derived symbol/opcode evidence. It is a collector transport check, not performance data or fetch/redirect diagnosis. See [`TRACERV_TRANSPORT_SMOKE.md`](../TRACERV_TRANSPORT_SMOKE.md).
 
 The `direct-strided-boundary-v1` contract is a short C comparison of 1024-byte direct stores and 176-byte load/add/store operations at N=8/16/32. It exists to create distinct GCC vectorization decisions while retaining a small, correctness-checkable batch. Local QEMU validation passed at VLEN=128 and VLEN=256; QEMU cycles are ignored. A sanitized codegen record is in [`direct-strided-boundary-v1-local-codegen-20261203.json`](../../hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json). Its first FireSim pilot completed correctly on worker1 with all five unique ELF roles and 30 rows per role; worker2 panicked before guest-runner entry and yielded no workload data. The result is one valid hot-cache boot with uncertified `rdcycle` semantics, not a performance claim. See [`direct-strided-boundary-v1-hardware-results-20261203.json`](../../hardware_review/characterization/direct-strided-boundary-v1-hardware-results-20261203.json).

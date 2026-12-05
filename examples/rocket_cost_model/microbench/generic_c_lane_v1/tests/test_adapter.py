@@ -495,6 +495,22 @@ class GenericCLaneTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "source pin/status changed"):
                     validate_source_status("?? " + extra + "\n", "sims/firesim")
 
+    def test_staged_only_s000_descriptor_is_exact_retention_only(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+        from examples.rocket_cost_model.saturn_spec.source_status import retained_generic_workload_ids
+        name = "saturn-generic-c-6f9b355b17e28802e3246f1f"
+        self.assertIn(name, retained_generic_workload_ids())
+        validate_source_status(
+            "?? deploy/workloads/" + name + ".json\n"
+            "?? deploy/workloads/" + name + "/README\n", "sims/firesim")
+        with self.assertRaisesRegex(ValueError, "source pin/status changed"):
+            validate_source_status(
+                "?? deploy/workloads/saturn-generic-c-6f9b355b17e28802e3246f1e.json\n",
+                "sims/firesim")
+        with self.assertRaisesRegex(ValueError, "source pin/status changed"):
+            validate_source_status(
+                "?? deploy/workloads/" + name + "/extra.txt\n", "sims/firesim")
+
     def test_fixed_application_stages_are_exact_source_status_admissions(self):
         from examples.rocket_cost_model.saturn_spec.platform import (
             _application_stage_names, validate_source_status,
@@ -928,6 +944,24 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertEqual(allowed[-1], current)
         with self.assertRaisesRegex(ValueError, "generic C lane"):
             adapter.stage_workload_allowlist(manifest["workload_id"].replace("v1", "v2"))
+
+    def test_original_s2102_store_split_reverse_contract_changes_order_only(self):
+        parent = adapter.fixed_manifest("tsvc-original-s2102-store-split-v1")
+        reverse = adapter.fixed_manifest("tsvc-original-s2102-store-split-reverse-v1")
+        self.assertEqual(adapter.validate_manifest(reverse), reverse)
+        self.assertEqual(list(reverse["variants"]), ["store-request0", "parent"])
+        self.assertEqual(reverse["runner_contract"]["execution_order"],
+                         ["store-request0", "parent"])
+        for key in ("source", "build", "dimensions", "correctness", "progress"):
+            self.assertEqual(reverse[key], parent[key], key)
+        self.assertEqual(reverse["variants"], {
+            key: parent["variants"][key] for key in ("store-request0", "parent")})
+        identity = {"workload_id": reverse["workload_id"], "sample": 2,
+                    "nonce": "s2102-reverse-order-repeat", "progress_interval_seconds": 0}
+        runner = adapter._runner(identity)
+        first = runner.index("SATURN_ROLE_BEGIN|store-request0|")
+        second = runner.index("SATURN_ROLE_BEGIN|parent|")
+        self.assertLess(first, second)
 
     def test_original_portable_runner_relays_progress_stderr_before_role_end(self):
         identity = {
