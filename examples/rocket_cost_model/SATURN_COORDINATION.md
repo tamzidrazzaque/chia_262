@@ -1,5 +1,48 @@
 # Saturn cost-model coordination
 
+### Checkpoint: original portable-C s31111 target pilot completed (Dec 5, 2026)
+
+- The fresh worker-1 s31111 guest completed successfully under the existing
+  locked-rootfs path. Both scalar and stock-GCC roles reached all six progress
+  phases, passed the independent full-array oracle with zero mismatches, and
+  exited cleanly. The fixed manager execution validator passed, including
+  image/plan binding, fresh preflight, postflight-idle, UART shutdown and
+  per-role ELF hashes. Worker 1 postflight and a fresh worker-2 read-only
+  preflight both confirm idle workers with the accepted AGFI/driver/SDK.
+- One scalar-then-stock sample in the same boot measured `2,977,835` versus
+  `1,898,527` target `rdcycle` counts for s31111. The stock vector executable
+  is 1.5685x faster in this sample (36.24% fewer cycles). Treat this strictly
+  as exploratory evidence: role order was fixed, there was one sample per
+  role, no scale gate or independent-boot repeat, and cycle-boundary
+  repeatability remains uncertified. Whole-boot cycles are context only.
+- This is an auto-vectorized-versus-scalar comparison, **not** a cost-model
+  improvement. Stock Rocket-tuned and Saturn-tuned ELFs are byte-identical for
+  this kernel. The stock kernel sets VL=4, e32,m1; it performs eight
+  `vle32.v`, seven `vfadd.vv`, `vfredusum.vs`, then scalar result extraction.
+  The scalar kernel uses scalar FP loads/adds and no RVV. The exact QEMU
+  correctness recheck for these ELFs is recorded separately and QEMU cycles
+  are discarded.
+- Sanitized result:
+  [`original-portable-s31111-target-pilot-20261205.json`](hardware_review/tsvc-rvv-pilot/original-portable-s31111-target-pilot-20261205.json)
+  (SHA-256 `3ab8127b2cb0a19ff49b07f4bfb6382c4925b69bfb1efea5f73f0ec197d841b3`).
+  Raw manager UART, role output, run/image receipts and checksums are archived
+  privately at
+  `/scratch/trazzaque/Corey/s31111-target-pilot-20261205/manager-evidence.tar.gz`
+  (SHA-256 `806b6610101ba516b96a2b64aa309e9343188f6920fa6bf3bd977c8b1a96eacc`).
+  No credentials, licensed workload binaries, guest image or raw UART were
+  added to Git.
+- The earlier exact s2102 descriptor/source-status issue has been fixed by
+  retaining only its exact completed-stage JSON/README pair; no stage was
+  reused. A fresh worker-2 preflight now passes using platform lock SHA-256
+  `7de40eba01b2e49a0c815c7ac9f8f0205fca8332f048bc5ca129afef73cfb2a5`.
+  Worker 1's matching lock is
+  `53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8`.
+- **Next:** freeze this as a scalar/vector negative-control result and continue
+  screening the existing original-C TSVC source set. Build a compact batch
+  that includes distinct model-sensitive cases (s2102 and reduction paths),
+  additional representative kernels, and unchanged controls. Do not equate
+  vectorization or this scalar comparison with a Saturn cost-model gain.
+
 ### Follow-up checkpoint: s31111 exact-binary QEMU recheck; transfer and worker admission (Dec 5, 2026)
 
 - Rechecked the exact standalone s31111 scalar and stock/Saturn binaries with

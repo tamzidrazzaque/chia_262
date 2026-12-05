@@ -1,0 +1,124 @@
+{
+  "codegen": {
+    "assembly_sha256": {
+      "scalar": "074830b535c1bfd2a8f494a1f45e62ec3636105065a54cda4aae18a53a5fabc6",
+      "stock": "0ac84f4960b87cfef9ff544b70daa687b7e3da20f66e7c586a6c01746ceb79dc"
+    },
+    "scalar": "Scalar FP32 loads and scalar fadd chain; no RVV instructions in kernel function.",
+    "stock": "vsetivli VL=4,e32,m1; eight vle32.v loads, seven vfadd.vv additions, vfredusum.vs, then scalar extraction. The same stock/Saturn ELF is used."
+  },
+  "comparison": {
+    "cycles_saved_scalar_minus_stock": 1079308,
+    "interpretation": "One scalar-then-stock pair in one fresh target boot; stock is 36.24% lower target cycles in this sample. Exploratory only: no order balance, repeats, scale gate, or certified cycle-boundary/repeatability protocol.",
+    "scalar_to_stock_speed_ratio": 1.568498,
+    "stock_cycles_reduction_fraction_vs_scalar": 0.36244721
+  },
+  "compiler": {
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "note": "This compares vectorization enabled versus disabled. Stock and Saturn-tuned ELFs are byte-identical, so it does not measure an incremental Saturn cost-model effect.",
+    "scalar_elf_sha256": "44f711312afceed07bd9b5c9e46f2823ee50a7fa361ba62bb2a3feca9b8c40e7",
+    "scalar_role_flags": [
+      "-mtune=rocket",
+      "-fno-tree-loop-vectorize",
+      "-fno-tree-slp-vectorize"
+    ],
+    "stock_elf_sha256": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a",
+    "stock_matches_saturn_tuned_elf": true,
+    "stock_role_flags": [
+      "-mtune=rocket"
+    ],
+    "version": "GCC 15.1.0 custom Saturn build",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8"
+  },
+  "correctness_and_execution": {
+    "firemarshal_infrasetup_returncode": 0,
+    "full_array_oracle": true,
+    "guest_clean_shutdown": true,
+    "input_hash_agrees_between_roles": true,
+    "manager_execution_validator": "passed",
+    "output_hash_agrees_between_roles": true,
+    "runworkload_returncode": 0,
+    "whole_boot_target_cycles_context_only": 4057644362,
+    "worker1_postflight_idle": true,
+    "worker2_fresh_readonly_preflight_idle": true
+  },
+  "date": "2026-12-05",
+  "limitations": [
+    "One sample per role, fixed scalar-then-stock order.",
+    "No 1x/2x/4x cycle-scaling or repeated independent boots.",
+    "Cycle counter boundary/repeatability remains unaudited for this wrapper.",
+    "Stock and Saturn-tuned ELFs are identical; no cost-model improvement was tested.",
+    "Whole-boot cycles are not workload timing and are context only."
+  ],
+  "performance_claim_allowed": false,
+  "platform": {
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "accepted_sdk_revision": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+    "agfi": "agfi-012e92467d7d2149a",
+    "backend": "FireSim F2 FPGA",
+    "dlen_bits": 128,
+    "image_id": "b9fcc7f23efb963da530cb7717bf92fac125cc0c0ebb98269b15b585f6b0df64",
+    "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+    "sample": 3,
+    "vlen_bits": 256,
+    "worker_id": "i-06397d31ea48ce801"
+  },
+  "qemu_crosscheck": {
+    "both_exact_elfs_passed": true,
+    "qemu_cycles_used_as_performance": false,
+    "receipt": "original-portable-s31111-qemu-recheck-20261205.json",
+    "receipt_sha256": "d71f364ea94a31e61a42698aca5d025575c601e0a40ba56b67b5a7e72bbea8be"
+  },
+  "receipts": {
+    "image_receipt_sha256": "adc62931768553019f3d7db5f2c09417c43ae06f5e950f5008f3030b394295b6",
+    "infrasetup_completion_sha256": "53c578f144dddf0481ac6fd6d96123987750d59c1830dcaa3a831049a7dd6971",
+    "plan_sha256": "6e22df30b77a2e3393281faa77c8739af75194645badd47d404a32158d6ce2b0",
+    "postflight_sha256": "2eaec2443b8dffcdf8bd45e511349351cbd9ab5d0e45e17cd530535ac2582b26",
+    "private_evidence_archive": "/scratch/trazzaque/Corey/s31111-target-pilot-20261205/manager-evidence.tar.gz",
+    "private_evidence_archive_sha256": "806b6610101ba516b96a2b64aa309e9343188f6920fa6bf3bd977c8b1a96eacc",
+    "runworkload_completion_sha256": "a88021a50b0d5068192170d048ee23c61143ce719cfc5d4ab2a81d4c0f80bf71",
+    "uart_sha256": "258c0fc24fd71d0e58134ce87ece2956d6dcb744b45e73909675508b690adf14"
+  },
+  "roles": {
+    "scalar": {
+      "expected_hex": "0x1.03be64p+2",
+      "mismatches": 0,
+      "order": 1,
+      "output_hex": "0x1.03be64p+2",
+      "status": 0,
+      "stdout_sha256": "eecf0b14d1b3dbb23a740459112d1c837d6a8963f5660064585a2b1fffc22ee7",
+      "target_rdcycle": 2977835
+    },
+    "stock": {
+      "expected_hex": "0x1.03be64p+2",
+      "mismatches": 0,
+      "order": 2,
+      "output_hex": "0x1.03be64p+2",
+      "status": 0,
+      "stdout_sha256": "c8b2a205b8e73a48e11da6bbf653e787f67bad0d4988c6981b27fa6b98200f7d",
+      "target_rdcycle": 1898527
+    }
+  },
+  "schema": "saturn-original-portable-tsvc-target-pilot-v1",
+  "status": "correct-clean-shutdown-exploratory-cycles",
+  "workload": {
+    "input_fnv1a64": "c93af0ff5bce7db6",
+    "iterations": 10,
+    "kernel": "s31111",
+    "kernel_source_sha256": "7c485c42c66ed4d487eb4b1b51bd3deed881f8d265b2312fd0b11006ec2d3b7",
+    "manifest_sha256": "c42d4d2edb7088cc04e583ac816a65baf5b669b26953790896868820f133588a",
+    "outer_loop_count": 20000,
+    "semantics": "Original s31111 test(A) four-element sum; standalone extracted kernel with original initialization and independent full-array/reference-result checks.",
+    "suite": "original portable C TSVC",
+    "upstream_source_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "workload_id": "tsvc-original-s31111-v1"
+  }
+}

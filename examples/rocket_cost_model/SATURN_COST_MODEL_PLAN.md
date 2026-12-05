@@ -1,7 +1,28 @@
 # Hardware-aware GCC cost-model plan for the fixed Saturn target
 
-Status: updated December 4, 2026. Historical procedures and experiment records
+Status: updated December 5, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
+
+### Evidence update: original portable-C s31111 target pilot (Dec 5, 2026)
+
+The standalone original-C s31111 diagnostic now completed one paired scalar /
+stock-autovectorized FireSim pilot. Both roles passed the full-array oracle and
+cleanly shut down. Target cycles were 2,977,835 scalar and 1,898,527 stock in
+fixed scalar-then-stock order, or 36.24% fewer cycles for stock in this single
+sample. This is a useful execution and measurement-path datapoint, not a model
+improvement or confirmed performance result: Saturn-tuned and stock ELFs are
+identical, there were no repeats/order balance/scale gate, and the wrapper's
+cycle boundary remains uncertified. QEMU cycles are not used. Full identity,
+assembly summary, raw-receipt hashes and limitations are recorded in the
+sanitized [`s31111 target-pilot record`](hardware_review/tsvc-rvv-pilot/original-portable-s31111-target-pilot-20261205.json)
+and live [`coordination state`](SATURN_COORDINATION.md).
+
+The exact s2102 worker-2 descriptor source-status issue has been resolved
+through the narrow exact-path retention mechanism. Fresh read-only preflight
+passes on both workers; do not reuse the consumed s2102 stage. The former
+archive transfer is no longer active. Continue broad original-C TSVC coverage
+and CHIA-driven model iteration rather than treating this single result as a
+milestone that completes the campaign.
 
 ### Standalone original-C s2102/s31111 extension (Dec 5, 2026)
 
