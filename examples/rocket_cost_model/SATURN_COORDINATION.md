@@ -16,6 +16,14 @@
   accepted AGFI/driver/SDK/shell; free space was 5,915,398,144 bytes on worker
   1 and 2,273,533,952 bytes on worker 2. Receipt hashes are in
   `original-portable-s112-worker1-target-20261205.json`.
+- An attempt to prepare a fresh original-s000 stage stopped before creating
+  any stage files: strict source validation found the exact worker-1 s112
+  descriptor from the consumed panic attempt was not yet retained. Read-only
+  status showed only its descriptor/README pair as a new untracked generic
+  workload; this is now retained by exact ID for source-status checks only,
+  with a regression test that still rejects arbitrary files under that ID.
+  Generic-C suite: 77 tests pass. No new stage, build, or hardware task was
+  created by this blocked attempt.
 - Worker-1 raw evidence is privately archived at
   `/scratch/trazzaque/Corey/tsvc-original-s112-worker1-sample002-20261205-evidence.tar.gz`
   (SHA-256 `c91b0b7dc3a9b259c7b1ba06dd6e2310ec8c6fde66f5e0d2c11802b778c99063`).

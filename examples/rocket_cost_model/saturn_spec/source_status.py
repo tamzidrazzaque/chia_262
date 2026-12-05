@@ -122,6 +122,9 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Original portable TSVC s000 worker1 sample008 panicked before workload
     # entry; retain only its exact descriptor/README for source status checks.
     "saturn-generic-c-328bd805f400015874d70df9",
+    # Original portable TSVC s112 worker1 sample002 panicked before workload
+    # entry; retain only its exact descriptor/README for source status checks.
+    "saturn-generic-c-abd1901bcbce33e380de25b0",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

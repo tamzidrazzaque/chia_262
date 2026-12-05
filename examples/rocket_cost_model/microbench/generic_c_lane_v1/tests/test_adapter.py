@@ -348,6 +348,7 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-fd9d4e093c51ecdefe1fe0b8",  # completed original portable s000 diagnostic
             "saturn-generic-c-50f57e52e6c356ef50169011",  # original portable s111 Linux panic
             "saturn-generic-c-328bd805f400015874d70df9",  # original portable s000 Linux panic
+            "saturn-generic-c-abd1901bcbce33e380de25b0",  # original portable s112 Linux panic
         }
         self.assertTrue(known.issubset(set(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)))
         current = "saturn-generic-c-" + "a" * 24
