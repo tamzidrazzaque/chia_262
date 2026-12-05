@@ -1,0 +1,216 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-original-s2102-scale-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "capture_date": "2022-10-06",
+    "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "upstream_s2102_function_sha256": "8119906562ddba41b93f3caed079930d33537aaeb6344923babb2e3b087c84b4",
+    "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_files": {
+      "kernel": "kernel_s2102.c",
+      "support": "support.c",
+      "driver": "driver.c",
+      "dummy": "dummy.c",
+      "common": "common.h",
+      "license": "LICENSE.txt",
+      "build": "build_roles_store_split_scale.sh",
+      "readme": "README.md"
+    },
+    "source_sha256": {
+      "kernel": "76f6dae6033c2f64cc18f140bc1142587b34966ac2bfc68cd932480144950fa5",
+      "support": "6b3bc40bf8631f6d2ba12ac5120d28e8e310bffffae33c498b7ad324ef5f3a45",
+      "driver": "8d0a20541c0852d92209b6edfcd1955c1f32e0f2edb9bb52659d330687ef2afe",
+      "dummy": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "common": "c3c58f9d3b8c33b42aabe22397212acd6a5272fd379073517938a08215730451",
+      "license": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "build": "f85223ed0a84a84c1a938fb5ad77e27e3767ac636224a834b07d341869eca323",
+      "readme": "e051598db210300c8d21b6180964790cdb280b44ed244f4d94d2bc623a9defa4"
+    },
+    "harness_changes": [
+      "Extract only the original portable TSVC s2102 matrix loop, initializer and dummy call; there is no suite selector, unrelated kernel, or explicit RVV reference.",
+      "Replace the compile-time outer sweep count with a runtime argument; 25, 50 and 100 sweeps correspond exactly to the original formula at ntimes 64, 128 and 256. The inner i/j loops and dimensions remain unchanged.",
+      "Measure each sweep count separately with fence iorw,iorw before both rdcycle reads. The entire matrix identity oracle and FNV checksum are evaluated after each measured region.",
+      "A fixed counter-scale gate checks 1x/2x/4x workload progression. QEMU cycle values are ignored; target correctness and target scale-gate outcomes are recorded separately."
+    ]
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 isolated Saturn structural-store-split build",
+    "compiler_source_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "xgcc_sha256": "bd095a366498d505322bb8adddc4a984f5936476961c557b4452746edda35683",
+    "cc1_sha256": "145f1cec5b272789134bdd9d1f203a350694d168ecc4c178dc9dbd2f1dca1fa5",
+    "patch_sha256": "f281780e87e809a51e2537b057f29b42527f52ab125f48db437921273ec6089a",
+    "profiles": {
+      "parent": {
+        "path": "examples/rocket_cost_model/candidates/saturn-memory-cost-profile-v1/profile-v2-parent.json",
+        "sha256": "4299e39ca983c9fcb09fe2a89a6f95e3015e005a7a0a0630858f8f0b8ed34e92"
+      },
+      "store_request0": {
+        "path": "examples/rocket_cost_model/candidates/saturn-memory-cost-profile-v1/profile-v2-store-request0.json",
+        "sha256": "7f624af8ced461908bddb96a69cb14e0ce11180c7951b9d3b5f5d57ff7347a3f"
+      }
+    },
+    "common_kernel_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "support_objects": "One set of non-vectorized support/driver/dummy objects is shared by both roles.",
+    "role_flags": {
+      "parent": [
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-direct-strided-store-request-cost=1"
+      ],
+      "store-request0": [
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-direct-strided-store-request-cost=0"
+      ]
+    },
+    "stock_control": {
+      "tune": "-mtune=rocket",
+      "provenance": "Built from the same scale-harness C sources and common flags; byte identity is checked by build_roles_store_split_scale.sh before contract use.",
+      "expected_parent_identical": true
+    }
+  },
+  "dimensions": {
+    "kernel": "s2102",
+    "element_type": "float32",
+    "len_2d": [
+      256,
+      256
+    ],
+    "sweep_counts": [
+      25,
+      50,
+      100
+    ],
+    "equivalent_upstream_ntimes": [
+      64,
+      128,
+      256
+    ],
+    "fresh_process_per_role": true,
+    "runtime_outer_sweep_count": true
+  },
+  "measurement": {
+    "protocol": "Original portable TSVC s2102 with target 1x/2x/4x cycle-progression gate",
+    "counter": "rdcycle",
+    "cycle_boundary": "fence iorw,iorw before both cycle reads; matrix completion is ordered before stop; full-matrix oracle after each stop",
+    "counter_scale": {
+      "doubling_ratio_min": 1.6,
+      "doubling_ratio_max": 2.4,
+      "quadrupling_ratio_min": 3.2,
+      "quadrupling_ratio_max": 4.8,
+      "sweep_counts": [
+        25,
+        50,
+        100
+      ]
+    },
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "note": "A passing scale gate supports counter progression and store completion for this harness but does not alone certify all rdcycle semantics or performance."
+  },
+  "correctness": {
+    "expected_exit_status": 0,
+    "full_array_fnv1a64": "acd96c78c2c8fb25",
+    "oracle": "For each 25/50/100-sweep run, compare every one of the 65536 float values to the identity matrix; require the fixed FNV-1a checksum and zero mismatches.",
+    "checksum_is_not_oracle": true,
+    "target_qemu_status": "QEMU correctness passed all scales; QEMU scale cycles are not evidence and the candidate QEMU scale gate is not used."
+  },
+  "progress": {
+    "device": "inherited stderr",
+    "per_role_phases": [
+      "main-entry",
+      "scale-25-init-complete",
+      "scale-25-kernel-start",
+      "scale-25-kernel-complete",
+      "scale-25-oracle-pass",
+      "scale-50-init-complete",
+      "scale-50-kernel-start",
+      "scale-50-kernel-complete",
+      "scale-50-oracle-pass",
+      "scale-100-init-complete",
+      "scale-100-kernel-start",
+      "scale-100-kernel-complete",
+      "scale-100-oracle-pass",
+      "main-complete"
+    ],
+    "extra_or_missing_markers_fail": true
+  },
+  "qemu_validation": {
+    "available": true,
+    "performance_data": false,
+    "qemu_version": "1:8.2.2+ds-0ubuntu1.18",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "status": "both exact scale ELFs passed all full-matrix correctness oracles; QEMU cycle ratios were discarded and the candidate scale gate did not pass under QEMU.",
+    "timing_gate_interpreted": false
+  },
+  "variants": {
+    "parent": {
+      "path": "programs/parent/program",
+      "elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+      "role": "parent",
+      "selector": "s2102"
+    },
+    "store-request0": {
+      "path": "programs/store-request0/program",
+      "elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+      "role": "store-request0",
+      "selector": "s2102"
+    }
+  },
+  "runner_contract": {
+    "fresh_process_per_variant": true,
+    "commands": {
+      "parent": [],
+      "store-request0": []
+    },
+    "execution_order": [
+      "parent",
+      "store-request0"
+    ],
+    "clean_shutdown_required": true
+  },
+  "codegen_aliases": {
+    "stock-rocket": "parent",
+    "saturn-parent-default-store-request-1": "parent"
+  },
+  "comparison_policy": {
+    "per_kernel_roles": {
+      "s2102": [
+        "parent",
+        "store-request0"
+      ]
+    },
+    "primary": "store-request0 versus parent; original stock GCC is represented by parent only where the exact ELF is confirmed byte-identical under the same provenance.",
+    "aggregate_across_kernels_allowed": false,
+    "note": "Counter-scale failure preserves correctness and raw cycle rows but makes that role unusable for a performance comparison. Passing scale is not final performance certification."
+  },
+  "codegen": {
+    "compiler_decision": "The current fixed-trip parent scalarizes the inner strided store at 100 sweeps; store-request0 emits vsse32.v. Runtime outer sweep counts preserve the inner-loop source and allow scaling to be tested in each exact role.",
+    "parent": {
+      "elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+      "rvv_instructions_in_kernel_function": false,
+      "inner_store": "scalar strided store"
+    },
+    "store-request0": {
+      "elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+      "rvv_instructions_in_kernel_function": true,
+      "key_instruction": "vsse32.v",
+      "configuration": "EEW32, VTYPE e8,mf4, AVL 256; byte stride 1024"
+    }
+  }
+}

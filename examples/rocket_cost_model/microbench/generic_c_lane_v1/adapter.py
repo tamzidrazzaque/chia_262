@@ -63,6 +63,7 @@ MANIFEST_PATHS = {
     "tsvc-original-s2102-v1": HERE / "tsvc-original-s2102-v1.json",
     "tsvc-original-s2102-store-split-v1": HERE / "tsvc-original-s2102-store-split-v1.json",
     "tsvc-original-s2102-store-split-reverse-v1": HERE / "tsvc-original-s2102-store-split-reverse-v1.json",
+    "tsvc-original-s2102-scale-v1": HERE / "tsvc-original-s2102-scale-v1.json",
     "tsvc-original-s31111-v1": HERE / "tsvc-original-s31111-v1.json",
     "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
     "tsvc-original-portable-batch-v2": HERE / "tsvc-original-portable-batch-v2.json",
@@ -77,7 +78,7 @@ ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
     "tsvc-original-s112-v1", "tsvc-original-s122-v1", "tsvc-original-s2102-v1",
     "tsvc-original-s2102-store-split-v1",
-    "tsvc-original-s2102-store-split-reverse-v1"}
+    "tsvc-original-s2102-store-split-reverse-v1", "tsvc-original-s2102-scale-v1"}
 ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS = {"tsvc-original-s31111-v1"}
 ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {
     "tsvc-original-portable-batch-v1", "tsvc-original-portable-batch-v2"}
@@ -272,8 +273,11 @@ def verify_bundle(bundle: Path) -> dict:
                 raise ValueError("portable TSVC source differs from fixed contract: " + filename)
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
         kernel = manifest["dimensions"]["kernel"]
+        source_directory = ("tsvc_original_s2102_scale_v1"
+                            if manifest["workload_id"] == "tsvc-original-s2102-scale-v1"
+                            else f"tsvc_original_{kernel}_v1")
         source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
-                       / f"compiler_kernels_c/tsvc_original_{kernel}_v1")
+                       / "compiler_kernels_c" / source_directory)
         for field, filename in manifest["source"]["source_files"].items():
             source = source_root / filename
             _reject_symlink_components(source)
@@ -282,7 +286,8 @@ def verify_bundle(bundle: Path) -> dict:
                 raise ValueError("original TSVC source differs from fixed contract: " + filename)
         if manifest["workload_id"] in {
                 "tsvc-original-s2102-store-split-v1",
-                "tsvc-original-s2102-store-split-reverse-v1"}:
+                "tsvc-original-s2102-store-split-reverse-v1",
+                "tsvc-original-s2102-scale-v1"}:
             repo = HERE.parents[3]
             candidate_root = (repo / "examples/rocket_cost_model/candidates"
                               / "saturn-direct-strided-store-request-v1")
@@ -1244,6 +1249,60 @@ def _validate_tsvc_original_stdout(text: str, manifest: dict,
             "hardware_cycle_semantics_verified": False,
             "output_hash": actual, "expected_output_hash": oracle,
             "mismatches": mismatch_count, "rows": [], "row_count": 0}
+
+
+def _validate_tsvc_original_s2102_scale_stdout(text: str, manifest: dict,
+                                               selector: str | None = None) -> dict:
+    """Preserve s2102 scale rows and fail closed on inconsistent scale gates."""
+    if selector != "s2102":
+        raise ValueError("s2102 scale result selector differs from the fixed contract")
+    lines = text.splitlines()
+    expected_sweeps = manifest["dimensions"]["sweep_counts"]
+    if len(lines) != len(expected_sweeps) + 1:
+        raise ValueError("s2102 scale output has missing or extra records")
+    oracle = manifest["correctness"]["full_array_fnv1a64"]
+    row_pattern = re.compile(
+        r"^TSVC_ORIGINAL_SCALE_RESULT\|kernel=s2102\|sweeps=([0-9]+)"
+        r"\|cycles=([1-9][0-9]*)\|actual_fnv=([0-9a-f]{16})"
+        r"\|expected_fnv=([0-9a-f]{16})\|mismatches=([0-9]+)$")
+    cycles, hashes = [], []
+    for expected_sweep, line in zip(expected_sweeps, lines[:-1]):
+        match = row_pattern.fullmatch(line)
+        if not match or int(match.group(1)) != expected_sweep:
+            raise ValueError("s2102 scale row is malformed or out of fixed order")
+        actual, expected, mismatches = match.group(3), match.group(4), int(match.group(5))
+        if actual != oracle or expected != oracle or mismatches != 0:
+            raise ValueError("s2102 full-matrix scale oracle failed")
+        cycles.append(int(match.group(2)))
+        hashes.append(actual)
+
+    gate = manifest["measurement"]["counter_scale"]
+    summary = re.fullmatch(
+        r"TSVC_COUNTER_SCALE\|kernel=s2102\|sweeps=([0-9]+,[0-9]+,[0-9]+)"
+        r"\|cycles=([1-9][0-9]*),([1-9][0-9]*),([1-9][0-9]*)\|gate=(pass|fail)$",
+        lines[-1])
+    if (not summary or [int(v) for v in summary.group(1).split(",")] != expected_sweeps
+            or [int(summary.group(i)) for i in (2, 3, 4)] != cycles):
+        raise ValueError("s2102 counter-scale summary differs from its detailed rows")
+    ratios = [cycles[1] / cycles[0], cycles[2] / cycles[1], cycles[2] / cycles[0]]
+    bounds = ((gate["doubling_ratio_min"], gate["doubling_ratio_max"]),
+              (gate["doubling_ratio_min"], gate["doubling_ratio_max"]),
+              (gate["quadrupling_ratio_min"], gate["quadrupling_ratio_max"]))
+    computed_pass = all(low <= ratio <= high
+                        for ratio, (low, high) in zip(ratios, bounds))
+    reported_pass = summary.group(5) == "pass"
+    if computed_pass != reported_pass:
+        raise ValueError("s2102 counter-scale gate disagrees with its cycle ratios")
+    return {
+        "status": ("correct-counter-scale-pass" if reported_pass
+                   else "correct-counter-scale-fail"),
+        "selector": "s2102", "cycles_by_sweeps": dict(zip(expected_sweeps, cycles)),
+        "counter_scale": {"sweeps": expected_sweeps, "cycles": cycles,
+                          "ratios": ratios, "status": "pass" if reported_pass else "fail"},
+        "timing_valid": False, "hardware_cycle_semantics_verified": False,
+        "output_hash": oracle, "expected_output_hash": oracle,
+        "mismatches": 0, "rows": [], "row_count": 0,
+    }
 
 
 def _validate_tsvc_original_reduction_stdout(text: str, manifest: dict,
@@ -2458,17 +2517,35 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                                            else "complete"})
                 index += 1
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
-            kernel = manifest["dimensions"]["kernel"]
-            phases = ("main-entry", "init-complete", "kernel-start",
-                      "kernel-complete", "oracle-pass", "main-complete")
-            for phase in phases:
-                expected = (f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|"
-                            f"kernel={kernel}|phase={phase}")
-                if index >= len(markers) or markers[index] != expected:
-                    raise ValueError("original TSVC progress sequence differs from contract")
-                benchmark_progress.append({"phase": phase,
-                                           "status": "entered" if phase == "main-entry" else "complete"})
-                index += 1
+            if manifest["workload_id"] == "tsvc-original-s2102-scale-v1":
+                expected_phases = ["main-entry"]
+                for count in manifest["dimensions"]["sweep_counts"]:
+                    expected_phases.extend((f"scale-{count}-init-complete",
+                                            f"scale-{count}-kernel-start",
+                                            f"scale-{count}-kernel-complete",
+                                            f"scale-{count}-oracle-pass"))
+                expected_phases.append("main-complete")
+                for phase in expected_phases:
+                    expected = (f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|"
+                                f"kernel=s2102|phase={phase}")
+                    if index >= len(markers) or markers[index] != expected:
+                        raise ValueError("s2102 scale progress is missing or out of order")
+                    benchmark_progress.append({"phase": phase,
+                                               "status": "entered" if phase == "main-entry"
+                                               else "complete"})
+                    index += 1
+            else:
+                kernel = manifest["dimensions"]["kernel"]
+                phases = ("main-entry", "init-complete", "kernel-start",
+                          "kernel-complete", "oracle-pass", "main-complete")
+                for phase in phases:
+                    expected = (f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|"
+                                f"kernel={kernel}|phase={phase}")
+                    if index >= len(markers) or markers[index] != expected:
+                        raise ValueError("original TSVC progress sequence differs from fixed contract")
+                    benchmark_progress.append({"phase": phase,
+                                               "status": "entered" if phase == "main-entry" else "complete"})
+                    index += 1
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
             kernel = manifest["dimensions"]["kernel"]
             phases = ("main-entry", "init-complete", "kernel-start",
@@ -2639,6 +2716,9 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         elif manifest["workload_id"] == "tsvc2-portable-s000-v1":
             results[name] = _validate_tsvc2_portable_s000_stdout(
                 stdout, manifest, selector=variant.get("selector"))
+        elif manifest["workload_id"] == "tsvc-original-s2102-scale-v1":
+            results[name] = _validate_tsvc_original_s2102_scale_stdout(
+                stdout, manifest, selector=variant.get("selector"))
         elif manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
             results[name] = _validate_tsvc_original_stdout(
                 stdout, manifest, selector=variant.get("selector"))
@@ -2697,12 +2777,22 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         if len(results) != len(manifest["variants"]) or len({r["output_hash"] for r in results.values()}) != 1:
             raise ValueError("original TSVC role outputs differ or a role is missing")
         kernel = manifest["dimensions"]["kernel"]
-        comparison_groups[kernel] = {
-            "status": "correct-exploratory-cycles",
-            "roles": list(results),
-            "timing_valid": False,
-            "note": "One sample per role; cycle semantics and repeatability are not validated.",
-        }
+        if manifest["workload_id"] == "tsvc-original-s2102-scale-v1":
+            scale_passed = all(record["counter_scale"]["status"] == "pass"
+                               for record in results.values())
+            comparison_groups[kernel] = {
+                "status": "counter-scale-passed" if scale_passed else "counter-scale-failed",
+                "roles": list(results), "counter_scale_passed": scale_passed,
+                "performance_claim_allowed": False,
+                "note": "Passing 1x/2x/4x scaling is a progression/completion gate, not certification of rdcycle semantics or a performance claim.",
+            }
+        else:
+            comparison_groups[kernel] = {
+                "status": "correct-exploratory-cycles",
+                "roles": list(results),
+                "timing_valid": False,
+                "note": "One sample per role; cycle semantics and repeatability are not validated.",
+            }
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
         kernel = manifest["dimensions"]["kernel"]
         comparison_groups[kernel] = _validate_tsvc_original_reduction_roles(manifest, results)

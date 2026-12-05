@@ -977,6 +977,76 @@ class GenericCLaneTests(unittest.TestCase):
         second = runner.index("SATURN_ROLE_BEGIN|parent|")
         self.assertLess(first, second)
 
+    def test_original_s2102_scale_contract_checks_cycles_and_full_array(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s2102-scale-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(manifest["dimensions"]["sweep_counts"], [25, 50, 100])
+        self.assertEqual(list(manifest["variants"]), ["parent", "store-request0"])
+        oracle = manifest["correctness"]["full_array_fnv1a64"]
+
+        def transcript(cycles, gate):
+            rows = [
+                f"TSVC_ORIGINAL_SCALE_RESULT|kernel=s2102|sweeps={sweeps}|cycles={value}"
+                f"|actual_fnv={oracle}|expected_fnv={oracle}|mismatches=0"
+                for sweeps, value in zip((25, 50, 100), cycles)
+            ]
+            rows.append(
+                "TSVC_COUNTER_SCALE|kernel=s2102|sweeps=25,50,100|cycles="
+                + ",".join(map(str, cycles)) + "|gate=" + gate)
+            return "\n".join(rows) + "\n"
+
+        passing = adapter._validate_tsvc_original_s2102_scale_stdout(
+            transcript([1000, 2000, 4000], "pass"), manifest, "s2102")
+        self.assertEqual(passing["counter_scale"]["status"], "pass")
+        self.assertFalse(passing["timing_valid"])
+        self.assertEqual(passing["cycles_by_sweeps"], {25: 1000, 50: 2000, 100: 4000})
+
+        failed = adapter._validate_tsvc_original_s2102_scale_stdout(
+            transcript([1000, 1500, 4000], "fail"), manifest, "s2102")
+        self.assertEqual(failed["status"], "correct-counter-scale-fail")
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            adapter._validate_tsvc_original_s2102_scale_stdout(
+                transcript([1000, 1500, 4000], "pass"), manifest, "s2102")
+        with self.assertRaisesRegex(ValueError, "oracle"):
+            adapter._validate_tsvc_original_s2102_scale_stdout(
+                transcript([1000, 2000, 4000], "pass").replace(
+                    f"actual_fnv={oracle}", "actual_fnv=0000000000000000"),
+                manifest, "s2102")
+
+    def test_original_s2102_scale_progress_requires_all_scales_in_order(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s2102-scale-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 3,
+                    "nonce": "s2102-scale-test", "progress_interval_seconds": 0}
+        markers = [
+            "SATURN_GENERIC_C_BEGIN|workload=tsvc-original-s2102-scale-v1|sample=3|nonce=s2102-scale-test",
+            "SATURN_GENERIC_C_PROBE_PASS|sha=" + "a" * 64,
+        ]
+        phases = ["main-entry"]
+        for count in (25, 50, 100):
+            phases.extend((f"scale-{count}-init-complete", f"scale-{count}-kernel-start",
+                           f"scale-{count}-kernel-complete", f"scale-{count}-oracle-pass"))
+        phases.append("main-complete")
+        for name, variant in manifest["variants"].items():
+            markers.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+            markers.extend(f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|kernel=s2102|phase={phase}"
+                           for phase in phases)
+            markers.append(f"SATURN_ROLE_END|{name}|status=0")
+        markers.append("SATURN_GENERIC_C_COLLECTION=0")
+        uart = "\n".join(markers) + "\n"
+        parsed = adapter.validate_guest_progress_markers(uart, identity, manifest)
+        self.assertTrue(parsed["runner_entered"])
+        self.assertEqual(list(parsed["roles"]), ["parent", "store-request0"])
+        self.assertEqual(len(parsed["roles"]["parent"]["benchmark_progress"]), 14)
+
+        reordered = list(markers)
+        role_start = next(i for i, item in enumerate(reordered)
+                          if item.startswith("TSVC_ORIGINAL_PROGRESS|role=parent|"))
+        reordered[role_start], reordered[role_start + 1] = (
+            reordered[role_start + 1], reordered[role_start])
+        with self.assertRaisesRegex(ValueError, "progress is missing or out of order"):
+            adapter.validate_guest_progress_markers("\n".join(reordered) + "\n",
+                                                    identity, manifest)
+
     def test_original_portable_runner_relays_progress_stderr_after_execution(self):
         identity = {
             "workload_id": "tsvc-original-s2102-store-split-v1",

@@ -1,0 +1,65 @@
+{
+  "schema": "saturn-generic-c-scale-gate-local-validation-v1",
+  "date": "2026-12-05",
+  "workload_id": "tsvc-original-s2102-scale-v1",
+  "status": "local-correctness-and-contract-validation-passed",
+  "source": {
+    "upstream_archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "upstream_s2102_function_sha256": "8119906562ddba41b93f3caed079930d33537aaeb6344923babb2e3b087c84b4",
+    "source_files": {
+      "kernel": "76f6dae6033c2f64cc18f140bc1142587b34966ac2bfc68cd932480144950fa5",
+      "driver": "8d0a20541c0852d92209b6edfcd1955c1f32e0f2edb9bb52659d330687ef2afe",
+      "common": "c3c58f9d3b8c33b42aabe22397212acd6a5272fd379073517938a08215730451",
+      "support": "6b3bc40bf8631f6d2ba12ac5120d28e8e310bffffae33c498b7ad324ef5f3a45",
+      "dummy": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "build_script": "f85223ed0a84a84c1a938fb5ad77e27e3767ac636224a834b07d341869eca323"
+    },
+    "harness_delta": "The original inner i/j loop and dummy call are unchanged. The suite's compile-time 100*(ntimes/LEN2) outer count is supplied as runtime 25/50/100 sweeps (equivalent to ntimes 64/128/256). Initialization and complete matrix oracle remain outside each measured interval."
+  },
+  "build": {
+    "gcc_xgcc_sha256": "bd095a366498d505322bb8adddc4a984f5936476961c557b4452746edda35683",
+    "gcc_cc1_sha256": "145f1cec5b272789134bdd9d1f203a350694d168ecc4c178dc9dbd2f1dca1fa5",
+    "gcc_source_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "patch_sha256": "f281780e87e809a51e2537b057f29b42527f52ab125f48db437921273ec6089a",
+    "manifest_sha256": "d787fe33df04555846467a974d2db4560b44cde8147faa16cd393416c1c48ebf",
+    "parent_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+    "stock_rocket_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+    "stock_parent_byte_identical": true,
+    "store_request0_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+    "only_cost_setting_difference": "riscv-saturn-direct-strided-store-request-cost: parent=1, store-request0=0"
+  },
+  "assembly": {
+    "parent_function_sha256": "b058af4cf9a55eebaeb68c6b1788074eb271cfd54f0414de24fb4cb8f764b990",
+    "candidate_function_sha256": "169c5e6e18ffc8cb4f81dda18bca69b914bd83672b78547c8ecefa33fd70c68d",
+    "parent_inner_store": "scalar sw/fsw sequence; no RVV store in tsvc_original_s2102",
+    "candidate_inner_store": "vsse32.v with EEW32, VTYPE e8,mf4, AVL 256, stride 1024 bytes"
+  },
+  "local_validation": {
+    "generic_lane_tests": "97 passed",
+    "bundle_verify": "passed; exactly two admitted ELF files and fixed manifest",
+    "qemu": {
+      "version": "1:8.2.2+ds-0ubuntu1.18",
+      "cpu": "rv64,v=true,vlen=256,elen=64",
+      "parent_exit": 0,
+      "store_request0_exit": 0,
+      "both_roles_all_three_full_matrix_oracles_passed": true,
+      "expected_fnv1a64": "acd96c78c2c8fb25",
+      "qemu_cycles_are_performance_data": false,
+      "qemu_counter_scale_gate_is_interpreted": false,
+      "observed_qemu_gate": {"parent": "pass", "store_request0": "fail"},
+      "interpretation": "QEMU rdcycle behavior does not validate target timing. The candidate gate failure under QEMU is retained as emulator-only output and does not reject target execution."
+    },
+    "parser_tests": "pass rows, correctness-only gate failure, inconsistent gate label, oracle mismatch, and out-of-order/missing progress markers covered"
+  },
+  "target_status": {
+    "scale_gate_run_on_saturn": false,
+    "performance_claim_allowed": false,
+    "next": "Stage this fixed bundle through the reviewed generic-C lane. Require both roles to pass the 25/50/100 target scale gate and full-array oracle before analyzing the role comparison."
+  },
+  "private_artifacts": {
+    "bundle": "/scratch/trazzaque/Corey/tsvc-original-s2102-scale-bundle-r2-20261205",
+    "qemu_outputs": "/scratch/trazzaque/Corey/tsvc-original-s2102-scale-build-20261205/qemu",
+    "build_outputs": "/scratch/trazzaque/Corey/tsvc-original-s2102-scale-build-20261205-r2"
+  }
+}

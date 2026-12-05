@@ -1,3 +1,34 @@
+### Checkpoint: s2102 target scale-gate bundle locally validated (2026-12-05 19:05 UTC)
+
+- The parent/store-request0 comparison now has two correctness-passing target
+  boots with opposite order and stable readings, but cycle interpretation is
+  still exploratory. To add the missing target counter-progress/completion
+  gate without changing the tested comparison binaries, prepared a new fixed
+  harness that reuses the original s2102 inner loops and measures 25/50/100
+  sweeps (the original formula at `ntimes=64/128/256`). Every scale fences
+  with `fence iorw,iorw` at both `rdcycle` boundaries and checks the full matrix
+  after the interval.
+- Exact parent and request-zero roles were rebuilt with the same GCC build and
+  only the direct-strided store-request cost changed. Parent ELF is
+  `17b0b79c…c0cec89f0f`; request-zero is
+  `0508575a…f2f45dfa9`. A separately compiled stock-Rocket role is
+  byte-identical to parent, so it remains an alias rather than a duplicate run.
+  Assembly confirms parent scalar stores and candidate `vsse32.v` at EEW32,
+  VTYPE e8,mf4, AVL 256, byte stride 1024.
+- QEMU passes all three full-array identity oracles for both ELFs. QEMU cycle
+  values and its candidate scale-gate failure are explicitly discarded; they
+  do not predict the Saturn target gate. The parser preserves correctness when
+  a target scale gate fails, but that role cannot support a performance
+  comparison. The fixed bundle verifies locally and all 97 generic-C adapter
+  tests pass.
+- Contract, source, build identities, codegen, QEMU caveat, and local checks:
+  [`s2102 scale-gate local validation`](hardware_review/tsvc-rvv-pilot/s2102-counter-scale-local-validation-20261205.json).
+  Bundle manifest SHA-256 is `d787fe33df04555846467a974d2db4560b44cde8147faa16cd393416c1c48ebf`.
+- Next: sync the reviewed adapter/manifest to the manager, stage this as a fresh
+  exact workload, and obtain a new formal worker preflight. Run the same two
+  roles once only if the existing locked-rootfs generic-C guards pass. Keep
+  FireSim/whole-boot cycle counts separate from the per-scale target rows.
+
 ### Checkpoint: s2102 store-request split reproduced in reverse order (2026-12-05 18:42 UTC)
 
 - The corrected runner completed a fresh sample-002 guest boot with the
