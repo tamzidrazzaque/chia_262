@@ -112,6 +112,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Completed direct-strided entry16 worker1 sample000; retain only its
     # exact descriptor/README for source status, never reuse the stage.
     "saturn-generic-c-8a5d13f1a35ed1177e8ece7f",
+    # Completed s2102 cycle-v1 worker2 sample003; exact plan, successful
+    # infrasetup/run receipts, and image identity were verified on 2026-12-05.
+    # Retain only this descriptor/README for pinned source-status checks;
+    # the stage is consumed and must not be reused or retried.
+    "saturn-generic-c-79643177d82437e7adefa9c4",
     # Original portable TSVC s000 worker2 sample001 completed as a bounded
     # diagnostic; retain its exact descriptor for source status only.
     "saturn-generic-c-fd9d4e093c51ecdefe1fe0b8",

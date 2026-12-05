@@ -389,9 +389,14 @@ def test_source_status_only_allows_named_runtime_installs():
     validate_source_status(
         '?? deploy/workloads/' + consumed + '.json\n'
         '?? deploy/workloads/' + consumed + '/README\n', 'sims/firesim')
+    completed_s2102 = 'saturn-generic-c-79643177d82437e7adefa9c4'
+    validate_source_status(
+        '?? deploy/workloads/' + completed_s2102 + '.json\n'
+        '?? deploy/workloads/' + completed_s2102 + '/README\n', 'sims/firesim')
     for status in [' M sim/src/main/scala/Changed.scala\n', '?? sim/new.scala\n',
                    '?? deploy/workloads/unknown.json\n',
                    '?? deploy/workloads/saturn-generic-c-636d7a86c617a96d7fc3044.json\n',
+                   '?? deploy/workloads/saturn-generic-c-79643177d82437e7adefa9c5.json\n',
                    '?? deploy/workloads/saturn-spec-' + 'a' * 24 + '.json\n',
                    '?? deploy/workloads/' + admitted + '/unexpected.py\n']:
         with pytest.raises(ValueError): validate_source_status(status, 'sims/firesim')
