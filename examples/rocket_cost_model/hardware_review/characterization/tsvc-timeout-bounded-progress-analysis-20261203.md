@@ -81,3 +81,28 @@ new workload ID. Neither diagnostic should produce performance evidence.
 Any new stage needs fresh formal preflight, exact artifact/source/image
 binding, the reviewed guarded image path, and idle postflight. Do not modify the
 accepted FPGA, driver, boot binary, trigger helpers, or old stage descriptors.
+
+## Cross-suite iteration-count distinction (2026-12-05)
+
+The original portable TSVC archive and the historical TSVC-RVV ELF use
+different iteration definitions. In the portable archive's `tsc.c`,
+`ntimes=200000`; its original s2102 loop computes
+`100 * (ntimes / LEN2)` with `LEN2=256`, or 78,100 passes over a 256x256
+matrix. That is 5,118,361,600 zero stores plus 19,993,600 diagonal writes.
+This is a plausible reason the *unmodified full portable suite* can spend a
+long time in s2102. It is not the iteration count used by the historical
+TSVC-RVV timeout ELF.
+
+The pinned TSVC-RVV build log records `-DTSVC_ITERATIONS=10`; its `BENCH_ITERS`
+macro clamps `(iterations / LEN_2D)` to at least one. Its s2102 body therefore
+runs 100 matrix passes, 6,553,600 zero stores plus 25,600 diagonal writes.
+The old TSVC-RVV timeout remains unexplained by iteration volume on that exact
+build: guest launch/execution, boot, or simulator progress still need
+distinguishing evidence. Do not transfer the 5.12-billion-store estimate from
+portable TSVC to the TSVC-RVV task.
+
+For any new standalone original-portable s2102 kernel, retain the original
+body but clamp the scaled outer-pass count to at least one. A plain
+`TSVC_ITERATIONS=10` substitution into the original division would execute
+zero passes and would not test the kernel. Record the chosen pass count and
+label it as a modified-harness result.

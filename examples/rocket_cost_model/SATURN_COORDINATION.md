@@ -36,12 +36,18 @@
   usage (0 bytes shown free); new generated artifacts stay on scratch.
 - Next: audit kernel-function assembly for the seven roles using the retained
   object/disassembly artifacts; select additional original TSVC kernels from
-  existing cost-sensitive screens (including s122, s114 and s2102 candidates)
-  without treating the known s114 correctness issue or old boot panics as
-  resolved. Add only semantically validated standalone kernels to a new fixed
-  bundle. Keep this separate from TSVC-RVV standardized-suite results. Continue
-  the same-image boot reliability investigation; do not infer a cause from the
-  status-126 workaround.
+  existing cost-sensitive screens. Prioritize standalone original-C s2102
+  (direct-strided store) and s31111 (reduction); hold s114 out until its known
+  vector-correctness issue is isolated. The portable source's unmodified
+  `ntimes=200000` makes s2102 run 78,100 matrix passes (~5.12B clear stores),
+  so a bounded standalone contract must explicitly clamp the effective pass
+  count to at least one and disclose the scaled loop count. Do not confuse this
+  with the historical TSVC-RVV timeout ELF: its exact build used
+  `TSVC_ITERATIONS=10` and `BENCH_ITERS` clamped to one, giving 100 sweeps (~6.55M
+  clear stores). That lower bound does not explain its multi-hour no-result
+  attempts. Keep portable-C results separate from standardized TSVC-RVV results.
+  Continue same-image boot reliability investigation; do not infer a cause from
+  the status-126 workaround.
 
 ### Checkpoint: status-126 instrumentation failure isolated and worker storage recovered (Dec 5, 2026)
 
