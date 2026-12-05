@@ -48,6 +48,14 @@
     "classification_limit": "The trapped word bytes are consistent with a vector-memory-class instruction while saved VS is Off. This identifies the immediate trap class only; the initiating control-flow/fetch event remains unknown."
   },
   "cross_worker_context": {
+    "prior_successful_batch_v1_on_same_worker2": {
+      "sample": 2,
+      "image_id": "2f988c458dcef7ccb287ec41517c8a409be672a580ed9b3da8514360d817b5f2",
+      "rootfs_sha256": "6576e0ddf5340936c3dc61c83fa976aaabf7d9ea5a315e3d3cd3914a8014887e",
+      "manifest_sha256": "6b2fac635bdc77ce034185466fadd328b7beafdb54ba2054b48234711e427f67",
+      "outcome": "seven roles completed correctness checks and clean shutdown",
+      "platform": "same worker2, AGFI, driver, accepted bootbinary and FireSim pin"
+    },
     "worker1_sample": 1,
     "worker1_image_id": "076c6e62b68c8af9e421caf754fdbb5317fce3bd59c0ca98d0d16a9a11cdb230",
     "worker1_rootfs_sha256": "2388bfa5dd365dc75dd784aa76341e564fe26a28262a9a910cdfa7170d73ad74",
@@ -55,7 +63,21 @@
     "worker1_uart_sha256": "f7ae1de60d03b47e4975c0bfc1121e1add14d0a24a040b53a741285d71571b12",
     "worker1_and_worker2_used_same_manifest_and_elf_hashes": true,
     "worker1_and_worker2_used_same_accepted_bootbinary_driver_agfi": true,
-    "interpretation": "The failure follows neither one worker nor one exact rootfs image: two fresh workload images on separate workers, with the same fixed workload bundle and accepted platform artifacts, both panicked before workload launch. The panic sites differ. This implicates a shared boot/kernel/platform path more than the TSVC ELF, but does not establish a root cause or rule out run-to-run variation. No further same-batch retry is justified without a discriminating change."
+    "boot_file_comparison": {
+      "method": "Read-only debugfs content hashes and inode/block metadata for prior successful v1 worker2 rootfs and both failed v2 rootfs images.",
+      "identical_startup_file_sha256": {
+        "/etc/inittab": "ad46146b6dd32b47213e5327f1bb2f962ef838a4b707ef7445fa2dbc9019b44f",
+        "/etc/init.d/rcS": "1b8fd9159bda96d3355fa9a3aa4dbc160725184c88ee78bbfed30a15ebb9e466",
+        "/etc/init.d/S10mdev": "f9253a25567b80579c278a65c8cb447e326bf53d285ba47daaa55297194df599",
+        "/etc/init.d/S99run": "4ebce06409a204b18a77aea22a91a5f8c1ab3e9273275f1ce352a36197f4c098",
+        "/bin/busybox": "ebd61bbbbaf8b4b0db25c6714d775bccf8538a403bd82291921e69689ba8ea52"
+      },
+      "S10mdev_inode": 2127,
+      "S10mdev_data_block": 9367,
+      "different_embedded_files": ["/root/saturn-generic-c/run.sh", "/root/saturn-generic-c/bundle/manifest.json", "/root/saturn-generic-c/stage-identity.json", "workload bundle programs"],
+      "interpretation": "Boot-critical shell files have byte-identical contents and S10mdev inode/data block placement is identical. The runner, manifest, stage identity and workload payload differ; this leaves payload/image-layout sensitivity and boot-path variation unresolved, but rules out a changed mdev script as the observed difference."
+    },
+    "interpretation": "The same worker2 previously completed the smaller v1 payload, while both workers panicked before workload on v2. The failure does not track only physical worker identity. The shared boot/kernel/platform path remains implicated, and the payload/image distinction is now a correlation worth testing, not a demonstrated cause. Different panic sites, ext4 layout, and run-to-run variability remain confounders. No further same-batch retry is justified without a discriminating change."
   },
   "cleanup": {
     "method": "Reviewed exact-job stop_failed_guest helper archived UART, verified one matching driver and its accepted executable hash, revalidated the PID, then sent SIGTERM.",

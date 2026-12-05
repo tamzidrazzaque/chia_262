@@ -16,6 +16,17 @@
   Evidence points toward a shared boot/kernel/platform path, but does not prove
   a cause or distinguish deterministic platform behavior from variation. Do
   not retry this batch without a discriminating change.
+- A prior worker-2 sample of the smaller v1 bundle completed all seven roles
+  under the same physical worker, AGFI, driver, bootbinary and FireSim pin
+  (image `2f988c45…`, rootfs SHA `6576e0dd…`, manifest SHA `6b2fac63…`). V1
+  and v2 rootfs hashes differ, and v2 adds s122 and more role files. Read-only
+  `debugfs` comparison found identical `/etc/inittab`, `rcS`, `S10mdev`,
+  `S99run`, and BusyBox bytes across the successful v1 and both failed v2
+  images; the `S10mdev` inode and data block are identical too. The runner,
+  manifest, stage identity and workload payload differ. This correlates the
+  failures with the v2 rootfs/payload or boot variability, but does not prove
+  the payload caused them. It specifically rules out a changed mdev script as
+  the observed difference.
 - The reviewed exact-job cleanup helper archived worker-2 UART and terminated
   only its admitted driver after validating identity. Fresh strict read-only
   postflights pass: worker 1 idle with 57,317,699,584 bytes free (receipt SHA
