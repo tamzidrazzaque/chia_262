@@ -4742,3 +4742,53 @@ guard or substitute artifacts.
 - Next gate: resolve the selector/marker mismatch and stock initialization
   stall, then prepare a smaller exact-kernel batch with QEMU marker-contract
   tests. Do not reuse this consumed sample or claim a performance result.
+
+#### Original portable TSVC multi-kernel batch and guest progress-channel failure (2026-12-05)
+
+- The canonical checkpoint `b19313422` added a fixed seven-ELF batch of
+  standalone original portable-C TSVC kernels s000, s111 and s112. It contains
+  no TSVC-RVV selector or explicit RVV reference kernel, uses distinct scalar
+  and GCC-auto-vectorized executables, and checks full arrays after each
+  timed region. The exact local bundle passed the fixed manifest/hash checks;
+  all 79 generic-C lane tests passed.
+- One guarded worker-1 task ran the batch guest to clean shutdown and passed
+  the Saturn VLEN=256 probe, but all seven executable attempts exited 126
+  before their TSVC main-entry markers. No oracle or target-cycle records
+  exist; discard all batch performance interpretation. The validator rejects
+  the role statuses and marker sequence. Whole-boot cycles and simulator
+  heartbeat are not workload evidence.
+- Source inspection identified a likely harness failure: the fixed driver
+  returns 126 if its `progress_init()` cannot open `SATURN_PROGRESS_DEVICE`;
+  the runner sets `/dev/console`. The s000 scalar ELF is byte-identical to the
+  same ELF that passed in the previous worker-2 s000 pilot, and the attempted
+  guest verified its copied hash and mode before invocation. The output/stderr
+  are empty and there are no main-entry markers. This strongly implicates the
+  progress-channel open rather than TSVC kernel execution, but no `errno` was
+  captured, so an ELF exec failure has not been formally excluded.
+- Old successful worker-2 s000 and failed worker-1 batch rootfs hashes differ
+  (`781d532a…a86d7` vs `0b96ab92…ac681e`); this is not an exact-image
+  cross-worker comparison. They use the same accepted base-rootfs
+  (`593aacae…c4ee5c`), bootbinary (`dbdf30ca…673eb8`), ext4 UUID and byte-
+  identical `/etc/inittab`, `/etc/fstab`, `rcS`, `S10mdev`, `S99run` and
+  BusyBox. Both on-disk `/dev` listings are also byte-identical and contain no
+  static console node. Runtime device-node state was not captured. Worker 1
+  success of same ELF + worker 2 failure is suggestive of environmental
+  variability but cannot yet separate worker from stage image.
+- Exact raw evidence is archived privately on scratch at
+  `tsvc-original-batch-run001-failure-20261205/evidence.tar.gz`, SHA-256
+  `c6baee51829f18baf1fc1b1ae32e16b49d0e11ee911dd1594d4ef392227588ed`.
+  Both workers passed fresh read-only postflight after the task; worker 1 had
+  3,725,664,256 bytes free and worker 2 had 2,273,435,648 bytes free. No
+  accepted image, driver or FPGA artifact changed. The detailed sanitized
+  record is
+  [`original-portable-tsvc-batch-local-20261205.md`](hardware_review/tsvc-rvv-pilot/original-portable-tsvc-batch-local-20261205.md).
+- Next: add a fixed guest progress-channel diagnostic (including path and
+  captured errno) and create a narrowly guarded exact-image cross-worker replay
+  path. Do not retry this consumed stage. Keep the historic S10mdev kernel
+  panics distinct from this runner-stage 126 result.
+- Delegation remains unavailable: a focused `spawn_agent` call failed while
+  persisting the agent relationship. Existing completed agents reported the
+  command execution host unavailable; no files or hardware state changed from
+  those agents. The exact 210-file completed-session archive is verified, but
+  its source files remain pending the user's explicit deletion approval. Home
+  remains full; raw experimental evidence and builds stay on scratch.

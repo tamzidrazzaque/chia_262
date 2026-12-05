@@ -1,7 +1,7 @@
 # Original portable TSVC multi-kernel batch: local checkpoint
 
 Date: 2026-12-05
-Status: locally validated; no new target task dispatched.
+Status: locally validated; worker-1 sample 1 completed but no role entered main, so no correctness or cycle result is valid.
 
 ## Why this batch exists
 
@@ -104,3 +104,61 @@ hashes. Therefore no causal conclusion should be drawn from them.
 The previous s000 sample009 image-only stage remains preserved and must not be
 dispatched. Raw manager, UART, and worker receipts remain private on the
 manager/scratch. This report contains only sanitized IDs and hashes.
+
+## Worker-1 batch attempt (sample 1)
+
+The fixed seven-ELF batch was staged from commit `b19313422` and executed once
+on worker 1, image ID `861e198b60c3c40e2436cdcee1704bf5aa9410cb584ea7e0a4fb928e1a76795b`.
+The image rootfs SHA-256 is
+`0b96ab92b89fef7df40a9748eefc0dfb9ea28f57d0d6cae1ae1bf7e8bbac681e`; the
+accepted base rootfs and bootbinary are unchanged at
+`593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c` and
+`dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`.
+All seven manifest-bound ELF hashes were copied and checked by the guest
+runner. FireSim and Linux completed normally, the RVV gate passed with
+VLEN=256, and the guest reached the generic-C runner.
+
+Each role emitted `SATURN_ROLE_BEGIN` and then `SATURN_ROLE_END|...|status=126`.
+No role emitted a TSVC `main-entry` marker, stdout/stderr was empty, and no
+target-cycle records were produced. The fixed validator rejects the batch
+(`portable TSVC batch progress differs from contract`; result validation also
+rejects the nonzero role statuses). The simulator's 4,741,269,227-cycle
+whole-boot counter is context only and is not benchmark progress. Therefore
+this batch is execution-harness failure evidence, not TSVC correctness or
+performance evidence.
+
+The failure is strongly consistent with the standalone progress setup. The exact s000
+scalar ELF (`5cb3478e…a513aee`) is byte-identical to the s000 scalar ELF that
+passed on worker 2 in sample 1. Its hash was checked after guest copy, and the
+runner applied mode 0500 before invocation. The hash-bound driver source
+returns 126 immediately if `progress_init()` cannot open the configured
+`SATURN_PROGRESS_DEVICE`; the batch runner supplies `/dev/console`. The
+absence of `main-entry` markers and empty output are consistent with this
+early return. `exec` failure remains a narrower alternative because the
+performance runner does not emit an `exec`-success marker. The raw attempt did
+not capture `errno` or prove runtime device-node state, so the exact failing
+syscall remains to be verified.
+
+The successful worker-2 s000 image and failed worker-1 batch image are not the
+same guest image: their rootfs hashes differ. They do share the exact accepted
+base-rootfs and bootbinary hashes, and extracted `/etc/inittab`, `/etc/fstab`,
+`/etc/init.d/rcS`, `S10mdev`, `S99run`, and `/bin/busybox` match byte-for-byte.
+Both ext4 images have the same UUID and their on-disk `/dev` directory contains
+only the same standard proc-fd links and empty `pts`/`shm` directories; there
+is no static `/dev/console` node. The guest may create device nodes at runtime,
+which was not captured. This narrows the difference to the image overlay or
+runtime environment, but does not yet decide image versus worker. The prior
+s000 success on worker 2 and this failure on worker 1 are suggestive, not a
+matched-image cross-worker test.
+
+Private raw evidence is preserved under scratch archive
+`tsvc-original-batch-run001-failure-20261205/evidence.tar.gz`, SHA-256
+`c6baee51829f18baf1fc1b1ae32e16b49d0e11ee911dd1594d4ef392227588ed`.
+Both workers passed a fresh read-only idle postflight afterward. Worker 1 had
+3,725,664,256 bytes free; worker 2 had 2,273,435,648 bytes free. No image,
+driver, or FPGA artifact changed after the batch.
+
+Next, capture a fixed runner diagnostic for progress-channel path and `errno`,
+then establish a guarded way to execute one byte-identical prepared guest on
+both workers. Do not infer that the original Linux panics are solved by this
+status-126 finding; those are separate pre-workload failure evidence.
