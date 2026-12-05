@@ -811,6 +811,11 @@ class GenericCLaneTests(unittest.TestCase):
             self.assertEqual(syntax.returncode, 0, syntax.stderr)
             self.assertTrue(all(f"bundle/{variant['path']}" in script
                                 for variant in manifest["variants"].values()))
+            self.assertIn("SATURN_PROGRESS_PROBE|device=/dev/console", script)
+            self.assertIn("SATURN_PROGRESS_CHANNEL|configured=/proc/self/fd/2", script)
+            self.assertIn("SATURN_PROGRESS_DEVICE=/proc/self/fd/2", script)
+            self.assertIn("cat /root/saturn-generic-c/result/variants/s000_scalar.stderr",
+                          script)
         finally:
             import shutil
             shutil.rmtree(guest)

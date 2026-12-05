@@ -1,5 +1,46 @@
 # Saturn cost-model coordination
 
+### Checkpoint: status-126 instrumentation failure isolated and worker storage recovered (Dec 5, 2026)
+
+- The worker-1 seven-ELF original portable TSVC batch did not fail in TSVC
+  code: each invocation ended with status 126 before its first C `main-entry`
+  marker. The exact driver returns 126 when `progress_init()` cannot open the
+  configured `/dev/console` progress device. The consumed run did not capture
+  the C `open()` result or `errno`, so progress-channel failure is a strong
+  hypothesis, not a proven root cause; an exec failure was not explicitly
+  excluded.
+- The generic-C runner now non-destructively records `/dev/console` runtime
+  metadata and append-open outcome, uses inherited stderr via
+  `/proc/self/fd/2` for original-C progress, captures markers per role, then
+  relays them to UART. It will not create `/dev/console` if absent. The exact
+  prior s000 scalar ELF passed QEMU with this fallback, emitted all progress
+  phases, and passed its full-array oracle. QEMU cycles are not performance
+  evidence. The 79 generic-C tests pass; no compiler/ELF rebuild or new worker
+  task has yet occurred.
+- Worker-2 storage recovery completed through the reviewed exact-file cleanup
+  after archive and per-file hash verification. Seven quarantined historical
+  NAB files were archived outside Home and removed from the worker, reclaiming
+  10,841,329,664 allocated bytes. The private cleanup receipt and archive
+  manifest are stored with the verified scratch archive; worker 2 passed
+  postflight idle with 13,114,699,776 bytes free. The redundant extracted
+  scratch copy was removed after verification; the compressed archive remains.
+- Fresh worker-2 preflight passes. Worker-1 preflight still fails the existing
+  FireSim source-pin/status check; no worker-1 operation is authorized until
+  that is resolved through the reviewed verifier. No worker is currently
+  running a task. A same-byte-image cross-worker test has not yet happened:
+  historical “same stage/image ID” cases used different rootfs hashes.
+- Completed subagent histories remain archived and verified, but their Home
+  originals are untouched pending explicit deletion approval. Subagent
+  spawning still fails to persist a relationship; one agent reported the
+  execution host unavailable. Do not treat storage cleanup alone as having
+  restored delegation.
+- Immediate next steps: push the runner fix, refresh the manager's isolated
+  verifier, run a fresh worker-2 preflight, then run the existing seven-ELF
+  batch once using the corrected progress transport and no compiler rebuild.
+  Capture the new runtime `/dev/console` probe and distinguish benchmark entry,
+  oracle, and clean shutdown. Continue the boot-panic and same-image comparison
+  independently; do not retry the consumed worker-1 batch stage.
+
 ### Checkpoint: standalone original portable TSVC s112 outcomes and postflight (Dec 5, 2026)
 
 - The second fresh s112 sample (worker 1) used the exact three-ELF bundle and a

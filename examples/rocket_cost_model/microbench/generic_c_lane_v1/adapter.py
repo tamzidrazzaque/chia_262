@@ -1661,6 +1661,18 @@ def _runner(identity: dict) -> str:
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
             role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
                         "SATURN_PROGRESS_DEVICE=/dev/console ")
+        if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
+            role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
+                        "SATURN_PROGRESS_DEVICE=/proc/self/fd/2 ")
+            lines += [
+                "progress_stat=$(stat -c '%F|%a|%u|%g' /dev/console 2>/dev/null || printf 'missing')",
+                "progress_writable=0; test -w /dev/console && progress_writable=1 || true",
+                "progress_probe_err=$RESULT/progress-open.err",
+                "if [ -e /dev/console ]; then if (exec 9>>/dev/console) 2>\"$progress_probe_err\"; then progress_open_fd=9; progress_open_errno_text=none; progress_open_error=none; else progress_open_fd=-1; progress_open_errno_text=see-error-text; progress_open_error=$(cat \"$progress_probe_err\"); fi; else progress_open_fd=-1; progress_open_errno_text=ENOENT; progress_open_error=path-absent; fi",
+                "if [ -e /proc/self/fd/2 ]; then if (exec 9>>/proc/self/fd/2) 2>\"$progress_probe_err\"; then inherited_open_fd=9; inherited_open_errno_text=none; inherited_open_error=none; else inherited_open_fd=-1; inherited_open_errno_text=see-error-text; inherited_open_error=$(cat \"$progress_probe_err\"); fi; else inherited_open_fd=-1; inherited_open_errno_text=ENOENT; inherited_open_error=path-absent; fi",
+                "printf 'SATURN_PROGRESS_PROBE|device=/dev/console|stat=%s|writable=%s|open_fd=%s|open_errno_text=%s|open_error=%s\\n' \"$progress_stat\" \"$progress_writable\" \"$progress_open_fd\" \"$progress_open_errno_text\" \"$progress_open_error\"",
+                "printf 'SATURN_PROGRESS_CHANNEL|configured=/proc/self/fd/2|open_fd=%s|open_errno_text=%s|open_error=%s\\n' \"$inherited_open_fd\" \"$inherited_open_errno_text\" \"$inherited_open_error\"",
+            ]
         invocation = (f"(cd {shlex.quote(work)} && {role_env}exec ./program"
                       + (" " + " ".join(shlex.quote(arg) for arg in argv) if argv else "")
                       + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')}"
@@ -1697,6 +1709,10 @@ def _runner(identity: dict) -> str:
                       'wait "$pid"', 'status=$?', "set -e"]
         else:
             lines += ["set +e", invocation, "status=$?", "set -e"]
+        if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
+            # The ELF writes phase markers to inherited stderr. It is captured
+            # per role above and relayed to UART after exit for strict parsing.
+            lines.append(f"cat {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}")
         if manifest["workload_id"] == "tsvc-validation-batch-v1":
             lines.append(
                 f"printf 'SATURN_TSVC_PROCESS|phase=complete|role={item['role']}|"

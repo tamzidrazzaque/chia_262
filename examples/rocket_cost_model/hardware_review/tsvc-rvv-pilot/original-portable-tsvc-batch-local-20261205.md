@@ -162,3 +162,36 @@ Next, capture a fixed runner diagnostic for progress-channel path and `errno`,
 then establish a guarded way to execute one byte-identical prepared guest on
 both workers. Do not infer that the original Linux panics are solved by this
 status-126 finding; those are separate pre-workload failure evidence.
+
+## Status-126 progress-channel follow-up
+
+The status-126 path is now narrowed to the instrumentation gate in the exact
+standalone `driver.c`: `main()` returns 126 when `progress_init()` returns
+nonzero, and `progress_init()` requires `SATURN_PROGRESS_DEVICE` and a
+successful `open(path, O_WRONLY | O_APPEND)`. The consumed batch set that path
+to `/dev/console`. All seven roles reached the shell's role-begin marker and
+then ended with 126, with empty program stdout/stderr and no C main-entry
+marker. This is consistent with progress initialization failure but does not
+prove it; the old binary did not print `errno`, and its guest did not record
+runtime `/dev/console` metadata. Exec failure was also not independently
+excluded by that attempt.
+
+The generic-C runner now probes `/dev/console` without making it a prerequisite,
+records its runtime type/mode/owner/writability and append-open outcome in
+UART, and sets `SATURN_PROGRESS_DEVICE=/proc/self/fd/2` for the original
+portable-C batch. The C markers are captured through inherited stderr and
+relayed to UART after each process, while benchmark stdout remains separately
+captured. The shell's `/dev/console` probe refuses to create a missing device
+node. This avoids an instrumentation-only early exit and permits distinguishing
+an entry marker from an `exec` failure. Since the previous ELF itself only
+returns success/failure and does not expose numeric `errno`, the probe records
+the shell's exact error text; it does not claim a numeric errno for the old C
+call.
+
+Local verification: the exact existing s000 scalar ELF ran under QEMU with
+`SATURN_PROGRESS_DEVICE=/proc/self/fd/2`, exited 0, emitted all six ordered
+progress markers, and passed the full-array oracle. The reported QEMU cycle
+value is not timing evidence. All 79 generic-C tests pass, including generated
+runner syntax and the fallback/probe assertions. No compiler, kernel object,
+or ELF was rebuilt for this local validation. Hardware confirmation remains
+pending on a fresh stage; the prior consumed worker-1 stage must not be retried.
