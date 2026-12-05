@@ -1,5 +1,38 @@
 # Saturn cost-model coordination
 
+### Checkpoint: worker-1 staging storage recovered from verified archive (Dec 5, 2026)
+
+- The old worker-to-manager SPEC-image archive operation was **not complete**:
+  its manager SSH child remained alive with no recent socket traffic and was
+  still attempting to read two SPEC image names that were absent on worker 1.
+  It did not prevent a fresh worker preflight. It is treated as a stalled
+  transfer, not as evidence that an archive arrived.
+- Archived the 27 remaining inactive `saturn-spec-*.img` files from worker 1
+  to `/scratch/trazzaque/Corey/worker1-spec-image-archive-20261205/`.
+  Compressed archive SHA-256 is
+  `96cc9a6282c0007a13d7fcba12441bc76e62242b29c610134dccce5cc623c5bb`;
+  source hash-manifest SHA-256 is
+  `322bc288583d59a746d84a402af5d1e540b3b97ec3bad6dafc5bdc4421753e5f`.
+  The zstd integrity check and all 27 extracted SHA-256 checks passed before
+  deletion. Under the exact worker-1 lock, the cleanup rechecked all 27 source
+  hashes and sizes, then removed only those exact image paths. Full private
+  path/hash mapping and live receipts are in `cleanup-receipt.json` (SHA-256
+  `5e44bdc26aac56e567778debd43befe85c5fc776214fb8bac259770fd17e50a5`).
+- Worker 1 recovered `57,982,169,088` free bytes (3,723,227,136 before;
+  61,705,396,224 after). Postflight confirmed no `saturn-spec-*.img` remained;
+  all 14 `saturn-generic-c-*.img` files and the additional image were left in
+  place. No accepted bootbinary, driver, FPGA artifact, active workload, or
+  compiler was changed. Fresh read-only preflight passed both workers: worker
+  1 idle with 61.71 GB free, worker 2 idle with 8.73 GB free; accepted AGFI,
+  driver, SDK and shell matched.
+- **Next:** treat the s2102 sample-003 timing as an exploratory decision-
+  boundary result. Prepare a new multi-kernel original portable-C TSVC batch
+  from the frozen evaluation split, use the recovered worker-1 capacity, and
+  add repeat/scale controls before interpreting cycles. In parallel, send
+  s2102 plus prior DIV/REM and reduction evidence to CHIA for a substantive
+  cost-model proposal and falsifiable follow-up; do not present the manually
+  selected request-cost-zero candidate as a CHIA-generated model improvement.
+
 ### Checkpoint: standalone original-C s2102 exploratory target pilot complete (Dec 5, 2026)
 
 - The interrupted worker-2 stage resumed without rebuilding the compiler,
