@@ -5922,3 +5922,58 @@ guard or substitute artifacts.
   analysis while the next candidate is prepared; worker 1 is idle, but any new
   task requires fresh source-bound preflight and worker-1 image admission.
 
+### Checkpoint: s2102 scale-gate sample 001 completed (2026-12-05)
+
+- The new live-stderr runner completed one exact parent/store-request0 pair on
+  worker 1 under image `f3f12c1f9e0628989e2b7723e7ffc9b9876061933f0a944b136cd671e72dd215`.
+  Sample 000 remains a separate incomplete incident and was not retried. The
+  sample-001 plan SHA is `6d5d48bd9fa801dd89158d3115d16320c4e99c4e8f97171ec259e258c5dc9219`;
+  the s2102 bundle manifest SHA is
+  `d787fe33df04555846467a974d2db4560b44cde8147faa16cd393416c1c48ebf`.
+  The two exact ELF hashes are the manifest's parent
+  `17b0b79c…cec89f0f` and store-request0
+  `0508575a…f45dfa9`. The manifest identifies stock Rocket as binary-identical
+  to parent under matched provenance; no separate stock role was run.
+- Both roles emitted every live UART phase for 25/50/100 sweeps, passed each
+  full 256x256 matrix oracle with checksum `acd96c78c2c8fb25` and zero
+  mismatches, and shut down cleanly. The independent adapter validation passed;
+  FireSim returned success and fresh postflight found worker 1 idle. Accepted
+  AGFI, driver, bootbinary, base rootfs, source pins, and protected components
+  remained unchanged. The infrasetup copy wrote about 19.9 GB but available
+  worker space fell by about 2.2 GB and stabilized above 46 GB.
+- Raw target `rdcycle` counts and per-run counter ratios:
+
+  | Role | 25 sweeps | 50 sweeps | 100 sweeps | 50/25 | 100/50 | 100/25 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Parent | 49,542,939 | 98,596,173 | 196,981,005 | 1.9901 | 1.9979 | 3.9760 |
+  | Store-request0 | 9,674,053 | 18,955,939 | 37,822,662 | 1.9595 | 1.9953 | 3.9097 |
+
+  All scale ratios pass the fixed 1.6–2.4 doubling and 3.2–4.8 quadrupling
+  gate. Parent/candidate ratios are 5.121x, 5.201x, and 5.208x at 25/50/100
+  sweeps (80.47%, 80.77%, and 80.80% fewer reported cycles for candidate).
+  This is a strong, scale-gated single-boot exploratory contrast. The adapter
+  deliberately leaves `timing_valid=false` and `performance_claim_allowed=false`:
+  the wider `rdcycle` semantics audit is still open. Do not present it as a
+  confirmed performance claim or translate cycle ratios to GCC cost units.
+- The two earlier parent-first/reverse-order s2102 pilots used different ELF
+  hashes and compiler provenance; do not pool them as exact binary repeats.
+  The next decisive repeat is a new reverse-order stage using these exact two
+  ELF hashes, preferably on worker 2 after its own source-bound preflight. Keep
+  stock represented by the verified parent alias. Preserve direct-strided
+  loads and indexed memory as negative controls; do not generalize request=0
+  globally from this one kernel.
+- The sample-001 runner's stderr is inherited to UART. Unlike sample 000's
+  older delayed `cat` relay, all application markers appeared live. This
+  successful boot does not prove the earlier `cat`-process Oops was causal or
+  explain platform reliability. The failed `scp`/SFTP attempt did not modify
+  manager evidence; a verified 1.10 MB raw archive was transferred by the
+  existing SSH-stream method to private scratch. Archive SHA-256 is
+  `12adf673fac8ddfb3595e8e66a122850f9bfb507de0dad961753a0e2c8889a4b`; UART
+  SHA-256 is `614ecf30…15230db8`; manager log SHA-256 is
+  `2f78a238…fcdfadff`. Sanitized result:
+  [`s2102-scale-sample001-20261205.json`](hardware_review/tsvc-rvv-pilot/s2102-scale-sample001-20261205.json).
+- Two requested local review agents could not access the code host (`codex-code-mode-host`
+  missing) and made no changes. Main-agent shell access and the reviewed
+  manager path remain available. Retry delegation only after checking host
+  availability; continue local CHIA proposal work meanwhile.
+

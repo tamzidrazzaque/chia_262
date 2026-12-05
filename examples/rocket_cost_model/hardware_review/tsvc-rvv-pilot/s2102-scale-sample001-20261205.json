@@ -1,0 +1,92 @@
+{
+  "schema": "saturn-s2102-scale-sample-v1",
+  "date": "2026-12-05",
+  "workload_id": "tsvc-original-s2102-scale-v1",
+  "sample": 1,
+  "status": "correct-clean-shutdown-counter-scale-pass-exploratory-cycles",
+  "design": {
+    "kernel": "original portable C TSVC s2102",
+    "shape": "256x256 FP32 matrix; direct-strided zero store with 1024-byte stride",
+    "sweeps": [25, 50, 100],
+    "role_order": ["parent", "store-request0"],
+    "hardware": "Rocket + Saturn, VLEN=256, DLEN=128",
+    "worker_label": "worker1",
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8"
+  },
+  "provenance": {
+    "canonical_commit": "a87f34b940447ae4d811e16ca9c1f63fccb55bf4",
+    "runner_fix_commit": "185adecfc",
+    "manifest_sha256": "d787fe33df04555846467a974d2db4560b44cde8147faa16cd393416c1c48ebf",
+    "plan_sha256": "6d5d48bd9fa801dd89158d3115d16320c4e99c4e8f97171ec259e258c5dc9219",
+    "image_id": "f3f12c1f9e0628989e2b7723e7ffc9b9876061933f0a944b136cd671e72dd215",
+    "image_receipt_sha256": "46a66d0a7bd83063af2d913335788c0daeda8e2a2a53c854125df5a52c19d094",
+    "completion_receipt_sha256": "9d464d0ff846e99ba2d23f143d4058f49509107c8008c63e4102f56e70bfb965",
+    "postflight_sha256": "72679293adec01592b3d7527704299dbc97796278f23cb6a8232ddf819305a92",
+    "compiler_source_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "compiler_patch_sha256": "f281780e87e809a51e2537b057f29b42527f52ab125f48db437921273ec6089a",
+    "compiler_xgcc_sha256": "bd095a366498d505322bb8adddc4a984f5936476961c557b4452746edda35683",
+    "compiler_cc1_sha256": "145f1cec5b272789134bdd9d1f203a350694d168ecc4c178dc9dbd2f1dca1fa5",
+    "parent_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+    "store_request0_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+    "stock_rocket_relation": "The fixed bundle contract identifies stock Rocket as byte-identical to the parent under matched provenance; it was not run as a separate role."
+  },
+  "validation": {
+    "adapter_status": "correct-clean-shutdown",
+    "parent_exit_status": 0,
+    "store_request0_exit_status": 0,
+    "full_array_oracle": {
+      "parent_fnv1a64": "acd96c78c2c8fb25",
+      "store_request0_fnv1a64": "acd96c78c2c8fb25",
+      "mismatches_each": 0
+    },
+    "all_required_live_uart_progress_markers": true,
+    "firesim_pass_and_powerdown": true,
+    "worker_idle_postflight": true,
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "accepted_base_rootfs_sha256_unchanged": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c"
+  },
+  "target_cycles": {
+    "measurement": "raw workload rdcycle values; each scale has a full-array oracle after the measured kernel and a fixed target counter-scaling gate",
+    "counter_scale_gate": {
+      "bounds": {
+        "doubling_ratio": [1.6, 2.4],
+        "quadrupling_ratio": [3.2, 4.8]
+      },
+      "parent": {
+        "cycles_at_25": 49542939,
+        "cycles_at_50": 98596173,
+        "cycles_at_100": 196981005,
+        "ratios_50_over_25_100_over_50_100_over_25": [1.990115544, 1.997856499, 3.975965273],
+        "status": "pass"
+      },
+      "store_request0": {
+        "cycles_at_25": 9674053,
+        "cycles_at_50": 18955939,
+        "cycles_at_100": 37822662,
+        "ratios_50_over_25_100_over_50_100_over_25": [1.959461975, 1.995293507, 3.909701756],
+        "status": "pass"
+      }
+    },
+    "comparison": {
+      "parent_over_candidate_cycle_ratio_at_25_50_100": [5.121218, 5.201334, 5.208015],
+      "candidate_fewer_reported_cycles_percent_at_25_50_100": [80.473, 80.774, 80.799],
+      "interpretation": "Large exploratory contrast on one scale-gated boot."
+    },
+    "hardware_cycle_semantics_verified": false,
+    "adapter_timing_valid": false,
+    "performance_claim_allowed": false
+  },
+  "limitations": [
+    "One full scale-gated boot for these exact ELF hashes; the previous reverse-order pilots used different ELF hashes/compiler provenance and are not pooled as exact repeats.",
+    "The counter-scale gate demonstrates near-linear counter progression and completed stores for this workload path, but does not certify all rdcycle semantics or make a final performance claim.",
+    "The sample ran parent then candidate; obtain an exact-binary reverse-order boot, preferably on worker2, before treating the contrast as reproducible."
+  ],
+  "private_raw_evidence": {
+    "archive": "private scratch archive: s2102-scale-sample001-20261205/evidence.tar.gz",
+    "archive_sha256": "12adf673fac8ddfb3595e8e66a122850f9bfb507de0dad961753a0e2c8889a4b",
+    "uart_sha256": "614ecf307f483c550eaaec6183a02f0989069f2c1dfbabcd524269ad15230db8",
+    "manager_log_sha256": "2f78a238656fb9096c03c379f950424f07aa913a8689dba07d6f898bfcdfadff",
+    "archive_verified_after_transfer": true
+  }
+}
