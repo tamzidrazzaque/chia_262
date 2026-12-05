@@ -1768,6 +1768,11 @@ def _runner(identity: dict) -> str:
             # This runner's support code writes directly to inherited stderr;
             # it must not need to open a guest device or procfs path.
             role_env = f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
+        if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
+            # Single-kernel portable TSVC binaries emit phase markers to their
+            # inherited stderr. Relay the captured per-role stream before
+            # ROLE_END so UART validation sees benchmark progress.
+            lines.append(f"cat {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}")
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
             role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
                         "SATURN_PROGRESS_DEVICE=/proc/self/fd/2 ")

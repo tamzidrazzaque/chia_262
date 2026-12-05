@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/target-result.json",
+      "sha256": "669d0a9fdc1862aaae21b7e0eebe6a374992d9a679fc526c7f224e7535de6d50",
+      "kind": "hardware-result",
+      "observation": "One correctness-passing paired target pilot reports 197276028 parent cycles and 38018730 store-request0 cycles for isolated s2102; both full-array oracles match with zero errors.",
+      "uncertainty": "The parent-first result is one boot with no scale gate, reverse order, or independent-boot repeat; rdcycle-to-completion semantics remain exploratory."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/full-tu-screen-summary.json",
+      "sha256": "592b2c1ec6798d703720914d094cf59abf07a376838402669fbecc733e97e2b7",
+      "kind": "compiler-dump",
+      "observation": "The original TSVC full-TU screen finds s2102's trip-256 FP32 store at source line 2261 vectorized only with profitability bypass; bypass also changes a four-element s31111 reduction helper decision.",
+      "uncertainty": "The screen is local compiler evidence; it is not runtime validation, and the s31111 report requires emitted-assembly interpretation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/saturn-proposal-20261205t152447z-208fcce2.json",
+      "sha256": "3eb8c0a12bad9a3f52609277220865bfc7e6c76489e6a2753842c26c2b313069",
+      "kind": "prior-proposal",
+      "observation": "The preceding CHIA structural hypothesis split direct-strided store request cost from load request cost and predicted a changed s2102 vector-store decision at store coefficient zero.",
+      "uncertainty": "The proposal predates the target result; its prediction is tested on only one bounded kernel and cannot justify a global store coefficient."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/chia-proposal-first-response.json",
+      "sha256": "80e105c1a65eb869021b0d065026d890bdfa2803b003e6fe7c6c90db8e2a4144",
+      "kind": "prior-proposal",
+      "observation": "The first CHIA response after the target pilot repeated the already implemented store-request split and recommended validating it, despite the supplied evidence showing the exact candidate had already changed code generation and completed one target run.",
+      "uncertainty": "That response did not assess the observed cycle contrast or select a distinct next model revision; its repeated proposal has not passed coordinator review."
+    }
+  ]
+}

@@ -1522,14 +1522,34 @@ evaluation kernel.
 
 ### Store-only direct-strided request split: implementation checkpoint
 
-The local s2102 store-request split now builds and changes GCC's final
-vectorization decision: the matched parent rejects the candidate vector loop
-(body cost 9 at estimated VF 8), while store-request coefficient 0 selects a
-VLA strided-store path (body cost 1). Its emitted `vsse32.v` is EEW32/EMUL=m1
-with a 1024-byte stride. The exact generated programs pass the full identity
-matrix oracle in QEMU. This remains a bounded standalone kernel and exploratory
-compiler result; QEMU is not timing evidence and the prior Saturn run used an
-older, non-identical candidate ELF. The next required evidence is one fresh,
-correctness-gated target pilot with current worker admission, followed by
-held-out trip-count/stride and multi-kernel portable TSVC evaluation. The new
-coefficient must not be promoted based on this single boundary.
+**Updated target status (2026-12-05):** The exact parent and store-request=0
+programs completed one paired worker-1 pilot. Parent reported 197,276,028
+cycles; store-request=0 reported 38,018,730 cycles. Both passed the full-array
+oracle with hash `acd96c78c2c8fb25`, zero mismatches, and clean guest shutdown.
+The one-boot, parent-first result is exploratory (5.19x ratio), not a validated
+performance claim: scale/completion gates, reversed order, and independent
+boots remain outstanding. See the sanitized pilot result JSON and private
+archive identity in `SATURN_COORDINATION.md`. The single-kernel runner now
+relays captured progress stderr into UART before role end; its ordering test
+and the relevant 114-test local suite pass. Continue with multi-kernel
+portable TSVC, held-out trip counts/strides, and unchanged load/indexed
+controls rather than promoting a global store coefficient from s2102 alone.
+
+The local s2102 store-request split changes GCC's final vectorization decision:
+the matched parent rejects the vector candidate (body cost 9 at estimated VF
+8), while store-request coefficient 0 selects a VLA strided-store path (body
+cost 1). Its emitted `vsse32.v` is EEW32/EMUL=m1 with a 1024-byte stride. Both
+exact programs pass the full identity matrix oracle in QEMU. The exact pair
+also completed one correctness-passing target pilot, reported above; do not
+confuse that exploratory single-boot sample with validated performance.
+
+The second CHIA feedback call proposed a new matched-demand cost representation
+after its first response merely repeated the already tested split. It would
+represent elementwise store demand shared by scalar and vector choices without
+dropping request cost from absolute accounting. The source trace shows an
+interesting s2102 boundary, but equal estimated request counts do not prove
+equal hardware service. Only local source/trace feasibility work is currently
+justified, with double-count protection and direct-strided-load/indexed
+negative controls. Do not implement or promote the new term until this audit
+passes; continue held-out trip-count/stride and multi-kernel portable TSVC
+evaluation in parallel.

@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t170636z-2be54b8e",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T17:06:36.238320Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "For the s2102 scalar-versus-direct-strided-store decision, model the elementwise store requests incurred by both alternatives as common demand in the profitability comparison. This tests whether the observed vector-store selection requires treating vector requests as free. The reachable decision and exploratory target contrast motivate the test, but the single ordered target pair does not establish a general speedup [0,1].",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/target-result.json",
+        "revision": "sha256:669d0a9fdc1862aaae21b7e0eebe6a374992d9a679fc526c7f224e7535de6d50",
+        "observation": "One correctness-passing paired target pilot reports 197276028 parent cycles and 38018730 store-request0 cycles for isolated s2102; both full-array oracles match with zero errors.",
+        "uncertainty": "The parent-first result is one boot with no scale gate, reverse order, or independent-boot repeat; rdcycle-to-completion semantics remain exploratory."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/full-tu-screen-summary.json",
+        "revision": "sha256:592b2c1ec6798d703720914d094cf59abf07a376838402669fbecc733e97e2b7",
+        "observation": "The original TSVC full-TU screen finds s2102's trip-256 FP32 store at source line 2261 vectorized only with profitability bypass; bypass also changes a four-element s31111 reduction helper decision.",
+        "uncertainty": "The screen is local compiler evidence; it is not runtime validation, and the s31111 report requires emitted-assembly interpretation."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/saturn-proposal-20261205t152447z-208fcce2.json",
+        "revision": "sha256:3eb8c0a12bad9a3f52609277220865bfc7e6c76489e6a2753842c26c2b313069",
+        "observation": "The preceding CHIA structural hypothesis split direct-strided store request cost from load request cost and predicted a changed s2102 vector-store decision at store coefficient zero.",
+        "uncertainty": "The proposal predates the target result; its prediction is tested on only one bounded kernel and cannot justify a global store coefficient."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/chia-proposal-first-response.json",
+        "revision": "sha256:80e105c1a65eb869021b0d065026d890bdfa2803b003e6fe7c6c90db8e2a4144",
+        "observation": "The first CHIA response after the target pilot repeated the already implemented store-request split and recommended validating it, despite the supplied evidence showing the exact candidate had already changed code generation and completed one target run.",
+        "uncertainty": "That response did not assess the observed cycle contrast or select a distinct next model revision; its repeated proposal has not passed coordinator review."
+      }
+    ],
+    "falsification_conditions": [
+      "The scalar and vector s2102 paths do not have matching elementwise store-request demand.",
+      "The revised comparison fails to select vsse32.v for s2102 while the existing store-request-zero candidate selects it.",
+      "Direct-strided load or indexed-memory costs or decisions change.",
+      "Correctness fails, or counter-validated, order-balanced target runs reverse the exploratory advantage."
+    ],
+    "known_limits": [
+      "The reported target contrast is one parent-first pair in one boot; counter scale, completion semantics, and independent-boot repeatability remain unresolved [0].",
+      "The full-TU screen establishes a profitability-sensitive s2102 decision, not a runtime gain [1].",
+      "The store-specific coefficient split and its zero-cost candidate were already proposed and piloted; repeating them would not test a new model [2,3].",
+      "Matching request counts does not establish equal request latency or throughput."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Change the Saturn direct-strided store profitability consumer to represent per-element request demand in both scalar and vector alternatives and cancel only the matched demand in their comparison. Retain the existing store request cost in absolute records and keep entry and issue costs separate. This changes the comparison's cost representation rather than sweeping a coefficient.",
+    "scope": [
+      "Pinned Saturn GCC target",
+      "Supported direct-strided vector stores",
+      "Original s2102 trip-256, 1024-byte-stride decision probe"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare against the existing store-request-cost 1 parent and already piloted store-request-cost 0 candidate with identical source, flags, target, and input.",
+      "Hold direct-strided entry and issue costs fixed.",
+      "Check direct-strided loads and indexed memory independently as negative controls.",
+      "Preserve the full-array oracle; for target validation, check counter scale and completion and balance role order across independent boots."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The matched-request comparison selects the s2102 vsse32.v path seen with the zero-cost pilot; load and indexed code generation remains unchanged.",
+    "cost_records": [
+      "The direct-strided store retains its per-estimated-element request cost in absolute records; the s2102 profitability comparison shows zero incremental cost for matched request demand.",
+      "Direct-strided load, indexed-memory, entry, and issue records retain their parent values."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The s2102 store loop becomes profitable for vectorization if common request demand caused the prior crossover; a failure to select it rejects that explanation."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The earlier store-specific split already exposed a reachable decision, and its zero-cost candidate produced a correctness-passing but exploratory target contrast [0,2]. The full-TU screen identifies the s2102 decision [1]. An explicit matched-request comparison tests a distinct explanation for that crossover while retaining request demand in the model; the prior follow-up merely repeated the completed split [3].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/target-result.json\", \"sha256\": \"669d0a9fdc1862aaae21b7e0eebe6a374992d9a679fc526c7f224e7535de6d50\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/full-tu-screen-summary.json\", \"sha256\": \"592b2c1ec6798d703720914d094cf59abf07a376838402669fbecc733e97e2b7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/saturn-proposal-20261205t152447z-208fcce2.json\", \"sha256\": \"3eb8c0a12bad9a3f52609277220865bfc7e6c76489e6a2753842c26c2b313069\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/chia-proposal-first-response.json\", \"sha256\": \"80e105c1a65eb869021b0d065026d890bdfa2803b003e6fe7c6c90db8e2a4144\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/proposal-evidence.json\", \"manifest_sha256\": \"93abffb6f0a2abc83f153b33ff2e8cf7aa79f838738e3f6547aa30030c242d2b\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

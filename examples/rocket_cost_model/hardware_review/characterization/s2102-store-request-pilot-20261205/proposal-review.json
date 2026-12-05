@@ -1,0 +1,29 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261205t170636z-2be54b8e",
+  "proposal_sha256": "6a6ee08940efc7181f1ec5a5eede1ccae1e37b49a5fbcabd312d266da206c9ff",
+  "review_status": "promising-falsifiable-structure; local feasibility experiment only",
+  "assessment": "The second CHIA response learned from the first pilot: it did not repeat coefficient zero, and instead proposed accounting for request demand common to scalar and vector alternatives. This is a genuinely distinct structural hypothesis. The large s2102 cycle contrast is relevant but not yet validated; a single parent-first boot cannot establish performance or calibration.",
+  "source_grounding": {
+    "compiler_dump": "The exact parent dump records eight vector_strided_request_store operations at aggregate cost 8 for the vector candidate. The final profitability diagnostic compares vector iteration cost 8 against scalar iteration cost 1 at VF 8 and rejects vectorization at equality. The request-zero role drops this request contribution and changes the final implementation.",
+    "patch_consumer": "The new parameter routes only vector_strided_request_store through parameter * scalar_store_cost under the Saturn native gather/scatter gate; load, indexed, entry, and issue consumers are separate.",
+    "citation_limit": "The dumped operation count and estimated VF support a common-work hypothesis for this exact loop, but do not prove scalar and vector memory requests have equal latency, throughput, queueing, or ordering costs on Saturn."
+  },
+  "review_decision": {
+    "allow_local_trace_and_cost-model_prototype": true,
+    "allow_default_promotion": false,
+    "allow_hardware_dispatch_now": false,
+    "reason": "First test whether GCC's vector-versus-scalar profitability comparison can express matched per-element store demand without erasing a real hardware path difference or double-counting the scalar store."
+  },
+  "required_local_tests": [
+    "Trace exact scalar and vector cost records and formula inputs for s2102, including VF, request multiplicity, scalar-store baseline, entry and issue terms.",
+    "Prototype the matched-demand subtraction in isolation; require parent cost/codegen parity when disabled and unchanged direct-strided-load/indexed controls.",
+    "Check s2102 codegen and correctness plus at least one different stride/trip shape and one no-change negative control.",
+    "Do not infer matching hardware service from equal request counts; keep any hardware comparison as target-cycle evidence with explicit scaling, completion, randomized order, and independent boots."
+  ],
+  "decision_limits": [
+    "Do not translate target cycles into GCC cost units.",
+    "Do not claim the 5.19x one-boot contrast is a reproducible speedup.",
+    "Do not generalize a one-kernel FP32 store to all stores, memory widths, strides, or working sets."
+  ]
+}

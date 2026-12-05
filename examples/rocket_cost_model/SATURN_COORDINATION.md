@@ -5573,3 +5573,61 @@ guard or substitute artifacts.
   portable TSVC batch (including s2102/s31111 where correctness permits), with
   original scalar semantics and distinct optimization/validation/held-out
   labels. Do not resume SPEC campaigns or consumed failed stages.
+
+### Checkpoint: s2102 store-request target pilot completed (2026-12-05)
+
+- The exact parent/store-request0 s2102 bundle completed on worker 1 using the
+  locked-rootfs overlay path and the accepted Saturn AGFI/driver. The manager
+  run returned 0; the guest passed S10mdev, entered S99run, emitted all six
+  benchmark phases per role, passed both full-array oracles, and shut down
+  cleanly. Worker 1 passed idle postflight. Its postflight recorded about
+  55.1 GB free; the manager root filesystem had about 63.1 GB free. A read-only
+  manager process check found no active transfer, FireMarshal, QEMU, or
+  workload task. These are observations; formal receipts must be refreshed
+  before any new stage or dispatch.
+- The parent reported 197,276,028 `rdcycle` counts; store-request0 reported
+  38,018,730. Both outputs have FNV-1a64 `acd96c78c2c8fb25`, zero element
+  mismatches, and status 0. This is an 80.73% reduction in reported cycles
+  (5.19x ratio) for one parent-then-candidate pair in one boot. Treat it as
+  promising exploratory feedback only: no scale gate, reverse order, or
+  independent-boot repeat was included, and final counter semantics are not
+  certified. Do not promote the coefficient from this sample.
+- Sanitized result and provenance are in
+  `hardware_review/tsvc-rvv-pilot/s2102-store-request-split-pilot-20261205.json`.
+  Raw manager evidence remains private in the verified scratch archive named
+  there (SHA-256 `bb57cf8e108d8c5878d94666f98a43f62d5cf53f80b0615ab40d98d8dcb27e2f`).
+  The run-stage identity is consumed; do not reuse it.
+- The pilot exposed a validation plumbing gap: single-kernel original-portable
+  TSVC runner stderr held valid progress records, but the runner did not relay
+  them into UART, so the ordinary UART validator could not see benchmark
+  progress. A narrow runner change now cats each captured role stderr before
+  its role-end marker; a focused test verifies ordering and that it does not
+  open `/dev/console`. The full generic-C lane, profile, and TraceRV test set
+  passes (114 tests). This changes future guest evidence only; the completed
+  pilot was independently checked against its archived stderr, result, UART,
+  clean shutdown and postflight.
+- The existing proposal runtime (`chia-proposer-runtime-20261203`, `gpt-6-sol`,
+  high reasoning) was run with a SHA-bound evidence packet. Its first response
+  redundantly proposed the already completed store-request split. After that
+  outcome was added to the evidence packet, the second response proposed a
+  different structural hypothesis: model matched per-element store demand as
+  common to scalar and vector alternatives, while retaining the request cost
+  in absolute accounting. CHIA cited the exact cost boundary (eight store
+  request cost units versus scalar iteration cost 1 at VF 8) and the pilot.
+  This is a substantive proposal-to-feedback step, not an implementation.
+  Review allows a local cost-trace/prototype only: equal request counts do not
+  prove equal Saturn latency or throughput, and cancellation could remove
+  legitimate path differences or double-count scalar stores. Review and
+  proposal records are in
+  `hardware_review/characterization/s2102-store-request-pilot-20261205/`.
+- Latest local screening still identifies s2102's 1024-byte-stride store and
+  the s31111 four-element reduction helper as compiler decision boundaries
+  under vectorizer bypass. Screening is not runtime or performance validation.
+  Continue the original portable TSVC batch pipeline with multiple kernels;
+  use s2102 plus distinct load/indexed/reduction controls, and label
+  optimization, validation and held-out sets before tuning further.
+- Next: commit and push the runner relay/test and this result checkpoint; then
+  refresh read-only preflight for both workers. Stage a short multi-kernel
+  portable TSVC batch only after exact image/source admission and worker disk
+  checks pass. The older QEMU NAMd processes seen locally are not modified by
+  this work; do not terminate them without determining ownership/task scope.

@@ -913,6 +913,19 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "generic C lane"):
             adapter.stage_workload_allowlist(manifest["workload_id"].replace("v1", "v2"))
 
+    def test_original_portable_runner_relays_progress_stderr_before_role_end(self):
+        identity = {
+            "workload_id": "tsvc-original-s2102-store-split-v1",
+            "sample": 1,
+            "nonce": "fixed-test-nonce",
+            "progress_interval_seconds": 0,
+        }
+        lines = adapter._runner(identity).splitlines()
+        stderr_relay = "cat /root/saturn-generic-c/result/variants/parent.stderr"
+        role_end = "printf 'SATURN_ROLE_END|parent|status=%s\\n' \"$status\""
+        self.assertLess(lines.index(stderr_relay), lines.index(role_end))
+        self.assertNotIn("/dev/console", "\n".join(lines))
+
     def test_original_portable_s31111_manifest_and_stderr_progress_are_fixed(self):
         manifest = adapter.fixed_manifest("tsvc-original-s31111-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

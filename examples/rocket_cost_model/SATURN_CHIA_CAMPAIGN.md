@@ -258,3 +258,27 @@ without recorded workload results, defer that proposal until short, bounded C
 screens cover a held-out stride/trip case and at least one additional
 mechanism. The earlier timeouts remain unknown outcomes, not candidate
 failures.
+
+## s2102 store-request target feedback (Dec 5, 2026)
+
+The exact parent/store-request0 portable s2102 pair completed one worker-1
+boot with matching full-array oracle `acd96c78c2c8fb25`; reported cycles were
+197,276,028 and 38,018,730. This is a promising 5.19x one-boot contrast, but
+the pilot had no scale/completion gate, reversed order, or independent-boot
+repeat. The result is exploratory and cannot calibrate a GCC cost unit or
+justify a global coefficient.
+
+The first follow-up response repeated the already tested store-only split.
+After that proposal was included in the hash-bound feedback packet, CHIA
+proposed a distinct structural hypothesis: represent store-request demand
+common to scalar and vector alternatives while retaining the request cost in
+absolute accounting. This is falsifiable and potentially reachable at the
+observed GCC boundary, where the parent charges eight store-request units at
+estimated VF 8 and compares vector body cost 8 against scalar iteration cost
+1. However, equal request counts do not establish Saturn service rate,
+latency, or queueing, and a cancellation could double-count or erase a real
+path difference. Review permits only a local GCC trace/prototype with explicit
+load/indexed negative controls; no patch or hardware run is authorized by this
+proposal. The target result, both CHIA responses, evidence manifest, and review
+are hash-bound under
+`hardware_review/characterization/s2102-store-request-pilot-20261205/`.

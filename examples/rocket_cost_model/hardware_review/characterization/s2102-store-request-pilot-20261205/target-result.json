@@ -1,0 +1,74 @@
+{
+  "schema": "saturn-target-pilot-summary-v1",
+  "experiment": "tsvc-original-s2102-store-split-v1",
+  "status": "completed-exploratory",
+  "date": "2026-12-05",
+  "design": {
+    "workload": "original portable C TSVC s2102 isolated kernel",
+    "shape": "256x256 FP32; 100 sweeps; direct-strided zero store, 1024-byte stride",
+    "execution": "one fresh process per role; parent then store-request0 in one guest boot",
+    "hardware": "Rocket + Saturn, VLEN=256, DLEN=128",
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8"
+  },
+  "provenance": {
+    "canonical_code_commit": "fd9ee87a6",
+    "workload_manifest_sha256": "281f400857729fe1b96dbbe5498d79f4cce2eed814c907d55f5a79bb7440b96a",
+    "compiler_patch_sha256": "f281780e87e809a51e2537b057f29b42527f52ab125f48db437921273ec6089a",
+    "compiler_xgcc_sha256": "bd095a366498d505322bb8adddc4a984f5936476961c557b4452746edda35683",
+    "compiler_cc1_sha256": "145f1cec5b272789134bdd9d1f203a350694d168ecc4c178dc9dbd2f1dca1fa5",
+    "parent_elf_sha256": "3133b17cc9b60a78ad2eac61dacff0a6dfe945359bf9e2db33ca0f40f6c32e83",
+    "store_request0_elf_sha256": "f762919cc192a75a1e49bf94012404ed9b22054182123207ba1e1326eeddf91d",
+    "image_id": "4106e61a876b4a8b21dba40ca54e5d095b87bcc36e6e8a95be884f57203630b0",
+    "image_receipt_sha256": "d34b437fc7443d7eb81ed423d48ee4f57ee832a667c26de77db1750b180ee271",
+    "plan_sha256": "1bb33a463628c2166118bb7bbd006e5990b31c5eaf6fb7ad263207cc7a5a9190",
+    "final_run_preflight_sha256": "0c8f21fad98647e71bcada550dbc50eecde6dcc48e70b5ef6881c9183a8715b2",
+    "postflight_sha256": "2dbdf6adc1522830540e5e55cf2e8e390f51f3a4129a1b09582813c806684d69",
+    "raw_archive": {
+      "filename": "s2102-store-split-pilot-20261205.tar.gz",
+      "sha256": "bb57cf8e108d8c5878d94666f98a43f62d5cf53f80b0615ab40d98d8dcb27e2f",
+      "storage": "private scratch archive; not committed"
+    }
+  },
+  "result": {
+    "parent": {
+      "cycles": 197276028,
+      "exit_status": 0,
+      "full_array_fnv1a64": "acd96c78c2c8fb25",
+      "mismatches": 0
+    },
+    "store_request0": {
+      "cycles": 38018730,
+      "exit_status": 0,
+      "full_array_fnv1a64": "acd96c78c2c8fb25",
+      "mismatches": 0
+    },
+    "candidate_vs_parent": {
+      "cycle_ratio": 0.1927184482856606,
+      "percent_fewer_reported_cycles": 80.72815517149402,
+      "speedup": 5.188916831256594
+    },
+    "guest_progress": [
+      "main-entry",
+      "init-complete",
+      "kernel-start",
+      "kernel-complete",
+      "oracle-pass",
+      "main-complete"
+    ],
+    "clean_guest_shutdown": true,
+    "worker_idle_postflight": true
+  },
+  "interpretation": {
+    "performance_claim_valid": false,
+    "reason": "one ordered pair in one boot; no counter scale gate, independent-boot repetition, or randomized role order. Reported rdcycle values are exploratory.",
+    "comparison_scope": "The parent uses the default store-request cost 1; candidate changes only the Saturn direct-strided store request cost to 0. This measures the structural candidate against its immediate parent, not against a separately run stock role.",
+    "next_tests": [
+      "counter scaling and completion checks",
+      "balanced/reversed role order across independent boots",
+      "held-out trip counts and strides",
+      "unchanged direct-strided load and indexed-memory controls",
+      "additional portable TSVC kernels from the existing full-suite screen"
+    ]
+  }
+}
