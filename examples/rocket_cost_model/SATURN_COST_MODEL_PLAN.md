@@ -46,6 +46,29 @@ while TSVC-RVV's harness fails, expand a few original portable kernels using
 the isolated harness. Keep TSVC-RVV as the standardized evaluation suite until
 target execution and broader comparable kernel coverage justify a switch.
 
+### Original portable TSVC standalone kernels (Dec 5, 2026)
+
+The standalone original-source path now includes s000, s111, and s112. Each
+executable contains one original C kernel, its initializer and no-op dummy,
+and an independent post-timing oracle; no suite selector or explicit RVV
+reference is linked. The scalar role disables GCC loop/SLP vectorization;
+stock and Saturn roles compile the same ordinary C body with autovectorization.
+Original s000 completed an exploratory hardware sample on worker 2; s111
+failed before user workload entry during Linux startup; s112 currently has
+QEMU correctness and codegen evidence only. Do not treat QEMU cycles as
+performance and do not use these results alone to replace TSVC-RVV as the
+standardized suite.
+
+The TSVC-RVV selector discrepancy is not explained by missing or wrong generic
+runner argv: the UART shows the exact manifest command, source selection uses
+exact name matching, and QEMU selects only the requested pair. Saturn reports
+extra kernels after the requested primary/reference pair; the mechanism
+remains unresolved. Its prior "scalar" role also contains explicit RVV
+`_ref` functions, so it is not a true scalar-only baseline. Use standalone
+original C for isolated decision experiments while keeping TSVC-RVV's selector
+and runtime issue as a separate investigation. See
+`hardware_review/tsvc-rvv-pilot/original-portable-tsvc-s112-local-20261205.md`.
+
 ### Bounded TSVC validation batch checkpoint (Dec 4, 2026)
 
 A fixed batch now covers original `s000`, `s112`, and `s122` plus each explicit

@@ -1,5 +1,25 @@
 # Saturn cost-model coordination
 
+### Checkpoint: standalone original portable TSVC s112 (Dec 5, 2026)
+
+- Added original portable TSVC s112 as an isolated ordinary-C kernel with no
+  runtime selector, unrelated kernels, or explicit RVV reference. Scalar,
+  stock-GCC, and Saturn-tuned roles pass QEMU full-array correctness with FNV
+  `33a276f986fd51c8`. QEMU cycles are not timing evidence. Function assembly
+  confirms scalar has no RVV; both GCC roles autovectorize the reverse loop,
+  with distinct gather/load/store code.
+- Fixed contract:
+  `microbench/generic_c_lane_v1/tsvc-original-s112-v1.json`; private bundle:
+  `/scratch/trazzaque/Corey/tsvc-original-s112-bundle-20261205/`. No manager
+  stage or target run was made; fresh admission/preflight remain required.
+- Selector audit: the TSVC-RVV batch passed the manifest-correct argv
+  `s000 s000_ref --init_mode=custom_seed=17`; QEMU selected only that pair,
+  while Saturn ran additional kernels after the pair. Generic adapter argv
+  omission is not supported by the evidence. Root cause remains open. The old
+  TSVC-RVV scalar role also executes explicit RVV `_ref` code, so it is not a
+  true scalar baseline; this is a confound, not proven causality.
+- Details: `hardware_review/tsvc-rvv-pilot/original-portable-tsvc-s112-local-20261205.md`.
+
 ### Latest checkpoint: portable TSVC s111 stopped by guest boot panic (Dec 5, 2026)
 
 - The standalone original portable-C `s111` stage was constructed from the

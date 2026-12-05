@@ -141,6 +141,10 @@ class GenericCLaneTests(unittest.TestCase):
         self._assert_original_portable_tsvc_locked_rootfs_stage(
             "tsvc-original-s111-v1")
 
+    def test_portable_s112_locked_rootfs_stage_binds_mode_and_builder(self):
+        self._assert_original_portable_tsvc_locked_rootfs_stage(
+            "tsvc-original-s112-v1")
+
     def _assert_original_portable_tsvc_locked_rootfs_stage(self, workload_id):
         import yaml
         manifest = adapter.fixed_manifest(workload_id)
@@ -694,6 +698,54 @@ class GenericCLaneTests(unittest.TestCase):
             adapter.validate_cycle_stdout(
                 text.replace(f"actual_fnv={output}", "actual_fnv=0000000000000000"),
                 manifest, selector="s111")
+
+    def test_original_portable_tsvc_s112_contract_and_full_array_parser(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s112-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(manifest["dimensions"]["kernel"], "s112")
+        self.assertEqual(set(manifest["variants"]), {"scalar", "stock", "saturn"})
+        self.assertFalse(manifest["codegen"]["scalar"]["rvv_instructions_in_kernel_function"])
+        output = manifest["correctness"]["full_array_fnv1a64"]
+        text = (f"TSVC_ORIGINAL_RESULT|kernel=s112|cycles=23456|actual_fnv={output}"
+                f"|expected_fnv={output}|mismatches=0\n")
+        parsed = adapter.validate_cycle_stdout(text, manifest, selector="s112")
+        self.assertEqual(parsed["status"], "correct-exploratory-cycles")
+        self.assertEqual(parsed["cycles"], 23456)
+        self.assertFalse(parsed["timing_valid"])
+        with self.assertRaisesRegex(ValueError, "selector"):
+            adapter.validate_cycle_stdout(text, manifest, selector="s111")
+        with self.assertRaisesRegex(ValueError, "oracle"):
+            adapter.validate_cycle_stdout(
+                text.replace(f"actual_fnv={output}", "actual_fnv=0000000000000000"),
+                manifest, selector="s112")
+
+    def test_original_portable_tsvc_s112_progress_and_runner_are_kernel_bound(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s112-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 2,
+                    "nonce": "original-s112-progress", "progress_interval_seconds": 0}
+        lines = [f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=2|nonce=original-s112-progress",
+                 "SATURN_GENERIC_C_PROBE_PASS|sha=" + "c" * 64]
+        phases = manifest["progress"]["per_role_phases"]
+        for name, variant in manifest["variants"].items():
+            lines.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+            lines.extend(f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|kernel=s112|phase={phase}"
+                         for phase in phases)
+            lines.append(f"SATURN_ROLE_END|{name}|status=0")
+        lines.append("SATURN_GENERIC_C_COLLECTION=0")
+        parsed = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertEqual(set(parsed["roles"]), {"scalar", "stock", "saturn"})
+        malformed = lines.copy()
+        i = malformed.index("TSVC_ORIGINAL_PROGRESS|role=stock|kernel=s112|phase=kernel-start")
+        malformed[i] = malformed[i].replace("kernel=s112", "kernel=s111")
+        with self.assertRaisesRegex(ValueError, "progress sequence"):
+            adapter.validate_guest_progress_markers("\n".join(malformed), identity, manifest)
+        script = adapter._runner({"workload_id": manifest["workload_id"],
+                                  "sample": 2, "nonce": "original-s112-runner"})
+        result = adapter.subprocess.run(["sh", "-n"], input=script, text=True,
+                                        capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("SATURN_ROLE_NAME=scalar SATURN_PROGRESS_DEVICE=/dev/console exec ./program",
+                      script)
 
     def test_original_portable_tsvc_s111_progress_and_runner_are_kernel_bound(self):
         manifest = adapter.fixed_manifest("tsvc-original-s111-v1")

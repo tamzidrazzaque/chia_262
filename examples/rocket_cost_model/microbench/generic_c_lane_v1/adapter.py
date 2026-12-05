@@ -58,6 +58,7 @@ MANIFEST_PATHS = {
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
     "tsvc-original-s000-v1": HERE / "tsvc-original-s000-v1.json",
     "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
+    "tsvc-original-s112-v1": HERE / "tsvc-original-s112-v1.json",
     "tsvc2-portable-s000-v1": HERE / "tsvc2-portable-s000-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
     "tsvc-validation-batch-v1": HERE / "tsvc-validation-batch-v1.json",
@@ -66,7 +67,8 @@ MANIFEST_PATHS = {
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
 }
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
-    "tsvc-original-s000-v1", "tsvc-original-s111-v1"}
+    "tsvc-original-s000-v1", "tsvc-original-s111-v1",
+    "tsvc-original-s112-v1"}
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
 WORKLOAD_ROOT = "/root/saturn-generic-c"
