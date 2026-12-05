@@ -741,6 +741,35 @@ class GenericCLaneTests(unittest.TestCase):
                 text.replace(f"actual_fnv={output}", "actual_fnv=0000000000000000"),
                 manifest, selector="s112")
 
+    def test_original_portable_tsvc_s2102_request_boundary_contract(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s2102-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(manifest["dimensions"]["kernel"], "s2102")
+        self.assertEqual(set(manifest["variants"]), {"scalar", "request0"})
+        self.assertEqual(manifest["dimensions"]["outer_loop_count"], 100)
+        self.assertEqual(manifest["codegen_aliases"]["saturn-parent-request1"], "scalar")
+        self.assertIn("vsse32.v", manifest["codegen"]["request0"]["key_instruction"])
+        source = (adapter.HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                  / "compiler_kernels_c/tsvc_original_s2102_v1/kernel_s2102.c").read_text()
+        self.assertNotIn("riscv_vector.h", source)
+        self.assertNotIn("__riscv_", source)
+        support = (adapter.HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                   / "compiler_kernels_c/tsvc_original_s2102_v1/support.c").read_text()
+        self.assertNotIn("open(", support)
+        self.assertIn("progress_fd = STDERR_FILENO", support)
+        output = manifest["correctness"]["full_array_fnv1a64"]
+        text = (f"TSVC_ORIGINAL_RESULT|kernel=s2102|cycles=34567|actual_fnv={output}"
+                f"|expected_fnv={output}|mismatches=0\n")
+        parsed = adapter.validate_cycle_stdout(text, manifest, selector="s2102")
+        self.assertEqual(parsed["status"], "correct-exploratory-cycles")
+        self.assertFalse(parsed["timing_valid"])
+        with self.assertRaisesRegex(ValueError, "selector"):
+            adapter.validate_cycle_stdout(text, manifest, selector="s000")
+        with self.assertRaisesRegex(ValueError, "oracle"):
+            adapter.validate_cycle_stdout(
+                text.replace(f"actual_fnv={output}", "actual_fnv=0000000000000000"),
+                manifest, selector="s2102")
+
     def test_original_portable_tsvc_batch_is_fixed_and_validates_each_kernel_role(self):
         manifest = adapter.fixed_manifest("tsvc-original-portable-batch-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)
@@ -845,7 +874,7 @@ class GenericCLaneTests(unittest.TestCase):
         result = adapter.subprocess.run(["sh", "-n"], input=script, text=True,
                                         capture_output=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("SATURN_ROLE_NAME=scalar SATURN_PROGRESS_DEVICE=/dev/console exec ./program",
+        self.assertIn("SATURN_ROLE_NAME=scalar SATURN_PROGRESS_DEVICE=/proc/self/fd/2 exec ./program",
                       script)
 
     def test_original_portable_tsvc_s111_progress_and_runner_are_kernel_bound(self):
@@ -874,7 +903,7 @@ class GenericCLaneTests(unittest.TestCase):
         result = adapter.subprocess.run(["sh", "-n"], input=script, text=True,
                                         capture_output=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("SATURN_ROLE_NAME=scalar SATURN_PROGRESS_DEVICE=/dev/console exec ./program",
+        self.assertIn("SATURN_ROLE_NAME=scalar SATURN_PROGRESS_DEVICE=/proc/self/fd/2 exec ./program",
                       script)
 
     def test_original_portable_tsvc_progress_is_exact_and_role_bound(self):
@@ -903,6 +932,23 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "progress sequence"):
             adapter.validate_guest_progress_markers("\n".join(misbound), identity, manifest)
 
+    def test_original_portable_s2102_progress_uses_fixed_role_sequence(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s2102-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 3,
+                    "nonce": "s2102-stderr-progress", "progress_interval_seconds": 0}
+        lines = [f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=3|nonce=s2102-stderr-progress",
+                 "SATURN_GENERIC_C_PROBE_PASS|sha=" + "c" * 64]
+        phases = manifest["progress"]["per_role_phases"]
+        for name, variant in manifest["variants"].items():
+            lines.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+            lines.extend(f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|kernel=s2102|phase={phase}"
+                         for phase in phases)
+            lines.append(f"SATURN_ROLE_END|{name}|status=0")
+        lines.extend(("SATURN_GENERIC_C_COLLECTION=0",))
+        parsed = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertEqual(set(parsed["roles"]), set(manifest["variants"]))
+        self.assertEqual(len(parsed["roles"]["scalar"]["benchmark_progress"]), len(phases))
+
     def test_original_portable_tsvc_runner_exports_role_progress(self):
         manifest = adapter.fixed_manifest("tsvc-original-s000-v1")
         script = adapter._runner({"workload_id": manifest["workload_id"],
@@ -910,7 +956,7 @@ class GenericCLaneTests(unittest.TestCase):
         result = adapter.subprocess.run(["sh", "-n"], input=script, text=True,
                                         capture_output=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("SATURN_ROLE_NAME=scalar SATURN_PROGRESS_DEVICE=/dev/console exec ./program",
+        self.assertIn("SATURN_ROLE_NAME=scalar SATURN_PROGRESS_DEVICE=/proc/self/fd/2 exec ./program",
                       script)
 
     def test_arithmetic_boundary_stdout_is_complete_and_ordered(self):

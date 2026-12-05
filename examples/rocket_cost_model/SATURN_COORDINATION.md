@@ -1,5 +1,59 @@
 # Saturn cost-model coordination
 
+### Checkpoint: portable progress is non-fatal; s2102/s31111 local screen (Dec 5, 2026)
+
+- The original portable seven-ELF batch passed on worker 2 in sample 002:
+  all seven roles entered `main`, completed the kernel and full-array oracle,
+  exited zero and shut down cleanly. Its one cycle sample per role remains
+  correctness-only/exploratory; `timing_valid=false`. See the earlier Dec 5
+  batch checkpoint and the sanitized result JSON for all identities.
+- The worker-1 status-126 run does **not** have a proven root cause. In that
+  source, `progress_init()` requires `SATURN_ROLE_NAME` and
+  `SATURN_PROGRESS_DEVICE`, opens the path with `O_WRONLY|O_APPEND`, and the
+  driver returns 126 if that open fails. The failed run did not preserve the
+  `open()` return value/errno or distinguish it from an `exec` error. In the
+  successful batch, the configured C path `/proc/self/fd/2` opened as fd 9;
+  `/dev/console` was a writable character device (0660 root:root), and its
+  separate append-open probe also succeeded. These successful-state details do
+  not identify the earlier failure.
+- New standalone original-C s2102 and s31111 support code writes progress
+  directly to inherited stderr and `progress_init()` cannot fail due to a
+  missing device/path. Host-only correctness executions passed with
+  `SATURN_PROGRESS_DEVICE` unset and emitted all six phases. This validates
+  the runner/oracle logic only; the RISC-V ELFs have not passed QEMU or target
+  correctness.
+- Local GCC screen: s2102's scalar/stock/Saturn-parent binaries alias at
+  SHA-256 `3ad88799…d87a741`; the request-cost-zero candidate is distinct at
+  `dff1c8e5…b50fd5b1` and emits `vsse32.v` under VTYPE e8,mf4, AVL 256. The
+  standalone matrix oracle is identity over 65,536 elements. Upstream
+  `ntimes=200000` would run 78,100 sweeps; this diagnostic uses ntimes=256 to
+  run 100 sweeps with the original formula/body (6,553,600 clear stores and
+  25,600 diagonal stores), explicitly a bounded harness change.
+- s31111 stock and Saturn ELFs alias at `5c5ddaa0…687f40a`; the scalar-only
+  control is `44f71131…b8c40e7`. The vector body uses eight `vle32.v`, seven
+  `vfadd.vv`, `vfredusum.vs`, and scalar extraction. Host-only result
+  correctness passes at the documented tolerance. No cycle result is used.
+- The fixed s2102 manifest/bundle locally verifies: manifest SHA
+  `658b0d03…a18902`, ELF hashes above; focused generic-lane tests pass (81).
+  The record is
+  [`original-portable-s2102-s31111-local-screen-20261205.json`](hardware_review/tsvc-rvv-pilot/original-portable-s2102-s31111-local-screen-20261205.json).
+- No new worker stage or task was created. At 04:58 UTC the manager had no
+  FireSim/marshal/QEMU task, but a remote-worker SSH archive transfer was still
+  active; the worker's prior idle receipts are stale and worker 1's source
+  admission mismatch is unresolved. Do not stage until that transfer is
+  complete and fresh formal preflight/admission succeeds. Home remains full,
+  and an explicit subagent spawn failed to persist; no new agent task was
+  created. Continue local work, avoid further spawn attempts until storage is
+  recovered, and preserve all session/research/build artifacts.
+- **Next:** when the archive transfer finishes, obtain fresh read-only
+  admission for worker 2 and stage only the fixed s2102 scalar/request0
+  contract if the guarded workload-image path passes without protected builds.
+  The local host oracle is not a RISC-V correctness gate; require target oracle
+  success and clean shutdown before interpreting cycles. Keep s31111 as a
+  ready local mechanism screen; package it separately after adding a strict
+  scalar-result oracle validator. Keep s114 correctness and old TSVC-RVV
+  timeout investigations parallel, not prerequisites.
+
 ### Checkpoint: original portable TSVC batch passes with inherited-stderr progress (Dec 5, 2026)
 
 - The existing fixed seven-ELF batch completed on worker 2, image

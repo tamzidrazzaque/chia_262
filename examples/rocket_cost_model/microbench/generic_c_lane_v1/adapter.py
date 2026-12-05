@@ -59,6 +59,7 @@ MANIFEST_PATHS = {
     "tsvc-original-s000-v1": HERE / "tsvc-original-s000-v1.json",
     "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
     "tsvc-original-s112-v1": HERE / "tsvc-original-s112-v1.json",
+    "tsvc-original-s2102-v1": HERE / "tsvc-original-s2102-v1.json",
     "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
     "tsvc2-portable-s000-v1": HERE / "tsvc2-portable-s000-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
@@ -69,7 +70,7 @@ MANIFEST_PATHS = {
 }
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
-    "tsvc-original-s112-v1"}
+    "tsvc-original-s112-v1", "tsvc-original-s2102-v1"}
 ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {"tsvc-original-portable-batch-v1"}
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
@@ -1660,7 +1661,7 @@ def _runner(identity: dict) -> str:
                         "SATURN_PROGRESS_DEVICE=/dev/console ")
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
             role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
-                        "SATURN_PROGRESS_DEVICE=/dev/console ")
+                        "SATURN_PROGRESS_DEVICE=/proc/self/fd/2 ")
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
             role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
                         "SATURN_PROGRESS_DEVICE=/proc/self/fd/2 ")

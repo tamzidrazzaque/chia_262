@@ -3,6 +3,51 @@
 Status: updated December 4, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### Standalone original-C s2102/s31111 extension (Dec 5, 2026)
+
+The original portable seven-ELF s000/s111/s112 diagnostic completed on worker
+2 with all seven main-entry, kernel, full-array-oracle and clean-shutdown gates
+passing. Its single cycle sample per role is not a valid performance estimate.
+The preceding worker-1 status-126 attempt remains unresolved: its
+`progress_init()` could return 126 on a failed `open()`, but the failed run did
+not record the configured-path open return/errno and did not independently
+rule out an `exec` failure. The successful worker-2 batch configured
+`/proc/self/fd/2` and opened it as fd 9; its separate `/dev/console` check found
+a writable character device (0660 root:root) with a successful append-open.
+Those later observations do not determine the old failure's cause.
+
+Two further standalone extractions now contain only original portable C kernel
+bodies and required support, with no suite selector or explicit RVV reference
+intrinsics. Their progress writers use inherited stderr directly, so a missing
+progress device cannot prevent benchmark entry. A host-only correctness
+execution without `SATURN_PROGRESS_DEVICE` passed for both; this is harness
+validation, not RISC-V correctness or performance evidence.
+
+For s2102, a locally fixed contract and bundle bind the scalar/parent alias
+and the Saturn request-cost-zero candidate. The former ELF is
+`3ad88799…d87a741`; the candidate is `dff1c8e5…b50fd5b1` and emits a
+strided `vsse32.v` (VTYPE e8,mf4, AVL 256). The full oracle checks 65,536
+matrix entries against identity. The diagnostic sets ntimes=256 so the
+original `100*(ntimes/LEN2)` formula executes 100 sweeps rather than the
+upstream 78,100; report this bounded input/harness change explicitly. The
+fixed manifest SHA is `658b0d03…a18902` and local intake verification passes.
+Target/QEMU correctness is still required; no hardware task has been staged.
+
+For s31111, local screen confirms stock and Saturn aliases while scalar-only
+is distinct; the vector body uses eight loads, seven vector adds, one
+unordered reduction and scalar extraction. Its full source/result oracle is
+host-validated, but this diagnostic still needs a strict fixed-contract parser
+for its scalar result before packaging.
+
+See [live execution state](SATURN_COORDINATION.md) and the sanitized
+[`s2102/s31111 local screen`](hardware_review/tsvc-rvv-pilot/original-portable-s2102-s31111-local-screen-20261205.json).
+Fresh manager/worker admission is pending: at 04:58 UTC no FireSim task was
+visible, but an SSH archive transfer from a remote worker was still in flight,
+and worker 1's source-status mismatch is unresolved. Do not create a stage
+until the transfer completes and a fresh formal preflight passes. Home has no
+free space; a subagent spawn attempt could not persist, so continue locally
+without deleting session, research, or build data.
+
 ### Original portable-C TSVC multi-kernel diagnostic (Dec 5, 2026)
 
 The new fixed `tsvc-original-portable-batch-v1` contract packages separate

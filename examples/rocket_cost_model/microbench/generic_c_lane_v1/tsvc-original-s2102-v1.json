@@ -1,0 +1,166 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-original-s2102-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "capture_date": "2022-10-06",
+    "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "upstream_s2102_function_sha256": "8119906562ddba41b93f3caed079930d33537aaeb6344923babb2e3b087c84b4",
+    "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_files": {
+      "kernel": "kernel_s2102.c",
+      "support": "support.c",
+      "driver": "driver.c",
+      "dummy": "dummy.c",
+      "common": "common.h",
+      "license": "LICENSE.txt",
+      "build": "build_roles.sh"
+    },
+    "source_sha256": {
+      "kernel": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+      "support": "6b3bc40bf8631f6d2ba12ac5120d28e8e310bffffae33c498b7ad324ef5f3a45",
+      "driver": "a576061625c12def239d8d5c830b4da639087ce173207ddce4ba159f5430d30a",
+      "dummy": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "common": "bfec8f7abbe01226ffb79bb56adf412b064916b96f36766069ca953c5e25a0bc",
+      "license": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "build": "29f18d86c3f402baad7b31cc4b4bfc137f969098bd5d1cfb64a8fd8140bee616"
+    },
+    "harness_changes": [
+      "Extract only original portable TSVC s2102 nested loop and required zero initializer; no selector, unrelated kernels or explicit RVV references.",
+      "Set ntimes=256 so the unmodified formula 100*(ntimes/LEN2) executes exactly 100 sweeps; upstream ntimes=200000 executes 78100 sweeps. LEN2 and kernel body are unchanged.",
+      "Use inherited stderr for six progress markers and fence-ordered rdcycle reads; check all 65536 matrix elements against identity and full-array FNV after timing.",
+      "Build scalar-only and Saturn direct-strided request-cost=0 comparison roles. Stock and Saturn parent ELFs are byte-identical to the scalar ELF and are omitted as duplicate executions."
+    ]
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 custom Saturn build",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_kernel_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "support_objects": "Same non-vectorized support/driver/dummy objects across roles; only kernel TU uses role-specific vectorization/tune and request coefficient.",
+    "role_flags": {
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "request0": [
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-direct-strided-request-cost=0"
+      ]
+    }
+  },
+  "dimensions": {
+    "kernel": "s2102",
+    "element_type": "float32",
+    "len_2d": [
+      256,
+      256
+    ],
+    "ntimes": 256,
+    "outer_loop_count": 100,
+    "fresh_process_per_role": true
+  },
+  "measurement": {
+    "protocol": "bounded original portable TSVC s2102 exploratory rdcycle",
+    "counter": "rdcycle",
+    "cycle_boundary": "fence iorw,iorw before both cycle reads; full-matrix oracle after stop",
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "note": "No QEMU user emulator is available on the research host. Host C correctness checks do not validate RISC-V execution. Target correctness must pass before timing is interpreted."
+  },
+  "correctness": {
+    "expected_exit_status": 0,
+    "full_array_fnv1a64": "acd96c78c2c8fb25",
+    "oracle": "Check all 65536 float elements against the identity matrix after timing; FNV-1a covers the complete output matrix. Host-only C oracle passed; RISC-V QEMU/target oracle pending.",
+    "checksum_is_not_oracle": true
+  },
+  "progress": {
+    "device": "/proc/self/fd/2",
+    "per_role_phases": [
+      "main-entry",
+      "init-complete",
+      "kernel-start",
+      "kernel-complete",
+      "oracle-pass",
+      "main-complete"
+    ],
+    "extra_or_missing_markers_fail": true
+  },
+  "qemu_validation": {
+    "available": false,
+    "performance_data": false,
+    "status": "not-run",
+    "reason": "No qemu-riscv64 user emulator is installed in the local research or manager PATH."
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar/program",
+      "elf_sha256": "3ad88799eb83f60ceedd6e86ec9c7700703646c70a8b858fe5900cb02d87a741",
+      "role": "scalar",
+      "selector": "s2102"
+    },
+    "request0": {
+      "path": "programs/request0/program",
+      "elf_sha256": "dff1c8e59fe93a8f95a0e3e551853a3b4b90674190e22902f467fbc3b50fd5b1",
+      "role": "request0",
+      "selector": "s2102"
+    }
+  },
+  "runner_contract": {
+    "fresh_process_per_variant": true,
+    "commands": {
+      "scalar": [],
+      "request0": []
+    },
+    "execution_order": [
+      "scalar",
+      "request0"
+    ],
+    "clean_shutdown_required": true
+  },
+  "codegen_aliases": {
+    "stock-rocket": "scalar",
+    "saturn-parent-request1": "scalar"
+  },
+  "comparison_policy": {
+    "per_kernel_roles": {
+      "s2102": [
+        "scalar",
+        "request0"
+      ]
+    },
+    "primary": "Saturn request-cost-zero versus scalar-compatible parent",
+    "aggregate_across_kernels_allowed": false,
+    "note": "Stock and Saturn parent code are byte-identical to scalar for this kernel and excluded as duplicate ELFs; one target invocation/role is exploratory."
+  },
+  "codegen": {
+    "compiler_decision": "Parent/salarized roles are scalar; setting only direct-strided request cost to zero enables an RVV strided store.",
+    "scalar": {
+      "elf_sha256": "3ad88799eb83f60ceedd6e86ec9c7700703646c70a8b858fe5900cb02d87a741",
+      "rvv_instructions_in_kernel_function": false
+    },
+    "request0": {
+      "elf_sha256": "dff1c8e59fe93a8f95a0e3e551853a3b4b90674190e22902f467fbc3b50fd5b1",
+      "rvv_instructions_in_kernel_function": true,
+      "key_instruction": "vsse32.v",
+      "configuration": "VTYPE e8,mf4; AVL 256; vsse32.v EEW32 and EMUL=m1"
+    }
+  }
+}

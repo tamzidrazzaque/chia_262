@@ -1,0 +1,112 @@
+{
+  "schema": "saturn-original-tsvc-local-screen-v1",
+  "date": "2026-12-05",
+  "status": "local-codegen-and-host-oracle-only",
+  "compiler": {
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "qemu_user_emulator_available": false
+  },
+  "source_sha256": {
+    "s2102": {
+      "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "README.md": "282cfedc3d9a9e699541663614cec1aa22638a86d4b2ebce0a60e19924941dd4",
+      "build_roles.sh": "29f18d86c3f402baad7b31cc4b4bfc137f969098bd5d1cfb64a8fd8140bee616",
+      "common.h": "bfec8f7abbe01226ffb79bb56adf412b064916b96f36766069ca953c5e25a0bc",
+      "driver.c": "a576061625c12def239d8d5c830b4da639087ce173207ddce4ba159f5430d30a",
+      "dummy.c": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "kernel_s2102.c": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+      "support.c": "6b3bc40bf8631f6d2ba12ac5120d28e8e310bffffae33c498b7ad324ef5f3a45"
+    },
+    "s31111": {
+      "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "README.md": "0f64a45b4a9b4192f8eff3e45086b5ea81d6aa870fac8c1a4c679abb67e630d9",
+      "build_roles.sh": "f2a138004850c3e4ff75bc36d193024a013b21a49dbc9e7dee1c9d0677ddce5c",
+      "common.h": "ad8e078ddfd0f89ada82da1f335beebb9c0461001e8e3de6f221b9d4473d002e",
+      "driver.c": "90f2a444dfc4c2618ccbfafe30436be215e6a83288b27fc2568cbef741e896d8",
+      "dummy.c": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "kernel_s31111.c": "7c485c42c66ed4d487eb4fb1b51bd3deed881f8d265b2312fd0b11006ec2d3b7",
+      "support.c": "3312eea1e8b1b4a8a816c9e815761f377b85dfeb27c836262676d0d6c6fb8742"
+    },
+    "upstream": {
+      "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+      "tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+      "s2102_function_sha256": "8119906562ddba41b93f3caed079930d33537aaeb6344923babb2e3b087c84b4",
+      "s31111_function_sha256": "f74fdcf9d601f0bf2ce0dcb6384a82e3d733b6802de703b24410db4999e0e42a",
+      "license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78"
+    }
+  },
+  "target_elf_sha256": {
+    "s2102": {
+      "tsvc-original-s2102-request0": "dff1c8e59fe93a8f95a0e3e551853a3b4b90674190e22902f467fbc3b50fd5b1",
+      "tsvc-original-s2102-saturn": "3ad88799eb83f60ceedd6e86ec9c7700703646c70a8b858fe5900cb02d87a741",
+      "tsvc-original-s2102-scalar": "3ad88799eb83f60ceedd6e86ec9c7700703646c70a8b858fe5900cb02d87a741",
+      "tsvc-original-s2102-stock": "3ad88799eb83f60ceedd6e86ec9c7700703646c70a8b858fe5900cb02d87a741"
+    },
+    "s31111": {
+      "tsvc-original-s31111-saturn": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a",
+      "tsvc-original-s31111-scalar": "44f711312afceed07bd9b5c9e46f2823ee50a7fa361ba62bb2a3feca9b8c40e7",
+      "tsvc-original-s31111-stock": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a"
+    }
+  },
+  "kernel_assembly_sha256": {
+    "s2102": {
+      "scalar.function.asm": "75353052896cb1d1e32228a5df94cc91b4ab69d650000585c3c9d226c93adc2e",
+      "request0.function.asm": "fe1d08ea85b49def9ae09946c315f8a4b6a0498267d67e00f0fb1e6a40082373"
+    },
+    "s31111": {
+      "scalar.function.asm": "074830b535c1bfd2a8f494a1f45e62ec3636105065a54cda4aae18a53a5fabc6",
+      "stock.function.asm": "0ac84f4960b87cfef9ff544b70daa687b7e3da20f66e7c586a6c01746ceb79dc"
+    }
+  },
+  "s2102": {
+    "contract": "Standalone original portable C s2102; LEN2=256, ntimes=256 => 100 sweeps by the original 100*(ntimes/LEN2) formula.",
+    "host_oracle": {
+      "exit_status": 0,
+      "stdout": "TSVC_ORIGINAL_RESULT|kernel=s2102|cycles=1|actual_fnv=acd96c78c2c8fb25|expected_fnv=acd96c78c2c8fb25|mismatches=0",
+      "stdout_sha256": "94314c13989bc9a12f4507a0992a1410df4c5442f937ea201a9fb7f829ac7202",
+      "stderr_sha256": "8a9b5e76215ae20225b702499f4060de099781de4e91b463be328fd1c831dc10",
+      "progress_marker_count": 6,
+      "progress_device_environment_unset": true
+    },
+    "roles": {
+      "scalar": "3ad88799eb83f60ceedd6e86ec9c7700703646c70a8b858fe5900cb02d87a741",
+      "stock_rocket": "same ELF as scalar",
+      "saturn_parent_request1": "same ELF as scalar",
+      "saturn_request0": "dff1c8e59fe93a8f95a0e3e551853a3b4b90674190e22902f467fbc3b50fd5b1"
+    },
+    "codegen": "Scalar body uses scalar sw; request0 body configures VTYPE e8,mf4 with AVL 256 and emits vsse32.v (EEW32, EMUL=m1) for the strided store. Host oracle confirms identity matrix after all 65536 cells."
+  },
+  "s31111": {
+    "contract": "Standalone original portable C test(A) four-element sum, eight calls, 2000*10 outer iterations; input a[i]=1/(i+1).",
+    "host_oracle": {
+      "exit_status": 0,
+      "stdout": "TSVC_ORIGINAL_RESULT|kernel=s31111|cycles=1|actual=0x1.03be64p+2|expected=0x1.03be64p+2|input_fnv=c93af0ff5bce7db6|mismatches=0",
+      "stdout_sha256": "6ff23bb023e0640d0e61a4ca7daaf6c397f77229fee3c1f641cf22a97e85a6db",
+      "stderr_sha256": "68bce8fb3a8d709bc058af7e45b56f5b9082dfc4f378f1a89f5125d8f4f62beb",
+      "progress_marker_count": 6,
+      "progress_device_environment_unset": true
+    },
+    "roles": {
+      "scalar": "44f711312afceed07bd9b5c9e46f2823ee50a7fa361ba62bb2a3feca9b8c40e7",
+      "stock_rocket": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a",
+      "saturn": "same ELF as stock_rocket"
+    },
+    "codegen": "Scalar function has no RVV; stock has eight vle32.v, seven vfadd.vv, vfredusum.vs, scalar extraction, and byte-identical Saturn ELF."
+  },
+  "limitations": [
+    "Host builds validate extraction/oracle logic only; they do not validate RISC-V execution.",
+    "Target ELFs have not passed QEMU or FireSim correctness.",
+    "No cycle result is valid or reported.",
+    "Worker admission is stale and no new hardware task was dispatched.",
+    "The exact prior status-126 cause remains unknown; new standalone s2102/s31111 progress writes directly to inherited stderr and has no progress-path open that can abort main."
+  ]
+}
