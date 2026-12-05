@@ -74,6 +74,11 @@ ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s112-v1", "tsvc-original-s2102-v1"}
 ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS = {"tsvc-original-s31111-v1"}
 ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {"tsvc-original-portable-batch-v1"}
+LOCKED_ROOTFS_TSVC_WORKLOADS = (
+    ORIGINAL_PORTABLE_TSVC_WORKLOADS
+    | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS
+    | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS
+)
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
 WORKLOAD_ROOT = "/root/saturn-generic-c"
@@ -1831,9 +1836,7 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
     bundle_receipt = verify_bundle(bundle)
     manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
     if (image_build_mode == "locked-rootfs-overlay-v1"
-            and manifest["workload_id"] not in (ORIGINAL_PORTABLE_TSVC_WORKLOADS
-                                                  | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS
-                                                  | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS)):
+            and manifest["workload_id"] not in LOCKED_ROOTFS_TSVC_WORKLOADS):
         raise ValueError("locked-rootfs image mode is restricted to fixed original portable TSVC kernels")
     if (manifest["workload_id"] == "tsvc-validation-batch-v1"
             and progress_interval_seconds != 0):
@@ -2002,10 +2005,7 @@ def verify_stage(directory: Path) -> dict:
         raise ValueError("generic image build mode is missing or inconsistent")
     if mode == "locked-rootfs-overlay-v1":
         builder = HERE / "locked_rootfs_image.py"
-        if (plan["identity"]["workload_id"] not in (
-                    ORIGINAL_PORTABLE_TSVC_WORKLOADS
-                    | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS
-                    | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS)
+        if (plan["identity"]["workload_id"] not in LOCKED_ROOTFS_TSVC_WORKLOADS
                 or plan.get("image_builder_sha256") != sha256(builder)
                 or plan.get("locked_base_rootfs_sha256")
                 != site["artifacts"]["base_rootfs"]["sha256"]):

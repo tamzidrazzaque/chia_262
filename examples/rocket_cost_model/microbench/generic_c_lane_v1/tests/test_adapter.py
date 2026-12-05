@@ -148,6 +148,7 @@ class GenericCLaneTests(unittest.TestCase):
     def test_portable_s31111_locked_rootfs_stage_binds_mode_and_builder(self):
         self._assert_original_portable_tsvc_locked_rootfs_stage(
             "tsvc-original-s31111-v1")
+        self.assertIn("tsvc-original-s31111-v1", adapter.LOCKED_ROOTFS_TSVC_WORKLOADS)
 
     def test_portable_tsvc_batch_locked_rootfs_stage_binds_mode_and_builder(self):
         self._assert_original_portable_tsvc_locked_rootfs_stage(
