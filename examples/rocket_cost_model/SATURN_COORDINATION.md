@@ -5631,3 +5631,93 @@ guard or substitute artifacts.
   portable TSVC batch only after exact image/source admission and worker disk
   checks pass. The older QEMU NAMd processes seen locally are not modified by
   this work; do not terminate them without determining ownership/task scope.
+
+### Recovery checkpoint: worker-2 disk cache reclaimed; batch-v2 boot failure separated from benchmark (2026-12-05)
+
+- The previously active artifact transfer has completed. A manager process
+  inspection found no active archive transfer, FireMarshal operation, QEMU, or
+  workload process. The prior worker receipts were stale; fresh formal
+  read-only preflight was therefore run for both workers after cleanup.
+- Under the existing exclusive worker lock, cleanup removed exactly nine
+  `rsyncdir` image-cache files only after verifying each was a regular file
+  byte-identical to its same-name retained top-level image. No stage, receipt,
+  accepted image, base image, driver, or workload artifact was removed. The
+  verified post-cleanup free space rose from 6,543,036,416 to 17,280,491,520
+  bytes (10 GiB reclaimed). The sanitized per-file manifest is
+  `hardware_review/storage/worker2-rsyncdir-cache-cleanup-20261205.json`;
+  its source receipt hash is recorded in that file and raw manifest remains on
+  scratch. Worker 1 also passed fresh idle preflight.
+- Fresh preflight found both workers idle and accepted platform hashes intact:
+  worker 1 receipt `1b750d1c…070bc7`, about 55.13 GB free; worker 2 receipt
+  `6a21c254…7ff3b8b6`, about 17.28 GB free. The receipts are short-lived and
+  are not reusable for a later stage; refresh immediately before manager work.
+- Both standalone portable-batch-v2 attempts failed during Linux startup,
+  before the runner's `main-entry` marker. Worker 1 and worker 2 UART records
+  show an early illegal-instruction trap with VS off during startup; no kernel
+  ELF ran and no cycle rows were produced. Keep these as boot-failure evidence,
+  not TSVC correctness or timeout evidence. Do not consume/retry those stages.
+  The known s2102 single pilot remains a distinct successful exploratory target
+  result recorded above; it does not establish reliable batch boot or final
+  performance.
+- Current immediate work: build a reusable *local* extraction/build/trace
+  pipeline around the pinned original portable TSVC source and existing
+  standalone contracts. Select a 10–20 kernel screening set using prior
+  full-TU cost/codegen evidence, preserve separate calibration/validation/
+  held-out labels, and QEMU-check exact resulting ELFs before packaging. Keep
+  the previous s114/s116 and s2102/s31111 failures separate; they are not
+  prerequisites for progressing with other kernels. Only dispatch when a
+  fresh platform receipt and exact guest admission pass.
+
+### Checkpoint: s2102 measurement repeat gate and CHIA request algebra (2026-12-05)
+
+- Exact provenance audit confirms original stock Rocket GCC, Saturn tune-only
+  parent, and scalar-only s2102 executables are byte-identical under the
+  matched compiler/source/flags: all SHA-256
+  `3133b17cc9b60a78ad2eac61dacff0a6dfe945359bf9e2db33ca0f40f6c32e83`.
+  The store-request0 candidate is the distinct ELF
+  `f762919cc192a75a1e49bf94012404ed9b22054182123207ba1e1326eeddf91d`.
+  Thus the previously reported pair is a valid immediate-parent comparison,
+  and stock equivalence is established by exact binary identity rather than a
+  separate redundant hardware execution.
+- Read-only current manager check found no rsync/scp/FireMarshal/infrasetup/
+  runworkload/QEMU process. The worker-2 duplicate cache copies were already
+  removed and 10 GiB recovered. Previous formal receipts are now stale.
+  Attempting preflight with the old isolated manager verifier showed that its
+  source-status list predates the last s2102 pilot; worker 1 has one extra
+  untracked descriptor only, `saturn-generic-c-4106e61a876b4a8b21dba40c`.
+  Its exact stage plan, image receipt, run completion (return 0), oracle, and
+  idle postflight are present in the preserved s2102 archive. Worker 2's
+  current descriptor IDs are already covered by the canonical exact-ID list.
+- The canonical source-status registry now retains only that completed s2102
+  descriptor for source audit; a focused test accepts its exact descriptor/
+  README pair and rejects a neighboring ID. This does not authorize stage
+  reuse or retry. The adapter shipped in the manager's old temporary package
+  is stale (SHA `3bdea16b…e24339a2` versus canonical `611fa136…0e42f6`), so it
+  must not be treated as current. Next obtain a fresh preflight using the
+  exact current checked-in verifier package in a new isolated `/tmp` directory;
+  do not alter FireSim roots, accepted artifacts, or broad allowlists.
+- Source-ground review of CHIA's shared scalar/vector request-demand proposal
+  found an algebraic issue: GCC calculates `saving_per_viter = SIC * VF -
+  VIC`. For the recorded s2102 trace, SIC=1, VF=8, VIC=8, hence savings are
+  exactly zero. If the same per-element demand D=8 is subtracted from both
+  alternatives, the residual is still 0 versus 0; cancellation alone cannot
+  change the decision. A meaningful structural revision must identify a
+  hardware-supported non-common residual (for example, request grouping or a
+  distinct scalar/vector service rate) while retaining issue/entry overhead.
+  The source-ground algebra and double-count guards are recorded in
+  `hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json`.
+  No compiler patch or hardware claim follows from this audit.
+- The bounded subagent-host diagnostic reproduced the same failure on trivial
+  `pwd`: agents resolve a missing Code Mode host at
+  `/home/eecs/trazzaque/.vscode-server/extensions/openai.chatgpt-26.51123.91003-linux-x64/bin/linux-x86_64/codex-code-mode-host`.
+  A different installed version (`openai.chatgpt-26.1123.101703-linux-x64`)
+  contains a host binary, so this is a versioned path mismatch, not proof the
+  machine has no execution host. Do not symlink or alter the VS Code extension
+  without a separately reviewed repair; continue directly with local work.
+- Next hardware design: first establish target-cycle scale/completion checks
+  for the exact s2102 code without making the repeat excessively long. Use
+  fresh independent boots and reverse role order on the repeat, retain full
+  matrix oracle/progress markers, and preserve raw samples. If the old manager
+  path still requests protected image/base/trigger work or the guest fails
+  before workload entry, stop that attempt and continue local CHIA/TSVC work.
+  Do not promote store-request0 from the existing one-boot result alone.

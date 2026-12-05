@@ -162,6 +162,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # entry. Its failure receipt is original-portable-batch-v2-worker2-
     # sample002-boot-failure-20261205.json. Source-status retention only.
     "saturn-generic-c-6d5d7f9d471c43ed4fa1bfd3",
+    # Successful s2102 store-request0 sample001. The exact plan, image receipt,
+    # full-array oracle, clean shutdown, and idle postflight are preserved in
+    # the s2102 pilot archive. Retain its descriptor for source audit only;
+    # this consumed stage must never be reused or retried.
+    "saturn-generic-c-4106e61a876b4a8b21dba40c",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

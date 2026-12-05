@@ -434,12 +434,28 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-50f57e52e6c356ef50169011",  # original portable s111 Linux panic
             "saturn-generic-c-328bd805f400015874d70df9",  # original portable s000 Linux panic
             "saturn-generic-c-abd1901bcbce33e380de25b0",  # original portable s112 Linux panic
+            "saturn-generic-c-4106e61a876b4a8b21dba40c",  # completed s2102 request0 pilot, consumed
         }
         self.assertTrue(known.issubset(set(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)))
         current = "saturn-generic-c-" + "a" * 24
         admitted = set(adapter.stage_workload_allowlist("s114-bounded-cycle-v1", current))
         self.assertTrue(known.issubset(admitted))
         self.assertNotIn("saturn-generic-c-" + "b" * 24, admitted)
+
+    def test_completed_s2102_store_request_stage_is_retained_only_for_source_audit(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+
+        completed = "saturn-generic-c-4106e61a876b4a8b21dba40c"
+        allowed = adapter.stage_workload_allowlist("tsvc-original-s2102-v1")
+        self.assertIn(completed, allowed)
+        validate_source_status(
+            "?? deploy/workloads/" + completed + ".json\n"
+            "?? deploy/workloads/" + completed + "/README\n",
+            "sims/firesim", allowed)
+        with self.assertRaisesRegex(ValueError, "source pin/status changed"):
+            validate_source_status(
+                "?? deploy/workloads/saturn-generic-c-4106e61a876b4a8b21dba40d.json\n",
+                "sims/firesim", allowed)
 
     def test_s31111_timeout_descriptor_is_retained_only_for_source_status(self):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status

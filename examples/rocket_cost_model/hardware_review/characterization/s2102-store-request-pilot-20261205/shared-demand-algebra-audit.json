@@ -1,0 +1,49 @@
+{
+  "schema": "saturn-shared-store-demand-algebra-audit-v1",
+  "date": "2026-12-05",
+  "proposal_id": "saturn-proposal-20261205t170636z-2be54b8e",
+  "proposal_sha256": "6a6ee08940efc7181f1ec5a5eede1ccae1e37b49a5fbcabd312d266da206c9ff",
+  "compiler_source": {
+    "revision": "private s2102 store-request build source snapshot; see candidate build receipt",
+    "files": {
+      "profitability": "gcc/tree-vect-loop.cc",
+      "direct_strided_store": "gcc/tree-vect-stmts.cc",
+      "riscv_cost_consumer": "gcc/config/riscv/riscv-vector-costs.cc"
+    },
+    "locations": {
+      "scalar_iteration_cost": "tree-vect-loop.cc:2895",
+      "final_costs": "tree-vect-loop.cc:5053-5056",
+      "savings_formula": "tree-vect-loop.cc:5095-5124",
+      "direct_strided_store_records": "tree-vect-stmts.cc:9507-9525"
+    }
+  },
+  "observed_s2102_costs": {
+    "scalar_iteration_cost": 1,
+    "assumed_vf": 8,
+    "vector_body_cost_parent": 8,
+    "vector_body_cost_request_zero": 0,
+    "parent_savings_per_vector_iteration": 0,
+    "decision_parent": "vector rejected at equality",
+    "decision_request_zero": "vector selected",
+    "source_record": "parent dump records eight vector_strided_request_store cost units; the role changes only direct-strided store request cost"
+  },
+  "algebra": {
+    "gcc_rule": "saving_per_viter = scalar_single_iter_cost * assumed_vf - vec_inside_cost",
+    "parent_substitution": "1 * 8 - 8 = 0",
+    "shared_demand_claim": "If both alternatives contain the same per-element store-demand term D=8, subtracting D from both sides leaves 0 - 0 = 0. A common-demand cancellation alone cannot turn the rejected equality into a profitable vector loop.",
+    "conclusion": "The shared-demand proposal is not yet an implementation rule with a predicted decision change. It must specify a non-common residual supported by the hardware, such as vector request grouping/parallel service, vector instruction issue amortization, or a distinct scalar-versus-vector request service cost."
+  },
+  "double_count_guards": [
+    "Do not add the scalar store cost to the vector path in addition to vector_strided_request_store; vectorizable_store already selects a separate vector costing path.",
+    "Do not subtract a memory-demand term from vector and scalar totals and then also remove it from the absolute cost records unless all consumers use the same decomposed accounting.",
+    "Keep vector_strided_issue_store and vector_strided_entry_store separate from per-element request/service cost.",
+    "Keep direct-strided load and indexed setup/request categories unchanged as controls."
+  ],
+  "next_local_falsification": [
+    "Prototype matched scalar/vector request decomposition with a disabled setting that reproduces parent traces, costs, and ELF exactly.",
+    "Add an explicit grouping factor based on a source-grounded hardware quantity only if Saturn RTL establishes the service width; compare per-element requests against group-count costing locally.",
+    "Trace the resulting vector body, scalar body, assumed VF, min-profitable threshold, assembly, and dynamic VL for s2102, a direct-strided load, an indexed control, and at least one different stride/trip count.",
+    "Do not convert the single-boot cycle ratio into GCC cost units; obtain independent boot and scale/completion evidence before hardware calibration."
+  ],
+  "hardware_evidence_limit": "The one successful s2102 parent-first pilot is correctness-passing and has target cycle counts, but lacks an independent-boot repeat, role-order balance, scaling gate, and certified counter semantics. It is exploratory only."
+}

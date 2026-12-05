@@ -1,0 +1,71 @@
+{
+  "bytes_recovered": 10737418240,
+  "cleanup_manifest_sha256": "0198be5d342c5b70a7a77474e00603d4cb20c65f51daf6a30a7ff67a742164bc",
+  "date": "2026-12-05",
+  "deleted_cache_entries": [
+    {
+      "filename": "saturn-spec-68c5da320b91e49cc37bc6f40-saturn-spec-68c5da320b91e49cc37bc6f4.img",
+      "retained_identical_filename": "saturn-spec-68c5da320b91e49cc37bc6f40-saturn-spec-68c5da320b91e49cc37bc6f4.img",
+      "sha256": "766025e8c90e0778dbc13df99bb74124c72f721b574f7f854b7fe2236f84081c",
+      "size_bytes": 1073741824
+    },
+    {
+      "filename": "saturn-spec-175610f1e56a70841b7f2d4a0-saturn-spec-175610f1e56a70841b7f2d4a.img",
+      "retained_identical_filename": "saturn-spec-175610f1e56a70841b7f2d4a0-saturn-spec-175610f1e56a70841b7f2d4a.img",
+      "sha256": "e977255bd86d9e819235b35e73dd5990dcbaa391eed3e27c8d62a8e3cd8bec58",
+      "size_bytes": 2147483648
+    },
+    {
+      "filename": "saturn-spec-7719a4b0da6e9015496895150-saturn-memory-rvv-7719a4b0da6e9015.img",
+      "retained_identical_filename": "saturn-spec-7719a4b0da6e9015496895150-saturn-memory-rvv-7719a4b0da6e9015.img",
+      "sha256": "c3c710d44bd57440549c3c096e2d33aa468d0e124203c0d74645d61c70f053b1",
+      "size_bytes": 1073741824
+    },
+    {
+      "filename": "saturn-spec-cb1c62468ef578bcf29141960-saturn-spec-cb1c62468ef578bcf2914196.img",
+      "retained_identical_filename": "saturn-spec-cb1c62468ef578bcf29141960-saturn-spec-cb1c62468ef578bcf2914196.img",
+      "sha256": "eaeadbdce3b8c6268d4860ff6f455eb1391cfbf3aad197bef6529add45d43002",
+      "size_bytes": 1073741824
+    },
+    {
+      "filename": "saturn-spec-6ef364584df83d43b86afad40-saturn-spec-6ef364584df83d43b86afad4.img",
+      "retained_identical_filename": "saturn-spec-6ef364584df83d43b86afad40-saturn-spec-6ef364584df83d43b86afad4.img",
+      "sha256": "d94576a5a236d902536e984e44f3e5a9aef8d612c1511dc47f12466187dd7d87",
+      "size_bytes": 1073741824
+    },
+    {
+      "filename": "saturn-spec-710562cc129fea126332d1490-saturn-spec-710562cc129fea126332d149.img",
+      "retained_identical_filename": "saturn-spec-710562cc129fea126332d1490-saturn-spec-710562cc129fea126332d149.img",
+      "sha256": "313df67e9e6ab27b6f3f18366c74c5b298bf94ead24a87ad160aad4053472a50",
+      "size_bytes": 1073741824
+    },
+    {
+      "filename": "saturn-generic-c-79643177d82437e7adefa9c40-saturn-generic-c-79643177d82437e7adefa9c4.img",
+      "retained_identical_filename": "saturn-generic-c-79643177d82437e7adefa9c40-saturn-generic-c-79643177d82437e7adefa9c4.img",
+      "sha256": "76a93c3ea32edd791ed418fd436b437caf6258d4d5eec5253f3de55513afc2b1",
+      "size_bytes": 1073741824
+    },
+    {
+      "filename": "saturn-generic-c-7e6b0f440c39a6208ee4a8d00-saturn-generic-c-7e6b0f440c39a6208ee4a8d0.img",
+      "retained_identical_filename": "saturn-generic-c-7e6b0f440c39a6208ee4a8d00-saturn-generic-c-7e6b0f440c39a6208ee4a8d0.img",
+      "sha256": "ea3f67994c7df03a2cb7fd9eed83c33e0097baac9fa2f5c026b60cf7b4625799",
+      "size_bytes": 1073741824
+    },
+    {
+      "filename": "saturn-generic-c-5f675ed8800c27c3e965e14e0-saturn-generic-c-5f675ed8800c27c3e965e14e.img",
+      "retained_identical_filename": "saturn-generic-c-5f675ed8800c27c3e965e14e0-saturn-generic-c-5f675ed8800c27c3e965e14e.img",
+      "sha256": "10ddb2afdda3c434acd1815cdc2bff9b6def7154a058beff69229788012d3e74",
+      "size_bytes": 1073741824
+    }
+  ],
+  "formal_postcleanup_preflight_sha256": "34d474b4034ddfb2270ceb5a46a880440cc9601f3f85e9292a11c7a4944a5a1b",
+  "free_after_bytes": 17280491520,
+  "free_before_bytes": 6543036416,
+  "platform_lock_sha256": "cf02c794741cae1d77cfcecc3b5724f4f040023de248e31309591292b0361ad0",
+  "policy": "Removed only exact rsyncdir image cache copies after hashing them byte-identical to same-name retained images in the worker top-level image directory. No top-level image, manager stage, receipt, platform artifact, driver, or base image was removed.",
+  "postcleanup_preflight_idle": true,
+  "retained_worker_top_level_copies_verified": true,
+  "schema": "saturn-worker-cache-cleanup-v1",
+  "status": "completed",
+  "worker": 2
+}
