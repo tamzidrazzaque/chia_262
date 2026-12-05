@@ -180,6 +180,9 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # postflight. Retain only its exact descriptor/README for source audits;
     # the stage is consumed and must not be reused or retried.
     "saturn-generic-c-1a8e9dfdc796caba512ccdfe",
+    # s2102 scale-gate sample000 reported parent oracles but stalled before
+    # role-end/candidate launch; source-status retention only, never retry.
+    "saturn-generic-c-f895ea59de64824ebe3d1583",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

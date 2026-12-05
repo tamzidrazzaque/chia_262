@@ -473,6 +473,21 @@ class GenericCLaneTests(unittest.TestCase):
                 "?? deploy/workloads/saturn-generic-c-1a8e9dfdc796caba512ccdff.json\n",
                 "sims/firesim", allowed)
 
+    def test_incomplete_s2102_scale_stage_is_retained_only_for_source_audit(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+
+        consumed = "saturn-generic-c-f895ea59de64824ebe3d1583"
+        allowed = adapter.stage_workload_allowlist("tsvc-original-s2102-scale-v1")
+        self.assertIn(consumed, allowed)
+        validate_source_status(
+            "?? deploy/workloads/" + consumed + ".json\n"
+            "?? deploy/workloads/" + consumed + "/README\n",
+            "sims/firesim", allowed)
+        with self.assertRaisesRegex(ValueError, "source pin/status changed"):
+            validate_source_status(
+                "?? deploy/workloads/saturn-generic-c-neighbor.json\n",
+                "sims/firesim", allowed)
+
     def test_s31111_timeout_descriptor_is_retained_only_for_source_status(self):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
         timed_out = "saturn-generic-c-056e8a376589f9758de2aa6b"
