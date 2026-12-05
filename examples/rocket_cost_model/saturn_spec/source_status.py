@@ -172,6 +172,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # the s2102 pilot archive. Retain its descriptor for source audit only;
     # this consumed stage must never be reused or retried.
     "saturn-generic-c-4106e61a876b4a8b21dba40c",
+    # s2102 reverse-order sample001 entered S99run but the generated runner
+    # aborted before starting its first ELF. Preserve only this exact descriptor
+    # for source-status checks; the stage is consumed and must not be retried.
+    "saturn-generic-c-0cff649596e0fec5e62184aa",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

@@ -15,7 +15,13 @@
 - Fixed `generic_c_lane_v1/adapter.py`: single-kernel portable-TSVC stderr is
   now relayed after invocation, before `ROLE_END`. The regression test asserts
   the relay occurs after the command. Focused test and all 94 generic-C lane
-  tests pass. No new stage has been generated yet.
+  tests pass (95 after the exact-ID retention regression test). The first fresh-stage attempt then correctly failed closed because
+  its consumed prior descriptor had not yet been added to the exact-ID source
+  status registry. The exact ID
+  `saturn-generic-c-0cff649596e0fec5e62184aa` is now retained for descriptor/
+  README status checks only; its stage remains consumed and cannot be retried.
+  A focused test admits only those two exact paths and rejects a neighboring
+  ID or extra file. The failed stage-generation call created no new stage.
 - Fresh formal preflight passed before setup, and the exact accepted-base,
   workload-only image was verified. Guarded infrasetup and runworkload both
   returned zero. A fresh read-only postflight passed worker 1 idle. No compiler,
