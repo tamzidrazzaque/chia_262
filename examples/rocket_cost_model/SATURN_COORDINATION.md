@@ -5906,4 +5906,14 @@ guard or substitute artifacts.
   cleanup path when its failure criterion is met, and resume independent local
   cost-model/TSVC work. The scale-gate contract, hashes, and prior s2102 evidence
   are recorded above and in the fixed manifest; worker receipts are short-lived.
+- A local runner correction is now in progress: original portable TSVC
+  executables write progress to inherited stderr, but the prior runner captured
+  that stream and replayed it with `cat` only after process exit. This is not a
+  live progress channel and adds a guest process; future generated runners will
+  leave stderr attached to FireMarshal UART and preserve only stdout in the
+  result directory. The active image/run is unchanged. A guest Oops names a
+  `cat` process, but the evidence does not yet establish that it was this relay
+  command or that it caused the stalled role transition. The narrow local
+  runner change passes all 98 generic-C lane tests; it needs review and a new
+  stage before hardware use.
 

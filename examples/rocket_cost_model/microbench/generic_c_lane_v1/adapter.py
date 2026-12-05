@@ -1846,7 +1846,10 @@ def _runner(identity: dict) -> str:
         invocation = (f"(cd {shlex.quote(work)} && {role_env}exec ./program"
                       + (" " + " ".join(shlex.quote(arg) for arg in argv) if argv else "")
                       + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')}")
-        if manifest["workload_id"] not in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
+        live_stderr_workloads = (ORIGINAL_PORTABLE_TSVC_WORKLOADS
+                                 | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS
+                                 | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS)
+        if manifest["workload_id"] not in live_stderr_workloads:
             invocation += (f" 2> {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}")
         if progress_interval:
             # Diagnostic-only monitor. It runs the exact role ELF, but a
@@ -1880,15 +1883,10 @@ def _runner(identity: dict) -> str:
                       'wait "$pid"', 'status=$?', "set -e"]
         else:
             lines += ["set +e", invocation, "status=$?", "set -e"]
-        if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
-            # Single-kernel portable TSVC binaries write progress to their
-            # inherited stderr. Relay it only after execution has created the
-            # captured stream, before emitting ROLE_END for UART validation.
-            lines.append(f"cat {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}")
-        if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS:
-            # The ELF writes phase markers to inherited stderr. It is captured
-            # per role above and relayed to UART after exit for strict parsing.
-            lines.append(f"cat {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}")
+        # Original portable TSVC progress uses inherited stderr as the live
+        # FireMarshal UART channel. Do not capture it and relay with `cat` only
+        # after process exit: that hides progress during a hang and adds a
+        # guest-side process after every benchmark role.
         if manifest["workload_id"] == "tsvc-validation-batch-v1":
             lines.append(
                 f"printf 'SATURN_TSVC_PROCESS|phase=complete|role={item['role']}|"

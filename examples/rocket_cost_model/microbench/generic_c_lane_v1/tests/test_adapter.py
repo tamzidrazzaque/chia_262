@@ -1063,7 +1063,7 @@ class GenericCLaneTests(unittest.TestCase):
             adapter.validate_guest_progress_markers("\n".join(reordered) + "\n",
                                                     identity, manifest)
 
-    def test_original_portable_runner_relays_progress_stderr_after_execution(self):
+    def test_original_portable_runner_emits_progress_on_inherited_stderr_live(self):
         identity = {
             "workload_id": "tsvc-original-s2102-store-split-v1",
             "sample": 1,
@@ -1071,16 +1071,19 @@ class GenericCLaneTests(unittest.TestCase):
             "progress_interval_seconds": 0,
         }
         lines = adapter._runner(identity).splitlines()
-        stderr_relay = "cat /root/saturn-generic-c/result/variants/parent.stderr"
         invocation = ("(cd /root/saturn-generic-c/work/parent && "
                       "SATURN_ROLE_NAME=parent SATURN_PROGRESS_DEVICE=/proc/self/fd/2 "
-                      "exec ./program) > /root/saturn-generic-c/result/variants/parent.stdout "
-                      "2> /root/saturn-generic-c/result/variants/parent.stderr")
+                      "exec ./program) > /root/saturn-generic-c/result/variants/parent.stdout")
         role_end = "printf 'SATURN_ROLE_END|parent|status=%s\\n' \"$status\""
-        self.assertGreater(lines.index(stderr_relay), lines.index(invocation))
-        self.assertLess(lines.index(stderr_relay), lines.index(role_end))
-        self.assertEqual(lines.count(stderr_relay), 1)
+        self.assertIn(invocation, lines)
+        self.assertLess(lines.index(invocation), lines.index(role_end))
+        self.assertNotIn("cat /root/saturn-generic-c/result/variants/parent.stderr", lines)
+        self.assertNotIn("2> /root/saturn-generic-c/result/variants/parent.stderr",
+                         "\n".join(lines))
         self.assertNotIn("/dev/console", "\n".join(lines))
+        syntax = adapter.subprocess.run(["sh", "-n"], input="\n".join(lines) + "\n",
+                                        text=True, capture_output=True, check=False)
+        self.assertEqual(syntax.returncode, 0, syntax.stderr)
 
     def test_original_portable_s31111_manifest_and_stderr_progress_are_fixed(self):
         manifest = adapter.fixed_manifest("tsvc-original-s31111-v1")
@@ -1228,8 +1231,10 @@ class GenericCLaneTests(unittest.TestCase):
             self.assertIn("SATURN_PROGRESS_PROBE|device=/dev/console", script)
             self.assertIn("SATURN_PROGRESS_CHANNEL|configured=/proc/self/fd/2", script)
             self.assertIn("SATURN_PROGRESS_DEVICE=/proc/self/fd/2", script)
-            self.assertIn("cat /root/saturn-generic-c/result/variants/s000_scalar.stderr",
-                          script)
+            self.assertNotIn("cat /root/saturn-generic-c/result/variants/s000_scalar.stderr",
+                             script)
+            self.assertNotIn("2> /root/saturn-generic-c/result/variants/s000_scalar.stderr",
+                             script)
         finally:
             import shutil
             shutil.rmtree(guest)
