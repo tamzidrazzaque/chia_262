@@ -145,6 +145,10 @@ class GenericCLaneTests(unittest.TestCase):
         self._assert_original_portable_tsvc_locked_rootfs_stage(
             "tsvc-original-s112-v1")
 
+    def test_portable_s122_locked_rootfs_stage_binds_mode_and_builder(self):
+        self._assert_original_portable_tsvc_locked_rootfs_stage(
+            "tsvc-original-s122-v1")
+
     def test_portable_s31111_locked_rootfs_stage_binds_mode_and_builder(self):
         self._assert_original_portable_tsvc_locked_rootfs_stage(
             "tsvc-original-s31111-v1")
@@ -153,6 +157,73 @@ class GenericCLaneTests(unittest.TestCase):
     def test_portable_tsvc_batch_locked_rootfs_stage_binds_mode_and_builder(self):
         self._assert_original_portable_tsvc_locked_rootfs_stage(
             "tsvc-original-portable-batch-v1")
+
+    def test_portable_tsvc_batch_v2_adds_only_fixed_s122_roles(self):
+        manifest = adapter.fixed_manifest("tsvc-original-portable-batch-v2")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(len(manifest["variants"]), 10)
+        self.assertEqual(manifest["correctness"]["role_sets"]["s122"],
+                         ["scalar", "stock", "saturn"])
+        self.assertEqual(manifest["correctness"]["full_array_fnv1a64_by_kernel"]["s122"],
+                         "b0d10c9641df0f09")
+        self.assertEqual(manifest["progress"]["device"], "/proc/self/fd/2")
+        self.assertIn("s122 writes directly to STDERR_FILENO",
+                      manifest["progress"]["mechanism"])
+        contract = manifest["source"]["source_contracts"]["s122"]
+        self.assertEqual(adapter.sha256(adapter.MANIFEST_PATHS["tsvc-original-s122-v1"]),
+                         contract["original_contract_sha256"])
+        source_dir = (adapter.HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                      / "compiler_kernels_c/tsvc_original_s122_v1")
+        for field, filename in contract["source"]["source_files"].items():
+            self.assertEqual(adapter.sha256(source_dir / filename),
+                             contract["source"]["source_sha256"][field])
+        runner = adapter._runner({"workload_id": manifest["workload_id"],
+                                  "sample": 1, "nonce": "portable-batch-v2"})
+        result = adapter.subprocess.run(["sh", "-n"], input=runner, text=True,
+                                        capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("programs/s122/scalar/program", runner)
+        self.assertIn("programs/s122/stock/program", runner)
+        self.assertIn("programs/s122/saturn/program", runner)
+        self.assertIn("SATURN_PROGRESS_CHANNEL|configured=/proc/self/fd/2", runner)
+
+        with tempfile.TemporaryDirectory() as temp:
+            guest = Path(temp)
+            (guest / "variants").mkdir()
+            identity = {"workload_id": manifest["workload_id"], "sample": 1,
+                        "nonce": "portable-batch-v2", "progress_interval_seconds": 0}
+            (guest / "identity.json").write_text(json.dumps(identity))
+            (guest / "job.status").write_text("0\n")
+            (guest / "collection.status").write_text("0\n")
+            (guest / "probe.sha256").write_text("a" * 64 + "  /root/rvv-probe\n")
+            (guest / "probe.txt").write_text("RVV_GATE_PASS\n")
+            (guest / "cpuinfo.txt").write_text("processor : 0\nisa : rv64imafdcv\n")
+            (guest / "uname.txt").write_text("Linux test\n")
+            markers = [
+                f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|"
+                f"sample=1|nonce={identity['nonce']}",
+                "SATURN_GENERIC_C_PROBE_PASS|sha=" + "a" * 64,
+            ]
+            for name, variant in manifest["variants"].items():
+                kernel = variant["kernel"]
+                oracle = manifest["correctness"]["full_array_fnv1a64_by_kernel"][kernel]
+                output = (f"TSVC_ORIGINAL_RESULT|kernel={kernel}|cycles=12345"
+                          f"|actual_fnv={oracle}|expected_fnv={oracle}|mismatches=0\n")
+                (guest / "variants" / f"{name}.status").write_text("0\n")
+                (guest / "variants" / f"{name}.elf.sha256").write_text(
+                    variant["elf_sha256"] + "  program\n")
+                (guest / "variants" / f"{name}.stdout").write_text(output)
+                markers.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+                markers.extend(
+                    f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|kernel={kernel}|phase={phase}"
+                    for phase in manifest["progress"]["per_variant_phases"])
+                markers.append(f"SATURN_ROLE_END|{name}|status=0")
+            markers.append("SATURN_GENERIC_C_COLLECTION=0")
+            adapter.validate_guest_progress_markers("\n".join(markers), identity, manifest)
+            result = adapter.validate_guest_result(guest, identity)
+            self.assertEqual(set(result["comparison_groups"]), {"s000", "s111", "s112", "s122"})
+            self.assertTrue(all(not group["timing_valid"]
+                                for group in result["comparison_groups"].values()))
 
     def _assert_original_portable_tsvc_locked_rootfs_stage(self, workload_id):
         import yaml
@@ -393,10 +464,12 @@ class GenericCLaneTests(unittest.TestCase):
 
         completed = "saturn-generic-c-2f988c458dcef7ccb287ec41"
         failed = "saturn-generic-c-861e198b60c3c40e2436cdce"
+        s31111_completed = "saturn-generic-c-b9fcc7f23efb963da530cb77"
         retained = retained_generic_workload_ids()
         self.assertIn(completed, retained)
         self.assertIn(failed, retained)
-        for name in (completed, failed):
+        self.assertIn(s31111_completed, retained)
+        for name in (completed, failed, s31111_completed):
             validate_source_status(
                 "?? deploy/workloads/" + name + ".json\n"
                 "?? deploy/workloads/" + name + "/README\n",

@@ -59,9 +59,11 @@ MANIFEST_PATHS = {
     "tsvc-original-s000-v1": HERE / "tsvc-original-s000-v1.json",
     "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
     "tsvc-original-s112-v1": HERE / "tsvc-original-s112-v1.json",
+    "tsvc-original-s122-v1": HERE / "tsvc-original-s122-v1.json",
     "tsvc-original-s2102-v1": HERE / "tsvc-original-s2102-v1.json",
     "tsvc-original-s31111-v1": HERE / "tsvc-original-s31111-v1.json",
     "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
+    "tsvc-original-portable-batch-v2": HERE / "tsvc-original-portable-batch-v2.json",
     "tsvc2-portable-s000-v1": HERE / "tsvc2-portable-s000-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
     "tsvc-validation-batch-v1": HERE / "tsvc-validation-batch-v1.json",
@@ -71,9 +73,10 @@ MANIFEST_PATHS = {
 }
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
-    "tsvc-original-s112-v1", "tsvc-original-s2102-v1"}
+    "tsvc-original-s112-v1", "tsvc-original-s122-v1", "tsvc-original-s2102-v1"}
 ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS = {"tsvc-original-s31111-v1"}
-ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {"tsvc-original-portable-batch-v1"}
+ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {
+    "tsvc-original-portable-batch-v1", "tsvc-original-portable-batch-v2"}
 LOCKED_ROOTFS_TSVC_WORKLOADS = (
     ORIGINAL_PORTABLE_TSVC_WORKLOADS
     | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS

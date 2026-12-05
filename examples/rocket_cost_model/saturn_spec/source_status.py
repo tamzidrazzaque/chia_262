@@ -148,6 +148,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # this exact generated descriptor for source-status checks only; the stage
     # is consumed and this does not authorize a retry.
     "saturn-generic-c-3ec5ec50fd64a8dfada27e8a",
+    # Original portable TSVC s31111 worker1 sample003 completed its fixed
+    # correctness/cycle pilot; retain only its exact descriptor and README for
+    # strict source-status checks. The stage is consumed and never retryable.
+    "saturn-generic-c-b9fcc7f23efb963da530cb77",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

@@ -1,3 +1,57 @@
+### Checkpoint: portable TSVC batch v2 locally validated (2026-12-05 14:06 UTC)
+
+- Added original portable-C s122 as a standalone kernel with scalar-only,
+  stock auto-vectorized, and Saturn-tuned roles. The extracted body and
+  initialization are hash-bound to the archived upstream TSVC source; its
+  original `n1=1,n3=1`, `LEN=32000`, and dummy call are retained, while the
+  original 200,000 repetitions are scaled to ten. Each role passed the full
+  independent array oracle in QEMU with FNV-1a `b0d10c9641df0f09`; discard all
+  QEMU cycle values as timing data. Exact identities and limits are in
+  [`original-portable-s122-local-analysis-20261205.md`](hardware_review/tsvc-rvv-pilot/original-portable-s122-local-analysis-20261205.md).
+- The assembled batch now contains ten fixed ELF roles across s000, s111,
+  s112 and s122. Bundle intake verifies the exact ELF set and the updated
+  manifest SHA-256 `12cbeceaf6eb3cb708e8532e61863cf52231111520e0896162bcd239825e92a7`.
+  The manifest's batch progress channel was corrected to `/proc/self/fd/2`,
+  matching the guest runner and support code; s122 writes directly to
+  inherited stderr. No role requires opening `/dev/console`. The runner probes
+  that inherited descriptor before starting the variants.
+- GCC vectorizes s122 under both stock and Saturn tunes, so this is not a
+  changed vectorization-profitability decision. Final function disassemblies
+  differ: both use RVV `e32,m1` and `e32,mf2` paths with `vid.v`, `vrsub.vx`,
+  `vrgather.vv`, `vfadd.vv` and vector loads/stores; the stock `mf2` loop has
+  two body sequences where Saturn has one. Treat this as a codegen hypothesis,
+  not an inferred speedup. Candidate timing has not been run.
+- Local validation: all 89 generic-C adapter tests pass, Python compilation,
+  JSON parsing, `sh -n` runner checks, `git diff --check`, and fixed bundle
+  intake pass. The targeted test asserts the corrected inherited-stderr
+  metadata. Private build outputs and QEMU logs remain on scratch.
+- Current checkout: branch `codex/saturn-cost-model-implementation`, based at
+  `eacb0f0ac`; this milestone is still uncommitted. Changes include the s122
+  contract/source, fixed ten-ELF batch manifest, focused tests, and the narrow
+  source-status retention for completed s31111 sample 003. No stage, image,
+  manager install, or worker task for batch v2 has begun.
+- The most recent formal worker preflight passed at 13:59 UTC, but its
+  300-second receipts have expired. Worker 1 then had about 59.5 GB free and
+  worker 2 about 8.7 GB; prefer worker 1 for staging. The manager archive
+  transfer was no longer active in the last process check. Refresh formal
+  preflight against the just-pushed verifier and exact bundle before staging.
+  Do not retry consumed s31111/s2102 stages or treat old receipts as dispatch
+  authorization.
+- Three attempted research subagents could not execute because their
+  `codex-code-mode-host` is missing; they made no changes. Continue focused
+  local work. Prior target results remain exploratory: s2102 scalar/vector
+  and s31111 scalar/stock were one sample each without certified counter
+  scaling or independent-boot repeats. No performance claim is established.
+- Next: commit and push this local checkpoint; transfer and verify the exact
+  v2 bundle/adapter in a fresh manager package; obtain strict worker-1
+  preflight; then stage one new unique batch-v2 sample through the reviewed
+  locked-rootfs path. Stop if any protected image/base/trigger build is
+  requested. In parallel, select additional original portable TSVC kernels
+  from existing full-suite screens and prepare a larger fixed batch with
+  correctness oracles and compiler-decision-sensitive cases. Preserve
+  calibration/validation/held-out splits and run CHIA structural proposals
+  from the accumulated DIV/REM, memory, reduction and TSVC evidence.
+
 # Saturn cost-model coordination
 
 ### Checkpoint: original portable-C s31111 target pilot completed (Dec 5, 2026)
