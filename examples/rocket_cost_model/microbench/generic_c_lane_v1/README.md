@@ -10,15 +10,15 @@ and [the local compiler/QEMU screen](../../hardware_review/characterization/s114
 
 This lane admits only exact static ELF files from fixed contracts: `reduction-cycle-v1` and `reduction-cycle-v2`, `memory-stride176-cycle-v1`, the single-role `memory-stride176-smoke-v1`, `direct-strided-boundary-v1`, arithmetic boundary v2, integer DIV/REM timing v1 and v2, bounded s114 C, isolated original portable-C TSVC s000, supplemental TSVC-2 s000, TSVC-RVV `s114`, `s116`, `s2102`, and `s31111` diagnostic pilots, the TraceRV retired-PC transport smoke, and the held-out direct-strided entry-cost comparison at N=24/48. The smoke contract reuses only the historical scalar stride-176 ELF to validate guest execution, target-cycle collection, and clean shutdown before comparative runs; it is not a performance comparison. The direct-strided boundary contract contains five unique binaries; its issue=1/request=1 screening profile is byte-identical to stock and is recorded as an alias rather than run twice. The reduction and stride probes bind three unique ELFs; stride's issue-only/Rocket and x2/scalar binaries are exact aliases. The TSVC `s116` and `s31111` contracts each bind five role invocations to four unique ELFs, with the intrinsic selector aliasing the Saturn ELF. Every bundle must contain only `manifest.json` and its manifest-listed program files; every ELF is SHA-256 checked before staging.
 
-The fixed `tsvc-original-s000-v1` diagnostic extracts only the original
-portable-C TSVC s000 loop from the archived 2013 `TSVC.tar.gz`; it contains no
-TSVC-RVV intrinsics or runtime selector. It compares a genuinely scalar-only
-ELF with one GCC-autovectorized ELF. The Saturn-tuned s000 ELF is byte-identical
-to stock and is recorded as a codegen alias, so the target runner does not
-execute a duplicate. The archive, extracted s000 function, source, build, ELF
-and QEMU identities are hash-bound in its fixed manifest. QEMU is only a
-correctness/codegen check. This bounded extraction is not a standardized full
-suite result and does not by itself explain TSVC-RVV failures.
+The fixed `tsvc-original-s000-v1` and `tsvc-original-s111-v1` diagnostics
+extract one original portable-C TSVC kernel at a time from the archived 2013
+`TSVC.tar.gz`; they contain no TSVC-RVV intrinsics or runtime selector. Each
+compares a genuinely scalar-only ELF with GCC auto-vectorization. When
+Saturn-tuned output is byte-identical to stock, it is recorded as an alias and
+not executed twice. Archive, extracted function, sources, build, ELF and QEMU
+identities are hash-bound in each fixed manifest. QEMU is only a
+correctness/codegen check. These bounded extractions are not standardized
+full-suite results and do not by themselves explain TSVC-RVV failures.
 
 The fixed single-role `tracerv-transport-smoke-v1` contract checks a known retired-PC path through explicit compressed instructions, taken/not-taken branches and a return PC. It alone enables the stage-local TracerV test-output plusarg. Its raw trace is captured under the existing worker lease, hash-bound, and validated against fixed beat framing and ELF-derived symbol/opcode evidence. It is a collector transport check, not performance data or fetch/redirect diagnosis. See [`TRACERV_TRANSPORT_SMOKE.md`](../TRACERV_TRANSPORT_SMOKE.md).
 

@@ -121,7 +121,7 @@ class GenericCLaneTests(unittest.TestCase):
                 locked_rootfs_image.configure_leaf_image(
                     config, config["name"], base, expected)
 
-    def test_locked_rootfs_image_mode_is_restricted_to_portable_s000(self):
+    def test_locked_rootfs_image_mode_rejects_non_original_tsvc(self):
         manifest = adapter.fixed_manifest("memory-stride176-cycle-v1")
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -129,13 +129,21 @@ class GenericCLaneTests(unittest.TestCase):
             bundle.mkdir()
             (bundle / "manifest.json").write_text(json.dumps(manifest))
             with mock.patch.object(adapter, "verify_bundle", return_value={}), \
-                 self.assertRaisesRegex(ValueError, "restricted to original portable s000"):
+                 self.assertRaisesRegex(ValueError, "restricted to fixed original portable TSVC kernels"):
                 adapter.stage(bundle, root / "platform.json", root / "stage",
                               image_build_mode=locked_rootfs_image.MODE)
 
     def test_portable_s000_locked_rootfs_stage_binds_mode_and_builder(self):
+        self._assert_original_portable_tsvc_locked_rootfs_stage(
+            "tsvc-original-s000-v1")
+
+    def test_portable_s111_locked_rootfs_stage_binds_mode_and_builder(self):
+        self._assert_original_portable_tsvc_locked_rootfs_stage(
+            "tsvc-original-s111-v1")
+
+    def _assert_original_portable_tsvc_locked_rootfs_stage(self, workload_id):
         import yaml
-        manifest = adapter.fixed_manifest("tsvc-original-s000-v1")
+        manifest = adapter.fixed_manifest(workload_id)
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             bundle = root / "bundle"
@@ -665,6 +673,55 @@ class GenericCLaneTests(unittest.TestCase):
                 adapter.validate_cycle_stdout(invalid, manifest, selector="s000")
         with self.assertRaisesRegex(ValueError, "selector"):
             adapter.validate_cycle_stdout(text, manifest, selector="s112")
+
+    def test_original_portable_tsvc_s111_contract_and_full_array_parser(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s111-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(manifest["dimensions"]["kernel"], "s111")
+        self.assertEqual(set(manifest["variants"]), {"scalar", "stock"})
+        self.assertEqual(manifest["codegen"]["scalar"]["rvv_instructions"], False)
+        output = manifest["correctness"]["full_array_fnv1a64"]
+        text = (f"TSVC_ORIGINAL_RESULT|kernel=s111|cycles=23456|actual_fnv={output}"
+                f"|expected_fnv={output}|mismatches=0\n")
+        parsed = adapter.validate_cycle_stdout(text, manifest, selector="s111")
+        self.assertEqual(parsed["status"], "correct-exploratory-cycles")
+        self.assertEqual(parsed["cycles"], 23456)
+        self.assertFalse(parsed["timing_valid"])
+        with self.assertRaisesRegex(ValueError, "selector"):
+            adapter.validate_cycle_stdout(text, manifest, selector="s000")
+        with self.assertRaisesRegex(ValueError, "oracle"):
+            adapter.validate_cycle_stdout(
+                text.replace(f"actual_fnv={output}", "actual_fnv=0000000000000000"),
+                manifest, selector="s111")
+
+    def test_original_portable_tsvc_s111_progress_and_runner_are_kernel_bound(self):
+        manifest = adapter.fixed_manifest("tsvc-original-s111-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 2,
+                    "nonce": "original-s111-progress", "progress_interval_seconds": 0}
+        lines = [f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}|sample=2|nonce=original-s111-progress",
+                 "SATURN_GENERIC_C_PROBE_PASS|sha=" + "c" * 64]
+        phases = manifest["progress"]["per_role_phases"]
+        for name, variant in manifest["variants"].items():
+            lines.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+            lines.extend(f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|kernel=s111|phase={phase}"
+                         for phase in phases)
+            lines.append(f"SATURN_ROLE_END|{name}|status=0")
+        lines.append("SATURN_GENERIC_C_COLLECTION=0")
+        parsed = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertEqual(set(parsed["roles"]), {"scalar", "stock"})
+        self.assertEqual(len(parsed["roles"]["scalar"]["benchmark_progress"]), len(phases))
+        malformed = lines.copy()
+        i = malformed.index("TSVC_ORIGINAL_PROGRESS|role=stock|kernel=s111|phase=kernel-start")
+        malformed[i] = malformed[i].replace("kernel=s111", "kernel=s000")
+        with self.assertRaisesRegex(ValueError, "progress sequence"):
+            adapter.validate_guest_progress_markers("\n".join(malformed), identity, manifest)
+        script = adapter._runner({"workload_id": manifest["workload_id"],
+                                  "sample": 2, "nonce": "original-s111-runner"})
+        result = adapter.subprocess.run(["sh", "-n"], input=script, text=True,
+                                        capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("SATURN_ROLE_NAME=scalar SATURN_PROGRESS_DEVICE=/dev/console exec ./program",
+                      script)
 
     def test_original_portable_tsvc_progress_is_exact_and_role_bound(self):
         manifest = adapter.fixed_manifest("tsvc-original-s000-v1")

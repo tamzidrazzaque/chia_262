@@ -57,6 +57,7 @@ MANIFEST_PATHS = {
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
     "tsvc-original-s000-v1": HERE / "tsvc-original-s000-v1.json",
+    "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
     "tsvc2-portable-s000-v1": HERE / "tsvc2-portable-s000-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
     "tsvc-validation-batch-v1": HERE / "tsvc-validation-batch-v1.json",
@@ -64,6 +65,8 @@ MANIFEST_PATHS = {
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
 }
+ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
+    "tsvc-original-s000-v1", "tsvc-original-s111-v1"}
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
 WORKLOAD_ROOT = "/root/saturn-generic-c"
@@ -248,9 +251,10 @@ def verify_bundle(bundle: Path) -> dict:
             if (not source.is_file()
                     or sha256(source) != manifest["source"]["source_sha256"][field]):
                 raise ValueError("portable TSVC source differs from fixed contract: " + filename)
-    if manifest["workload_id"] == "tsvc-original-s000-v1":
+    if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
+        kernel = manifest["dimensions"]["kernel"]
         source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
-                       / "compiler_kernels_c/tsvc_original_s000_v1")
+                       / f"compiler_kernels_c/tsvc_original_{kernel}_v1")
         for field, filename in manifest["source"]["source_files"].items():
             source = source_root / filename
             _reject_symlink_components(source)
@@ -604,8 +608,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         return _validate_tsvc_validation_batch_stdout(text, manifest, selector)
     if manifest["workload_id"] == "tsvc2-portable-s000-v1":
         return _validate_tsvc2_portable_s000_stdout(text, manifest, selector)
-    if manifest["workload_id"] == "tsvc-original-s000-v1":
-        return _validate_tsvc_original_s000_stdout(text, manifest, selector)
+    if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
+        return _validate_tsvc_original_stdout(text, manifest, selector)
     if manifest["workload_id"] in {"tsvc-s116-cycle-v1", "tsvc-s2102-cycle-v1",
                                     "tsvc-s31111-cycle-v1", "tracerv-transport-smoke-v1"}:
         return _validate_tsvc_stdout(text, manifest, selector)
@@ -1148,16 +1152,17 @@ def _validate_tsvc2_portable_s000_stdout(text: str, manifest: dict,
             "rows": [], "row_count": 0}
 
 
-def _validate_tsvc_original_s000_stdout(text: str, manifest: dict,
-                                        selector: str | None = None) -> dict:
-    """Validate original portable-C s000 and its full-array oracle."""
-    if selector != "s000":
-        raise ValueError("original TSVC result selector differs from fixed s000")
+def _validate_tsvc_original_stdout(text: str, manifest: dict,
+                                   selector: str | None = None) -> dict:
+    """Validate one fixed original portable-C kernel and its full-array oracle."""
+    kernel = manifest["dimensions"]["kernel"]
+    if selector != kernel:
+        raise ValueError("original TSVC result selector differs from fixed kernel")
     lines = text.splitlines()
     if len(lines) != 1:
         raise ValueError("original TSVC guest stdout must contain exactly one result record")
     match = re.fullmatch(
-        r"TSVC_ORIGINAL_RESULT\|kernel=s000\|cycles=([1-9][0-9]*)"
+        rf"TSVC_ORIGINAL_RESULT\|kernel={re.escape(kernel)}\|cycles=([1-9][0-9]*)"
         r"\|actual_fnv=([0-9a-f]{16})\|expected_fnv=([0-9a-f]{16})"
         r"\|mismatches=([0-9]+)", lines[0])
     if not match:
@@ -1166,7 +1171,7 @@ def _validate_tsvc_original_s000_stdout(text: str, manifest: dict,
     oracle = manifest["correctness"]["full_array_fnv1a64"]
     if mismatch_count != 0 or actual != expected or actual != oracle:
         raise ValueError("original TSVC full-array oracle failed")
-    return {"status": "correct-exploratory-cycles", "selector": "s000",
+    return {"status": "correct-exploratory-cycles", "selector": kernel,
             "cycles": int(match.group(1)), "timing_valid": False,
             "hardware_cycle_semantics_verified": False,
             "output_hash": actual, "expected_output_hash": oracle,
@@ -1604,7 +1609,7 @@ def _runner(identity: dict) -> str:
         if manifest["workload_id"] == "tsvc2-portable-s000-v1":
             role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
                         "SATURN_PROGRESS_DEVICE=/dev/console ")
-        if manifest["workload_id"] == "tsvc-original-s000-v1":
+        if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
             role_env = (f"SATURN_ROLE_NAME={shlex.quote(item['role'])} "
                         "SATURN_PROGRESS_DEVICE=/dev/console ")
         invocation = (f"(cd {shlex.quote(work)} && {role_env}exec ./program"
@@ -1681,8 +1686,8 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
     bundle_receipt = verify_bundle(bundle)
     manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
     if (image_build_mode == "locked-rootfs-overlay-v1"
-            and manifest["workload_id"] != "tsvc-original-s000-v1"):
-        raise ValueError("locked-rootfs image mode is restricted to original portable s000")
+            and manifest["workload_id"] not in ORIGINAL_PORTABLE_TSVC_WORKLOADS):
+        raise ValueError("locked-rootfs image mode is restricted to fixed original portable TSVC kernels")
     if (manifest["workload_id"] == "tsvc-validation-batch-v1"
             and progress_interval_seconds != 0):
         raise ValueError("TSVC in-program progress markers replace the perturbing CPU monitor")
@@ -1850,7 +1855,7 @@ def verify_stage(directory: Path) -> dict:
         raise ValueError("generic image build mode is missing or inconsistent")
     if mode == "locked-rootfs-overlay-v1":
         builder = HERE / "locked_rootfs_image.py"
-        if (plan["identity"]["workload_id"] != "tsvc-original-s000-v1"
+        if (plan["identity"]["workload_id"] not in ORIGINAL_PORTABLE_TSVC_WORKLOADS
                 or plan.get("image_builder_sha256") != sha256(builder)
                 or plan.get("locked_base_rootfs_sha256")
                 != site["artifacts"]["base_rootfs"]["sha256"]):
@@ -2257,12 +2262,13 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                 benchmark_progress.append({"phase": phase,
                                            "status": "entered" if phase == "main-entry" else "complete"})
                 index += 1
-        if manifest["workload_id"] == "tsvc-original-s000-v1":
+        if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
+            kernel = manifest["dimensions"]["kernel"]
             phases = ("main-entry", "init-complete", "kernel-start",
                       "kernel-complete", "oracle-pass", "main-complete")
             for phase in phases:
                 expected = (f"TSVC_ORIGINAL_PROGRESS|role={variant['role']}|"
-                            f"kernel=s000|phase={phase}")
+                            f"kernel={kernel}|phase={phase}")
                 if index >= len(markers) or markers[index] != expected:
                     raise ValueError("original TSVC progress sequence differs from contract")
                 benchmark_progress.append({"phase": phase,
@@ -2426,8 +2432,8 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         elif manifest["workload_id"] == "tsvc2-portable-s000-v1":
             results[name] = _validate_tsvc2_portable_s000_stdout(
                 stdout, manifest, selector=variant.get("selector"))
-        elif manifest["workload_id"] == "tsvc-original-s000-v1":
-            results[name] = _validate_tsvc_original_s000_stdout(
+        elif manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
+            results[name] = _validate_tsvc_original_stdout(
                 stdout, manifest, selector=variant.get("selector"))
         else:
             results[name] = validate_cycle_stdout(stdout, manifest,
@@ -2474,10 +2480,11 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             "timing_valid": False,
             "note": "One sample per role; cycle semantics and repeatability are not validated.",
         }
-    if manifest["workload_id"] == "tsvc-original-s000-v1":
+    if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
         if len(results) != len(manifest["variants"]) or len({r["output_hash"] for r in results.values()}) != 1:
             raise ValueError("original TSVC role outputs differ or a role is missing")
-        comparison_groups["s000"] = {
+        kernel = manifest["dimensions"]["kernel"]
+        comparison_groups[kernel] = {
             "status": "correct-exploratory-cycles",
             "roles": list(results),
             "timing_valid": False,

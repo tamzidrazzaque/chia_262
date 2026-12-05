@@ -1,5 +1,35 @@
 # Saturn cost-model coordination
 
+### Latest checkpoint: original portable TSVC s111 is locally ready (Dec 4, 2026)
+
+- Completed a standalone extraction of original portable-C `s111`: one kernel
+  body, required initializer, original no-op dummy, scalar-only and GCC
+  auto-vectorized builds, in-program progress and a post-timing full-array
+  oracle. It contains no TSVC-RVV selector or explicit RVV reference. The
+  pinned TSVC-RVV s111 implementation has matching loop/init semantics.
+- Both roles pass QEMU correctness with FNV `d77eb7b9980f04fc`. The scalar
+  ELF has no RVV instructions (`87ac187d7a561b0097cf5bb29ab87ff678a86795537915d33403b547df5ea556`);
+  stock GCC emits `vsetvli e32,m1`, `vlseg2e32.v`, `vfadd.vv`, and `vsse32.v`
+  (`63b52755cc5c568a6a9fd5d7cc6df2fc641f3674d84118a1267dea09f176bf7c`).
+  Saturn-tuned is byte-identical to stock. The target-cycle values under QEMU
+  are not performance evidence.
+- Fixed contract:
+  `microbench/generic_c_lane_v1/tsvc-original-s111-v1.json`; source and license:
+  `microbench/compiler_kernels_c/tsvc_original_s111_v1/`. The private bundle
+  at `/scratch/trazzaque/Corey/tsvc-original-s111-bundle-20261204/` verifies
+  against the source and ELF hashes; manifest SHA is
+  `d70f82b1e27c4cc7d8df3b1238ae62269170ff1b8abbb165ceae067d45661bdb`.
+- The original-portable generic-C path and locked-rootfs image mode now admit
+  exactly the fixed original s000 and s111 contracts. Progress-parser scoping
+  was corrected and checked for both kernels. All 74 generic-C lane unittest
+  cases pass. No worker was modified or dispatched in this local checkpoint.
+- **Next:** push the coherent code/contract/tests and refresh the manager's
+  isolated verifier. Then obtain fresh read-only worker admission and stage a
+  unique s111 sample only if the reviewed image-only path passes. Preserve
+  TSVC-RVV as the standardized benchmark until several matched-kernel target
+  results establish comparability; the s000 result alone does not attribute
+  previous suite failures to TSVC-RVV.
+
 ### Latest checkpoint: original portable TSVC s000 completed on worker 2 (Dec 4, 2026)
 
 - **The original portable-C s000 diagnostic reached and completed the guest

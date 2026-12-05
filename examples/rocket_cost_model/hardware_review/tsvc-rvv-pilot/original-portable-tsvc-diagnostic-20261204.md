@@ -153,6 +153,39 @@ portable-C route as a cleaner compiler diagnostic and test additional kernels.
 Do not replace the standardized suite until more corresponding kernels have
 comparable target results and harness/input differences are understood.
 
+## Second original-C kernel: s111 local screening
+
+The next standalone extraction is original portable TSVC `s111`, with no
+runtime selector, unrelated kernel bodies, or explicit RVV references. It
+retains the original odd-index operation `a[i] = a[i - 1] + b[i]`, the
+`init("s111 ")` values, the no-op `dummy`, `LEN=32000`, and 20 outer passes.
+The pinned TSVC-RVV s111 function has matching initialization and loop
+semantics; its source identity is recorded alongside the original function in
+the fixed contract. As with s000, the scalar executable disables loop and SLP
+vectorization while keeping ordinary C source. Oracle checks cover all 32,000
+output elements after the timing boundary.
+
+Both scalar and stock-autovectorized s111 executables pass the full-array QEMU
+oracle (`d77eb7b9980f04fc`). Saturn tune emits a byte-identical ELF to stock,
+so it is an alias and not a third execution role. Static disassembly confirms
+zero RVV instructions in scalar ELF
+`87ac187d7a561b0097cf5bb29ab87ff678a86795537915d33403b547df5ea556`; stock
+ELF `63b52755cc5c568a6a9fd5d7cc6df2fc641f3674d84118a1267dea09f176bf7c`
+uses `vsetvli e32,m1`, `vlseg2e32.v`, `vfadd.vv`, and `vsse32.v` for the odd
+store pattern. QEMU cycle output is ignored. This is a useful, distinct
+compiler-generated decision from s000, but hardware execution is still
+pending and no speedup is claimed.
+
+The exact fixed contract is
+[`tsvc-original-s111-v1.json`](../../microbench/generic_c_lane_v1/tsvc-original-s111-v1.json),
+and its isolated source/license is
+[`tsvc_original_s111_v1`](../../microbench/compiler_kernels_c/tsvc_original_s111_v1/).
+The private local bundle manifest SHA-256 is
+`d70f82b1e27c4cc7d8df3b1238ae62269170ff1b8abbb165ceae067d45661bdb`.
+The source and QEMU transcript/build identities are captured in that manifest;
+the private bundle is under
+`/scratch/trazzaque/Corey/tsvc-original-s111-bundle-20261204/`.
+
 ## Reproduction and private artifacts
 
 - Fixed contract and source hashes:
