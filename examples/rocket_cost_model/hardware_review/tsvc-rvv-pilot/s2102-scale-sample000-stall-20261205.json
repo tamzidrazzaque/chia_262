@@ -1,0 +1,77 @@
+{
+  "schema": "saturn-s2102-scale-incomplete-v1",
+  "workload_id": "tsvc-original-s2102-scale-v1",
+  "sample": 0,
+  "status": "incomplete-after-parent-progress",
+  "stage_id": "tsvc-original-s2102-scale-v1-worker1-sample000-684c75f5",
+  "image_id": "f895ea59de64824ebe3d15830e550dfaea74484acc0bba0235d96462ffedecb1",
+  "plan_sha256": "8d2382dca415332a455bf9ed9dadf1c7f09e92dc66f72ae7ffb46d7e81b544e4",
+  "image_receipt_sha256": "78dcff8bcbca29a643d4fa6adea5022ca3f1cc5eaf99283ebc6ff13c24466c3a",
+  "manifest_sha256": "d787fe33df04555846467a974d2db4560b44cde8147faa16cd393416c1c48ebf",
+  "elf_sha256": {
+    "parent": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+    "store-request0": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+    "stock_rocket_alias": "parent"
+  },
+  "platform": {
+    "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "base_rootfs_sha256": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c"
+  },
+  "observed_progress": {
+    "parent_role_started": true,
+    "parent_scale_oracles_passed": [25, 50, 100],
+    "parent_main_complete_marker": true,
+    "parent_role_end_marker": false,
+    "candidate_role_started": false,
+    "collected_result": false,
+    "cycle_rows_available": false,
+    "counter_scale_gate_validated": false,
+    "clean_guest_shutdown": false,
+    "firemarshal_success": false
+  },
+  "guest_error": {
+    "classification": "Linux Oops observed; root cause not established",
+    "guest_time_seconds": 2.050364,
+    "process": "cat",
+    "epc_context": "perf_event_exit_task+0x32/0x1e4",
+    "bad_address": "0x0000003f8393a38c",
+    "cause": "instruction page fault (0xC)",
+    "followup": [
+      "Fixing recursive fault but reboot is needed!",
+      "BUG: scheduling while atomic: cat"
+    ],
+    "interpretation": "The Oops occurred in the same run that relayed benchmark stderr with cat, and one progress line was interleaved/corrupted. The available evidence does not prove the Oops came from that relay command or caused the missing role transition."
+  },
+  "stop": {
+    "reason": "After 22m18s the exact task remained active, UART had been quiet for 19m42s, the parent had completed its reported oracle phases, and the candidate role had not started.",
+    "method": "Existing hash-bound exact-driver cleanup archived UART, revalidated the PID and accepted FireSim executable hash, then sent SIGTERM. This was recorded as a diagnostic stop; no benchmark result was accepted.",
+    "manager_completion_returncode": 0,
+    "note": "Return code 0 is cleanup completion, not workload success."
+  },
+  "postflight": {
+    "passed": true,
+    "idle": true,
+    "reservation_held": false,
+    "accepted_agfi_and_driver_match": true,
+    "free_bytes": 48550416384,
+    "receipt_sha256": "e4409a3d1071963f8684b27269c2fb0889fc9c3ff2f119290b6f62951997f149"
+  },
+  "private_raw_evidence": {
+    "archive": "private scratch archive: s2102-scale-sample000-stalled-20261205/evidence.tar.gz",
+    "archive_sha256": "b455cf283c3cab3fc45501f21e7e06e92b1c7fc09f711cdc7f0f572ebcd12283",
+    "uart_sha256": "6a4613e1659727752706ad228e3baca8f0252bdf28e3306e9db2642bdf7dd878",
+    "run_log_sha256": "3e46f60dcffbf587356a28e47bb180a180aacb41fefeff9ef031ce858f5ab89f",
+    "note": "Raw UART and manager log remain private on scratch; this repository record contains only sanitized status and hash bindings."
+  },
+  "runner_followup": {
+    "commit": "185adecfc",
+    "change": "Original portable TSVC progress now writes to inherited stderr/UART during execution; stdout remains captured for parsing. The previous runner captured stderr and replayed it with cat only after exit, so it could not provide live progress.",
+    "validation": "98 generic-C lane tests passed locally.",
+    "causal_claim": false
+  },
+  "performance_claim_allowed": false
+}

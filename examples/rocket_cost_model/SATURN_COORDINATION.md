@@ -5878,42 +5878,47 @@ guard or substitute artifacts.
   before workload entry, stop that attempt and continue local CHIA/TSVC work.
   Do not promote store-request0 from the existing one-boot result alone.
 
-### Live checkpoint: s2102 scale-gate sample 000 in progress (2026-12-05)
+### Checkpoint: s2102 scale-gate sample 000 stopped incomplete (2026-12-05)
 
-- The exact parent/store-request0 scale bundle is running once on worker 1 under
+- The exact parent/store-request0 scale bundle ran once on worker 1 under
   stage `tsvc-original-s2102-scale-v1-worker1-sample000-684c75f5` (image
   `f895ea59…ffedecb1`, plan SHA-256
   `8d2382dca415332a455bf9ed9dadf1c7f09e92dc66f72ae7ffb46d7e81b544e4`). The
   accepted AGFI/driver and base rootfs hashes remained unchanged; guarded image
-  construction and infrasetup completed successfully. Do not dispatch another
-  task on worker 1 while its exact runworkload process is active.
-- UART relayed the parent role's main-entry and 25/50/100-sweep init, kernel,
-  oracle, and main-complete markers. The full-array oracle passed at all three
-  scales. The expected parent role-end, candidate role, result collection,
-  clean shutdown, and postflight have not yet been observed, so there are no
-  accepted cycle rows and no parent/candidate comparison from this attempt.
-- UART also contains an early guest Linux Oops (`cause=instruction page fault`,
-  process `cat`) followed by “Fixing recursive fault but reboot is needed.” The
-  guest nevertheless emitted the parent progress markers afterward. Do not
-  attribute the Oops to the benchmark or to the output relay without more
-  evidence. At the last check (19:53 UTC), UART had been unchanged since 19:41,
-  FireSim remained active at ~100% host CPU, and there was no run-completion
-  receipt. Continue bounded, read-only observation of this exact task; do not
-  retry it or infer workload progress from the FireSim heartbeat.
-- If the current attempt completes, validate its exact result against the
-  fixed manifest scale gate before interpreting cycles. If it remains stalled,
-  preserve the UART and failed/partial receipts, use only the reviewed exact
-  cleanup path when its failure criterion is met, and resume independent local
-  cost-model/TSVC work. The scale-gate contract, hashes, and prior s2102 evidence
-  are recorded above and in the fixed manifest; worker receipts are short-lived.
-- A local runner correction is now in progress: original portable TSVC
-  executables write progress to inherited stderr, but the prior runner captured
-  that stream and replayed it with `cat` only after process exit. This is not a
-  live progress channel and adds a guest process; future generated runners will
-  leave stderr attached to FireMarshal UART and preserve only stdout in the
-  result directory. The active image/run is unchanged. A guest Oops names a
-  `cat` process, but the evidence does not yet establish that it was this relay
-  command or that it caused the stalled role transition. The narrow local
-  runner change passes all 98 generic-C lane tests; it needs review and a new
-  stage before hardware use.
+- The accepted AGFI/driver and base rootfs hashes remained unchanged; guarded
+  image construction and infrasetup completed successfully. The run was
+  stopped through the existing hash-bound exact-driver cleanup after 22m18s:
+  the guest UART had been quiet for 19m42s, the parent had reported all three
+  scale-oracle passes, and no parent role-end or candidate role marker appeared.
+  The cleanup archived UART, revalidated the exact driver PID/hash, and sent
+  SIGTERM. Manager return code 0 means cleanup completed, not workload success.
+- Parent UART markers report the full-array oracle passed at 25, 50 and 100
+  sweeps, then `main-complete`; the progress stream was corrupted where an
+  Oops interleaved it. No stdout result, detailed cycle rows, validated scale
+  gate, candidate execution, collection, or clean workload shutdown exists.
+  Therefore this is an incomplete attempt, not correctness-complete timing or
+  a parent/candidate comparison.
+- The guest UART contains an Oops at guest time 2.050s (`cause=instruction
+  page fault`, process `cat`, return address in `perf_event_exit_task`), followed
+  by “Fixing recursive fault but reboot is needed” and “scheduling while
+  atomic.” The output relay in the old runner also uses `cat`, but evidence does
+  not establish that this was that relay or that it caused the stall. Preserve
+  the incident as a correlation, not a root-cause finding. Sanitized result:
+  [`s2102-scale-sample000-stall-20261205.json`](hardware_review/tsvc-rvv-pilot/s2102-scale-sample000-stall-20261205.json).
+- The verified private archive is `s2102-scale-sample000-stalled-20261205/evidence.tar.gz`
+  on scratch (SHA-256 `b455cf28…ebcd12283`); UART SHA-256 is
+  `6a4613e1…b7dd878`. Fresh read-only postflight passed idle with accepted
+  image/driver/platform pins and 48,550,416,384 bytes free; receipt SHA-256
+  `e4409a3d…1997f149`.
+- The runner issue is fixed for future stages in commit `185adecfc`: original
+  portable TSVC stderr now flows directly to inherited UART during execution,
+  while stdout remains captured for parsing. This avoids the delayed `cat`
+  relay and exposes live progress; the active image was not changed. All 98
+  generic-C lane tests pass locally. Use only a fresh stage to evaluate this
+  runner change; do not retry the consumed sample 000 image/stage.
+- Next: work from the new runner and a fresh exact stage after reviewing the
+  live-progress implementation. Preserve this attempt as incomplete and do not
+  feed it cycle data to CHIA. Continue local TSVC screening and cost-model
+  analysis while the next candidate is prepared; worker 1 is idle, but any new
+  task requires fresh source-bound preflight and worker-1 image admission.
 
