@@ -1,0 +1,162 @@
+{
+  "created": "2026-12-05",
+  "evidence_artifacts": {
+    "compiler_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/full-tu-screen-summary.json",
+      "sha256": "592b2c1ec6798d703720914d094cf59abf07a376838402669fbecc733e97e2b7"
+    },
+    "divrem_repeat": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a"
+    },
+    "reduction": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c"
+    },
+    "s2102_target": {
+      "path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/original-portable-s2102-target-pilot-20261205.json",
+      "sha256": "d287d8c894687b2e14926cf879c6db21c73a9e6a3abd0cd7e9488016b737d497"
+    },
+    "s31111_target": {
+      "path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/original-portable-s31111-target-pilot-20261205.json",
+      "sha256": "3ab8127b2cb0a19ff49b07f4bfb6382c4925b69bfb1efea5f73f0ec197d841b3"
+    },
+    "strided_repeat": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json",
+      "sha256": "70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc"
+    }
+  },
+  "fixed_platform": {
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "agfi": "agfi-012e92467d7d2149a",
+    "dlen_bits": 128,
+    "target": "FireSim REFV256D128 Rocket",
+    "vlen_bits": 256
+  },
+  "observations": [
+    {
+      "facts": {
+        "correctness": "both full-array oracle pass, zero mismatches",
+        "order": [
+          "scalar",
+          "stock"
+        ],
+        "sample_count_per_role": 1,
+        "scalar_cycles": 2977835,
+        "stock_assembly": "VL4 e32,m1; eight vle32.v, seven vfadd.vv, vfredusum.vs, scalar extraction",
+        "stock_cycles": 1898527,
+        "stock_over_scalar_speed_ratio": 1.5685,
+        "stock_reduction_percent": 36.24,
+        "stock_saturn_elf_identical": true
+      },
+      "id": "stock_vector_positive_control_s31111",
+      "interpretation": "Auto-vectorization beats scalar in one target sample; stock and Saturn tune produce identical ELF, so there is no measured model effect. Do not generalize; cycle protocol repeatability is uncertified.",
+      "mechanism": "FP32 multi-stream sum reduction"
+    },
+    {
+      "facts": {
+        "gcc_estimated_vf": 2,
+        "gcc_profitability_threshold": 8,
+        "reduce_sum_saturn_vector_raw_cycles_per_call_median_range": [
+          71.02734375,
+          71.015625,
+          71.1796875
+        ],
+        "reduce_sum_scalar_raw_cycles_per_call_median_range": [
+          30.041015625,
+          30.0390625,
+          30.169921875
+        ],
+        "samples_per_kernel_per_boot": 5,
+        "scalar_transfer_sum_saturn_vector_raw_cycles_per_call_median_range": [
+          41.07421875,
+          41.064453125,
+          41.1953125
+        ],
+        "scalar_transfer_sum_scalar_raw_cycles_per_call_median_range": [
+          23.0703125,
+          23.06640625,
+          23.220703125
+        ],
+        "target_boots_with_correct_results": 2
+      },
+      "id": "stock_reduction_profitability_counterexample",
+      "interpretation": "At N=8, GCC reports threshold 8 and selects vector code, yet the scalar control has lower raw median cycles in the measured set. The separate s31111 pattern has eight independent data streams and favors vectorization in one sample. This supports testing trip/stream/recurrence-sensitive reduction overhead rather than globally penalizing reductions. Control subtraction is diagnostic only; rdcycle semantics remain uncertified.",
+      "mechanism": "FP64 reduction and scalar/vector transfer custom kernels"
+    },
+    {
+      "facts": {
+        "candidate_cycle_reduction_percent": 80.7573,
+        "candidate_instruction": "vsse32.v, VTYPE e8,mf4, AVL256",
+        "candidate_over_scalar_ratio": 5.196775133,
+        "correctness": "both full-matrix oracle pass",
+        "request_cost_0_candidate_cycles": 37961194,
+        "sample_count_per_role": 1,
+        "scalar_cycles": 197275789,
+        "sweeps": 100
+      },
+      "id": "direct_strided_s2102",
+      "interpretation": "The request-cost-zero candidate changes actual generated code and improves this bounded sample. It is one boot, scalar-first, no scale gate, no independent repeat. Not a global coefficient recommendation.",
+      "mechanism": "FP32 direct-strided store, 1024-byte stride"
+    },
+    {
+      "facts": {
+        "raw_cycles_per_call_median_parent_vector": {
+          "N16": 165.12,
+          "N32": 282.28,
+          "N8": 104.16
+        },
+        "raw_cycles_per_call_median_scalar_or_request2": {
+          "N16": 74.1,
+          "N32": 216.11,
+          "N8": 36.1
+        },
+        "same_rankings_reproduced": true,
+        "worker_boots": 2
+      },
+      "id": "direct_strided_stride176_repeats",
+      "interpretation": "Repeated narrow hot-cache scalarization advantage; no counter semantic certification and no direct mapping from request coefficient to cycles.",
+      "mechanism": "direct-strided read-modify-write, stride 176, N=8/16/32"
+    },
+    {
+      "facts": {
+        "counter_scale_gate": "passes for N=8 roles",
+        "n256": "partial because role-specific counter-scale failures suppress some rows",
+        "n8_rows_per_role": 80,
+        "repeatability": "primary N8 raw rankings reproduced across two boots",
+        "roles": "parent, element3, element4 and scalar controls",
+        "samples_per_case": 5
+      },
+      "id": "divrem_repeated_n8",
+      "interpretation": "Supports further element-cost calibration under the tested operand distributions only; full-width and small distributions co-vary numerator/divisor/quotient widths and do not establish cycle-to-cost units.",
+      "mechanism": "integer vector DIV/REM"
+    },
+    {
+      "facts": {
+        "profitability_bypass_extra_decisions": [
+          "s2102 FP32 zero-store, stride 1024",
+          "s31111 test helper, four-element FP32 sum"
+        ],
+        "stock_saturn_vectorized_source_lines_equal": 109,
+        "warning": "stock/saturn line-set equality does not imply identical codegen; the s31111 reduction helper is reported missed by the loop vectorizer but disassembly contains RVV"
+      },
+      "id": "full_suite_codegen_reach",
+      "interpretation": "Use actual assembly and cost traces per selected original-C kernel; do not choose candidates from vectorized-line counts alone.",
+      "mechanism": "TSVC-RVV compiler screen"
+    }
+  ],
+  "proposal_request": {
+    "requirements": [
+      "Explain how the positive s31111 control and negative small reduction case coexist without overfitting.",
+      "Keep direct-strided and indexed memory distinct.",
+      "Do not map hardware cycles to GCC cost units.",
+      "Separate structural representation from numeric coefficient choice.",
+      "Name scalar and unchanged controls, calibration kernels, and a held-out kernel/input.",
+      "Do not propose another already-completed measurement unless it discriminates a new hypothesis."
+    ],
+    "task": "Propose one substantive structural or numerical Saturn cost-model change that best explains the cross-kernel evidence, or explicitly reject a change if the evidence is insufficient. Cite exact reachable GCC cost consumers and state a falsifiable predicted cost/codegen/hardware outcome.",
+    "uncertainty": "Several hardware results are exploratory and the rdcycle protocol has not completed its full repeatability/scale audit; proposal scope must reflect this."
+  },
+  "purpose": "Evidence packet for CHIA to propose a falsifiable structural or numerical cost-model revision using portable original-C TSVC and existing custom-kernel feedback. This is not a performance claim.",
+  "schema": "saturn-tsvc-cross-mechanism-feedback-v1"
+}

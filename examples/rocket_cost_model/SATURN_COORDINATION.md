@@ -5198,3 +5198,75 @@ guard or substitute artifacts.
   to a future multi-kernel bundle, with independent semantics and no timing
   claims until the measurement gate passes. Continue local screening of other
   original portable kernels meanwhile.
+
+#### Recovery after transfer and TSVC target samples (2026-12-05 13:36 UTC)
+
+- The earlier archive transfer is no longer active. A read-only process check
+  found no active `scp`, `rsync`, FireMarshal, QEMU, infrasetup, or runworkload
+  task; the manager's long-lived Ray services remain resident. Both recent
+  sample tasks completed with return code 0 and clean idle postflight:
+  s2102 request0 sample 3 on worker2 and s31111 sample 3 on worker1. Their
+  results are already recorded in the sample-003 JSON reports; this recovery
+  did not dispatch duplicate work.
+- The s2102 sample-003 record has matching full-matrix output hash and zero
+  mismatches for scalar and `request0`. It reports 197,275,789 versus
+  37,961,194 target cycles for the 100-sweep standalone kernel. The request0
+  ELF emits `vsse32.v`; only the direct-strided request-cost setting differs.
+  This is a one-sample, fixed scalar-then-candidate pilot with no scale gate or
+  certified cycle semantics; treat its large difference as exploratory, not a
+  confirmed model improvement.
+- The s31111 sample-003 record has matching result and zero mismatches for
+  scalar and stock. It reports 2,977,835 versus 1,898,527 target cycles in the
+  fixed order. Stock and Saturn-tuned ELFs are byte-identical, so it is a
+  vector-versus-scalar baseline result, not an incremental Saturn-model gain.
+  It is also exploratory: one sample per role, no counter-scale check, and no
+  independent counter certification.
+- Both workers passed fresh read-only preflight at 13:35 UTC using the exact
+  retained generic workload IDs and the isolated verifier package. Worker1 is
+  idle with 59,515,801,600 bytes free; worker2 is idle with 8,733,097,984 bytes
+  free. Platform locks are unchanged (worker1 SHA
+  `53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8`, worker2
+  SHA `7de40eba01b2e49a0c815c7ac9f8f0205fca8332f048bc5ca129afef73cfb2a5`).
+  Fresh receipts are private under manager `/tmp/saturn-live-preflight-20261205-1326/`;
+  they expire after 300 seconds and authorize no dispatch by themselves.
+- Worker2's earlier source-status mismatch was one exact generated descriptor
+  from the consumed s112 sample-001 panic. The local verifier now retains only
+  that exact ID for descriptor/README source-status checks; a nearby ID is
+  rejected by the new focused test. This is not retry authorization. The
+  isolated manager verifier has the same source-status SHA as this worktree.
+  `git diff --check`, Python compilation, and direct exact-ID/nearby-ID checks
+  pass. Pytest is not installed in the available host Python environments, so
+  the new pytest test has not yet been run through pytest.
+- Home has 9.6 GiB free and scratch has 90 GiB free. The approved 210-member
+  completed-session archive still passes `zstd -t`; all original session files
+  in its manifest were already absent at the last inventory. No further
+  session or research files were deleted. The verified archive remains at
+  `/scratch/trazzaque/Corey/storage-backup/codex-completed-subagents-2026-12-05/`.
+- CHIA follow-up: the first new fixed reduction-finalization charge was
+  rejected because the N=8 trace already accounts for the reduction and
+  scalar extraction. A second proposal suggested `vec_to_scalar=2`; evidence
+  review found that exact value had already been screened in MCF at -1.889%
+  versus its paired control (unconfirmed historical result). A third CHIA
+  call received that result and retained the proposal only as a bounded N=8
+  TSVC sensitivity test with s31111 held out; it did not propose a new
+  structure. Proposal, review, source trace, hardware evidence, and the exact
+  hash-bound evidence manifest are preserved in
+  `hardware_review/characterization/chia-reduction-followup-20261205/`.
+  No compiler candidate has been built for this proposal yet.
+- Next: (1) validate the exact Saturn VLS/VLA `vec_to_scalar_cost` consumer and
+  pinned GCC source identity, then screen candidate value 2 locally for N=8,
+  s31111, and transfer controls; do not treat the historical MCF result as a
+  confirmed regression or the TSVC result as global evidence; (2) use the
+  existing original-portable batch pipeline and full-suite screen to select a
+  broader 10–20-kernel set with scalar controls, compiler-decision contrasts,
+  correctness oracles, and unchanged negative controls; (3) stage only a new
+  fixed bundle with current worker receipts, preferring worker1 while worker2
+  storage remains lower; (4) keep boot-panic and TraceRV work independent of
+  these performance experiments. Do not retry the consumed s112 stage.
+- A local scratch preservation copy of both sample-003 manager stages,
+  collected guest result directories/UARTs, and exact FireSim run logs passed
+  `tar -tzf`; 115 members, archive SHA-256
+  `7d39b9ff787623eefcd4c7bbfb64454172bc93d2a749924b901b82087f1961ec`, at
+  `/scratch/trazzaque/Corey/tsvc-target-captures-20261205/s2102-s31111-samples-20261205.tar.gz`.
+  Existing per-experiment raw archives remain canonical; this is a recovery
+  copy, not a new result identity.

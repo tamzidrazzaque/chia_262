@@ -143,6 +143,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Original portable TSVC batch worker1 sample001 ended before C main;
     # retain only its exact descriptor/README, never as retry authorization.
     "saturn-generic-c-861e198b60c3c40e2436cdce",
+    # Original portable TSVC s112 worker2 sample001 reached the guest but
+    # Linux panicked with an illegal instruction before workload entry. Keep
+    # this exact generated descriptor for source-status checks only; the stage
+    # is consumed and this does not authorize a retry.
+    "saturn-generic-c-3ec5ec50fd64a8dfada27e8a",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

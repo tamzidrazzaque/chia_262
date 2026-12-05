@@ -1,0 +1,46 @@
+{
+  "schema": "saturn-structural-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261205t131527z-140593fb",
+  "proposal_sha256": "783e39c9f5a32530ee67c1acd7e30648f892754e84cf6f0a242c8b2b6d2f4c7c",
+  "review_status": "bounded-sensitivity-only; no implementation yet",
+  "reviewed_at_utc": "2026-12-05T13:24:00Z",
+  "reviewer": "coordinator, cross-workload evidence audit",
+  "claim_review": {
+    "finding": "The one-unit vec_to_scalar increase is a legitimate falsifiable TSVC sensitivity test, but not a novel global coefficient. The exact value 2 was tested in the historical 28-parameter MCF search and had a -1.889% paired screening result. That weakens a global-change recommendation, while leaving an N=8 decision-boundary test open because the codegen and workload differ.",
+    "supported_predictions": [
+      "The selected N=8 scalar-extraction cost record should rise by one GCC cost unit if this consumer reads the profile.",
+      "The vectorization threshold and decision may change; a local cost trace and assembly must establish whether they do.",
+      "The held-out s31111 code should remain unchanged only if its trace does not cross a profitability boundary."
+    ],
+    "unsupported_inference": "The N=8 vector/scalar hardware ratio is not a mapping from cycles to GCC cost units and cannot justify the coefficient numerically.",
+    "required_gates": [
+      "Verify the exact GCC source/build and the parameter's reachable cost consumer.",
+      "Compare scalar, Saturn parent, and value-2 candidate cost traces and assembly for N=8 and held-out s31111.",
+      "Require correctness before target execution and preserve MCF as cross-workload regression evidence.",
+      "Use independent, order-balanced target samples with a passing counter-scale and completion gate before a performance claim."
+    ]
+  },
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/ADAPTIVE_RUN_RESULTS_2026-11-24.md",
+      "sha256": "45be42c147125f3adbe75675d56295fa2ceaacc458e6d5abb2450e6ad959473a"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/historical-vec-to-scalar-mcf.json",
+      "sha256": "6a44dabfa6b72cbeb3ec9735c183dbe2166635488801676dc1c858b82f2097e7"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/tsvc-rvv-pilot/original-portable-s31111-target-pilot-20261205.json",
+      "sha256": "3ab8127b2cb0a19ff49b07f4bfb6382c4925b69bfb1efea5f73f0ec197d841b3"
+    }
+  ],
+  "next_action": "Feed this review and the prior MCF outcome to CHIA. If CHIA retains the numeric test, implement only a temporary experimental configuration and test the predicted N=8/s31111 boundaries; do not promote the coefficient globally based on the kernel alone."
+}

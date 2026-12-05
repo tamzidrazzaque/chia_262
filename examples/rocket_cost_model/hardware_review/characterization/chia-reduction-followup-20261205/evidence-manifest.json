@@ -1,0 +1,47 @@
+{
+  "evidence": [
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA proposed an added fixed reduction finalization charge; review found no evidence of a missing N=8 epilogue record.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/saturn-proposal-20261205t125558z-bbffa95f.json",
+      "sha256": "5c92c926796e839abe22b0569b06354a3e2d8afd6bf65a29a2b0587cc15496ba",
+      "uncertainty": "The proposal was not implemented, and its target performance prediction remains untested."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "The N=8 trace already records vector epilogue and scalar extraction work; the proposed extra fixed charge is unsupported and risks double counting.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/proposal-review.json",
+      "sha256": "50b954b7e94af40d5863d267b61f220d7444600e7499a624bfc9873a093c2f60",
+      "uncertainty": "This is a source/trace rejection, not a target performance evaluation of a new patch."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "An earlier reduction proposal distinguished fold-left recurrence records from ordinary epilogue reduction/extraction and required replacement, not additive charging.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/saturn-struct-20261202t112516z-29142f8f.json",
+      "sha256": "70d4865a5a6c9693895de309051c1f527831aa36e6bfe8ea7c6eb2f6ca8e9023",
+      "uncertainty": "Its mixed-probe boundary remained conditional and no implementation or hardware result exists."
+    },
+    {
+      "kind": "gcc-source",
+      "observation": "The pinned-GCC reduction context describes body versus epilogue record semantics and the 4/2/VF2 mixed-probe boundary.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/reduction-cost-context.json",
+      "sha256": "28085f2abbc3f6f2304fce70ff1cbca962a30d390887937a385f90e5696a7aa1",
+      "uncertainty": "The mixed-probe aggregate records are not fully attributed; do not transfer its threshold to s31111."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "The exact N=8 trace reports VF2, body cost3, scalar cost2, prologue4, epilogue4, and vector reduction/extraction records.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095",
+      "uncertainty": "Compiler costs are abstract; they do not directly predict target cycles."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "The exploratory N=8 reduction target record contains five within-boot trials for scalar and Saturn roles on the successful worker.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "uncertainty": "Only one worker boot completed; another worker panicked; cycle semantics are not certified and no final performance claim is allowed."
+    }
+  ],
+  "schema_version": 1
+}

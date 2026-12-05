@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA's latest numeric proposal raises vec_to_scalar from 1 to 2 for an N=8 reduction boundary test; it has not been implemented.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/saturn-proposal-20261205t131527z-140593fb.json",
+      "sha256": "783e39c9f5a32530ee67c1acd7e30648f892754e84cf6f0a242c8b2b6d2f4c7c",
+      "uncertainty": "Codegen, correctness, and target performance are untested for this proposal."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "This coefficient was previously screened on MCF with a negative 1.889% paired reduction; review limits the proposal to an explicit TSVC sensitivity experiment.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/numeric-proposal-review.json",
+      "sha256": "87262da2ff7869e087819ef5fd1d069c9474f6982c364ab01f2a12c243abc58a",
+      "uncertainty": "The MCF result is not a confirmed regression and does not predict the N=8 reduction decision."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Historical MCF screening shows vec_to_scalar=2 had 104,682,814,007 candidate cycles versus 102,742,201,487 control cycles, a -1.889% reduction (regression). Value 3 was also slower, by -1.780%.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/historical-vec-to-scalar-mcf.json",
+      "sha256": "6a44dabfa6b72cbeb3ec9735c183dbe2166635488801676dc1c858b82f2097e7",
+      "uncertainty": "Historical single-screen evidence, not independent confirmation."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "The exact N=8 trace has VF2, vector body cost 3, scalar iteration cost 2, prologue 4, epilogue 4, and explicit vector reduction/extraction records.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095",
+      "uncertainty": "GCC cost units are abstract and are not calibrated directly from target cycles."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Two successful boots reproduced an exploratory N=8 scalar advantage; a third guest panicked before result collection.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "uncertainty": "Fixed role order and uncertified counter semantics prevent a final performance claim."
+    },
+    {
+      "kind": "workload",
+      "observation": "The current cross-mechanism packet includes the bounded s2102 and s31111 outcomes plus memory, reduction, and DIV/REM evidence.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json",
+      "sha256": "16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f",
+      "uncertainty": "The portable standalone harness changes scale and packaging; results are exploratory and not standardized full-suite metrics."
+    }
+  ]
+}

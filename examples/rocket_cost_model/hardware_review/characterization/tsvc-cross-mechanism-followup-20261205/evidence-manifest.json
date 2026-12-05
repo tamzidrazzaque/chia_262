@@ -1,0 +1,12 @@
+{
+  "evidence": [
+    {
+      "kind": "hardware-result",
+      "observation": "Cross-kernel evidence includes an exploratory positive s31111 vectorization control, repeated small reduction scalar advantage, direct-strided memory effects, and repeated N=8 DIV/REM feedback with explicit limits.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json",
+      "sha256": "16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f",
+      "uncertainty": "The latest s31111 sample is single-boot; older custom kernel cycle protocol is still exploratory and no target cycles map directly to GCC costs."
+    }
+  ],
+  "schema_version": 1
+}

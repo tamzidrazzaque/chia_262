@@ -1,0 +1,29 @@
+{
+  "schema": "saturn-structural-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261205t133139z-4854f908",
+  "proposal_sha256": "54ceee5c124f7516012422b2e3546afca77d231ec9e717a522df8ea350f989a0",
+  "reviewed_at_utc": "2026-12-05T13:36:00Z",
+  "review_status": "evidence-informed-sensitivity-proposal; pending exact GCC source/build and local codegen validation",
+  "reviewer": "coordinator, proposal follow-up audit",
+  "evidence_feedback_check": {
+    "result": "CHIA retained the N=8 sensitivity after seeing that vec_to_scalar=2 had a prior unconfirmed -1.889% MCF screening result.",
+    "positive": "The proposal scopes the decision test to N=8, names s31111 as a held-out reduction, records the MCF downside, and does not infer GCC units from target-cycle ratios.",
+    "limitation": "This is a repeat of a previously explored numeric coefficient value at application level, not a new cost representation. The new question is whether it changes a TSVC reduction decision and whether that local tradeoff is worthwhile."
+  },
+  "technical_gates": {
+    "source_reachability": "The Saturn tune's VLS/VLA vector-cost tables contain vec_to_scalar_cost and the reduction trace records a vec_to_scalar operation. Confirm the exact compiler source/build used by the target ELFs before implementation; do not substitute the older unrelated Rocket-only numerical profile.",
+    "local_screen": [
+      "Build or reuse an exact pinned Saturn compiler profile with vec_to_scalar=2.",
+      "Record baseline/candidate GCC and cc1 hashes, N=8 and s31111 cost records, vectorizer decisions, and assembly.",
+      "Run QEMU correctness and verify whether N=8 changes to scalar while s31111 retains its vector sequence.",
+      "Check transfer and non-reduction paths for collateral codegen changes."
+    ],
+    "hardware_gate": "Do not dispatch unless local codegen changes and correctness pass. Any target comparison needs order-balanced repeated samples, a passing counter-scale/completion gate, and the same input/platform/compiler provenance."
+  },
+  "interpretation": "Keep this as a bounded TSVC sensitivity experiment. The MCF screening regression weighs against global adoption; the two-boot N=8 scalar advantage motivates testing whether a one-unit cost change makes GCC choose the faster observed implementation. Neither result certifies the new candidate's performance.",
+  "provenance": {
+    "proposer_model": "gpt-6-sol",
+    "evidence_manifest": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/followup-evidence-manifest.json",
+    "evidence_manifest_sha256": "0f36230ab3558f5d51cbcdc75500b79b1b6e0b41f464d2ca07eb30e6c7c888cb"
+  }
+}

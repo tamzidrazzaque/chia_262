@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t131527z-140593fb",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T13:15:27.917434Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "reduction",
+  "hypothesis": {
+    "claim": "A one-unit increase in Saturn\u2019s existing scalar extraction cost may move the N=8 reduction past its vectorization threshold. This is a bounded numeric sensitivity test, not a new finalization charge.",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/saturn-proposal-20261205t125558z-bbffa95f.json",
+        "revision": "sha256:5c92c926796e839abe22b0569b06354a3e2d8afd6bf65a29a2b0587cc15496ba",
+        "observation": "CHIA proposed an added fixed reduction finalization charge; review found no evidence of a missing N=8 epilogue record.",
+        "uncertainty": "The proposal was not implemented, and its target performance prediction remains untested."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/proposal-review.json",
+        "revision": "sha256:50b954b7e94af40d5863d267b61f220d7444600e7499a624bfc9873a093c2f60",
+        "observation": "The N=8 trace already records vector epilogue and scalar extraction work; the proposed extra fixed charge is unsupported and risks double counting.",
+        "uncertainty": "This is a source/trace rejection, not a target performance evaluation of a new patch."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/reduction-cost-context.json",
+        "revision": "sha256:28085f2abbc3f6f2304fce70ff1cbca962a30d390887937a385f90e5696a7aa1",
+        "observation": "The pinned-GCC reduction context describes body versus epilogue record semantics and the 4/2/VF2 mixed-probe boundary.",
+        "uncertainty": "The mixed-probe aggregate records are not fully attributed; do not transfer its threshold to s31111."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+        "revision": "sha256:96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095",
+        "observation": "The exact N=8 trace reports VF2, body cost3, scalar cost2, prologue4, epilogue4, and vector reduction/extraction records.",
+        "uncertainty": "Compiler costs are abstract; they do not directly predict target cycles."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+        "revision": "sha256:00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+        "observation": "The exploratory N=8 reduction target record contains five within-boot trials for scalar and Saturn roles on the successful worker.",
+        "uncertainty": "Only one worker boot completed; another worker panicked; cycle semantics are not certified and no final performance claim is allowed."
+      }
+    ],
+    "falsification_conditions": [
+      "The N=8 extraction record does not use this coefficient.",
+      "The N=8 profitability threshold remains at or below 8, or the vector path remains selected.",
+      "The held-out longer reduction loses vectorization or existing transfer controls show an unacceptable broader decision change."
+    ],
+    "known_limits": [
+      "The reviewed N=8 trace already charges reduction and extraction work; adding another fixed charge would double count it.",
+      "The target ranking is exploratory: counter semantics are uncertified, trial order was fixed, and a separate guest run panicked.",
+      "The coefficient also applies outside this reduction, so a successful N=8 decision change would not establish a generally suitable value."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Change the existing Saturn target coefficient by one abstract GCC cost unit. Compare the resulting profitability records and assembly with the unchanged model.",
+    "scope": [
+      "Pinned GCC revision and Saturn tune",
+      "Existing vectorizer cost records; no new reduction record"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, ISA, flags, workloads, inputs, and target fixed between baseline and candidate.",
+      "Compare both existing N=8 reduction kernels with their scalar controls.",
+      "Check the held-out s31111 reduction and existing fold-left and non-reduction transfer cost paths for broader effects."
+    ],
+    "parameters": [
+      {
+        "name": "vec_to_scalar",
+        "baseline": 1,
+        "candidate": 2,
+        "justification": "The N=8 loop sits at the reported threshold of 8. One unit is the smallest integer sensitivity test; target cycle ratios do not calibrate GCC cost units."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The N=8 reduction selects its scalar path; the held-out longer reduction retains its vector path.",
+    "cost_records": [
+      "The N=8 extraction record rises by one GCC unit; its body and prologue records stay unchanged.",
+      "No additional epilogue record appears."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The predicted N=8 profitability threshold rises above 8. A target performance improvement remains unproven."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new review rejects the proposed additive finalization cost because the N=8 epilogue is already represented [0, 1]. The pinned source context identifies an existing extraction coefficient [3], and the N=8 trace supplies a reachable threshold [4]. The exploratory target result motivates testing that boundary, while its counter and run limits prevent a performance claim [5].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/saturn-proposal-20261205t125558z-bbffa95f.json\", \"sha256\": \"5c92c926796e839abe22b0569b06354a3e2d8afd6bf65a29a2b0587cc15496ba\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/proposal-review.json\", \"sha256\": \"50b954b7e94af40d5863d267b61f220d7444600e7499a624bfc9873a093c2f60\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/saturn-struct-20261202t112516z-29142f8f.json\", \"sha256\": \"70d4865a5a6c9693895de309051c1f527831aa36e6bfe8ea7c6eb2f6ca8e9023\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/reduction-cost-context.json\", \"sha256\": \"28085f2abbc3f6f2304fce70ff1cbca962a30d390887937a385f90e5696a7aa1\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json\", \"sha256\": \"96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/evidence-manifest.json\", \"manifest_sha256\": \"5ee22a9177befa8722c31da8b07c28584225a06dfe806797cc2c88cdc5f206c2\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

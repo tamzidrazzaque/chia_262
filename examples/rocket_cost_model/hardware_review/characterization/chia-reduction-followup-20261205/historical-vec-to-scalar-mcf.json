@@ -1,0 +1,30 @@
+{
+  "schema": "saturn-historical-numeric-sensitivity-v1",
+  "source": "ADAPTIVE_RUN_RESULTS_2026-11-24.md, MCF table",
+  "source_sha256": "45be42c147125f3adbe75675d56295fa2ceaacc458e6d5abb2450e6ad959473a",
+  "parameter": "vec_to_scalar",
+  "profiles": [
+    {
+      "candidate": "3.3016",
+      "value": 3,
+      "role2_control_cycles": 102852463562,
+      "candidate_cycles": 104682814007,
+      "reduction_percent": -1.780,
+      "status": "historical paired screening; not confirmed"
+    },
+    {
+      "candidate": "3.3017",
+      "value": 2,
+      "role2_control_cycles": 102742201487,
+      "candidate_cycles": 104682814007,
+      "reduction_percent": -1.889,
+      "status": "historical paired screening; not confirmed"
+    }
+  ],
+  "interpretation": "The proposed value 2 is not a new global coefficient candidate: the exact vec_to_scalar=2 profile was previously evaluated on MCF and was 1.889% slower than its paired control in that screening run. This is application evidence, not proof about the N=8 TSVC reduction. Preserve as a cross-workload tradeoff and require a codegen-sensitive, correctness-passing TSVC evaluation before any broader recommendation.",
+  "limits": [
+    "The historical MCF run used a different workload and run campaign.",
+    "The MCF result was below the former 2% confirmation threshold and is not a confirmed winner or regression.",
+    "Cycle-count semantics and independent confirmation do not establish final performance claims."
+  ]
+}

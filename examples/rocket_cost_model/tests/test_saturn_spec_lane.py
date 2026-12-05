@@ -393,8 +393,13 @@ def test_source_status_only_allows_named_runtime_installs():
     validate_source_status(
         '?? deploy/workloads/' + completed_s2102 + '.json\n'
         '?? deploy/workloads/' + completed_s2102 + '/README\n', 'sims/firesim')
+    failed_s112 = 'saturn-generic-c-3ec5ec50fd64a8dfada27e8a'
+    validate_source_status(
+        '?? deploy/workloads/' + failed_s112 + '.json\n'
+        '?? deploy/workloads/' + failed_s112 + '/README\n', 'sims/firesim')
     for status in [' M sim/src/main/scala/Changed.scala\n', '?? sim/new.scala\n',
                    '?? deploy/workloads/unknown.json\n',
+                   '?? deploy/workloads/saturn-generic-c-3ec5ec50fd64a8dfada27e8a-extra.json\n',
                    '?? deploy/workloads/saturn-generic-c-636d7a86c617a96d7fc3044.json\n',
                    '?? deploy/workloads/saturn-generic-c-79643177d82437e7adefa9c5.json\n',
                    '?? deploy/workloads/saturn-spec-' + 'a' * 24 + '.json\n',

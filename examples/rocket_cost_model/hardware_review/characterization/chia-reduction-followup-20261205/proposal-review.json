@@ -1,0 +1,67 @@
+{
+  "claim_review": {
+    "finding": "The available N=8 trace already charges vector epilogue work and scalar extraction. It does not show an unmodeled finalization record. Adding a fixed cost without identifying a distinct omitted operation risks double charging and is not justified by this trace.",
+    "prior_hypothesis_relation": {
+      "difference": "The earlier proposal concerned distinguishing fold-left body recurrence/seed/return records from ordinary epilogue reduction/extraction, with replacement rather than additive costing. The new proposal broadens this into a fixed epilogue charge but does not establish a missing record. It is not a supported refinement of that earlier hypothesis.",
+      "proposal_id": "saturn-struct-20261202t112516z-29142f8f",
+      "proposal_sha256": "70d4865a5a6c9693895de309051c1f527831aa36e6bfe8ea7c6eb2f6ca8e9023"
+    },
+    "proposal_claim": "Add any missing once-per-loop lowered reduction-finalization cost so N=8 may become scalar while s31111 retains vectorization.",
+    "trace_observation": {
+      "emitted_reduction_sequence": [
+        "vredsum.vs",
+        "vmv.x.s"
+      ],
+      "epilogue_cost": 4,
+      "epilogue_records": [
+        "one vector_stmt record",
+        "one vec_to_scalar record"
+      ],
+      "estimated_vf": 2,
+      "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "profitability_threshold": 8,
+      "prologue_cost": 4,
+      "scalar_iteration_cost": 2,
+      "trace_sha256": "d2d50db13f2919f47178bc111f11128c66d340b34ba8c0582767cce5c885b60d",
+      "vector_body_cost": 3
+    }
+  },
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/saturn-proposal-20261205t125558z-bbffa95f.json",
+      "sha256": "5c92c926796e839abe22b0569b06354a3e2d8afd6bf65a29a2b0587cc15496ba"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/reduction-cost-context.json",
+      "sha256": "28085f2abbc3f6f2304fce70ff1cbca962a30d390887937a385f90e5696a7aa1"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-followup-20261202/saturn-struct-20261202t112516z-29142f8f.json",
+      "sha256": "70d4865a5a6c9693895de309051c1f527831aa36e6bfe8ea7c6eb2f6ca8e9023"
+    }
+  ],
+  "next_action": {
+    "anti_double_count_rule": "Any structural reduction representation must replace or refine an existing record when it models the same operation; it must not add a second charge for the already-recorded vector reduction or extraction.",
+    "decision": "Do not implement the fixed finalization charge. Feed this rejection and the exact trace/source evidence into the next CHIA proposal.",
+    "required_question": "If proposing a reduction change, identify a concrete lowering operation absent from the existing body/prologue/epilogue cost records, or target a different cost consumer such as recurrence/setup that has an attributable record and a falsifiable GCC boundary."
+  },
+  "performance_evidence_limits": [
+    "The N=8 scalar/vector target samples are an exploratory microbenchmark result, not a final performance claim or a GCC cost-unit calibration.",
+    "The s31111 vector result is one sample; the measured scalar/vector difference is not a cost-model treatment because the Saturn and stock auto-vectorized ELFs are byte-identical.",
+    "No candidate patch, candidate hardware run, or held-out validation was performed for this proposal."
+  ],
+  "proposal_id": "saturn-proposal-20261205t125558z-bbffa95f",
+  "proposal_sha256": "5c92c926796e839abe22b0569b06354a3e2d8afd6bf65a29a2b0587cc15496ba",
+  "review_status": "rejected-before-implementation; hypothesis not demonstrated",
+  "reviewed_at_utc": "2026-12-05T13:10:00Z",
+  "reviewer": "coordinator, source-and-trace audit",
+  "schema": "saturn-structural-proposal-review-v1"
+}
