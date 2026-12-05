@@ -1,0 +1,114 @@
+{
+  "schema": "saturn-s2102-store-request0-repeated-evidence-v1",
+  "workload": "original portable C TSVC s2102, 256x256 FP32 identity matrix, 25/50/100 sweeps",
+  "exact_binaries": {
+    "parent_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+    "store_request0_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+    "compiler_source_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "stock_relation": "stock Rocket is a hash/provenance-bound byte-identical alias of parent; no separate stock execution is claimed"
+  },
+  "samples": [
+    {
+      "record": "../tsvc-rvv-pilot/s2102-scale-sample001-20261205.json",
+      "record_sha256": "1d7e2dd3f38581ec7cf7384d2dfd299d5af0285eb0584a287cf4b3aa02b505ce",
+      "sample": 1,
+      "worker": "worker1",
+      "order": [
+        "parent",
+        "store-request0"
+      ],
+      "parent_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+      "candidate_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+      "status": "correct-clean-shutdown-counter-scale-pass-exploratory-cycles",
+      "target_cycles": {
+        "parent": [
+          49542939,
+          98596173,
+          196981005
+        ],
+        "store_request0": [
+          9674053,
+          18955939,
+          37822662
+        ]
+      },
+      "scale_gate": "both roles pass",
+      "oracle": "both roles pass all scales; FNV acd96c78c2c8fb25, zero mismatches",
+      "ratio_parent_over_candidate": [
+        5.121218,
+        5.201334,
+        5.208015
+      ],
+      "timing_valid": false
+    },
+    {
+      "record": "s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample001-20261205.json",
+      "record_sha256": "0650c5b1dcaafa0d35bc4ae17d5dc6c7582bb7083ff19dd61e6dcabe15b84de2",
+      "sample": 1,
+      "worker": "worker2",
+      "order": null,
+      "parent_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+      "candidate_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+      "status": "correctness-failed-no-paired-performance-result",
+      "candidate_failure": {
+        "signal": "SIGSEGV",
+        "epc": "0x10430",
+        "fault_address": "0x202000",
+        "point": "100-sweep post-kernel scalar oracle; malformed completion marker; no valid candidate cycle rows"
+      },
+      "parent_only_cycles_not_paired": {
+        "25_sweeps": 49439445,
+        "50_sweeps": 98565072,
+        "100_sweeps": 197023219
+      }
+    },
+    {
+      "record": "s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample002-20261205.json",
+      "record_sha256": "ef5d50289118f8d4e73633b12d697375f33bd8dfb42ee39b292d1252ba398e95",
+      "sample": 2,
+      "worker": "worker1",
+      "order": null,
+      "parent_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+      "candidate_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+      "status": "correct-clean-shutdown-exploratory-cycles",
+      "target_cycles": {
+        "store_request0": [
+          9619309,
+          18959374,
+          38056130
+        ],
+        "parent": [
+          49432737,
+          98615645,
+          196965002
+        ]
+      },
+      "scale_gate": "both roles pass",
+      "oracle": "both roles pass all scales; FNV acd96c78c2c8fb25, zero mismatches",
+      "ratio_parent_over_candidate": [
+        5.13891,
+        5.20142,
+        5.17564
+      ],
+      "timing_valid": false
+    }
+  ],
+  "aggregate": {
+    "successful_exact_pairs": 2,
+    "failed_correctness_runs": 1,
+    "successes_same_worker": "worker1, distinct fresh guest images/boots, opposite role orders",
+    "failure_worker": "worker2; candidate failed during 100-sweep post-kernel scalar oracle after 25/50 checks passed",
+    "success_ratios_parent_over_candidate": [
+      5.121218,
+      5.201334,
+      5.208015,
+      5.13891,
+      5.20142,
+      5.17564
+    ],
+    "target_cycle_semantics_verified": false,
+    "timing_valid": false,
+    "performance_claim_allowed": false,
+    "decision": "Preserve as a large, repeatable exploratory contrast on worker1, counter-scaled and correctness-passing in both role orders. Do not promote the coefficient: candidate correctness failed once on worker2, successful boots are not cross-worker repeats, and counter semantics remain uncertified."
+  }
+}

@@ -35,3 +35,25 @@ single target sample only as context; this exact build still needs a fresh
 matched target measurement if its assembly comparison and contract review
 remain useful. No hardware result is certified, and the coefficient is not
 recommended globally from this one decision boundary.
+
+## Updated exact-pair evidence (2026-12-05)
+
+The exact parent and store-request=0 ELFs were subsequently run in two
+correctness-passing, scale-gated worker-1 boots with reversed role order. The
+parent was run first in sample001 and the candidate first in sample002. In
+both boots, both roles passed full-array checks at 25/50/100 sweeps with zero
+mismatches and FNV-1a `acd96c78c2c8fb25`; their target counters passed the
+1x/2x/4x scaling gate. Parent/candidate cycle ratios were 5.12x/5.20x/5.21x
+in sample001 and 5.14x/5.20x/5.18x in sample002. The same candidate ELF also
+failed its 100-sweep scalar oracle on worker2 in a separate reverse-order
+sample; preserve that failed run as a correctness failure, not as a timing
+sample. These runs establish reproducible exploratory contrast on worker1,
+not certified performance or general correctness.
+
+The parent ELF is the manifest-bound stock-Rocket binary alias under the
+matched build provenance; stock was not dispatched as another role. The
+adapter still reports `hardware_cycle_semantics_verified=false` and
+`timing_valid=false`, so the large cycle contrast is not a performance claim.
+The coefficient remains unpromoted. See
+[`s2102 exact-pair repeat summary`](../../hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json)
+and the individual sample records linked there.

@@ -1,0 +1,39 @@
+{
+  "schema": "saturn-worker-readonly-preflight-snapshot-v1",
+  "collected_at_utc": "2026-12-05T22:58:26Z",
+  "scope": "Two formal read-only preflight checks using the current isolated verifier module. No image, source, reservation, or task changes were made.",
+  "receipt_validity_seconds": 300,
+  "dispatch_authorization": false,
+  "workers": [
+    {
+      "label": "worker1",
+      "checked_at_epoch": 1796511504.7049618,
+      "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+      "worker_id": "i-06397d31ea48ce801",
+      "idle": true,
+      "reservation_held_after_check": false,
+      "accepted_agfi": "agfi-012e92467d7d2149a",
+      "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+      "sdk_revision": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+      "free_bytes": 44171051008
+    },
+    {
+      "label": "worker2",
+      "checked_at_epoch": 1796511506.7341843,
+      "platform_lock_sha256": "cf02c794741cae1d77cfcecc3b5724f4f040023de248e31309591292b0361ad0",
+      "worker_id": "i-004583aa06559da95",
+      "idle": true,
+      "reservation_held_after_check": false,
+      "accepted_agfi": "agfi-012e92467d7d2149a",
+      "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+      "sdk_revision": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+      "free_bytes": 12900966400
+    }
+  ],
+  "notes": [
+    "The checks reported the accepted AGFI, driver, FPGA shell and SDK on both workers.",
+    "These short-lived status receipts expire after 300 seconds and must be refreshed before any task.",
+    "Worker 2 has materially less free disk than worker 1; avoid a duplicate broad FireMarshal sync unless required by a reviewed stage.",
+    "No hardware task was dispatched by this checkpoint."
+  ]
+}

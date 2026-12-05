@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t224548z-844917d6",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T22:45:48.013400Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Test an existing one-time direct-strided entry coefficient of 16 against 0 as a bounded crossover candidate. The new results show why a recurring request cost of 2 is unsuitable for these kernels: it scalarizes all nine, including N32 cases where the parent vector code has lower raw-cycle medians. Entry cost 16 instead changes the decision in the separate 176-byte-stride read-modify-write cases, with repeatable lower raw-cycle medians at N32 and N48. This does not establish a general coefficient.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json",
+        "revision": "sha256:77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4",
+        "observation": "Two independent worker boots reproduce the nine request2/parent raw-cycle ratios to within 0.1 percentage point, with all roles correct and 45 rows each.",
+        "uncertainty": "Cycles remain exploratory because counter semantics are uncertified and this is a small hot-cache kernel family."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-local-screen.json",
+        "revision": "sha256:1a52d232c0faa61ad41c49cea9893c0965ccf5b30eeb0d3a02df21b9abaccd35",
+        "observation": "GCC request-cost 1 to 2 changes direct-strided vector body costs by +16 or +24 units and changes all nine loops from vector to scalar; scalar and vector parents are all correctness-passing in QEMU.",
+        "uncertainty": "The compiler estimate is not a hardware cycle model; the all-scalar decision may over-penalize N32."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json",
+        "revision": "sha256:94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306",
+        "observation": "Entry coefficient screening identifies a one-time charge boundary and preserves recurring request=1; the summary includes distinct codegen outcomes across entry values.",
+        "uncertainty": "A local boundary is not evidence of hardware profitability; verify exact relevant kernels and held-out sizes."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+        "revision": "sha256:213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+        "observation": "Two-worker held-out entry16 results give evidence beyond the request-cost-2 family and identify trip-count-dependent outcomes.",
+        "uncertainty": "Hot-cache workloads and rdcycle limitations remain; inspect per-kernel records and avoid pooling unlike cases."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry-proposal-summary-20261204.json",
+        "revision": "sha256:24b2b47a92a489ff63b075525b1f7b3ec37f537e86e1fdf1208a95be9cfadbe5",
+        "observation": "Prior CHIA proposed a one-time direct-strided entry charge to move the crossover while retaining request=1.",
+        "uncertainty": "The proposal predates sample002; judge it against new independent-boots and held-out evidence."
+      }
+    ],
+    "falsification_conditions": [
+      "With other costs fixed, the candidate fails to reproduce the recorded direct-strided cost and vectorizer decisions.",
+      "On the existing nine-case screen, it scalarizes N32 cases whose parent vector code retains the lower raw-cycle result.",
+      "The apparent 176-byte-stride benefit disappears under reversed cross-role execution order with valid counter semantics."
+    ],
+    "known_limits": [
+      "The target results are exploratory hot-cache microkernel results; rdcycle semantics remain uncertified.",
+      "The entry-cost target comparison used two workers with fixed cross-role order. The direct-store controls stayed near parity.",
+      "No indexed-memory cost or performance conclusion follows from this direct-strided evidence. GCC's estimated vectorization factor is not runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Evaluate coefficient 16 in the existing one-time prologue charge for supported direct-strided loads and stores, retaining the recurring request cost of 1. Check the candidate against the existing nine-case and 176-byte-stride cases, then repeat the latter with reversed role order and validated counter semantics before considering broader use.",
+    "scope": [
+      "Fixed Saturn target and scalable RVV settings",
+      "Supported direct-strided vectorizer cost path"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold the recurring request coefficient at 1, the issue coefficient at 0, and all other cost values fixed.",
+      "Compare matched parent and candidate builds with identical source, flags, inputs, and target; retain scalar and stock builds as references.",
+      "Inspect one-load, two-load, and direct-store cases separately; use raw cycles as the primary target record and require full-output correctness.",
+      "Check an indexed-memory probe independently for unchanged cost records and code generation."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-entry-cost",
+        "baseline": 0,
+        "candidate": 16,
+        "justification": "The existing entry-cost screen reaches distinct GCC decisions; coefficient 16 gives repeatable lower raw-cycle medians for the 176-byte-stride read-modify-write cases at N32 and N48. It is a candidate GCC cost value, not a conversion from target cycles."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "Reproduce scalar code for the recorded 176-byte-stride read-modify-write cases at N24, N32, and N48, versus parent vector code; inspect the existing nine cases for unwanted N32 scalarization. Indexed code generation should remain unchanged.",
+    "cost_records": [
+      "Add 16 GCC cost units once to the prologue for each supported direct-strided load or store statement.",
+      "Leave recurring direct-strided body costs and indexed-memory cost records unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Raise direct-strided profitability thresholds through a one-time charge. The recorded 176-byte-stride decisions should recur; decisions across the nine-case family remain a falsification check."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "Two boots reproduce the request-cost-2 versus parent ratios closely, but its all-scalar GCC decision conflicts with the N32 target ordering [0, 1]. The entry-cost screen identifies a reachable one-time decision boundary [2]. In the separate two-worker result, entry cost 16 scalarizes the 176-byte-stride read-modify-write cases and has lower raw-cycle medians than the parent at N32 and N48, while cost 8 retains vector code there and is slower [3]. This narrows the earlier structural entry-charge proposal to a numeric candidate; uncertified counter semantics, fixed role order, and workload scope keep the performance direction unknown [3, 4].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json\", \"sha256\": \"77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-local-screen.json\", \"sha256\": \"1a52d232c0faa61ad41c49cea9893c0965ccf5b30eeb0d3a02df21b9abaccd35\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json\", \"sha256\": \"94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json\", \"sha256\": \"213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry-proposal-summary-20261204.json\", \"sha256\": \"24b2b47a92a489ff63b075525b1f7b3ec37f537e86e1fdf1208a95be9cfadbe5\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-chia-input-manifest-20261205.json\", \"manifest_sha256\": \"57ea5d33d577fccd36c84ad058d86bb1a43670f895b0815fab2e219671a57556\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

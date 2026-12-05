@@ -1,0 +1,40 @@
+{
+  "evidence": [
+    {
+      "kind": "hardware-result",
+      "observation": "Two independent worker boots reproduce the nine request2/parent raw-cycle ratios to within 0.1 percentage point, with all roles correct and 45 rows each.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json",
+      "sha256": "77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4",
+      "uncertainty": "Cycles remain exploratory because counter semantics are uncertified and this is a small hot-cache kernel family."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "GCC request-cost 1 to 2 changes direct-strided vector body costs by +16 or +24 units and changes all nine loops from vector to scalar; scalar and vector parents are all correctness-passing in QEMU.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-local-screen.json",
+      "sha256": "1a52d232c0faa61ad41c49cea9893c0965ccf5b30eeb0d3a02df21b9abaccd35",
+      "uncertainty": "The compiler estimate is not a hardware cycle model; the all-scalar decision may over-penalize N32."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Entry coefficient screening identifies a one-time charge boundary and preserves recurring request=1; the summary includes distinct codegen outcomes across entry values.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json",
+      "sha256": "94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306",
+      "uncertainty": "A local boundary is not evidence of hardware profitability; verify exact relevant kernels and held-out sizes."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Two-worker held-out entry16 results give evidence beyond the request-cost-2 family and identify trip-count-dependent outcomes.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+      "sha256": "213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+      "uncertainty": "Hot-cache workloads and rdcycle limitations remain; inspect per-kernel records and avoid pooling unlike cases."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Prior CHIA proposed a one-time direct-strided entry charge to move the crossover while retaining request=1.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry-proposal-summary-20261204.json",
+      "sha256": "24b2b47a92a489ff63b075525b1f7b3ec37f537e86e1fdf1208a95be9cfadbe5",
+      "uncertainty": "The proposal predates sample002; judge it against new independent-boots and held-out evidence."
+    }
+  ],
+  "schema_version": 1
+}

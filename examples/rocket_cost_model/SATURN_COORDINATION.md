@@ -6081,3 +6081,172 @@ guard or substitute artifacts.
   continue independent TSVC and cost-model work; the s2102 coefficient remains
   unpromoted pending repeatable correctness and held-out evidence.
 
+
+
+### Checkpoint: s2102 candidate-first sample002 passes correctness (2026-12-05)
+
+- The exact parent/store-request0 pair was run on worker 1 in candidate-first
+  order on a fresh stage/image. No accepted FPGA, driver, bootbinary, base
+  rootfs, compiler, or trigger artifact was rebuilt. Both roles completed the
+  25/50/100-sweep full-array oracle with zero mismatches and identical
+  FNV-1a `acd96c78c2c8fb25`; both passed the 1x/2x/4x cycle-scale gate and
+  exited cleanly. Worker-1 postflight passed idle with the accepted AGFI.
+- Reported target cycles were store-request0 `9,619,309 / 18,959,374 /
+  38,056,130` and parent `49,432,737 / 98,615,645 / 196,965,002` for 25/50/100
+  sweeps. Ratios are consistent within this boot (parent/store-request0
+  `5.139x / 5.201x / 5.176x`), but the adapter still marks cycle semantics
+  unverified, `timing_valid=false`, and performance claims disallowed. These are
+  exploratory workload-counter observations only.
+- This exact candidate previously failed its 100-sweep post-kernel scalar
+  oracle on worker 2 (sample001), but now passed candidate-first on worker 1.
+  Candidate-first ordering does not consistently reproduce the failure. Worker,
+  rootfs/image, address layout, and intermittent effects remain confounded;
+  no cause is established. The failure stays preserved and prevents promoting
+  store-request0 as a general coefficient. The parent is the matched
+  stock-binary alias; no separate stock execution is claimed.
+- Sanitized record: [`s2102-scale-reverse-sample002-20261205.json`](hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample002-20261205.json). Private evidence archive SHA-256
+  `169b7f54faf5802be127bcea531d2d4876d2545527609c370d35c29356673c8b`; raw
+  UART SHA-256 `d35858b9323f8848ecdb52cde45a9418ddfa54e02fe4788a5b782734cca2937d`.
+- Next: give this result and the prior failure to CHIA for a substantive,
+  falsifiable next cost-model proposal; do not merely repeat the same two-role
+  comparison. In parallel, continue local TSVC candidate screening and resolve
+  worker 2's source-status admission mismatch read-only.
+
+### Checkpoint: CHIA revises s2102 hypothesis; worker status refreshed by direct probe (2026-12-05)
+
+- CHIA received a hash-bound packet with both worker1 successes, the worker2
+  sample001 correctness failure, the shared-demand algebra, and its prior
+  correctness-only recommendation. It shifted from an order-trigger hypothesis
+  to a scoped exact-zero-savings tie proposal. Proposal
+  [`saturn-proposal-20261205t215417z-a3477b92.json`](hardware_review/characterization/s2102-reverse-chia-followup-20261205/saturn-proposal-20261205t215417z-a3477b92.json)
+  and review are preserved in the same directory. The source code confirms the
+  zero-savings rejection at `tree-vect-loop.cc:5109-5124`; however, equality is
+  not evidence that vectorization is faster, and the only striking cycle data
+  remain uncertified. Defer implementation and target testing pending a
+  multi-kernel exact-tie screen, precise loop classification, correctness, and
+  counter-boundary validation.
+- Worker1 and worker2 were both directly inspected at 21:57 UTC: no FireSim
+  screen session, both disks available, worker1 idle with 44.17 GB free and
+  worker2 idle with 15.09 GB free. The most recent formal worker2 preflight
+  receipt is expired, so neither live SSH check is new dispatch admission.
+  Worker2 still needs a fresh formal source-bound preflight before use.
+- The completed sample002 install introduced exactly one descriptor/README
+  pair in worker1's pinned FireSim source root, ID
+  `saturn-generic-c-eab6dae9d944f343c6645690`. Added only that exact consumed
+  ID to generic source-status retention and a nearby-ID rejection test; this
+  authorizes source audit only, not stage reuse.
+- A subagent read-only TSVC matrix review was attempted but its code-mode host
+  is still unavailable; no worktree or hardware changes resulted. Continue
+  local screening in the primary session and use only focused agents if the
+  execution host returns.
+
+### Checkpoint: direct-strided request-cost sensitivity reproduced across boots (2026-12-05)
+
+- The fixed `direct-strided-generalization-v1` bundle completed once on worker 2
+  (sample 002), using the exact same four ELF hashes, manifest, inputs, nine
+  kernels, per-kernel five-trial protocol, and accepted Saturn platform as
+  worker 1 sample 001. Strict local `validate_execution` passed: all four roles
+  produced 45 ordered rows, all correctness prefixes and role/oracle checks
+  passed, the target probe matched, UART showed clean shutdown, and the worker
+  postflight was idle. No compiler, base, trigger, bootbinary, driver, or FPGA
+  image was rebuilt. The new rootfs SHA-256 is
+  `33d00384ddfaac7f90556fe109253b71f43abc08fe7eb2bc88c50852879b8a71`; image
+  ID is `6bf9d97d673056d06b83cc77a50fbb685df73e1a0cd7199e58742c5778d2849f`;
+  manager task ID is `66UFFZ5ZGJS6SW31`.
+- This second independent boot reproduced all nine request2/parent median raw
+  cycles-per-call ratios to within 0.1 percentage point of sample 001. Request2
+  compiles all nine tested kernels to scalar code while stock and parent
+  vectorize all nine. At N=8, request2/scalar code is about 0.33–0.41x the
+  parent cycles; at N=16 it is about 0.35–0.41x. At N=32 it is 1.17–1.19x
+  for the one-load kernels and 1.44x for the two-load kernel. Thus the
+  coefficient change exposes a real, trip-count-dependent vectorization
+  boundary: its short-trip scalar decisions win in these samples, while the
+  longer-trip vector parent wins. This is more useful than a blanket
+  “vectorization is better” conclusion, but it remains a hot-cache synthetic
+  family and does not justify a global request coefficient.
+- Timing remains exploratory: the protocol has no 1x/2x/4x scale gate and the
+  project's cycle-counter ordering/semantics audit remains open. Raw cycles are
+  primary; control subtraction is reported only diagnostically. Do not claim
+  certified performance or application speedup. Preserve all 180 result rows
+  and UART/manager receipts in private archive
+  `/scratch/trazzaque/Corey/direct-strided-generalization-v1-worker2-sample002-20261205/evidence.checked.tar.gz`
+  (SHA-256 `e76eac96ea8078c2637656ce8fca24faea050cf03c96740afd0fc7d3f45e767a`);
+  UART SHA-256 is `e61c2646c69bf0317420846dbe83ba1e1e532eebaa93a9b71034ef8802d77329`.
+  Sanitized per-trial rows and both-boot comparisons are in
+  [`direct-strided-generalization-v1-worker2-sample002-20261205.json`](hardware_review/characterization/direct-strided-generalization-v1-worker2-sample002-20261205.json).
+- A fresh manager preflight attempt using its older canonical verifier stopped
+  at source-status validation: the shared FireSim checkout contains multiple
+  exact generated descriptor/README pairs, including the newly completed
+  sample, that are not all represented in that verifier snapshot. Passing only
+  the current exact stage ID did not resolve the stale snapshot. No source,
+  worker, image, or task state was changed by these attempts. Do not widen its
+  allowlist or reuse the consumed stage. Any next dispatch must first use the
+  reviewed isolated verifier built from the current canonical source and admit
+  only individually identity-bound generated descriptor IDs; then obtain fresh
+  per-worker preflights. The latest successful postflight for worker 2 was at
+  22:32 UTC, idle with the accepted AGFI/driver and 12.90 GB free; worker 1 was
+  not freshly admitted in this check.
+- CHIA follow-up should receive this repeated boundary plus the exact GCC
+  trace (`request cost 1 -> 2` adds 16 or 24 body units and changes all nine
+  decisions from vector to scalar). Require a substantive proposal that
+  explains the N=32 regression and preserves separate load/store request
+  semantics and negative controls; reject global tuning from this one family.
+  Next experiments should test held-out trip counts/strides and at least one
+  distinct memory mechanism, with a counter-scale/completion gate before
+  performance interpretation. Keep kernel-panic/TraceRV work parallel.
+
+
+### Checkpoint: s2102 repeated pair and live preflight (2026-12-05)
+
+- Reconciled the exact store-request0/parent pair across three executions:
+  worker1 parent-first sample001 and candidate-first sample002 both passed
+  full-array oracles at 25/50/100 sweeps and the 1x/2x/4x cycle-scale gate;
+  worker2 sample001 failed the candidate's 100-sweep post-kernel scalar
+  oracle. The two successful ratios are 5.12x/5.20x/5.21x and
+  5.14x/5.20x/5.18x. All runs bind the same parent/candidate ELF hashes.
+  Parent is the manifest-bound stock-Rocket alias, not a separately run stock
+  role. Cycle semantics remain unverified, `timing_valid=false`, and the
+  worker2 correctness failure remains unresolved. This is exploratory
+  evidence, not a promoted cost or performance claim.
+- Added the machine-readable rollup
+  [`s2102-store-request0-two-boot-summary-20261205.json`](hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json),
+  corrected the candidate limitations, and appended the current status to the
+  technical plan. Private archives and UART remain on scratch, bound by the
+  per-sample hashes.
+- Reviewed CHIA's latest exact-zero-savings proposal at
+  [`proposal-review-sample002.md`](hardware_review/characterization/s2102-reverse-chia-followup-20261205/proposal-review-sample002.md).
+  The equality test is reachable (`1*8-8=0`), but equal predicted body cost
+  does not predict a runtime winner, and the proposed single-store scope still
+  needs a compiler-reachable classifier and control screen. Defer code changes
+  until direct-store ties/non-ties, strided-load, indexed, and ordinary
+  controls establish narrow reach and correctness.
+- The separate direct-strided request=2 screen reproduced its nine
+  request2/parent boundaries across two boots/workers within 0.1 percentage
+  point: scalar wins in the recorded samples at N8/N16, vector parent at N32.
+  Keep this as mechanism-specific exploratory evidence; it does not justify a
+  global request multiplier. CHIA's entry=16 suggestion is a follow-up to an
+  already measured stride-176 N24/32/48 candidate, not a new discovery.
+- Preserved CHIA's latest numeric entry=16 proposal and a source/evidence
+  review at
+  [`chia-direct-strided-entry-feedback-review-20261205.md`](hardware_review/characterization/chia-direct-strided-entry-feedback-review-20261205.md).
+  The proposal reflects the new two-boot request evidence, but entry=16 was
+  already evaluated on two workers in a fixed role order. Its useful next
+  experiment is an exact-ELF reversed-order repeat only after the counter
+  boundary audit; no GCC rebuild or coefficient change is justified yet.
+- Fresh read-only preflights at 22:58 UTC passed both worker locks with no
+  reservation held: worker1 idle with 44.17 GB free; worker2 idle with 12.90 GB
+  free. Both reported the accepted AGFI, driver and SDK. Their 300-second
+  receipts are for status only and expire; any later dispatch needs fresh
+  admission. The sanitized receipt snapshot is
+  [`worker-readonly-preflight-20261205t2258z.json`](hardware_review/characterization/worker-readonly-preflight-20261205t2258z.json).
+- No hardware task was launched in this checkpoint. The old verifier CLI
+  attempt failed before preflight due to an unrelated module import; direct
+  invocation of the current isolated `platform.preflight()` then passed both
+  workers. Keep that focused call for read-only status, but retain normal
+  identity-bound stage and dispatch guards.
+- Next: locally screen CHIA's tie rule against saved whole-TU and portable
+  kernel decision traces, recording exact eligible ties and controls; do not
+  infer general reach from s2102 alone. Then choose a distinct bounded
+  correctness-ready candidate whose code differs under an evidence-backed
+  model. Keep the cycle-semantics review active and continue hardware-backed
+  CHIA work without waiting for the independent panic/TraceRV track.

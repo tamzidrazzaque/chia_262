@@ -74,6 +74,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Completed direct-strided generalization worker1 sample 001; retain only
     # its descriptor/README for strict pinned-source checks, never reuse it.
     "saturn-generic-c-c9cdea5aa0e9b320e3a07e25",
+    # Completed direct-strided generalization worker2 sample 002 with all four
+    # roles correct and clean shutdown; source-status retention only. This
+    # consumed descriptor must not authorize stage reuse or another run.
+    "saturn-generic-c-6bf9d97d673056d06b83cc77",
     # Completed s114 explicit-sequence isolation worker2 sample 001; its
     # correctness-only result is preserved, but the stage is consumed.
     "saturn-generic-c-8329f51c622dea98d1a7a85a",
@@ -192,6 +196,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # only its exact descriptor/README for source-status checks; its stage is
     # consumed and must never be reused or retried.
     "saturn-generic-c-f3f12c1f9e0628989e2b7723",
+    # s2102 reverse-order worker1 sample002 completed candidate-first and
+    # parent execution with full-array checks and clean shutdown. Retain only
+    # its exact descriptor/README for source-status checks; the stage is
+    # consumed and must not be reused or retried.
+    "saturn-generic-c-eab6dae9d944f343c6645690",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

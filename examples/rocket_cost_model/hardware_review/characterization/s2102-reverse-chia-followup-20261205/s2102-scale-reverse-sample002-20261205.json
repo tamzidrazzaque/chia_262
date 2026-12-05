@@ -1,0 +1,84 @@
+{
+  "schema": "saturn-generic-c-s2102-scale-hardware-result-v1",
+  "workload_id": "tsvc-original-s2102-scale-reverse-v1",
+  "sample": 2,
+  "status": "correct-clean-shutdown-exploratory-cycles",
+  "hardware": {
+    "target": "Rocket + Saturn",
+    "agfi": "agfi-012e92467d7d2149a",
+    "worker_label": "worker1",
+    "worker_id": "i-06397d31ea48ce801",
+    "image_id": "eab6dae9d944f343c664569038a270f73e8c8f791974b4521ac388e61db9d8e3",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "platform_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "provenance": {
+    "stage_plan_sha256": "fb0140d96c61c4e1a3cd924c60690976bfc4bb8459f242022c39cde8ab0ff01a",
+    "image_receipt_sha256": "c4f9833ccd0c9435f92d9e8c874aeb7cc7d869589596c853ed0e7bbeae814460",
+    "manifest_sha256": "4bccd870ce27429594629a3f4043d93122f8aaf5659462a5749a0010ad32e87e",
+    "parent_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+    "store_request0_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+    "compiler_source_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "execution_order": ["store-request0", "parent"],
+    "stock_rocket_binary_alias": "parent"
+  },
+  "execution": {
+    "manager_task_id": "7XS5KV1WB51NU23H",
+    "manager_task_returncode": 0,
+    "guest_job_status": 0,
+    "guest_collection_status": 0,
+    "fire_simulation_reported_pass": true,
+    "guest_shutdown": "clean Linux poweroff",
+    "guest_progress": "Both roles reached kernel start/complete and oracle-pass markers for 25, 50, and 100 sweeps; batch main-complete marker observed.",
+    "postflight": {
+      "worker_idle": true,
+      "active_task": null,
+      "agfi_matches": true,
+      "receipt_sha256": "688e28a6b659b6f5ba825610efcfb20ec718f54f47449ff27cc9146620077d45",
+      "free_bytes": 44171149312
+    }
+  },
+  "roles": {
+    "store-request0": {
+      "exit_status": 0,
+      "correctness": "full-array oracle passed at all sweep counts; zero mismatches; FNV-1a matched",
+      "target_cycles": {"25_sweeps": 9619309, "50_sweeps": 18959374, "100_sweeps": 38056130},
+      "counter_scale_ratios": {"50_over_25": 1.97097, "100_over_50": 2.00725, "100_over_25": 3.95622},
+      "counter_scale_gate": "pass"
+    },
+    "parent": {
+      "exit_status": 0,
+      "correctness": "full-array oracle passed at all sweep counts; zero mismatches; FNV-1a matched",
+      "target_cycles": {"25_sweeps": 49432737, "50_sweeps": 98615645, "100_sweeps": 196965002},
+      "counter_scale_ratios": {"50_over_25": 1.99495, "100_over_50": 1.99730, "100_over_25": 3.98451},
+      "counter_scale_gate": "pass"
+    }
+  },
+  "comparison": {
+    "parent_over_store_request0_cycle_ratio": {"25_sweeps": 5.13891, "50_sweeps": 5.20142, "100_sweeps": 5.17564},
+    "store_request0_reported_cycle_reduction_percent": {"25_sweeps": 80.54, "50_sweeps": 80.77, "100_sweeps": 80.68},
+    "valid_paired_performance_claim": false,
+    "reason": "The run passes correctness and scale gates, but the adapter marks target-cycle semantics unverified and timing_valid=false. This remains exploratory workload-counter evidence, not a performance claim."
+  },
+  "interpretation": {
+    "whole_boot_target_cycles": 4498692662,
+    "whole_boot_cycles_are_workload_timing": false,
+    "relation_to_prior_failure": "The same store-request0 ELF failed its 100-sweep scalar verification on worker2 in sample001, but passed all three scales here on worker1 when run first. Candidate-first ordering alone does not consistently reproduce the failure. Worker, image/rootfs, process layout, and intermittent effects remain confounded; no cause is established.",
+    "coefficient_decision": "Do not promote store-request0 or infer a global store-request coefficient from this result. The earlier correctness failure remains part of the evidence.",
+    "limitations": [
+      "Only one additional successful boot; no independent repeat of sample002.",
+      "Workers used different workload rootfs images; this is not a matched cross-worker image comparison.",
+      "Cycle-scale gates establish approximate scaling only, not complete counter-boundary or timing semantics.",
+      "Parent is the byte-identical matched Saturn parent and original-stock alias under this provenance; no separate stock run is claimed."
+    ]
+  },
+  "private_evidence": {
+    "archive": "scratch:s2102-candidate-first-worker1-sample002-20261205/complete-evidence.tar.gz",
+    "archive_sha256": "169b7f54faf5802be127bcea531d2d4876d2545527609c370d35c29356673c8b",
+    "raw_uart_sha256": "d35858b9323f8848ecdb52cde45a9418ddfa54e02fe4788a5b782734cca2937d",
+    "manager_run_log_sha256": "883311a215c90923aea110d5077b8eb26609c947d49dce56d5ae3e886e6a31d0",
+    "adapter_validation": "correct-clean-shutdown; hardware_cycle_semantics_verified=false; timing_valid=false; performance_claim_allowed=false"
+  }
+}

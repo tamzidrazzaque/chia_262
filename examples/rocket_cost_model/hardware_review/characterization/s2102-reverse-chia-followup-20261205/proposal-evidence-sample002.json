@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample001-20261205.json",
+      "sha256": "0650c5b1dcaafa0d35bc4ae17d5dc6c7582bb7083ff19dd61e6dcabe15b84de2",
+      "kind": "hardware-result",
+      "observation": "The exact candidate failed its 100-sweep scalar verification on worker 2 after 25/50 passed; no candidate cycles are valid.",
+      "uncertainty": "Fault cause remains unisolated; worker and rootfs differed."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/prior-sample-success-summary.json",
+      "sha256": "1aec6ef52ec06f089266d9c790228cf4ca4a1e5e14a9e5dc1ed5732079e76124",
+      "kind": "hardware-result",
+      "observation": "An earlier worker-1 execution of the same candidate and parent ELFs passed full-array checks with a large cycle contrast.",
+      "uncertainty": "Single exploratory boot; no scale gate or certified timing semantics."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample002-20261205.json",
+      "sha256": "ef5d50289118f8d4e73633b12d697375f33bd8dfb42ee39b292d1252ba398e95",
+      "kind": "hardware-result",
+      "observation": "Candidate-first worker-1 run passes all three full-array oracles and 1x/2x/4x counter scaling for exact same ELF identities.",
+      "uncertainty": "One additional boot; timing_valid=false; not a performance claim; rootfs differs."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+      "sha256": "4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+      "kind": "cost-model",
+      "observation": "Current GCC profitability arithmetic is scalar-cost*VF minus vector body; equal per-element request demand cancels and leaves parent savings at equality.",
+      "uncertainty": "Equal request counts do not mean equal latency, issue cost, grouping, or throughput."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/saturn-proposal-20261205t212132z-3859bb58.json",
+      "sha256": "d849859091092a5f9459ad16d22a8ac32b8a1573245b41acdb7e1b6b716eabb2",
+      "kind": "prior-proposal",
+      "observation": "Prior CHIA recommendation was a correctness-only candidate-first discriminator, now executed successfully on worker 1.",
+      "uncertainty": "This resolves one execution cell only; it does not isolate worker, rootfs, or transient fault causes."
+    }
+  ]
+}

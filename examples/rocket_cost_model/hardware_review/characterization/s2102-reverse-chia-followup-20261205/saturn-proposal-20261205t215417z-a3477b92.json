@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t215417z-a3477b92",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T21:54:17.344749Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "For the fixed Saturn tune, test whether an exact profitability tie should select a loop whose vector body contains one direct-strided store. The s2102 parent is rejected at scalar cost \u00d7 assumed VF = vector body cost = 8; selecting at equality changes a reachable decision without assigning a new memory cost [3].",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample001-20261205.json",
+        "revision": "sha256:0650c5b1dcaafa0d35bc4ae17d5dc6c7582bb7083ff19dd61e6dcabe15b84de2",
+        "observation": "The exact candidate failed its 100-sweep scalar verification on worker 2 after 25/50 passed; no candidate cycles are valid.",
+        "uncertainty": "Fault cause remains unisolated; worker and rootfs differed."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/prior-sample-success-summary.json",
+        "revision": "sha256:1aec6ef52ec06f089266d9c790228cf4ca4a1e5e14a9e5dc1ed5732079e76124",
+        "observation": "An earlier worker-1 execution of the same candidate and parent ELFs passed full-array checks with a large cycle contrast.",
+        "uncertainty": "Single exploratory boot; no scale gate or certified timing semantics."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample002-20261205.json",
+        "revision": "sha256:ef5d50289118f8d4e73633b12d697375f33bd8dfb42ee39b292d1252ba398e95",
+        "observation": "Candidate-first worker-1 run passes all three full-array oracles and 1x/2x/4x counter scaling for exact same ELF identities.",
+        "uncertainty": "One additional boot; timing_valid=false; not a performance claim; rootfs differs."
+      },
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+        "revision": "sha256:4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+        "observation": "Current GCC profitability arithmetic is scalar-cost*VF minus vector body; equal per-element request demand cancels and leaves parent savings at equality.",
+        "uncertainty": "Equal request counts do not mean equal latency, issue cost, grouping, or throughput."
+      }
+    ],
+    "falsification_conditions": [
+      "The tie rule does not select the s2102 vector loop under the pinned compiler controls.",
+      "The rule changes a direct-strided load, indexed-memory loop, or a loop without an exact tie.",
+      "The selected vector loop fails the full-array oracle under a matched execution setup."
+    ],
+    "known_limits": [
+      "The exact candidate ELF failed its 100-sweep verification on worker 2; the initiating cause is unknown [0].",
+      "Two worker-1 executions passed, including the new candidate-first run, so candidate-first order alone does not consistently trigger the failure. Worker, rootfs, and intermittent effects remain confounded [1,2].",
+      "The reported cycle contrast is exploratory: counter timing semantics are unverified, and target cycles cannot set GCC cost units [1,2].",
+      "Equal request counts do not establish equal service cost [3]."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "In the Saturn profitability consumer, allow selection at an exact zero-savings tie when the vector body contains one supported direct-strided store. Keep all statement cost records unchanged.",
+    "scope": [
+      "Fixed Saturn GCC revision and tune",
+      "Exact-tie loops with one supported direct-strided vector store"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "A disabled setting must reproduce the parent costs, decision, and executable.",
+      "Compare the same s2102 source, inputs, flags, and target with the tie rule enabled.",
+      "Check direct-strided loads and indexed-memory loops independently for unchanged decisions.",
+      "Require full-array correctness before interpreting any target timing."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The s2102 tie selects a direct-strided vector-store loop where the parent selects scalar code; control loops remain unchanged.",
+    "cost_records": [
+      "Scalar iteration cost remains 1; vector body cost remains 8 at assumed VF 8 [3]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Select the qualifying s2102 loop at equality; leave decisions outside the scoped tie unchanged."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new worker-1 candidate-first pass resolves the prior order-only test while leaving the worker-2 correctness failure unexplained [0,2]. The audited equality identifies a narrower, falsifiable decision change than setting direct-strided store request cost to zero: it changes a reachable consumer and makes no claim that vector requests are free [3].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample001-20261205.json\", \"sha256\": \"0650c5b1dcaafa0d35bc4ae17d5dc6c7582bb7083ff19dd61e6dcabe15b84de2\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/prior-sample-success-summary.json\", \"sha256\": \"1aec6ef52ec06f089266d9c790228cf4ca4a1e5e14a9e5dc1ed5732079e76124\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/s2102-scale-reverse-sample002-20261205.json\", \"sha256\": \"ef5d50289118f8d4e73633b12d697375f33bd8dfb42ee39b292d1252ba398e95\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json\", \"sha256\": \"4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/saturn-proposal-20261205t212132z-3859bb58.json\", \"sha256\": \"d849859091092a5f9459ad16d22a8ac32b8a1573245b41acdb7e1b6b716eabb2\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/proposal-evidence-sample002.json\", \"manifest_sha256\": \"375ec7e48781fda824850430ef9522c06a0d0a375c5c61f913250791a9ae3c6b\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

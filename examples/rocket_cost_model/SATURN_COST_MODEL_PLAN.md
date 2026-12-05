@@ -1583,3 +1583,42 @@ justified, with double-count protection and direct-strided-load/indexed
 negative controls. Do not implement or promote the new term until this audit
 passes; continue held-out trip-count/stride and multi-kernel portable TSVC
 evaluation in parallel.
+
+### s2102 repeated-pair and CHIA tie proposal update (2026-12-05)
+
+The exact parent/store-request0 ELF pair completed two fresh, scale-gated,
+correctness-passing worker-1 boots in opposite role orders. Both roles passed
+the full-array oracle at 25/50/100 sweeps with FNV-1a
+`acd96c78c2c8fb25`, and both passed the 1x/2x/4x cycle-scaling gate. The
+parent/candidate ratios were 5.12x/5.20x/5.21x in the parent-first sample and
+5.14x/5.20x/5.18x in the candidate-first sample. The same candidate ELF also
+failed the final scalar oracle in a worker-2 run. Since both successes are on
+worker 1 and the worker-2 failure is unresolved, correctness is not yet
+reproducible across all observed environments. The cycle adapter still marks
+semantics unverified and `timing_valid=false`; retain these as exploratory
+counter observations, not performance claims. Stock Rocket is a
+provenance-bound byte-identical parent alias, not a separately executed role.
+The full identities and outcomes are in the
+[`s2102 repeated-pair summary`](hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json).
+
+In response, CHIA proposed an exact-zero-savings tie exception for one
+direct-strided-store case rather than deleting store request cost. GCC source
+confirms the current `<= 0` rejection is reachable at s2102's
+`1*8 - 8 = 0` boundary. This is a valid decision-boundary hypothesis, but a
+tie only says the current model predicts equal body cost; it does not show
+vector code is faster. The candidate predicate and codegen reach must be
+screened across direct-store ties, non-ties, loads, indexed memory, and
+ordinary controls before implementing. Keep the proposal deferred until
+that local screen and the cycle-semantics/correctness gates are addressed.
+
+Separately, the direct-strided request=2 versus parent comparison has been
+reproduced for nine hot-memory kernel cases across two workers/boots. It
+scalarizes all nine: it is faster in the recorded samples at N=8/16 but slower
+at N=32, with request2/parent median ratios reproduced within 0.1 percentage
+point. This reinforces the trip-count-dependent boundary and rejects global
+request=2. The associated CHIA entry=16 proposal is not a new candidate: that
+coefficient has already been evaluated on stride-176 N=24/32/48 and direct
+store controls. Treat any follow-up as reversed-order/reproducibility work,
+not as another independent coefficient discovery. See the machine-readable
+two-boot summary in `hardware_review/characterization/` and the existing
+`direct-strided-entry16-two-worker-results-20261204.json`.

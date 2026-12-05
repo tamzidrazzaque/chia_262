@@ -13,7 +13,7 @@
     "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7"
   },
   "rationale": "CHIA follow-up discovered that GCC already emits distinct vector_strided_request_load and vector_strided_request_store records, but the Saturn target maps both to one direct-strided request parameter. This candidate gives the store record an independent parameter while preserving the old shared value as the default for parent parity.",
-  "hardware_hypothesis": "A narrow direct-strided store-request sensitivity changes profitability for s2102: request=0 selected a correct vsse32.v path. One exact parent/candidate target pilot reported a large cycle contrast, but lacked a scale gate, reverse order, and independent-boot replication. It is exploratory feedback, not grounds for a performance claim or a claim that store requests are universally cheaper.",
+  "hardware_hypothesis": "Two exact parent/store-request0 worker-1 boots, with opposite role order, passed full-array correctness and 1x/2x/4x counter-scaling gates and reported a consistent 5.12x-5.21x cycle ratio. However, the same candidate failed a 100-sweep scalar oracle on worker2 in another sample, and the adapter still marks cycle semantics unverified/timing invalid. This is exploratory evidence with an unresolved correctness failure, not a performance claim or globally valid store-cost hypothesis.",
   "cost_semantics": {
     "existing_load_parameter": {
       "name": "riscv-saturn-direct-strided-request-cost",
@@ -57,7 +57,7 @@
     "compiler_build": "passed in isolated scratch build; xgcc bd095a366498d505322bb8adddc4a984f5936476961c557b4452746edda35683; cc1 145f1cec5b272789134bdd9d1f203a350694d168ecc4c178dc9dbd2f1dca1fa5",
     "compiler_decision_trace": "passed: parent vector attempt body cost 9 at estimated VF 8 is rejected; store-request=0 lowers that candidate to body cost 1 and GCC selects VLA direct-strided store",
     "qemu_correctness": "passed for scalar, parent, shared-request0 control, and store-request0; full 256x256 oracle FNV acd96c78c2c8fb25 with zero mismatches; QEMU cycles discarded",
-    "hardware": "one correctness-passing exploratory target pair completed; sanitized details in hardware_review/tsvc-rvv-pilot/s2102-store-request-split-pilot-20261205.json; not performance-qualified"
+    "hardware": "Two opposite-order worker-1 scale-gated exploratory pairs passed correctness; one worker-2 run failed candidate correctness at the final sweep. Cycle semantics remain unverified and timing_valid=false. See hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json."
   },
   "local_evidence": {
     "source_kernel_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
@@ -102,9 +102,11 @@
     "private_raw_evidence": "Preserved under scratch in the saturn-store-request-split-v1-build-20261205 artifact directory; raw outputs are not committed."
   },
   "limitations": [
-    "The exact matched s2102 target pair is one parent-first sample and exploratory only; counter scale and independent-boot/order validation remain outstanding.",
-    "Recent TSVC v2 manager attempts panicked before benchmark entry; they provide no performance result.",
-    "A store-only coefficient has not yet been shown to generalize across store widths, strides, or trip counts.",
+    "The same candidate ELF has one preserved worker-2 100-sweep correctness failure, despite two worker-1 passes; the cause is unresolved.",
+    "The two successful opposite-order samples are both worker 1 and do not establish cross-worker reproducibility.",
+    "Counter scaling passed but rdcycle boundary/semantics remain uncertified; no performance claim is allowed.",
+    "Parent is the byte-identical matched Saturn parent and original-stock alias under this provenance; stock was not independently dispatched.",
+    "A store-only coefficient has not been shown to generalize across store widths, strides, trip counts, working sets, or mixed load/store patterns.",
     "GCC cost units are not hardware cycles; no cycle-to-cost conversion is claimed."
   ]
 }
