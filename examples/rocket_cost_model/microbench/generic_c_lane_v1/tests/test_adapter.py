@@ -963,7 +963,7 @@ class GenericCLaneTests(unittest.TestCase):
         second = runner.index("SATURN_ROLE_BEGIN|parent|")
         self.assertLess(first, second)
 
-    def test_original_portable_runner_relays_progress_stderr_before_role_end(self):
+    def test_original_portable_runner_relays_progress_stderr_after_execution(self):
         identity = {
             "workload_id": "tsvc-original-s2102-store-split-v1",
             "sample": 1,
@@ -972,8 +972,14 @@ class GenericCLaneTests(unittest.TestCase):
         }
         lines = adapter._runner(identity).splitlines()
         stderr_relay = "cat /root/saturn-generic-c/result/variants/parent.stderr"
+        invocation = ("(cd /root/saturn-generic-c/work/parent && "
+                      "SATURN_ROLE_NAME=parent SATURN_PROGRESS_DEVICE=/proc/self/fd/2 "
+                      "exec ./program) > /root/saturn-generic-c/result/variants/parent.stdout "
+                      "2> /root/saturn-generic-c/result/variants/parent.stderr")
         role_end = "printf 'SATURN_ROLE_END|parent|status=%s\\n' \"$status\""
+        self.assertGreater(lines.index(stderr_relay), lines.index(invocation))
         self.assertLess(lines.index(stderr_relay), lines.index(role_end))
+        self.assertEqual(lines.count(stderr_relay), 1)
         self.assertNotIn("/dev/console", "\n".join(lines))
 
     def test_original_portable_s31111_manifest_and_stderr_progress_are_fixed(self):

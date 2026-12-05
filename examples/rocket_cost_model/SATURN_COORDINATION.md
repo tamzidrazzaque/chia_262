@@ -1,3 +1,43 @@
+### Checkpoint: s2102 reverse pilot exposed a runner-order bug; fixed locally (2026-12-05 18:20 UTC)
+
+- The reverse-order sample `saturn-generic-c-0cff649596e0fec5e62184aa` did not
+  execute either benchmark ELF. The guest entered `S99run`, passed the target
+  probe, printed `SATURN_ROLE_BEGIN|store-request0`, then the generated script
+  ran `cat .../store-request0.stderr` before invoking the program. With
+  `set -e`, the missing file terminated the script. FireSim's successful
+  shutdown/status is infrastructure completion only; there are no role-end,
+  oracle, or timing records. The stage is consumed and must not be retried.
+- Sanitized failure receipt:
+  [`s2102 reverse runner abort`](hardware_review/tsvc-rvv-pilot/s2102-reverse-runner-abort-20261205.json).
+  Raw UART, manager log, stage descriptors and receipts are archived privately
+  at `/scratch/trazzaque/Corey/s2102-reverse-runner-failure-20261205/evidence.checked.tar.gz`
+  (SHA-256 `7389561ac06072451c4a6f7af974a7471837081a76b41ab14dd3f7c02e7251cc`).
+- Fixed `generic_c_lane_v1/adapter.py`: single-kernel portable-TSVC stderr is
+  now relayed after invocation, before `ROLE_END`. The regression test asserts
+  the relay occurs after the command. Focused test and all 94 generic-C lane
+  tests pass. No new stage has been generated yet.
+- Fresh formal preflight passed before setup, and the exact accepted-base,
+  workload-only image was verified. Guarded infrasetup and runworkload both
+  returned zero. A fresh read-only postflight passed worker 1 idle. No compiler,
+  trigger, base rootfs, bootbinary, driver, or FPGA image was rebuilt or
+  modified.
+- The prior s2102 pilot remains the only valid target timing pair:
+  parent `197,276,028` versus store-request0 `38,018,730` cycles, one boot,
+  parent first. The reverse-order sample contributes no performance evidence.
+  Its fixed contract has no workload-scaling gate, so any successful repeat
+  remains exploratory until target counter scaling/completion is separately
+  validated. Keep request-zero as a candidate, not a global setting.
+- Source-status preflight is now understood for this stage: all pinned HEADs
+  match; the isolated current verifier admits only the exact stage descriptor
+  plus reviewed retained IDs. Formal fresh preflight passed. Do not broaden
+  allowlists or alter platform pins.
+- Next: rebuild only a fresh workload image/stage from the corrected runner,
+  preserve the same ELFs/order/source/flags/oracle, and perform one new
+  guarded attempt. Before presenting cycles, add a target scaling control or
+  bind a validated scaling receipt into a new fixed contract. Continue local
+  CHIA proposal work while the image is prepared; the common-demand algebra
+  audit still shows cancellation alone predicts no decision change.
+
 ### Checkpoint: exact s2102 reverse-order repeat prepared; source-status gate narrowed (2026-12-05 17:53 UTC)
 
 - Canonical checkout was clean at `15792fa63` before this checkpoint. The

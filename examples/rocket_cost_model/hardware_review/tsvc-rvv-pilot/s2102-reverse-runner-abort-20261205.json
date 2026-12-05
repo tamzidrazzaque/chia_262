@@ -1,0 +1,45 @@
+{
+  "schema": "saturn-generic-c-failure-receipt-v1",
+  "date": "2026-12-05",
+  "workload_id": "tsvc-original-s2102-store-split-reverse-v1",
+  "stage_name": "tsvc-original-s2102-store-split-reverse-v1-worker1-sample001-5a4c570f8",
+  "image_id": "0cff649596e0fec5e62184aa863b3c7e5cafd56bb4b20dfad49bce5141078d3b",
+  "worker_label": "worker1",
+  "task": {
+    "runworkload_returncode": 0,
+    "clean_guest_shutdown": true,
+    "guest_entered_runner": true,
+    "probe_passed": true,
+    "first_role_started": "store-request0",
+    "first_role_elf_sha256": "f762919cc192a75a1e49bf94012404ed9b22054182123207ba1e1326eeddf91d",
+    "benchmark_process_executed": false,
+    "role_end_marker_seen": false,
+    "oracle_passed": false,
+    "target_cycle_rows": 0,
+    "parent_role_started": false
+  },
+  "diagnosis": {
+    "classification": "guest-runner-harness-abort-before-ELF-execution",
+    "evidence": "The generated run.sh printed SATURN_ROLE_BEGIN, then invoked cat on the not-yet-created store-request0.stderr file before the program invocation. Because the script uses set -e, cat's ENOENT aborted S99run before the role ELF executed. UART contains the matching cat error and no ROLE_END, progress, correctness, or cycle markers.",
+    "infrastructure_success_is_not_benchmark_success": "FireSim reported *** PASSED *** and the guest powered down normally, but the benchmark command never ran.",
+    "no_rtl_or_compiler_failure_inference": true
+  },
+  "identities": {
+    "plan_sha256": "47713c99efb4ac2c8682537c4df2b5e0a2bb963688e6f9778d28507c4a35672b",
+    "image_receipt_sha256": "13518b13b6907709572158f01d6c775fbfd0220ac3dba11a5decc4bfe7dd13df",
+    "rootfs_sha256": "bc78d009f5626e8a11106980419e023c846860fc4999bd3580c659f52b6f8854",
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "original_runner_sha256": "8b069ebac33d7e05e4d46a7d9206827c0c9ba45ab975b0feb01129ceb29ad341",
+    "uart_sha256": "9636d0712c88647883e1f7a256b2b96a8cfd32276b6060f6098ef4b9473fb6c0",
+    "runworkload_started_sha256": "96fcb2dfe3ff3176c89b7d32bccc99f1157b442b247059810149c464f8c6b092",
+    "runworkload_completion_sha256": "3564cb8cfae9e9b83c9acc0de622f639b52a009229bd6a31981cc333d6200d79",
+    "idle_postflight_sha256": "6d1e1b0fbb5fce9a16dc9864d058b772272f16b1bc8e19d95b6fb00b4ba4dcf3"
+  },
+  "raw_evidence": {
+    "path": "/scratch/trazzaque/Corey/s2102-reverse-runner-failure-20261205/evidence.checked.tar.gz",
+    "sha256": "7389561ac06072451c4a6f7af974a7471837081a76b41ab14dd3f7c02e7251cc",
+    "contains_private_uart_and_manager_log": true
+  },
+  "measurement_valid": false,
+  "next_action": "Keep this stage consumed. The local runner now relays captured stderr after the process exits, with a regression test enforcing that order. Prepare a fresh stage from the corrected source; preserve the exact ELF pair and execution order. The contract also needs a target counter-scaling gate before cycle results can support a performance claim."
+}
