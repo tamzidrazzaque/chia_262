@@ -1,5 +1,27 @@
 # Saturn cost-model coordination
 
+### Checkpoint: s112 manager admission diagnosis (Dec 5, 2026)
+
+- Resumed from pushed `61bdfac88`; canonical worktree was clean. Reverified
+  the exact s112 bundle locally and on the manager (bundle tar SHA-256
+  `928c4c44388ef8e3e1bb89ad2dcdfce7b77e09f84b73826081ac69a977694b9a`,
+  manifest SHA-256 `30ce3bf4572a742573bd40209fc497a4e9e59f0038eb0623e2dd9536676a107f`).
+- The first fresh preflight stopped on FireSim source status. Read-only
+  inspection isolated the sole unretained path to s111's consumed
+  pre-workload-panic descriptor `saturn-generic-c-50f57e52e6c356ef50169011`
+  and its README. The private s111 plan/image receipt and sanitized target
+  record bind this exact ID; the failure happened before benchmark entry.
+  Added only this exact descriptor to source-status retention (never retry
+  permission) and a test that still rejects arbitrary files under the ID.
+  Generic-C tests pass (77).
+- No worker reservation, image build, task dispatch, or protected-platform
+  change occurred. A new read-only preflight is pending after refreshing the
+  isolated manager verifier to this checkpoint. If admitted, continue with a
+  fresh, unique s112 sample using the locked accepted-rootfs image path, then
+  require image verification, fresh preflight, exact guarded dispatch,
+  full-array oracle, target-cycle receipt, clean shutdown, and idle postflight.
+  Stop on any gate failure; do not reuse s111 or prior s112 stages.
+
 ### Checkpoint: standalone original portable TSVC s112 (Dec 5, 2026)
 
 - Added original portable TSVC s112 as an isolated ordinary-C kernel with no

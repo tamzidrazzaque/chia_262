@@ -115,6 +115,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Original portable TSVC s000 worker2 sample001 completed as a bounded
     # diagnostic; retain its exact descriptor for source status only.
     "saturn-generic-c-fd9d4e093c51ecdefe1fe0b8",
+    # Original portable TSVC s111 worker2 sample001 panicked in Linux before
+    # workload entry; retain only its exact descriptor/README for source
+    # status checks, never as permission to retry the consumed stage.
+    "saturn-generic-c-50f57e52e6c356ef50169011",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

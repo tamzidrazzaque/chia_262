@@ -280,6 +280,7 @@ class GenericCLaneTests(unittest.TestCase):
         reduction_completed = "saturn-generic-c-fa4f492a78432a418de70fbb"
         direct_strided_worker1 = "saturn-generic-c-cbc7f977ff2ccc75dbc92a13"
         direct_strided_worker2 = "saturn-generic-c-85dae049f225a52b9dcecee5"
+        portable_s111_panic = "saturn-generic-c-50f57e52e6c356ef50169011"
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
         self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -297,6 +298,7 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(reduction_completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(direct_strided_worker1, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(direct_strided_worker2, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(portable_s111_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(consumed, admitted)
         self.assertIn(completed, admitted)
         self.assertIn(panic, admitted)
@@ -307,6 +309,7 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(s114_progress_diagnostic, admitted)
         self.assertIn(reduction_repeat, admitted)
         self.assertIn(direct_strided_boot_panic, admitted)
+        self.assertIn(portable_s111_panic, admitted)
         for retained in adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS:
             validate_source_status(
                 "?? deploy/workloads/" + retained + ".json\n"
@@ -340,6 +343,7 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-8a5d13f1a35ed1177e8ece7f",  # completed entry16 sample000
             "saturn-generic-c-158f9a1c962acc63a048b18e",  # staged entry16 sample001, never dispatched
             "saturn-generic-c-fd9d4e093c51ecdefe1fe0b8",  # completed original portable s000 diagnostic
+            "saturn-generic-c-50f57e52e6c356ef50169011",  # original portable s111 Linux panic
         }
         self.assertTrue(known.issubset(set(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)))
         current = "saturn-generic-c-" + "a" * 24
