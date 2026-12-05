@@ -1,8 +1,8 @@
 """Construct one generic-C overlay from the accepted rootfs without base builds.
 
-This is a deliberately narrow FireMarshal entry point for the original
-portable TSVC s000 diagnostic. It invokes FireMarshal's existing makeImage
-action for a leaf config whose only base dependency is the hash-locked accepted
+This is a deliberately narrow FireMarshal entry point for fixed original
+portable TSVC workloads. It invokes FireMarshal's existing makeImage action
+for a leaf config whose only base dependency is the hash-locked accepted
 rootfs. It never runs the inherited br-base/Buildroot/trigger task graph.
 """
 

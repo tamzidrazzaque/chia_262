@@ -1832,6 +1832,7 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
     manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
     if (image_build_mode == "locked-rootfs-overlay-v1"
             and manifest["workload_id"] not in (ORIGINAL_PORTABLE_TSVC_WORKLOADS
+                                                  | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS
                                                   | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS)):
         raise ValueError("locked-rootfs image mode is restricted to fixed original portable TSVC kernels")
     if (manifest["workload_id"] == "tsvc-validation-batch-v1"
@@ -2003,6 +2004,7 @@ def verify_stage(directory: Path) -> dict:
         builder = HERE / "locked_rootfs_image.py"
         if (plan["identity"]["workload_id"] not in (
                     ORIGINAL_PORTABLE_TSVC_WORKLOADS
+                    | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS
                     | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS)
                 or plan.get("image_builder_sha256") != sha256(builder)
                 or plan.get("locked_base_rootfs_sha256")
