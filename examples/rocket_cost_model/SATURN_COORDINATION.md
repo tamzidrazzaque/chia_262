@@ -5877,3 +5877,33 @@ guard or substitute artifacts.
   path still requests protected image/base/trigger work or the guest fails
   before workload entry, stop that attempt and continue local CHIA/TSVC work.
   Do not promote store-request0 from the existing one-boot result alone.
+
+### Live checkpoint: s2102 scale-gate sample 000 in progress (2026-12-05)
+
+- The exact parent/store-request0 scale bundle is running once on worker 1 under
+  stage `tsvc-original-s2102-scale-v1-worker1-sample000-684c75f5` (image
+  `f895ea59…ffedecb1`, plan SHA-256
+  `8d2382dca415332a455bf9ed9dadf1c7f09e92dc66f72ae7ffb46d7e81b544e4`). The
+  accepted AGFI/driver and base rootfs hashes remained unchanged; guarded image
+  construction and infrasetup completed successfully. Do not dispatch another
+  task on worker 1 while its exact runworkload process is active.
+- UART relayed the parent role's main-entry and 25/50/100-sweep init, kernel,
+  oracle, and main-complete markers. The full-array oracle passed at all three
+  scales. The expected parent role-end, candidate role, result collection,
+  clean shutdown, and postflight have not yet been observed, so there are no
+  accepted cycle rows and no parent/candidate comparison from this attempt.
+- UART also contains an early guest Linux Oops (`cause=instruction page fault`,
+  process `cat`) followed by “Fixing recursive fault but reboot is needed.” The
+  guest nevertheless emitted the parent progress markers afterward. Do not
+  attribute the Oops to the benchmark or to the output relay without more
+  evidence. At the last check (19:53 UTC), UART had been unchanged since 19:41,
+  FireSim remained active at ~100% host CPU, and there was no run-completion
+  receipt. Continue bounded, read-only observation of this exact task; do not
+  retry it or infer workload progress from the FireSim heartbeat.
+- If the current attempt completes, validate its exact result against the
+  fixed manifest scale gate before interpreting cycles. If it remains stalled,
+  preserve the UART and failed/partial receipts, use only the reviewed exact
+  cleanup path when its failure criterion is met, and resume independent local
+  cost-model/TSVC work. The scale-gate contract, hashes, and prior s2102 evidence
+  are recorded above and in the fixed manifest; worker receipts are short-lived.
+
