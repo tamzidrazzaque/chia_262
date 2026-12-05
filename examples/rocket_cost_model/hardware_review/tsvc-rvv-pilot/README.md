@@ -1,5 +1,13 @@
 # TSVC-RVV Saturn pilot
 
+The first seven-role standalone original-portable-C batch completed on worker
+2 using inherited stderr for progress. See
+[`original-portable-tsvc-batch-worker2-sample002-20261205.json`](original-portable-tsvc-batch-worker2-sample002-20261205.json)
+for sanitized per-role correctness/cycle records and limitations, and
+[`original-portable-tsvc-batch-local-20261205.md`](original-portable-tsvc-batch-local-20261205.md)
+for the status-126 diagnosis and harness history. The single-sample cycles are
+exploratory only; timing validity remains false.
+
 The upstream checkout is [`nthu-pllab/tsvc_rvv`](https://github.com/nthu-pllab/tsvc_rvv)
 at `70718d5eaf03e8112be95d1f7439f81278f13881`. Upstream source, its
 UIUC/Polaris license, patched source, role ELFs, and raw build/run artifacts

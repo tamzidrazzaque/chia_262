@@ -1,5 +1,48 @@
 # Saturn cost-model coordination
 
+### Checkpoint: original portable TSVC batch passes with inherited-stderr progress (Dec 5, 2026)
+
+- The existing fixed seven-ELF batch completed on worker 2, image
+  `2f988c458dcef7ccb287ec41517c8a409be672a580ed9b3da8514360d817b5f2`,
+  rootfs SHA-256
+  `6576e0ddf5340936c3dc61c83fa976aaabf7d9ea5a315e3d3cd3914a8014887e`.
+  It reused accepted AGFI `agfi-012e92467d7d2149a`, driver SHA
+  `5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd`,
+  base rootfs, and bootbinary. No compiler or benchmark ELF was rebuilt.
+- All roles (s000 scalar/stock, s111 scalar/stock, s112 scalar/stock/Saturn)
+  entered `main`, completed initialization and kernel, passed full-array
+  correctness/hash checks, exited zero, and shut Linux down cleanly. RVV probe
+  passed at VLEN=256. The inherited-stderr progress path
+  `/proc/self/fd/2` opened as fd 9. Runtime `/dev/console` was a writable
+  character device (0660 root:root), and its append-open probe succeeded too.
+  Thus the fallback is validated, but the old status-126 event's exact cause
+  remains unknown: it did not capture its progress open result/errno, and an
+  exec failure was not excluded.
+- One raw target-cycle sample per role was retained: s000 scalar 8,808,868 vs
+  stock 1,002,815; s111 scalar 5,607,731 vs stock 2,327,943; s112 scalar
+  14,104,318 vs stock 4,060,294 vs Saturn 4,065,926. The result validator
+  marks `timing_valid=false`; cycle semantics and repeatability are not
+  certified, role order was fixed, and these are not performance claims.
+  Whole-boot cycles (5,116,160,282) are context only.
+- The private raw evidence archive is
+  `/scratch/trazzaque/Corey/tsvc-original-batch-run002-worker2-20261205/evidence.tar.gz`
+  (SHA-256 `648243279a2745184271596f052c878dce115d214f63a97572340166023acebd`).
+  The sanitized measurement/identity record is
+  [`original-portable-tsvc-batch-worker2-sample002-20261205.json`](hardware_review/tsvc-rvv-pilot/original-portable-tsvc-batch-worker2-sample002-20261205.json).
+- Saved postflight for worker 2 reported idle and 10,925,527,040 bytes free.
+  This is the latest receipt, not a current live preflight. Worker 1's source
+  pin/status failure remains unresolved. No new stage or task should dispatch
+  until each selected worker has a fresh formal preflight. Home is at 100%
+  usage (0 bytes shown free); new generated artifacts stay on scratch.
+- Next: audit kernel-function assembly for the seven roles using the retained
+  object/disassembly artifacts; select additional original TSVC kernels from
+  existing cost-sensitive screens (including s122, s114 and s2102 candidates)
+  without treating the known s114 correctness issue or old boot panics as
+  resolved. Add only semantically validated standalone kernels to a new fixed
+  bundle. Keep this separate from TSVC-RVV standardized-suite results. Continue
+  the same-image boot reliability investigation; do not infer a cause from the
+  status-126 workaround.
+
 ### Checkpoint: status-126 instrumentation failure isolated and worker storage recovered (Dec 5, 2026)
 
 - The worker-1 seven-ELF original portable TSVC batch did not fail in TSVC

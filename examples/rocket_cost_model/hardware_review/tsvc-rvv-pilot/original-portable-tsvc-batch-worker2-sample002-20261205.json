@@ -1,0 +1,61 @@
+{
+  "schema": "saturn-original-tsvc-batch-target-pilot-v1",
+  "date_utc": "2026-12-05",
+  "workload_id": "tsvc-original-portable-batch-v1",
+  "sample": 2,
+  "worker": "worker2",
+  "image_id": "2f988c458dcef7ccb287ec41517c8a409be672a580ed9b3da8514360d817b5f2",
+  "rootfs_sha256": "6576e0ddf5340936c3dc61c83fa976aaabf7d9ea5a315e3d3cd3914a8014887e",
+  "accepted_base_rootfs_sha256": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c",
+  "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+  "agfi": "agfi-012e92467d7d2149a",
+  "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+  "platform_sha256": "b17e6b1ef3eb73bae989cd7eed89b7e3945672bfd77a32c2d0cacbe817921c49",
+  "vlen_bits": 256,
+  "dlen_bits": 128,
+  "manifest_sha256": "6b2fac635bdc77ce034185466fadd328b7beafdb54ba2054b48234711e427f67",
+  "source": {
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "original_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "harness": "Seven independent original portable-C executables; no runtime selector, unrelated kernels, or explicit RVV references. Scalar role disables loop and SLP vectorization."
+  },
+  "roles": {
+    "s000_scalar": {"elf_sha256": "5cb3478ed3ac45047fa81fc938f76bb9dfcee9b4d75962c60dfa1eb73a513aee", "cycles_single_sample": 8808868, "oracle_fnv1a64": "72cd2ffe2c0e38af", "mismatches": 0, "exit_status": 0},
+    "s000_stock": {"elf_sha256": "5212967bd96aad1f40dd79ee446ab02dbb9c4dcbfdf722d375a805d6e5adb6a0", "cycles_single_sample": 1002815, "oracle_fnv1a64": "72cd2ffe2c0e38af", "mismatches": 0, "exit_status": 0},
+    "s111_scalar": {"elf_sha256": "87ac187d7a561b0097cf5bb29ab87ff678a86795537915d33403b547df5ea556", "cycles_single_sample": 5607731, "oracle_fnv1a64": "d77eb7b9980f04fc", "mismatches": 0, "exit_status": 0},
+    "s111_stock": {"elf_sha256": "63b52755cc5c568a6a9fd5d7cc6df2fc641f3674d84118a1267dea09f176bf7c", "cycles_single_sample": 2327943, "oracle_fnv1a64": "d77eb7b9980f04fc", "mismatches": 0, "exit_status": 0},
+    "s112_scalar": {"elf_sha256": "095edcedc2a237e3f68f0c940273b0a98f2c717280054152f81dfbf1838b37d2", "cycles_single_sample": 14104318, "oracle_fnv1a64": "33a276f986fd51c8", "mismatches": 0, "exit_status": 0},
+    "s112_stock": {"elf_sha256": "d0e5df4425ec80ba77f1988158fe95996a48eda200038015cba236b1b51aaac4", "cycles_single_sample": 4060294, "oracle_fnv1a64": "33a276f986fd51c8", "mismatches": 0, "exit_status": 0},
+    "s112_saturn": {"elf_sha256": "1eb5dcbd841f6230c4a53d1f77b9a1e85ee6926ec5b8062d230e3776ef4b08af", "cycles_single_sample": 4065926, "oracle_fnv1a64": "33a276f986fd51c8", "mismatches": 0, "exit_status": 0}
+  },
+  "progress_channel": {
+    "configured_path": "/proc/self/fd/2",
+    "configured_path_open_result": "success, fd 9 for all seven roles; no errno",
+    "runtime_console": "character special file, mode 0660, uid 0, gid 0, writable; append-open succeeded, fd 9",
+    "markers": "all seven roles emitted main-entry, init-complete, kernel-start, kernel-complete, oracle-pass, and main-complete; role status was zero",
+    "interpretation": "The inherited-stderr fallback works on this guest. The earlier status-126 attempt's exact failed operation remains unproven because its runtime device/open result was not captured; this successful run does not establish that its failure was progress_init rather than exec."
+  },
+  "execution": {
+    "generic_adapter_status": "correct-clean-shutdown",
+    "rvv_probe": "passed; VLEN=256",
+    "clean_shutdown": true,
+    "postflight_idle": true,
+    "postflight_free_bytes": 10925527040,
+    "postflight_preflight_sha256": "53322bce3252c10cc83c3be3122791415412ff2321037286324d642538fdb05a",
+    "runworkload_completion_sha256": "1c51b3c6a1d610f935a4236976383a5c16a2325b4b4cc858a5fe2f99ef28eacb",
+    "whole_boot_cycles": 5116160282,
+    "whole_boot_cycles_are_application_performance": false
+  },
+  "timing": {
+    "timing_valid": false,
+    "hardware_cycle_semantics_verified": false,
+    "reasons": ["one target invocation per role", "fixed role order", "rdcycle measurement semantics and repeatability remain uncertified"],
+    "performance_claim_allowed": false
+  },
+  "private_evidence": {
+    "archive": "/scratch/trazzaque/Corey/tsvc-original-batch-run002-worker2-20261205/evidence.tar.gz",
+    "archive_sha256": "648243279a2745184271596f052c878dce115d214f63a97572340166023acebd",
+    "validation_json_sha256": "fe97ab88adc4dbfc76158db30e7887169973e574eac6719a6afbe86b2dfaa4b6"
+  },
+  "conclusion": "The seven-executable portable-C batch completed correctly on worker2 and validates inherited-stderr progress transport. Single-sample target cycles are exploratory only. The earlier status-126 cause and recurring pre-workload Linux panics remain separate open investigations."
+}

@@ -193,5 +193,51 @@ Local verification: the exact existing s000 scalar ELF ran under QEMU with
 progress markers, and passed the full-array oracle. The reported QEMU cycle
 value is not timing evidence. All 79 generic-C tests pass, including generated
 runner syntax and the fallback/probe assertions. No compiler, kernel object,
-or ELF was rebuilt for this local validation. Hardware confirmation remains
-pending on a fresh stage; the prior consumed worker-1 stage must not be retried.
+or ELF was rebuilt for this local validation.
+
+## Worker-2 batch attempt (sample 2)
+
+The exact existing seven-ELF bundle was run once on worker 2 through a fresh
+stage and the corrected progress transport. The workload manifest remained
+`6b2fac635bdc77ce034185466fadd328b7beafdb54ba2054b48234711e427f67`; all
+seven copied ELF hashes matched. The image was
+`2f988c458dcef7ccb287ec41517c8a409be672a580ed9b3da8514360d817b5f2`, with
+rootfs SHA-256
+`6576e0ddf5340936c3dc61c83fa976aaabf7d9ea5a315e3d3cd3914a8014887e`. The
+accepted base rootfs, bootbinary, AGFI, and driver matched the platform lock;
+no compiler, benchmark ELF, trigger helper, base image, driver or FPGA image
+was rebuilt.
+
+All seven roles emitted `main-entry`, `init-complete`, `kernel-start`,
+`kernel-complete`, `oracle-pass`, and `main-complete`; statuses were zero, all
+full-array hashes matched, and Linux shut down cleanly. The RVV probe passed at
+VLEN=256. For every role, the runtime probe found `/dev/console` as a writable
+0660 character device owned by root:root and its append-open succeeded. The
+runner's configured `/proc/self/fd/2` channel also opened successfully as fd 9.
+The batch therefore validates the inherited-stderr workaround and proves that
+all seven exact portable-C executables reached and completed their work on
+this boot.
+
+The saved target cycles are one sample in fixed role order: s000 scalar
+8,808,868 / stock 1,002,815; s111 scalar 5,607,731 / stock 2,327,943; s112
+scalar 14,104,318 / stock 4,060,294 / Saturn 4,065,926. The validator
+explicitly sets `timing_valid=false` because this is one invocation per role,
+role order is fixed, and cycle-counter measurement semantics and repeatability
+remain uncertified. These values are exploratory and do not support a
+performance claim. The 5,116,160,282 whole-boot count is not workload timing.
+
+This successful run does not recover the exact cause of the prior status-126
+attempt. On this later guest, `/dev/console` was present and openable; the
+older attempt captured neither that runtime state nor its C `open()` return
+and errno, and did not independently rule out exec failure. The fallback
+removes `/dev/console` as a required dependency for progress, which is the
+practical fix, while the historical cause remains unresolved.
+
+The sanitized per-role record is
+[`original-portable-tsvc-batch-worker2-sample002-20261205.json`](original-portable-tsvc-batch-worker2-sample002-20261205.json).
+Raw evidence is privately archived at
+`/scratch/trazzaque/Corey/tsvc-original-batch-run002-worker2-20261205/evidence.tar.gz`
+(SHA-256
+`648243279a2745184271596f052c878dce115d214f63a97572340166023acebd`).
+The saved postflight found worker 2 idle with 10,925,527,040 bytes free. This
+receipt is historical; obtain fresh per-worker admission before any next task.
