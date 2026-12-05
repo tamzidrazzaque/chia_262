@@ -1,0 +1,60 @@
+{
+  "schema": "saturn-original-portable-tsvc-target-result-v1",
+  "workload_id": "tsvc-original-s112-v1",
+  "sample": 1,
+  "status": "guest-kernel-panic-before-workload",
+  "interpretation": "The failure occurred before the isolated C runner. It is not evidence of an s112 correctness failure, a TSVC-RVV selector failure, or a performance result.",
+  "source": {
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "upstream_s112_slice_sha256": "e79c571db7766b626b7bc5ef182180ae2c74f3242a548d1157a1f2b067d557b6",
+    "kernel": "s112",
+    "kernel_translation_unit_has_no_explicit_rvv_intrinsics": true,
+    "semantics": "original descending a[i+1] = a[i] + b[i], 30 passes at LEN=32000"
+  },
+  "platform": {
+    "hardware": "Rocket + Saturn",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "platform_lock_sha256": "cf02c794741cae1d77cfcecc3b5724f4f040023de248e31309591292b0361ad0",
+    "image_id": "3ec5ec50fd64a8dfada27e8a30b1dca3a2a4f40b3c927ca2243747ac6b0a8899",
+    "workload_descriptor": "saturn-generic-c-3ec5ec50fd64a8dfada27e8a",
+    "rootfs_sha256": "953d94984e785b5731dfae7a028105658787e16897df82c8c1a261d97a6bb265",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8"
+  },
+  "bundle": {
+    "manifest_sha256": "30ce3bf4572a742573bd40209fc497a4e9e59f0038eb0623e2dd9536676a107f",
+    "elfs": {
+      "scalar": "095edcedc2a237e3f68f0c940273b0a98f2c717280054152f81dfbf1838b37d2",
+      "stock": "d0e5df4425ec80ba77f1988158fe95996a48eda200038015cba236b1b51aaac4",
+      "saturn": "1eb5dcbd841f6230c4a53d1f77b9a1e85ee6926ec5b8062d230e3776ef4b08af"
+    },
+    "qemu_full_array_correctness": "all three roles pass; zero mismatches; FNV-1a 33a276f986fd51c8",
+    "qemu_cycles_used_as_performance": false
+  },
+  "execution": {
+    "infrasetup_returncode": 0,
+    "runworkload_manager_returncode": 0,
+    "watchdog_classification": "GuestFailure: matching driver UART contained kernel panic",
+    "guest_uptime_at_panic_seconds": 0.765617,
+    "kernel_panic": "Fatal exception in interrupt",
+    "linux_init_started": true,
+    "firemarshal_workload_dispatch_marker": false,
+    "generic_c_runner_entry_marker": false,
+    "tsvc_kernel_entry_marker": false,
+    "target_workload_cycles": null,
+    "simulator_whole_boot_cycles": 3504329222,
+    "simulator_footer": "PASSED",
+    "simulator_footer_is_benchmark_correctness": false,
+    "worker_postflight_idle": true,
+    "worker_free_bytes_after": 2272489472,
+    "cycle_semantics_independently_verified": false
+  },
+  "private_evidence": {
+    "archive": "/scratch/trazzaque/Corey/tsvc-original-s112-run001-evidence-20261205.tar.gz",
+    "archive_sha256": "00751860222647bfd9a3587dddcac407448f2a3e9071069c792ba9855dd311ac",
+    "watchdog_uart_sha256": "47fb0b50aa322aa1bdb12b70d0f9e32f2f48fd0f23ea96a4d263e66fce3d0a5c",
+    "firesim_uart_sha256": "b73f0a2a807011b25cbea9d0592fa1e9face827afa6e2a959a81bf68465e54b"
+  }
+}

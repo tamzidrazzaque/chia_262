@@ -119,6 +119,9 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # workload entry; retain only its exact descriptor/README for source
     # status checks, never as permission to retry the consumed stage.
     "saturn-generic-c-50f57e52e6c356ef50169011",
+    # Original portable TSVC s000 worker1 sample008 panicked before workload
+    # entry; retain only its exact descriptor/README for source status checks.
+    "saturn-generic-c-328bd805f400015874d70df9",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

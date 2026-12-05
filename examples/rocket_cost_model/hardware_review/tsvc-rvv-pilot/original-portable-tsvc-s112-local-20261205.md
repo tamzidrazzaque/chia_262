@@ -57,8 +57,25 @@ three-ELF bundle is under
 is `30ce3bf4572a742573bd40209fc497a4e9e59f0038eb0623e2dd9536676a107f` and
 the generic-C bundle verifier accepted the exact members and hashes.
 
-No Saturn hardware s112 run was made. Manager source-status admission and
-fresh preflight remain required before any target stage.
+The first s112 target attempt used a fresh sample and the accepted locked-rootfs
+path. FireSim infrasetup and the guarded run command both returned zero, but the
+independent guest watchdog captured a Linux panic at uptime 0.765617 s before
+the FireMarshal workload-dispatch marker. No generic-C runner entry, s112
+kernel marker, full-array target oracle, or workload-cycle row exists. The
+FireSim footer says `PASSED` after 3,504,329,222 whole-boot cycles; this is not
+benchmark correctness or s112 timing. Worker postflight confirmed idle on the
+accepted image/driver. The result is recorded in
+[`original-portable-s112-target-20261205.json`](original-portable-s112-target-20261205.json);
+raw private evidence is archived at
+`/scratch/trazzaque/Corey/tsvc-original-s112-run001-evidence-20261205.tar.gz`.
+
+This pre-workload failure is evidence against the idea that the TSVC-RVV
+selector or its intrinsic reference functions are required to trigger the
+observed Linux boot instability. It does not establish that standalone
+portable TSVC is generally less reliable: the earlier s000 target sample
+passed, while s111 and s112 both failed in Linux before user workload entry.
+Continue target evaluation with a fresh stage, but do not retry this consumed
+s112 sample or count its whole-boot cycles as a result.
 
 ## Selector anomaly findings and limits
 

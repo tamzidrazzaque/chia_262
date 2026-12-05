@@ -14,13 +14,25 @@
   Added only this exact descriptor to source-status retention (never retry
   permission) and a test that still rejects arbitrary files under the ID.
   Generic-C tests pass (77).
-- No worker reservation, image build, task dispatch, or protected-platform
-  change occurred. A new read-only preflight is pending after refreshing the
-  isolated manager verifier to this checkpoint. If admitted, continue with a
-  fresh, unique s112 sample using the locked accepted-rootfs image path, then
-  require image verification, fresh preflight, exact guarded dispatch,
-  full-array oracle, target-cycle receipt, clean shutdown, and idle postflight.
-  Stop on any gate failure; do not reuse s111 or prior s112 stages.
+- The s112 image used the locked accepted-rootfs path; its action graph named
+  only the new workload image as a write target. A guarded run was dispatched
+  once. Linux panicked at uptime 0.765617 s before the FireMarshal dispatch or
+  C runner-entry marker. The whole-boot `PASSED` footer (3,504,329,222
+  simulator cycles) is not a workload result. Watchdog and FireSim UART hashes,
+  receipts, and logs are preserved in the private scratch archive recorded by
+  `original-portable-s112-target-20261205.json`; worker-2 postflight is idle.
+- Worker-1 preflight then exposed one more unretained consumed descriptor,
+  `saturn-generic-c-328bd805f400015874d70df9`. Its private s000 sample-008
+  receipt binds that exact ID to another Linux panic before workload entry.
+  Read-only source verification passed when only that exact ID was added to the
+  supplied allowlist. The local source-status change/test is prepared but not
+  yet committed; rerun the worker-1 preflight after pushing this narrow update.
+- The s000 success plus s111/s112 pre-workload panics show the Linux failure is
+  not exclusive to TSVC-RVV, but they do not establish superior reliability
+  for either suite. Keep s112 sample 001 consumed and do not retry it. Continue
+  with a fresh s112 sample on worker 1 only after its formal fresh preflight
+  passes, then require runner/kernel progress markers, the full-array oracle,
+  target cycles, clean shutdown, and idle postflight.
 
 ### Checkpoint: standalone original portable TSVC s112 (Dec 5, 2026)
 
