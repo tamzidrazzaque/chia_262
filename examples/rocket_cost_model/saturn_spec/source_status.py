@@ -176,6 +176,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # aborted before starting its first ELF. Preserve only this exact descriptor
     # for source-status checks; the stage is consumed and must not be retried.
     "saturn-generic-c-0cff649596e0fec5e62184aa",
+    # s2102 reverse-order sample002 completed both workload roles and clean
+    # postflight. Retain only its exact descriptor/README for source audits;
+    # the stage is consumed and must not be reused or retried.
+    "saturn-generic-c-1a8e9dfdc796caba512ccdfe",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
