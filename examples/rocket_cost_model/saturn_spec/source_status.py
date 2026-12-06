@@ -201,6 +201,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # its exact descriptor/README for source-status checks; the stage is
     # consumed and must not be reused or retried.
     "saturn-generic-c-eab6dae9d944f343c6645690",
+    # s2102 scale/reverse worker2 sample001 ran the parent scale check, then
+    # store-request0 exited with SIGSEGV (139); job/collection status is 1.
+    # Retain only this exact descriptor/README for source audit, never retry.
+    "saturn-generic-c-725d620c5b5da38728d69e0f",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
