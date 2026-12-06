@@ -112,6 +112,14 @@ writes a private proposal record with all implementation gates set to
 `not-run`. It does not edit the numeric candidate queue, build a compiler, or
 dispatch a manager task.
 
+When the proposal fails evidence-index, registry, or schema validation after
+the model response has been generated, the raw parsed draft is now preserved
+as a separate mode-0600 rejection record inside the mode-0700 proposal output
+directory. Rejected drafts are never promoted to accepted proposal records.
+This keeps duplicate and invalid CHIA behavior available for later feedback
+without weakening registry validation. The rejection record binds the draft
+digest, model name, validation error, and evidence hashes.
+
 An optional `--supplemental-evidence-manifest` can add hash-pinned JSON from
 the checked-in `hardware_review/characterization/` subtree to the proposal
 packet. The manifest itself and each artifact are recorded by SHA-256 in the

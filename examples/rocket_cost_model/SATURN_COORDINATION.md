@@ -1,3 +1,46 @@
+# Checkpoint: fixed-width DIV/REM quotient-class screen and CHIA state (2026-12-06 20:55 UTC)
+
+- Added `microbench/integer_divrem_cost_v1/quotient_class_probe.c` and its
+  minimal Linux `_start` shim. The source uses ordinary C, not RVV intrinsics;
+  one noipa pointer kernel handles five runtime quotient classes at fixed u32
+  or u64 width. Full-array scalar oracles pass under QEMU at N=12 and N=128 for
+  parent and element-cost=4. This is functional validation only.
+- Local GCC codegen shows parent vectorizes all four DIV/REM loops at both N;
+  element-cost=4 scalarizes all four. At N=12, parent emits 3 vector operations
+  per e32 loop and 6 per e64 loop, while the candidate emits 12 scalar ops.
+  At N=128 parent emits one vector loop operation and candidate one scalar
+  loop operation per body. As the runtime class is not visible to GCC, this
+  screen cannot support data-dependent compiler costing. Machine-readable
+  record: `divrem-quotient-class-local-screen-20261206.json`, SHA-256
+  `ea59085c72978e2f6dfc73b1f0f4393cfe66ae189037a84da64dd333f0bdcb00`.
+  Private ELF/assembly artifacts remain in
+  `/scratch/trazzaque/Corey/divrem-quotient-class-local-20261206/`.
+- The normal static link path lacked `crtbeginT.o` and static libgcc in the
+  saved external toolchain. Rather than rebuild toolchains, the diagnostic was
+  linked with a tiny non-arithmetic syscall entry shim (`-nostdlib`) and then
+  QEMU-validated. No target timing was taken; the generic-C admission contract
+  and runner are not yet prepared for this matrix.
+- A round34 CHIA call consumed the new source/RTL/measurement/QEMU evidence and
+  registry v9. It failed registry validation with
+  `proposal must cite registry entries with the same parameter signature`.
+  The generated draft was lost by the old proposer behavior; this exact failure
+  is recorded at `chia-divrem-quotient-class-round34/attempt-failure.json`.
+  The proposer now preserves invalid generated drafts as private, hashed
+  rejection records rather than accepting them or discarding them. Its focused
+  tests passed (51 proposer/registry tests total). Do not count round34 as a
+  completed proposal or model improvement; the draft is unrecoverable.
+- Registry v9 (`saturn-research-registry-v9.json`, SHA-256
+  `12004054820028bb4eaec18175d2e64376f528a0cdd2261eb471b60726bef685`)
+  adds the local codegen screen; v8 remains immutable because round33 cites it.
+  The registry loader verified all 18 entries and evidence digests.
+- Next: build a timed generic-C contract around these exact parent/candidate
+  compiler decisions, with class-specific full-array oracles, per-kernel
+  1x/2x/4x scaling, warmup, and balanced order. Do not dispatch until that
+  contract is locally validated and a fresh worker1 preflight passes. Keep
+  worker2 idle until storage is safely recovered. Use the hardware results to
+  test runtime divider behavior, not to claim GCC can know runtime quotient
+  classes. Maintain independent FP/reduction, fixed-m1 width, and s122 tracks.
+
 # Checkpoint: DIV/REM consumer audit and round33 CHIA feedback (2026-12-06 20:37 UTC)
 
 - Added a source-grounded GCC consumer audit at

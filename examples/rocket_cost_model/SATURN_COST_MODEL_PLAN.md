@@ -2,8 +2,26 @@
 
 Status: active research roadmap. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns. The current
-hash-bound research registry is version 8; registries v1-v7 remain immutable
+hash-bound research registry is version 9; registries v1-v8 remain immutable
 historical snapshots because prior CHIA proposals cite their digests.
+
+### Current resume checkpoint: quotient-class codegen and CHIA rejection capture (2026-12-06)
+
+- The ordinary-C quotient-class probe is QEMU-correct at N=12 and N=128.
+  Parent GCC vectorizes all four u32/u64 DIV/REM loops; element-cost=4
+  scalarizes them at both trip counts. Each function receives runtime pointers,
+  so all five quotient classes share the same compiler decision. This reveals
+  a real codegen sensitivity, not target performance or a data-aware model.
+- The probe was linked without the unavailable static C runtime using a tiny
+  Linux syscall entry shim. The accepted target worker has not run it. A later
+  hardware contract needs per-kernel scaling and balanced execution order.
+- CHIA round34 failed registry validation and its draft was dropped by the old
+  proposer. The failure is recorded; the proposer now preserves rejected drafts
+  privately with hash and evidence bindings. No invalid proposal is treated as
+  accepted. Registry v9 records the local codegen screen.
+- See
+  [`quotient-class screen`](hardware_review/characterization/divrem-quotient-class-local-screen-20261206.json)
+  and the round34 attempt record for exact limitations.
 
 ### Current resume checkpoint: DIV/REM consumer and CHIA feedback (2026-12-06)
 

@@ -1,0 +1,207 @@
+{
+  "schema": "saturn-divrem-quotient-class-local-screen-v1",
+  "status": "qemu-functional-pass-local-codegen-screen-target-not-run",
+  "experiment_id": "divrem-quotient-class-local-20261206",
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/quotient_class_probe.c",
+    "sha256": "52eebca33226f8aa2d20d1e1586fc81025c9236643fc94e3f507e674d30d6b36",
+    "startup_path": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/freestanding_start.S",
+    "startup_sha256": "de26c63037c6959fb78667191320e0eb29f9adf642b468ba4e7ac433def0f07a",
+    "semantics": "N=12 and 128; five fixed-width u32 and u64 quotient classes; the same noipa pointer-based loop is called for every class; every output is checked against a scalar C expression."
+  },
+  "classes": [
+    {
+      "class": 0,
+      "label": "quotient-zero",
+      "u32_q": 0,
+      "u64_q": 0
+    },
+    {
+      "class": 1,
+      "label": "quotient-one",
+      "u32_q": 1,
+      "u64_q": 1
+    },
+    {
+      "class": 2,
+      "label": "quotient-2^8",
+      "u32_q": 256,
+      "u64_q": 256
+    },
+    {
+      "class": 3,
+      "label": "quotient-2^16",
+      "u32_q": 65536,
+      "u64_q": 65536
+    },
+    {
+      "class": 4,
+      "label": "quotient-2^24",
+      "u32_q": 16777216,
+      "u64_q": 16777216
+    }
+  ],
+  "compiler": {
+    "version": "GCC 15.1.0 g1b306039a-saturn-divrem-clean",
+    "source_base": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "binary_sha256": "7138d76a104a185c3e2107b30c832af8a71bbf28ad4d2a82a645918733d3b9f5",
+    "cc1_sha256": "86ff9ab7b0ca5c4fd6d8994add9d04ade3c127f2ad2fe7f1a0d52d2c16ad4ace",
+    "codegen_flags": [
+      "-O3",
+      "-march=rv64gcv_zvbb",
+      "-mtune=saturn-refv256d128",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DN=12 or 128"
+    ],
+    "link_flags": [
+      "-nostdlib",
+      "-static",
+      "-no-pie",
+      "-fno-lto",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-fno-tree-loop-distribute-patterns",
+      "-Wl,-e,_start",
+      "-Wl,--build-id=none"
+    ]
+  },
+  "compiler_decisions": {
+    "N12": {
+      "parent": {
+        "vectorized_kernel_loops": 4,
+        "instruction_counts": {
+          "div32": {
+            "vdivu.vv": 3,
+            "divuw": 0
+          },
+          "rem32": {
+            "vremu.vv": 3,
+            "remuw": 0
+          },
+          "div64": {
+            "vdivu.vv": 6,
+            "divu": 0
+          },
+          "rem64": {
+            "vremu.vv": 6,
+            "remu": 0
+          }
+        }
+      },
+      "element4": {
+        "vectorized_kernel_loops": 0,
+        "instruction_counts": {
+          "div32": {
+            "vdivu.vv": 0,
+            "divuw": 12
+          },
+          "rem32": {
+            "vremu.vv": 0,
+            "remuw": 12
+          },
+          "div64": {
+            "vdivu.vv": 0,
+            "divu": 12
+          },
+          "rem64": {
+            "vremu.vv": 0,
+            "remu": 12
+          }
+        }
+      }
+    },
+    "N128": {
+      "parent": {
+        "vectorized_kernel_loops": 4,
+        "instruction_counts": {
+          "div32": {
+            "vdivu.vv": 1,
+            "divuw": 0
+          },
+          "rem32": {
+            "vremu.vv": 1,
+            "remuw": 0
+          },
+          "div64": {
+            "vdivu.vv": 1,
+            "divu": 0
+          },
+          "rem64": {
+            "vremu.vv": 1,
+            "remu": 0
+          }
+        }
+      },
+      "element4": {
+        "vectorized_kernel_loops": 0,
+        "instruction_counts": {
+          "div32": {
+            "vdivu.vv": 0,
+            "divuw": 1
+          },
+          "rem32": {
+            "vremu.vv": 0,
+            "remuw": 1
+          },
+          "div64": {
+            "vdivu.vv": 0,
+            "divu": 1
+          },
+          "rem64": {
+            "vremu.vv": 0,
+            "remu": 1
+          }
+        }
+      }
+    }
+  },
+  "correctness": {
+    "qemu_cpu": "rv64,v=true,vlen=256,elen=64",
+    "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "full_array_oracle": "pass for parent and element4 at N=12 and N=128; process exits 0",
+    "performance_data": false
+  },
+  "artifact_hashes": {
+    "n12_parent_elf": "d613a027297e55a5a714d7bdd6733b0998f6258b0dcbc869b323ae37658d60aa",
+    "n12_element4_elf": "727a168dfe44b6cc59833f84a27285943a3883f517eea95fa829c795029e6e51",
+    "n128_parent_elf": "b9fc5348d91cd8c26d43ebfbc85df72f33e2a1346cfa9ea64751eea56f672b24",
+    "n128_element4_elf": "e27562c5bbab2fae7dd5bf6ebd699afe404b24c3f55376631fdec679279ac566",
+    "n12_parent_assembly": "f894112d05514fc8656f179df8093d42c1a9b5ed00e26a6fa429633a2380e6fb",
+    "n12_element4_assembly": "6370b84617ee777edb2d42b735c649cd1ac0235a4a7baa44d1404f8b863afd8f",
+    "n128_parent_assembly": "4272e5b26f7ac11df75fec08b207b230558cfbbbb4a300f88d909c23f97acecb",
+    "n128_element4_assembly": "25dd36ef2d021b1e06ee599c19338a6df0bccfeec44f106455630e231ec6ec50"
+  },
+  "interpretation": [
+    "At both N values, parent selects vector DIV/REM; element-cost=4 scalarizes all four loops. This is a real code-generation difference on the two tested trip counts, not timing evidence.",
+    "All quotient classes call one shared function body per operation and width; the compiler does not know the runtime quotient class.",
+    "The test separates runtime operand class from compiler code selection, but hardware may still show data-dependent scalar-divider service. This is exactly why target measurements must be per class and per kernel."
+  ],
+  "limitations": [
+    "Custom microbenchmark, not TSVC or application evaluation.",
+    "No target cycle timing or hardware dispatch.",
+    "Element4 results are not an accepted global coefficient.",
+    "Per-kernel 1x/2x/4x measurement, warmup and independent boot order remain required before target interpretation."
+  ],
+  "private_artifacts": {
+    "directory": "/scratch/trazzaque/Corey/divrem-quotient-class-local-20261206",
+    "raw_assemblies": [
+      "n12-parent.s",
+      "n12-element4.s",
+      "n128-parent.s",
+      "n128-element4.s"
+    ],
+    "raw_vectorizer_dumps": [
+      "n12-parent.c.183t.vect",
+      "n12-element4.c.183t.vect",
+      "n128-parent.c.183t.vect",
+      "n128-element4.c.183t.vect"
+    ],
+    "raw_elves": [
+      "n12-parent.elf",
+      "n12-element4.elf",
+      "n128-parent.elf",
+      "n128-element4.elf"
+    ]
+  }
+}

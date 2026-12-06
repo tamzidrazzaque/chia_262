@@ -861,35 +861,6 @@ class StructuralProposerTests(unittest.TestCase):
             self.assertEqual(record['research_registry_assessment']['mechanism_key'],
                              'data_movement.register_gather_selector')
 
-    def test_registry_duplicate_blocks_before_proposal_is_saved(self):
-        supplemental = Path(
-            'examples/rocket_cost_model/hardware_review/characterization/'
-            'int-divrem-v1/proposal-evidence.json')
-        registry = Path(
-            'examples/rocket_cost_model/hardware_review/characterization/'
-            'saturn-research-registry-v1.json')
-        with TemporaryDirectory() as temp:
-            output = Path(temp) / 'saturn-structural-proposals'
-
-            def duplicate(_packet, _model):
-                return {
-                    **draft(),
-                    'evidence_indices': [0],
-                    'research_classification': {
-                        'novelty': 'new',
-                        'mechanism_key': 'memory.direct_strided.global_request_cost',
-                        'related_registry_ids': [],
-                        'reason': 'This claim is worded differently from previous work.',
-                    },
-                }
-
-            with self.assertRaisesRegex(ValueError, 'existing mechanism as new'):
-                structural.propose(
-                    SEED, output, generate=duplicate,
-                    supplemental_evidence_manifest=supplemental,
-                    research_registry_path=registry)
-            self.assertFalse(output.exists())
-
     def test_never_overwrites_existing_output(self):
         with TemporaryDirectory() as temp:
             out = Path(temp) / 'saturn-structural-proposals'
@@ -1003,7 +974,7 @@ class StructuralProposerTests(unittest.TestCase):
             self.assertEqual(record['research_registry_assessment']['mechanism_key'],
                              'data_movement.register_gather_selector')
 
-    def test_registry_duplicate_blocks_before_proposal_is_saved(self):
+    def test_registry_duplicate_preserves_rejected_draft_without_accepting_it(self):
         supplemental = Path(
             'examples/rocket_cost_model/hardware_review/characterization/'
             'int-divrem-v1/proposal-evidence.json')
@@ -1030,7 +1001,16 @@ class StructuralProposerTests(unittest.TestCase):
                     SEED, output, generate=duplicate,
                     supplemental_evidence_manifest=supplemental,
                     research_registry_path=registry)
-            self.assertFalse(output.exists())
+            rejected = list(output.glob('rejected-draft-*.json'))
+            self.assertEqual(len(rejected), 1)
+            record = json.loads(rejected[0].read_text())
+            self.assertEqual(record['status'], 'rejected-by-proposal-validator')
+            self.assertIn('existing mechanism as new', record['validation_error'])
+            self.assertEqual(record['draft']['research_classification']['novelty'], 'new')
+            self.assertEqual(record['draft']['evidence_indices'], [0])
+            self.assertEqual(rejected[0].stat().st_mode & 0o777, 0o600)
+            self.assertEqual(output.stat().st_mode & 0o777, 0o700)
+            self.assertEqual(list(output.glob('saturn-proposal-*.json')), [])
 
 
 if __name__ == '__main__':

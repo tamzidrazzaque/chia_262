@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-quotient-class-local-screen-20261206.json",
+      "sha256": "ea59085c72978e2f6dfc73b1f0f4393cfe66ae189037a84da64dd333f0bdcb00",
+      "kind": "compiler-dump",
+      "observation": "At N=12 and 128, full-array QEMU checks pass; parent vectorizes four loops and element=4 scalarizes them, with the same function used for all runtime quotient classes.",
+      "uncertainty": "No target cycles; the local compiler installation differs from the historical xgcc binary; no performance claim."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json",
+      "sha256": "14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb",
+      "kind": "gcc-source",
+      "observation": "The current vector DIV/REM adjustment is exactly reachable and changes vector cost while scalar cost stays generic.",
+      "uncertainty": "Estimated lane capacity is not active VL; static compiler has no runtime operand class."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json",
+      "sha256": "f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223",
+      "kind": "rtl",
+      "observation": "Pinned RTL sources distinguish Rocket scalar early-out from Saturn vector fixed-iteration serial service.",
+      "uncertainty": "Accepted synthesized netlist identity is not cryptographically tied to these source pins."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/measurement-cycle-completion-audit-20261206.json",
+      "sha256": "2eb7a2d6a35cc9bbb8cfb7619c007e4c90d9d2e3e38a3437d194a0eb1349a387",
+      "kind": "microbenchmark",
+      "observation": "Source-level FENCE/backend-busy review supports vector drain before the ending counter read.",
+      "uncertainty": "Per-kernel scaling and independent simulator-cycle cross-check remain missing."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-cost-consumer-round33/review.json",
+      "sha256": "e37006f728cdd871ded2beaceb9c8cbafa77766e4ec38264e9a256d0a203b541",
+      "kind": "prior-proposal",
+      "observation": "Round33 was rejected as a new model change because it repeated element-cost 0-to-4 as a retest.",
+      "uncertainty": "The review does not itself supply new timing or a patch."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-normalized-gap-source-followup-20261206.json",
+      "sha256": "84a16d6c9d4f81386f9e8e27ae29933cad36e16b2700c3e273328b08d753465e",
+      "kind": "rtl",
+      "observation": "Scalar early-out work depends on normalized operand gap; the fixed-width probe provides quotient classes.",
+      "uncertainty": "No target data has yet compared these fixed-width classes."
+    }
+  ]
+}

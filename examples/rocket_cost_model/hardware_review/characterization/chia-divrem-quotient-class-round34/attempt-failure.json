@@ -1,0 +1,16 @@
+{
+  "schema": "saturn-chia-proposal-attempt-v1",
+  "proposal_round": "round34-divrem-quotient-class",
+  "attempted_at_utc": "2026-12-06T20:50:49Z",
+  "model": "gpt-6-sol",
+  "status": "draft-rejected-by-registry-validator-raw-draft-not-preserved",
+  "evidence_manifest": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-quotient-class-round34-manifest-20261207.json",
+  "evidence_manifest_sha256": "553b28acabeeaaa29d1557f4a6a71236956dbd5260baa638765771062f793344",
+  "research_registry": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v9.json",
+  "research_registry_sha256": "12004054820028bb4eaec18175d2e64376f528a0cdd2261eb471b60726bef685",
+  "validation_error": "ValueError: proposal must cite registry entries with the same parameter signature",
+  "raw_draft_available": false,
+  "cause": "At this time saturn_structural_proposer.py discarded a generated draft when registry validation failed. The implementation now writes the raw parsed draft to a mode-0600 rejection record in the mode-0700 proposal directory before re-raising validation errors. The exact failed draft cannot be reconstructed and is not inferred here.",
+  "impact": "No accepted proposal record, compiler patch, build, queue update, or hardware task was created.",
+  "followup": "Future invalid CHIA drafts are retained with a digest and evidence bindings; rerun CHIA only after the source/registry state materially changes, and classify any repeated 0-to-4 proposal as a justified retest rather than a new mechanism."
+}

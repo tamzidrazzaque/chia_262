@@ -831,6 +831,53 @@ def validate_output_dir(path: Path) -> Path:
     return out_dir
 
 
+def _persist_rejected_draft(out_dir: Path, draft: Any, error: Exception,
+                            model: str, evidence_bindings: dict) -> Path:
+    """Keep a private, hash-bound copy of a generated draft that fails review.
+
+    Invalid CHIA output must not become an accepted proposal, but discarding it
+    also loses evidence about repeated or malformed model behavior. Preserve
+    the raw parsed draft separately from the accepted proposal namespace.
+    """
+    out_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if out_dir.stat().st_mode & 0o077:
+        raise PermissionError('rejected drafts require a private output directory (mode 0700)')
+    raw_draft = json.dumps(draft, sort_keys=True, separators=(',', ':'),
+                           allow_nan=False).encode()
+    draft_hash = hashlib.sha256(raw_draft).hexdigest()
+    rejection = {
+        'schema_version': 1,
+        'status': 'rejected-by-proposal-validator',
+        'rejected_at': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
+        'model': model,
+        'draft_sha256': draft_hash,
+        'validation_error': f'{type(error).__name__}: {error}',
+        'evidence_bindings': evidence_bindings,
+        'draft': draft,
+    }
+    out_path = out_dir / f'rejected-draft-{draft_hash[:16]}-{uuid.uuid4().hex[:8]}.json'
+    fd, temporary_name = tempfile.mkstemp(prefix='.rejected-draft-', dir=out_dir)
+    temporary_path = Path(temporary_name)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, 'w') as stream:
+            json.dump(rejection, stream, indent=2, allow_nan=False)
+            stream.write('\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(temporary_path, out_path)
+        temporary_path.unlink()
+        directory_fd = os.open(out_dir, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+    finally:
+        if temporary_path.exists():
+            temporary_path.unlink()
+    return out_path
+
+
 def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             model: str | None = None,
             supplemental_evidence_manifest: Path | None = None,
@@ -947,27 +994,36 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             'at zero). At least one must cite a new result, including its uncertainty. The '
             'proposer maps these local indices to the bound evidence catalog.'
         )
-    draft = generate(packet, selected_model)
+    generated_draft = generate(packet, selected_model)
+    draft = generated_draft
     supplemental_start = len(seed['hypothesis']['evidence'])
-    if supplemental_evidence_manifest is not None:
-        indices = draft.get('evidence_indices') if isinstance(draft, dict) else None
-        supplemental_count = len(evidence_catalog) - supplemental_start
-        if not isinstance(indices, list) or not indices \
-                or any(type(index) is not int or not 0 <= index < supplemental_count
-                       for index in indices):
-            raise ValueError('proposal cites an unknown supplemental evidence index')
-        draft = {**draft, 'evidence_indices': [supplemental_start + index for index in indices]}
-    if registry is not None:
-        classification = validate_classification(draft, registry)
-        draft = {key: value for key, value in draft.items()
-                 if key != 'research_classification'}
-        bindings['research_registry_assessment'] = classification
-    record = make_record(seed, local, bindings, draft, selected_model,
-                         evidence_catalog=evidence_catalog,
-                         minimum_evidence_index=(supplemental_start
-                                                 if supplemental_evidence_manifest is not None else 0),
-                         outcome=({**outcome, 'assessment': draft.get('prior_prediction_assessment'),
-                                   'reasoning': draft.get('outcome_reasoning')} if outcome else None))
+    try:
+        if supplemental_evidence_manifest is not None:
+            indices = draft.get('evidence_indices') if isinstance(draft, dict) else None
+            supplemental_count = len(evidence_catalog) - supplemental_start
+            if not isinstance(indices, list) or not indices \
+                    or any(type(index) is not int or not 0 <= index < supplemental_count
+                           for index in indices):
+                raise ValueError('proposal cites an unknown supplemental evidence index')
+            draft = {**draft, 'evidence_indices': [supplemental_start + index for index in indices]}
+        if registry is not None:
+            classification = validate_classification(draft, registry)
+            draft = {key: value for key, value in draft.items()
+                     if key != 'research_classification'}
+            bindings['research_registry_assessment'] = classification
+        record = make_record(seed, local, bindings, draft, selected_model,
+                             evidence_catalog=evidence_catalog,
+                             minimum_evidence_index=(supplemental_start
+                                                     if supplemental_evidence_manifest is not None else 0),
+                             outcome=({**outcome, 'assessment': draft.get('prior_prediction_assessment'),
+                                       'reasoning': draft.get('outcome_reasoning')} if outcome else None))
+    except (TypeError, ValueError) as error:
+        try:
+            _persist_rejected_draft(out_dir, generated_draft, error, selected_model, bindings)
+        except OSError as persist_error:
+            raise RuntimeError(
+                f'{error}; could not preserve rejected CHIA draft: {persist_error}') from error
+        raise
     out_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     if out_dir.stat().st_mode & 0o077:
         raise PermissionError('structural proposal output directory must be private (mode 0700)')
