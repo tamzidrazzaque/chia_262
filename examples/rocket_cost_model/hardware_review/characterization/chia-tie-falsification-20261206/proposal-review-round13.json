@@ -1,0 +1,48 @@
+{
+  "schema": "saturn-proposal-followup-review-v1",
+  "proposal_id": "saturn-proposal-20261206t083939z-823c7b14",
+  "proposal_sha256": "2bea6984576fccefe5d868041484f2174458a467ae2c66effca3f240b3d0abf7",
+  "origin": "coordinator evidence and methodology review",
+  "review_status": "advance-as-exploratory-candidate-performance-unknown",
+  "assessment": [
+    "The proposal is a substantive, reachable coefficient experiment: the exact GCC screen shows element cost 3 retains VLA code for single and independent-pair u32 DIV, while selecting scalar code for the dependent u32 DIV chain and u64 REM. The underlying evidence is a local compile/QEMU screen; it does not establish those choices as faster on Saturn.",
+    "The proposal's performance_direction=improve is unsupported. The cited target DIV/REM microbenchmark is exploratory, has unresolved counter-scale validity for N256, and does not time these compiled N12 kernels. Correct the prediction to unknown/exploratory until the exact matched ELFs pass target correctness, completion and cycle-scale gates across independent boots.",
+    "The u64 REM case is not a held-out result: it shares the same N12 source set, parameter, compiler grid and proposal. It is a useful cross-width/cross-operation control, but held-out validation requires a frozen coefficient and an independently selected workload or size not used to choose it.",
+    "Element=3 changes more than scalar-versus-vector selection: it changes fixed-VL unrolled loops to VLA loops for two u32 cases, and scalarizes the other two. Preserve per-kernel analysis; do not pool the four outcomes as one DIV effect. The N12 input shape and dynamic divider behavior remain limits.",
+    "The local grid already verifies all five coefficient values with the same compiler identities and full-array QEMU oracle. Avoid rebuilding these ELFs. A fixed N12 generic-C contract now binds the exact timed parent and element=3 ELF identities, observable results, completion ordering, a scale gate, and reversed role order across sample 1/2. Its local bundle verifier and parser/order tests pass. Manager stage admission and target execution remain outstanding; do not reuse unrelated timed binaries."
+  ],
+  "decision": "Retain element=3 as a bounded candidate for matched target evaluation, with performance direction unknown. Do not promote the coefficient globally, describe the proposal as an improvement, or count this proposal as a validated optimization before target evidence.",
+  "evidence": {
+    "divrem_element_grid": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element-cost-grid-20261206.json",
+      "sha256": "409a6fa4fb0b9eaad5f1c3cf66452fc347279c35a01cdcb9747ba604df974ad5"
+    },
+    "n12_cost_shape": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b"
+    },
+    "target_divrem_summary": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+      "sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886"
+    },
+    "proposal_evidence_manifest": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/followup-evidence-manifest-round13.json",
+      "sha256": "794eff37d328b094088ac9bbf0fd3f521566e113ce5418d2a9d8c5f37988eb0d"
+    },
+    "fixed_timed_contract": {
+      "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/integer-divrem-element3-n12-v1.json",
+      "sha256": "bee17558d8321d9901596a7275401e3e333b86c674b247e64fcaff82aad7992c"
+    },
+    "timed_pair_local_validation": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element3-timed-compiler-validation-20261206.json",
+      "sha256": "9bdbda9e4571673e3daf1e2089eeceeb23a873bed98909b5f1e7f9d0d89e4a66"
+    }
+  },
+  "limitations": [
+    "No FireSim timing has been collected for the exact N12 parent/element=3 ELF pair.",
+    "Existing target DIV/REM microbenchmarks are not a matched measurement of these compiler-generated kernels and do not calibrate GCC cost units.",
+    "One trip count and the current operand distributions do not generalize to dependent/independent chains, signed operations, other widths, or variable bounds.",
+    "The GCC source tree is dirty; exact xgcc, cc1, relevant parameter files, source, object and ELF identities are recorded in the local grid, but the proposal's broader model effect requires continued provenance binding."
+  ],
+  "next_feedback": "Tell CHIA its coefficient-3 codegen predictions are locally confirmed but its performance direction and held-out label are corrected. Request a follow-up that specifies a timing protocol and a genuinely independent validation set, and asks which other reachable DIV/REM code forms should be covered without changing the coefficient based on the current N12 outcomes. Keep measurement validity separate from the architectural hypothesis."
+}

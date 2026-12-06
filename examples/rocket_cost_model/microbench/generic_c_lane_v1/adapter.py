@@ -57,6 +57,7 @@ MANIFEST_PATHS = {
     "s114-tail-sweep-v3": HERE / "s114-tail-sweep-v3.json",
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
+    "integer-divrem-element3-n12-v1": HERE / "integer-divrem-element3-n12-v1.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
     "tsvc-original-s000-v1": HERE / "tsvc-original-s000-v1.json",
     "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
@@ -119,6 +120,7 @@ S114_TAIL_SWEEP_WORKLOADS = {
     "s114-tail-sweep-v1", "s114-tail-sweep-v2", "s114-tail-sweep-v3"}
 SHORTTRIP_DIRECT_STRIDED_WORKLOADS = {"direct-strided-shorttrip-request-v1"}
 N24_DIRECT_STRIDED_WORKLOADS = {"direct-strided-request-n24-v1"}
+DIVREM_N12_WORKLOADS = {"integer-divrem-element3-n12-v1"}
 
 
 def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:
@@ -277,6 +279,13 @@ def verify_bundle(bundle: Path) -> dict:
         if (not patch.is_file()
                 or sha256(patch) != manifest["source"]["guest_progress_patch_sha256"]):
             raise ValueError("TSVC guest progress patch differs from fixed contract")
+    if manifest["workload_id"] in DIVREM_N12_WORKLOADS:
+        for field, key in (("kernel_source", "kernel_sha256"),
+                           ("timed_harness", "timed_harness_sha256")):
+            source = HERE.parents[3] / manifest["source"][field]
+            _reject_symlink_components(source)
+            if not source.is_file() or sha256(source) != manifest["source"][key]:
+                raise ValueError("N12 DIV/REM source differs from fixed contract: " + field)
     if manifest["workload_id"] == "tsvc2-portable-s000-v1":
         source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
                        / "compiler_kernels_c/tsvc2_portable_s000_v1")
@@ -821,6 +830,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v1":
         return _validate_integer_divrem_stdout(text, manifest)
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
+        return _validate_integer_divrem_v2_stdout(text, manifest, selector)
+    if manifest["workload_id"] in DIVREM_N12_WORKLOADS:
         return _validate_integer_divrem_v2_stdout(text, manifest, selector)
     if manifest["workload_id"] == "tsvc-s114-direct-strided-cycle-v1":
         return _validate_s114_stdout(text, manifest, selector)
@@ -1935,6 +1946,13 @@ def _runner(identity: dict) -> str:
         if order is None or set(order) != set(manifest["variants"]) or len(order) != len(set(order)):
             raise ValueError("N=24 sample has no fixed balanced role order")
         variant_items = [(name, manifest["variants"][name]) for name in order]
+    if identity["workload_id"] in DIVREM_N12_WORKLOADS:
+        order_map = manifest["measurement"]["role_order_by_sample"]
+        order = order_map.get(str(identity.get("sample")))
+        if (order is None or set(order) != set(manifest["variants"])
+                or len(order) != len(set(order))):
+            raise ValueError("N12 DIV/REM sample has no fixed balanced role order")
+        variant_items = [(name, manifest["variants"][name]) for name in order]
     progress_interval = identity.get("progress_interval_seconds", 0)
     if (type(progress_interval) is not int
             or (progress_interval != 0 and not 1 <= progress_interval <= 600)):
@@ -3042,6 +3060,24 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             raise ValueError("DIV/REM roles have unmatched timing rows")
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
         comparison_groups = validate_integer_divrem_v2_groups(manifest, results)
+    if manifest["workload_id"] in DIVREM_N12_WORKLOADS:
+        records = list(results.values())
+        if len(records) != 2 or not all(record["post_oracle"] for record in records):
+            raise ValueError("N12 DIV/REM pair did not pass both correctness oracles")
+        if len({record["correctness_line"] for record in records}) != 1:
+            raise ValueError("N12 DIV/REM pair has mismatched input/oracle identities")
+        row_ids = [[(row["mode"], row["kernel"], row["sample"], row["order"], row["calls"])
+                    for row in record["rows"]] for record in records]
+        if row_ids[0] != row_ids[1]:
+            raise ValueError("N12 DIV/REM pair has unmatched timing rows")
+        valid = [name for name, record in results.items() if record["timing_valid"]]
+        comparison_groups["N12"] = {
+            "status": "complete" if len(valid) == 2 else "partial",
+            "roles_with_valid_timing": valid,
+            "roles_without_valid_timing": [name for name in results if name not in valid],
+            "comparison_usable": len(valid) == 2,
+            "rows_per_valid_role": (results[valid[0]]["row_count"] if valid else 0),
+        }
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         records = list(results.values())
         if len(records) != 2 or len({record["correctness_line"] for record in records}) != 1:

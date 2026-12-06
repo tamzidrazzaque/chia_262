@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json",
+      "sha256": "8fa4a8b73b7734971bc5742c7776fe90bdeed5f61c9ac6b5a480469b006f9a24",
+      "kind": "compiler-dump",
+      "observation": "The direct-strided/full-length prototype already implements the s2102 one-unit scalar-IV update adjustment. It changes s2102 profitability and ELF, but the emitted candidate is byte-identical to the four-unit candidate. This is local codegen/QEMU evidence only.",
+      "uncertainty": "No target timing; recompile invocation is not independently bound; one loop does not calibrate the adjustment."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t073224z-d436d10b.json",
+      "sha256": "f4bc40a66f40bc1cd689ae2f72531f38ce2dfcc4075dd7ce4b889b792023649d",
+      "kind": "prior-proposal",
+      "observation": "Round 8 proposed adding the same scalar-IV adjustment already present in the restricted prototype, with a possible scope broadening to fully-with-length loops generally. This exact s2102 mechanism must not be proposed as a fresh implementation again.",
+      "uncertainty": "Round 8 created no patch/build/performance result. The broader scope remains untested."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round8.json",
+      "sha256": "e28ed01304d89e9fca7e9679d6f1733c70364a0988d960f054e16657fd6207da",
+      "kind": "prior-proposal",
+      "observation": "Coordinator review defers the repeated core proposal and requires any broader generic loop-control candidate to prove per-loop missing-IV cost records and pass indexed/load/contiguous/reduction/arithmetic controls.",
+      "uncertainty": "The broader rule has not been implemented or codegen-screened."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+      "sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+      "kind": "microbenchmark",
+      "observation": "Existing target arithmetic characterization shows dependent and independent integer divide chains scale differently with vector length; preserve raw measures and compare with the equivalent scalar path only cautiously.",
+      "uncertainty": "Single historical boot, target counter semantics remain uncertified; no direct mapping from cycles to GCC cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json",
+      "sha256": "b74d75369d0fbcbfe814dd39a2dd78d724f7103644494188ee008cea3fe6244f",
+      "kind": "hardware-result",
+      "observation": "Independent worker/boot repeat reproduces raw N=8 reduction and transfer timing medians; Saturn reduce_sum was around 2.36x the scalar raw cycles/call, while correctness passed.",
+      "uncertainty": "Fixed role order, combined kernel costs and uncertified cycle semantics prevent isolated reduction-cost or application claims."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-worker2-sample001-20261206.json",
+      "sha256": "8676351be8eca6bae3d4b8c67fc20a99ab5843b5c8e78b08cc7703dec7c885d7",
+      "kind": "hardware-result",
+      "observation": "The bounded direct-strided short-trip candidate completes in one boot with correctness, but the run lacks scale-gate and independent-boot validation. N=32 returns to parent code.",
+      "uncertainty": "Exploratory only; no confirmed speedup and no valid coefficient calibration."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/proposal-round3-review.json",
+      "sha256": "fdf8cadbac2c208f4bf570450ed0473f7096959fb4fc8c8b7e99d58ea1c711c5",
+      "kind": "prior-proposal",
+      "observation": "Previous reduction review rejected a proposed coefficient change because its cited loop-extraction cost did not control the normal vectorized loop path. Keep the scalar-reduction and vector-reduction consumers distinct.",
+      "uncertainty": "That review is compiler-source analysis, not a new measurement."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "kind": "compiler-dump",
+      "observation": "The prior scalar-control screen records cost adjustments at eight functions, but only s2102 changed final function code; seven codegen controls remained identical.",
+      "uncertainty": "Full TU was compiled but not linked or run; results are specific to this GCC snapshot and flags."
+    }
+  ]
+}

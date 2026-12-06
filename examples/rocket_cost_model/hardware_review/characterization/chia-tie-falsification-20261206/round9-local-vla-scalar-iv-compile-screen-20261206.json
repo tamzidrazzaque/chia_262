@@ -1,0 +1,102 @@
+{
+  "artifacts": {
+    "disassembly_diff": "/scratch/trazzaque/Corey/chia-round9-vla-iv-screen-20261207/compile-screen-v2/parent-vs-generic.diff",
+    "local_screen_dir": "/scratch/trazzaque/Corey/chia-round9-vla-iv-screen-20261207/compile-screen-v2",
+    "standalone_dir": "/scratch/trazzaque/Corey/chia-round9-vla-iv-screen-20261207/standalone-qemu-v1"
+  },
+  "codegen": {
+    "changed_codegen": "s2102 inner clear changes from scalar sw loop to VLA strided store with vsetvli e8,mf4 and vsse32.v; diagonal update remains scalar.",
+    "changed_functions_parent_to_treatment": [
+      "s2102"
+    ],
+    "defined_text_functions": 158,
+    "interpretation": "Broad eligibility adds cost to many candidate analyses but produces no additional final machine-code changes beyond the restricted direct-store rule on this full TU. Do not claim generalized performance gain.",
+    "restricted_vs_generic_object_identical": true,
+    "unchanged_functions": 157
+  },
+  "compiler": {
+    "build_cc1_sha256": "369534e0f06ed448f2c6d5de7a05022217e1c5666081d8ed9c8a94eb10de251e",
+    "driver_relinked_after_cc1": "The earlier xgcc had stale driver-generated option tables and rejected the new --param. Rebuilding target xgcc corrected it; the three-way screen used one driver and one cc1 hash.",
+    "driver_sha256": "bfe1d8b4cdba8ad59e8cf4f2972e365dd76f4377027504033dcc813020a2e744",
+    "flags": [
+      "-std=c99",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128",
+      "-fdump-tree-vect-details"
+    ],
+    "gcc_version": "15.1.0",
+    "source_manifest_sha256": "88195d97ce123668ec2c66da8a118149358d4954575e25eeb2a3c4a7d5f560a6",
+    "source_patch_sha256": "02ae8c5dcbdfee4b222219f299f7453041d3269ce7d5ffb3e1b51a6525c0b81f"
+  },
+  "conclusion": "Round9 local safety premise is supported for the charge itself: scalar-record=0 on all charged tuples. The widened parameter did not create a distinct executable compared with the narrow control. Keep as a no-new-codegen result; do not hardware-dispatch this as a separate model candidate. A useful next model iteration must target a separate reachable decision boundary/mechanism and retain negative controls.",
+  "cost_diagnostics": {
+    "generic_vla": {
+      "audit_records": 263,
+      "charged_functions": 97,
+      "charged_rule": "relevant-use=1 and scalar-record=0; every charged record confirms no matching scalar statement cost record",
+      "charged_unique_updates": 103,
+      "unique_function_update_records": 112
+    },
+    "limits": "Counts are GCC diagnostic records across candidate analyses, not dynamic instruction counts or hardware cycles.",
+    "restricted": {
+      "audit_records": 36,
+      "charged_functions": 8,
+      "charged_unique_updates": 8,
+      "unique_function_update_records": 9
+    },
+    "s2102": {
+      "assumed_vf": 8,
+      "charged_scalar_iv_units": 1,
+      "scalar_iteration_cost_candidate": 2,
+      "scalar_iteration_cost_parent": 1,
+      "vector_decision": "candidate selected; vector-side SELECT_VL cost retained",
+      "vector_inside_cost": 9
+    }
+  },
+  "hardware": {
+    "candidate_distinct_from_known_hardware_elf": "no hardware measurement exists for this exact candidate ELF; no stage created",
+    "dispatch": "none",
+    "worker_state": "fresh read-only preflight passed both workers at 2026-12-06T08:07:35Z; snapshots expire after 300s and authorize no task"
+  },
+  "proposal_id": "saturn-proposal-20261206t073716z-8bfcc850",
+  "roles": {
+    "generic_fully_with_length": {
+      "dump_sha256": "a8f63779872f901633baf78f1b303d8b1001517e63cdfd9c4c576f932c60de0e",
+      "exit": "pass",
+      "object_sha256": "8ee467b100bc09f2eb5a4026eb59368d46caf01211dd20f9d343309cbc4fe045",
+      "parameter": "riscv-saturn-vla-scalar-iv-control=1"
+    },
+    "parent": {
+      "dump_sha256": "abf1aa0fed940cf644653a02c65fa5a38f89f50cc56019561d33e7bc671e878b",
+      "exit": "pass",
+      "object_sha256": "ba21fbd5fabcce07766554783529dbb47d52ca75272d5541c6250981dcbcb92c",
+      "parameter": "none"
+    },
+    "restricted_direct_store": {
+      "dump_sha256": "cd418c3b940c1ac44ec362510a0717fdbbb76e26b9a98c1f297a6e57c3691708",
+      "exit": "pass",
+      "object_sha256": "8ee467b100bc09f2eb5a4026eb59368d46caf01211dd20f9d343309cbc4fe045",
+      "parameter": "riscv-saturn-direct-strided-scalar-control=1"
+    }
+  },
+  "schema": "saturn-round9-vla-scalar-iv-local-screen-v1",
+  "source": {
+    "note": "Original portable TSVC source; compiler-only full translation-unit screen, no suite execution.",
+    "portable_tsvc_path": "/scratch/trazzaque/Corey/TSVC_2-portable-20261204/src/tsvc.c",
+    "portable_tsvc_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af"
+  },
+  "standalone_s2102": {
+    "correctness": "The exact generic-vla ELF hash matches the previously full-array QEMU-validated scalar-IV-only s2102 ELF (zero mismatches, FNV acd96c78c2c8fb25). This screen performed no new QEMU run; this inherited exact-ELF identity is the correctness evidence.",
+    "generic_vla_elf_sha256": "27d0b0c00d5af5f6010f558b553dae7bc43303bd33a4ba74d668a6560c4b6395",
+    "parent_elf_sha256": "18cd512fea438be71120bb8a33a56a1d3d1aadbb71e39c0b09de92c5f8bc88be",
+    "qemu_timing": "not used",
+    "source_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4"
+  },
+  "status": "three-way local compile passed; no new codegen relative to restricted control; hardware not run"
+}

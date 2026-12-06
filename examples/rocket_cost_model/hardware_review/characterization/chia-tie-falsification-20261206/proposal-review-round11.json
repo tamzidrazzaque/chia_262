@@ -1,0 +1,40 @@
+{
+  "schema": "saturn-proposal-followup-review-v1",
+  "proposal_id": "saturn-proposal-20261206t081925z-24e89ba1",
+  "proposal_sha256": "602b4471b7eba9e7da8087ab20a1d348f6ead4d6b83d7337afa66029395cc871",
+  "origin": "coordinator prior-art and evidence review",
+  "review_status": "reject-refuted-reduction-extraction-sensitivity",
+  "assessment": [
+    "The proposal's one-unit surcharge targets the same non-SLP loop-vectorizer vec_to_scalar extraction hook already tested by the earlier reduction-extract-sensitivity experiment.",
+    "The matched earlier experiment charged +4, changed the N8 trace (extraction 3 to 7; outside cost 8 to 12; reported threshold 6 to 8), but left N8, N16, and N256 assembly and ELF hashes byte-identical. The expected N8 scalar fallback therefore did not occur at a larger positive adjustment; a +1 change has no evidence-based path to the proposal's predicted code change.",
+    "The separate BB-SLP hook also had no effect under normal flags. Its reachability under -fno-tree-loop-vectorize is a diagnostic pass, not the normal-flags decision. The proposal does not identify a distinct consumer or new reduction representation.",
+    "The proposal's evidence selection omitted the directly falsifying local-validation record and its source-reviewed follow-up, despite both being the closest relevant prior experiments. This is a CHIA evidence-feedback miss that should be corrected in the next packet."
+  ],
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+      "sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517",
+      "finding": "Prior +4 loop extraction sensitivity across N8/N16/N256; all matched ELFs and assembly byte-identical; QEMU correctness passed; no target timing."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/followup-proposal-review.json",
+      "sha256": "1ae30c8821731210946ed86490d2d933b35b1eae325c47bf9d9894d5bece505d",
+      "finding": "The loop extraction hook changes cost records but is not the controlling normal-flags code-generation decision; the separate BB-SLP hook is not reached in the normal-flags case."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/README.md",
+      "sha256": "568ba06d86ba2ce8c7af1c2a3badff91d8c68e3cae64e2004ac2e3b3d0e71200",
+      "finding": "Human-readable summary of the already tested and rejected extraction hypothesis."
+    }
+  ],
+  "decision": "Do not implement, rebuild, or dispatch this proposal. Preserve it as a CHIA follow-up that repeats a previously refuted code-generation prediction.",
+  "limits": [
+    "The previous experiment falsifies the predicted N8 code change for the tested source/compiler/flags; it does not prove vector reduction is always profitable or that every reduction form is correctly costed.",
+    "No new compiler build, QEMU run, or hardware task was performed for this review."
+  ],
+  "next_feedback": "Provide the exact local-validation and source-path follow-up records to CHIA, explicitly assess the +4 prediction as refuted for final code generation, and require a distinct missing cost record/consumer rather than another scalar surcharge on the same extraction hook. Ask for a structural proposal only if GCC source traces show a reachable unmodeled cost; otherwise select an independent arithmetic, width/LMUL, or memory mechanism with a concrete codegen discriminator.",
+  "prior_experiment": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+    "sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "evidence": [
+    {
+      "kind": "prior-proposal",
+      "observation": "Round12 asked only for baseline DIV cost reach; fixed-N ordinary-C N12 traces already show record values, thresholds, and generated choices.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round12.json",
+      "sha256": "c968f4be8dee986cc88ca3cccc1c88e15f66bcd1bd5a292b5a73ef4954d9f486",
+      "uncertainty": "Variable-trip behavior is a distinct case but no compiler treatment or outcome is proposed."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "New N12 coefficient grid: +1 is codegen-identical; +2 changes u64 REM VLS to VLA; +3 mixes VLA and scalar; +4 scalarizes all. All QEMU oracles pass.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element-cost-grid-20261206.json",
+      "sha256": "409a6fa4fb0b9eaad5f1c3cf66452fc347279c35a01cdcb9747ba604df974ad5",
+      "uncertainty": "No target performance; one fixed N; dirty GCC snapshot, exact compiler files hash-bound."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "The existing element=0/4 N12 screen gives actual cost records, estimated factors, thresholds, assembly decisions, and QEMU correctness across dependent/independent DIV and u64 REM.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "uncertainty": "No target performance; N12 custom probe only."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Target arithmetic characterization reports dependent and independent vector DIV/REM behavior, plus scalar controls and a failed N256 counter-scale gate.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+      "sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+      "uncertainty": "One exploratory boot; counter validation incomplete; not directly comparable to the compiled N12 roles."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "The portable TSVC screen supplies broader examples of model-dependent and unchanged function code.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "uncertainty": "Compiler-only full translation unit, not benchmark runtime."
+    }
+  ],
+  "schema_version": 1
+}

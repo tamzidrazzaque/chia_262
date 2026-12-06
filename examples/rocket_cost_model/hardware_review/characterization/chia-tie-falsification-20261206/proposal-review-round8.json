@@ -1,0 +1,42 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "round": 8,
+  "proposal_id": "saturn-proposal-20261206t073224z-d436d10b",
+  "proposal_sha256": "f4bc40a66f40bc1cd689ae2f72531f38ce2dfcc4075dd7ce4b889b792023649d",
+  "provenance": {
+    "runtime": "CHIA CodexLLM proposal-only lane",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high",
+    "seed": "saturn-indexed-memory-v3",
+    "supplemental_manifest": "followup-evidence-manifest-round8.json",
+    "supplemental_manifest_sha256": "47bdab354919fc99972456515bc15fabb278458d10c0e65ab9795d8bd1a676f3",
+    "output_location": "private scratch; sanitized proposal copied here after review"
+  },
+  "review": {
+    "decision": "defer-as-duplicate-core-mechanism; retain-as-scope-generalization-hypothesis",
+    "classification": "The proposed scalar cost consumer is structurally meaningful, but its s2102 core behavior is already implemented and locally screened by the existing direct-strided/full-length scalar-control prototype. The proposal adds no new s2102 decision or ELF relative to the one-unit prototype.",
+    "confirmed_evidence_use": [
+      "CHIA correctly treats the one-unit s2102 result as a GCC decision/codegen result, not measured performance.",
+      "CHIA keeps the vector-side SELECT_VL cost in place and does not claim the scalar source-IV update is the same operation.",
+      "CHIA correctly excludes N=24 candidate cycles because vector-role counter-scale gates failed.",
+      "CHIA's evidence references in the generated record are hash-bound to the supplied manifest."
+    ],
+    "novelty_gap": "The existing local prototype already adds target scalar_stmt cost for relevant source-IV updates when a direct-strided store is present and the loop is fully-with-length. This new proposal describes that same s2102 behavior. Its only new direction is broadening eligibility to fully-with-length loops generally, but no non-strided correctness/codegen screen supports that broader scope yet.",
+    "source_and_build_limit": "The proposed target GCC revision is inherited from the V3 seed. The local GCC 15.1 source snapshot and recompile do not have an invocation receipt tying them to that exact GCC revision. Do not describe a new implementation as built against the target revision until provenance is established.",
+    "measurement_limit": "There are no cycles for this candidate. The target records in the packet are either one-boot exploratory results or have zero admitted vector rows after counter-scale failure. No performance prediction is supported.",
+    "recommended_next_step": "Do not reimplement the same scalar-IV adjustment. Locally screen an explicitly broader generic fully-with-length candidate against all portable TSVC loops and direct-strided-load, indexed-memory, contiguous, reduction, and ordinary arithmetic controls. Trace exactly which scalar IV updates were absent from scalar_costs and whether GCC already models them in any pass; inspect changed function code and QEMU correctness. Keep the direct-strided-only prototype as a separate ablation. Advance to target only for a distinct correctness-passing ELF and a fresh scale-gated contract.",
+    "falsification_conditions": [
+      "The broadened hook changes profitability when the relevant scalar IV update is already included in scalar_costs.",
+      "The broad rule changes unrelated/indexed/load/reduction loops without an identified omitted scalar update.",
+      "A new implementation fails to preserve the direct-strided-only decision and exact s2102 oracle.",
+      "The broad rule creates cost-analysis changes but no reproducible distinct final code in any held-out loop."
+    ]
+  },
+  "implementation": {
+    "patch_created": false,
+    "compiler_built": false,
+    "qemu_run": false,
+    "hardware_dispatched": false,
+    "status": "proposal reviewed; no implementation or performance result"
+  }
+}

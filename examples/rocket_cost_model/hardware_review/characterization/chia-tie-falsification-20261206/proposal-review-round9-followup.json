@@ -1,0 +1,25 @@
+{
+  "assessment": [
+    "The parameter-enabled full-TU build succeeded after relinking xgcc so its generated option tables matched the newly rebuilt cc1; all three screen roles then used one driver and cc1 identity.",
+    "For every charged generic-VLA diagnostic record, the exact source-IV update was relevant and absent from scalar_costs (scalar-record=0), so this screen found no double charge for those records.",
+    "The broadened parameter produced 103 unique charged function/update tuples in 97 functions. The restricted direct-store control produced eight unique charged updates in eight functions.",
+    "Despite the wider cost changes, generic-VLA and restricted-control object files are byte-identical. Relative to the unchanged parent object, only s2102 changed machine bytes among 158 text functions.",
+    "The s2102 change is scalar sw to vsetvli e8,mf4 plus vsse32.v; vector SELECT_VL accounting remains charged. The exact standalone candidate ELF is the already-QEMU-validated ELF, but this screen did not rerun QEMU.",
+    "No target timing exists for this exact ELF and no stage was created. Fresh read-only preflight passed both workers; receipts expired after 300 seconds."
+  ],
+  "decision": "Do not build or dispatch a separate broad-VLA candidate: its executable aliases the existing restricted candidate. Retain the local screening result and seek a distinct, better-motivated decision boundary for the next hardware experiment.",
+  "evidence": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/round9-local-vla-scalar-iv-compile-screen-20261206.json",
+    "sha256": "bac7994afc5c029c401b648dd29f50e6d2946c4781d177200d87628f01682873"
+  },
+  "limits": [
+    "Full translation-unit compilation and object comparison only; no full-suite runtime test.",
+    "Prior exact-ELF QEMU correctness is inherited, not newly repeated.",
+    "No FireSim task, image, reservation, or worker mutation occurred.",
+    "The cost-unit model remains a hypothesis; diagnostic adjustment counts are not runtime work or cycle estimates."
+  ],
+  "origin": "coordinator local compiler screen following CHIA round9",
+  "proposal_id": "saturn-proposal-20261206t073716z-8bfcc850",
+  "review_status": "local-screen-complete-no-incremental-codegen",
+  "schema": "saturn-proposal-followup-review-v1"
+}

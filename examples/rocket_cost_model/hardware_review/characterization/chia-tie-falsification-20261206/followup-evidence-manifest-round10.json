@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/round9-local-vla-scalar-iv-compile-screen-20261206.json",
+      "sha256": "bac7994afc5c029c401b648dd29f50e6d2946c4781d177200d87628f01682873",
+      "kind": "compiler-dump",
+      "observation": "Round9 local compile confirms broad scalar-IV charging has no incremental object-code effect over the direct-store restriction; only s2102 differs from parent.",
+      "uncertainty": "No new target timing exists; QEMU correctness is inherited only for the exact standalone ELF."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-worker2-sample001-20261206.json",
+      "sha256": "8676351be8eca6bae3d4b8c67fc20a99ab5843b5c8e78b08cc7703dec7c885d7",
+      "kind": "hardware-result",
+      "observation": "Short-trip direct-strided request experiment contains target cycles, N24/N32 boundaries, and correctness records under one worker boot.",
+      "uncertainty": "Single worker/sample and target counter scaling is not fully certified; do not map cycles directly to GCC units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+      "sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+      "kind": "hardware-result",
+      "observation": "Existing DIV/REM characterization records scalar/vector behavior and per-kernel target observations.",
+      "uncertainty": "N256 scale-gate failure is excluded; operand distributions vary by class."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json",
+      "sha256": "b74d75369d0fbcbfe814dd39a2dd78d724f7103644494188ee008cea3fe6244f",
+      "kind": "hardware-result",
+      "observation": "Existing reduction-cycle evidence contrasts reduction shapes and target measurements.",
+      "uncertainty": "Exploratory counter semantics and execution environment limitations remain."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "kind": "compiler-dump",
+      "observation": "Original portable TSVC screening gives a broad codegen control set and identifies s2102 as cost-model sensitive.",
+      "uncertainty": "Full-TU screening is not standardized suite runtime; harness and inputs are not full benchmark results."
+    }
+  ]
+}

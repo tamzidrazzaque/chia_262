@@ -1,0 +1,110 @@
+{
+  "created_at": "2026-12-06T08:14:05.232350Z",
+  "hypothesis": {
+    "claim": "For compile-time-known short trips, representing recurring direct-strided store work separately from vector-loop setup may change Saturn's reachable scalar-versus-vector profitability decision. The candidate should favor the treatment plan at N=8 and N=16 while retaining the parent plan at N=32 for the supplied short-trip kernels. [0,1]",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/round9-local-vla-scalar-iv-compile-screen-20261206.json",
+        "observation": "Round9 local compile confirms broad scalar-IV charging has no incremental object-code effect over the direct-store restriction; only s2102 differs from parent.",
+        "revision": "sha256:bac7994afc5c029c401b648dd29f50e6d2946c4781d177200d87628f01682873",
+        "uncertainty": "No new target timing exists; QEMU correctness is inherited only for the exact standalone ELF."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-worker2-sample001-20261206.json",
+        "observation": "Short-trip direct-strided request experiment contains target cycles, N24/N32 boundaries, and correctness records under one worker boot.",
+        "revision": "sha256:8676351be8eca6bae3d4b8c67fc20a99ab5843b5c8e78b08cc7703dec7c885d7",
+        "uncertainty": "Single worker/sample and target counter scaling is not fully certified; do not map cycles directly to GCC units."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+        "observation": "Original portable TSVC screening gives a broad codegen control set and identifies s2102 as cost-model sensitive.",
+        "revision": "sha256:12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+        "uncertainty": "Full-TU screening is not standardized suite runtime; harness and inputs are not full benchmark results."
+      }
+    ],
+    "falsification_conditions": [
+      "The existing GCC cost records already separate setup and recurring direct-strided store work and apply them to the relevant estimated iteration counts.",
+      "The candidate produces no distinct vectorizer decision or final function code for the N=8, N=16, and N=32 direct-strided kernels.",
+      "The candidate changes indexed-memory decisions or the scalar-IV control result despite those costs being held fixed."
+    ],
+    "known_limits": [
+      "The short-trip rankings come from one worker boot; counter scaling and rdcycle semantics are uncertified, so they do not calibrate GCC cost units or establish a performance gain. [1]",
+      "The supplied short-trip result does not bind each role to a vectorizer dump or instruction sequence; the proposed plan choices are predictions to check, not observed code generation. [1]",
+      "Round9's exact standalone s2102 ELF inherits QEMU correctness, but the full TU was not run and has no target timing. [0,4]"
+    ]
+  },
+  "intervention": {
+    "controls": [
+      "Compile parent and candidate with identical source, flags, and target; compare vectorizer cost records, decisions, and final function code at N=8, N=16, and N=32.",
+      "Hold scalar-IV, active-length, arithmetic, and indexed-memory costs fixed; check indexed stores separately because direct-strided evidence does not establish indexed cost.",
+      "Keep contiguous stores and the round9 s2102 result as code-generation controls; check correctness for every changed kernel."
+    ],
+    "description": "In Saturn's direct-strided-store vector cost representation, expose vector-loop setup and recurring direct-strided store work as separate records to the existing scalar-versus-vector profitability consumer. Evaluate those records using GCC's own iteration estimates for compile-time-known trip counts and existing cost magnitudes. Audit the current records first to avoid charging setup twice.",
+    "kind": "structural",
+    "patch_sha256": null,
+    "scope": [
+      "Fixed Saturn target and compiler revision",
+      "Compile-time-known-trip loops with direct-strided stores"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "codegen": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "correctness": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "hardware": {
+        "evidence": [],
+        "status": "not-run"
+      }
+    }
+  },
+  "mechanism": "direct-strided-memory",
+  "parent_proposal_id": "saturn-proposal-20261206t073716z-8bfcc850",
+  "prediction": {
+    "code_generation": "At least one short-trip direct-strided kernel changes final code. The predicted pattern is the treatment plan at N=8 and N=16 and the parent plan at N=32; disassembly must establish which instructions each plan actually uses.",
+    "cost_records": [
+      "Eligible direct-strided stores show distinct setup and recurring memory records consumed in the profitability comparison.",
+      "Scalar-IV and indexed-memory records remain unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The candidate selects the treatment plan for N=8 and N=16 and retains the parent plan for N=32. Compare decisions using GCC's iteration estimates without treating compile-time lane counts as runtime active VL."
+  },
+  "proposal_id": "saturn-proposal-20261206t081405z-eb948f24",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "reasoning_history": [
+    {
+      "action": "drafted a structural cost-model proposal",
+      "agent_id": "chia-codex-cost-model",
+      "feedback": "Prior evaluation sha256: 7f8b10cd6e70e8adb824fad79e2ece71b96e883d04d8f956cc15fcf52c121870; prediction assessed refuted: Round9 verified that the newly charged scalar-IV updates lacked matching scalar cost records, but its broad rule produced no new final code-generation result: its full-TU object was identical to the restricted control. That refutes the proposed broadening as a way to reach another decision in this screen. The short-trip direct-strided results instead show a separate target-result contrast across known trip counts, making direct-strided memory profitability the next bounded hypothesis. [0,1]",
+      "rationale": "The supplied short-trip raw medians place the treatment roles well below parent at N=8 and N=16, while the shorttrip role is near parent at N=32 and other treatment roles are higher. That pattern motivates a trip-sensitive compiler decision, but the single-boot measurement and missing role-to-codegen binding limit it to a falsifiable hypothesis. Round9 shows why a changed cost record alone is insufficient: the next screen must demonstrate a distinct emitted result. [0,1,4]",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV semantics",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "vlen_bits": 256
+  }
+}

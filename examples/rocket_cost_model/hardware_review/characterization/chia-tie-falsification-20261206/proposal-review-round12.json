@@ -1,0 +1,30 @@
+{
+  "schema": "saturn-proposal-followup-review-v1",
+  "proposal_id": "saturn-proposal-20261206t082919z-9aeb3d4a",
+  "proposal_sha256": "60eecf5f0cf0aef31b5bf2aa617cecafb3e0bdd1c81b35d2f5efb9235d509164",
+  "origin": "coordinator evidence review",
+  "review_status": "defer-runtime-trip-discriminator; baseline-div-reach-already-established",
+  "assessment": [
+    "The proposal's stated question—whether the existing native vector DIV cost reaches a normal-flags scalar-versus-vector decision—is already answered for fixed-trip ordinary-C loops. The N=12 record includes exact GCC costs, estimated factors, profitability thresholds, chosen modes, and resulting instructions for single, independent-pair, dependent-chain, and u64 REM loops.",
+    "The proposed runtime-trip-count variant is not identical to the fixed-N=12 test. It may reveal runtime guard or VLA code-shape behavior, but the proposal makes no model change and predicts no code-generation delta between treatments. Retain it only as a local diagnostic if runtime-length behavior becomes the specific open question; do not count it as a cost-model optimization iteration or allocate a hardware run to it.",
+    "The new coefficient grid is more informative for the existing DIV cost: values 0 and 1 produce byte-identical binaries; value 2 changes u64 REM from fully unrolled VLS to runtime VLA; value 3 selects VLA for two u32 forms and scalar code for the dependent chain and u64 REM; value 4 scalarizes all four. Every role passes the full QEMU oracle. None of these results establish target performance."
+  ],
+  "evidence": {
+    "existing_n12_cost_shape": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b"
+    },
+    "new_parameter_grid": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element-cost-grid-20261206.json",
+      "sha256": "409a6fa4fb0b9eaad5f1c3cf66452fc347279c35a01cdcb9747ba604df974ad5"
+    }
+  },
+  "decision": "Do not implement or dispatch this measurement-only proposal as written. Keep runtime-trip-count DIV costing as a bounded local follow-up only if it distinguishes a real dynamic-bound decision from the now-established constant-trip evidence.",
+  "limits": [
+    "The proposal does not test a compiler treatment, so it cannot produce an optimization result by itself.",
+    "The new 0/1/2/3/4 sensitivity grid is N=12 local codegen plus QEMU correctness only; no FireSim timing was collected.",
+    "The earlier target DIV/REM measurements are exploratory and do not calibrate GCC cost units or validate these exact compiled roles."
+  ],
+  "next_feedback": "Give CHIA the exact N=12 GCC trace and new 0/1/2/3/4 codegen grid. Ask it to revise the DIV/REM model hypothesis using the VLS-to-VLA and mixed scalar/vector transitions, then propose one hardware-testable candidate or explicitly state why current evidence is insufficient. Do not repeat the baseline cost-reach screen or translate target cycles directly into GCC units.",
+  "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t082919z-9aeb3d4a.json"
+}

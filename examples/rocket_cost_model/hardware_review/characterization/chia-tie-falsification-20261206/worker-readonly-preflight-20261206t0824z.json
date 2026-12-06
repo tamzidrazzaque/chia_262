@@ -1,0 +1,32 @@
+{
+  "accepted_platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "sdk": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+    "shell": "0x10212415"
+  },
+  "checked_at_utc": "2026-12-06T08:24:31Z",
+  "expires_after_seconds": 300,
+  "notes": [
+    "Fresh per-worker formal preflight through exact isolated verifier. No task, stage, image operation or reservation was started. Private raw receipts are archived outside Git under /scratch/trazzaque/Corey/preflight-20261206T0824Z/."
+  ],
+  "read_only": true,
+  "reservation_held_after_check": false,
+  "schema": "saturn-worker-readonly-preflight-summary-v1",
+  "workers": [
+    {
+      "free_bytes": 42002206720,
+      "label": "worker1",
+      "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+      "private_receipt_sha256": "c8d41938e5889fb8075db38cc304dcd45f564f2b1f29b69c4c8265cb30dd1eb3",
+      "status": "idle"
+    },
+    {
+      "free_bytes": 8537600000,
+      "label": "worker2",
+      "platform_lock_sha256": "cf02c794741cae1d77cfcecc3b5724f4f040023de248e31309591292b0361ad0",
+      "private_receipt_sha256": "28752d026dab34d3fb9ad07fedc18b7c88302cace268a314293e944168679666",
+      "status": "idle"
+    }
+  ]
+}

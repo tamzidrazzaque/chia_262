@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json",
+      "sha256": "8fa4a8b73b7734971bc5742c7776fe90bdeed5f61c9ac6b5a480469b006f9a24",
+      "kind": "compiler-dump",
+      "observation": "One-unit relevant scalar-IV update changes s2102 from scalar to a vector strided store; object/ELF exactly match the earlier four-unit candidate, QEMU full-array oracle passes. No target timing; distinct vector-side SELECT_VL body cost is identified in GCC source and dump.",
+      "uncertainty": "The local compile invocation for the recompile is not independently bound; codegen is fixed by ELF identity. This establishes sensitivity, not a calibrated cost or speedup."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-worker2-sample001-20261206.json",
+      "sha256": "8676351be8eca6bae3d4b8c67fc20a99ab5843b5c8e78b08cc7703dec7c885d7",
+      "kind": "hardware-result",
+      "observation": "One exploratory worker-2 boot with five compiler roles and nine kernels completed correctness and collection. The short-trip selective request candidate changes code only at the selected short trip, but the pilot has no counter scaling gate, no independent boot, and fixed role order.",
+      "uncertainty": "Do not treat raw or adjusted cycles as a confirmed improvement. rdcycle semantics remain uncertified; same-boot role order and single boot limit interpretation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json",
+      "sha256": "68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28",
+      "kind": "hardware-result",
+      "observation": "The parent/request2 N=24 target comparison completed full-array correctness and clean shutdown. Vector roles failed at least one per-kernel counter-scale gate and therefore have zero admitted timing rows; scalar rows are exploratory only.",
+      "uncertainty": "This is a counter-boundary failure record, not a speedup result. Preserve as evidence that measurement gates reject non-scaling roles."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+      "sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+      "kind": "microbenchmark",
+      "observation": "Existing Saturn target FP/integer DIV/REM characterization measures dependent versus independent chain behavior across VL and records the accepted image/driver plus per-case cycles.",
+      "uncertainty": "Historical exploratory measurement: one boot, raw counter semantics not certified, and some source labels misleadingly say QEMU. Use only the actual FireSim target provenance and do not map cycles directly to GCC cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json",
+      "sha256": "b74d75369d0fbcbfe814dd39a2dd78d724f7103644494188ee008cea3fe6244f",
+      "kind": "hardware-result",
+      "observation": "Second worker/boot reproduced the N=8 raw reduction and scalar-transfer rankings closely; reduce_sum raw median was about 30.06 cycles/call scalar versus 71.02 Saturn, and exact controls plus full checksums passed.",
+      "uncertainty": "Exploratory: roles were fixed order, rdcycle validity is unresolved, kernel combines more than reduction, and control subtraction is diagnostic. This is a negative/contrast result, not an isolated reduction-latency estimate."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/round4_5_evidence_binding_audit-20261207.json",
+      "sha256": "fbbb563a9ba1f7214975c059c0bb91e5a0b699e42ed3aea115c75c26e9b88b03",
+      "kind": "prior-proposal",
+      "observation": "The audit verifies rounds 2, 3, 6, 7, but finds stale hash bindings for two scalar-control artifacts in rounds 4 and 5; preserve those responses as historical but do not count them as verified evidence-conditioned iterations.",
+      "uncertainty": "The prior intermediate artifact bytes cannot be recovered from Git. The audit does not identify when the hashes became stale."
+    }
+  ]
+}

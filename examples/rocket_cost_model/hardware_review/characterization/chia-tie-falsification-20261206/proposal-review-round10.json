@@ -1,0 +1,20 @@
+{
+  "assessment": [
+    "The proposal asks to represent direct-strided setup separately from recurring store work, but the current model already has direct-strided entry, issue, and request cost parameters; the store-specific request split is also implemented in a tracked patch.",
+    "It does not name a new GCC cost record or a distinct consumer, so it is not an actionable structural change. Its predicted N8/N16 treatment and N32 parent decisions remain untested and cannot be inferred from the single-boot cycle data.",
+    "The evidence does not justify implementing another strided-memory parameter or spending a hardware run on a duplicate code model. Preserve the proposal as a CHIA miss, not as an accepted change."
+  ],
+  "evidence": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/round10-existing-mechanism-inventory.json",
+    "sha256": "1454d3e396e29015c1632f9366cf0421aad5aa8ea3cef45ea3ddd6ee8f9c9b89"
+  },
+  "limits": [
+    "This is a coordinator review; no code change or hardware task occurred."
+  ],
+  "next_feedback": "Tell CHIA that direct-strided setup/request separation is already implemented and explicitly excluded from the next proposal. Require it to identify a concrete, currently missing GCC cost consumer from integer arithmetic, FP/reduction, vector width/active-VL, or data movement evidence; if the evidence cannot support an intervention, ask for one narrow discriminator rather than repeating strided-memory characterization.",
+  "origin": "coordinator source and prior-art audit",
+  "proposal_id": "saturn-proposal-20261206t081405z-eb948f24",
+  "proposal_sha256": "92e8448dc1156db1bd72a9ab88e3a450a56c56c3940b33ee6d78bb470101c449",
+  "review_status": "reject-duplicate-existing-mechanism",
+  "schema": "saturn-proposal-followup-review-v1"
+}

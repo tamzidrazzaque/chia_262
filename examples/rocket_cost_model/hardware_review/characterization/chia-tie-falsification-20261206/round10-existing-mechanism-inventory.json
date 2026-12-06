@@ -1,0 +1,62 @@
+{
+  "current_implementation_snapshot": {
+    "existing_parameter_families": [
+      "riscv-saturn-direct-strided-issue-cost",
+      "riscv-saturn-direct-strided-request-cost",
+      "riscv-saturn-direct-strided-entry-cost",
+      "riscv-saturn-direct-strided-store-request-cost",
+      "riscv-saturn-direct-strided-scalar-control",
+      "riscv-saturn-vla-scalar-iv-control",
+      "riscv-saturn-int-div-issue-cost",
+      "riscv-saturn-int-div-element-cost",
+      "riscv-saturn-reduction-extract-extra-cost",
+      "riscv-saturn-slp-reduction-extract-extra-cost",
+      "expected-width: V4 structural hook in RISC-V vector cost construction (no public coefficient parameter in this snapshot)"
+    ],
+    "params_opt_sha256": "984dc99a7f6272b65fcdec2c8fd2baf1dc017fcf85cb15b389d81b60f81c2c7c",
+    "riscv_vector_costs_cc_sha256": "abd697974621bbd558a6745c88065e24a2f018df8e39a468415262525e6c8649",
+    "source": "scratch GCC snapshot compiled for round9 local screen; not upstream-pinned Git checkout"
+  },
+  "existing_source_patches": [
+    {
+      "path": "examples/rocket_cost_model/candidates/saturn-direct-strided-entry-v1/entry-cost.patch",
+      "sha256": "8fe6217c73b44bfb202074221cbb302432e0e30cdfdf723d550803b1d6d3b498",
+      "summary": "Adds distinct direct-strided vector-loop entry cost while retaining per-request costing."
+    },
+    {
+      "path": "examples/rocket_cost_model/candidates/saturn-direct-strided-shorttrip-request-v1/shorttrip-request-v1.patch",
+      "sha256": "5c19087cfcc3fc094dca76cc2b5ffd3cb2e803f04cb2cca66bdf8f7a7713e3f9",
+      "summary": "Separates direct-strided setup/issue/request costing and exposes short-trip request sensitivity."
+    },
+    {
+      "path": "examples/rocket_cost_model/candidates/saturn-direct-strided-store-request-v1/store-request-v1.patch",
+      "sha256": "f281780e87e809a51e2537b057f29b42527f52ab125f48db437921273ec6089a",
+      "summary": "Adds store-specific request coefficient."
+    }
+  ],
+  "observation": "The round10 CHIA proposal's requested setup/recurring split is already represented in the current Saturn model and existing candidate patches.",
+  "other_existing_mechanisms": [
+    {
+      "mechanism": "integer vector division/remainder",
+      "source": "gcc/config/riscv/riscv-vector-costs.cc::costs::adjust_stmt_cost",
+      "summary": "For native vector integer TRUNC_DIV_EXPR/TRUNC_MOD_EXPR, replace generic vector_stmt cost 1 by issue_cost + estimated_elements * element_cost. Defaults issue=1, element=0."
+    },
+    {
+      "mechanism": "reduction extraction",
+      "source": "gcc/config/riscv/riscv-vector-costs.cc::costs::add_stmt_cost",
+      "summary": "Optional extra costs exist for vector epilogue extraction and SLP unsigned-32 PLUS reduction extraction; defaults are zero."
+    },
+    {
+      "mechanism": "indexed memory",
+      "source": "gcc/config/riscv/riscv-vector-costs.cc::costs::add_stmt_cost",
+      "summary": "An indexed setup-per-vector-op parameter exists; it must not be conflated with direct-strided request costs."
+    },
+    {
+      "mechanism": "vector width",
+      "source": "V4 expected-width hook in the local RISC-V vector-cost source",
+      "summary": "The current structural model estimates expected width; any proposal must distinguish minimum VLEN/register capacity from DLEN execution throughput and must not infer runtime VL."
+    }
+  ],
+  "review_conclusion": "The round10 proposal repeats direct-strided entry/issue/request accounting. In addition, DIV/REM and reduction extraction already have reachable coefficient hooks. Ask for a new structural representation only when it names a missing cost record/consumer; otherwise a coefficient proposal must be an explicit sensitivity candidate with a compiler-boundary prediction, not a value inferred directly from hardware cycles.",
+  "schema": "saturn-current-cost-model-mechanism-inventory-v1"
+}

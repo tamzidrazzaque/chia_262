@@ -2009,6 +2009,46 @@ class GenericCLaneTests(unittest.TestCase):
                          ["n256-saturn-scalar"])
         self.assertEqual(groups["256"]["matched_row_count_per_valid_role"], 80)
 
+    def test_divrem_n12_element3_contract_validates_exact_pair_and_balanced_order(self):
+        manifest = adapter.fixed_manifest("integer-divrem-element3-n12-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {"parent", "element3"})
+        for sample, first in ((1, "parent"), (2, "element3")):
+            runner = adapter._runner({
+                "workload_id": "integer-divrem-element3-n12-v1",
+                "sample": sample, "nonce": f"sample-{sample}",
+                "progress_interval_seconds": 0,
+            })
+            self.assertLess(runner.index(f"SATURN_ROLE_BEGIN|{first}|"),
+                            runner.index("SATURN_ROLE_BEGIN|" +
+                                         ("element3" if first == "parent" else "parent") + "|"))
+            self.assertEqual(runner.count("./program"), 2)
+
+        selector = "element3"
+        initial = manifest["correctness"]["initial_stdout_by_trip_count"]["12"]
+        failed_scale = ("COUNTER_SCALE|iterations=16384,32768|cycles=100000,100000"
+                        "|checksum=0599ae09c814983f,af4a122d254e2fc6|fail")
+        failed = "\n".join([
+            initial, failed_scale, "MODE_PRECHECK|small|pass",
+            "MODE_PRECHECK|full-width|pass", "COUNTER_GATE|fail|timing=not-run",
+            "POST_ORACLE|pass",
+        ]) + "\n"
+        parsed = adapter.validate_cycle_stdout(failed, manifest, selector)
+        self.assertTrue(parsed["post_oracle"])
+        self.assertFalse(parsed["timing_valid"])
+        self.assertEqual(parsed["row_count"], 0)
+
+        passing = self.valid_integer_divrem_v2_stdout(manifest, selector)
+        passing = passing.replace("integer-divrem-cycle-v2,N=8",
+                                  "integer-divrem-cycle-v2,N=12")
+        passed = adapter.validate_cycle_stdout(passing, manifest, selector)
+        self.assertTrue(passed["timing_valid"])
+        self.assertEqual(passed["trip_count"], 12)
+        self.assertEqual(passed["row_count"], 80)
+        with self.assertRaisesRegex(ValueError, "initial correctness"):
+            adapter.validate_cycle_stdout(passing.replace("N=12", "N=8", 1),
+                                          manifest, selector)
+
     def test_tsvc_fixed_contract_and_runner_are_narrow(self):
         manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

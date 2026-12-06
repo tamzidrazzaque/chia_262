@@ -1,0 +1,124 @@
+{
+  "created_at": "2026-12-06T08:39:39.131579Z",
+  "hypothesis": {
+    "claim": "At N12, an element coefficient of 3 will improve target execution of the dependent u32 DIV chain and u64 REM by selecting scalar code, without a material regression in the single and independent-pair u32 DIV loops that remain vectorized. This is a candidate for these four kernels, not a global calibration. [1,3]",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round12.json",
+        "observation": "Round12 asked only for baseline DIV cost reach; fixed-N ordinary-C N12 traces already show record values, thresholds, and generated choices.",
+        "revision": "sha256:c968f4be8dee986cc88ca3cccc1c88e15f66bcd1bd5a292b5a73ef4954d9f486",
+        "uncertainty": "Variable-trip behavior is a distinct case but no compiler treatment or outcome is proposed."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element-cost-grid-20261206.json",
+        "observation": "New N12 coefficient grid: +1 is codegen-identical; +2 changes u64 REM VLS to VLA; +3 mixes VLA and scalar; +4 scalarizes all. All QEMU oracles pass.",
+        "revision": "sha256:409a6fa4fb0b9eaad5f1c3cf66452fc347279c35a01cdcb9747ba604df974ad5",
+        "uncertainty": "No target performance; one fixed N; dirty GCC snapshot, exact compiler files hash-bound."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+        "observation": "The existing element=0/4 N12 screen gives actual cost records, estimated factors, thresholds, assembly decisions, and QEMU correctness across dependent/independent DIV and u64 REM.",
+        "revision": "sha256:3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+        "uncertainty": "No target performance; N12 custom probe only."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+        "observation": "Target arithmetic characterization reports dependent and independent vector DIV/REM behavior, plus scalar controls and a failed N256 counter-scale gate.",
+        "revision": "sha256:8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+        "uncertainty": "One exploratory boot; counter validation incomplete; not directly comparable to the compiled N12 roles."
+      }
+    ],
+    "falsification_conditions": [
+      "A source-bound local rebuild fails to reproduce the four predicted N12 decisions and instruction forms.",
+      "With correctness and counter-scale gates passing, repeated matched target runs show no improvement for either scalarized kernel, or a material regression in either retained-vector kernel."
+    ],
+    "known_limits": [
+      "The grid covers one fixed trip count, has QEMU correctness but no target timing, and uses a dirty compiler snapshot whose relevant binaries and files are hash-bound. [1]",
+      "The target DIV/REM pilot is exploratory, has incomplete counter validation, and does not time these compiled N12 functions. Its cycles do not define GCC cost units. [3]",
+      "The u64 REM case changes width and operation together, so it cannot isolate either effect. GCC's estimated elements do not establish runtime active VL. [1,2]"
+    ]
+  },
+  "intervention": {
+    "controls": [
+      "Keep source, inputs, flags, compiler identity, target, and timing harness fixed between baseline and candidate; validate every output.",
+      "Report each kernel separately. Compare the two-DIV independent pair with the two-stage dependent chain to inspect dependency effects, and retain the single-DIV loop to expose operation-count effects.",
+      "Check counter scale and repeat runs before interpreting target cycles. Keep the u64 REM result separate because width and operation are confounded."
+    ],
+    "description": "Evaluate the existing DIV/REM element coefficient at 3 against its 0 baseline for the supplied four N12 kernels. Confirm the local cost decisions and QEMU oracle, then compare the matched ELFs on the fixed FireSim target with repeated, correctly scaled per-kernel measurements.",
+    "kind": "numeric",
+    "parameters": [
+      {
+        "baseline": 0,
+        "candidate": 3,
+        "justification": "The grid identifies the first mixed scalar/vector boundary at 3. Exploratory target measurements show relatively costly vector DIV/REM per element and provide a hardware reason to test scalar choices, without converting cycles to cost units. [1,3]",
+        "name": "riscv-saturn-int-div-element-cost"
+      }
+    ],
+    "patch_sha256": null,
+    "scope": [
+      "The supplied N12 single, independent-pair, and dependent-chain u32 DIV functions",
+      "The supplied N12 u64 REM function as a held-out outcome"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "codegen": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "correctness": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "hardware": {
+        "evidence": [],
+        "status": "not-run"
+      }
+    }
+  },
+  "mechanism": "integer-arithmetic",
+  "parent_proposal_id": "saturn-proposal-20261206t082919z-9aeb3d4a",
+  "prediction": {
+    "code_generation": "At 3, the single and independent-pair u32 loops use runtime-VL vector loops; the dependent u32 chain uses scalar divuw and the held-out u64 REM uses scalar remu. Baseline 0 uses fully unrolled fixed-VL vector code for all four. [1]",
+    "cost_records": [
+      "At 3, the first u32 single and pair vector-inside costs are 29 and 57, below their respective scalar-cost-by-comparison-factor boundaries of 4\u00d78 and 8\u00d78; both remain vectorized. [1]",
+      "At 3, the dependent-chain cost is 55 against 6\u00d78 and u64 REM cost is 17 against 4\u00d74; both are rejected by the recorded comparison. [1]"
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Retain vectorization for u32 single and independent-pair DIV; reject it for dependent u32 DIV and u64 REM at N12. [1]"
+  },
+  "proposal_id": "saturn-proposal-20261206t083939z-823c7b14",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "reasoning_history": [
+    {
+      "action": "drafted a numeric cost-model proposal",
+      "agent_id": "chia-codex-cost-model",
+      "feedback": "Prior evaluation sha256: b8d304e391734cfea900db0108d1089415c7aa7af2e185f11e8954bb1d141739; prediction assessed inconclusive: Round12's runtime-bound loop was not tested. Its general reachability question is already answered by the fixed-N12 DIV/REM cost traces. The new grid shows that a coefficient of 1 changes cost records without changing code, while 3 produces distinct VLA and scalar choices. That makes 3 a testable candidate, although the grid has no target timing. [0,1,2]",
+      "rationale": "The existing coefficient reaches a GCC profitability consumer and already produces repeatable, correct code-generation contrasts. The target pilot motivates testing the scalar selections, while its counter uncertainty and different kernels require a fresh matched hardware comparison before any broader adoption. [1,2,3]",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV semantics",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "vlen_bits": 256
+  }
+}

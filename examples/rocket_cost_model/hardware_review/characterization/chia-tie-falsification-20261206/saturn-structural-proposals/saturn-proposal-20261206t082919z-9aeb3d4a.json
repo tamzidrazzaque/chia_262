@@ -1,0 +1,117 @@
+{
+  "created_at": "2026-12-06T08:29:19.011629Z",
+  "hypothesis": {
+    "claim": "A single baseline compiler screen can determine whether the existing unsigned vector DIV cost reaches a normal-flags scalar-versus-vector profitability decision for a unit-stride loop. The supplied target DIV result motivates that check, but does not establish a GCC cost value or a code-generation change. [2]",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round11.json",
+        "observation": "Round11 is refuted by exact prior +4 reduction extraction result; the CHIA proposal omitted the falsifying result.",
+        "revision": "sha256:f982400cf2e5ed932899ba179c9b66039f0218499d6260daf8efe02fa789da69",
+        "uncertainty": "No timing was collected; scope is one N8 reduction probe."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+        "observation": "Matched +4 extraction sensitivity changes N8 trace but not final ELF or assembly at N8/N16/N256; all QEMU oracles pass.",
+        "revision": "sha256:3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517",
+        "uncertainty": "No target cycles; GCC units are not hardware cycles."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+        "observation": "DIV/REM target pilot contains per-kernel measurements and a preserved counter-scale failure.",
+        "revision": "sha256:8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+        "uncertainty": "Exploratory; counter gate uncertainty remains."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+        "observation": "Portable TSVC full-TU screen can identify cost-sensitive and unchanged kernels beyond the reduction probe.",
+        "revision": "sha256:12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+        "uncertainty": "Compiler screening only, not target runtime."
+      }
+    ],
+    "falsification_conditions": [
+      "The predicted reachable DIV record is absent from the vectorizer dump for the unsigned division loop.",
+      "The DIV record appears, but the dump contains no scalar-versus-vector profitability comparison for that loop.",
+      "The matched addition control has different memory or loop structure, preventing the arithmetic-cost comparison."
+    ],
+    "known_limits": [
+      "The DIV target measurements are exploratory and retain counter-scale uncertainty; target cycles cannot be converted to GCC cost units. [2]",
+      "The TSVC result is a compiler screen, and its only emitted-code change came from an already explored direct-strided scalar-control treatment. It supplies no DIV decision contrast. [3]",
+      "A baseline compiler screen can establish reachability and decision margin, but cannot establish a performance improvement."
+    ]
+  },
+  "intervention": {
+    "controls": [
+      "Keep source loop bounds, array types, unit-stride accesses, compiler, target, and flags identical between the two functions.",
+      "Use addition only as the matched arithmetic control; hold all memory, width, and loop-control costs fixed.",
+      "Keep direct-strided and indexed memory outside this experiment; their existing mechanisms provide no shared cost evidence."
+    ],
+    "description": "Compile one translation unit containing matched unsigned 32-bit unit-stride loops, out[i] = a[i] / b[i] and out[i] = a[i] + b[i], with a runtime trip count. Inspect gcc/config/riscv/riscv-vector-costs.cc::costs::add_stmt_cost records and the profitability comparison in gcc/tree-vect-loop.cc, including scalar iteration cost, vector body cost, assumed vectorization factor, threshold, selected plan, and final function assembly. Select no model value.",
+    "kind": "measurement-only",
+    "patch_sha256": null,
+    "scope": [
+      "Fixed supplied Saturn target, GCC revision, and normal optimization flags",
+      "One local compile and vectorizer dump; no target run"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "codegen": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "correctness": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "hardware": {
+        "evidence": [],
+        "status": "not-run"
+      }
+    }
+  },
+  "mechanism": "integer-arithmetic",
+  "parent_proposal_id": "saturn-proposal-20261206t081925z-24e89ba1",
+  "prediction": {
+    "code_generation": "No model change is made. Record whether the baseline division and addition functions emit RVV or scalar code; no change between builds is predicted.",
+    "cost_records": [
+      "The division loop should expose an existing DIV-specific vector cost record at add_stmt_cost; the addition control should not.",
+      "The dump should show whether that record contributes to the scalar-versus-vector profitability comparison and how far its baseline decision is from the threshold."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Record the baseline decisions for both loops. This screen tests whether a DIV cost has a reachable decision and a useful margin; it does not predict a decision flip."
+  },
+  "proposal_id": "saturn-proposal-20261206t082919z-9aeb3d4a",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "reasoning_history": [
+    {
+      "action": "drafted a measurement-only cost-model proposal",
+      "agent_id": "chia-codex-cost-model",
+      "feedback": "Prior evaluation sha256: fdaa7549d5eafe86fd6c16b509c44f30d6f47d6bb5135926a650c841794dd05f; prediction assessed refuted: Round11 predicted that a +1 reduction extraction charge would make N=8 scalar. The prior matched +4 test raised extraction cost from 3 to 7, vector outside cost from 8 to 12, and the reported threshold from 6 to 8, yet N=8, N=16, and N=256 assembly and ELFs remained byte-identical. The N=8 RVV reduction remained. That removes the supported code-generation route for the proposed +1 change and redirects this proposal to a different compiler decision. [0,1]",
+      "rationale": "The reduction prediction was directly falsified, and the available TSVC code-generation contrast belongs to an already explored direct-strided control. The DIV target record identifies a distinct arithmetic question, while the supplied evidence lacks its normal-flags compiler decision trace. The smallest next step is the matched local compile that resolves that specific missing discriminator. [0,1,2,3]",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV semantics",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "vlen_bits": 256
+  }
+}

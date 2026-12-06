@@ -1,0 +1,86 @@
+{
+  "experiment_id": "divrem-element3-timed-compiler-validation-20261206",
+  "source": {
+    "harness": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c",
+    "harness_sha256": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a",
+    "kernel_source_included": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+    "note": "This exercises the same N=12 single, independent-pair and dependent u32 DIV plus u64 REM forms as the local grid, embedded in the existing cycle harness. It is not a timed target result."
+  },
+  "compiler": {
+    "gcc_source_base": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "source_tree_dirty": true,
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d",
+      "-march=rv64gcv",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-DN=12",
+      "-DTIMING_ITERS=512",
+      "-DTIMING_REPEATS=5",
+      "-DCOUNTER_WORK_ITERS=16384"
+    ],
+    "parent_parameters": [
+      "--param=riscv-saturn-int-div-issue-cost=1",
+      "--param=riscv-saturn-int-div-element-cost=0"
+    ],
+    "candidate_parameters": [
+      "--param=riscv-saturn-int-div-issue-cost=1",
+      "--param=riscv-saturn-int-div-element-cost=3"
+    ]
+  },
+  "roles": {
+    "parent": {
+      "elf_sha256": "0c25d0ad4b0048f4bd533b3231236eba235fb642a6b6e2bc87626b00d96e331f",
+      "bytes": 760712,
+      "qemu_exit_status": 0,
+      "functional_oracle": "pass; integer-divrem-cost N=12 checksum=00000003d8808035",
+      "counter_scale": "fail under QEMU: cycles 307565 at 16384 iterations, 267581 at 32768; timing rows suppressed",
+      "timing_rows": 0
+    },
+    "element3": {
+      "elf_sha256": "7950de280c7582e28dd646be028ee06a80537f1af5adbe80ce106ebdcfbe404d",
+      "bytes": 752520,
+      "qemu_exit_status": 0,
+      "functional_oracle": "pass; integer-divrem-cost N=12 checksum=00000003d8808035",
+      "counter_scale": "fail under QEMU: cycles 307971 at 16384 iterations, 267712 at 32768; timing rows suppressed",
+      "timing_rows": 0
+    }
+  },
+  "codegen": {
+    "parent": "N12 u32 single and independent-pair DIV and u32 dependent chain use fixed-VL unrolled vector code; u64 REM uses fixed-VL unrolled vector code.",
+    "element3": "N12 u32 single and independent-pair DIV use runtime-VL vector loops; u32 dependent chain and u64 REM use scalar code.",
+    "relationship_to_local_grid": "Timed-harness wrapper changes ELF identity and driver context. The local grid remains the primary exact per-function decision/cost trace record; the timed pair confirms these code shapes in the timing-capable source context."
+  },
+  "qemu": {
+    "version": "8.2.2 static user-mode",
+    "binary_sha256": "be89e201dc6112e47ced2c167b99c627b558b4259e66b78a5a66a31ed042c94b04e09e5d49750cd01617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "role_results": "Both passed functional checks and the post-oracle. The scale gate failed in both because QEMU cycle values decreased when work doubled.",
+    "interpretation": "Expected counter-gate failure under QEMU. QEMU timing is discarded; these ELFs are not eligible for performance interpretation from this run."
+  },
+  "hardware": {
+    "dispatch": false,
+    "reason": "A fixed generic-C contract and local bundle are now prepared and verify against the exact two ELF hashes. No fresh manager intake/preflight for this new workload has passed, so no target task has been dispatched.",
+    "performance_direction": "unknown"
+  },
+  "artifacts": {
+    "private_directory": "/scratch/trazzaque/Corey/divrem-n12-timed-pair-20261206",
+    "summary_sha256": "47ced2c167b99c627b558b4259e66b78a5a66a31ed042c94b04e09e5d49750cd",
+    "contract_path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/integer-divrem-element3-n12-v1.json",
+    "contract_sha256": "bee17558d8321d9901596a7275401e3e333b86c674b247e64fcaff82aad7992c",
+    "bundle_manifest_sha256": "bee17558d8321d9901596a7275401e3e333b86c674b247e64fcaff82aad7992c",
+    "bundle_verified": true,
+    "bundle_tar_path": "/scratch/trazzaque/Corey/divrem-element3-n12-bundle-20261206.tar",
+    "bundle_tar_sha256": "4677a0bac96ece6be9d42ae3a393737e3428d08002b17a45a06d95a11a07a38d"
+  },
+  "limitations": [
+    "QEMU validates functional results, not target performance or counter semantics.",
+    "No FireSim dispatch occurred.",
+    "The exact candidate remains an exploratory coefficient setting at one trip count; it is not a selected global model value.",
+    "Any hardware follow-up must use these exact hashes or record fresh, separately validated hashes and must pass target correctness, counter progression, work scaling, and clean completion gates."
+  ]
+}

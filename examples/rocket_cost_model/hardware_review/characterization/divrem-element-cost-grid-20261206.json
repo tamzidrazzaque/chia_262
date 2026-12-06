@@ -1,0 +1,627 @@
+{
+  "comparisons": [
+    {
+      "coefficients": [
+        0,
+        1
+      ],
+      "result": "Same object, assembly and linked ELF hashes across every function; +1 changed vectorizer dump cost records but created no codegen change."
+    },
+    {
+      "coefficients": [
+        0,
+        2
+      ],
+      "result": "Only u64_rem_holdout function changes: fully unrolled fixed-VL e64,m1 sequence (6 vremu.vv operations) becomes a runtime-VL vector loop (1 vremu.vv, vsetvli and backedge). u32 DIV functions match parent."
+    },
+    {
+      "coefficients": [
+        0,
+        3
+      ],
+      "result": "u32 single and independent-pair DIV change from fully unrolled VLS to runtime-VL VLA; dependent u32 chain and u64 REM become scalar. This shows the same global element coefficient changes both vector-length policy and scalar/vector decisions across kernel shapes."
+    },
+    {
+      "coefficients": [
+        0,
+        4
+      ],
+      "result": "All four loops scalarize; this endpoint matches the earlier element4 ELF."
+    }
+  ],
+  "compiler": {
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "gcc_source_base": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "riscv_opt_sha256": "2890f25b14e9d235df2f2a2fe44cdfec447d25f74da487626bd00c83fa09f77c",
+    "riscv_vector_costs_sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
+    "source_tree_dirty": true,
+    "version": "GCC 15.1.0; same xgcc/cc1/source-file identities as the earlier divrem-n12-cost-shape record",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c"
+  },
+  "driver": {
+    "correctness": "All five ELFs passed all four kernels and all 12 array elements against the independent scalar oracle; QEMU cycle output is not used.",
+    "object_sha256": "a2136548d18c5ef6c25fdea9d52140bfe13c5469626678675f697060e960a746",
+    "qemu": "QEMU user-mode 8.2.2 static",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65"
+  },
+  "experiment_id": "divrem-element-cost-grid-20261206",
+  "flags": [
+    "-std=c11",
+    "-O3",
+    "-fno-unroll-loops",
+    "-fno-inline",
+    "-march=rv64gcv_zvbb",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-mrvv-max-lmul=m1",
+    "-mtune=saturn-refv256d128",
+    "-fdump-tree-vect-details",
+    "-save-temps=obj"
+  ],
+  "interpretation": {
+    "finding": "The cost grid has a narrow no-codegen region at 0->1, then a code-shape transition at 2 (u64 VLS to VLA), then mixed outcomes at 3 (two u32 loops VLA, dependent chain and u64 remainder scalar), and all-scalar at 4. At coefficient 3, the recorded primary vector costs for u32 single/pair are 29/4 and 57/8 with estimated VF8, so they remain under the vectorizer comparison boundary; dependent chain is 55/6 >= VF8 and u64 remainder is 17/4 >= VF4, so they are rejected. These cost units are abstract heuristics, not hardware cycles.",
+    "hypothesis_implication": "The existing element parameter is a meaningful local sensitivity lever and the DIV operation count/loop form affects decisions. The evidence does not establish that coefficient 2, 3, or 4 improves Saturn performance; candidate selection needs matched target cycles and correct scales."
+  },
+  "limitations": [
+    "One fixed trip count N=12 and one compiler snapshot; no held-out runtime sizes.",
+    "No FireSim timing was collected.",
+    "QEMU establishes correctness only.",
+    "The source tree is dirty although xgcc, cc1, source file and relevant parameter files are hash-bound.",
+    "The first link attempt lacked -B prefixes and is preserved separately; only the corrected five-role run is analyzed.",
+    "No coefficient is selected or promoted from this local screen."
+  ],
+  "linker_note": "Initial local relink attempt failed before producing an ELF because its -B list omitted the installed target toolchain library/bin prefixes. It is preserved under scratch attempt element0. The successful rerun used the same compiler and source plus the existing target toolchain -B prefixes; this was a host link-configuration failure, not a compiler/code correctness result.",
+  "parameter_grid": {
+    "estimated_elements": "GCC compile-time scalable width estimate; not runtime VL or active elements",
+    "issue_cost_held_at": 1,
+    "name": "riscv-saturn-int-div-element-cost",
+    "values": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "private_artifacts": "divrem-element-cost-grid-20261206 under scratch; per-role objects, ELFs, assembly, dumps, stderr and QEMU outputs remain outside Git.",
+  "purpose": "Screen how the existing riscv-saturn-int-div-element-cost parameter changes compiler profitability and VLS/VLA/scalar decisions across N=12 dependent, independent, and width-control DIV/REM kernels.",
+  "roles": {
+    "0": {
+      "assembly_sha256": "7c81701d41ccccb796829c25a6dd3a81a56a90ef47d1e4d3b13fc6f355b5987a",
+      "elf_sha256": "c46674a09252306059ef3b108754b9df10f0ae46b826ba5ef6cb4ab866ded80b",
+      "functions": {
+        "u32_div_chain": {
+          "assembly_body_sha256": "6271260c448c800ac10d50591183bf67b16409d771bc56d3d3b17ec6804ec827",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 2,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 2,
+            "scalar_iteration": 6,
+            "static_threshold": 2,
+            "vector_epilogue": 0,
+            "vector_inside": 7,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 6,
+            "vremu.vv": 0,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        },
+        "u32_div_independent_pair": {
+          "assembly_body_sha256": "b64e22864e4d00bd670e7a9bc3ee4287da31d6cbe61d49aad840f33af5e4ffe4",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 2,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 2,
+            "scalar_iteration": 8,
+            "static_threshold": 2,
+            "vector_epilogue": 0,
+            "vector_inside": 9,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 6,
+            "vremu.vv": 0,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        },
+        "u32_div_one": {
+          "assembly_body_sha256": "542e4492c628340bf5d77ffa7534301368b27cb879ea386b608ffecbb7101290",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 2,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 2,
+            "scalar_iteration": 4,
+            "static_threshold": 2,
+            "vector_epilogue": 0,
+            "vector_inside": 5,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 3,
+            "vremu.vv": 0,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        },
+        "u64_rem_holdout": {
+          "assembly_body_sha256": "01815012b0a53ffbc2c94cd06b5ed9f868a6dd66dbdfbcca85e4d7b4a552196e",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 2,
+            "first_analyzed_mode": "RVVM1DI",
+            "rejection": null,
+            "runtime_threshold": 2,
+            "scalar_iteration": 4,
+            "static_threshold": 2,
+            "vector_epilogue": 0,
+            "vector_inside": 5,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 0,
+            "vremu.vv": 6,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        }
+      },
+      "object_sha256": "11d89c932102e998c5002ab7af017ac83ffd36fbd21347e3a71635e8c878f411",
+      "qemu_exit": 0,
+      "qemu_stdout": "DIVREM_N12_PASS all 4 kernels, 12 outputs each",
+      "vectorizer_dump_sha256": "efd16bbad0c84bc28081d6b88f8f0145fca32b73c6d97a34e1e68d91f9284d35"
+    },
+    "1": {
+      "assembly_sha256": "7c81701d41ccccb796829c25a6dd3a81a56a90ef47d1e4d3b13fc6f355b5987a",
+      "elf_sha256": "c46674a09252306059ef3b108754b9df10f0ae46b826ba5ef6cb4ab866ded80b",
+      "functions": {
+        "u32_div_chain": {
+          "assembly_body_sha256": "6271260c448c800ac10d50591183bf67b16409d771bc56d3d3b17ec6804ec827",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 5,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 5,
+            "scalar_iteration": 6,
+            "static_threshold": 5,
+            "vector_epilogue": 0,
+            "vector_inside": 23,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 6,
+            "vremu.vv": 0,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        },
+        "u32_div_independent_pair": {
+          "assembly_body_sha256": "b64e22864e4d00bd670e7a9bc3ee4287da31d6cbe61d49aad840f33af5e4ffe4",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 4,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 4,
+            "scalar_iteration": 8,
+            "static_threshold": 4,
+            "vector_epilogue": 0,
+            "vector_inside": 25,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 6,
+            "vremu.vv": 0,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        },
+        "u32_div_one": {
+          "assembly_body_sha256": "542e4492c628340bf5d77ffa7534301368b27cb879ea386b608ffecbb7101290",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 4,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 4,
+            "scalar_iteration": 4,
+            "static_threshold": 4,
+            "vector_epilogue": 0,
+            "vector_inside": 13,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 3,
+            "vremu.vv": 0,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        },
+        "u64_rem_holdout": {
+          "assembly_body_sha256": "01815012b0a53ffbc2c94cd06b5ed9f868a6dd66dbdfbcca85e4d7b4a552196e",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 3,
+            "first_analyzed_mode": "RVVM1DI",
+            "rejection": null,
+            "runtime_threshold": 3,
+            "scalar_iteration": 4,
+            "static_threshold": 3,
+            "vector_epilogue": 0,
+            "vector_inside": 9,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 0,
+            "vremu.vv": 6,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        }
+      },
+      "object_sha256": "11d89c932102e998c5002ab7af017ac83ffd36fbd21347e3a71635e8c878f411",
+      "qemu_exit": 0,
+      "qemu_stdout": "DIVREM_N12_PASS all 4 kernels, 12 outputs each",
+      "vectorizer_dump_sha256": "edda5e30e792cf5fd4003345b70b572729a54ae1da3a40233aab077f88f3c9cd"
+    },
+    "2": {
+      "assembly_sha256": "3212f8aa00292e75c3eef46cf9e64ce219a82a4cb5c79e0aeac329dc9be69b12",
+      "elf_sha256": "835ac14406000868d78e2c15a2c7f9835c139a02c6508944dc021db6e6f1bd55",
+      "functions": {
+        "u32_div_chain": {
+          "assembly_body_sha256": "6271260c448c800ac10d50591183bf67b16409d771bc56d3d3b17ec6804ec827",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 7,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 7,
+            "scalar_iteration": 6,
+            "static_threshold": 7,
+            "vector_epilogue": 0,
+            "vector_inside": 39,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 6,
+            "vremu.vv": 0,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        },
+        "u32_div_independent_pair": {
+          "assembly_body_sha256": "b64e22864e4d00bd670e7a9bc3ee4287da31d6cbe61d49aad840f33af5e4ffe4",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 6,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 6,
+            "scalar_iteration": 8,
+            "static_threshold": 6,
+            "vector_epilogue": 0,
+            "vector_inside": 41,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 6,
+            "vremu.vv": 0,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        },
+        "u32_div_one": {
+          "assembly_body_sha256": "542e4492c628340bf5d77ffa7534301368b27cb879ea386b608ffecbb7101290",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 6,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 6,
+            "scalar_iteration": 4,
+            "static_threshold": 6,
+            "vector_epilogue": 0,
+            "vector_inside": 21,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 3,
+            "vremu.vv": 0,
+            "vsetivli": 1,
+            "vsetvli": 0
+          }
+        },
+        "u64_rem_holdout": {
+          "assembly_body_sha256": "929578ad58ccc143f44b6c9cfe2653397f97bd40ac3f26189e113140a984f2d1",
+          "conditional_branches": 1,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 4,
+            "first_analyzed_mode": "RVVM1DI",
+            "rejection": null,
+            "runtime_threshold": 4,
+            "scalar_iteration": 4,
+            "static_threshold": 4,
+            "vector_epilogue": 0,
+            "vector_inside": 13,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 0,
+            "vremu.vv": 1,
+            "vsetivli": 0,
+            "vsetvli": 1
+          }
+        }
+      },
+      "object_sha256": "61cbadbde432ce21b566225ef5a03fecf2dbc1592a4c5094c9eae01f18c02e1d",
+      "qemu_exit": 0,
+      "qemu_stdout": "DIVREM_N12_PASS all 4 kernels, 12 outputs each",
+      "vectorizer_dump_sha256": "6089bf995353b31ef2969f8597cdbfe10b7a3dcaa89ec137dbfe1ed32002aebc"
+    },
+    "3": {
+      "assembly_sha256": "3c76b218d12b1cde1581cd1f2037ebeebfbaef35adc68b7ebc8dd4176ada88d2",
+      "elf_sha256": "56d69ac2c051e187acf578fa017440f29ac9f699e5f500a59efba7082f54a76a",
+      "functions": {
+        "u32_div_chain": {
+          "assembly_body_sha256": "e734c34df9e8754654db22c70139819ec102b7c61174068d438431d3f7be1d11",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": null,
+            "first_analyzed_mode": null,
+            "rejection": "the vector iteration cost = 55 divided by the scalar iteration cost = 6 is greater or equal to the vectorization factor = 8.",
+            "runtime_threshold": null,
+            "scalar_iteration": 6,
+            "static_threshold": null,
+            "vector_epilogue": 0,
+            "vector_inside": 55,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 24,
+            "remu": 0,
+            "vdivu.vv": 0,
+            "vremu.vv": 0,
+            "vsetivli": 0,
+            "vsetvli": 0
+          }
+        },
+        "u32_div_independent_pair": {
+          "assembly_body_sha256": "3b2b78f55d6b225c4c711dc4077a09f6561edb92a0a9c576af9ca309c5a18e07",
+          "conditional_branches": 1,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 8,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 8,
+            "scalar_iteration": 8,
+            "static_threshold": 8,
+            "vector_epilogue": 0,
+            "vector_inside": 57,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 2,
+            "vremu.vv": 0,
+            "vsetivli": 0,
+            "vsetvli": 1
+          }
+        },
+        "u32_div_one": {
+          "assembly_body_sha256": "dc467e12e97cd05ce7ef947d246afbc60e1b381161360213494bd945c09e7cef",
+          "conditional_branches": 1,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": 8,
+            "first_analyzed_mode": "RVVM1SI",
+            "rejection": null,
+            "runtime_threshold": 8,
+            "scalar_iteration": 4,
+            "static_threshold": 8,
+            "vector_epilogue": 0,
+            "vector_inside": 29,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 0,
+            "vdivu.vv": 1,
+            "vremu.vv": 0,
+            "vsetivli": 0,
+            "vsetvli": 1
+          }
+        },
+        "u64_rem_holdout": {
+          "assembly_body_sha256": "f948797b122c9802fa4ce5f6a95089a2250e2503dd797d2c90230152205198de",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": null,
+            "first_analyzed_mode": null,
+            "rejection": "the vector iteration cost = 17 divided by the scalar iteration cost = 4 is greater or equal to the vectorization factor = 4.",
+            "runtime_threshold": null,
+            "scalar_iteration": 4,
+            "static_threshold": null,
+            "vector_epilogue": 0,
+            "vector_inside": 17,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 12,
+            "vdivu.vv": 0,
+            "vremu.vv": 0,
+            "vsetivli": 0,
+            "vsetvli": 0
+          }
+        }
+      },
+      "object_sha256": "58c36fb8eaff273fcbfd973082a21a613678bd15e7ce3d01591941db27ca3e91",
+      "qemu_exit": 0,
+      "qemu_stdout": "DIVREM_N12_PASS all 4 kernels, 12 outputs each",
+      "vectorizer_dump_sha256": "406c61d81dec5c2674cbe23422bf45875f783ac1bbffcece7ea843dee1d44c23"
+    },
+    "4": {
+      "assembly_sha256": "de14b518b036aae2e85f59dcf24452cff817a23dd708d0b3a4f998a1758b9406",
+      "elf_sha256": "a3a98fc9b628c07e06b00edcf96f00145e1fa92a7a08a4d673dbf85717aaac52",
+      "functions": {
+        "u32_div_chain": {
+          "assembly_body_sha256": "e734c34df9e8754654db22c70139819ec102b7c61174068d438431d3f7be1d11",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": null,
+            "first_analyzed_mode": null,
+            "rejection": "the vector iteration cost = 71 divided by the scalar iteration cost = 6 is greater or equal to the vectorization factor = 8.",
+            "runtime_threshold": null,
+            "scalar_iteration": 6,
+            "static_threshold": null,
+            "vector_epilogue": 0,
+            "vector_inside": 71,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 24,
+            "remu": 0,
+            "vdivu.vv": 0,
+            "vremu.vv": 0,
+            "vsetivli": 0,
+            "vsetvli": 0
+          }
+        },
+        "u32_div_independent_pair": {
+          "assembly_body_sha256": "87f520a0d08f73f9ee17593258452d5dc6b227db33e359cb03cfb043e0c1b874",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": null,
+            "first_analyzed_mode": null,
+            "rejection": "the vector iteration cost = 73 divided by the scalar iteration cost = 8 is greater or equal to the vectorization factor = 8.",
+            "runtime_threshold": null,
+            "scalar_iteration": 8,
+            "static_threshold": null,
+            "vector_epilogue": 0,
+            "vector_inside": 73,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 24,
+            "remu": 0,
+            "vdivu.vv": 0,
+            "vremu.vv": 0,
+            "vsetivli": 0,
+            "vsetvli": 0
+          }
+        },
+        "u32_div_one": {
+          "assembly_body_sha256": "bfa8e6f03c220cbbcb89b8e92d611b372e5aad3a16c39fc18941497b5e181236",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": null,
+            "first_analyzed_mode": null,
+            "rejection": "the vector iteration cost = 37 divided by the scalar iteration cost = 4 is greater or equal to the vectorization factor = 8.",
+            "runtime_threshold": null,
+            "scalar_iteration": 4,
+            "static_threshold": null,
+            "vector_epilogue": 0,
+            "vector_inside": 37,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 12,
+            "remu": 0,
+            "vdivu.vv": 0,
+            "vremu.vv": 0,
+            "vsetivli": 0,
+            "vsetvli": 0
+          }
+        },
+        "u64_rem_holdout": {
+          "assembly_body_sha256": "f948797b122c9802fa4ce5f6a95089a2250e2503dd797d2c90230152205198de",
+          "conditional_branches": 0,
+          "first_primary_cost_record": {
+            "calculated_min_profitable_iters": null,
+            "first_analyzed_mode": null,
+            "rejection": "the vector iteration cost = 21 divided by the scalar iteration cost = 4 is greater or equal to the vectorization factor = 4.",
+            "runtime_threshold": null,
+            "scalar_iteration": 4,
+            "static_threshold": null,
+            "vector_epilogue": 0,
+            "vector_inside": 21,
+            "vector_outside": 1,
+            "vector_prologue": 1
+          },
+          "instruction_counts": {
+            "divuw": 0,
+            "remu": 12,
+            "vdivu.vv": 0,
+            "vremu.vv": 0,
+            "vsetivli": 0,
+            "vsetvli": 0
+          }
+        }
+      },
+      "object_sha256": "d741632e6389b88f4ad5b75af26afe085bf21b2ca038cf7c68c2cf0ef2c5b29a",
+      "qemu_exit": 0,
+      "qemu_stdout": "DIVREM_N12_PASS all 4 kernels, 12 outputs each",
+      "vectorizer_dump_sha256": "d32fe50e5ae1ca6985cc3e99d1f2bf6373a45cff7d6a97ba404384eab192526b"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "artifact": "private divrem-n12-cost-shape source",
+    "semantics": "four ordinary-C loops: one u32 DIV, two independent u32 DIVs per iteration, a two-stage dependent u32 DIV chain, and u64 REM; independent scalar driver checks every output.",
+    "sha256": "982c18a586e204f1bf4a17b33d3283b259bbd07ad62cc8027435c95d44cb47f0"
+  },
+  "status": "local-codegen-and-QEMU-correctness-only; target-not-run"
+}

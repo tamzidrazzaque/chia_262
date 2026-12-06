@@ -1,0 +1,31 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t073716z-8bfcc850",
+  "proposal_sha256": "9a174396ecc3b9ff3c0506672ad66916f254d5415d69b09b5de58ab57ab84246",
+  "review_status": "accept-for-local-screen-only",
+  "provenance": {
+    "origin": "CHIA CodexLLM proposal runtime",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high",
+    "evidence_manifest": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/followup-evidence-manifest-round9.json",
+    "evidence_manifest_sha256": "06efb344e7c5796c85a7f4e7f7f3b5f34c05c8c159458eca404b37b2c383124f"
+  },
+  "assessment": [
+    "This is a genuine follow-up to round 8: CHIA acknowledges that the s2102 scalar-IV charge already exists in the direct-strided/full-length prototype and proposes only a broader eligibility scope.",
+    "The exact GCC consumer is reachable, but the proposed 'proven missing update' premise needs to be checked per loop. The implementation's current relevance tests do not directly inspect scalar_costs for an existing charge; a broader gate must not infer omission from IV relevance alone.",
+    "The distinct VLA SELECT_VL body cost must remain. This experiment must not add a branch charge or modify memory costs, since the scalar and vector backedge accounting remains asymmetric and unresolved.",
+    "Seven previously examined functions were codegen-negative controls under the restricted rule; they are not held-out tests for the broadened rule. Include indexed, load-only, contiguous, arithmetic and reduction controls from the full portable TSVC screen."
+  ],
+  "approved_next_step": "Implement a separately named, default-off eligibility parameter in the isolated local GCC snapshot; compare unchanged baseline, current direct-strided-only control, and the broadened fully-with-length candidate with identical compiler inputs. Emit per-loop diagnostics that show IV identity, update statement, relevant uses, scalar-cost record evidence, adjustment, profitability totals, and final code hash. Run full translation-unit object/dump comparison and correctness on any linked candidate. This approval is local compiler screening only; no hardware stage or performance claim is authorized by this review.",
+  "promotion_gates": [
+    "Prove for every newly affected loop that the relevant scalar source-IV update is absent from the scalar alternative's cost records; reject any possible double charge.",
+    "Show the restricted and broadened candidate's exact decision and cost deltas; retain all unchanged codegen controls.",
+    "Verify the VLA active-length cost remains unchanged and no indexed/load-only/control case changes without an independently supported explanation.",
+    "Bind source snapshot, patch, compiler binary, flags, objects/dumps, and correctness oracle."
+  ],
+  "limits": [
+    "No performance direction is predicted.",
+    "Existing s2102 target result is not a timing result for this candidate; independent target counter validation remains pending.",
+    "This review does not authorize hardware dispatch or promote the coefficient/model."
+  ]
+}

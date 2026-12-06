@@ -1,0 +1,31 @@
+{
+  "accepted_platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "sdk": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+    "shell": "0x10212415"
+  },
+  "checked_at_utc": "2026-12-06T08:07:35Z",
+  "expires_after_seconds": 300,
+  "notes": [
+    "Worker receipts are status snapshots and authorized no staging, image construction, or task dispatch.",
+    "The manager process scan showed no FireSim, infrasetup, runworkload, or marshal task active at check time."
+  ],
+  "read_only": true,
+  "reservation_held_after_check": false,
+  "schema": "saturn-worker-readonly-preflight-summary-v1",
+  "workers": [
+    {
+      "free_bytes": 42002235392,
+      "label": "worker1",
+      "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+      "status": "idle"
+    },
+    {
+      "free_bytes": 8537624576,
+      "label": "worker2",
+      "platform_lock_sha256": "cf02c794741cae1d77cfcecc3b5724f4f040023de248e31309591292b0361ad0",
+      "status": "idle"
+    }
+  ]
+}

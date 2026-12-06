@@ -1,5 +1,163 @@
-## Current checkpoint: IV-only s2102 sensitivity and fresh worker admission (2026-12-06/07)
+## Current checkpoint: DIV/REM element-cost contract ready for admission (2026-12-06 08:56 UTC)
 
+- Round13 CHIA now proposes `riscv-saturn-int-div-element-cost=3` against 0
+  for four N=12 kernels. The local trace predicts VLA for u32 single and
+  independent-pair DIV, scalar code for the dependent u32 DIV chain and u64
+  REM. Review retains it as a bounded candidate, but corrects CHIA's
+  `performance_direction=improve` to **unknown**: the target DIV microbench is
+  exploratory and does not time these compiler-generated N12 loops. The u64
+  case is a cross-width control, not held-out validation. See
+  [`round13 review`](hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round13.json).
+- Built a cycle-capable N12 parent/element3 pair with the existing
+  `timed_bench_v2.c`, reusing the already-built xgcc/cc1 and exact `fence
+  iorw,iorw` plus result-readback protocol. Parent ELF
+  `0c25d0ad…d96e331f`; element3 ELF `7950de28…fbe404d`. Their code shapes
+  match the local coefficient grid. Both pass functional checks under QEMU,
+  but its counter gate fails in both (the reported cycles decrease when
+  work doubles), so it emits zero timing rows. QEMU is not performance
+  evidence. The hash-bound record is
+  [`timed ELF validation`](hardware_review/characterization/divrem-element3-timed-compiler-validation-20261206.json); raw QEMU output and binaries remain under scratch.
+- No hardware build, stage, reservation or dispatch occurred for this pair.
+  The prior worker preflight from 08:24Z is expired. A bounded SSH process scan
+  at 08:46:34Z showed no active FireSim/FireMarshal/rsync command; obtain a
+  new formal per-worker preflight immediately before any later stage. Use
+  worker1 first if the exact new contract is admitted; worker2 last reported
+  only ~8.5 GB free and is vulnerable to the generic lane's large sync.
+- Added the fixed `integer-divrem-element3-n12-v1` contract and exact private
+  bundle; local `verify_bundle()` passed with two members, parent and element3
+  hashes matching the timed build. The contract reuses the DIV/REM v2 parser
+  and counter/readback gate; fixed sample 1 is parent-first and sample 2 is
+  element3-first. One focused parser/order test passed. This is not the old
+  N8/N256 workload and cannot be staged through its ID or descriptor.
+- The complete generic-C lane suite now passes **114 tests**. The bundle tar
+  is `/scratch/trazzaque/Corey/divrem-element3-n12-bundle-20261206.tar`
+  (SHA-256 `4677a0bac96ece6be9d42ae3a393737e3428d08002b17a45a06d95a11a07a38d`);
+  it contains only the exact manifest and two ELFs. Contract/manifest SHA-256
+  is `bee17558d8321d9901596a7275401e3e333b86c674b247e64fcaff82aad7992c`.
+- Fresh formal read-only preflight through the existing isolated manager
+  verifier passed both workers at 08:55 UTC. Worker1 was idle with
+  42,002,178,048 bytes free; worker2 was idle with 8,537,550,848 bytes free.
+  Lock hashes remain worker1 `53de3b6e…83f8b8` and worker2
+  `cf02c794…1ad0`. Receipt hashes are worker1
+  `0bfb46d5…126242` and worker2 `24444223…fb181f`; both expire at 09:00 UTC.
+  They do not admit the new workload or authorize any task by themselves.
+- Next: refresh manager source/verifier admission from this exact canonical
+  package, obtain fresh worker preflight, then construct only a new named
+  workload guest through the already-reviewed generic-C path. Stop if the
+  build graph requests protected/base/trigger work. If admitted, run sample 1
+  on worker1 and sample 2 on an independently fresh worker/boot only after the
+  first task leaves shared FireMarshal state idle; require correctness, scale,
+  role-order and clean-shutdown gates. No performance claim until both
+  samples have valid target timing and comparable rows.
+- Agent requests remain blocked by the missing configured code-mode host;
+  the previous attempts did not inspect files or alter worker state. Continue
+  the focused local analysis without repeated spawn attempts.
+
+## Previous checkpoint: round11 reduction proposal audit and worker refresh (2026-12-06 08:25 UTC)
+
+- Recovered the interrupted round11 CHIA proposal and checked it against the
+  already completed reduction-extraction experiment. It proposes a +1 charge
+  to the same non-SLP `vec_to_scalar` loop-vectorizer cost record previously
+  tested at +4. That larger adjustment changed the N8 cost trace but did not
+  change N8/N16/N256 generated assembly or ELF bytes; the standard-flags RVV
+  reduction remained. The separate BB-SLP hook was not reached on the
+  normal-flags controlling path. Round11 therefore repeats a falsified
+  code-generation prediction and is rejected before implementation. The
+  proposal also omitted the directly relevant falsification record from its
+  evidence set. See
+  [`round11 review`](hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round11.json)
+  and the earlier
+  [`reduction local validation`](hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json).
+- Two requested independent audits (cycle-boundary review and TSVC kernel
+  selection) could not start because the configured `codex-code-mode-host`
+  executable is missing. They did not inspect files or hardware. Continue
+  locally rather than retrying the same unavailable agent host.
+- Refreshed formal, read-only preflight through the exact isolated verifier at
+  08:24 UTC. Worker1 and worker2 both report idle with the accepted AGFI,
+  driver, shell and SDK. Worker1 has 42,002,206,720 bytes free; worker2 has
+  8,537,600,000 bytes free. The receipts expire after 300 seconds and authorize
+  no staging or dispatch. No worker mutation or hardware task occurred.
+  Sanitized receipt digests: worker1
+  `c8d41938e5889fb8075db38cc304dcd45f564f2b1f29b69c4c8265cb30dd1eb3`,
+  worker2 `28752d026dab34d3fb9ad07fedc18b7c88302cace268a314293e944168679666`.
+- Next: send the complete, hash-bound reduction falsification into the next
+  CHIA proposal packet and require a new GCC cost consumer or an independent
+  mechanism. Continue a distinct local TSVC/compiler screen while the worker
+  receipts expire; do not spend hardware cycles on another extraction-only
+  coefficient sensitivity. Preserve existing reduction controls and do not
+  infer target performance from the earlier QEMU/codegen experiment.
+
+## Previous checkpoint: round9 generic VLA scalar-IV screen (2026-12-06)
+
+- Recovered the local compiler screen from the interrupted session. The first
+  attempt used a stale `xgcc` driver and was invalid; after rebuilding only the
+  driver against the already-built `cc1`, the new option appeared in
+  `--help=params` and parent, direct-store-restricted, and generic-VLA roles
+  all compiled with the same driver/cc1 pair. The original failed attempt is
+  preserved under scratch and is not treated as evidence.
+- Round9's broadened fully-with-length source-IV charge passed the local
+  double-count audit: every charged record had a relevant IV update and no
+  matching statement in `scalar_costs`. It produced 103 unique charged
+  function/update records across 97 functions, compared with eight records in
+  eight functions for the direct-store-only control. Despite that wider cost
+  adjustment, the generic-VLA and restricted-control objects are byte-identical
+  (`8ee467b1…`); relative to the unchanged parent (`ba21fbd5…`), only `s2102`
+  changed code bytes among 158 functions. Its inner clear changes from scalar
+  `sw` to `vsetvli e8,mf4` plus `vsse32.v`; the separate `SELECT_VL` cost stays
+  present. The broad candidate adds no new code-generation effect and will not
+  be dispatched as a distinct hardware model.
+- The exact standalone s2102 treatment ELF (`27d0b0c0…`) is byte-identical to
+  the prior full-array QEMU-validated scalar-IV candidate (zero mismatches,
+  FNV `acd96c78c2c8fb25`). This checkpoint inherits that correctness result;
+  no new QEMU run or target timing was performed. The full-TU screen itself is
+  compiler-only. Machine-readable details and hashes are in
+  [`round9 local screen`](hardware_review/characterization/chia-tie-falsification-20261206/round9-local-vla-scalar-iv-compile-screen-20261206.json)
+  and [`round9 follow-up review`](hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round9-followup.json).
+- Current CHIA feedback call is in progress: it receives the round9 result,
+  direct-strided boundary data, DIV/REM and reduction characterization, and
+  existing portable-TSVC screening. It is explicitly asked to assess the prior
+  prediction and propose a distinct reachable mechanism rather than repeat
+  scalar-IV broadening. Proposal output is pending validation.
+- Read-only admission passed both workers on 2026-12-06 at 08:07 UTC through
+  the exact canonical verifier copied into isolated manager `/tmp`. Both
+  reported idle with the accepted AGFI, driver, shell, and SDK; worker1 had
+  42.0 GB free and worker2 8.54 GB. These 300-second receipts are expired and
+  authorize no task. Manager scan showed no active FireSim/FireMarshal task.
+  Sanitized receipt summary:
+  [`worker preflight 08:07Z`](hardware_review/characterization/worker-readonly-preflight-20261206t0807z.json).
+- Three independent subagent attempts remain unavailable because the local
+  code-mode host is missing. The measurement and proposal reviews returned
+  that blocker without inspecting or changing files. Main-agent analysis
+  continued; no agent or coordinator touched hardware. Panic/TraceRV diagnosis
+  remains a separate unresolved workstream and is not a prerequisite for
+  compiler-local progress.
+- Next: validate and preserve the new CHIA response; select a distinct
+  compiler decision for local screening from the combined evidence. Do not
+  promote a model or make performance claims from the round9 codegen result.
+
+## Previous checkpoint: IV-only s2102 sensitivity and fresh worker admission (2026-12-06/07)
+
+- The CHIA proposal runtime was recovered from the existing scratch environment
+  (`chia-proposer-runtime-20261203`, Python 3.12/Ray); it was missed by the
+  earlier hard-coded Python 3.10 check. A real `CodexLLM` proposal ran with
+  model `gpt-6-sol`/high and a hash-pinned cross-mechanism evidence manifest.
+  It proposed the scalar-IV structural cost already present in the
+  direct-strided/full-length experimental hook. Review therefore defers it as
+  duplicate for s2102, while retaining its untested broadening to all
+  fully-with-length loops as a new scope hypothesis. The proposal correctly
+  preserves the separate vector `SELECT_VL` charge and makes no performance
+  claim. Do not count this as a new implemented or measured optimization. The
+  sanitized CHIA response, manifest, and review are
+  [`round8 proposal`](hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t073224z-d436d10b.json),
+  [`evidence manifest`](hardware_review/characterization/chia-tie-falsification-20261206/followup-evidence-manifest-round8.json),
+  and [`review`](hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round8.json).
+- Next code-model experiment: screen a broadened generic scalar-IV charge
+  locally across the full portable TSVC set, first proving for each changed
+  loop that the relevant source-IV update is absent from GCC's scalar cost
+  records. Keep the current direct-strided-only hook as an ablation; retain
+  indexed, load-only, contiguous, reduction, and arithmetic controls. Only
+  build/measure a distinct correctness-passing ELF after local scope and
+  provenance checks.
 - An audit of the CHIA scalar-control follow-up manifests found rounds 4 and 5
   each bind two evidence paths to hashes that differ from the current committed
   records. In particular, round 4 describes s111 as having no adjustment

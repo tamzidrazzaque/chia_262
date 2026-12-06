@@ -1,0 +1,40 @@
+{
+  "evidence": [
+    {
+      "kind": "prior-proposal",
+      "observation": "Round11 is refuted by exact prior +4 reduction extraction result; the CHIA proposal omitted the falsifying result.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round11.json",
+      "sha256": "f982400cf2e5ed932899ba179c9b66039f0218499d6260daf8efe02fa789da69",
+      "uncertainty": "No timing was collected; scope is one N8 reduction probe."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Matched +4 extraction sensitivity changes N8 trace but not final ELF or assembly at N8/N16/N256; all QEMU oracles pass.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+      "sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517",
+      "uncertainty": "No target cycles; GCC units are not hardware cycles."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "DIV/REM target pilot contains per-kernel measurements and a preserved counter-scale failure.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+      "sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+      "uncertainty": "Exploratory; counter gate uncertainty remains."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Portable TSVC full-TU screen can identify cost-sensitive and unchanged kernels beyond the reduction probe.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "uncertainty": "Compiler screening only, not target runtime."
+    },
+    {
+      "kind": "gcc-source",
+      "observation": "s2102 scalar and vector profitability paths share body-demand algebra; equal common-demand cancellation does not cross the decision boundary.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+      "sha256": "4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+      "uncertainty": "Does not validate service equivalence or target cycle semantics."
+    }
+  ],
+  "schema_version": 1
+}

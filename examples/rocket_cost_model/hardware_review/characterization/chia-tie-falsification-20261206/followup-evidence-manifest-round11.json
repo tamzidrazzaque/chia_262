@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round10.json",
+      "sha256": "35542a5cd2a37cd4040b6e9d7a19b703b42b5b11a43c0a8877cf7ad1a4b52297",
+      "kind": "prior-proposal",
+      "observation": "Round10 was rejected because it repeats existing direct-strided setup/issue/request cost representation.",
+      "uncertainty": "The proposal predicts N8/N16 decisions but no round10 candidate was compiled; its codegen prediction remains untested."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/round10-existing-mechanism-inventory.json",
+      "sha256": "1454d3e396e29015c1632f9366cf0421aad5aa8ea3cef45ea3ddd6ee8f9c9b89",
+      "kind": "cost-model",
+      "observation": "Current GCC snapshot already has direct-strided issue/request/entry, integer DIV/REM issue/element, indexed setup, reduction extraction, scalar IV, and V4 width mechanisms.",
+      "uncertainty": "The source snapshot is scratch-local and not bound to a clean upstream Git checkout; verify exact source on any implementation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/round9-local-vla-scalar-iv-compile-screen-20261206.json",
+      "sha256": "bac7994afc5c029c401b648dd29f50e6d2946c4781d177200d87628f01682873",
+      "kind": "compiler-dump",
+      "observation": "Round9 broad scalar-IV charge reached 97 functions but emitted no code beyond the restricted direct-store candidate; only s2102 differs from parent.",
+      "uncertainty": "Full-TU compiler screen, not suite runtime; no target timing for the candidate."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+      "sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+      "kind": "hardware-result",
+      "observation": "Existing FireSim integer DIV/REM characterization differentiates vector operation demand from generic vector statements and includes passing/failed scale cases.",
+      "uncertainty": "N256 counter-scale gate failure is excluded; exploratory measurements do not directly define GCC cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json",
+      "sha256": "b74d75369d0fbcbfe814dd39a2dd78d724f7103644494188ee008cea3fe6244f",
+      "kind": "hardware-result",
+      "observation": "Existing reduction target characterization provides diverse reduction behavior for evaluating setup/recurrence/extraction hypotheses.",
+      "uncertainty": "Counter semantics are not certified; preserve raw variability and do not map cycles directly to cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "kind": "compiler-dump",
+      "observation": "Portable TSVC full-TU compiler screen identifies codegen-sensitive and unchanged loops across memory and arithmetic patterns.",
+      "uncertainty": "Compiler screening only; not standardized hardware execution."
+    }
+  ]
+}

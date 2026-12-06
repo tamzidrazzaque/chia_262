@@ -1,0 +1,139 @@
+{
+  "created_at": "2026-12-06T08:19:25.888063Z",
+  "hypothesis": {
+    "claim": "A one-unit increase in the existing non-SLP vector reduction extraction cost may make GCC reject the vector plan for an N=8 reduce_sum loop. The reachable consumer is gcc/config/riscv/riscv-vector-costs.cc::costs::add_stmt_cost; its extraction cost feeds the loop vectorizer's scalar-versus-vector profitability comparison. [1,4]",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round10.json",
+        "observation": "Round10 was rejected because it repeats existing direct-strided setup/issue/request cost representation.",
+        "revision": "sha256:35542a5cd2a37cd4040b6e9d7a19b703b42b5b11a43c0a8877cf7ad1a4b52297",
+        "uncertainty": "The proposal predicts N8/N16 decisions but no round10 candidate was compiled; its codegen prediction remains untested."
+      },
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/round10-existing-mechanism-inventory.json",
+        "observation": "Current GCC snapshot already has direct-strided issue/request/entry, integer DIV/REM issue/element, indexed setup, reduction extraction, scalar IV, and V4 width mechanisms.",
+        "revision": "sha256:1454d3e396e29015c1632f9366cf0421aad5aa8ea3cef45ea3ddd6ee8f9c9b89",
+        "uncertainty": "The source snapshot is scratch-local and not bound to a clean upstream Git checkout; verify exact source on any implementation."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/round9-local-vla-scalar-iv-compile-screen-20261206.json",
+        "observation": "Round9 broad scalar-IV charge reached 97 functions but emitted no code beyond the restricted direct-store candidate; only s2102 differs from parent.",
+        "revision": "sha256:bac7994afc5c029c401b648dd29f50e6d2946c4781d177200d87628f01682873",
+        "uncertainty": "Full-TU compiler screen, not suite runtime; no target timing for the candidate."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+        "observation": "Existing FireSim integer DIV/REM characterization differentiates vector operation demand from generic vector statements and includes passing/failed scale cases.",
+        "revision": "sha256:8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+        "uncertainty": "N256 counter-scale gate failure is excluded; exploratory measurements do not directly define GCC cost units."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json",
+        "observation": "Existing reduction target characterization provides diverse reduction behavior for evaluating setup/recurrence/extraction hypotheses.",
+        "revision": "sha256:b74d75369d0fbcbfe814dd39a2dd78d724f7103644494188ee008cea3fe6244f",
+        "uncertainty": "Counter semantics are not certified; preserve raw variability and do not map cycles directly to cost units."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+        "observation": "Portable TSVC full-TU compiler screen identifies codegen-sensitive and unchanged loops across memory and arithmetic patterns.",
+        "revision": "sha256:12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+        "uncertainty": "Compiler screening only; not standardized hardware execution."
+      }
+    ],
+    "falsification_conditions": [
+      "Compile the same N=8 reduce_sum source with baseline and candidate values. The claim fails if the baseline has no eligible vector extraction record or the candidate adds no extraction cost.",
+      "The predicted decision fails if the added cost does not change the profitability decision and final reduce_sum function code from an RVV reduction to a scalar reduction.",
+      "A change in division, scalar-transfer-only, or s2102 code under otherwise identical compilation invalidates the intended narrow scope."
+    ],
+    "known_limits": [
+      "The two boots repeat the raw N=8 rankings, but rdcycle semantics are uncertified and the kernels combine several costs. Their cycle ratios neither isolate extraction nor determine a GCC cost value. [4]",
+      "The division measurements are exploratory, and their vector DIV/REM costs already have separate issue and estimated-element hooks; they do not justify changing this reduction coefficient. [1,3]",
+      "The TSVC results are compiler screens, not suite runtime results. The source inventory is from a scratch-local GCC snapshot whose upstream ancestry is unverified. [1,2,5]"
+    ]
+  },
+  "intervention": {
+    "controls": [
+      "Use identical source, compiler, flags, and target for baseline and candidate; compare vectorizer dumps and final function code.",
+      "Hold SLP extraction, DIV/REM, memory, width, and scalar-IV costs fixed.",
+      "Use scalar-transfer-only code and the TSVC s2102 function as unchanged code-generation controls. [2,5]"
+    ],
+    "description": "Increase only the existing cost for extracting a scalar result from a non-SLP vector reduction. One GCC cost unit is the smallest positive sensitivity candidate, not a conversion from target cycles.",
+    "kind": "numeric",
+    "parameters": [
+      {
+        "baseline": 0,
+        "candidate": 1,
+        "justification": "The hook is reachable and defaults to zero; the repeatable N=8 reduction contrast warrants testing the smallest positive charge at a compiler decision boundary. [1,4]",
+        "name": "riscv-saturn-reduction-extract-extra-cost"
+      }
+    ],
+    "patch_sha256": null,
+    "scope": [
+      "Fixed Saturn GCC target and revision",
+      "Non-SLP N=8 reduce_sum vector epilogue extraction"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "codegen": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "correctness": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "hardware": {
+        "evidence": [],
+        "status": "not-run"
+      }
+    }
+  },
+  "mechanism": "reduction",
+  "parent_proposal_id": "saturn-proposal-20261206t081405z-eb948f24",
+  "prediction": {
+    "code_generation": "The N=8 reduce_sum function loses its RVV reduction and scalar extraction sequence and emits a scalar accumulation loop; control functions retain identical code.",
+    "cost_records": [
+      "The eligible reduce_sum vector epilogue gains one extraction cost unit; its scalar cost records remain unchanged.",
+      "SLP extraction, division, scalar-transfer-only, and s2102 records remain unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "For the N=8 reduce_sum source, the added epilogue cost changes the scalar-versus-vector profitability decision from vector to scalar."
+  },
+  "proposal_id": "saturn-proposal-20261206t081925z-24e89ba1",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "reasoning_history": [
+    {
+      "action": "drafted a numeric cost-model proposal",
+      "agent_id": "chia-codex-cost-model",
+      "feedback": "Prior evaluation sha256: 69647d0e3daee33d9e3a637b2c357046aec9760cb4246a2a6b03ffc5786f23bc; prediction assessed inconclusive: Round10 repeated existing direct-strided entry, issue, and request accounting, including a store-specific request cost. That refutes its claimed structural novelty. No round10 candidate was compiled, so its N=8/N=16/N=32 code-generation prediction remains untested. This proposal instead changes one existing reduction coefficient. [0,1]",
+      "rationale": "In the repeated target record, reduce_sum raw medians are 36,364 cycles for the Saturn role and 15,391 for the scalar role; scalar_transfer_sum is 21,031 versus 11,809. That contrast motivates a narrow reduction profitability test without attributing the gap to extraction alone. The separate DIV/REM result points to an already represented arithmetic mechanism, while the TSVC screen shows why changed cost records must be checked against emitted code. [1,3,4,5]",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV semantics",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "vlen_bits": 256
+  }
+}

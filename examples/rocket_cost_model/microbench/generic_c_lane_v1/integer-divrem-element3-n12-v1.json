@@ -1,0 +1,190 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "integer-divrem-element3-n12-v1",
+  "target": {
+    "arch": "rv64gcv",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a"
+  },
+  "source": {
+    "kernel_source": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+    "kernel_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+    "timed_harness": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c",
+    "timed_harness_sha256": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a",
+    "provenance_note": "Exact original C kernel semantics in bench.c; timed wrapper includes full-array correctness oracle, result readback and target counter gate. QEMU cycle values are never interpreted as performance."
+  },
+  "compiler": {
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "binary_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DTIMING_REPEATS=5",
+      "-DCOUNTER_WORK_ITERS=16384"
+    ],
+    "source_tree_dirty": true,
+    "gcc_source_base": "5b023ff21179a8ea5e6bd639cc58653fddd513f3"
+  },
+  "correctness": {
+    "initial_stdout_by_trip_count": {
+      "12": "integer-divrem-cost: pass N=12 checksum=00000003d8808035"
+    },
+    "mode_checksums_by_trip_count": {
+      "12": {
+        "small": "00000003d8808035",
+        "full-width": "0000000603f01998"
+      }
+    },
+    "same_mode_checksums_across_roles": true,
+    "pre_and_post_oracle_required": true,
+    "exit_status": 0,
+    "scalar_oracle": "The fixed ELF main validates each u32/u64 quotient/remainder result across all N=12 elements, including both small and full-width input modes, before a pass result or timing output."
+  },
+  "qemu_validation": {
+    "version": "8.2.2",
+    "binary_sha256": "a1faa422a2d6fecefaab7debe3698ed34f0ee0901326346e67c62dc6a3b6fd06",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "all_roles_pass_exact_pre_timing_oracles": true,
+    "counter_scale_fails_in_qemu_and_therefore_timing_is_skipped": true,
+    "performance_data": false
+  },
+  "measurement": {
+    "protocol": "integer-divrem-cost-sensitivity-v2; trip_count=12; parent versus element=3",
+    "counter": "rdcycle",
+    "hardware_cycle_semantics_verified": false,
+    "ordered_boundary": "fence iorw,iorw; rdcycle; fence iorw,iorw",
+    "completion": "fence iorw,iorw; scalar readback from each result stream; volatile sink; ordered stop timestamp",
+    "counter_scale_check": {
+      "iterations": [
+        16384,
+        32768
+      ],
+      "expected_checksums": [
+        "0599ae09c814983f",
+        "af4a122d254e2fc6"
+      ],
+      "accepted_target_cycle_ratio_min": 1.5,
+      "accepted_target_cycle_ratio_max": 2.5,
+      "required_target_status": "pass",
+      "scope": "Checks target counter progression and broad work scaling; does not calibrate cycles per operation."
+    },
+    "modes": [
+      "small",
+      "full-width"
+    ],
+    "kernels": [
+      "u32_div_single",
+      "u32_rem_single",
+      "u64_div_single",
+      "u64_rem_single",
+      "u32_div_pair_independent",
+      "u64_div_pair_independent",
+      "u32_div_chain",
+      "u64_div_chain"
+    ],
+    "trials_per_kernel_per_mode": 5,
+    "calls_per_sample_by_trip_count": {
+      "12": 512
+    },
+    "alternating_control_order": true,
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "csv_columns": [
+      "mode",
+      "kernel",
+      "sample",
+      "order",
+      "iters",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles"
+    ],
+    "role_order_by_sample": {
+      "1": [
+        "parent",
+        "element3"
+      ],
+      "2": [
+        "element3",
+        "parent"
+      ]
+    }
+  },
+  "runner_contract": {
+    "commands": {},
+    "dispatch_not_in_adapter": true
+  },
+  "variants": {
+    "parent": {
+      "path": "programs/n12-parent",
+      "selector": "parent",
+      "trip_count": 12,
+      "elf_sha256": "0c25d0ad4b0048f4bd533b3231236eba235fb642a6b6e2bc87626b00d96e331f",
+      "compiler_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+      "compiler_profile": "Saturn parent: issue=1, element=0",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=12",
+        "-DTIMING_ITERS=512",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=0"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "functional_oracle": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=307565,267581|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing_rows": 0,
+        "stdout_sha256": "00db09cd4718315ae150e8941b3487ce5a46caaf311c3230807ca4f6937b4ce6"
+      },
+      "calls_per_sample": 512
+    },
+    "element3": {
+      "path": "programs/n12-element3",
+      "selector": "element3",
+      "trip_count": 12,
+      "elf_sha256": "7950de280c7582e28dd646be028ee06a80537f1af5adbe80ce106ebdcfbe404d",
+      "compiler_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+      "compiler_profile": "CHIA candidate: issue=1, element=3",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=12",
+        "-DTIMING_ITERS=512",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=3"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "functional_oracle": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=307971,267712|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing_rows": 0,
+        "stdout_sha256": "65028e86c9858d78722dea737e485f78a872e395f2cdcf4c83e0d01fc83da535"
+      },
+      "calls_per_sample": 512
+    }
+  }
+}
