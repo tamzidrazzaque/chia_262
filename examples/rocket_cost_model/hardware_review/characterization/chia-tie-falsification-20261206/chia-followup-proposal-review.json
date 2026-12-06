@@ -1,0 +1,31 @@
+{
+  "schema": "saturn-structural-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t032516z-30aa229a",
+  "review_status": "defer-implementation-pending-mechanism-validation",
+  "proposal_sha256": "5a9ac556a4cf9a5c9999e2797ff3ac02ab53186b8f3da979ff7c23faeef70a9d",
+  "findings": [
+    {
+      "claim": "s2102 is one cost unit above the ordinary threshold: vector body 9, scalar body 1, assumed VF 8.",
+      "evidence": "local-codegen-correctness.json; GCC dump shows store request 8 plus one scalar_stmt in vector body."
+    },
+    {
+      "claim": "The scalar_stmt is actual vector-loop length-update work, not an instruction common to scalar and vector alternatives.",
+      "evidence": "Pinned source tree-vect-loop.cc fully-with-length branch adds length_update_cost to body_stmts when need_iterate_p; request0 assembly contains vsetvli, sub, address update, and branch in the dynamic vector loop."
+    },
+    {
+      "claim": "The proposal does not establish that waiving this cost is hardware-accurate or that scalar control overhead is included in the scalar model.",
+      "evidence": "No valid matched hardware timings for this candidate; N24 per-kernel scale gates failed. No direct measured loop-control cost evidence."
+    },
+    {
+      "claim": "The prior local prototype trigger was only a boolean indicating some native direct-strided store, and therefore does not implement the proposal\u2019s complete \u201csole excess statement\u201d predicate.",
+      "evidence": "local-prototype.patch sets m_has_direct_strided_store and uses it for any exact tie; no typed statement-count or body-cost-shape validation."
+    }
+  ],
+  "decision": "Do not adopt or hardware-evaluate a store-specific one-unit credit yet. It converts a real recurring vector-loop-control cost into a freebie without a calibrated scalar-control comparison. First formulate and locally trace a scoped relative loop-control cost, or choose a different evidence-backed mechanism. Preserve the candidate patch as a rejected/falsified tie-policy prototype.",
+  "next_questions": [
+    "What exact scalar loop-control work does GCC omit from scalar_iteration_cost for this loop, and is comparison intended to include it?",
+    "Does the vector body control cost recur once per active-VL chunk for every direct-strided loop, or only this form?",
+    "Can a representation model vector and scalar loop-control work symmetrically without masking genuine request cost?"
+  ],
+  "hardware_status": "No hardware task dispatched; current worker receipts are stale and no current formal admission was obtained."
+}

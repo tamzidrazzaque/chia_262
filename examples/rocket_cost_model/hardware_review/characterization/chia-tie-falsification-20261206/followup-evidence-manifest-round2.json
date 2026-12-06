@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/local-codegen-correctness.json",
+      "sha256": "8a0e5d448678cc4b4b5f956dfe9022e63c26d6e523f7207381b1f00739f9d054",
+      "kind": "cost-model",
+      "observation": "Exact s2102 trace is vector body cost 9, scalar body cost 1, assumed VF 8; exact tie is falsified.",
+      "uncertainty": "Copied GCC source snapshot lacks .git metadata; QEMU correctness is not timing."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/chia-followup-proposal-review.json",
+      "sha256": "d89df377a58a008c476a560ab52757e1cb8cd52270dc091d1f263952f7e7f538",
+      "kind": "prior-proposal",
+      "observation": "The follow-up proposes waiving the one-unit recurring length-control charge but provides no hardware or calibrated scalar-control evidence; implementation is deferred.",
+      "uncertainty": "The control relative cost remains unknown; no hardware run admitted."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-n24-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t024432z-11fcf23f.json",
+      "sha256": "9f86224d5a835267f9c5ae02534a6d77b21309a37db9091449cb0c435a1271d1",
+      "kind": "prior-proposal",
+      "observation": "The earlier CHIA proposal framed this as an exact tie; the new complete cost trace corrects that premise.",
+      "uncertainty": "Its N24 attached measurements fail scale gates and admit no parent/request comparison."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json",
+      "sha256": "68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28",
+      "kind": "hardware-result",
+      "observation": "Independent reverse-order N24 attempt did not admit any vector parent/request2 timing comparison.",
+      "uncertainty": "Single boot per worker; target cycle protocol remains exploratory."
+    }
+  ]
+}

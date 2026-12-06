@@ -1,0 +1,99 @@
+{
+  "schema": "saturn-direct-strided-store-tie-local-screen-v1",
+  "date_utc": "2026-12-06",
+  "status": "local-codegen-and-QEMU-correctness-only",
+  "proposal_under_test": {
+    "id": "saturn-proposal-20261206t024432z-11fcf23f",
+    "proposal_sha256": "9f86224d5a835267f9c5ae02534a6d77b21309a37db9091449cb0c435a1271d1",
+    "claim": "s2102 is an exact vector/scalar profitability tie and a tie policy will select its vector store loop"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0",
+    "source_revision_label": "g1b306039a-saturn-strided-tie-v1",
+    "source_provenance_limit": "The copied GCC source snapshot had no .git metadata. Its unmodified files were copied byte-for-byte from the existing saturn-store-request-split-v1 source tree; the five modified files and patch hash are recorded. Do not claim a fresh upstream checkout or independently established commit ancestry.",
+    "candidate_xgcc_sha256": "d38e84c95e71ff3b391c2673bed017bd6fbe0939f993922bb02f3017a5541878",
+    "patch_path": "local-prototype.patch",
+    "patch_sha256": "d898d97e6952cfed98dd21ec548379e9f7a1c29c9d04113db1c9554a17352c31",
+    "configuration": "riscv64-unknown-linux-gnu, rv64gc compiler default, lp64d, GCC 15.1.0; isolated configure/build/install directories under private scratch"
+  },
+  "workload": {
+    "name": "original portable C TSVC s2102 standalone kernel",
+    "source_path": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/kernel_s2102.c",
+    "source_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+    "flags": ["-march=rv64gcv_zvbb", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-O3", "-ffast-math", "-static"],
+    "kernel_contract": "LEN2=256; ntimes=256; full 256x256 matrix oracle; exact same source/support/driver inputs across roles"
+  },
+  "profitability_trace": {
+    "assumed_vf": 8,
+    "scalar_iteration_cost": 1,
+    "scalar_cost_times_vf": 8,
+    "parent_vector_body_cost": 9,
+    "parent_saving_per_vector_iteration": -1,
+    "parent_cost_breakdown": {
+      "direct_strided_store_request_record": 8,
+      "additional_scalar_stmt_body_record": 1,
+      "body_cost_sum": 9
+    },
+    "additional_scalar_stmt_source": "GCC tree-vect-loop.cc fully-with-length body-cost accounting around line 4978 adds scalar_stmt for length/control work. The trace reports one such body record. It is not the ordinary vector_store instruction cost.",
+    "decision": "Parent rejects vectorization because vector-body cost 9 exceeds scalar cost 1 times assumed VF 8. The proposed exact-tie condition is false.",
+    "tie_policy_dump_marker": false,
+    "tie_policy_did_not_change_cost_records": true
+  },
+  "roles": {
+    "parent": {
+      "tune": "saturn-refv256d128",
+      "parameters": {"riscv-saturn-direct-strided-store-request-cost": 1, "riscv-saturn-direct-strided-store-tie-break": 0},
+      "elf_sha256": "18cd512fea438be71120bb8a33a56a1d3d1aadbb71e39c0b09de92c5f8bc88be",
+      "object_sha256": "93fc1d9126cfa539d53ccc5c310edba03f72363b9a839bc3ed786224eb332ab2",
+      "assembly_sha256": "fc50a474c2edde89bd12de84ba8531966159c97844e2f86cbfdef5cc191d3df9",
+      "codegen": "scalar sw in the selected loop"
+    },
+    "tie": {
+      "tune": "saturn-refv256d128",
+      "parameters": {"riscv-saturn-direct-strided-store-request-cost": 1, "riscv-saturn-direct-strided-store-tie-break": 1},
+      "elf_sha256": "18cd512fea438be71120bb8a33a56a1d3d1aadbb71e39c0b09de92c5f8bc88be",
+      "object_sha256": "93fc1d9126cfa539d53ccc5c310edba03f72363b9a839bc3ed786224eb332ab2",
+      "assembly_sha256": "fc50a474c2edde89bd12de84ba8531966159c97844e2f86cbfdef5cc191d3df9",
+      "codegen": "identical to parent; no exact tie existed"
+    },
+    "request0": {
+      "tune": "saturn-refv256d128",
+      "parameters": {"riscv-saturn-direct-strided-store-request-cost": 0, "riscv-saturn-direct-strided-store-tie-break": 0},
+      "vector_body_cost": 1,
+      "scalar_cost_times_vf": 8,
+      "elf_sha256": "27d0b0c00d5af5f6010f558b553dae7bc43303bd33a4ba74d668a6560c4b6395",
+      "object_sha256": "d8a066ba9b420d5a9c0254029221b0d4a047e86470ac43a7d3ea381e4207d6bd",
+      "assembly_sha256": "1d790eb8c1de2f7bf38597140c7061a651bbc760668b2cfaaef0a942f67e0dd6",
+      "codegen": "RVV strided store vsse32.v"
+    },
+    "rocket_control": {
+      "tune": "rocket",
+      "parameters": {"riscv-saturn-direct-strided-store-tie-break": 0},
+      "elf_sha256": "18cd512fea438be71120bb8a33a56a1d3d1aadbb71e39c0b09de92c5f8bc88be",
+      "object_sha256": "93fc1d9126cfa539d53ccc5c310edba03f72363b9a839bc3ed786224eb332ab2",
+      "assembly_sha256": "fc50a474c2edde89bd12de84ba8531966159c97844e2f86cbfdef5cc191d3df9",
+      "codegen": "byte-identical to parent; scalar sw"
+    }
+  },
+  "correctness": {
+    "qemu": "riscv64-user, static execution; parent and request0 exited zero",
+    "parent_stdout": "TSVC_ORIGINAL_RESULT|kernel=s2102|cycles=183328565|actual_fnv=acd96c78c2c8fb25|expected_fnv=acd96c78c2c8fb25|mismatches=0",
+    "request0_stdout": "TSVC_ORIGINAL_RESULT|kernel=s2102|cycles=440243752|actual_fnv=acd96c78c2c8fb25|expected_fnv=acd96c78c2c8fb25|mismatches=0",
+    "result": "full-array oracle passes for both unique ELF identities",
+    "timing_valid": false,
+    "limitation": "QEMU cycle values are emulated functional output and are not hardware performance data. No FireSim run was performed."
+  },
+  "conclusion": {
+    "proposal_prediction": "falsified locally: s2102 is not an exact tie; the body is one cost unit over the scalar*VF estimate",
+    "tie_patch_value": "No s2102 codegen change. It remains an unvalidated exact-tie policy for other loops.",
+    "followup": "Correct CHIA evidence with the complete cost trace. Any proposal to select s2102 must explicitly address the one-unit surplus or establish a genuinely different local profitability case; do not relabel this as a tie."
+  },
+  "raw_private_artifacts": {
+    "directory": "private scratch: /scratch/trazzaque/Corey/saturn-strided-store-tie-v1-20261206/screen",
+    "parent_vect_sha256": "13e7f97c4eb2c116a37135a0b8d6fc5fd4299a3d97ec09ff6e9cff19b843529a",
+    "tie_vect_sha256": "09400144f7fc1450dc829f1f5533d601a5e0774fc4b0382b2e286296b07cb5d6",
+    "request0_vect_sha256": "1ede8ceefa04c41d4f73dc0fdb22499b50e4116d63883d69948304bc74f2ee72",
+    "rocket_vect_sha256": "0e2732358bbbf73666b2d28ff5bcade4b33bbf44e90a6a7aa1cdb22842a3a555"
+  },
+  "hardware": {"dispatched": false, "workers_mutated": false}
+}

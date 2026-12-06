@@ -1,3 +1,47 @@
+## Current checkpoint: CHIA's s2102 tie follow-up corrected, control-cost hypothesis open (2026-12-06 03:30 UTC)
+
+- The isolated GCC 15.1 screen falsified the prior exact-tie premise for
+  s2102. The complete cost dump is vector body 9 versus scalar body 1 at
+  assumed VF 8: eight direct-strided request units plus one fully-with-length
+  `scalar_stmt`; saving is -1. Parent, tie-enabled, and Rocket control ELFs
+  are byte-identical and scalar. Request=0 emits `vsse32.v`; both distinct
+  ELFs pass the complete QEMU matrix oracle. QEMU cycle values are not timing.
+  See [`local-codegen-correctness.json`](hardware_review/characterization/chia-tie-falsification-20261206/local-codegen-correctness.json).
+- CHIA used the corrected trace and revised its proposal from an exact tie to
+  a default-off rule that waives the one-unit cost when it is the
+  fully-with-length active-length update. This is a real hypothesis change,
+  but the cost is recurring vector-loop control, not demonstrated shared
+  scalar/vector memory work. In the vector candidate's loop body, assembly has
+  `vsetvli`, `vsse32.v`, remaining-length subtraction, address update, and a
+  branch. The scalar alternative's modeled iteration is only the store; its
+  IV/address update and branch are outside the scalar iteration cost. Waiving
+  only vector control would preserve this asymmetry without evidence that the
+  one-unit charge is excessive. The proposal is preserved at
+  [`saturn-proposal-20261206t032516z-30aa229a.json`](hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t032516z-30aa229a.json)
+  and deferred in
+  [`chia-followup-proposal-review.md`](hardware_review/characterization/chia-tie-falsification-20261206/chia-followup-proposal-review.md).
+- The prior local tie prototype only tracked whether *some* direct-strided
+  store existed; it did not validate the proposal's full “sole excess
+  statement” pattern. Its default-off parameter has no effect on s2102 and
+  has not passed direct-strided-load/indexed/contiguous-store negative
+  controls. Do not treat it as an accepted cost-model feature or run it on
+  hardware.
+- Read-only SSH to the manager succeeded at 03:30 UTC. No FireSim/FireMarshal
+  process appeared in the bounded process check, but there is no fresh formal
+  worker receipt; the last worker preflights are expired. Both workers' live
+  leases/capacity are therefore **unknown**, not admitted idle. No worker,
+  image, or platform state was modified and no hardware task was dispatched.
+- The useful next hypothesis is a candidate-relative loop-control model:
+  inspect what scalar IV/branch work the profitability model omits and compare
+  it with active-VL vector-control work across trip counts. Preserve the real
+  cost of memory requests; do not make them disappear by subtracting common
+  terms without proving which resources and dynamic counts actually coincide.
+  Test a bounded direct-strided family plus direct-load, contiguous-store,
+  and indexed-memory controls locally before considering target evaluation.
+  N=24 parent/request2 remains without admitted timing because per-kernel
+  scale gates failed. Any hardware work requires fresh source-bound per-worker
+  preflight and new stage identities.
+
 ## Current checkpoint: evidence-informed CHIA follow-up and worker recheck (2026-12-06 02:49 UTC)
 
 - Fed CHIA (`gpt-6-sol`, high reasoning) a SHA-bound packet containing both

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/local-codegen-correctness.json",
+      "sha256": "8a0e5d448678cc4b4b5f956dfe9022e63c26d6e523f7207381b1f00739f9d054",
+      "kind": "cost-model",
+      "observation": "A fresh isolated compiler trace shows s2102 vector body cost 9 versus scalar cost 1 at assumed VF 8; the exact tie hypothesis is false and the default-off tie patch does not change codegen.",
+      "uncertainty": "QEMU verifies functional correctness only; the copied GCC source snapshot lacks .git metadata, and no target timing was collected."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+      "sha256": "a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+      "kind": "hardware-result",
+      "observation": "The first N=24 target sample passed correctness but its parent scale gate failed, so it admits no parent/request2 timing comparison.",
+      "uncertainty": "One boot only; target cycle semantics remain exploratory."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json",
+      "sha256": "68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28",
+      "kind": "hardware-result",
+      "observation": "The reversed-order independent N=24 sample also admits no parent/request2 timing comparison; parent and request2 each failed a per-kernel scale gate.",
+      "uncertainty": "One boot per worker; target cycle semantics remain exploratory."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-n24-feedback-20261206/proposal-review.json",
+      "sha256": "c00852e0e2c00c4fb8eec812b5c5cf74e611bb65d5fdf252ce59f35def6e8fed",
+      "kind": "prior-proposal",
+      "observation": "The previous review allowed a local default-off exact-tie screen while explicitly requiring exact GCC cost evidence before interpreting it.",
+      "uncertainty": "The review relied on a prior s2102 algebra snapshot that the new complete body-cost trace corrects."
+    }
+  ]
+}

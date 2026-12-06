@@ -1,0 +1,98 @@
+--- a/gcc/tree-vectorizer.h
++++ b/gcc/tree-vectorizer.h
+@@ -1668,6 +1668,10 @@
+      of the corresponding scalar code, otherwise it is null.  */
+   virtual void finish_cost (const vector_costs *scalar_costs);
+ 
++  /* Return true only for an explicitly supported target-specific exact tie.
++     The caller uses this to distinguish an exact break-even from a loss.  */
++  virtual bool vectorize_on_cost_tie_p () const { return false; }
++
+   /* The costs in THIS and OTHER both describe ways of vectorizing
+      a main loop.  Return true if the costs described by THIS are
+      cheaper than the costs described by OTHER.  Return false if any
+--- a/gcc/tree-vect-loop.cc
++++ b/gcc/tree-vect-loop.cc
+@@ -5108,6 +5108,17 @@
+ 
+   int saving_per_viter = (scalar_single_iter_cost * assumed_vf
+ 			  - vec_inside_cost);
++  if (saving_per_viter == 0
++      && loop_vinfo->vector_costs->vectorize_on_cost_tie_p ())
++    {
++      if (dump_enabled_p ())
++	dump_printf_loc (MSG_NOTE, vect_location,
++			 "target exact-tie policy admits vector loop\n");
++      /* Treat exact equality as a one-unit saving solely to keep the existing
++	 profitability-threshold arithmetic well-defined.  This is a policy
++	 override, not a modification of the recorded statement costs.  */
++      saving_per_viter = 1;
++    }
+   if (saving_per_viter <= 0)
+     {
+       if (LOOP_VINFO_LOOP (loop_vinfo)->force_vectorize)
+--- a/gcc/config/riscv/riscv-vector-costs.h
++++ b/gcc/config/riscv/riscv-vector-costs.h
+@@ -50,6 +50,7 @@
+   costs (vec_info *, bool);
+ 
+   bool better_main_loop_than_p (const vector_costs *other) const override;
++  bool vectorize_on_cost_tie_p () const override;
+ 
+ private:
+   unsigned int add_stmt_cost (int count, vect_cost_for_stmt kind,
+@@ -103,6 +104,11 @@
+   bool m_has_unexpected_spills_p = false;
+   void record_potential_unexpected_spills (loop_vec_info);
+ 
++  /* Set only when this vector candidate records a native direct-strided
++     store.  This keeps the experimental tie policy away from loads and
++     indexed/contiguous memory.  */
++  bool m_has_direct_strided_store = false;
++
+   void adjust_vect_cost_per_loop (loop_vec_info);
+   unsigned adjust_stmt_cost (enum vect_cost_for_stmt kind,
+ 			     loop_vec_info,
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -1307,6 +1307,14 @@
+   int stmt_cost
+     = targetm.vectorize.builtin_vectorization_cost (kind, vectype, misalign);
+ 
++  /* The tie policy is a default-off decision experiment.  Record its exact
++     structural trigger; no cost record or ISA decision is changed here.  */
++  if (kind == vector_strided_request_store
++      && !m_costing_for_scalar
++      && riscv_use_native_gather_scatter_cost ()
++      && param_riscv_saturn_direct_strided_store_tie_break)
++    m_has_direct_strided_store = true;
++
+   /* Do one-time initialization based on the vinfo.  */
+   loop_vec_info loop_vinfo = dyn_cast<loop_vec_info> (m_vinfo);
+   if (!m_analyzed_vinfo)
+@@ -1389,6 +1397,12 @@
+     }
+ }
+ 
++bool
++costs::vectorize_on_cost_tie_p () const
++{
++  return m_has_direct_strided_store;
++}
++
+ void
+ costs::finish_cost (const vector_costs *scalar_costs)
+ {
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1261,6 +1261,10 @@
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_store_request_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Cost multiplier per estimated Saturn direct-strided store request, in GCC cost units.
+ 
++-param=riscv-saturn-direct-strided-store-tie-break=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_store_tie_break) Init(0) IntegerRange(0, 1) Param Optimization
++Admit an exact vector profitability tie only when a Saturn vector candidate has a native direct-strided store.
++
+ -param=riscv-saturn-direct-strided-entry-cost=
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_entry_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ One-time cost per direct-strided load or store in the vector-loop prologue, in GCC cost units.
