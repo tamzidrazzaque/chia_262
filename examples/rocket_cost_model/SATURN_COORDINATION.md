@@ -1,3 +1,45 @@
+# Checkpoint: FP resource-class and vector-width accounting crosswalk (2026-12-06 23:27 UTC)
+
+- Continued from pushed checkpoint `fcd305de2`; no worker task, image, stage,
+  or manager operation was started. The last dual-worker read-only receipts
+  remain the latest evidence (worker1 ~31.05 GB free; worker2 ~10.59 GB free);
+  treat them as stale for dispatch. Worker2's three inactive duplicate guest
+  images were already removed only after digest-matching manager copies, as
+  recorded in the prior checkpoint.
+- Validated local DIV/REM crosswalk note against the N12 cost-shape record and
+  expected-width source map. It distinguishes VLEN/DLEN, minimum VLEN, VF,
+  likely lane estimate, and emitted VL; the N12 mismatch between likely lane
+  count 8 and selected VLS VL4 is a concrete question, not proof of cost
+  overcharge. The hook estimates scalable candidate profitability; emitted
+  active VL and divider request count are separate observations. No patch or
+  hardware coefficient follows yet.
+- Added a source-to-cost-consumer FP audit. In the reviewed Saturn checkout
+  (`f503763b0c702ac3c423e58d8cc9d0975796a8c2`), ordinary FP add/mul/FMA share
+  the pipelined tandem FMA path (two 64-bit blocks at DLEN128); FP divide/sqrt
+  instead uses an elementwise iterative unit. The GCC `fp_stmt` callback
+  selects by floating result type and not opcode/resource; no operation-aware
+  FP adjustment is currently made in the reviewed target hook. Existing FP v6
+  multiply numbers remain one-boot exploratory, while add/FMA target failures
+  remain excluded. This supports investigating resource classes, not promoting
+  a universal weight.
+- Registry snapshot v12 now includes this FP distinction and the DIV/REM lane
+  crosswalk. It is a new local snapshot, not a CHIA proposal or optimization
+  result. CHIA remains unavailable (last invocation returned HTTP 401); do not
+  count a proposal iteration until a proposal is actually generated.
+- Exact new records: `hardware_review/characterization/
+  divrem-estimated-lanes-versus-emitted-vl-20261206.md`,
+  `fp-resource-cost-crosswalk-20261207.md`, and registry v12. Focused source
+  hashes and target-evidence limitations are recorded in those files.
+- Next: run local, no-rebuild compiler diagnostics on the existing portable-C
+  FP add/mul/FMA/div and reduction kernels to establish exact reached cost
+  records and whether an opcode distinction changes codegen under a known
+  compiler artifact. Also crosswalk likely lane estimates against emitted mode,
+  VF, VL and operation counts for a small set of non-DIV arithmetic, memory,
+  and reduction cases using saved dumps before considering a target model
+  change. Only changed, correctness-ready ELFs should consume worker capacity.
+  Keep s122 panic investigation separate and resume only through a concrete
+  observability experiment; no repeated failed guest.
+
 # Checkpoint: worker2 duplicate-image recovery and divider architecture audit (2026-12-06 23:08 UTC)
 
 - Recovered worker2 capacity without touching active research or accepted
