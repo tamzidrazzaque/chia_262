@@ -1,0 +1,180 @@
+{
+  "schema": "saturn-hardware-kernel-result-v1",
+  "experiment": "portable-original-s2102-scalar-iv-boundary-v1",
+  "status": "single-boot-exploratory; correctness-and-counter-scale-passed; repeatability-and-rdcycle-semantics-not-certified",
+  "contract": {
+    "manifest_sha256": "cd4560ccea6db0143e9c8881a349464136d328124dfc24ba8a2fa7beb941f4cb",
+    "workload_id": "tsvc-original-s2102-scalar-iv-boundary-v1",
+    "kernel": "s2102",
+    "element": "float32",
+    "trip_counts": [
+      23,
+      24
+    ],
+    "sweep_counts": [
+      100,
+      200,
+      400
+    ]
+  },
+  "platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "worker_label": "worker1",
+    "independent_boot_count": 1
+  },
+  "run_identity": {
+    "stage_name": "s2102-scalar-iv-boundary-worker1-sample001-20261206T1208Z",
+    "image_id": "3cca39e4e3c89616af55504b5d649d4d8b8eec8401badbb493346d31081e3d80",
+    "task_id": "saturn-generic-c-3cca39e4e3c89616af55504b0",
+    "plan_sha256": "000b8a2fc597cc0eba675537b106b91b8821f81abcc8e547431ef1a1a4f7738a",
+    "image_receipt_sha256": "d8cb3ca8d201c35e058c2d5fca892066fa04d2c6dc33901d4b2882765c7418ac",
+    "runworkload_completion_sha256": "01d8516e96daddded6870ddb878364b22e17b4cbf569af4a44001b975d50ee7a",
+    "postflight_sha256": "d1f6c4df10366a65d2ce2dddc8259b2a8e1ea49da2781b2c68e2b9180845cdce"
+  },
+  "roles": {
+    "n23-stock": {
+      "cycles_by_sweeps": {
+        "100": 284858,
+        "200": 622293,
+        "400": 1119955
+      },
+      "counter_scale_ratios": [
+        2.184573,
+        1.799723,
+        3.931626
+      ],
+      "counter_scale_gate": "pass",
+      "correctness": "correct-counter-scale-pass",
+      "output_fnv1a64": "60c6d3fc829dc618"
+    },
+    "n23-parent": {
+      "cycles_by_sweeps": {
+        "100": 284859,
+        "200": 559308,
+        "400": 1285467
+      },
+      "counter_scale_ratios": [
+        1.963456,
+        2.298317,
+        4.512643
+      ],
+      "counter_scale_gate": "pass",
+      "correctness": "correct-counter-scale-pass",
+      "output_fnv1a64": "60c6d3fc829dc618"
+    },
+    "n23-scalar-iv": {
+      "cycles_by_sweeps": {
+        "100": 389315,
+        "200": 756598,
+        "400": 1430913
+      },
+      "counter_scale_ratios": [
+        1.943408,
+        1.891246,
+        3.675463
+      ],
+      "counter_scale_gate": "pass",
+      "correctness": "correct-counter-scale-pass",
+      "output_fnv1a64": "60c6d3fc829dc618"
+    },
+    "n24-stock": {
+      "cycles_by_sweeps": {
+        "100": 311517,
+        "200": 604104,
+        "400": 1189604
+      },
+      "counter_scale_ratios": [
+        1.939233,
+        1.969204,
+        3.818745
+      ],
+      "counter_scale_gate": "pass",
+      "correctness": "correct-counter-scale-pass",
+      "output_fnv1a64": "df1316781b385165"
+    },
+    "n24-parent": {
+      "cycles_by_sweeps": {
+        "100": 310603,
+        "200": 603232,
+        "400": 1259016
+      },
+      "counter_scale_ratios": [
+        1.942132,
+        2.087117,
+        4.053457
+      ],
+      "counter_scale_gate": "pass",
+      "correctness": "correct-counter-scale-pass",
+      "output_fnv1a64": "df1316781b385165"
+    },
+    "n24-scalar-iv": {
+      "cycles_by_sweeps": {
+        "100": 458971,
+        "200": 819054,
+        "400": 1518035
+      },
+      "counter_scale_ratios": [
+        1.784544,
+        1.8534,
+        3.307475
+      ],
+      "counter_scale_gate": "pass",
+      "correctness": "correct-counter-scale-pass",
+      "output_fnv1a64": "df1316781b385165"
+    }
+  },
+  "candidate_to_control_cycle_ratios": {
+    "N23_scalar_iv_over_parent": {
+      "100": 1.366694,
+      "200": 1.352739,
+      "400": 1.113146
+    },
+    "N23_scalar_iv_over_stock": {
+      "100": 1.366698,
+      "200": 1.215823,
+      "400": 1.277652
+    },
+    "N24_scalar_iv_over_parent": {
+      "100": 1.477677,
+      "200": 1.357776,
+      "400": 1.205731
+    },
+    "N24_scalar_iv_over_stock": {
+      "100": 1.473342,
+      "200": 1.355816,
+      "400": 1.276084
+    }
+  },
+  "codegen": {
+    "stock": "scalarized at N=23 and N=24",
+    "saturn_parent": "scalarized at N=23 and N=24",
+    "scalar_iv_candidate": "emits direct-strided vsse32.v at N=23 and N=24; VTYPE e8,mf4, EEW32/EMUL m1; stride 92/96 bytes; AVL<=8"
+  },
+  "execution_validation": {
+    "adapter_validation": "passed",
+    "correctness": "all six roles passed 100/200/400 full-array identity and per-N FNV oracle",
+    "counter_scale_gate": "all six roles passed contract gates; necessary progress check only",
+    "guest_progress": "all six roles emitted main-entry, all scale init/kernel/oracle markers, and main-complete",
+    "task_returncode": 0,
+    "clean_fireSim_pass_and_powerdown": true,
+    "postflight_worker_idle": true,
+    "whole_boot_target_cycles_context_only": 4608954737,
+    "target_cycle_semantics_verified": false,
+    "performance_claim_allowed": false
+  },
+  "interpretation": {
+    "observed": "candidate cycles exceed both stock and Saturn-parent at each scale for N=23 and N=24 in this one boot",
+    "limits": "one fixed role order and one boot; startup/order effects and target-cycle semantics remain insufficiently controlled; no claim of generality",
+    "next": "repeat with reversed compiler-role order on an independent boot, then test held-out trip counts and memory patterns before any global coefficient change"
+  },
+  "private_evidence": {
+    "local_bundle_basename": "s2102-scalar-iv-boundary-manager-artifacts/sample001-20261206",
+    "archive_sha256": "9aa657595c84a1d4c5587abbc225006140d85e3e17da7481420899f58a33bd87",
+    "artifact_manifest_sha256": "a87ef2586cf70a0bb26e8f58b8202590ebc2ee402440a7384fe791bed9c79aa7",
+    "artifact_count": 39,
+    "raw_uart_sha256": "8db882e5d30a3e18cb7230315f4e8f5f4a57cd8edf2d8455d110e19dadfdfac0"
+  }
+}

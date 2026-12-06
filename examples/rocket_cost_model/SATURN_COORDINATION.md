@@ -7118,3 +7118,43 @@ guard or substitute artifacts.
 - Independent subagent shells remain unavailable because
   `codex-code-mode-host` is missing. Existing completed reviews remain
   recorded; no new agent work was performed this checkpoint.
+
+### Follow-up checkpoint: s2102 scalar-IV boundary pilot completed (2026-12-06)
+
+- The fresh worker1 sample `s2102-scalar-iv-boundary-worker1-sample001-20261206T1208Z`
+  passed guarded infrasetup and runworkload on the accepted AGFI/driver. The
+  guest entered Linux, ran all six independent N=23/N=24 stock, Saturn-parent,
+  and scalar-IV executables, emitted explicit init/kernel/oracle progress
+  markers at 100/200/400 sweeps, passed every full-array FNV/identity check,
+  and shut down with `*** PASSED ***` plus power-down. Adapter validation passed;
+  worker1 postflight reported idle. This is one boot, not a performance claim.
+- All six target `rdcycle` scale gates passed. Workload cycles by sweep are
+  recorded in [`s2102 scalar-IV worker1 pilot`](hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json).
+  The VLA change emits `vsse32.v` at both trip counts while stock and parent
+  scalarize, but the candidate was slower than both controls in each N/scale
+  row of this boot: candidate/parent ranged 1.113–1.367x at N=23 and
+  1.206–1.478x at N=24. Candidate/stock ranged 1.216–1.367x at N=23 and
+  1.276–1.473x at N=24. N=23/N=24 were run in fixed order and the run was not
+  repeated; keep this as exploratory evidence and do not retain the candidate
+  globally on this result.
+- During offline validation, the existing aggregator incorrectly demanded
+  equal full-array hashes across all six roles. This contract intentionally
+  has separate expected outputs for N=23 and N=24. Validation now compares
+  the three roles within each N and preserves separate `s2102-N23` and
+  `s2102-N24` groups. The focused case and all **116 generic-C lane tests**
+  pass. The fixed per-role oracle checks remain unchanged.
+- The infrasetup copied the manager's existing FireSim staging directory; worker1
+  free space remained about 37.62 GB before/after, so this was not a storage
+  failure. One initial shell wrapper failed before adapter invocation because
+  FireSim's environment script requires its root as cwd; no task marker or
+  worker change resulted. The corrected invocation set cwd to the pinned root.
+- Raw UART, manager receipts/logs, and guest outputs are private under the
+  scratch evidence bundle `s2102-scalar-iv-boundary-manager-artifacts/sample001-20261206`;
+  archive SHA-256 is `9aa657595c84a1d4c5587abbc225006140d85e3e17da7481420899f58a33bd87`.
+  The pushed JSON contains sanitized results and hashes only.
+- Next: prepare an independent boot with reversed order inside N (or a fresh
+  worker) before deciding whether the scalar-IV boundary treatment is
+  consistently unprofitable. Then return to CHIA's other mechanisms and the
+  portable-TSVC matrix; worker2 remains subject to its own fresh admission and
+  storage check before use. Do not treat counter scaling alone as cycle
+  semantics validation.

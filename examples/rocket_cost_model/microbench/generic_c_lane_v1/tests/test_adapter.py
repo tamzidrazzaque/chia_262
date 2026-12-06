@@ -1271,6 +1271,47 @@ class GenericCLaneTests(unittest.TestCase):
                     wrong, manifest, "s2102",
                     expected_hash=variant["expected_full_array_fnv1a64"])
 
+    def test_s2102_scalar_iv_guest_groups_distinct_n_oracles_separately(self):
+        manifest = adapter.fixed_manifest(
+            "tsvc-original-s2102-scalar-iv-boundary-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 1,
+                    "nonce": "s2102-boundary-guest-validation",
+                    "progress_interval_seconds": 0}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "identity.json").write_text(json.dumps(identity))
+            (root / "job.status").write_text("0\n")
+            (root / "collection.status").write_text("0\n")
+            (root / "probe.txt").write_text("RVV probe passed\n")
+            (root / "probe.sha256").write_text("a" * 64 + "  rvv-probe\n")
+            (root / "cpuinfo.txt").write_text("processor : 0\n")
+            (root / "uname.txt").write_text("Linux test\n")
+            variants = root / "variants"
+            variants.mkdir()
+            for name, variant in manifest["variants"].items():
+                (variants / f"{name}.status").write_text("0\n")
+                (variants / f"{name}.elf.sha256").write_text(
+                    variant["elf_sha256"] + "  program\n")
+                oracle = variant["expected_full_array_fnv1a64"]
+                rows = [
+                    f"TSVC_ORIGINAL_SCALE_RESULT|kernel=s2102|sweeps={sweeps}"
+                    f"|cycles={cycles}|actual_fnv={oracle}|expected_fnv={oracle}|mismatches=0"
+                    for sweeps, cycles in zip((100, 200, 400), (1000, 2000, 4000))
+                ]
+                rows.append("TSVC_COUNTER_SCALE|kernel=s2102|sweeps=100,200,400|"
+                            "cycles=1000,2000,4000|gate=pass")
+                (variants / f"{name}.stdout").write_text("\n".join(rows) + "\n")
+
+            parsed = adapter.validate_guest_result(root, identity)
+            self.assertEqual(set(parsed["guest_results"]), set(manifest["variants"]))
+            self.assertEqual(parsed["comparison_groups"]["s2102-N23"]["status"],
+                             "counter-scale-passed")
+            self.assertEqual(parsed["comparison_groups"]["s2102-N24"]["status"],
+                             "counter-scale-passed")
+            self.assertNotEqual(
+                parsed["guest_results"]["n23-stock"]["output_hash"],
+                parsed["guest_results"]["n24-stock"]["output_hash"])
+
     def test_original_s2102_scale_reverse_uses_exact_same_elfs_and_reverses_roles(self):
         parent = adapter.fixed_manifest("tsvc-original-s2102-scale-v1")
         reverse = adapter.fixed_manifest("tsvc-original-s2102-scale-reverse-v1")

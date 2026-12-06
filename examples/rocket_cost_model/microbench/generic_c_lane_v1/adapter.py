@@ -3000,25 +3000,46 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             "note": "Counter scaling is a necessary gate only; target rdcycle semantics and repeatability still require independent validation.",
         }
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
-        if len(results) != len(manifest["variants"]) or len({r["output_hash"] for r in results.values()}) != 1:
+        if len(results) != len(manifest["variants"]):
             raise ValueError("original TSVC role outputs differ or a role is missing")
         kernel = manifest["dimensions"]["kernel"]
-        if manifest["workload_id"] in S2102_SCALE_WORKLOADS:
-            scale_passed = all(record["counter_scale"]["status"] == "pass"
-                               for record in results.values())
-            comparison_groups[kernel] = {
-                "status": "counter-scale-passed" if scale_passed else "counter-scale-failed",
-                "roles": list(results), "counter_scale_passed": scale_passed,
-                "performance_claim_allowed": False,
-                "note": "Passing 1x/2x/4x scaling is a progression/completion gate, not certification of rdcycle semantics or a performance claim.",
-            }
+        if manifest["workload_id"] == "tsvc-original-s2102-scalar-iv-boundary-v1":
+            # This contract intentionally compares two compile-time trip counts.
+            # Each trip count has its own full-array oracle, so outputs must
+            # agree within N, not across N=23 and N=24.
+            for n in (23, 24):
+                group = {name: record for name, record in results.items()
+                         if name.startswith(f"n{n}-")}
+                if (len(group) != 3
+                        or len({record["output_hash"] for record in group.values()}) != 1):
+                    raise ValueError(f"s2102 N={n} role outputs differ or a role is missing")
+                scale_passed = all(record["counter_scale"]["status"] == "pass"
+                                   for record in group.values())
+                comparison_groups[f"{kernel}-N{n}"] = {
+                    "status": "counter-scale-passed" if scale_passed else "counter-scale-failed",
+                    "roles": list(group), "counter_scale_passed": scale_passed,
+                    "performance_claim_allowed": False,
+                    "note": "Passing 1x/2x/4x scaling is a progression/completion gate, not certification of rdcycle semantics or a performance claim.",
+                }
         else:
-            comparison_groups[kernel] = {
-                "status": "correct-exploratory-cycles",
-                "roles": list(results),
-                "timing_valid": False,
-                "note": "One sample per role; cycle semantics and repeatability are not validated.",
-            }
+            if len({r["output_hash"] for r in results.values()}) != 1:
+                raise ValueError("original TSVC role outputs differ or a role is missing")
+            if manifest["workload_id"] in S2102_SCALE_WORKLOADS:
+                scale_passed = all(record["counter_scale"]["status"] == "pass"
+                                   for record in results.values())
+                comparison_groups[kernel] = {
+                    "status": "counter-scale-passed" if scale_passed else "counter-scale-failed",
+                    "roles": list(results), "counter_scale_passed": scale_passed,
+                    "performance_claim_allowed": False,
+                    "note": "Passing 1x/2x/4x scaling is a progression/completion gate, not certification of rdcycle semantics or a performance claim.",
+                }
+            else:
+                comparison_groups[kernel] = {
+                    "status": "correct-exploratory-cycles",
+                    "roles": list(results),
+                    "timing_valid": False,
+                    "note": "One sample per role; cycle semantics and repeatability are not validated.",
+                }
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
         kernel = manifest["dimensions"]["kernel"]
         comparison_groups[kernel] = _validate_tsvc_original_reduction_roles(manifest, results)
