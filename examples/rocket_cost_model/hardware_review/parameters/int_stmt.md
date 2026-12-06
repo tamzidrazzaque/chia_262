@@ -64,12 +64,19 @@ needed. Because `divEarlyOut` is false, operand magnitude alone should not
 shorten the 64-step recurrence in the Saturn vector path. The scalar Rocket
 tile in the same checked Chipyard tree is configured with `divEarlyOut=true`
 (`WithNHugeCores` in Rocket `Configs.scala`), so the scalar and vector paths
-have a real early-out asymmetry. This predicts that small positive operands
-can benefit scalar division more than the Saturn VU, while high-bit-set
-full-width operands reduce that advantage. This is a plausible explanation
-for the observed distribution sensitivity, not a confirmed target cause:
-source-to-AGFI binding and per-kernel timing completion remain unverified. Do
-not interpret element-cost=4 as distribution-independent.
+have a real early-out asymmetry. Early-out depends on the normalized
+dividend/divisor MSB gap and quotient class, not operand width by itself. In
+the N=12 full-width fixture, both values have the same top-bit position and
+the divisor is greater than or close to the dividend, yielding a quotient of
+zero or one; Rocket can skip most recurrence steps. The small fixture's
+dividend has many more significant bits than its small divisor, so more steps
+remain. This predicts a larger scalar advantage for this particular
+full-width class, consistent with the element-cost=4 versus parent raw median
+ratio (about 0.11 full-width versus 0.35 small across the two samples). The
+result remains exploratory: only one boot per worker, worker/order are
+confounded, source-to-AGFI binding and per-kernel timing completion remain
+unverified. Do not interpret element-cost=4 as a distribution-independent
+coefficient.
 
 Source binding and limits: `IntegerDivide.scala` SHA-256
 `7639bf2cc8978b8ec0b770544b1be5fbb9b3244624c5dfc6c5df54591e0585e3`;

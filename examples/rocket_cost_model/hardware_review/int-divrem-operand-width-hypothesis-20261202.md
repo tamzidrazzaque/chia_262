@@ -105,3 +105,29 @@ result should report whether the input-width hypothesis survives with a
 validated cycle boundary, and how that outcome changes CHIA's proposal. The
 current CHIA element=4 proposal is a provisional, small-operand numeric trial;
 its full-width input holdout and signed-scope checks are still required.
+
+## Dated correction: normalized MSB gap, not operand width (2026-12-06)
+
+The prediction above that the scalar advantage should narrow on the full-width
+fixture had the direction wrong. Keep it as historical reasoning; the exact
+fixture and source audit support a different hypothesis.
+
+Rocket's early-out behavior depends on the normalized dividend/divisor leading
+bit gap and quotient class. The N=12 full-width fixture places dividend and
+divisor at the same top-bit position, with divisor equal to or greater than
+the dividend, so the quotient is generally zero or one. That is favorable to
+the scalar Rocket divider's early-out. In the small fixture, the divisor has
+far fewer significant bits than the dividend and the quotient has multiple
+bits, leaving more recurrence work. The scalar/vector source asymmetry
+therefore predicts a larger scalar advantage for this particular full-width
+fixture, consistent with the two-sample raw median ratio of element-cost=4 to
+parent: about 0.11 for full-width versus 0.35 for small operands.
+
+This agreement is not proof of causality or a global coefficient: there was
+one boot per worker, worker and order are confounded, source is not cryptographically
+bound to the accepted AGFI, and per-kernel completion/scaling remains
+uncertified. Future characterization should cross the normalized MSB gap and
+quotient class directly, with width, signedness, dependency, and operation
+held or varied explicitly. The corrected source audit and parameter record
+are [`measurement and divider source audit`](characterization/measurement-and-divide-source-audit-20261207.md)
+and [`integer statement costing`](parameters/int_stmt.md).

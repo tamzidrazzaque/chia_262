@@ -67,16 +67,22 @@ early-out disabled, operand magnitude alone should not shorten its fixed
 The same source tree configures the scalar Rocket tile differently:
 `WithNHugeCores` explicitly sets `divEarlyOut=true` in Rocket
 `rocket/Configs.scala`, while the Saturn vector divider above inherits false.
-The small unsigned tests use comparatively low-significance dividends and
-small divisors; Rocket's early-out logic can skip leading divide iterations.
-The full-width holdout sets high bits in both dividend and divisor, reducing
-that opportunity. This predicts that scalar gets a larger benefit on small
-inputs and that its advantage narrows on full-width inputs. That is a
-source-supported hypothesis for the measured distribution sensitivity, not a
-confirmed target cause: the source-to-AGFI binding is unproven, and the
-existing scale gate times a different scalar loop. Keep the two classes
-separate and do not generalize `element_cost=4` without a per-kernel,
-boundary-validated result.
+Rocket's early-out computes an MSB gap between normalized dividend and divisor
+and initializes the recurrence count to the number of leading quotient
+iterations it can skip. Thus **operand width alone is not the predictor**.
+The checked full-width fixtures set dividend and divisor to the same MSB
+position, with divisor greater than or close to dividend, so the quotient is
+usually zero or one; this is a strong scalar early-out case. The small class
+has a much smaller divisor MSB than dividend and a multi-bit quotient, so more
+iterations remain. Scalar-versus-vector source asymmetry therefore predicts a
+larger scalar advantage on this particular full-width class, which is the
+direction observed in the N=12 candidate/parent raw medians. This is now a
+source-supported, result-consistent hypothesis, not a confirmed target cause:
+the source-to-AGFI binding is unproven, and the existing scale gate times a
+different scalar loop. The useful generalization variable is the normalized
+dividend/divisor leading-bit gap and quotient class, not a binary
+small/full-width label. Do not generalize `element_cost=4` without per-kernel,
+boundary-validated results across both high- and low-quotient cases.
 
 ## Next measurement validation
 
@@ -86,9 +92,10 @@ boundary-validated result.
    element. Either include the full drain/check in the measured invocation or
    use a verified architectural synchronization primitive and report its cost
    separately. Keep the protocol identical across candidates.
-3. Separate independent and dependent DIV/REM chains, and record signed input
-   signs and bit-width distributions. Do not pool the small and full-width
-   classes.
+3. Separate independent and dependent DIV/REM chains. For unsigned inputs,
+   cross leading-bit gap (similar-MSB quotient 0/1 versus large quotient) with
+   width; record dividend/divisor MSBs and quotient class. Add signed cases
+   separately because sign-correction states are another factor.
 4. Compare target `rdcycle` with simulator-cycle deltas only after the exact
    F2 clock configuration is bound; they need not be numerically identical.
 5. Preserve failed scales and correctness failures. The existing broad scalar

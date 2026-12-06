@@ -1,5 +1,41 @@
 # Checkpoint: divider and measurement source audit (2026-12-07)
 
+## Follow-up correction and live recovery state (2026-12-06)
+
+- Corrected the older DIV/REM operand-distribution prediction without erasing
+  it. The N=12 fixture's “full-width” dividend and divisor share a top-bit
+  position and yield quotient 0/1, which can trigger scalar Rocket's early-out;
+  the small-divisor fixture has a larger normalized MSB gap and more quotient
+  work. This predicts a *larger* scalar advantage for this exact full-width
+  class and agrees with the exploratory ratios (element-cost=4/parent median
+  about 0.11 full-width versus 0.35 small). The interpretation remains
+  unconfirmed because worker and order are confounded, source is not bound to
+  the AGFI, and per-kernel timing completion is not certified. A dated
+  correction is appended to
+  [`historical operand-width hypothesis`](hardware_review/int-divrem-operand-width-hypothesis-20261202.md).
+- The next DIV/REM experiment should vary normalized MSB gap and quotient class
+  directly, with width/signedness/dependency controlled. Do not repeat the N=12
+  element-cost=4 contrast or infer a distribution-independent coefficient.
+- Storage: home is still full (0 available). The already-approved 210-file
+  session archive remains verified and its originals are absent. A second
+  archive holds 40 additional completed subagent JSONL files at
+  `/scratch/trazzaque/Corey/storage-backup/codex-completed-subagents-followup-2026-12-07/`;
+  archive and manifest hashes are recorded in the active task notes, all
+  members verify, and originals remain untouched pending approval. Do not
+  delete them without the user's affirmative approval and a final inactive-file
+  check. Scratch currently has about 16 GiB free; avoid large duplicate copies.
+- No new worker preflight or dispatch was performed. Last known worker state is
+  idle but stale for admission; run fresh formal preflight before any future
+  dispatch. Accepted hardware artifacts remain untouched. The code-mode host
+  executable remains unavailable; the measurement/divider auditors could not
+  run, so continue local source/trace work rather than retrying the same broken
+  spawn path.
+- Immediate work: checkpoint the corrected divider hypothesis; then create a
+  compact, hash-bound CHIA mechanism/evidence registry to prevent repeat
+  proposals; screen its current proposal against that registry before invoking
+  CHIA. In parallel, continue source-grounded FP/reduction and width/LMUL
+  analysis, and preserve s122 as an independent correctness issue.
+
 - 2026-12-07 source follow-up confirmed the sequencing behind round25: GCC
   makes the main-loop profitability decision before it analyzes an optional
   vector epilogue. The epilogue candidate is then costed separately against
