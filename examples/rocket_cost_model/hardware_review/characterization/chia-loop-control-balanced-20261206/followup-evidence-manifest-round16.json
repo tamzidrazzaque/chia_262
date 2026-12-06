@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+      "sha256": "af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+      "kind": "compiler-dump",
+      "observation": "Eight controls isolate scalar-IV, scalar-backedge and vector-backedge effects; scalar branch alone changes s2102 codegen while vector branch alone does not.",
+      "uncertainty": "Compile-only; no target correctness or timing; only s2102 changes among 157 functions."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json",
+      "sha256": "d91d10f92c42679bec91630ac9a2d26a1dc28448794decffb894e7bfda9503a7",
+      "kind": "compiler-dump",
+      "observation": "Per-function hashes show only s2102 changes across eight control combinations.",
+      "uncertainty": "Full function hash matrix is separately retained and bound by this summary."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t095731z-399c440b.json",
+      "sha256": "fe00e34295a39be5cdb5fc42d0ecc4aff3afc0d217416af60a48eb3b029f950d",
+      "kind": "prior-proposal",
+      "observation": "CHIA round 15 proposed symmetric scalar-IV/scalar-backedge/vector-backedge costing with active-length cost retained once.",
+      "uncertainty": "Accepted for local ablation only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round15.json",
+      "sha256": "804ff2d24ceb17bc1fddebee0d6fa2d2813395e3cd7ef1e8a972e03cd3136d80",
+      "kind": "prior-proposal",
+      "observation": "Review required separating all three control terms and noted that existing scalar-IV accounting excludes branches.",
+      "uncertainty": "Branch accounting remains a compiler hypothesis, not hardware calibrated."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/target-result.json",
+      "sha256": "669d0a9fdc1862aaae21b7e0eebe6a374992d9a679fc526c7f224e7535de6d50",
+      "kind": "hardware-result",
+      "observation": "Prior s2102 target pilot provides correctness and exploratory cycles for a related direct-strided-store path.",
+      "uncertainty": "Predates this ablation; not attributed to loop-control changes."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+      "sha256": "a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+      "kind": "hardware-result",
+      "observation": "N24 direct-strided request evidence is a recent scale/counter-gate observation.",
+      "uncertainty": "Parent gate failed, suppressing comparison; not performance evidence."
+    }
+  ]
+}

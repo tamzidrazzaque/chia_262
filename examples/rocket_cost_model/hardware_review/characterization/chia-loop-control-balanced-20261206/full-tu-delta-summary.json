@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "experiment_id": "chia-loop-control-balanced-function-delta-20261206",
+  "full_function_hash_summary_sha256": "901267485e8610295f3545d1b62a7f7da73740ad6379594d5972f3f418637bb2",
+  "defined_function_count": 157,
+  "changed_functions_vs_none": {
+    "scalar_iv": [
+      "s2102"
+    ],
+    "scalar_backedge": [
+      "s2102"
+    ],
+    "vector_backedge": [],
+    "scalar_iv_plus_scalar_backedge": [
+      "s2102"
+    ],
+    "scalar_iv_plus_vector_backedge": [
+      "s2102"
+    ],
+    "scalar_backedge_plus_vector_backedge": [
+      "s2102"
+    ],
+    "all_controls": [
+      "s2102"
+    ]
+  },
+  "roles": {
+    "none": {
+      "object_sha256": "ceb3139b000e10a71303b02916124ee8e30e600c6ed549829ac1abe54fa9d9d2",
+      "function_count": 157,
+      "vectorized_loop_markers": 231,
+      "s2102_text_sha256": "2401e6a9e5688dba222b19ca6d6f2888074e6b329588f64bc45d8252d9a73f14"
+    },
+    "scalar_iv": {
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "s2102_text_sha256": "9f4cf09f6a7710d11d824e6902b06da3d09bae0ad57ff99eaf723e1f9dc85e9b"
+    },
+    "scalar_backedge": {
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "s2102_text_sha256": "9f4cf09f6a7710d11d824e6902b06da3d09bae0ad57ff99eaf723e1f9dc85e9b"
+    },
+    "vector_backedge": {
+      "object_sha256": "ceb3139b000e10a71303b02916124ee8e30e600c6ed549829ac1abe54fa9d9d2",
+      "function_count": 157,
+      "vectorized_loop_markers": 231,
+      "s2102_text_sha256": "2401e6a9e5688dba222b19ca6d6f2888074e6b329588f64bc45d8252d9a73f14"
+    },
+    "scalar_iv_plus_scalar_backedge": {
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "s2102_text_sha256": "9f4cf09f6a7710d11d824e6902b06da3d09bae0ad57ff99eaf723e1f9dc85e9b"
+    },
+    "scalar_iv_plus_vector_backedge": {
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "s2102_text_sha256": "9f4cf09f6a7710d11d824e6902b06da3d09bae0ad57ff99eaf723e1f9dc85e9b"
+    },
+    "scalar_backedge_plus_vector_backedge": {
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "s2102_text_sha256": "9f4cf09f6a7710d11d824e6902b06da3d09bae0ad57ff99eaf723e1f9dc85e9b"
+    },
+    "all_controls": {
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "s2102_text_sha256": "9f4cf09f6a7710d11d824e6902b06da3d09bae0ad57ff99eaf723e1f9dc85e9b"
+    }
+  }
+}

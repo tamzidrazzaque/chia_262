@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t103535z-970707d4",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T10:35:35.640972Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "Add balanced recurring loop-control accounting to the Saturn vectorizer profitability comparison for fully-with-length loops. The local ablation shows that this reachable decision selects a direct-strided vector store for s2102, but does not establish a performance gain.",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+        "revision": "sha256:af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+        "observation": "Eight controls isolate scalar-IV, scalar-backedge and vector-backedge effects; scalar branch alone changes s2102 codegen while vector branch alone does not.",
+        "uncertainty": "Compile-only; no target correctness or timing; only s2102 changes among 157 functions."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json",
+        "revision": "sha256:d91d10f92c42679bec91630ac9a2d26a1dc28448794decffb894e7bfda9503a7",
+        "observation": "Per-function hashes show only s2102 changes across eight control combinations.",
+        "uncertainty": "Full function hash matrix is separately retained and bound by this summary."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round15.json",
+        "revision": "sha256:804ff2d24ceb17bc1fddebee0d6fa2d2813395e3cd7ef1e8a972e03cd3136d80",
+        "observation": "Review required separating all three control terms and noted that existing scalar-IV accounting excludes branches.",
+        "uncertainty": "Branch accounting remains a compiler hypothesis, not hardware calibrated."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/target-result.json",
+        "revision": "sha256:669d0a9fdc1862aaae21b7e0eebe6a374992d9a679fc526c7f224e7535de6d50",
+        "observation": "Prior s2102 target pilot provides correctness and exploratory cycles for a related direct-strided-store path.",
+        "uncertainty": "Predates this ablation; not attributed to loop-control changes."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+        "revision": "sha256:a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+        "observation": "N24 direct-strided request evidence is a recent scale/counter-gate observation.",
+        "uncertainty": "Parent gate failed, suppressing comparison; not performance evidence."
+      }
+    ],
+    "falsification_conditions": [
+      "The matched balanced treatment fails to select the s2102 vector loop or changes functions beyond s2102 in the 157-function translation unit.",
+      "Source inspection shows that either backedge is already charged, so the added term would double count it.",
+      "The emitted s2102 vector loop fails full-array correctness."
+    ],
+    "known_limits": [
+      "The new ablation is compile-only: target correctness and timing remain untested, and only s2102 changes among 157 functions [0, 1].",
+      "The earlier s2102 target pilot predates this loop-control treatment; its exploratory cycles cannot be attributed to this change [4].",
+      "The N24 direct-strided parent scale gate failed, so that sample supplies no matched performance comparison [5].",
+      "Estimated vectorization factors are not runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "In the reachable Saturn loop-profitability cost consumer, account for omitted relevant source induction updates and scalar backedges per estimated scalar iteration, and vector backedges per estimated vector iteration. Use existing target operation costs; retain the active-length charge exactly once.",
+    "scope": [
+      "Fixed Saturn target and tune",
+      "Fully-with-length loop profitability, initially the s2102 direct-strided-store decision"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep source, ISA, flags, target, inputs, and active-length costing fixed.",
+      "Retain independent none, each single-term, each pair, and all-three treatments for scalar IV, scalar backedge, and vector backedge to expose main effects and interactions.",
+      "Check the other 156 functions and representative direct-strided load, contiguous, indexed, and non-memory cost records for unintended changes."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The balanced treatment emits the existing s2102 vsetvli/vsse32.v vector loop where the matched baseline emits a scalar sw loop; other functions retain their code [0, 1].",
+    "cost_records": [
+      "For the reported [4,4] candidate, scalar iteration cost changes from 1 to 5 and vector body cost from 9 to 12 [0].",
+      "The scalar-IV and scalar-backedge terms independently cross s2102 profitability; the vector-backedge term alone does not [0]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The balanced comparison selects the s2102 direct-strided vector loop; the local all-three treatment did so [0]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The isolated controls identify a repeatable decision and emitted-code contrast, while the review identifies scalar branch cost missing from the earlier scalar-IV charge [0, 3]. Adding costs to the comparison changes a reachable cost consumer, so this is structural. The existing branch-cost primitive is a compiler approximation, not a value calibrated from target cycles [3, 4].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json\", \"sha256\": \"af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json\", \"sha256\": \"d91d10f92c42679bec91630ac9a2d26a1dc28448794decffb894e7bfda9503a7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t095731z-399c440b.json\", \"sha256\": \"fe00e34295a39be5cdb5fc42d0ecc4aff3afc0d217416af60a48eb3b029f950d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round15.json\", \"sha256\": \"804ff2d24ceb17bc1fddebee0d6fa2d2813395e3cd7ef1e8a972e03cd3136d80\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/target-result.json\", \"sha256\": \"669d0a9fdc1862aaae21b7e0eebe6a374992d9a679fc526c7f224e7535de6d50\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json\", \"sha256\": \"a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/followup-evidence-manifest-round16.json\", \"manifest_sha256\": \"3382d4df0ce18b136957009e96236cdf665561f6d1b0fbe9e8fe4ed0c031699a\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

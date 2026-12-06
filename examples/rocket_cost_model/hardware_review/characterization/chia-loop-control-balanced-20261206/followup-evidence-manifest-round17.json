@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-qemu-correctness.json",
+      "sha256": "402a405dbb392cac65b61fd37605c2f05f8ec7548243abd7bce3775a5dc66458",
+      "kind": "correctness",
+      "observation": "Scalar-baseline and all-controls standalone s2102 executables both passed the complete 256x256 identity oracle under QEMU with zero mismatches.",
+      "uncertainty": "QEMU validates correctness only; its cycle field is explicitly discarded."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t103535z-970707d4.json",
+      "sha256": "8bc4812ec1db56e1a6373641fbaff89f52347d51e114f8f704700beae95e1f3b",
+      "kind": "prior-proposal",
+      "observation": "CHIA round 16 used the cost traces and full-TU function hashes to propose balanced recurring loop-control accounting.",
+      "uncertainty": "The exact loop-control proposal has no target timing or F2 correctness result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round16.json",
+      "sha256": "16e46e3b50b90789aa1b95d0b36ad780b08b8c31ab42ee3cded1e57ee21fce7c",
+      "kind": "prior-proposal",
+      "observation": "Review confirms the all-controls candidate passes local full-array QEMU correctness and keeps performance direction unknown.",
+      "uncertainty": "Standalone diagnostic harness is modified and not the standardized TSVC runtime."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+      "sha256": "af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+      "kind": "compiler-dump",
+      "observation": "The scalar backedge term independently changes s2102 codegen; vector-backedge-only does not.",
+      "uncertainty": "Only s2102 changes among the 157 full-TU functions."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json",
+      "sha256": "d91d10f92c42679bec91630ac9a2d26a1dc28448794decffb894e7bfda9503a7",
+      "kind": "compiler-dump",
+      "observation": "Function hashes confirm the same s2102 body for scalar-IV-only, scalar-backedge-only, and all-controls roles.",
+      "uncertainty": "Hashes establish code identity, not target behavior."
+    }
+  ]
+}

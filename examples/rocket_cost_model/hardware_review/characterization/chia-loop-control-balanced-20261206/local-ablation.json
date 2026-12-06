@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "experiment_id": "chia-loop-control-balanced-local-ablation-20261206",
+  "origin": {
+    "chia_proposal_id": "saturn-proposal-20261206t095731z-399c440b",
+    "proposal_sha256": "fe00e34295a39be5cdb5fc42d0ecc4aff3afc0d217416af60a48eb3b029f950d",
+    "review_path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round15.json",
+    "status": "coordinator-designed local ablation of the CHIA hypothesis; not canonical compiler integration"
+  },
+  "prototype": {
+    "patch_sha256": "69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1",
+    "base_source_revision": "5b023ff21179a8ea5e6bd639cc58653f3ddd513f3",
+    "source_files": {
+      "gcc/config/riscv/riscv-vector-costs.cc": "e7c561062d821da790e5612bbac9940c1d981c0b72ba323e7785abf9a7b69695",
+      "gcc/params.opt": "43a6d876360e4b30b5eeff78a11da3a57391c1a8a7cb10d764da27ad5b0ea551"
+    },
+    "scope": "default-off; direct-strided-store candidate; fully-with-length loops only; existing active-length charge unchanged",
+    "terms": {
+      "scalar_iv": "existing omitted relevant source-IV update, target scalar_stmt cost 1",
+      "scalar_backedge": "new isolated scalar branch term, target cond_branch_taken cost 3 per scalar iteration",
+      "vector_backedge": "new isolated vector branch term, target cond_branch_taken cost 3 per vector iteration"
+    }
+  },
+  "compiler": {
+    "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355",
+    "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+    "enabled_params": [
+      "riscv-saturn-direct-strided-scalar-control",
+      "riscv-saturn-direct-strided-scalar-backedge-control",
+      "riscv-saturn-direct-strided-vector-control"
+    ],
+    "build": "isolated all-gcc build passed; option table confirms all three default to 0"
+  },
+  "workload": {
+    "source": "original portable TSVC full translation unit; no source edits",
+    "source_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
+    "flags": "-std=c99 -O3 -fstrict-aliasing -fivopts -ffast-math -march=rv64gcv_zvbb -mabi=lp64d -mrvv-vector-bits=scalable -mtune=saturn-refv256d128 -fdump-tree-vect-details",
+    "scope": "compile-only full-TU vectorizer dump and per-function object .text comparison"
+  },
+  "treatments": {
+    "none": {
+      "parameters": {
+        "scalar_iv": 0,
+        "scalar_backedge": 0,
+        "vector_backedge": 0
+      },
+      "object_sha256": "ceb3139b000e10a71303b02916124ee8e30e600c6ed549829ac1abe54fa9d9d2",
+      "function_count": 157,
+      "vectorized_loop_markers": 231,
+      "changed_functions_vs_none": []
+    },
+    "scalar_iv": {
+      "parameters": {
+        "scalar_iv": 1,
+        "scalar_backedge": 0,
+        "vector_backedge": 0
+      },
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "changed_functions_vs_none": [
+        "s2102"
+      ]
+    },
+    "scalar_backedge": {
+      "parameters": {
+        "scalar_iv": 0,
+        "scalar_backedge": 1,
+        "vector_backedge": 0
+      },
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "changed_functions_vs_none": [
+        "s2102"
+      ]
+    },
+    "vector_backedge": {
+      "parameters": {
+        "scalar_iv": 0,
+        "scalar_backedge": 0,
+        "vector_backedge": 1
+      },
+      "object_sha256": "ceb3139b000e10a71303b02916124ee8e30e600c6ed549829ac1abe54fa9d9d2",
+      "function_count": 157,
+      "vectorized_loop_markers": 231,
+      "changed_functions_vs_none": []
+    },
+    "scalar_iv_plus_scalar_backedge": {
+      "parameters": {
+        "scalar_iv": 1,
+        "scalar_backedge": 1,
+        "vector_backedge": 0
+      },
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "changed_functions_vs_none": [
+        "s2102"
+      ]
+    },
+    "scalar_iv_plus_vector_backedge": {
+      "parameters": {
+        "scalar_iv": 1,
+        "scalar_backedge": 0,
+        "vector_backedge": 1
+      },
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "changed_functions_vs_none": [
+        "s2102"
+      ]
+    },
+    "scalar_backedge_plus_vector_backedge": {
+      "parameters": {
+        "scalar_iv": 0,
+        "scalar_backedge": 1,
+        "vector_backedge": 1
+      },
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "changed_functions_vs_none": [
+        "s2102"
+      ]
+    },
+    "all_controls": {
+      "parameters": {
+        "scalar_iv": 1,
+        "scalar_backedge": 1,
+        "vector_backedge": 1
+      },
+      "object_sha256": "e63e3b184710e2b7709901ca566860275ae3ad3fc47d37fef9a062af77b2f800",
+      "function_count": 157,
+      "vectorized_loop_markers": 233,
+      "changed_functions_vs_none": [
+        "s2102"
+      ]
+    }
+  },
+  "s2102": {
+    "decision": "none stays scalar; scalar-IV-only and scalar-backedge-only both vectorize; vector-backedge-only stays scalar; all three still vectorize",
+    "costs": {
+      "none": [
+        {
+          "vf_poly": "[4,4]",
+          "profitability_vf": 8,
+          "vector_body": 9,
+          "scalar_iter": 1,
+          "profitable": false
+        },
+        {
+          "vf_poly": "[2,2]",
+          "profitability_vf": 4,
+          "vector_body": 5,
+          "scalar_iter": 1,
+          "profitable": false
+        }
+      ],
+      "scalar_iv": [
+        {
+          "vf_poly": "[4,4]",
+          "vector_body": 9,
+          "scalar_iter": 2,
+          "minimum_iters": 8,
+          "profitable": true
+        },
+        {
+          "vf_poly": "[2,2]",
+          "vector_body": 5,
+          "scalar_iter": 2,
+          "minimum_iters": 8,
+          "profitable": true
+        }
+      ],
+      "scalar_backedge": [
+        {
+          "vf_poly": "[4,4]",
+          "vector_body": 9,
+          "scalar_iter": 4,
+          "minimum_iters": 4,
+          "profitable": true
+        },
+        {
+          "vf_poly": "[2,2]",
+          "vector_body": 5,
+          "scalar_iter": 4,
+          "minimum_iters": 3,
+          "profitable": true
+        }
+      ],
+      "vector_backedge": [
+        {
+          "vf_poly": "[4,4]",
+          "profitability_vf": 8,
+          "vector_body": 12,
+          "scalar_iter": 1,
+          "profitable": false
+        },
+        {
+          "vf_poly": "[2,2]",
+          "profitability_vf": 4,
+          "vector_body": 8,
+          "scalar_iter": 1,
+          "profitable": false
+        }
+      ],
+      "all_controls": [
+        {
+          "vf_poly": "[4,4]",
+          "vector_body": 12,
+          "scalar_iter": 5,
+          "minimum_iters": 4,
+          "profitable": true
+        },
+        {
+          "vf_poly": "[2,2]",
+          "vector_body": 8,
+          "scalar_iter": 5,
+          "minimum_iters": 3,
+          "profitable": true
+        }
+      ]
+    },
+    "assembly": {
+      "baseline": "scalar store loop (sw); no vsetvli/vsse32.v in s2102",
+      "vectorized_roles": [
+        "scalar_iv",
+        "scalar_backedge",
+        "scalar_iv_plus_scalar_backedge",
+        "scalar_iv_plus_vector_backedge",
+        "scalar_backedge_plus_vector_backedge",
+        "all_controls"
+      ],
+      "vector_body": "vsetvli a4,a3,e8,mf4; vsse32.v; subtract processed VL; advance pointer by 1024 bytes; branch on remaining count",
+      "function_text_sha256": {
+        "scalar": "2401e6a9e5688dba222b19ca6d6f2888074e6b329588f64bc45d8252d9a73f14",
+        "vectorized": "9f4cf09f6a7710d11d824e6902b06da3d09bae0ad57ff99eaf723e1f9dc85e9b"
+      }
+    }
+  },
+  "full_tu": {
+    "defined_function_count": 157,
+    "changed_functions_vs_none": {
+      "scalar_iv": [
+        "s2102"
+      ],
+      "scalar_backedge": [
+        "s2102"
+      ],
+      "vector_backedge": [],
+      "scalar_iv_plus_scalar_backedge": [
+        "s2102"
+      ],
+      "scalar_iv_plus_vector_backedge": [
+        "s2102"
+      ],
+      "scalar_backedge_plus_vector_backedge": [
+        "s2102"
+      ],
+      "all_controls": [
+        "s2102"
+      ]
+    },
+    "vectorized_loop_marker_counts": {
+      "none": 231,
+      "scalar_iv": 233,
+      "scalar_backedge": 233,
+      "vector_backedge": 231,
+      "scalar_iv_plus_scalar_backedge": 233,
+      "scalar_iv_plus_vector_backedge": 233,
+      "scalar_backedge_plus_vector_backedge": 233,
+      "all_controls": 233
+    },
+    "all_function_text_hashes": "full-tu-function-hash-summary.json"
+  },
+  "correctness": {
+    "status": "not-run in this compile-only screen"
+  },
+  "hardware": {
+    "status": "not-run; no worker dispatch"
+  },
+  "interpretation": [
+    "The scalar backedge correction independently crosses s2102 profitability in the local cost model and emits the same s2102 function bytes as the scalar-IV correction.",
+    "The vector backedge term alone adds 3 target cost units to the vector body and does not change any full-TU function bytes.",
+    "The combined balanced controls preserve the same s2102 vector code while reporting scalar cost 5 and vector cost 12 for the selected candidate records.",
+    "This supports the compiler-accounting asymmetry hypothesis for this workload; it does not establish the branch cost as cycle-calibrated, prove correctness, or demonstrate performance improvement."
+  ],
+  "limitations": [
+    "Compile-only result; no QEMU, target correctness, or target cycles.",
+    "Only s2102 changed among 157 defined functions; this is narrow evidence and may not generalize.",
+    "The VLA active-length hook was held fixed.",
+    "Do not promote globally or treat estimated VF polynomial as runtime active VL."
+  ]
+}

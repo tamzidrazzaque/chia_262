@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t103535z-970707d4",
+  "proposal_sha256": "8bc4812ec1db56e1a6373641fbaff89f52347d51e114f8f704700beae95e1f3b",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "status": "accepted-for-local-validation-only",
+  "result_type": "CHIA-generated structural hypothesis; local compiler and QEMU correctness evidence; no target performance claim",
+  "review": {
+    "positive": [
+      "The eight-way ablation isolates scalar IV, scalar backedge, and vector backedge main effects and combinations.",
+      "The scalar-backedge-only term independently changes s2102 from scalar stores to the same RVV strided-store code as scalar-IV-only; the vector-backedge-only penalty does not.",
+      "The all-controls standalone candidate passes the 256x256 full-array oracle under QEMU, matching the scalar baseline checksum."
+    ],
+    "corrections": [
+      "Do not describe the cost as hardware-calibrated: `cond_branch_taken` is 3 GCC units from the target cost table, not 3 Saturn cycles.",
+      "The earlier round16 proposal was made before the QEMU check. Bind this correctness receipt in the next CHIA evidence packet; do not mutate its hash-bound proposal.",
+      "The corresponding s2102 F2 pilot from another model path is not an evaluation of this exact loop-control candidate."
+    ],
+    "required_next": [
+      "Inspect exact standalone candidate assembly and confirm it matches the expected all-controls loop and avoids unrelated codegen changes.",
+      "Only submit an exact new generic-C contract after source/ELF provenance, full-array oracle and worker admission are verified.",
+      "Run target cycle measurement only after current boot reliability gates permit it; preserve worker order and counter-scale checks."
+    ],
+    "decision": "Proceed with local assembly audit and prepare a bounded target candidate only when fresh admission passes; do not merge into the default cost model."
+  }
+}

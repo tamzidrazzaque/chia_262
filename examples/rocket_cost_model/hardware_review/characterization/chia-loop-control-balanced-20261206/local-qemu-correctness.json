@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "experiment_id": "chia-loop-control-balanced-s2102-qemu-correctness-20261206",
+  "source": {
+    "kernel": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/kernel_s2102.c",
+    "kernel_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+    "common_h_sha256": "bfec8f7abbe01226ffb79bb56adf412b064916b96f36766069ca953c5e25a0bc"
+  },
+  "compiler": {
+    "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355",
+    "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+    "flags": "-march=rv64gcv_zvbb -mabi=lp64d -mrvv-vector-bits=scalable -O3 -ffast-math -mtune=saturn-refv256d128 -static -riscv-saturn-direct-strided-store-request-cost=1",
+    "treatment": "none: all experimental loop-control params default zero; all_controls: scalar-IV=1, scalar-backedge=1, vector-backedge=1"
+  },
+  "oracle": {
+    "status": "passed",
+    "matrix_shape": [
+      256,
+      256
+    ],
+    "all_elements_compared": true,
+    "mismatches": 0,
+    "actual_fnv1a64": "acd96c78c2c8fb25",
+    "expected_fnv1a64": "acd96c78c2c8fb25"
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "none_exit_code": 0,
+    "all_controls_exit_code": 0,
+    "none_elf_sha256": "18cd512fea438be71120bb8a33a56a1d3d1aadbb71e39c0b09de92c5f8bc88be",
+    "all_controls_elf_sha256": "27d0b0c00d5af5f6010f558b553dae7bc43303bd33a4ba74d668a6560c4b6395",
+    "none_kernel_object_sha256": "93fc1d9126cfa539d53ccc5c310edba03f72363b9a839bc3ed786224eb332ab2",
+    "all_controls_kernel_object_sha256": "d8a066ba9b420d5a9c0254029221b0d4a047e86470ac43a7d3ea381e4207d6bd",
+    "stdout_sha256": {
+      "none": "2d9989716dcd9ef732d1928b7573f9502e66d8d5a48eeb2fb9dce7ba92d525fb",
+      "all_controls": "17aeb950a977d391abe3db9556e3864f802a1c6130f491debf34b62ce88df938"
+    }
+  },
+  "measurement_status": "QEMU cycles are discarded; this is correctness only, not performance evidence.",
+  "limitations": [
+    "No target execution of these exact ELF files.",
+    "The standalone harness preserves the original s2102 kernel and full-array identity oracle, but is not the standardized TSVC runtime harness."
+  ]
+}

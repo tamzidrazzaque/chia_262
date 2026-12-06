@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t103918z-c197aa1e",
+  "proposal_sha256": "e0a2269b5a2b046fb527b06fcb1f4ed2d77f9e7c6a8cf2c5360e7012a1bede74",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "status": "accepted-as-same-hypothesis-refinement; hardware candidate pending",
+  "result_type": "CHIA-generated refinement incorporating QEMU correctness; no target performance result",
+  "review": {
+    "positive": [
+      "CHIA incorporated the new full-array QEMU correctness result and retained unknown performance direction.",
+      "The proposal cites separate scalar-IV/scalar-backedge/vector-backedge controls and does not map branch cost units to target cycles.",
+      "The exact all-controls standalone role passed the oracle; baseline also passed."
+    ],
+    "limitations": [
+      "This is the same structural hypothesis as round16, not a distinct new model mechanism. Count round17 as evidence-informed refinement, not a second independent structural discovery.",
+      "The structural proposer lifecycle remains not-run because its proposal record is a draft; local build/codegen/correctness are documented in separate hash-bound evidence.",
+      "The exact candidate has not run on Saturn; prior s2102 target results are from another cost-model treatment."
+    ],
+    "decision": "Keep one candidate: scalar IV + scalar backedge + vector backedge, all three default-off and narrowly gated to direct-strided-store fully-with-length comparisons. Before any target run, inspect exact standalone assembly/provenance, then require fresh worker admission and the existing guarded generic-C path. Do not promote the cost model based on QEMU or prior unrelated cycles."
+  }
+}

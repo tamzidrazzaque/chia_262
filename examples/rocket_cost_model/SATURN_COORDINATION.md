@@ -1,47 +1,12 @@
-## Current checkpoint: CHIA loop-control hypothesis and isolated GCC ablation (2026-12-06 10:07 UTC)
+## Current checkpoint: balanced loop-control ablation and QEMU validation (2026-12-06 10:40 UTC)
 
-- Recovered CHIA round 14 (`saturn-proposal-20261206t095347z-5304518f`). It
-  retained the already compiled DIV/REM element-cost 0-to-3 N12 candidate and
-  correctly left performance unknown after both target boots panicked before
-  workload dispatch. The proposal adds no new implementation or measurement;
-  its lifecycle `not-run` fields apply to that proposal only and do not erase
-  the linked local build/codegen/QEMU records. The sanitized proposal and
-  review are preserved under
-  [`chia-broad-feedback-20261206`](hardware_review/characterization/chia-broad-feedback-20261206/).
-- A hash-pinned CHIA round 15 (`saturn-proposal-20261206t095731z-399c440b`)
-  proposed a structural, paired loop-control model: account for scalar IV and
-  latch-backedge work per scalar iteration, vector backedge work per vector
-  iteration, and retain existing active-length costing once. The cross-mechanism
-  packet included the N12 boot outcome, DIV traces, full portable-TSVC control
-  screen, reduction falsification, s2102 and direct-strided controls. The
-  proposal and the 8-item evidence manifest have been copied, hash verified,
-  and reviewed in
-  [`chia-loop-control-balanced-20261206`](hardware_review/characterization/chia-loop-control-balanced-20261206/).
-- Review correction: the existing experimental scalar-control hook charges
-  omitted relevant source-IV updates but explicitly excludes branch cost. A
-  proper ablation must separate scalar-IV, scalar-backedge, and vector-backedge
-  terms. Charging only a vector branch beside the existing scalar-IV term
-  would still be asymmetric. The current private compiler build contains a
-  default-off vector-backedge-only hook gated to fully-with-length loops with
-  direct-strided stores. It uses GCC's existing `cond_branch_taken` cost and
-  adds one term to vector body cost, separate from the existing VLA active-
-  length update. This first build isolates the vector contribution; a scalar
-  backedge term is a separate next patch if the initial build/dump review is
-  clean. No claim is made that the branch unit is hardware calibrated.
-- An isolated copy of the existing GCC source/build is under scratch at
-  `saturn-vector-control-cost-20261206` (source 1.2 GiB, build 3.2 GiB). The
-  incremental `make -j4 all-gcc` is active; the original experimental source
-  and compiler tree are untouched. When complete, compile matched full-TU
-  portable TSVC roles for no control, scalar-IV only, vector-backedge only,
-  and both; compare vectorizer dumps and per-function `.text` hashes, with
-  s2102 as the positive decision case and the other seven adjusted sites plus
-  strided-load/indexed/contiguous cases as controls. Extend to scalar-backedge
-  controls only after verifying this first ablation and its cost records.
-- Both FireSim workers are idle after the order-balanced N12 pilot failed in
-  early Linux init on both workers before workload dispatch. No correctness or
-  cycle result exists for that pair. Preserve the boot evidence; do not repeat
-  that stage or claim a model effect. Continue local GCC/TSVC and CHIA work
-  while boot reliability remains an independent unresolved workstream.
+- Recovered the completed private GCC build in `saturn-vector-control-cost-20261206`; the isolated `make -j12 all-gcc` passed. Its source/build copy leaves the canonical compiler and prior build untouched. The experimental patch SHA-256 is `69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1`; built `cc1` SHA-256 is `32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355`. Three controls default to 0: scalar source-IV, scalar backedge, and vector backedge.
+- GCC source grounds the accounting asymmetry: `tree-vect-loop.cc:4707-4726` takes scalar iteration cost from ordinary scalar-body records, then applies an explicit target adjustment; recurring branch charges nearby are for prologue/epilogue. The scalar-IV adjustment previously present in `riscv-vector-costs.cc` excluded branch costs. Saturn's `cond_taken_branch_cost` is 3 GCC cost units (`riscv.cc:441`), not a cycle measurement. Existing active-length costing was left unchanged.
+- An eight-way, matched full-TU portable TSVC compile separated all terms and combinations. Out of 157 defined functions, only `s2102` changed machine code. `s2102` stayed scalar with no adjustment; scalar-IV alone and scalar-backedge alone each changed it to the same `vsetvli`/`vsse32.v` loop; vector-backedge alone added 3 to the vector body and changed no function. The all-three treatment charged scalar cost 5 and vector body cost 12 on the selected candidate record, and emitted the same `s2102` body as either scalar-only adjustment. Exact per-function hashes, object hashes and cost records are in [`local ablation`](hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json), [`function hash summary`](hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-function-hash-summary.json), and [`compact delta`](hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json). The isolated source patch is included beside the result.
+- Built the standalone original-s2102 scalar baseline and all-controls candidate with the same source/flags/runtime libraries. Both passed the complete 256x256 identity oracle under QEMU 8.2.2: checksum `acd96c78c2c8fb25`, zero mismatches, exit 0. Candidate and baseline ELF hashes and source provenance are in [`QEMU correctness receipt`](hardware_review/characterization/chia-loop-control-balanced-20261206/local-qemu-correctness.json). QEMU cycle output was discarded; this is correctness only. Assembly audit confirms baseline `sw` loop versus candidate `vsetvli` + direct `vsse32.v` with a 1024-byte stride.
+- CHIA round 16 proposed the balanced scalar-IV/scalar-backedge/vector-backedge treatment after the compiler-only ablation. Round 17 incorporated the QEMU correctness result but repeated the same structural hypothesis; treat it as a refinement, not a second mechanism. Proposal records and coordinator reviews are under [`loop-control CHIA evidence`](hardware_review/characterization/chia-loop-control-balanced-20261206/). Both leave performance unknown and the target lifecycle unvalidated.
+- The old s2102 target measurements are from a different request-cost treatment and cannot be attributed to this candidate. Both workers' latest known postflight after the N12 attempt was idle; no new read-only preflight has been run and those receipts do not admit a task. The N12 pair failed in S10mdev before workload dispatch on both workers. Do not retry that stage or claim a target improvement.
+- Next: keep the three-term candidate experimental and default-off; extend local cost/codegen screening to other direct-strided fully-with-length loops and load/indexed/contiguous negative controls. If fresh worker admission and the existing generic-C guarded path are usable, prepare one exact all-controls vs parent pair only after source/ELF provenance and correctness are bound. If boot admission remains unreliable, continue the other arithmetic/reduction/VLA/TSVC tracks. No integration into the default model or target dispatch has occurred.
 
 ## Current checkpoint: DIV/REM element-cost contract ready for admission (2026-12-06 08:56 UTC)
 

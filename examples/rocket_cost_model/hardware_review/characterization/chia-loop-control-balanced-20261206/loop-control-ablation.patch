@@ -1,0 +1,86 @@
+--- a/gcc/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/gcc/config/riscv/riscv-vector-costs.cc
+@@ -1450,6 +1450,20 @@
+       add_stmt_cost (body_stmts, scalar_stmt, NULL, NULL, NULL_TREE, 0,
+ 		     vect_body);
+     }
++
++  /* The profitability body cost is per vector-loop iteration.  Account for
++     its recurring conditional backedge separately from SELECT_VL/length
++     updates, but only in the direct-strided-store ablation.  */
++  if (!m_costing_for_scalar
++      && m_has_direct_strided_store
++      && LOOP_VINFO_FULLY_WITH_LENGTH_P (loop_vinfo)
++      && param_riscv_saturn_direct_strided_vector_control)
++    {
++      if (dump_enabled_p ())
++	dump_printf (MSG_NOTE,
++		     "Saturn vector-loop control probe: adding one backedge per vector iteration\n");
++      add_stmt_cost (1, cond_branch_taken, NULL, NULL, NULL_TREE, 0, vect_body);
++    }
+ }
+ 
+ bool
+@@ -1466,8 +1480,12 @@
+   bool direct_strided_control
+     = m_has_direct_strided_store
+       && param_riscv_saturn_direct_strided_scalar_control;
++  bool direct_strided_scalar_backedge
++    = m_has_direct_strided_store
++      && param_riscv_saturn_direct_strided_scalar_backedge_control;
+   bool generic_vla_control = param_riscv_saturn_vla_scalar_iv_control;
+-  if (!direct_strided_control && !generic_vla_control)
++  if (!direct_strided_control && !direct_strided_scalar_backedge
++      && !generic_vla_control)
+     return 0;
+ 
+   loop_vec_info loop_vinfo = dyn_cast<loop_vec_info> (m_vinfo);
+@@ -1483,7 +1501,8 @@
+      after lowering.  */
+   edge latch = loop_latch_edge (loop);
+   for (gphi_iterator si = gsi_start_phis (loop->header);
+-       !gsi_end_p (si); gsi_next (&si))
++       (direct_strided_control || generic_vla_control) && !gsi_end_p (si);
++       gsi_next (&si))
+     {
+       gphi *phi = si.phi ();
+       stmt_vec_info phi_info = loop_vinfo->lookup_stmt (phi);
+@@ -1551,6 +1570,21 @@
+           }
+     }
+ 
++  /* Keep scalar backedge work independent from source-IV updates.  GCC's
++     scalar iteration records can omit both, while the vector cost hook above
++     charges its backedge per vector iteration.  This parameter permits a
++     symmetry ablation without conflating those two scalar mechanisms.  */
++  if (direct_strided_scalar_backedge)
++    {
++      int branch_cost = targetm.vectorize.builtin_vectorization_cost
++	(cond_branch_taken, NULL_TREE, 0);
++      if (dump_enabled_p ())
++	dump_printf (MSG_NOTE,
++		     "Saturn scalar-loop control probe: adding one backedge per scalar iteration (cost=%d)\n",
++		     branch_cost);
++      adjustment += branch_cost;
++    }
++
+   /* This experiment charges only relevant source IV updates.  Branch cost
+      is held out because the vector-side steady-state backedge is not
+      explicitly represented in the same comparison.  */
+--- a/gcc/gcc/params.opt
++++ b/gcc/gcc/params.opt
+@@ -1269,6 +1269,14 @@
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_scalar_control) Init(0) IntegerRange(0, 1) Param Optimization
+ Experimental: charge relevant scalar induction updates in direct-strided-store vectorization comparisons; branch costs are excluded.
+ 
++-param=riscv-saturn-direct-strided-vector-control=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_vector_control) Init(0) IntegerRange(0, 1) Param Optimization
++Experimental: charge one recurring vector loop backedge in direct-strided-store vectorization comparisons.
++
++-param=riscv-saturn-direct-strided-scalar-backedge-control=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_scalar_backedge_control) Init(0) IntegerRange(0, 1) Param Optimization
++Experimental: charge one recurring scalar loop backedge in direct-strided-store vectorization comparisons.
++
+ -param=riscv-saturn-vla-scalar-iv-control=
+ Common Joined UInteger Var(param_riscv_saturn_vla_scalar_iv_control) Init(0) IntegerRange(0, 1) Param Optimization
+ Experimental: charge relevant source induction updates omitted from scalar records for fully-with-length vector candidates.

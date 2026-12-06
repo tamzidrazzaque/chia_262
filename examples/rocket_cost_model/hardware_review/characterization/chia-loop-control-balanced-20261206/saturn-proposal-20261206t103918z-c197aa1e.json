@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t103918z-c197aa1e",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T10:39:18.700813Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "Add balanced recurring loop-control costs to the reachable Saturn profitability comparison for fully-with-length loops, initially scoped to the s2102 direct-strided-store decision. The three-term local treatment selects a vector loop where the baseline selects a scalar loop [3,4], and both standalone versions pass the complete 256\u00d7256 identity oracle under QEMU [0].",
+    "evidence": [
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-qemu-correctness.json",
+        "revision": "sha256:402a405dbb392cac65b61fd37605c2f05f8ec7548243abd7bce3775a5dc66458",
+        "observation": "Scalar-baseline and all-controls standalone s2102 executables both passed the complete 256x256 identity oracle under QEMU with zero mismatches.",
+        "uncertainty": "QEMU validates correctness only; its cycle field is explicitly discarded."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round16.json",
+        "revision": "sha256:16e46e3b50b90789aa1b95d0b36ad780b08b8c31ab42ee3cded1e57ee21fce7c",
+        "observation": "Review confirms the all-controls candidate passes local full-array QEMU correctness and keeps performance direction unknown.",
+        "uncertainty": "Standalone diagnostic harness is modified and not the standardized TSVC runtime."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+        "revision": "sha256:af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+        "observation": "The scalar backedge term independently changes s2102 codegen; vector-backedge-only does not.",
+        "uncertainty": "Only s2102 changes among the 157 full-TU functions."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json",
+        "revision": "sha256:d91d10f92c42679bec91630ac9a2d26a1dc28448794decffb894e7bfda9503a7",
+        "observation": "Function hashes confirm the same s2102 body for scalar-IV-only, scalar-backedge-only, and all-controls roles.",
+        "uncertainty": "Hashes establish code identity, not target behavior."
+      }
+    ],
+    "falsification_conditions": [
+      "Source inspection finds that a proposed loop-control term is already charged in the same comparison.",
+      "The matched treatment fails to reproduce the s2102 vector decision, or changes functions beyond s2102 in the 157-function translation unit.",
+      "An exact candidate fails the full-array correctness oracle."
+    ],
+    "known_limits": [
+      "The QEMU result establishes standalone correctness only; its cycles were discarded, and these exact ELF files have not run on the target [0].",
+      "The standalone harness is not the standardized TSVC runtime [2].",
+      "Only s2102 changed in the local 157-function screen; function hashes establish code identity, not target performance [3,4].",
+      "The branch cost is a GCC cost unit, not a measured Saturn cycle. Estimated vectorization factors do not establish runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "In the Saturn loop-profitability consumer, charge omitted relevant scalar induction updates and scalar backedges per estimated scalar iteration, and vector backedges per estimated vector iteration. Use existing target operation costs and retain the active-length charge exactly once. Audit the emitted standalone assembly before advancing the bounded candidate to target validation.",
+    "scope": [
+      "Fixed Saturn target and tune",
+      "Fully-with-length profitability, initially the s2102 direct-strided-store path"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, ISA, flags, target, input, direct-strided-store request cost, and active-length costing fixed.",
+      "Keep scalar induction update, scalar backedge, and vector backedge independently switchable; compare none, each single term, each pair, and all three to separate main effects and interactions.",
+      "Compare s2102 assembly and the other 156 function bodies under matched builds."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The all-three treatment emits the s2102 vsetvli/vsse32.v loop instead of the baseline scalar sw loop; the other 156 functions retain their bodies [3,4].",
+    "cost_records": [
+      "For the reported [4,4] candidate, scalar iteration cost changes from 1 to 5 GCC units and vector body cost from 9 to 12 GCC units [3].",
+      "Scalar induction update alone and scalar backedge alone each cross s2102 profitability; vector backedge alone does not [3]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The balanced treatment selects the s2102 direct-strided vector loop in the local ablation [3]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new full-array QEMU check removes a local correctness uncertainty for the standalone scalar and all-controls versions [0], while leaving target timing and standardized-runtime behavior unresolved [0,2]. The isolated controls identify a reachable GCC decision and repeatable code-generation contrast [3,4]. Adding recurring terms to that comparison changes a cost consumer, so the action is structural.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-qemu-correctness.json\", \"sha256\": \"402a405dbb392cac65b61fd37605c2f05f8ec7548243abd7bce3775a5dc66458\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t103535z-970707d4.json\", \"sha256\": \"8bc4812ec1db56e1a6373641fbaff89f52347d51e114f8f704700beae95e1f3b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round16.json\", \"sha256\": \"16e46e3b50b90789aa1b95d0b36ad780b08b8c31ab42ee3cded1e57ee21fce7c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json\", \"sha256\": \"af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json\", \"sha256\": \"d91d10f92c42679bec91630ac9a2d26a1dc28448794decffb894e7bfda9503a7\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/followup-evidence-manifest-round17.json\", \"manifest_sha256\": \"236458c479c68c6260f7324dce8e1b610a80f185e39f7d1540d998f2ff49d50a\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}
