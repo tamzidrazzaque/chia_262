@@ -1,0 +1,57 @@
+{
+  "schema": "saturn-compiler-experiment-checkpoint-v1",
+  "experiment": "portable-original-s2102-scalar-iv-boundary-v1",
+  "status": "local-build-and-correctness-ready; hardware-not-dispatched",
+  "source": {
+    "manifest": "examples/rocket_cost_model/microbench/generic_c_lane_v1/tsvc-original-s2102-scalar-iv-boundary-v1.json",
+    "manifest_sha256": "cd4560ccea6db0143e9c8881a349464136d328124dfc24ba8a2fa7beb941f4cb",
+    "compiler_source_archive_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "provenance_record": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/gcc-source-provenance-round19.json",
+    "scalar_iv_patch_sha256": "69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1"
+  },
+  "compiler_roles": {
+    "stock": {
+      "driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+      "cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+      "source_revision": "not independently recovered; exact driver and cc1 binaries are bound"
+    },
+    "saturn_parent_and_scalar_iv": {
+      "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+      "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355"
+    }
+  },
+  "build_audit": {
+    "corrected_build_script": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_scalar_iv_boundary_v1/build_roles.sh",
+    "finding": "Passing the experimental GCC -B directory to the separate stock GCC caused that driver to invoke the patched build's cc1. The corrected build omits experimental -B paths for stock and the -### command resolves the installed stock cc1.",
+    "superseded_outputs": "The first scratch build's stock ELFs were compiled by the patched cc1 and are invalid as stock controls. They are not included in the fixed bundle.",
+    "qemu": "All six distinct role ELFs completed three full-array identity-oracle passes each. QEMU cycle data was ignored."
+  },
+  "codegen_and_hashes": {
+    "N23": {
+      "stock_elf_sha256": "7b29f852e72eb5bddd721d2432e12e85367b30a5fe43dca3196c9eafca9f7280",
+      "parent_elf_sha256": "1607d3e5c31a1adb88dce410dd4f382cddf641d9ab19d64f6eece180e9e05af7",
+      "scalar_iv_elf_sha256": "067781a4893adea87e449bbe344eeb66bd5e5be04bdc79f7a0e3f3f68ab19bbe",
+      "scalar_only_alias": "parent ELF byte-identical",
+      "decision": "stock and parent scalarize; scalar-IV candidate emits vsse32.v"
+    },
+    "N24": {
+      "stock_elf_sha256": "22d7aac95e991c4b1931dffe78d20d35fe4897afb414314800f3bcd7ca38a245",
+      "parent_elf_sha256": "d3eb574f26884888abcf20f819b549ffb09f691ef932fb60b4bcb6ba02747f9f",
+      "scalar_iv_elf_sha256": "e563b416b969e9317d7eee72b32c8fce5d73725afb3095233b3ef39767c922b8",
+      "scalar_only_alias": "parent ELF byte-identical",
+      "decision": "stock and parent scalarize; scalar-IV candidate emits vsse32.v"
+    },
+    "vector_store": "VTYPE e8,mf4; EEW32/EMUL m1; byte stride 92 at N23 and 96 at N24; AVL max 8"
+  },
+  "validation": {
+    "qemu_full_array_correctness": "6/6 distinct ELFs passed 3 scale checks each",
+    "hardware_cycle_measurement": "not run",
+    "target_counter_scale": "not run",
+    "manager_intake": "not run",
+    "worker_preflight": "previous 2026-12-06 11:41 UTC receipts are stale; refresh before stage",
+    "image_or_task": "none created"
+  },
+  "private_build_directory": "/scratch/trazzaque/Corey/s2102-scalar-iv-boundary-build-20261206-r2",
+  "private_bundle_directory": "/scratch/trazzaque/Corey/s2102-scalar-iv-boundary-bundle-v1",
+  "interpretation": "The source-level loop-control adjustment crosses GCC's profitability boundary for both trip counts. No target performance claim follows until fresh intake, preflight, guest validation, target scale gates, and repeated hardware measurements pass."
+}

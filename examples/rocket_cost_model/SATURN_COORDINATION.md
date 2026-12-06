@@ -7080,3 +7080,41 @@ guard or substitute artifacts.
   fresh preflight, valid rows, clean shutdown and idle postflight. Continue
   independent arithmetic/reduction/TSVC local screening and CHIA proposal
   refinement while this contract is prepared.
+
+### Checkpoint: s2102 scalar-IV boundary build and stock-control correction (2026-12-06)
+
+- Built a fresh fixed s2102 experiment at N=23 and N=24 with three distinct
+  roles per length: the separately installed GCC reference, Saturn parent, and
+  scalar-IV candidate. The scalar-only profile is exactly ELF-identical to the
+  parent at each length and is retained as an alias rather than a duplicate
+  run. The candidate-only source switch remains default-off.
+- A build audit found the first scratch attempt passed the experimental GCC
+  `-B` prefix to the separate stock driver. GCC consequently selected the
+  patched build's `cc1`; those first stock ELF outputs are superseded and are
+  excluded. The corrected build omits that prefix for stock and its
+  `-###` invocation resolves the separately installed stock `cc1`. The exact
+  corrected driver and compiler hashes are recorded in the fixed manifest.
+- Under the corrected build, stock and parent select scalar code at both
+  trip counts; scalar-IV emits direct-strided `vsse32.v` at both. The
+  vector-store configuration is VTYPE e8,mf4, EEW32/EMUL m1, stride 92 bytes
+  at N=23 and 96 at N=24, AVL at most 8. This is a meaningful profitability
+  decision difference, not just a numerical parameter sweep.
+- All six distinct role ELFs passed QEMU user-mode full-array identity checks
+  at the three runtime scales. QEMU cycles were ignored. The exact bundle
+  passes local manifest, source, and static ELF intake validation. The
+  candidate is still not target-validated: no manager intake, fresh preflight,
+  stage, image, or hardware task has been run for it.
+- The prior worker preflight receipts expired and are not reused. Worker 1 was
+  previously idle with adequate free space; worker 2 was idle but had only
+  6.34 GB free. Refresh worker admission after the candidate checkpoint is
+  pushed, use worker 1 first, and stop if the protected-base/no-op build gates
+  or fresh source-bound preflight fail.
+- Source provenance and hashes are in
+  [`s2102 scalar-IV boundary checkpoint`](hardware_review/characterization/s2102-scalar-iv-boundary-20261206.json);
+  the fixed bundle contract and locally verified ELF hashes are in
+  [`s2102 scalar-IV boundary manifest`](microbench/generic_c_lane_v1/tsvc-original-s2102-scalar-iv-boundary-v1.json).
+  Private outputs remain under scratch. Do not reuse the superseded first
+  scratch stock outputs or any consumed s2102 stage.
+- Independent subagent shells remain unavailable because
+  `codex-code-mode-host` is missing. Existing completed reviews remain
+  recorded; no new agent work was performed this checkpoint.

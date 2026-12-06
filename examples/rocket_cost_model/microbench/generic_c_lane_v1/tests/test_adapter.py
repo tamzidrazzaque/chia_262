@@ -1228,6 +1228,49 @@ class GenericCLaneTests(unittest.TestCase):
                     f"actual_fnv={oracle}", "actual_fnv=0000000000000000"),
                 manifest, "s2102")
 
+    def test_s2102_scalar_iv_boundary_contract_binds_two_oracles_and_exact_roles(self):
+        manifest = adapter.fixed_manifest(
+            "tsvc-original-s2102-scalar-iv-boundary-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertIn(manifest["workload_id"], adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        self.assertEqual(manifest["dimensions"]["len_2d"], [23, 24])
+        self.assertEqual(manifest["dimensions"]["sweep_counts"], [100, 200, 400])
+        self.assertEqual(set(manifest["variants"]), {
+            "n23-stock", "n23-parent", "n23-scalar-iv",
+            "n24-stock", "n24-parent", "n24-scalar-iv"})
+        self.assertEqual(manifest["codegen_aliases"], {
+            "n23-scalar": "n23-parent", "n24-scalar": "n24-parent"})
+        self.assertEqual(manifest["runner_contract"]["execution_order"],
+                         list(manifest["variants"]))
+
+        for role, expected in manifest["correctness"][
+                "expected_full_array_fnv1a64_by_variant"].items():
+            variant = manifest["variants"][role]
+            self.assertEqual(variant["expected_full_array_fnv1a64"], expected)
+            self.assertEqual(variant["selector"], "s2102")
+            self.assertEqual(variant["role"], role)
+            oracle = expected
+            cycles = [10000, 20000, 40000]
+            rows = [
+                f"TSVC_ORIGINAL_SCALE_RESULT|kernel=s2102|sweeps={count}"
+                f"|cycles={value}|actual_fnv={oracle}|expected_fnv={oracle}|mismatches=0"
+                for count, value in zip((100, 200, 400), cycles)
+            ]
+            rows.append(
+                "TSVC_COUNTER_SCALE|kernel=s2102|sweeps=100,200,400|cycles="
+                + ",".join(map(str, cycles)) + "|gate=pass")
+            parsed = adapter._validate_tsvc_original_s2102_scale_stdout(
+                "\n".join(rows) + "\n", manifest, "s2102",
+                expected_hash=variant["expected_full_array_fnv1a64"])
+            self.assertEqual(parsed["status"], "correct-counter-scale-pass")
+            self.assertFalse(parsed["timing_valid"])
+            wrong = "\n".join(rows).replace(
+                f"actual_fnv={oracle}", "actual_fnv=0000000000000000", 1) + "\n"
+            with self.assertRaisesRegex(ValueError, "oracle"):
+                adapter._validate_tsvc_original_s2102_scale_stdout(
+                    wrong, manifest, "s2102",
+                    expected_hash=variant["expected_full_array_fnv1a64"])
+
     def test_original_s2102_scale_reverse_uses_exact_same_elfs_and_reverses_roles(self):
         parent = adapter.fixed_manifest("tsvc-original-s2102-scale-v1")
         reverse = adapter.fixed_manifest("tsvc-original-s2102-scale-reverse-v1")

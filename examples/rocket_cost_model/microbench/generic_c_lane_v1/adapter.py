@@ -68,6 +68,7 @@ MANIFEST_PATHS = {
     "tsvc-original-s2102-store-split-reverse-v1": HERE / "tsvc-original-s2102-store-split-reverse-v1.json",
     "tsvc-original-s2102-scale-v1": HERE / "tsvc-original-s2102-scale-v1.json",
     "tsvc-original-s2102-scale-reverse-v1": HERE / "tsvc-original-s2102-scale-reverse-v1.json",
+    "tsvc-original-s2102-scalar-iv-boundary-v1": HERE / "tsvc-original-s2102-scalar-iv-boundary-v1.json",
     "tsvc-original-s31111-v1": HERE / "tsvc-original-s31111-v1.json",
     "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
     "tsvc-original-portable-batch-v2": HERE / "tsvc-original-portable-batch-v2.json",
@@ -83,8 +84,12 @@ ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s112-v1", "tsvc-original-s122-v1", "tsvc-original-s2102-v1",
     "tsvc-original-s2102-store-split-v1",
     "tsvc-original-s2102-store-split-reverse-v1", "tsvc-original-s2102-scale-v1",
-    "tsvc-original-s2102-scale-reverse-v1"}
+    "tsvc-original-s2102-scale-reverse-v1", "tsvc-original-s2102-scalar-iv-boundary-v1"}
 S2102_SCALE_WORKLOADS = {
+    "tsvc-original-s2102-scale-v1", "tsvc-original-s2102-scale-reverse-v1",
+    "tsvc-original-s2102-scalar-iv-boundary-v1"}
+S2102_STORE_SPLIT_WORKLOADS = {
+    "tsvc-original-s2102-store-split-v1", "tsvc-original-s2102-store-split-reverse-v1",
     "tsvc-original-s2102-scale-v1", "tsvc-original-s2102-scale-reverse-v1"}
 ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS = {"tsvc-original-s31111-v1"}
 ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {
@@ -297,9 +302,12 @@ def verify_bundle(bundle: Path) -> dict:
                 raise ValueError("portable TSVC source differs from fixed contract: " + filename)
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
         kernel = manifest["dimensions"]["kernel"]
-        source_directory = ("tsvc_original_s2102_scale_v1"
-                            if manifest["workload_id"] in S2102_SCALE_WORKLOADS
-                            else f"tsvc_original_{kernel}_v1")
+        if manifest["workload_id"] == "tsvc-original-s2102-scalar-iv-boundary-v1":
+            source_directory = "tsvc_original_s2102_scalar_iv_boundary_v1"
+        elif manifest["workload_id"] in S2102_SCALE_WORKLOADS:
+            source_directory = "tsvc_original_s2102_scale_v1"
+        else:
+            source_directory = f"tsvc_original_{kernel}_v1"
         source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
                        / "compiler_kernels_c" / source_directory)
         for field, filename in manifest["source"]["source_files"].items():
@@ -308,10 +316,7 @@ def verify_bundle(bundle: Path) -> dict:
             if (not source.is_file()
                     or sha256(source) != manifest["source"]["source_sha256"][field]):
                 raise ValueError("original TSVC source differs from fixed contract: " + filename)
-        if manifest["workload_id"] in {
-                "tsvc-original-s2102-store-split-v1",
-                "tsvc-original-s2102-store-split-reverse-v1",
-                *S2102_SCALE_WORKLOADS}:
+        if manifest["workload_id"] in S2102_STORE_SPLIT_WORKLOADS:
             repo = HERE.parents[3]
             candidate_root = (repo / "examples/rocket_cost_model/candidates"
                               / "saturn-direct-strided-store-request-v1")
@@ -329,6 +334,18 @@ def verify_bundle(bundle: Path) -> dict:
                 _reject_symlink_components(path)
                 if not path.is_file() or sha256(path) != expected:
                     raise ValueError("s2102 store-split model artifact differs from fixed contract")
+        if manifest["workload_id"] == "tsvc-original-s2102-scalar-iv-boundary-v1":
+            repo = HERE.parents[3]
+            characterization = (repo / "examples/rocket_cost_model/hardware_review"
+                                / "characterization/chia-loop-control-balanced-20261206")
+            provenance = characterization / "gcc-source-provenance-round19.json"
+            patch = characterization / "loop-control-ablation.patch"
+            for path, expected in (
+                    (provenance, manifest["build"]["gcc_source_provenance_sha256"]),
+                    (patch, manifest["build"]["patch_sha256"])):
+                _reject_symlink_components(path)
+                if not path.is_file() or sha256(path) != expected:
+                    raise ValueError("s2102 scalar-IV source provenance differs from fixed contract")
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS:
         kernel = manifest["dimensions"]["kernel"]
         source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
@@ -1412,7 +1429,8 @@ def _validate_tsvc_original_stdout(text: str, manifest: dict,
 
 
 def _validate_tsvc_original_s2102_scale_stdout(text: str, manifest: dict,
-                                               selector: str | None = None) -> dict:
+                                               selector: str | None = None,
+                                               expected_hash: str | None = None) -> dict:
     """Preserve s2102 scale rows and fail closed on inconsistent scale gates."""
     if selector != "s2102":
         raise ValueError("s2102 scale result selector differs from the fixed contract")
@@ -1420,7 +1438,7 @@ def _validate_tsvc_original_s2102_scale_stdout(text: str, manifest: dict,
     expected_sweeps = manifest["dimensions"]["sweep_counts"]
     if len(lines) != len(expected_sweeps) + 1:
         raise ValueError("s2102 scale output has missing or extra records")
-    oracle = manifest["correctness"]["full_array_fnv1a64"]
+    oracle = expected_hash or manifest["correctness"]["full_array_fnv1a64"]
     row_pattern = re.compile(
         r"^TSVC_ORIGINAL_SCALE_RESULT\|kernel=s2102\|sweeps=([0-9]+)"
         r"\|cycles=([1-9][0-9]*)\|actual_fnv=([0-9a-f]{16})"
@@ -2898,7 +2916,8 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                 stdout, manifest, selector=variant.get("selector"))
         elif manifest["workload_id"] in S2102_SCALE_WORKLOADS:
             results[name] = _validate_tsvc_original_s2102_scale_stdout(
-                stdout, manifest, selector=variant.get("selector"))
+                stdout, manifest, selector=variant.get("selector"),
+                expected_hash=variant.get("expected_full_array_fnv1a64"))
         elif manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
             results[name] = _validate_tsvc_original_stdout(
                 stdout, manifest, selector=variant.get("selector"))

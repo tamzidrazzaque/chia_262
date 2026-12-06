@@ -1,0 +1,277 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-original-s2102-scalar-iv-boundary-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "capture_date": "2022-10-06",
+    "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "upstream_s2102_function_sha256": "8119906562ddba41b93f3caed079930d33537aaeb6344923babb2e3b087c84b4",
+    "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_files": {
+      "kernel": "kernel_s2102.c",
+      "support": "support.c",
+      "driver": "driver.c",
+      "dummy": "dummy.c",
+      "common": "common.h",
+      "license": "LICENSE.txt",
+      "build": "build_roles.sh",
+      "readme": "README.md"
+    },
+    "source_sha256": {
+      "kernel_s2102.c": "db2a9776985ff1b77f70d9c36557870a9b50ce8900674a0f2785fbc63cdc21ce",
+      "support.c": "6b3bc40bf8631f6d2ba12ac5120d28e8e310bffffae33c498b7ad324ef5f3a45",
+      "driver.c": "5e6bd7449d921743d1cb06de8dade08d41fddec1417a135b197221912f313b99",
+      "dummy.c": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "common.h": "634baa818c920b3c8e0f40a58429c112f66b1810f5b45d79d183ef2864f56807",
+      "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "build_roles.sh": "4d728b2443f913816b15e1e80486a54015adfba2f20884c2fbb562bdbbb6bbe5",
+      "README.md": "6f869975a73c82c8d8231e2587afb27f08ba41b2f37878dc450fc4371cc5c099",
+      "kernel": "db2a9776985ff1b77f70d9c36557870a9b50ce8900674a0f2785fbc63cdc21ce",
+      "support": "6b3bc40bf8631f6d2ba12ac5120d28e8e310bffffae33c498b7ad324ef5f3a45",
+      "driver": "5e6bd7449d921743d1cb06de8dade08d41fddec1417a135b197221912f313b99",
+      "dummy": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "common": "634baa818c920b3c8e0f40a58429c112f66b1810f5b45d79d183ef2864f56807",
+      "license": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "build": "4d728b2443f913816b15e1e80486a54015adfba2f20884c2fbb562bdbbb6bbe5",
+      "readme": "1fdf0e2680f1dbc4a9e8b6338de6ce157e057e8776473e99db7a4855d3e8848f"
+    },
+    "harness_changes": [
+      "Retains the original s2102 matrix initialization and computational loops; excludes unrelated TSVC kernels, selector and explicit RVV references.",
+      "Sets LEN2 at compile time to 23 and 24 to test the codegen boundary; uses 100/200/400 runtime outer sweeps per role for a 1x/2x/4x counter-progress gate.",
+      "Moves cycle reads into the standalone driver around the unchanged computational function. A fence and dependent scalar read of the final matrix element precede the ending rdcycle; a complete identity oracle and FNV pass after the measured region.",
+      "Reports per-variant correctness and scale outcome. Scale failure is preserved and blocks timing interpretation; QEMU cycles are never performance evidence."
+    ]
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 matched Saturn model build plus separately installed GCC reference",
+    "compiler_source_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "gcc_source_provenance_path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/gcc-source-provenance-round19.json",
+    "gcc_source_provenance_sha256": "629cee5097584213c63a814f28d481d681f72602616c01084720486131db06b7",
+    "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+    "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355",
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "stock_cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+    "stock_source_revision": "not independently recovered; exact installed driver and cc1 binaries are hash-bound and stock compile uses native cc1 without experimental -B paths.",
+    "patch_sha256": "69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1",
+    "assembler_sha256": "b63515f7536c606e10a059a3698a4669b1d4e629396cc0725860bdfd21f18a97",
+    "linker_sha256": "04f180be0e3ca2a9f68689a84379fb1fd6e475ce49f53b045349c4cc9711e1e9",
+    "support_objects": "One xgcc-built, auto-vectorization-disabled support/driver/dummy object set per N is shared across all roles.",
+    "common_flags": [
+      "-O3",
+      "-ffast-math",
+      "-static",
+      "-fno-lto",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "role_flags": {
+      "parent": [
+        "-mtune=saturn-refv256d128"
+      ],
+      "scalar-iv": [
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-direct-strided-scalar-control=1"
+      ],
+      "stock": [
+        "-mtune=rocket; separately installed reference GCC"
+      ],
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ]
+    },
+    "support_flags": [
+      "-O2",
+      "-mtune=rocket",
+      "-fno-tree-vectorize",
+      "-fno-tree-slp-vectorize",
+      "-fno-lto"
+    ],
+    "stock_cc1_used_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce"
+  },
+  "dimensions": {
+    "kernel": "s2102",
+    "element_type": "float32",
+    "len_2d": [
+      23,
+      24
+    ],
+    "sweep_counts": [
+      100,
+      200,
+      400
+    ],
+    "fresh_process_per_variant": true
+  },
+  "measurement": {
+    "protocol": "portable original TSVC s2102 scalar-IV boundary target-cycle gate",
+    "counter": "rdcycle",
+    "cycle_boundary": "fence iorw,iorw before cycle reads; after the kernel, order prior memory work and read the final matrix cell before the ending rdcycle; complete full-array oracle runs after timing",
+    "counter_scale": {
+      "doubling_ratio_min": 1.6,
+      "doubling_ratio_max": 2.4,
+      "quadrupling_ratio_min": 3.2,
+      "quadrupling_ratio_max": 4.8,
+      "sweep_counts": [
+        100,
+        200,
+        400
+      ]
+    },
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "note": "Passing the per-variant scale gate is necessary but does not independently certify rdcycle semantics or vector-store completion beyond this ordered readback protocol."
+  },
+  "correctness": {
+    "expected_exit_status": 0,
+    "expected_full_array_fnv1a64_by_variant": {
+      "n23-stock": "60c6d3fc829dc618",
+      "n23-parent": "60c6d3fc829dc618",
+      "n23-scalar-iv": "60c6d3fc829dc618",
+      "n24-stock": "df1316781b385165",
+      "n24-parent": "df1316781b385165",
+      "n24-scalar-iv": "df1316781b385165"
+    },
+    "oracle": "For each N and scale, compare every N*N element against the identity matrix, compare full-array FNV-1a against the independently specified per-N value, and check the final scalar readback witness.",
+    "checksum_is_not_oracle": true
+  },
+  "progress": {
+    "device": "inherited stderr",
+    "per_variant_phases": [
+      "main-entry",
+      "scale-100-init-complete",
+      "scale-100-kernel-start",
+      "scale-100-kernel-complete",
+      "scale-100-oracle-pass",
+      "scale-200-init-complete",
+      "scale-200-kernel-start",
+      "scale-200-kernel-complete",
+      "scale-200-oracle-pass",
+      "scale-400-init-complete",
+      "scale-400-kernel-start",
+      "scale-400-kernel-complete",
+      "scale-400-oracle-pass",
+      "main-complete"
+    ],
+    "extra_or_missing_markers_fail": true
+  },
+  "qemu_validation": {
+    "available": true,
+    "performance_data": false,
+    "status": "All six distinct N23/N24 stock, parent and scalar-IV ELF identities passed three 1x/2x/4x full-array identity oracles each under QEMU user-mode 8.2.2 static. QEMU cycle values are ignored and do not certify the target cycle-scale gate.",
+    "version": "qemu-riscv64-static 8.2.2",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65"
+  },
+  "variants": {
+    "n23-stock": {
+      "path": "programs/n23-stock/program",
+      "elf_sha256": "7b29f852e72eb5bddd721d2432e12e85367b30a5fe43dca3196c9eafca9f7280",
+      "role": "n23-stock",
+      "selector": "s2102",
+      "expected_full_array_fnv1a64": "60c6d3fc829dc618"
+    },
+    "n23-parent": {
+      "path": "programs/n23-parent/program",
+      "elf_sha256": "1607d3e5c31a1adb88dce410dd4f382cddf641d9ab19d64f6eece180e9e05af7",
+      "role": "n23-parent",
+      "selector": "s2102",
+      "expected_full_array_fnv1a64": "60c6d3fc829dc618"
+    },
+    "n23-scalar-iv": {
+      "path": "programs/n23-scalar-iv/program",
+      "elf_sha256": "067781a4893adea87e449bbe344eeb66bd5e5be04bdc79f7a0e3f3f68ab19bbe",
+      "role": "n23-scalar-iv",
+      "selector": "s2102",
+      "expected_full_array_fnv1a64": "60c6d3fc829dc618"
+    },
+    "n24-stock": {
+      "path": "programs/n24-stock/program",
+      "elf_sha256": "22d7aac95e991c4b1931dffe78d20d35fe4897afb414314800f3bcd7ca38a245",
+      "role": "n24-stock",
+      "selector": "s2102",
+      "expected_full_array_fnv1a64": "df1316781b385165"
+    },
+    "n24-parent": {
+      "path": "programs/n24-parent/program",
+      "elf_sha256": "d3eb574f26884888abcf20f819b549ffb09f691ef932fb60b4bcb6ba02747f9f",
+      "role": "n24-parent",
+      "selector": "s2102",
+      "expected_full_array_fnv1a64": "df1316781b385165"
+    },
+    "n24-scalar-iv": {
+      "path": "programs/n24-scalar-iv/program",
+      "elf_sha256": "e563b416b969e9317d7eee72b32c8fce5d73725afb3095233b3ef39767c922b8",
+      "role": "n24-scalar-iv",
+      "selector": "s2102",
+      "expected_full_array_fnv1a64": "df1316781b385165"
+    }
+  },
+  "runner_contract": {
+    "fresh_process_per_variant": true,
+    "commands": {
+      "n23-stock": [],
+      "n23-parent": [],
+      "n23-scalar-iv": [],
+      "n24-stock": [],
+      "n24-parent": [],
+      "n24-scalar-iv": []
+    },
+    "execution_order": [
+      "n23-stock",
+      "n23-parent",
+      "n23-scalar-iv",
+      "n24-stock",
+      "n24-parent",
+      "n24-scalar-iv"
+    ],
+    "clean_shutdown_required": true
+  },
+  "codegen_aliases": {
+    "n23-scalar": "n23-parent",
+    "n24-scalar": "n24-parent"
+  },
+  "comparison_policy": {
+    "per_trip_count_roles": {
+      "N23": [
+        "stock",
+        "parent",
+        "scalar",
+        "scalar-iv"
+      ],
+      "N24": [
+        "stock",
+        "parent",
+        "scalar",
+        "scalar-iv"
+      ]
+    },
+    "unique_executables": [
+      "n23-stock",
+      "n23-parent",
+      "n23-scalar-iv",
+      "n24-stock",
+      "n24-parent",
+      "n24-scalar-iv"
+    ],
+    "primary": "scalar-IV candidate versus parent within trip count; compare separately installed stock GCC as an explicit control; scalar-only xgcc is an exact ELF alias of parent at each N.",
+    "aggregate_across_trip_counts_allowed": false,
+    "claim_policy": "Exploratory only; require per-role correctness, scale pass, repeat across independent boots, and counter-methodology review before performance claims."
+  },
+  "codegen": {
+    "compiler_decision": "Separate installed stock GCC, Saturn parent, and scalar-only profiles select scalar s2102 code at N=23/24; the default-off scalar-IV adjustment selects direct-strided vsse32.v at both lengths. Stock binaries are explicit roles and are not aliases of the parent ELF.",
+    "vector_instruction": "vsse32.v",
+    "vector_configuration": "VTYPE e8,mf4; EEW32/EMUL m1; byte stride 92 at N23 and 96 at N24; AVL max 8",
+    "traces_path": "private build traces under scratch; sanitized cost trace and assembly records to be committed separately."
+  }
+}
