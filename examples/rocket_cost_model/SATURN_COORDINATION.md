@@ -1,3 +1,40 @@
+# Checkpoint: FP contraction negative control and DIV/REM mode crosswalk (2026-12-07)
+
+- Verified the canonical branch was clean at `b9c133ef0` before this work; no
+  worker operation was started. The current work adds only local evidence and
+  coordination records.
+- Closed the FP fusion follow-up with a scalar-only control. With fast
+  contraction the non-vectorized loop emits `fmadd.s`; with contraction off it
+  emits `fmul.s` plus `fadd.s`. The vector variants likewise emit one `vfmadd.vv`
+  versus separate vector multiply/add, while vectorizer info remains identical.
+  The pre-combine cost observation therefore does not establish a relative
+  scalar/vector profitability bias. No FMA cost patch is supported. The exact compiler revision/build and source hash are recorded in the JSON;
+  these assembly-only diagnostics have no ELF identities. Private source/assembly
+  remain under
+  `/scratch/trazzaque/Corey/fp-cost-reach-local-20261206/`.
+- Crosswalked the saved DIV/REM sensitivity archive (SHA-256
+  `b19be6c37bf4c99e24e5d1b21217aa643d6e306aafec53f56c6be18e1dd6a0b0`). For
+  `div32`, N=64/cost0 emits fixed `VL4,e32,m1` and 16 static `vdivu.vv` sites;
+  N=64/cost3 emits one VLA loop-body `vdivu.vv`; N=64/cost4 emits scalar
+  `divuw`. At N=128 and N=256, cost0 already uses a VLA vector loop. This is a
+  concrete transition among fixed unrolled, VLA, and scalar forms, not evidence
+  that the coefficient is too high or that one form is faster. It reinforces
+  separating expected lane estimate, chosen mode/VF, runtime VL, and static
+  operation multiplicity. There are no target timings for these exact forms.
+- Added immutable records:
+  `hardware_review/characterization/fp-fusion-scalar-vector-symmetry-20261207.json`,
+  `hardware_review/characterization/divrem-tripcount-mode-crosswalk-local-20261207.md`,
+  and registry snapshot v14. Registry v14 has 24 entries and validates all
+  evidence hashes. Focused registry tests: 10 passed.
+- Next concrete work: use saved GCC dumps to extract `vect_nunits_for_cost`,
+  likely lane count, selected mode, and VF for N64 cost0/3/4 and N128 cost0;
+  only then decide whether a new matched target experiment is warranted. For
+  FP, move from cost-record reachability to a genuinely profitability-sensitive
+  runtime-trip kernel with a scalar/vector contraction-matched control, but
+  first establish QEMU correctness. Do not infer hardware speed from instruction
+  count or revive a fused-cost patch based solely on the current symmetric
+  control.
+
 # Checkpoint: FP opcode-cost sensitivity screen (2026-12-06 23:42 UTC)
 
 - After the prior `ef067e226` checkpoint, ran compiler-local diagnostics with the

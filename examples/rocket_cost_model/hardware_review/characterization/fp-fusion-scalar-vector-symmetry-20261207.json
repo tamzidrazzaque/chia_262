@@ -1,0 +1,37 @@
+{
+  "schema": "saturn-fp-fusion-symmetry-v1",
+  "status": "compiler-local-negative-control; no correctness or hardware timing",
+  "compiler": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "compiler_build": "g1b306039a-saturn-divrem-clean",
+    "source_sha256": "246aa018e4a25c86d9d5e6f1ee60da5c8f76eefefecdad54dd3a24c7c49f3694",
+    "flags_common": [
+      "-O3", "-march=rv64gcv_zvbb", "-mtune=saturn-refv256d128",
+      "-mabi=lp64d", "-mrvv-vector-bits=scalable"
+    ]
+  },
+  "scalar_control": {
+    "additional_flags": ["-ffp-contract=fast", "-fno-tree-loop-vectorize", "-fno-tree-slp-vectorize"],
+    "assembly_sha256": "2baeb4eb29a3629522d5138098f11d718d48fb280a6de738f9e8f5944f6c0635",
+    "fp_fma_sequence": ["fmadd.s"]
+  },
+  "no_contract_control": {
+    "additional_flags": ["-ffp-contract=off", "-fno-tree-loop-vectorize", "-fno-tree-slp-vectorize"],
+    "assembly_sha256": "14ea3c878c2451be825c4ff6dd1084704c9c449669744b6c47dc4c81addaaa3d",
+    "fp_fma_sequence": ["fmul.s", "fadd.s"]
+  },
+  "paired_vector_observation": {
+    "fast_sequence": ["vfmadd.vv"],
+    "no_contract_sequence": ["vfmul.vv", "vfadd.vv"],
+    "vectorizer_info_sha256_equal_across_contract_flags": true,
+    "separate_precombine_vector_stmt_costs": [1, 1]
+  },
+  "interpretation": "Contraction changes scalar and vector machine code. The vectorizer dump retains separate multiply/add records before final combination, but scalar contraction also forms fmadd.s. This control does not establish a vector-versus-scalar relative-cost bias, an altered profitability decision, or a performance effect. Treat the previous pre-combine observation as a reachability question only; do not implement a fused cost correction without a decision-sensitive test showing how scalar and vector comparator costs differ.",
+  "limits": [
+    "No QEMU or target correctness execution.",
+    "No target timing.",
+    "The fixed-trip compile screen was unrolled/SLP shaped and is not a generic loop-profitability test.",
+    "The exact source ancestry of the accepted FPGA bitstream is not proven."
+  ],
+  "private_artifacts": "/scratch/trazzaque/Corey/fp-cost-reach-local-20261206/"
+}
