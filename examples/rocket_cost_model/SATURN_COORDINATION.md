@@ -9,7 +9,13 @@
   scalar `sw` and pointer/backedge code. Its object and ELF are byte-identical
   to the earlier four-unit candidate, so the experiment proves the three-unit
   branch surcharge was unnecessary to cross this one boundary, but does not
-  isolate a hardware effect between those coefficient settings. See
+  isolate a hardware effect between those coefficient settings. Source tracing
+  identifies the vector body's separate `scalar_stmt=1` as GCC's decrementing-
+  IV VLA active-length update (`SELECT_VL`/`MIN` per vector group; this dump
+  explicitly contains `.SELECT_VL` and uses the returned length for the
+  strided pointer step); the
+  candidate's added scalar source-IV update is a distinct operation. The
+  normal loop backedge branch costs remain absent on both sides. See
   [`scalar-iv-only-s2102-followup-20261207.json`](hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json).
 - Full portable-TSVC object screening reports only `s2102` changed machine
   code among 158 defined text functions; seven adjusted functions are

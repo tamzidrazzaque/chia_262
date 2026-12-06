@@ -42,6 +42,18 @@
     },
     "interpretation": "The one-unit adjustment crosses the per-vector-iteration comparison; it is sufficient for s2102 despite the separate four-unit prototype. This demonstrates sensitivity, not that one is a hardware-calibrated cost. The scalar IV update is the only charged term in this version; branch cost remains excluded because vector loop backedge work is not symmetrically modeled."
   },
+  "vector_body_cost_attribution": {
+    "trace_records": [
+      "8 times vector_strided_request_store costs 8 in body",
+      "1 times scalar_stmt costs 1 in body"
+    ],
+    "source_path": "GCC tree-vect-loop.cc fully-with-length loop-control costing branch",
+    "source_sha256": "20f4108944b13b0d010ddb50834660fe4b83905103517d1f177a192015f7a276",
+    "mechanism": "In GCC's fully-with-length cost branch, decrementing-IV loops use length_update_cost=1 per vector group and add it to body_stmts when another vector iteration may be needed. The source comment identifies this as one SELECT_VL or MIN operation to compute the next active length.",
+    "s2102_evidence": "The dump selects variable-length vectors, uses a decrementing IV (`ivtmp_39` starts at 256), selects `.SELECT_VL(ivtmp_39, POLY_INT_CST [4,4])`, advances the indirect-store pointer by `loop_len*1024`, subtracts `loop_len` from the remaining count, and tests that count. This matches the source branch's one body `scalar_stmt`: active-length selection, not the scalar source-IV update added by the candidate.",
+    "comparison_implication": "The +1 candidate adds the omitted scalar source-IV update to the scalar iteration estimate while retaining the one-unit SELECT_VL/active-length update on the vector side. They are distinct operations, so the observed 9-versus-16 comparison is not a duplicate charge of the same update. This is a source-to-trace attribution, not evidence that either operation costs one Saturn cycle or one calibrated GCC unit.",
+    "loop_branch_limit": "The normal scalar and vector backedge branch costs remain unmodeled in this comparison; do not infer that all scalar/vector loop-control work is now represented."
+  },
   "codegen": {
     "full_tu_defined_text_functions_compared": 158,
     "functions_with_changed_instruction_stream": [
