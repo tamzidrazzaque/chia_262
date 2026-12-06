@@ -1,3 +1,41 @@
+# Checkpoint: N64 DIV mode-set correctness screen (2026-12-07)
+
+- Reused the existing GCC build and `integer_divrem_cost_v1/timed_bench_v2.c`
+  harness to compile six matched N=64 profiles. No compiler rebuild, worker
+  admission, stage, or dispatch occurred. All six QEMU executions passed their
+  initial and post-run full-array oracles. The five unique ELFs and exact
+  compile flags are in
+  [`N64 DIV mode QEMU record`](hardware_review/characterization/divrem-n64-mode-crosswalk-qemu-20261207.json);
+  private build/ELF/disassembly/QEMU artifacts are under
+  `/scratch/trazzaque/Corey/divrem-n64-mode-crosswalk-hwprep-20261207-r2/`.
+- The codegen distinction is now reproduced in the timed harness: N64 parent
+  and the Rocket-tune control both emit u32 fixed `VL4,e32,m1` with 16 static
+  vector divide sites; element cost 3 switches u32 to a VLA loop (one vector
+  divide site) and scalarizes u64; element cost 4 scalarizes the tested u32/u64
+  DIV/REM loops. The same-ISA Saturn scalar control passes the oracle as well.
+  Rocket-tune and Saturn-parent ELF hashes match exactly in this compiler build;
+  this is a tune control in the Saturn-patched build, not an independent
+  upstream-stock GCC comparison.
+- QEMU's 1x/2x `counter_work` gate fails for all six profiles: its measured
+  32768-iteration counter delta is below the 16384-iteration delta. Each role
+  prints `COUNTER_GATE|fail|timing=not-run` and `POST_ORACLE|pass`. These cycle
+  values are not performance evidence and are preserved in the private logs.
+  This is not a target failure; it demonstrates that QEMU cannot validate the
+  harness's target cycle gate. A FireSim run would need a current formal
+  preflight and the existing gate parser; no current worker receipt was
+  refreshed here.
+- Added registry v15 (25 entries), bound to the N64 machine-readable result.
+  Direct registry validation succeeded; the focused registry tests remain
+  10/10. The codegen transition is a useful hardware candidate because the
+  resulting bodies differ, but target timing remains pending and the scale
+  gate must pass per role before any cycle rows are admitted.
+- Next: if the N64 batch is staged, compare the five unique ELFs only, retain
+  Rocket-tune as an alias of parent, and run a fresh worker preflight. First
+  examine whether the QEMU failure is expected for its user-mode cycle model;
+  do not weaken the scale threshold. Interpret only target-side gate status,
+  workload correctness, and matched raw cycle rows. Keep N12's two-boot result
+  separate from this N64 mode screen.
+
 # Checkpoint: FP contraction negative control and DIV/REM mode crosswalk (2026-12-07)
 
 - Verified the canonical branch was clean at `b9c133ef0` before this work; no

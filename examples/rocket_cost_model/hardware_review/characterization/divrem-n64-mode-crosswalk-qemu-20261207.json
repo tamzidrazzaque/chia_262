@@ -1,0 +1,312 @@
+{
+  "schema": "saturn-divrem-n64-mode-crosswalk-qemu-v1",
+  "experiment_id": "divrem-n64-mode-crosswalk-hwprep-20261207",
+  "status": "local build and QEMU correctness only; target timing not collected",
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c",
+    "sha256": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a",
+    "included_kernel_source_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+    "semantics": "Eight DIV/REM single, independent-pair, and dependent-chain kernels; small and full-width input modes; full array oracle before timing and final oracle after timing."
+  },
+  "compiler": {
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "flags_common": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DN=64",
+      "-DTIMING_ITERS=512",
+      "-DTIMING_REPEATS=5",
+      "-DCOUNTER_WORK_ITERS=16384"
+    ]
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64",
+    "correctness": "all listed roles exit 0 and emit POST_ORACLE|pass",
+    "timing": "not valid: all roles fail the harness 1x/2x counter scale gate under QEMU; QEMU cycles are not performance evidence"
+  },
+  "roles": {
+    "scalar-control": {
+      "elf_sha256": "0d945fa8065e7a042c07cd1bd72065d0ec9c46c3b907697f3e184c1f0e5ce35e",
+      "elf_bytes": 744064,
+      "compile_profile": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ],
+      "qemu_exit_status": 0,
+      "qemu_full_oracle": "POST_ORACLE|pass",
+      "qemu_counter_scale_line": "COUNTER_SCALE|iterations=16384,32768|cycles=288406,271824|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+      "qemu_counter_gate": "COUNTER_GATE|fail|timing=not-run",
+      "codegen": {
+        "u32_div_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "divuw": 1
+          }
+        },
+        "u32_rem_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "remuw": 1
+          }
+        },
+        "u64_div_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "divu": 1
+          }
+        },
+        "u64_rem_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "remu": 1
+          }
+        }
+      }
+    },
+    "saturn-parent": {
+      "elf_sha256": "f26acec563a0a61b8e796218096765865b23346b3dab0ff49a5096d632b12e62",
+      "elf_bytes": 748424,
+      "compile_profile": [
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=0"
+      ],
+      "qemu_exit_status": 0,
+      "qemu_full_oracle": "POST_ORACLE|pass",
+      "qemu_counter_scale_line": "COUNTER_SCALE|iterations=16384,32768|cycles=292521,267563|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+      "qemu_counter_gate": "COUNTER_GATE|fail|timing=not-run",
+      "codegen": {
+        "u32_div_single": {
+          "first_vector_configuration": [
+            "vsetivli",
+            "zero,4,e32,m1,ta,ma"
+          ],
+          "static_operation_counts": {
+            "vdivu.vv": 16
+          }
+        },
+        "u32_rem_single": {
+          "first_vector_configuration": [
+            "vsetivli",
+            "zero,4,e32,m1,ta,ma"
+          ],
+          "static_operation_counts": {
+            "vremu.vv": 16
+          }
+        },
+        "u64_div_single": {
+          "first_vector_configuration": [
+            "vsetvli",
+            "a5,a4,e64,m1,ta,ma"
+          ],
+          "static_operation_counts": {
+            "vdivu.vv": 1
+          }
+        },
+        "u64_rem_single": {
+          "first_vector_configuration": [
+            "vsetvli",
+            "a5,a4,e64,m1,ta,ma"
+          ],
+          "static_operation_counts": {
+            "vremu.vv": 1
+          }
+        }
+      }
+    },
+    "element3": {
+      "elf_sha256": "238596b0b4bd8164db2b3b46d670a07a469d368ab9d60348ae0e07c3a44f9827",
+      "elf_bytes": 744328,
+      "compile_profile": [
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=3"
+      ],
+      "qemu_exit_status": 0,
+      "qemu_full_oracle": "POST_ORACLE|pass",
+      "qemu_counter_scale_line": "COUNTER_SCALE|iterations=16384,32768|cycles=324806,288817|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+      "qemu_counter_gate": "COUNTER_GATE|fail|timing=not-run",
+      "codegen": {
+        "u32_div_single": {
+          "first_vector_configuration": [
+            "vsetvli",
+            "a5,a3,e32,m1,ta,ma"
+          ],
+          "static_operation_counts": {
+            "vdivu.vv": 1
+          }
+        },
+        "u32_rem_single": {
+          "first_vector_configuration": [
+            "vsetvli",
+            "a5,a3,e32,m1,ta,ma"
+          ],
+          "static_operation_counts": {
+            "vremu.vv": 1
+          }
+        },
+        "u64_div_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "divu": 1
+          }
+        },
+        "u64_rem_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "remu": 1
+          }
+        }
+      }
+    },
+    "element4": {
+      "elf_sha256": "c4c4a499d7960d165c918842f488e040af3b15cff28f8e55a11f85b5e6dc3128",
+      "elf_bytes": 744328,
+      "compile_profile": [
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=4"
+      ],
+      "qemu_exit_status": 0,
+      "qemu_full_oracle": "POST_ORACLE|pass",
+      "qemu_counter_scale_line": "COUNTER_SCALE|iterations=16384,32768|cycles=289307,267534|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+      "qemu_counter_gate": "COUNTER_GATE|fail|timing=not-run",
+      "codegen": {
+        "u32_div_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "divuw": 1
+          }
+        },
+        "u32_rem_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "remuw": 1
+          }
+        },
+        "u64_div_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "divu": 1
+          }
+        },
+        "u64_rem_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "remu": 1
+          }
+        }
+      }
+    },
+    "rocket-stock-vector": {
+      "elf_sha256": "f26acec563a0a61b8e796218096765865b23346b3dab0ff49a5096d632b12e62",
+      "elf_bytes": 748424,
+      "compile_profile": [
+        "-march=rv64gcv",
+        "-mtune=rocket"
+      ],
+      "qemu_exit_status": 0,
+      "qemu_full_oracle": "POST_ORACLE|pass",
+      "qemu_counter_scale_line": "COUNTER_SCALE|iterations=16384,32768|cycles=296887,267837|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+      "qemu_counter_gate": "COUNTER_GATE|fail|timing=not-run",
+      "codegen": {
+        "u32_div_single": {
+          "first_vector_configuration": [
+            "vsetivli",
+            "zero,4,e32,m1,ta,ma"
+          ],
+          "static_operation_counts": {
+            "vdivu.vv": 16
+          }
+        },
+        "u32_rem_single": {
+          "first_vector_configuration": [
+            "vsetivli",
+            "zero,4,e32,m1,ta,ma"
+          ],
+          "static_operation_counts": {
+            "vremu.vv": 16
+          }
+        },
+        "u64_div_single": {
+          "first_vector_configuration": [
+            "vsetvli",
+            "a5,a4,e64,m1,ta,ma"
+          ],
+          "static_operation_counts": {
+            "vdivu.vv": 1
+          }
+        },
+        "u64_rem_single": {
+          "first_vector_configuration": [
+            "vsetvli",
+            "a5,a4,e64,m1,ta,ma"
+          ],
+          "static_operation_counts": {
+            "vremu.vv": 1
+          }
+        }
+      }
+    },
+    "saturn-scalar-control": {
+      "elf_sha256": "82a0ba1e2c5bd1460b593d0b494a38849dce8551ab1755d0ad3419100a1ecbbe",
+      "elf_bytes": 744328,
+      "compile_profile": [
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ],
+      "qemu_exit_status": 0,
+      "qemu_full_oracle": "POST_ORACLE|pass",
+      "qemu_counter_scale_line": "COUNTER_SCALE|iterations=16384,32768|cycles=302123,267598|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+      "qemu_counter_gate": "COUNTER_GATE|fail|timing=not-run",
+      "codegen": {
+        "u32_div_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "divuw": 1
+          }
+        },
+        "u32_rem_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "remuw": 1
+          }
+        },
+        "u64_div_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "divu": 1
+          }
+        },
+        "u64_rem_single": {
+          "first_vector_configuration": null,
+          "static_operation_counts": {
+            "remu": 1
+          }
+        }
+      }
+    }
+  },
+  "equivalence_and_scope": {
+    "rocket_stock_vector_alias_of_saturn_parent": true,
+    "meaning": "The Rocket-tune control and Saturn parent produced byte-identical ELFs under this already Saturn-patched compiler build. This is a same-build tune control, not proof of equivalence to an independent upstream stock GCC build."
+  },
+  "interpretation": "At N64, parent/Rocket-control u32 emits fixed VL4 and 16 vector DIV/REM sites; element3 changes u32 to one VLA loop-body site while u64 scalarizes; element4 scalarizes the observed single u32/u64 DIV/REM kernels. Same-ISA Saturn scalar control and Rocket scalar control also pass QEMU. These confirm distinct code shapes and correctness, not target profitability. Do not use QEMU cycles. The target-side counter gate remains necessary and must be interpreted per role.",
+  "private_artifacts": "/scratch/trazzaque/Corey/divrem-n64-mode-crosswalk-hwprep-20261207-r2"
+}
