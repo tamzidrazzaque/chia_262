@@ -234,6 +234,29 @@ class GenericCLaneTests(unittest.TestCase):
             self.assertTrue(all(not group["timing_valid"]
                                 for group in result["comparison_groups"].values()))
 
+    def test_s122_mismatch_reporter_is_separate_from_frozen_v1_source(self):
+        import json
+        manifest = adapter.fixed_manifest("tsvc-original-s122-mismatch-detail-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertIn(manifest["workload_id"], adapter.ORIGINAL_PORTABLE_TSVC_WORKLOADS)
+        self.assertIn(manifest["workload_id"], adapter.LOCKED_ROOTFS_TSVC_WORKLOADS)
+        self.assertEqual(manifest["source"]["source_files"]["driver"],
+                         "driver_mismatch_detail.c")
+        report_path = (adapter.HERE.parents[3] / "examples/rocket_cost_model/hardware_review"
+                       / "tsvc-rvv-pilot/s122-mismatch-detail-local-20261207.json")
+        report = json.loads(report_path.read_text())
+        source_dir = (adapter.HERE.parents[3] / "examples/rocket_cost_model/microbench"
+                      / "compiler_kernels_c/tsvc_original_s122_v1")
+        self.assertEqual(
+            adapter.sha256(source_dir / "driver.c"),
+            report["change"]["fixed_v1_driver_sha256"])
+        self.assertEqual(
+            adapter.sha256(source_dir / "driver_mismatch_detail.c"),
+            report["change"]["source_sha256"])
+        self.assertEqual(
+            adapter.sha256(source_dir / "build_mismatch_detail_roles.sh"),
+            report["build"]["script_sha256"])
+
     def _assert_locked_rootfs_stage(self, workload_id):
         import yaml
         manifest = adapter.fixed_manifest(workload_id)
@@ -452,6 +475,7 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-50f57e52e6c356ef50169011",  # original portable s111 Linux panic
             "saturn-generic-c-328bd805f400015874d70df9",  # original portable s000 Linux panic
             "saturn-generic-c-abd1901bcbce33e380de25b0",  # original portable s112 Linux panic
+            "saturn-generic-c-55bb08e39f19c3913e4026bc",  # original portable s122 correctness failure
             "saturn-generic-c-4106e61a876b4a8b21dba40c",  # completed s2102 request0 pilot, consumed
             "saturn-generic-c-1a8e9dfdc796caba512ccdfe",  # completed reverse-order s2102 repeat
             "saturn-generic-c-cf3ebfc39727e1b7ccfa30a5",  # completed earlier s2102 request0 sample

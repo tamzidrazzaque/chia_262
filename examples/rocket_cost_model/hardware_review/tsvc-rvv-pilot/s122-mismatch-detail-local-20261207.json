@@ -12,10 +12,11 @@
     "missing_evidence": "The guest reported count and full-array hash, but did not emit mismatch indices or values. The private result directory has no array dump."
   },
   "change": {
-    "file": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/driver.c",
+    "file": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/driver_mismatch_detail.c",
     "source_sha256": "12c296edb283a2977958620942f83748cf9d1ab0d0a5e8dc6d4587304487b14e",
     "behavior": "On oracle failure only, print the first 16 mismatches with index, actual/expected FP32 bit patterns, and hexadecimal float values, then print first index and total mismatch count.",
-    "timing_effect": "The diagnostics execute after BENCH_STOP. Successful-run output keeps the existing result and progress phases; the kernel TU and its role-specific object files are byte-identical to the prior build."
+    "timing_effect": "The diagnostics execute after BENCH_STOP. Successful-run output keeps the existing result and progress phases; the kernel TU and its role-specific object files are byte-identical to the prior build.",
+    "fixed_v1_driver_sha256": "7e9daba2fcacbfa75840e02a39e8231f7cd4c48267f6741cc72b8967b4fbd0fa"
   },
   "build": {
     "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
@@ -35,7 +36,9 @@
       }
     },
     "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
-    "private_artifacts": "/scratch/trazzaque/Corey/tsvc-s122-mismatch-detail-local-20261207/"
+    "private_artifacts": "/scratch/trazzaque/Corey/tsvc-s122-mismatch-detail-local-20261207/",
+    "script": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/build_mismatch_detail_roles.sh",
+    "script_sha256": "5e700b9640242c697ab53e0f474c53018255e8ef3e13b77861937ff909cfbd16"
   },
   "local_results": {
     "cpu": "rv64,v=true,vlen=256,elen=64",
@@ -70,7 +73,8 @@
   "interpretation": [
     "The diagnostic path is locally validated and silent on successful oracles; it does not explain the earlier target failure.",
     "The exact role-specific kernel object files are unchanged from the prior target bundle, so this harness-only edit does not alter the compiler-generated kernel.",
-    "QEMU passes cannot establish Saturn hardware correctness or identify the prior mismatch. No target task was dispatched."
+    "QEMU passes cannot establish Saturn hardware correctness or identify the prior mismatch. No target task was dispatched.",
+    "The original tsvc_original_s122_v1/driver.c remains byte-identical to the v1 manifest. The failure reporter is a separate diagnostic sidecar and has its own build script; no old workload manifest or bundle identity is changed."
   ],
   "next_step": "After fresh storage capacity and worker admission are available, stage this distinct, hash-updated diagnostic bundle once. If Saturn fails again, use the reported mismatch indices and FP32 bits to distinguish systematic indexing/address errors from isolated lane data corruption. Preserve the prior sample as a separate failure; do not overwrite it or claim a hardware cause before reproducing.",
   "negative_control": {
@@ -88,5 +92,16 @@
     },
     "performance_data": false,
     "target_dispatch": false
+  },
+  "bundle": {
+    "workload_id": "tsvc-original-s122-mismatch-detail-v1",
+    "manifest_sha256": "9dd8dcb82738713ba849957658c9afd204fcddf17955f16c3576992b8ade7120",
+    "private_tar_sha256": "9f959790e5fdb371ff6faad54521c993b2f5293ff1054a08d4ee0668660cc768",
+    "private_tar": "/scratch/trazzaque/Corey/tsvc-s122-mismatch-detail-bundle-v1.tar.gz",
+    "roles": {
+      "scalar": "d964c8205fc02de938cb1a8fdec73caae78cc96b0ef60d180f587bdedd41d3b4",
+      "stock": "32528231e6808b53e872176a6c275486ee85c4343b23b031289a5f67631df3b1",
+      "saturn": "ec1f8a87f37f7b4f6b1c056fe31a7ae171febb5b5da62c4c1dbe9236fa392505"
+    }
   }
 }

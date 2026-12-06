@@ -51,6 +51,43 @@
 - Next: keep worker2 idle until its storage is sufficient; refresh worker1
   formal preflight before any new stage. Continue local compiler and CHIA
   evidence preparation rather than dispatching against expired receipts.
+- Read-only manager check using the pinned SSH identity succeeded at this
+  checkpoint; manager UTC was 2026-12-06 21:43. No `runworkload`, `infrasetup`,
+  `FireSim-f2`, or `marshal` task was active. This is not a worker idle/admission
+  receipt. A local preflight attempt stopped before SSH because the worker1
+  platform lock names accepted artifact files available only on the manager.
+  The old manager verifier package is from Dec 5, so it was not reused as a
+  fresh admission check. Worker state remains stale. A fresh check requires
+  transferring the exact current verifier modules/acceptance records into a
+  unique manager `/tmp` package and running the existing read-only verifier.
+  The scp and sftp attempts both stopped before transfer because the manager
+  login shell writes `Agent pid ...` on protocol stdout; a read-only follow-up
+  confirmed no file was created. Do not stage or dispatch until a clean
+  transfer method yields a fresh verifier receipt.
+- Agent spawn remains unavailable: the coordination tool rejected a new
+  independent review because one historical Dec 2 rollout session file fails
+  session-metadata parsing. No session file was inspected or changed and no
+  repeated spawn attempt was made. Continue the local work directly until the
+  session-store issue is resolved.
+- The worker1 source-status mismatch was one exact historical s122 descriptor,
+  `saturn-generic-c-55bb08e39f19c3913e4026bc`. Its installed descriptor hash is
+  `b8aa7559e659d12ce40039d6ed78fac2e92ff0350cef9180d5887e808aa857ad`; its
+  resolved rootfs hash (`ab2a59ba...fc768c`) and accepted bootbinary hash
+  (`dbdf30ca...673eb8`) match the failed s122 sample-002 receipt. The ID is
+  retained for exact descriptor/README source-status checks only, with tests
+  rejecting arbitrary neighboring paths. With this one-entry correction, a
+  fresh read-only worker1 preflight passed idle, accepted AGFI/driver/shell/SDK,
+  with 33,243,078,656 free bytes; receipt SHA-256
+  `056573d09d6935b1f6dbd7779c795f3a95c7ea35ad8aec31f47be55f932a76dc`.
+  It expires after 300 seconds and admits no task by itself.
+- The s122 mismatch reporter is now separated from the frozen v1 contract:
+  the original `driver.c` is restored to its manifest SHA, while the new
+  `driver_mismatch_detail.c` and `build_mismatch_detail_roles.sh` define a
+  distinct `tsvc-original-s122-mismatch-detail-v1` manifest. Its three exact
+  local ELFs pass the fixed-bundle verifier and QEMU full-array oracles. This
+  is a correctness diagnostic bundle, not a timing candidate; no image or
+  hardware task has been created. Next gate is offline stage verification,
+  followed by a fresh worker preflight before any protected image operation.
 
 # Checkpoint: s122 failure-detail capture locally validated (2026-12-07)
 

@@ -1,0 +1,205 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "tsvc-original-s122-mismatch-detail-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "capture_date": "2022-10-06",
+    "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "upstream_s122_function_sha256": "a30f179bd411505864d548d7b9d1fd668c2e128535ece6dd52d16b81f3a3ff1d",
+    "upstream_license_sha256": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+    "source_files": {
+      "kernel": "kernel_s122.c",
+      "support": "support.c",
+      "driver": "driver_mismatch_detail.c",
+      "dummy": "dummy.c",
+      "common": "common.h",
+      "license": "LICENSE.txt",
+      "build": "build_mismatch_detail_roles.sh"
+    },
+    "source_sha256": {
+      "kernel": "e9b439fdc46b109b3822ad6fc40b90e9da75b82224ab5dade79ca1872570ad65",
+      "support": "0bc4b623d43bc09fce06288013aa77378ddf10db1e8a478a7650c25db22288d5",
+      "driver": "12c296edb283a2977958620942f83748cf9d1ab0d0a5e8dc6d4587304487b14e",
+      "dummy": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+      "common": "3b88a2ad419989d074a64300fd795e3df6ef5f7ce7bc9fa97be0271c282d1c79",
+      "license": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+      "build": "5e700b9640242c697ab53e0f474c53018255e8ef3e13b77861937ff909cfbd16"
+    },
+    "harness_changes": [
+      "Extract only original s122 body and fix original suite arguments to n1=1,n3=1, matching tsc.c main().",
+      "Reproduce init(\"s122 \"): a[i]=1 and b[i]=1/(i+1)^2; retain original no-op dummy call.",
+      "Scale original ntimes=200000 to 10 while preserving LEN=32000 and the original outer loop.",
+      "Replace suite clock timing with fence-ordered rdcycle reads; progress markers are outside the timed region.",
+      "After timing, independently calculate the expected array, compare every FP32 element byte-for-byte, and compare full-array FNV-1a.",
+      "On full-array oracle failure, the diagnostic driver emits up to 16 exact mismatch indices and FP32 bit patterns to inherited stderr after the timed region; the original v1 driver and bundle are unchanged."
+    ]
+  },
+  "build": {
+    "compiler": "GCC 15.1.0 custom Saturn build",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "common_kernel_flags": [
+      "-static",
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DTSVC_ITERATIONS=10"
+    ],
+    "support_objects": "The support, mismatch-detail driver, and dummy objects are identical across roles; only the kernel TU uses role-specific compiler flags.",
+    "role_flags": {
+      "scalar": [
+        "-mtune=rocket",
+        "-fno-tree-loop-vectorize",
+        "-fno-tree-slp-vectorize"
+      ],
+      "stock": [
+        "-mtune=rocket"
+      ],
+      "saturn": [
+        "-mtune=saturn-refv256d128"
+      ]
+    },
+    "script": "build_mismatch_detail_roles.sh"
+  },
+  "dimensions": {
+    "kernel": "s122",
+    "element_type": "float32",
+    "len_1d": 32000,
+    "iterations": 10,
+    "outer_loop_count": 10,
+    "suite_arguments": {
+      "n1": 1,
+      "n3": 1
+    },
+    "fresh_process_per_role": true
+  },
+  "measurement": {
+    "protocol": "original portable TSVC s122 isolated exploratory rdcycle",
+    "counter": "rdcycle",
+    "cycle_boundary": "fence iorw,iorw before each read; full-array oracle after stop",
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "note": "QEMU correctness only; QEMU rdcycle values are not performance data."
+  },
+  "correctness": {
+    "expected_exit_status": 0,
+    "full_array_fnv1a64": "b0d10c9641df0f09",
+    "oracle": "Initialize a=1 and b[i]=1/(i+1)^2; run ten original passes with n1=n3=1 and a[i]+=b[LEN-(i+1)]; compare every element with independently computed output and full-array FNV-1a.",
+    "checksum_is_not_oracle": true
+  },
+  "progress": {
+    "device": "inherited stderr",
+    "per_role_phases": [
+      "main-entry",
+      "init-complete",
+      "kernel-start",
+      "kernel-complete",
+      "oracle-pass",
+      "main-complete"
+    ],
+    "extra_or_missing_markers_fail": true
+  },
+  "qemu_validation": {
+    "qemu_sha256": "a1faa422a2d6fecefaab7debe3698ed34f0ee0901326346e67c62dc6a3b6fd06",
+    "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+    "performance_data": false,
+    "roles": {
+      "scalar": {
+        "exit_status": 0,
+        "stdout_sha256": "d82ce77bb40a2221347a2cc046f031b69b4f410d85c8e7b479eee4b114d1f0a3",
+        "stderr_sha256": "c156e6dfe63195424e659e67971dfe495b4a5a9cc0aa8b3f797adaf73f298b5a",
+        "full_array_oracle_passed": true
+      },
+      "stock": {
+        "exit_status": 0,
+        "stdout_sha256": "015506dc6f0899a9cbaf401d817a4bb489116c3b939238e627daed8b991adea0",
+        "stderr_sha256": "be75bf81f5f88c6b0505a591b61a79c2576218e128d0f3b7f0d1a95e390be357",
+        "full_array_oracle_passed": true
+      },
+      "saturn": {
+        "exit_status": 0,
+        "stdout_sha256": "298a6b6076f0db542760d4306e937ef002a7aaff5d57685b09dfa65d514af7a9",
+        "stderr_sha256": "93a37135d27c53650574d9957c7ed519a04fc8aeac17bc7041c4d993ac6b00c3",
+        "full_array_oracle_passed": true
+      }
+    }
+  },
+  "variants": {
+    "scalar": {
+      "path": "programs/scalar/program",
+      "elf_sha256": "d964c8205fc02de938cb1a8fdec73caae78cc96b0ef60d180f587bdedd41d3b4",
+      "role": "scalar",
+      "selector": "s122"
+    },
+    "stock": {
+      "path": "programs/stock/program",
+      "elf_sha256": "32528231e6808b53e872176a6c275486ee85c4343b23b031289a5f67631df3b1",
+      "role": "stock",
+      "selector": "s122"
+    },
+    "saturn": {
+      "path": "programs/saturn/program",
+      "elf_sha256": "ec1f8a87f37f7b4f6b1c056fe31a7ae171febb5b5da62c4c1dbe9236fa392505",
+      "role": "saturn",
+      "selector": "s122"
+    }
+  },
+  "runner_contract": {
+    "fresh_process_per_role": true,
+    "commands": {
+      "scalar": [],
+      "stock": [],
+      "saturn": []
+    },
+    "clean_shutdown_required": true
+  },
+  "codegen": {
+    "scalar": {
+      "kernel_function_disassembly_sha256": "be666c8339cd286c82a6355de1201156c11c46357ff5063d1f04026d1a31b114",
+      "vector_mnemonics_in_kernel_function": {},
+      "rvv_instructions_in_kernel_function": false
+    },
+    "stock": {
+      "kernel_function_disassembly_sha256": "a37c8170b8566137f0893d9731278963ae4722a4a1aa16e5f3ad6a6180fa324e",
+      "vector_mnemonics_in_kernel_function": {
+        "vsetvli": 2,
+        "vid.v": 2,
+        "vrsub.vx": 2,
+        "vl1re32.v": 2,
+        "vrgather.vv": 3,
+        "vfadd.vv": 3,
+        "vs1r.v": 1,
+        "vle32.v": 4,
+        "vse32.v": 2
+      },
+      "rvv_instructions_in_kernel_function": true
+    },
+    "saturn": {
+      "kernel_function_disassembly_sha256": "8c481b3b7d04bc2b433853a5e4042f11542c70f4e92a5045f9134eeae6410d23",
+      "vector_mnemonics_in_kernel_function": {
+        "vsetvli": 2,
+        "vid.v": 2,
+        "vrsub.vx": 2,
+        "vl1re32.v": 2,
+        "vrgather.vv": 2,
+        "vfadd.vv": 2,
+        "vs1r.v": 1,
+        "vle32.v": 2,
+        "vse32.v": 1
+      },
+      "rvv_instructions_in_kernel_function": true
+    },
+    "interpretation": "Scalar contains no RVV in the kernel function; stock and Saturn both auto-vectorize the reverse-indexed load using vector gather/permutation lowering. QEMU does not establish performance."
+  }
+}

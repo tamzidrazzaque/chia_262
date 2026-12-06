@@ -37,6 +37,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     "saturn-generic-c-b9264b47f13dd6f61a9f8f00",
     # Preserved VLS sample-002 boot panic; source-status retention only.
     "saturn-generic-c-41c2bd930941bbe1db87e39f",
+    # Original portable s122 worker1 sample002 correctness failure. The
+    # generated descriptor resolves to the exact recorded rootfs and accepted
+    # bootbinary hashes; retain only this descriptor/README for source-status
+    # checks, never as permission to reuse or retry the consumed stage.
+    "saturn-generic-c-55bb08e39f19c3913e4026bc",
     # Completed DIV/REM v2 worker2 sample-003; retention only, never retry.
     "saturn-generic-c-cebc5beb6320ca6aaa1a6547",
     # Completed TraceRV transport smoke (trace contract failed); source-status

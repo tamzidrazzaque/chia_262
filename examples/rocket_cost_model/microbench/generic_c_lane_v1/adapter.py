@@ -64,6 +64,7 @@ MANIFEST_PATHS = {
     "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
     "tsvc-original-s112-v1": HERE / "tsvc-original-s112-v1.json",
     "tsvc-original-s122-v1": HERE / "tsvc-original-s122-v1.json",
+    "tsvc-original-s122-mismatch-detail-v1": HERE / "tsvc-original-s122-mismatch-detail-v1.json",
     "tsvc-original-s2102-v1": HERE / "tsvc-original-s2102-v1.json",
     "tsvc-original-s2102-store-split-v1": HERE / "tsvc-original-s2102-store-split-v1.json",
     "tsvc-original-s2102-store-split-reverse-v1": HERE / "tsvc-original-s2102-store-split-reverse-v1.json",
@@ -82,7 +83,8 @@ MANIFEST_PATHS = {
 }
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
-    "tsvc-original-s112-v1", "tsvc-original-s122-v1", "tsvc-original-s2102-v1",
+    "tsvc-original-s112-v1", "tsvc-original-s122-v1",
+    "tsvc-original-s122-mismatch-detail-v1", "tsvc-original-s2102-v1",
     "tsvc-original-s2102-store-split-v1",
     "tsvc-original-s2102-store-split-reverse-v1", "tsvc-original-s2102-scale-v1",
     "tsvc-original-s2102-scale-reverse-v1", "tsvc-original-s2102-scalar-iv-boundary-v1"}
