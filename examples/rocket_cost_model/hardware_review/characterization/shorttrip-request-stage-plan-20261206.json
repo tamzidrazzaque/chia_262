@@ -1,0 +1,33 @@
+{
+  "schema": "saturn-shorttrip-request-v1-stage-preflight-v1",
+  "recorded_at_utc": "2026-12-06T00:18:55Z",
+  "workload_id": "direct-strided-shorttrip-request-v1",
+  "stage_name": "saturn-generic-c-f5ee7cda73d0fb30b396e973",
+  "image_id": "f5ee7cda73d0fb30b396e973034e84c7e659c516b51d5a4b3eb6b34c05fa4fa2",
+  "plan_sha256": "c9a48ebe4a380a37bea3b749a6357fbd4197c39105783374319825a0af6d369a",
+  "manifest_sha256": "05674ce64da5745e9ffac41482b71a94cc08b432c259afa416897a4073fb5308",
+  "ELF_sha256": {
+    "scalar": "596498c93ef04556ef202866598c7424c26ab887766b39eaccd808df78c218b9",
+    "stock": "defb4f8f7ed3291b26ef4864a208b7881f3f3a18f6d126fc79de664c852e59df",
+    "parent": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+    "request2": "78fdfab2f3cbff0209b22ff081ea430cb4e20247e92153575376d626e7cfc9be",
+    "shorttrip": "8e846c8ba1c0316ee655ee8566be488f78dda223bef042ca441b4ee39581e2b2"
+  },
+  "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+  "pinned_firesim_root_bound": true,
+  "image_state": "staged-only-not-constructed",
+  "worker": {
+    "label": "worker1",
+    "instance_id": "i-06397d31ea48ce801",
+    "idle": true,
+    "reservation_held_after_check": false,
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "sdk_revision": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+    "free_bytes": 44192235520
+  },
+  "preflight_validity_seconds": 300,
+  "dispatch_authorization": false,
+  "image_constructed": false,
+  "task_dispatched": false
+}

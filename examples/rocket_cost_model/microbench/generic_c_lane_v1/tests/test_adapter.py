@@ -863,6 +863,38 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fixed"):
             adapter.validate_manifest(changed)
 
+    def test_shorttrip_direct_strided_contract_is_fixed_and_binds_local_evidence(self):
+        manifest = adapter.fixed_manifest("direct-strided-shorttrip-request-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]),
+                         {"scalar", "stock", "parent", "request2", "shorttrip"})
+        self.assertEqual(manifest["measurement"]["kernels"], [
+            "stride64-one-n8", "stride64-one-n16", "stride64-one-n32",
+            "stride512-one-n8", "stride512-one-n16", "stride512-one-n32",
+            "stride64-two-n8", "stride64-two-n16", "stride64-two-n32"])
+        self.assertFalse(manifest["measurement"]["hardware_cycle_semantics_verified"])
+        self.assertFalse(manifest["measurement"]["timing_valid_for_final_claim"])
+        for field in ("candidate_patch_path", "local_validation_path"):
+            path = Path(__file__).resolve().parents[5] / manifest["source"][field]
+            self.assertTrue(path.is_file())
+            hash_field = field.replace("_path", "_sha256")
+            self.assertEqual(adapter.sha256(path), manifest["source"][hash_field])
+
+    def test_shorttrip_direct_strided_fixed_stdout_has_complete_matrix(self):
+        manifest = adapter.fixed_manifest("direct-strided-shorttrip-request-v1")
+        lines = list(manifest["correctness"]["prefix_lines"])
+        for trial in range(manifest["measurement"]["trials_per_kernel"]):
+            for kernel in manifest["measurement"]["kernels"]:
+                lines.append(
+                    f"{kernel},{trial},{trial & 1},128,10000,1000,9000,"
+                    "78.125000,7.812500,70.312500")
+        output = "\n".join(lines) + "\n"
+        parsed = adapter.validate_cycle_stdout(output, manifest)
+        self.assertEqual(parsed["row_count"], 45)
+        self.assertFalse(manifest["measurement"]["hardware_cycle_semantics_verified"])
+        with self.assertRaises(ValueError):
+            adapter.validate_cycle_stdout(output + "unexpected\n", manifest)
+
     def test_original_portable_tsvc_s000_contract_and_full_array_parser(self):
         manifest = adapter.fixed_manifest("tsvc-original-s000-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

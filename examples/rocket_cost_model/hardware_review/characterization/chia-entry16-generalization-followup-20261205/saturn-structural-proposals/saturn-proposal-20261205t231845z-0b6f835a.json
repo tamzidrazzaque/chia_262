@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t231845z-0b6f835a",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T23:18:45.797662Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A short-trip cost branch for supported direct-strided operations will reject the vector loops at known trip counts of 8 and 16 while preserving the parent model\u2019s vector decisions at 32. The nine-kernel screen establishes the code-generation boundary but has no target timing [0]; the separate two-boot request-cost trial shows an exploratory raw-cycle advantage for scalar code at 8 and 16 and a disadvantage at 32 [2].",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-generalization-local-20261205.json",
+        "revision": "sha256:e8f8b626bfb6f61c0ed0cccb0aa736f2a810e872956c548acc17feb0c99868cb",
+        "observation": "On a new nine-kernel stride/trip corpus, entry16 passed QEMU VLEN128/256 but changed final code from vector in all nine parent loops to scalar in eight cases, preserving only stride64_two_n32 vectorization.",
+        "uncertainty": "No target cycles were collected; final vector-mode selection has multiple candidate analyses in the GCC dump."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+        "revision": "sha256:213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+        "observation": "Prior two-worker entry16 trial reports scalarization at stride176 N24/N32/N48 and lower raw target cycles at N32/N48, while direct-store controls remain scalar and near parity.",
+        "uncertainty": "rdcycle scale passed but semantics remain uncertified; target corpus is a tiny hot-cache microbenchmark."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json",
+        "revision": "sha256:77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4",
+        "observation": "Across two workers, request2 scalarization wins at N8/N16 but loses against vector parent at N32, showing a trip-count boundary.",
+        "uncertainty": "Request2 changes recurring body cost, not entry cost; measurements remain exploratory and do not imply entry16 performance."
+      }
+    ],
+    "falsification_conditions": [
+      "The branch changes final code generation for the N32 controls or for indexed memory.",
+      "It fails to scalarize the N8 and N16 direct-strided loops under the pinned compiler controls.",
+      "Validated target measurements do not retain the short-trip advantage, or held-out direct-strided cases show material regressions."
+    ],
+    "known_limits": [
+      "The request-cost target results use hot-cache microkernels; rdcycle semantics remain uncertified [2].",
+      "The entry16 result at stride 176 favored scalarization at N32 and N48, so trip count alone does not explain every direct-strided case [1].",
+      "Trip counts from 17 through 31 and application-level effects remain unresolved. No runtime active VL is inferred from compile-time lane estimates."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Add a reachable, known-trip branch to direct-strided vectorizer costing. For a proven trip count of at most 16, use the already tested request-cost value 2; otherwise retain the parent value 1. Keep entry and issue costs fixed. This changes which cost representation the consumer uses; it is a single bounded candidate, not a coefficient sweep.",
+    "scope": [
+      "Pinned Saturn GCC target and supported direct-strided vector load/store operations",
+      "Loops whose trip count is proven at compile time to be at most 16"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare against the parent model and the previously tested global request-cost value 2 using identical source, ISA flags, inputs, and target.",
+      "Check final linked code for N8, N16, and N32 one-load and two-load loops; retain direct-store and indexed-memory negative controls.",
+      "For target validation, reverse role order across boots, require scale and completion gates, and use the existing correctness oracle."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The tested N8 and N16 direct-strided loops become scalar; N32 loops retain parent vector code. Indexed and direct-store controls remain unchanged.",
+    "cost_records": [
+      "For eligible short-trip direct-strided records, the request contribution uses value 2 while entry and issue contributions remain fixed.",
+      "For other trip counts, direct-strided cost records match the parent value 1."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Reject the tested short-trip direct-strided vector loops without imposing the global request-cost change that also scalarized N32 [2]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new entry16 screen shows why a global entry charge is too broad: it scalarizes eight of nine held-out loops, including one-load N32 cases, without target timing for those cases [0]. The separate request-cost trial provides a repeatable but exploratory short-trip crossover [2]. A trip-bounded consumer change tests that crossover while leaving the conflicting stride-176 N32/N48 result as an explicit limit [1].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-generalization-local-20261205.json\", \"sha256\": \"e8f8b626bfb6f61c0ed0cccb0aa736f2a810e872956c548acc17feb0c99868cb\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json\", \"sha256\": \"213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json\", \"sha256\": \"77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry16-followup-evidence-20261204.json\", \"sha256\": \"cf757de61feb298a463b72192e9a5796f134359b27f8db4f0f41e9c6e079239a\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-entry16-generalization-evidence-20261205.json\", \"manifest_sha256\": \"0ddf8bd271b3862f9d8ea504f456ee5ff4691501f98bca3237a5cac4ca4d7925\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

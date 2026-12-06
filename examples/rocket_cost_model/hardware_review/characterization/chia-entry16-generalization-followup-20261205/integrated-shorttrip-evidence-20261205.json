@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-integrated-local-validation-20261205.json",
+      "sha256": "3b0ab5e993e9a02cbffb9e097cae9f4ad003414bc0345ee8c8581395a22a96ef",
+      "kind": "compiler-dump",
+      "observation": "Integrated optional request-cost branch was built. With default 0 its complete benchmark ELF matches the prior parent byte-for-byte; with override 2 it scalarizes exactly the six N8/N16 loops and keeps all three N32 loops vectorized, matching the predicted code-generation boundary. All five variants pass full-array QEMU checks at VLEN128/256. No hardware timing for this integrated candidate.",
+      "uncertainty": "This is one nine-kernel hot-cache family; it does not test unknown or 17..31 trips, other memory patterns, or target timing."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json",
+      "sha256": "77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4",
+      "kind": "hardware-result",
+      "observation": "The separate global request=2 candidate was faster in exploratory raw target-cycle samples at N8/N16 and slower at N32 on two boots; this motivated the cutoff hypothesis.",
+      "uncertainty": "Cycle-counter semantics remain uncertified and the family is small and hot-cache."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "s2102 store-request0 showed large repeatable worker1 target-cycle contrasts with 1x/2x/4x scaling, but a separate worker2 candidate run failed correctness at scale 100.",
+      "uncertainty": "Target cycle semantics remain unverified; do not generalize store-request0."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+      "sha256": "4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+      "kind": "gcc-source",
+      "observation": "At the inspected s2102 cost records, common scalar/vector request demand cancels in the profitability comparison; equality alone does not change the decision.",
+      "uncertainty": "Scope is tied to that loop and compiler source snapshot; no independent hardware interpretation."
+    }
+  ]
+}

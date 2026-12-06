@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t235217z-da9d4552",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T23:52:17.709415Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A known-trip-count gate that raises direct-strided request cost only for trips of 16 or fewer will select scalar code for the tested N8/N16 loops while retaining vector code for N32, and should improve target performance on that nine-kernel family.",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-integrated-local-validation-20261205.json",
+        "revision": "sha256:3b0ab5e993e9a02cbffb9e097cae9f4ad003414bc0345ee8c8581395a22a96ef",
+        "observation": "Integrated optional request-cost branch was built. With default 0 its complete benchmark ELF matches the prior parent byte-for-byte; with override 2 it scalarizes exactly the six N8/N16 loops and keeps all three N32 loops vectorized, matching the predicted code-generation boundary. All five variants pass full-array QEMU checks at VLEN128/256. No hardware timing for this integrated candidate.",
+        "uncertainty": "This is one nine-kernel hot-cache family; it does not test unknown or 17..31 trips, other memory patterns, or target timing."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json",
+        "revision": "sha256:77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4",
+        "observation": "The separate global request=2 candidate was faster in exploratory raw target-cycle samples at N8/N16 and slower at N32 on two boots; this motivated the cutoff hypothesis.",
+        "uncertainty": "Cycle-counter semantics remain uncertified and the family is small and hot-cache."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+        "revision": "sha256:febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+        "observation": "s2102 store-request0 showed large repeatable worker1 target-cycle contrasts with 1x/2x/4x scaling, but a separate worker2 candidate run failed correctness at scale 100.",
+        "uncertainty": "Target cycle semantics remain unverified; do not generalize store-request0."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+        "revision": "sha256:4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+        "observation": "At the inspected s2102 cost records, common scalar/vector request demand cancels in the profitability comparison; equality alone does not change the decision.",
+        "uncertainty": "Scope is tied to that loop and compiler source snapshot; no independent hardware interpretation."
+      }
+    ],
+    "falsification_conditions": [
+      "The gated build changes an N32 or indexed-memory vectorizer decision.",
+      "The gated build fails correctness on the tested kernels.",
+      "Paired target runs do not show an N8/N16 improvement while preserving N32 performance."
+    ],
+    "known_limits": [
+      "The integrated gate has local code-generation and QEMU validation, but no target timing; unknown trips and counts 17\u201331 remain untested.",
+      "The two-boot timing contrast comes from a separate global request-cost candidate on a small hot-cache family; counter semantics remain uncertified.",
+      "The s2102 store result includes a worker2 correctness failure and does not justify extending this gate to long-trip stores. Its common-demand accounting alone cannot change the inspected profitability decision."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Advance the integrated direct-strided short-trip gate as a bounded candidate: select request cost 2 for known trips of 16 or fewer and retain cost 1 otherwise. The trip-dependent selection changes the reachable cost consumer; this is not a global coefficient sweep.",
+    "scope": [
+      "Pinned GCC and Saturn target with scalable RVV semantics",
+      "Direct-strided vectorizer costing for known trips of 16 or fewer"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare the gated build with the byte-matching default-off parent, the global request-cost-2 build, and scalar code on identical inputs and target settings.",
+      "Check N8, N16, N32, an intermediate trip count, and an unknown trip count.",
+      "Keep indexed memory as a separate negative control."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The gated build uses scalar FP32 sequences for the six tested N8/N16 functions and retains the existing scalable vlse32.v/vfadd.vf/vsse32.v loops for the three N32 functions.",
+    "cost_records": [
+      "Known N8/N16 direct-strided request records use cost 2 per recorded request unit.",
+      "N32 and indexed-memory records retain their parent costs."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Scalarize the tested N8/N16 direct-strided loops; retain vectorization for N32."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "Local validation already shows the predicted six-versus-three code-generation boundary and correctness at VLEN128/256, with no integrated-candidate target timing [0]. A separate two-boot target contrast favors scalar code at N8/N16 and vector code at N32, subject to uncertified counter semantics [1]. The store correctness failure [2] and the s2102 profitability algebra [3] limit the proposal to the tested short-trip decision.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-integrated-local-validation-20261205.json\", \"sha256\": \"3b0ab5e993e9a02cbffb9e097cae9f4ad003414bc0345ee8c8581395a22a96ef\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json\", \"sha256\": \"77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json\", \"sha256\": \"febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json\", \"sha256\": \"4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-entry16-generalization-followup-20261205/integrated-shorttrip-evidence-20261205.json\", \"manifest_sha256\": \"fe297dda1e019901312063c8144fe0584caa4365880abd31ad7692497500d49f\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

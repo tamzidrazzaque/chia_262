@@ -44,6 +44,7 @@ MANIFEST_PATHS = {
     "memory-stride176-smoke-v1": HERE / "memory-stride176-smoke-v1.json",
     "direct-strided-boundary-v1": HERE / "direct-strided-boundary-v1.json",
     "direct-strided-generalization-v1": HERE / "direct-strided-generalization-v1.json",
+    "direct-strided-shorttrip-request-v1": HERE / "direct-strided-shorttrip-request-v1.json",
     "direct-strided-entry-v1": HERE / "direct-strided-entry-v1.json",
     "direct-strided-entry-holdout-v1": HERE / "direct-strided-entry-holdout-v1.json",
     "direct-strided-entry16-eval-v1": HERE / "direct-strided-entry16-eval-v1.json",
@@ -108,6 +109,7 @@ REDUCTION_COLUMNS = ("kernel", "trial", "repetitions", "raw_cycles", "control_cy
 CSV_COLUMNS = REDUCTION_COLUMNS  # retained for callers of the v1 reduction contract
 S114_TAIL_SWEEP_WORKLOADS = {
     "s114-tail-sweep-v1", "s114-tail-sweep-v2", "s114-tail-sweep-v3"}
+SHORTTRIP_DIRECT_STRIDED_WORKLOADS = {"direct-strided-shorttrip-request-v1"}
 
 
 def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:
@@ -355,6 +357,21 @@ def verify_bundle(bundle: Path) -> dict:
             _reject_symlink_components(source)
             if not source.is_file() or sha256(source) != manifest["source"][field]:
                 raise ValueError("direct-strided holdout source differs from fixed contract")
+    if manifest["workload_id"] in SHORTTRIP_DIRECT_STRIDED_WORKLOADS:
+        source_root = HERE.parents[3] / "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1"
+        for field, filename in (("bench_sha256", "bench.c"),
+                                ("kernels_sha256", "kernels.c")):
+            source = source_root / filename
+            _reject_symlink_components(source)
+            if not source.is_file() or sha256(source) != manifest["source"][field]:
+                raise ValueError("short-trip direct-strided source differs from fixed contract")
+        patch = HERE.parents[3] / manifest["source"]["candidate_patch_path"]
+        validation = HERE.parents[3] / manifest["source"]["local_validation_path"]
+        for path, field in ((patch, "candidate_patch_sha256"),
+                            (validation, "local_validation_sha256")):
+            _reject_symlink_components(path)
+            if not path.is_file() or sha256(path) != manifest["source"][field]:
+                raise ValueError("short-trip direct-strided evidence differs from fixed contract")
         if manifest["workload_id"] == "direct-strided-entry-v1":
             patch = HERE.parents[3] / "examples/rocket_cost_model/candidates/saturn-direct-strided-entry-v1/entry-cost.patch"
             _reject_symlink_components(patch)
@@ -2774,6 +2791,17 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             "roles": list(results),
             "timing_valid": False,
             "note": "One sample per role; cycle semantics and repeatability are not validated.",
+        }
+    if manifest["workload_id"] in SHORTTRIP_DIRECT_STRIDED_WORKLOADS:
+        if set(results) != set(manifest["variants"]):
+            raise ValueError("short-trip comparison is missing a fixed compiler role")
+        comparison_groups["direct-strided-shorttrip"] = {
+            "status": "correct-exploratory-cycles",
+            "roles": list(results),
+            "kernel_count": len(manifest["measurement"]["kernels"]),
+            "row_count": sum(record["row_count"] for record in results.values()),
+            "timing_valid": False,
+            "note": "Five within-boot trials; no target counter-scale gate and rdcycle semantics remain unverified.",
         }
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
         if len(results) != len(manifest["variants"]) or len({r["output_hash"] for r in results.values()}) != 1:

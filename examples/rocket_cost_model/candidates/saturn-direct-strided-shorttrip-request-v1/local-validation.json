@@ -1,0 +1,153 @@
+{
+  "schema": "saturn-shorttrip-request-v1-local-validation",
+  "status": "isolated compiler rebuilt; integrated local codegen and QEMU validation passed; no hardware run",
+  "patch_sha256": "5c19087cfcc3fc094dca76cc2b5ffd3cb2e803f04cb2cca66bdf8f7a7713e3f9",
+  "source": {
+    "compiler_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "params_opt_sha256": "b04fecffda6b6ec1f47c4d26f36b3778c4f8d8af70bca9a8aff2897343c4610d",
+    "riscv_vector_costs_sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
+    "tree_vect_stmts_sha256": "8b81b993abf6e86a8cab073ecbda119ea831cfb9e126925a722f4d46605ea9de",
+    "tree_vect_loop_sha256": "ae3a7cc9fbed23ae1adb39dc92409cd9b49d777cfc9a2964a1a59e40f1f7c86c",
+    "riscv_cc_sha256": "f1cebaa50a73088dc285036c053cfe9b339778bcce5a18db7366bcd7b74afa3f",
+    "source_identity_limit": "Hashes bind this preserved source snapshot; they do not independently prove the compiler binary was built from these exact bytes."
+  },
+  "patch_dry_run": {
+    "passed": true,
+    "files": [
+      "gcc/params.opt",
+      "gcc/config/riscv/riscv-vector-costs.cc"
+    ],
+    "details": "Applied in dry-run to a temporary copy of the exact preserved GCC source files; no source tree modified."
+  },
+  "proposal": {
+    "id": "saturn-proposal-20261205t231845z-0b6f835a",
+    "sha256": "ea64ea76ab074a454cf1518db0f5d220aae8752bb9a711c0b1bc4215ea312843",
+    "kind": "structural"
+  },
+  "existing_codegen_controls": {
+    "local_result_path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-local-screen.json",
+    "local_result_sha256": "1a52d232c0faa61ad41c49cea9893c0965ccf5b30eeb0d3a02df21b9abaccd35",
+    "parent_elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+    "request2_elf_sha256": "78fdfab2f3cbff0209b22ff081ea430cb4e20247e92153575376d626e7cfc9be",
+    "parent_vectorized": 9,
+    "request2_scalarized": 9,
+    "full_array_correct_vlen128_vlen256": true,
+    "inference": "If a conditional costs request2 only for compile-time-known N<=16, the existing separately compiled request2 and parent ELF implementations predict the per-kernel decisions. This does not validate a single integrated compiler build."
+  },
+  "existing_target_feedback": {
+    "summary_path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json",
+    "summary_sha256": "77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4",
+    "per_case": [
+      {
+        "case": "stride512-one-n16",
+        "trip_count": 16,
+        "request2_over_parent_raw_median_ratio_by_boot": [
+          0.37945337882126634,
+          0.378509200581966
+        ],
+        "decision_for_hypothesis": "request2",
+        "target_runs": 2,
+        "order_balanced_or_reversed": true
+      },
+      {
+        "case": "stride512-one-n32",
+        "trip_count": 32,
+        "request2_over_parent_raw_median_ratio_by_boot": [
+          1.1897059611161696,
+          1.1895785358539066
+        ],
+        "decision_for_hypothesis": "parent",
+        "target_runs": 2,
+        "order_balanced_or_reversed": true
+      },
+      {
+        "case": "stride512-one-n8",
+        "trip_count": 8,
+        "request2_over_parent_raw_median_ratio_by_boot": [
+          0.35516653235892426,
+          0.35293244246473643
+        ],
+        "decision_for_hypothesis": "request2",
+        "target_runs": 2,
+        "order_balanced_or_reversed": true
+      },
+      {
+        "case": "stride64-one-n16",
+        "trip_count": 16,
+        "request2_over_parent_raw_median_ratio_by_boot": [
+          0.3484000343315608,
+          0.3487831023464153
+        ],
+        "decision_for_hypothesis": "request2",
+        "target_runs": 2,
+        "order_balanced_or_reversed": true
+      },
+      {
+        "case": "stride64-one-n32",
+        "trip_count": 32,
+        "request2_over_parent_raw_median_ratio_by_boot": [
+          1.1744670518248908,
+          1.174025206544423
+        ],
+        "decision_for_hypothesis": "parent",
+        "target_runs": 2,
+        "order_balanced_or_reversed": true
+      },
+      {
+        "case": "stride64-one-n8",
+        "trip_count": 8,
+        "request2_over_parent_raw_median_ratio_by_boot": [
+          0.32729179149191134,
+          0.3283134771100575
+        ],
+        "decision_for_hypothesis": "request2",
+        "target_runs": 2,
+        "order_balanced_or_reversed": true
+      },
+      {
+        "case": "stride64-two-n16",
+        "trip_count": 16,
+        "request2_over_parent_raw_median_ratio_by_boot": [
+          0.40650070495416984,
+          0.4067317317664183
+        ],
+        "decision_for_hypothesis": "request2",
+        "target_runs": 2,
+        "order_balanced_or_reversed": true
+      },
+      {
+        "case": "stride64-two-n32",
+        "trip_count": 32,
+        "request2_over_parent_raw_median_ratio_by_boot": [
+          1.4369130417698142,
+          1.437524548982638
+        ],
+        "decision_for_hypothesis": "parent",
+        "target_runs": 2,
+        "order_balanced_or_reversed": true
+      },
+      {
+        "case": "stride64-two-n8",
+        "trip_count": 8,
+        "request2_over_parent_raw_median_ratio_by_boot": [
+          0.4087801367398345,
+          0.40955978985246494
+        ],
+        "decision_for_hypothesis": "request2",
+        "target_runs": 2,
+        "order_balanced_or_reversed": true
+      }
+    ],
+    "interpretation": "Two independent worker/boot samples. Request2 is faster in recorded raw cycles for N8/N16 and slower at N32; rdcycle semantics remain unverified and these are exploratory."
+  },
+  "controls_still_required": [
+    "unknown-trip and trip>16 remain parent",
+    "indexed memory and ordinary Rocket remain unchanged",
+    "fresh balanced target run for the integrated ELF pair if local gates pass"
+  ],
+  "hardware": "not run; current worker status needs fresh source-bound preflight before stage admission",
+  "compiler_build": "passed in isolated GCC build tree; build receipts in integrated-local-validation.json",
+  "codegen": "passed: parent/default-off ELF byte-identical; shorttrip override scalarizes N8/N16 and retains N32 vector code",
+  "qemu_correctness": "passed for scalar, stock, parent, request2 and shorttrip variants at VLEN128 and VLEN256",
+  "integrated_validation_path": "../../hardware_review/characterization/shorttrip-request-v1-integrated-local-validation-20261205.json"
+}

@@ -1,0 +1,41 @@
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1257,6 +1257,10 @@
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_request_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Cost multiplier per estimated Saturn direct-strided lane request, in GCC cost units.
+ 
++-param=riscv-saturn-short-trip-direct-strided-request-cost=
++Common Joined UInteger Var(param_riscv_saturn_short_trip_direct_strided_request_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Optional request-cost override for known short Saturn direct-strided loops (up to 16 iterations).
++
+ -param=riscv-saturn-direct-strided-entry-cost=
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_entry_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ One-time cost per direct-strided load or store in the vector-loop prologue, in GCC cost units.
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -1164,6 +1164,25 @@
+ 	}
+     }
+ 
++  /* Allow a separate estimated request cost for short, compile-time-bounded
++     Saturn direct-strided loops.  The request statement kinds are emitted only
++     for the direct-strided path; leave indexed, ordinary, unknown-trip, and
++     non-Saturn costs unchanged.  A zero override keeps the parent model.  */
++  if ((kind == vector_strided_request_load
++       || kind == vector_strided_request_store)
++      && loop
++      && ::riscv_use_native_gather_scatter_cost ()
++      && param_riscv_saturn_short_trip_direct_strided_request_cost > 0
++      && LOOP_VINFO_NITERS_KNOWN_P (loop)
++      && LOOP_VINFO_INT_NITERS (loop) <= 16)
++    {
++      unsigned int scalar_memory_cost
++        = (kind == vector_strided_request_load
++           ? costs->scalar_load_cost : costs->scalar_store_cost);
++      stmt_cost = (param_riscv_saturn_short_trip_direct_strided_request_cost
++                   * scalar_memory_cost);
++    }
++
+   switch (kind)
+     {
+     case scalar_to_vec:

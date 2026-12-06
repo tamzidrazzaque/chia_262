@@ -1,0 +1,306 @@
+{
+  "schema": "saturn-direct-strided-entry16-generalization-local-v1",
+  "status": "local-codegen-and-QEMU-correctness-only; no hardware timing",
+  "source": {
+    "bench_sha256": "c147f2a12ae4b5c4da5f42219112ff4fab698a43193ed815ed6a5ba07bdcf5af",
+    "kernels_sha256": "205727928897fe1d891a8dcd978c5d341c10eb4411756067147835f1b5d1f108",
+    "kernel_count": 9,
+    "cases": [
+      "stride64_one_n8",
+      "stride64_one_n16",
+      "stride64_one_n32",
+      "stride512_one_n8",
+      "stride512_one_n16",
+      "stride512_one_n32",
+      "stride64_two_n8",
+      "stride64_two_n16",
+      "stride64_two_n32"
+    ]
+  },
+  "target": {
+    "isa": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "semantic_flags_unchanged": true
+  },
+  "compiler": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a plus Saturn direct-strided cost patch",
+    "driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "linker_sha256": "04f180be0e3ca2a9f68689a84379fb1fd6e475ce49f53b045349c4cc9711e1e9",
+    "assembler_sha256": "b63515f7536c606e10a059a3698a4669b1d4e629396cc0725860bdfd21f18a97",
+    "objdump_sha256": "5e73c29f00343ca94f5f68e7e5617946545a2dc8d4bf1d62647babb315a0f73b",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "static_support_sha256": {
+      "crtbeginT.o": "3c306360e45cc6b132717b4f5b044720f237a63d1f979b0e6aeb1295598158e6",
+      "crtend.o": "b6f363c9c727341d209b013adc69257d8a4fd2ba80332a6c98c93f99a6705586",
+      "libgcc.a": "603adfe77214f9bb2dc6389555a7e10add565fa5f21d07fd0b5d8e0510666efc",
+      "libgcc_eh.a": "c49ff2f5e5ca80611af754914dce595e3cae1c91f031d3dfcfb4a866c786125e"
+    },
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d"
+    ],
+    "link_flags": [
+      "-march=rv64gcv_zvbb",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "kernel_flags": {
+      "parent": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=0"
+      ],
+      "entry16": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1",
+        "--param=riscv-saturn-direct-strided-entry-cost=16"
+      ]
+    },
+    "compiler_search_path_only_override": "A final -B path pointed xgcc to its matching build-tree cc1; support assembler/linker paths and compilation flags remained as stated."
+  },
+  "comparison": {
+    "only_cost_parameter_changed": "riscv-saturn-direct-strided-entry-cost",
+    "parent_value": 0,
+    "candidate_value": 16,
+    "issue_cost": 0,
+    "request_cost": 1,
+    "parent_elf_matches_previous_manifest": true,
+    "parent_elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+    "prior_parent_elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+    "candidate_elf_sha256": "a9ac2c081222e1846483f3bbeb4fd7922d436d7e2a9fa248c333f678d4a1c929",
+    "qemu_vlen128_and_256_all_cases_passed": true,
+    "parent_vectorized_kernels": 9,
+    "entry16_vectorized_kernels": 1,
+    "entry16_kept_vector_only": [
+      "stride64_two_n32"
+    ],
+    "entry16_scalarized": [
+      "stride64_one_n8",
+      "stride64_one_n16",
+      "stride64_one_n32",
+      "stride512_one_n8",
+      "stride512_one_n16",
+      "stride512_one_n32",
+      "stride64_two_n8",
+      "stride64_two_n16"
+    ]
+  },
+  "cost_trace_examples": {
+    "one_load_line25_entry16": {
+      "vector_inside": 18,
+      "vector_prologue": 34,
+      "scalar_iteration": 3,
+      "reported_profitability_threshold": 48,
+      "decision": "not vectorized for this candidate mode"
+    },
+    "two_load_line33_entry16": {
+      "vector_inside": 15,
+      "vector_prologue": 50,
+      "scalar_iteration": 5,
+      "reported_profitability_threshold": 44,
+      "dump_also_contains_other_mode_attempts": "The final ELF nevertheless retains a VLA vector loop; multiple vector-mode and versioned-loop analyses occur. Treat the final ELF as the actual decision and do not infer the selected path from one rejected-mode threshold."
+    },
+    "parent_final_codegen": "all nine loops vectorized; representative final model summary has prologue=2 and body=10 for one-load, prologue=2 and body=15 for two-load."
+  },
+  "interpretation": {
+    "finding": "entry=16 is not a general fix for the short-trip boundary: on this held-out stride/trip corpus it scalarizes all eight N8/N16 kernels, but it also scalarizes the one-load N32 kernels where the parent stays vector, while the two-load N32 kernel remains vectorized.",
+    "hardware_conclusion": "none; QEMU cycles discarded",
+    "caveats": [
+      "microbenchmark only, hot working set",
+      "no target timing in this run",
+      "target rdcycle semantics remain under audit",
+      "stock GCC role was not rebuilt or measured; this is parent versus entry16 only",
+      "GCC vect dump has multiple vector modes and versioning; codegen was classified from final linked function bodies"
+    ],
+    "next_discriminator": "A new fixed bundle with exact parent and entry16 ELFs, balanced role order, scale/completion gate, and existing full-array oracle would test the predicted regression of one-load N32 plus scalarization wins at short trips. Do not promote entry16 unless held-out cases and counter boundary validation support it."
+  },
+  "roles": {
+    "parent": {
+      "128": {
+        "exit_status": 0,
+        "correctness": true,
+        "result_sink": "84860",
+        "timing_evidence": false,
+        "stdout_sha256": "7a3dcbb8e4ba12469e304b31e58b505326f1575e2ecca92755330a10c8bf1399"
+      },
+      "256": {
+        "exit_status": 0,
+        "correctness": true,
+        "result_sink": "84860",
+        "timing_evidence": false,
+        "stdout_sha256": "0d87edf489e92442917917c35f6b6807458d33d864d0f1b7d4caaee2085e9cef"
+      },
+      "elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+      "kernel_object_sha256": "6d07a24167fdca3d97499ff9334b26ba22c49954164b10064662a80a683c00c6",
+      "vectorizer_log_sha256": "c9723095c9a5d63935fb2be7d683ebeeec4b33494657f657ac93d240811c0c1b",
+      "tree_vect_dump_sha256": "1dbdb0cbd08956e7766376ffe182669973ddaa0c70ed456748aeb38fcb4264a9",
+      "disassembly_sha256": "7c7b9909f6cb915c9a60208e29b6f08c0e06627ee14b06b04be0234a8d778581",
+      "codegen_by_kernel": {
+        "stride64_one_n8": {
+          "vectorized": true,
+          "rvv_mnemonic_counts": {
+            "vfadd.vf": 2,
+            "vlse32": 2,
+            "vsetvli": 1,
+            "vsse32": 2
+          }
+        },
+        "stride64_one_n16": {
+          "vectorized": true,
+          "rvv_mnemonic_counts": {
+            "vfadd.vf": 1,
+            "vlse32": 1,
+            "vsetvli": 1,
+            "vsse32": 1
+          }
+        },
+        "stride64_one_n32": {
+          "vectorized": true,
+          "rvv_mnemonic_counts": {
+            "vfadd.vf": 1,
+            "vlse32": 1,
+            "vsetvli": 1,
+            "vsse32": 1
+          }
+        },
+        "stride512_one_n8": {
+          "vectorized": true,
+          "rvv_mnemonic_counts": {
+            "vfadd.vf": 2,
+            "vlse32": 2,
+            "vsetvli": 1,
+            "vsse32": 2
+          }
+        },
+        "stride512_one_n16": {
+          "vectorized": true,
+          "rvv_mnemonic_counts": {
+            "vfadd.vf": 1,
+            "vlse32": 1,
+            "vsetvli": 1,
+            "vsse32": 1
+          }
+        },
+        "stride512_one_n32": {
+          "vectorized": true,
+          "rvv_mnemonic_counts": {
+            "vfadd.vf": 1,
+            "vlse32": 1,
+            "vsetvli": 1,
+            "vsse32": 1
+          }
+        },
+        "stride64_two_n8": {
+          "vectorized": true,
+          "rvv_mnemonic_counts": {
+            "vfadd.vf": 2,
+            "vfadd.vv": 2,
+            "vlse32": 4,
+            "vsetvli": 1,
+            "vsse32": 2
+          }
+        },
+        "stride64_two_n16": {
+          "vectorized": true,
+          "rvv_mnemonic_counts": {
+            "vfadd.vf": 1,
+            "vfadd.vv": 1,
+            "vlse32": 2,
+            "vsetvli": 1,
+            "vsse32": 1
+          }
+        },
+        "stride64_two_n32": {
+          "vectorized": true,
+          "rvv_mnemonic_counts": {
+            "vfadd.vf": 1,
+            "vfadd.vv": 1,
+            "vlse32": 2,
+            "vsetvli": 1,
+            "vsse32": 1
+          }
+        }
+      }
+    },
+    "entry16": {
+      "128": {
+        "exit_status": 0,
+        "correctness": true,
+        "result_sink": "84860",
+        "timing_evidence": false,
+        "stdout_sha256": "1840d2c05ab29b6afa93ec7a2c18a4156ce47a7cd0833c3207d50dc20ebc76f9"
+      },
+      "256": {
+        "exit_status": 0,
+        "correctness": true,
+        "result_sink": "84860",
+        "timing_evidence": false,
+        "stdout_sha256": "87417cfeef51cf79dc8dcd6412d9e8b29832e5ab9035bc311eeea65cac322067"
+      },
+      "elf_sha256": "a9ac2c081222e1846483f3bbeb4fd7922d436d7e2a9fa248c333f678d4a1c929",
+      "kernel_object_sha256": "4087fb2452a480a5a58ce39794e04af5cbb8179851e2549b661aa0fb57c0b4dd",
+      "vectorizer_log_sha256": "2ca34cce502f52619a4d635127ef2de1bf102aeeb5696103dbd79ba79f53a07b",
+      "tree_vect_dump_sha256": "e7100469862094891b90b0f9b1226c53cd28414cf5bce4853d02a206274540ab",
+      "disassembly_sha256": "1cf916380d514edb50bb44b210d9384bb412e52310e1ecc512b58015ea0ba91e",
+      "codegen_by_kernel": {
+        "stride64_one_n8": {
+          "vectorized": false,
+          "rvv_mnemonic_counts": {}
+        },
+        "stride64_one_n16": {
+          "vectorized": false,
+          "rvv_mnemonic_counts": {}
+        },
+        "stride64_one_n32": {
+          "vectorized": false,
+          "rvv_mnemonic_counts": {}
+        },
+        "stride512_one_n8": {
+          "vectorized": false,
+          "rvv_mnemonic_counts": {}
+        },
+        "stride512_one_n16": {
+          "vectorized": false,
+          "rvv_mnemonic_counts": {}
+        },
+        "stride512_one_n32": {
+          "vectorized": false,
+          "rvv_mnemonic_counts": {}
+        },
+        "stride64_two_n8": {
+          "vectorized": false,
+          "rvv_mnemonic_counts": {}
+        },
+        "stride64_two_n16": {
+          "vectorized": false,
+          "rvv_mnemonic_counts": {}
+        },
+        "stride64_two_n32": {
+          "vectorized": true,
+          "rvv_mnemonic_counts": {
+            "vfadd.vf": 1,
+            "vfadd.vv": 1,
+            "vlse32": 2,
+            "vsetvli": 1,
+            "vsse32": 1
+          }
+        }
+      }
+    }
+  },
+  "private_artifacts": {
+    "scratch_run_label": "direct-strided-entry16-generalization-local-20261205-r1/run3",
+    "raw_dumps_and_assembly_retained_on_scratch": true,
+    "scratch_runner_sha256": "976851e8741dda7f63882c16b3ce242f67e3c8a7cbdbe1646880e2ecfee1ca77"
+  }
+}

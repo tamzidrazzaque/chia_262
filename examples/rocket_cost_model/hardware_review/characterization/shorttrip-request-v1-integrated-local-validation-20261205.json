@@ -1,0 +1,165 @@
+{
+  "schema": "saturn-shorttrip-request-v1-integrated-local-validation",
+  "date": "2026-12-05",
+  "status": "built; local codegen and QEMU correctness passed; target execution not yet admitted",
+  "proposal": {
+    "id": "saturn-proposal-20261205t231845z-0b6f835a",
+    "sha256": "ea64ea76ab074a454cf1518db0f5d220aae8752bb9a711c0b1bc4215ea312843"
+  },
+  "patch": {
+    "sha256": "5c19087cfcc3fc094dca76cc2b5ffd3cb2e803f04cb2cca66bdf8f7a7713e3f9",
+    "base_params_opt_sha256": "b04fecffda6b6ec1f47c4d26f36b3778c4f8d8af70bca9a8aff2897343c4610d",
+    "base_riscv_vector_costs_sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
+    "patched_params_opt_sha256": "d78fa5535e8a9d4832c4f1afb286a6cd3bbfbbd39302d16f29393b6940d54d7b",
+    "patched_riscv_vector_costs_sha256": "c99ebc9e146a8de03f7b3f970c2c961f7b85c9bb8d956c42fdf9d5d3f2e875c8"
+  },
+  "compiler": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "gcc_version": "15.1.0",
+    "pkgversion": "g1b306039a-saturn-divrem-clean",
+    "configure_matches_parent": "yes; same ABI/arch/sysroot/configure options as preserved GCC build",
+    "xgcc_sha256": "5bf08969f7130d094c1d964b74b16cb89950edeb17713f683f7aa67f9ffe6b7a",
+    "cc1_sha256": "dc94fe81afeb4a634099c77300ddf231c8047f89d29fc9d9df475a1100775035",
+    "driver_wrapper_sha256": "d3c4ad7a698c173f99b11a4d2fabe588f64734809fb0f30e6793473e6b49c9b0",
+    "build_output_private": "/scratch/trazzaque/Corey/saturn-shorttrip-request-v1-build-20261205/build-top",
+    "compiler_source_scope": "Only the two patch files were altered in the isolated GCC source copy for this candidate; base-file hashes match proposal preimages. No preserved source/build was modified.",
+    "identity_limit": "The matching old parent ELF provides a byte-level default-off output check; this does not independently prove every compiler source file in the scratch source copy came from the named upstream revision."
+  },
+  "inputs": {
+    "bench_c_sha256": "c147f2a12ae4b5c4da5f42219112ff4fab698a43193ed815ed6a5ba07bdcf5af",
+    "kernels_c_sha256": "205727928897fe1d891a8dcd978c5d341c10eb4411756067147835f1b5d1f108",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "qemu": "qemu-riscv64-static 8.2.2 extraction; correctness only"
+  },
+  "roles": {
+    "parent": {
+      "elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+      "kernel_object_sha256": "6d07a24167fdca3d97499ff9334b26ba22c49954164b10064662a80a683c00c6",
+      "vectorizer_log_sha256": "c9723095c9a5d63935fb2be7d683ebeeec4b33494657f657ac93d240811c0c1b",
+      "disassembly_sha256": "f700c6c32a1ca0eae916a56e6b75792546ded2f1844ced86e368f8813f2f2e7b",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "vectorized_loop_count": 9,
+      "decision_by_kernel": {
+        "N8/N16/N32 (all 9 kernels)": "vector"
+      }
+    },
+    "request2": {
+      "elf_sha256": "78fdfab2f3cbff0209b22ff081ea430cb4e20247e92153575376d626e7cfc9be",
+      "kernel_object_sha256": "f22f90109e0b60d036f0e02f5adf7d15c80a9d4028bb50a69bd00f784452c52a",
+      "vectorizer_log_sha256": "89b8e7d2127c520ceabf3179c93ec67b445b5408efe66b6b33eec7a41e10a7bf",
+      "disassembly_sha256": "63cc593720dfdbff1f794260453a22073d1fb761ed91d0c5be80500f4a0e6e42",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "vectorized_loop_count": 0,
+      "decision_by_kernel": {
+        "N8/N16/N32 (all 9 kernels)": "scalar"
+      }
+    },
+    "scalar": {
+      "elf_sha256": "596498c93ef04556ef202866598c7424c26ab887766b39eaccd808df78c218b9",
+      "kernel_object_sha256": "685a69cf474accca07c004ac7507c5c2bb19ff58879277b9d595bec6b2c49060",
+      "vectorizer_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "disassembly_sha256": "c38e0030e824ebfe6dda0f9fe6d0ba6bea52793e73834bc9e8ac356a44c98eb8",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "vectorized_loop_count": 0,
+      "decision_by_kernel": {
+        "N8/N16/N32 (all 9 kernels)": "scalar"
+      }
+    },
+    "shorttrip": {
+      "elf_sha256": "8e846c8ba1c0316ee655ee8566be488f78dda223bef042ca441b4ee39581e2b2",
+      "kernel_object_sha256": "388f632a07fbbc48160d09df4445bcd056fb51250b568d3aba785a96b627e3e6",
+      "vectorizer_log_sha256": "23fa8dd3a7c810cef9c5b8257303df8cb03f344505d6328f1272078f43439244",
+      "disassembly_sha256": "f0ee9f852f2f4769f87d8db841b54ebd52cf939cdc11b033dda283b3914a2d63",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "vectorized_loop_count": 3,
+      "decision_by_kernel": {
+        "N8 (3 kernels)": "scalar",
+        "N16 (3 kernels)": "scalar",
+        "N32 (3 kernels)": "vector e32,m1 scalable; vlse32.v/vfadd.vf/vsse32.v"
+      }
+    },
+    "stock": {
+      "elf_sha256": "defb4f8f7ed3291b26ef4864a208b7881f3f3a18f6d126fc79de664c852e59df",
+      "kernel_object_sha256": "9eefc5745f5bd28ea1cfff02aa2ccfdb8fb27867da041a443f7ef2426bb95f62",
+      "vectorizer_log_sha256": "c9723095c9a5d63935fb2be7d683ebeeec4b33494657f657ac93d240811c0c1b",
+      "disassembly_sha256": "a1bf2c3cee92761b08fc5e074904739b0862924b988b21848081aa93b5eae300",
+      "qemu_correct_vlen128": true,
+      "qemu_correct_vlen256": true,
+      "vectorized_loop_count": 9,
+      "decision_by_kernel": {
+        "N8/N16/N32 (all 9 kernels)": "vector"
+      }
+    }
+  },
+  "decision_result": {
+    "parent_elf_byte_identical_to_existing_parent": true,
+    "parent_elf_sha256": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+    "shorttrip_override": 2,
+    "shorttrip_elf_sha256": "8e846c8ba1c0316ee655ee8566be488f78dda223bef042ca441b4ee39581e2b2",
+    "exact_decisions": "all six N8/N16 kernels scalar, all three N32 kernels vector; this matches the model prediction on this corpus",
+    "scalar_opcodes": "N8/N16 final functions use scalar flw/fadd.s/fsw sequences; N32 retained vector loops use VLA e32,m1 vlse32.v, vfadd.vf, vsse32.v",
+    "global_request2_control": "all nine loops scalar, consistent with prior separate request2 ELF"
+  },
+  "correctness": {
+    "variants": [
+      "parent",
+      "request2",
+      "scalar",
+      "shorttrip",
+      "stock"
+    ],
+    "vlen_bits": [
+      128,
+      256
+    ],
+    "all_nine_full_array_oracles_passed": true,
+    "qemu_cycles_are_performance_data": false
+  },
+  "not_yet_validated": [
+    "unknown-trip behavior",
+    "trip counts >32",
+    "trip counts 17\u201331",
+    "indexed-memory negative control under the patched compiler",
+    "ordinary Rocket tune behavior under the patched compiler",
+    "hardware cycles and rdcycle semantics",
+    "application-level impact"
+  ],
+  "interpretation": "This proves the isolated patch builds and implements the intended code-generation boundary on the existing nine-kernel corpus, and default parameter 0 reproduces the prior parent ELF exactly. It does not validate target performance. The <=16 cutoff remains a small-family heuristic; N=24/stride-176 behavior is not predicted by this result.",
+  "gcc_cost_trace_summary": {
+    "one_load_n8_n16": {
+      "candidate_vector_inside_cost": 34,
+      "candidate_scalar_iteration_cost": 3,
+      "estimated_vf_attempts": [
+        8,
+        4
+      ],
+      "rejection": "34/3 >= 8; secondary 18/3 >= 4",
+      "note": "Vectorizer dump contains retries with different scalable modes; final scalar ELF is authoritative."
+    },
+    "two_load_n8_n16": {
+      "candidate_vector_inside_cost": 51,
+      "candidate_scalar_iteration_cost": 5,
+      "estimated_vf_attempts": [
+        8,
+        4
+      ],
+      "rejection": "51/5 >= 8; secondary 27/5 >= 4",
+      "note": "All three two-load short-trip loops produce scalar final code."
+    },
+    "n32_all_three": {
+      "request_override_applies": false,
+      "parent_estimated_vf": 8,
+      "one_load_parent_inside_cost": 18,
+      "one_load_scalar_iteration_cost": 3,
+      "two_load_parent_inside_cost": 27,
+      "two_load_scalar_iteration_cost": 5,
+      "decision": "vector",
+      "note": "N32 is outside the override and retains the parent request=1 path; assembly uses scalable e32,m1 direct-strided loads/stores."
+    },
+    "interpretation": "The <=16 predicate selects the same request-cost surcharge whose global request=2 local screen crossed the short-trip profitability threshold. These trace values are GCC cost units and must not be read as target cycles."
+  }
+}

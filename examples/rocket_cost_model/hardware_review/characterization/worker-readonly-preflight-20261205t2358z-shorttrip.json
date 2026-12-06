@@ -1,0 +1,47 @@
+{
+  "schema": "saturn-worker-readonly-preflight-snapshot-v1",
+  "collected_at_utc": "2026-12-05T23:58:34Z",
+  "scope": "Fresh source-bound formal preflight using an isolated temporary copy of the exact checked-in verifier modules. Read-only; no reservation, source, image, or task mutation.",
+  "receipt_validity_seconds": 300,
+  "dispatch_authorization": false,
+  "verifier": {
+    "platform_py_sha256": "1ae3584626b4e7e1923b43c5d3f9710a1bb247e13fe6afded7d391b5d3c667b1",
+    "bundle_py_sha256": "c3da9abdf5948f3d791da86d9676e4ccea827131c877a8646469358b9c9328f2",
+    "source_status_py_sha256": "bf9c283dcb60f26fd8a25ce066e5139ad3473dc8e7e227b654d74df16afc5537",
+    "spec_allowlist_sha256": "f38f73a79ea6ce7027cc4444ede6a9c835f7b7122047598f1e1cbedc53619759",
+    "application_allowlist_sha256": "11f4fa990505a1eb375b89a3d2428aca9916d7595c8b596c0bc4b7333bea334a",
+    "acceptance_record_sha256": "4da1edcc654b58822e470a2b952ff0e0c35b8923dcbacf3d00feac0c7f960f3a",
+    "hardware_gate_sha256": "e5ea00069faa5602aab13d82cd55d5e071c5e5b5e8b3cb0dbb156670b10a693a"
+  },
+  "workers": [
+    {
+      "label": "worker1",
+      "checked_at_utc": "2026-12-05T23:58:34Z",
+      "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+      "worker_id": "i-06397d31ea48ce801",
+      "idle": true,
+      "reservation_held_after_check": false,
+      "accepted_agfi": "agfi-012e92467d7d2149a",
+      "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+      "sdk_revision": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+      "free_bytes": 44171001856
+    },
+    {
+      "label": "worker2",
+      "checked_at_utc": "2026-12-05T23:58:36Z",
+      "platform_lock_sha256": "cf02c794741cae1d77cfcecc3b5724f4f040023de248e31309591292b0361ad0",
+      "worker_id": "i-004583aa06559da95",
+      "idle": true,
+      "reservation_held_after_check": false,
+      "accepted_agfi": "agfi-012e92467d7d2149a",
+      "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+      "sdk_revision": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+      "free_bytes": 12900892672
+    }
+  ],
+  "limitations": [
+    "These receipts expired five minutes after collection and are not valid dispatch admission after expiry.",
+    "Manager process absence alone is not worker state; worker idle claims above come from the formal read-only preflight.",
+    "Worker2 free space is materially lower; avoid broad duplicate staging/sync operations without confirming their space requirement."
+  ]
+}

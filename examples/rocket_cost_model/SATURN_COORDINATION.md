@@ -1,3 +1,108 @@
+## Current checkpoint: short-trip candidate contract staged for worker1 (2026-12-06 00:20 UTC)
+
+- Resumed the isolated GCC short-trip request candidate from the prior
+  checkpoint. The five-role local build and QEMU validation are preserved;
+  no compiler rebuild was repeated. The candidate scalarizes N=8/16 cases and
+  retains the parent vector code at N=32, while global request=2 scalarizes all
+  nine cases. This is the expected compiler boundary, not a target result.
+- Added a fixed, fail-closed generic-C manifest for the exact scalar, stock,
+  Saturn-parent, global-request2, and conditional-shorttrip ELFs. It also binds
+  the C source files, proposal patch, and local validation record. The fixed
+  bundle is at
+  `/scratch/trazzaque/Corey/saturn-shorttrip-request-v1-build-20261205/pilot-bundle-v1/`
+  with manifest SHA-256
+  `05674ce64da5745e9ffac41482b71a94cc08b432c259afa416897a4073fb5308`.
+  Existing bundle verification passes. Generic-C lane tests pass (105 tests).
+- The contract requires 45 rows per role (nine kernels, five trials),
+  alternating measured-kernel/control order, and the complete correctness
+  prefix. It deliberately has no counter-scale gate and sets
+  `timing_valid_for_final_claim=false`; any eventual target values are
+  exploratory only. The unresolved `rdcycle` semantics and scale gate must
+  remain explicit. Parent and stock are different ELFs in this build and both
+  are retained; no aliasing or duplicate-role assumption is made.
+- A current formal preflight at 00:18:55 UTC passed worker1 with no reservation,
+  the accepted AGFI/driver/SDK, and 44.19 GB free. Using the exact fixed bundle
+  and isolated checked-in adapter, created a stage-only plan
+  `saturn-generic-c-f5ee7cda73d0fb30b396e973` (image ID
+  `f5ee7cda…05fa4fa2`; plan SHA-256
+  `c9a48ebe…a0af6d369a`). `verify_stage` passed and the plan binds the pinned
+  FireSim source root plus accepted bootbinary SHA
+  `dbdf30ca…39673eb8`. The descriptor has not been installed; no image was
+  constructed and no task was dispatched. The stage-plan and preflight summary
+  is in
+  [`shorttrip-request-stage-plan-20261206.json`](hardware_review/characterization/shorttrip-request-stage-plan-20261206.json).
+- Worker2 was also formally idle at 00:15:30 UTC with 12.93 GB free, but is
+  not staged. Avoid broad duplicate transfer there until worker1's workload
+  result establishes the bundle completes. The manager checkout is still stale
+  and dirty `8052453`; no manager repo or FireSim source files were changed.
+  Both formal receipts expire 300 seconds after their own checks and must be
+  refreshed before any task operation.
+- The isolated CHIA proposer agent again could not execute because its
+  code-mode host is unavailable. Other completed review agents report the
+  same execution-host limitation; their supplied evidence has been preserved,
+  but there are no fresh independent reviews. Continue coordinator-side work
+  and retry delegation only after a bounded host-availability check.
+- Next: inspect the exact guarded FireMarshal action graph and no-op host-init
+  hashes for the prepared worker1 stage. Construct/dispatch only if the
+  existing generic-C path requires no base/trigger/compiler/driver/FPGA rebuild
+  and fresh formal preflight remains valid. A timing comparison must include
+  candidate, parent, stock, request2, and scalar role rows as contracted,
+  retain all failures, and be reported exploratory. Continue CHIA with the
+  two-boot request evidence and local candidate codegen; do not claim the
+  follow-up’s unsupported `improve` prediction. Broader CHIA shared-demand
+  remains deferred until a decision-changing, non-double-counted residual is
+  shown.
+
+---
+
+## Current checkpoint: CHIA short-trip request candidate built and locally validated (2026-12-05 23:46 UTC)
+
+- CHIA proposed a narrow direct-strided request-cost override: use request=2
+  only when GCC proves a loop trip count <=16; retain parent request=1 for
+  longer/unknown trips. The isolated patch is in
+  [`saturn-direct-strided-shorttrip-request-v1`](candidates/saturn-direct-strided-shorttrip-request-v1/README.md).
+- The GCC 15.1 patch built in a separate scratch source/build tree. With the
+  parameter defaulted to zero, the complete nine-kernel ELF is byte-identical
+  to the previously recorded parent (`5df5adfd…b5bf37db2b`). With the override
+  set to 2, all six N8/N16 loops become scalar and all three N32 loops remain
+  vectorized. Generated N32 code uses scalable e32,m1 `vlse32.v`, `vfadd.vf`,
+  and `vsse32.v`; N8/N16 uses scalar FP loads/adds/stores. Scalar, stock,
+  parent, global request2, and conditional variants all pass full-array QEMU
+  correctness at VLEN128 and VLEN256. The conditional ELF is
+  `8e846c8ba1c0316ee655ee8566be488f78dda223bef042ca441b4ee39581e2b2`.
+- Full machine-readable build/codegen/correctness provenance is
+  [`shorttrip-request-v1-integrated-local-validation-20261205.json`](hardware_review/characterization/shorttrip-request-v1-integrated-local-validation-20261205.json).
+  Raw compiler dumps and ELFs remain on scratch under
+  `/scratch/trazzaque/Corey/saturn-shorttrip-request-v1-build-20261205/`.
+  Source preimage hashes match the reviewed patch; source-tree provenance is
+  not independently re-established beyond the isolated source snapshot and
+  the exact default-off ELF match.
+- CHIA's post-build call repeated the same <=16 proposal and labeled target
+  performance “improve” despite no timing of the integrated ELF. That
+  performance direction is unsupported and rejected in the bounded review:
+  [`postbuild-review.md`](hardware_review/characterization/chia-entry16-generalization-followup-20261205/postbuild-review.md).
+  The work is an implementation/codegen feedback milestone, not a measured
+  improvement. Next is matched target evaluation with fresh formal admission,
+  existing correctness and scale/completion gates, plus held-out trip-count
+  controls before broadening the rule.
+- s2102 remains exploratory and not correctness-reproducible across every
+  observed run: two opposite-order worker1 boots pass full-array correctness
+  and the scale gate, while the exact candidate fails its final scalar oracle
+  in one worker2 run. The scale gate passes but target `rdcycle` semantics
+  remain unverified (`timing_valid=false`). Do not present the 5.1x counter
+  contrast as certified performance. Preserve the worker2 failure separately.
+- A manager SSH connection succeeded at 23:46 UTC using the configured
+  `saturn-manager.pem`. The old 22:58 worker preflight receipts are expired.
+  No FireSim/FireMarshal process was visible on the manager, but that is not a
+  worker-state receipt. The manager's research checkout is stale and dirty;
+  no manager files or workers were changed. Obtain fresh formal preflight from
+  the reviewed current verifier before staging or dispatching anything. No
+  target task is active from this checkpoint.
+- Home has 8.0 GB free; scratch has about 80 GB free (97% used). Keep new builds
+  and raw evidence on scratch. No cleanup was performed.
+
+---
+
 ### Checkpoint: s2102 target scale-gate bundle locally validated (2026-12-05 19:05 UTC)
 
 - The parent/store-request0 comparison now has two correctness-passing target

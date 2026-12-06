@@ -1,0 +1,58 @@
+{
+  "schema": "saturn-gcc-structural-patch-v1",
+  "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "model_id": "saturn-direct-strided-shorttrip-request-v1",
+  "model_version": 1,
+  "parent_model": "saturn-memory-cost-profile-v1",
+  "target_tune": "saturn-refv256d128",
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7"
+  },
+  "provenance": {
+    "origin": "CHIA proposal saturn-proposal-20261205t231845z-0b6f835a",
+    "proposal_sha256": "ea64ea76ab074a454cf1518db0f5d220aae8752bb9a711c0b1bc4215ea312843",
+    "classification": "structural: selects a distinct request-cost value using a compile-time-known loop-trip predicate"
+  },
+  "hypothesis": {
+    "claim": "For known scalar trip counts at most 16, using a higher per-estimated-lane direct-strided request cost may prevent unprofitable short-trip vectorization while leaving N=32 decisions at the parent setting.",
+    "known_trip_cutoff": 16,
+    "parent_request_cost": 1,
+    "short_trip_request_cost": 2,
+    "hardware_basis": "The existing two-boot request=2 experiment was faster in recorded target counters at N=8/16 and slower at N=32; raw target counter semantics are not certified.",
+    "prediction": "On the existing nine-kernel corpus, the optional override should select request=2 outcomes at N=8/16 and parent request=1 outcomes at N=32. Unknown-trip loops, indexed memory, ordinary memory, and Rocket must be unchanged.",
+    "limitations": [
+      "No target timing exists for the integrated conditional implementation.",
+      "The <=16 cutoff is supported by a small hot-cache direct-strided family; trip counts 17-31 and stride-176 behavior remain unresolved.",
+      "The isolated compiler source snapshot is patch-preimage-bound for edited files; whole source-tree provenance is not independently re-established in this validation."
+    ]
+  },
+  "patch": {
+    "path": "shorttrip-request-v1.patch",
+    "sha256": "5c19087cfcc3fc094dca76cc2b5ffd3cb2e803f04cb2cca66bdf8f7a7713e3f9",
+    "base_files": {
+      "gcc/params.opt": "b04fecffda6b6ec1f47c4d26f36b3778c4f8d8af70bca9a8aff2897343c4610d",
+      "gcc/config/riscv/riscv-vector-costs.cc": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f"
+    }
+  },
+  "validation_status": {
+    "source_scope_audit": "passed",
+    "patch_dry_run": "passed",
+    "compiler_build": "passed isolated build",
+    "codegen": "passed on nine named direct-strided kernels; default-off is byte-identical to parent",
+    "qemu_correctness": "passed all five variants at VLEN128/256",
+    "hardware": "not run; candidate still requires fixed bundle/admission and target measurement"
+  },
+  "controls": [
+    "default override 0 must reproduce parent output and decisions",
+    "request1 parent at all counts",
+    "global request2 candidate at all counts",
+    "trip-dependent request2 only for proven trip counts <=16",
+    "unknown-trip direct-strided loop",
+    "indexed-memory negative control",
+    "ordinary Rocket tune negative control"
+  ]
+}

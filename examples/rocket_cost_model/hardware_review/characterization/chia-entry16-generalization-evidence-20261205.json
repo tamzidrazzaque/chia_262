@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-generalization-local-20261205.json",
+      "sha256": "e8f8b626bfb6f61c0ed0cccb0aa736f2a810e872956c548acc17feb0c99868cb",
+      "kind": "compiler-dump",
+      "observation": "On a new nine-kernel stride/trip corpus, entry16 passed QEMU VLEN128/256 but changed final code from vector in all nine parent loops to scalar in eight cases, preserving only stride64_two_n32 vectorization.",
+      "uncertainty": "No target cycles were collected; final vector-mode selection has multiple candidate analyses in the GCC dump."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+      "sha256": "213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+      "kind": "hardware-result",
+      "observation": "Prior two-worker entry16 trial reports scalarization at stride176 N24/N32/N48 and lower raw target cycles at N32/N48, while direct-store controls remain scalar and near parity.",
+      "uncertainty": "rdcycle scale passed but semantics remain uncertified; target corpus is a tiny hot-cache microbenchmark."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json",
+      "sha256": "77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4",
+      "kind": "hardware-result",
+      "observation": "Across two workers, request2 scalarization wins at N8/N16 but loses against vector parent at N32, showing a trip-count boundary.",
+      "uncertainty": "Request2 changes recurring body cost, not entry cost; measurements remain exploratory and do not imply entry16 performance."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry16-followup-evidence-20261204.json",
+      "sha256": "cf757de61feb298a463b72192e9a5796f134359b27f8db4f0f41e9c6e079239a",
+      "kind": "prior-proposal",
+      "observation": "The earlier CHIA numeric entry16 proposal was evaluated against stride176 and direct-store controls and explicitly left generalization open.",
+      "uncertainty": "New codegen screen is not target performance and does not establish a globally useful coefficient."
+    }
+  ]
+}

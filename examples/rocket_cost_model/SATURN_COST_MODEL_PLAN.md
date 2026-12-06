@@ -1622,3 +1622,60 @@ store controls. Treat any follow-up as reversed-order/reproducibility work,
 not as another independent coefficient discovery. See the machine-readable
 two-boot summary in `hardware_review/characterization/` and the existing
 `direct-strided-entry16-two-worker-results-20261204.json`.
+
+### Integrated short-trip request implementation checkpoint (2026-12-05)
+
+CHIA's bounded direct-strided short-trip request proposal was implemented and
+built in an isolated GCC 15.1 source/build directory. The new override defaults
+to zero; under default flags its complete nine-kernel benchmark ELF matches the
+saved parent ELF byte-for-byte. Setting the override to two changes the final
+codegen decisions to scalar for all six N=8/16 kernels and leaves all three
+N=32 loops vectorized. This matches the proposal's predicted boundary. Scalar,
+stock, parent, global request=2, and conditional variants passed full-array
+QEMU correctness at VLEN128 and VLEN256. QEMU timing is not used.
+
+The integrated conditional ELF has not been measured on target. CHIA's
+post-build follow-up repeated the <=16 gate and labeled performance as
+improving without target data; the review rejects that performance prediction
+as unsupported. Treat this as validated implementation reach/codegen and
+correctness, not a speedup. The `<=16` classifier remains a small-family
+hypothesis. Trip counts 17–31, unknown trips, indexed memory and ordinary Rocket
+controls still need local screening. Stride-176 N24/32/48 is distinct evidence
+and does not support a universal trip-only threshold.
+
+The s2102 request-zero scale-gated pair remains exploratory. Two worker-1 boots
+in opposite orders pass correctness and 1x/2x/4x scaling, but one worker-2
+candidate run fails its final scalar oracle. `rdcycle` semantic validation is
+still open and the results remain marked `timing_valid=false`. Preserve both
+successful and failed evidence; do not call the 5.1x counter contrast a
+confirmed performance improvement. See the current
+[`coordination checkpoint`](SATURN_COORDINATION.md), the
+[`integrated candidate record`](candidates/saturn-direct-strided-shorttrip-request-v1/README.md), and the
+[`post-build CHIA review`](hardware_review/characterization/chia-entry16-generalization-followup-20261205/postbuild-review.md).
+
+The latest formal worker receipts dated 2026-12-05 22:58 UTC expired before
+this checkpoint. A manager SSH connection and manager-side process scan are
+not substitutes for worker preflight. No worker task was dispatched. Refresh
+source-bound per-worker admission before staging the matched conditional ELF
+pilot; keep accepted FPGA/driver/base artifacts unchanged. The manager's
+research checkout is stale/dirty, so use the reviewed isolated verifier path.
+### Fixed target contract for short-trip request candidate (2026-12-06)
+
+The integrated CHIA candidate now has a fixed generic-C workload contract at
+`microbench/generic_c_lane_v1/direct-strided-shorttrip-request-v1.json`. It
+binds five locally validated executables (scalar, stock, Saturn parent,
+global request=2, and conditional shorttrip), the nine exact trip-count / stride
+cases, source and proposal patch hashes, and the existing full-array output
+protocol. The private, bundle-verified payload is
+`/scratch/trazzaque/Corey/saturn-shorttrip-request-v1-build-20261205/pilot-bundle-v1/`
+(manifest SHA-256
+`05674ce64da5745e9ffac41482b71a94cc08b432c259afa416897a4073fb5308`).
+
+This contract preserves the existing five-trial cycle harness and alternating
+case/control order, but it does not add a 1x/2x/4x scale gate. It explicitly
+marks `rdcycle` semantics unverified and timing invalid for final claims. Thus
+the proposed target run, if admitted by the existing guarded path, is only an
+exploratory comparison to obtain feedback for this integrated compiler build.
+No target stage or execution has been created in this checkpoint. A new
+formal worker preflight is required because the last successful read-only
+receipts expired at 00:03 UTC on 2026-12-06.
