@@ -45,6 +45,7 @@ MANIFEST_PATHS = {
     "direct-strided-boundary-v1": HERE / "direct-strided-boundary-v1.json",
     "direct-strided-generalization-v1": HERE / "direct-strided-generalization-v1.json",
     "direct-strided-shorttrip-request-v1": HERE / "direct-strided-shorttrip-request-v1.json",
+    "direct-strided-request-n24-v1": HERE / "direct-strided-request-n24-v1.json",
     "direct-strided-entry-v1": HERE / "direct-strided-entry-v1.json",
     "direct-strided-entry-holdout-v1": HERE / "direct-strided-entry-holdout-v1.json",
     "direct-strided-entry16-eval-v1": HERE / "direct-strided-entry16-eval-v1.json",
@@ -97,6 +98,7 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     # This fixed microbenchmark bundle uses the same generic-C runner and
     # overlay-only image contract. Keep the exception exact and manifest-bound.
     "direct-strided-shorttrip-request-v1",
+    "direct-strided-request-n24-v1",
 })
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
@@ -116,6 +118,7 @@ CSV_COLUMNS = REDUCTION_COLUMNS  # retained for callers of the v1 reduction cont
 S114_TAIL_SWEEP_WORKLOADS = {
     "s114-tail-sweep-v1", "s114-tail-sweep-v2", "s114-tail-sweep-v3"}
 SHORTTRIP_DIRECT_STRIDED_WORKLOADS = {"direct-strided-shorttrip-request-v1"}
+N24_DIRECT_STRIDED_WORKLOADS = {"direct-strided-request-n24-v1"}
 
 
 def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:
@@ -378,12 +381,24 @@ def verify_bundle(bundle: Path) -> dict:
             _reject_symlink_components(path)
             if not path.is_file() or sha256(path) != manifest["source"][field]:
                 raise ValueError("short-trip direct-strided evidence differs from fixed contract")
-        if manifest["workload_id"] == "direct-strided-entry-v1":
-            patch = HERE.parents[3] / "examples/rocket_cost_model/candidates/saturn-direct-strided-entry-v1/entry-cost.patch"
-            _reject_symlink_components(patch)
-            if (not patch.is_file()
-                    or sha256(patch) != manifest["source"]["cost_patch_sha256"]):
-                raise ValueError("direct-strided entry patch differs from fixed contract")
+    if manifest["workload_id"] in N24_DIRECT_STRIDED_WORKLOADS:
+        source_root = HERE.parents[3] / "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_request_n24_v1"
+        for field, filename in (("bench_sha256", "bench.c"),
+                                ("kernels_sha256", "kernels.c")):
+            source = source_root / filename
+            _reject_symlink_components(source)
+            if not source.is_file() or sha256(source) != manifest["source"][field]:
+                raise ValueError("N=24 direct-strided source differs from fixed contract")
+        proposal = HERE.parents[3] / manifest["source"]["proposal_path"]
+        _reject_symlink_components(proposal)
+        if not proposal.is_file() or sha256(proposal) != manifest["source"]["proposal_sha256"]:
+            raise ValueError("N=24 CHIA proposal differs from fixed contract")
+    if manifest["workload_id"] == "direct-strided-entry-v1":
+        patch = HERE.parents[3] / "examples/rocket_cost_model/candidates/saturn-direct-strided-entry-v1/entry-cost.patch"
+        _reject_symlink_components(patch)
+        if (not patch.is_file()
+                or sha256(patch) != manifest["source"]["cost_patch_sha256"]):
+            raise ValueError("direct-strided entry patch differs from fixed contract")
     if manifest["workload_id"] in {
             "direct-strided-entry-holdout-v1", "direct-strided-entry16-eval-v1"}:
         source_dir = ("direct_strided_entry_holdout_v1"
@@ -583,6 +598,111 @@ def _expected_prefix(manifest: dict) -> tuple[str, ...]:
             ",".join(measurement.get("csv_columns", REDUCTION_COLUMNS)))
 
 
+def _validate_direct_strided_n24_stdout(text: str, manifest: dict) -> dict:
+    """Validate scale, full-array oracle and timing rows for the fixed N=24 batch."""
+    lines = text.splitlines()
+    measurement = manifest["measurement"]
+    scale = measurement["counter_scale"]
+    kernels = measurement["kernels"]
+    calls = scale["calls"]
+    scale_re = re.compile(
+        r"^N24_COUNTER_SCALE\|kernel=([a-z0-9-]+)\|calls=([0-9]+)"
+        r"\|cycles=([0-9]+)\|checksum=([0-9a-f]{16})$")
+    scale_rows = [line for line in lines if line.startswith("N24_COUNTER_SCALE|")]
+    expected_order = [(kernel, count) for kernel in kernels for count in calls]
+    parsed_scale = [scale_re.fullmatch(line) for line in scale_rows]
+    if len(parsed_scale) != len(expected_order) or any(row is None for row in parsed_scale):
+        raise ValueError("N=24 counter-scale records are missing or malformed")
+    scale_data = {}
+    for row, (kernel, count), checksum in zip(
+            parsed_scale, expected_order,
+            [value for name in kernels for value in scale["expected_checksums"][name]],
+            strict=True):
+        if (row.group(1) != kernel or int(row.group(2)) != count
+                or row.group(4) != checksum):
+            raise ValueError("N=24 scale cases, order or oracle checksums differ")
+        scale_data.setdefault(kernel, []).append(int(row.group(3)))
+    summaries = []
+    summary_re = re.compile(
+        r"^N24_COUNTER_SCALE_SUMMARY\|kernel=([a-z0-9-]+)"
+        r"\|ratio2=([0-9]+\.[0-9]{6})\|ratio4=([0-9]+\.[0-9]{6})"
+        r"\|status=(pass|fail)$")
+    summary_lines = [line for line in lines if line.startswith("N24_COUNTER_SCALE_SUMMARY|")]
+    for line, kernel in zip(summary_lines, kernels, strict=False):
+        parsed = summary_re.fullmatch(line)
+        if parsed is None or parsed.group(1) != kernel:
+            raise ValueError("N=24 scale summary is malformed or out of order")
+        c1, c2, c4 = scale_data[kernel]
+        ratio2, ratio4 = c2 / c1 if c1 else 0.0, c4 / c1 if c1 else 0.0
+        passes = (min(c1, c2, c4) > 0
+                  and scale["ratio2_min"] <= ratio2 <= scale["ratio2_max"]
+                  and scale["ratio4_min"] <= ratio4 <= scale["ratio4_max"])
+        if (abs(float(parsed.group(2)) - ratio2) > 1e-5
+                or abs(float(parsed.group(3)) - ratio4) > 1e-5
+                or (parsed.group(4) == "pass") != passes):
+            raise ValueError("N=24 scale summary disagrees with raw counter values")
+        summaries.append({"kernel": kernel, "ratio2": ratio2, "ratio4": ratio4,
+                          "status": "pass" if passes else "fail"})
+    if len(summary_lines) != len(kernels):
+        raise ValueError("N=24 scale summaries are missing")
+    gate_lines = [line for line in lines if line.startswith("N24_COUNTER_GATE|")]
+    scale_pass = all(record["status"] == "pass" for record in summaries)
+    expected_gate = ("N24_COUNTER_GATE|status=pass|timing=enabled" if scale_pass
+                     else "N24_COUNTER_GATE|status=fail|timing=not-run")
+    if gate_lines != [expected_gate]:
+        raise ValueError("N=24 timing gate disagrees with per-kernel scale results")
+    case_lines = [line for line in lines if line.startswith("DIRECT_STRIDED_N24|case=")]
+    expected_cases = [f"DIRECT_STRIDED_N24|case={kernel}|status=pass" for kernel in kernels]
+    final_lines = [line for line in lines if line.startswith("DIRECT_STRIDED_N24|result=")]
+    final_re = re.compile(
+        r"^DIRECT_STRIDED_N24\|result=complete\|failed_cases=0\|scale_failures=([0-4])$")
+    if case_lines != expected_cases or len(final_lines) != 1 or final_re.fullmatch(final_lines[0]) is None:
+        raise ValueError("N=24 full-array correctness markers are incomplete or failed")
+    reported_scale_failures = int(final_re.fullmatch(final_lines[0]).group(1))
+    if reported_scale_failures != sum(item["status"] != "pass" for item in summaries):
+        raise ValueError("N=24 final scale-failure count disagrees with scale rows")
+    fixed_non_csv = [line for line in lines if not line.startswith((
+        "N24_COUNTER_SCALE|", "N24_COUNTER_SCALE_SUMMARY|", "N24_COUNTER_GATE|"))]
+    header = [
+        "# direct-strided-request-n24-v1,calls=128,trials=5,ordered-fence=iorw",
+        ",".join(measurement["csv_columns"]),
+    ]
+    prefix = expected_cases + [final_lines[0]] + header
+    if len(fixed_non_csv) < len(prefix) or fixed_non_csv[:len(prefix)] != prefix:
+        raise ValueError("N=24 output header or correctness record differs from contract")
+    csv_lines = fixed_non_csv[len(prefix):]
+    if not scale_pass:
+        if csv_lines:
+            raise ValueError("N=24 failed counter gate must suppress all timing rows")
+        return {"status": "correctness-only-counter-scale-failed", "timing_valid": False,
+                "hardware_cycle_semantics_verified": False, "correctness_passed": True,
+                "counter_scale": summaries, "rows": [], "row_count": 0,
+                "output_lines": lines}
+    expected_rows = [(trial, kernel) for trial in range(measurement["trials_per_kernel"])
+                     for kernel in kernels]
+    if len(csv_lines) != len(expected_rows):
+        raise ValueError("N=24 CSV row count differs from the fixed contract")
+    reader = csv.DictReader([header[1], *csv_lines])
+    rows = list(reader)
+    if reader.fieldnames != measurement["csv_columns"]:
+        raise ValueError("N=24 CSV columns differ from the fixed contract")
+    for row, (trial, kernel) in zip(rows, expected_rows, strict=True):
+        raw, control, adjusted = (int(row[key]) for key in
+                                  ("raw_cycles", "control_cycles", "adjusted_cycles"))
+        repetitions = measurement["calls_per_sample"]
+        if (row["kernel"] != kernel or int(row["trial"]) != trial
+                or int(row["order"]) != trial % 2 or int(row["repetitions"]) != repetitions
+                or adjusted != raw - control
+                or abs(float(row["raw_cycles_per_call"]) - raw / repetitions) > 1e-6
+                or abs(float(row["control_cycles_per_call"]) - control / repetitions) > 1e-6
+                or abs(float(row["adjusted_cycles_per_call"]) - adjusted / repetitions) > 1e-6):
+            raise ValueError("N=24 CSV row differs from fixed order or cycle arithmetic")
+    return {"status": "correct-exploratory-cycles", "timing_valid": False,
+            "hardware_cycle_semantics_verified": False, "correctness_passed": True,
+            "counter_scale": summaries, "rows": rows, "row_count": len(rows),
+            "output_lines": lines}
+
+
 def validate_cycle_stdout(text: str, manifest: dict | None = None,
                           selector: str | None = None) -> dict:
     """Validate the fixed correctness prefix, complete CSV and cycle arithmetic."""
@@ -591,6 +711,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     manifest = validate_manifest(manifest)
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         return _validate_arithmetic_boundary_stdout(text, manifest)
+    if manifest["workload_id"] in N24_DIRECT_STRIDED_WORKLOADS:
+        return _validate_direct_strided_n24_stdout(text, manifest)
     if manifest["workload_id"] == "direct-strided-entry16-eval-v1":
         lines = text.splitlines()
         measurement = manifest["measurement"]
@@ -1806,6 +1928,13 @@ def generic_guard(directory: Path, task: str):
 
 def _runner(identity: dict) -> str:
     manifest = fixed_manifest(identity["workload_id"])
+    variant_items = list(manifest["variants"].items())
+    if identity["workload_id"] in N24_DIRECT_STRIDED_WORKLOADS:
+        order_map = manifest["measurement"]["role_order_by_sample"]
+        order = order_map.get(str(identity.get("sample")))
+        if order is None or set(order) != set(manifest["variants"]) or len(order) != len(set(order)):
+            raise ValueError("N=24 sample has no fixed balanced role order")
+        variant_items = [(name, manifest["variants"][name]) for name in order]
     progress_interval = identity.get("progress_interval_seconds", 0)
     if (type(progress_interval) is not int
             or (progress_interval != 0 and not 1 <= progress_interval <= 600)):
@@ -1828,7 +1957,7 @@ def _runner(identity: dict) -> str:
              'IFS=" " read -r probe_sha _ < "$RESULT/probe.sha256"',
              'printf "SATURN_GENERIC_C_PROBE_PASS|sha=%s\\n" "$probe_sha"',
              'failures=0']
-    for name, item in manifest["variants"].items():
+    for name, item in variant_items:
         program = WORKLOAD_ROOT + "/bundle/" + item["path"]
         work = WORKLOAD_ROOT + "/work/" + name
         argv = manifest.get("runner_contract", {}).get("commands", {}).get(name, [])
@@ -2808,6 +2937,22 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             "row_count": sum(record["row_count"] for record in results.values()),
             "timing_valid": False,
             "note": "Five within-boot trials; no target counter-scale gate and rdcycle semantics remain unverified.",
+        }
+    if manifest["workload_id"] in N24_DIRECT_STRIDED_WORKLOADS:
+        if set(results) != set(manifest["variants"]):
+            raise ValueError("N=24 comparison is missing a fixed compiler role")
+        passed = all(record["correctness_passed"] for record in results.values())
+        scale_passed = all(
+            all(scale["status"] == "pass" for scale in record["counter_scale"])
+            for record in results.values())
+        comparison_groups["direct-strided-request-n24"] = {
+            "status": ("correct-exploratory-cycles" if scale_passed
+                       else "correctness-only-counter-scale-failed"),
+            "roles": list(results), "kernel_count": len(manifest["measurement"]["kernels"]),
+            "row_count": sum(record["row_count"] for record in results.values()),
+            "correctness_passed": passed, "counter_scale_passed": scale_passed,
+            "timing_valid": False, "performance_claim_allowed": False,
+            "note": "Counter scaling is a necessary gate only; target rdcycle semantics and repeatability still require independent validation.",
         }
     if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
         if len(results) != len(manifest["variants"]) or len({r["output_hash"] for r in results.values()}) != 1:

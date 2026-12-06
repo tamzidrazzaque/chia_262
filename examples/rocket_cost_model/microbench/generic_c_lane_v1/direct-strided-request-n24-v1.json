@@ -1,0 +1,215 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "direct-strided-request-n24-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "bench_sha256": "1b8c680a1a74c92e87204f62695a5eb40a1b1a7eb3e0fe83c9804d13479d178b",
+    "kernels_sha256": "2528f36e65d4dca616e202968706833f6e8e4b8ea702d952446f80893fd77627",
+    "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-shorttrip-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t011022z-596f3e2a.json",
+    "proposal_sha256": "d1d20a9434be29a6581dcdf051cab7a62e088c29bae1bb952f87ba30012cfc0a",
+    "proposal_id": "saturn-proposal-20261206t011022z-596f3e2a",
+    "purpose": "N=24 direct-strided request-cost boundary; parent request=1 vs request=2, with scalar control. Stock and short-trip roles are ELF-identical to parent under this matched build and are not redundantly executed."
+  },
+  "compiler": {
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "driver_sha256": "5bf08969f7130d094c1d964b74b16cb89950edeb17713f683f7aa67f9ffe6b7a",
+    "cc1_sha256": "dc94fe81afeb4a634099c77300ddf231c8047f89d29fc9d9df475a1100775035",
+    "linker_sha256": "04f180be0e3ca2a9f68689a84379fb1fd6e475ce49f53b045349c4cc9711e1e9",
+    "assembler_sha256": "b63515f7536c606e10a059a3698a4669b1d4e629396cc0725860bdfd21f18a97",
+    "static_runtime_sha256": {
+      "crtbeginT.o": "3c306360e45cc6b132717b4f5b044720f237a63d1f979b0e6aeb1295598158e6",
+      "crtend.o": "b6f363c9c727341d209b013adc69257d8a4fd2ba80332a6c98c93f99a6705586",
+      "libgcc.a": "603adfe77214f9bb2dc6389555a7e10add565fa5f21d07fd0b5d8e0510666efc",
+      "libgcc_eh.a": "c49ff2f5e5ca80611af754914dce595e3cae1c91f031d3dfcfb4a866c786125e"
+    },
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d"
+    ],
+    "bench_flags": [
+      "-march=rv64gc",
+      "-mtune=rocket",
+      "-fno-tree-vectorize",
+      "-fno-tree-slp-vectorize",
+      "-fno-tree-loop-distribute-patterns"
+    ],
+    "link_flags": [
+      "-march=rv64gcv_zvbb",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "profiles": {
+      "parent": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1"
+      ],
+      "request2": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=2"
+      ],
+      "scalar": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ]
+    }
+  },
+  "qemu_validation": {
+    "version": "qemu-riscv64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen={128,256},elen=64,vext_spec=v1.0",
+    "passed_variants": [
+      "parent",
+      "request2",
+      "scalar"
+    ],
+    "performance_data": false,
+    "rows_per_variant": 0,
+    "counter_gate_expected": "fail under QEMU; suppress all timing rows"
+  },
+  "measurement": {
+    "protocol": "direct-strided-request-n24-v1",
+    "kernels": [
+      "stride64-one-n24",
+      "stride512-one-n24",
+      "stride64-two-n24",
+      "stride512-two-n24"
+    ],
+    "calls_per_sample": 128,
+    "trials_per_kernel": 5,
+    "counter": "rdcycle",
+    "ordered_boundary": "fence iorw,iorw before and after rdcycle; repeated kernel returns accumulated before ending read; full-array oracle after each treatment sample",
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "counter_scale": {
+      "calls": [
+        64,
+        128,
+        256
+      ],
+      "ratio2_min": 1.6,
+      "ratio2_max": 2.4,
+      "ratio4_min": 3.2,
+      "ratio4_max": 4.8,
+      "note": "Each kernel requires its own scale pass before timing is admitted.",
+      "expected_checksums": {
+        "stride64-one-n24": [
+          "0fb4b5120274e325",
+          "1818a7f490f4e325",
+          "128c032d2f74e325"
+        ],
+        "stride512-one-n24": [
+          "ba740cebeedb6325",
+          "d94ee34fd55b6325",
+          "a5a4e2cd87db6325"
+        ],
+        "stride64-two-n24": [
+          "3d6ec3cb6d1d2325",
+          "e6e3e238829d2325",
+          "3be803a15e1d2325"
+        ],
+        "stride512-two-n24": [
+          "8042863a3c5be325",
+          "80e214b2b6dbe325",
+          "a63b3495f15be325"
+        ]
+      }
+    },
+    "role_order_by_sample": {
+      "0": [
+        "parent",
+        "request2",
+        "scalar"
+      ],
+      "1": [
+        "scalar",
+        "request2",
+        "parent"
+      ]
+    },
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "csv_columns": [
+      "kernel",
+      "trial",
+      "order",
+      "repetitions",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles",
+      "raw_cycles_per_call",
+      "control_cycles_per_call",
+      "adjusted_cycles_per_call"
+    ],
+    "note": "Two fresh boots reverse role order. Target scale gate is a necessary measurement check, not certification of rdcycle semantics."
+  },
+  "correctness": {
+    "case_names": [
+      "stride64-one-n24",
+      "stride512-one-n24",
+      "stride64-two-n24",
+      "stride512-two-n24"
+    ],
+    "stdout_prefix": "DIRECT_STRIDED_N24|case={case}|status=pass",
+    "final_record_regex": "DIRECT_STRIDED_N24|result=complete|failed_cases=0|scale_failures=[0-4]",
+    "full_array_oracle": "Every touched and untouched destination word is checked; return-value sum and ordered invocation samples are observable.",
+    "exit_status": 0
+  },
+  "variants": {
+    "parent": {
+      "path": "programs/parent",
+      "elf_sha256": "453b787b4aa102049e28d2f89c1f77e65b0e77be37573067d13a2ac68e33915c",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=1"
+      ]
+    },
+    "request2": {
+      "path": "programs/request2",
+      "elf_sha256": "efa0cfed158b66307d9c4fd36ea18834f23cdb553e6aef8a64826f975cda79c2",
+      "role_flags": [
+        "-march=rv64gcv_zvbb",
+        "-mtune=saturn-refv256d128",
+        "-mrvv-vector-bits=scalable",
+        "--param=riscv-saturn-direct-strided-issue-cost=0",
+        "--param=riscv-saturn-direct-strided-request-cost=2"
+      ]
+    },
+    "scalar": {
+      "path": "programs/scalar",
+      "elf_sha256": "c305b3502bf1096302b7de908b91c231d867c9fd352173ed23936a7ce81b91db",
+      "role_flags": [
+        "-march=rv64gc",
+        "-mtune=rocket",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-fno-tree-loop-distribute-patterns"
+      ]
+    }
+  },
+  "comparison_policy": {
+    "primary": "request2 vs parent per kernel; scalar is diagnostic control.",
+    "aggregate_across_kernels_allowed": false,
+    "claim_policy": "Exploratory only; no certified performance claim until counter behavior and independent boot variability are validated."
+  }
+}

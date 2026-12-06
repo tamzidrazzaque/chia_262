@@ -903,6 +903,68 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             adapter.validate_cycle_stdout(output + "unexpected\n", manifest)
 
+    def test_n24_request_contract_binds_three_distinct_roles_and_proposal(self):
+        manifest = adapter.fixed_manifest("direct-strided-request-n24-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertIn(manifest["workload_id"], adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        self.assertEqual(set(manifest["variants"]), {"parent", "request2", "scalar"})
+        self.assertEqual(manifest["measurement"]["role_order_by_sample"]["0"],
+                         ["parent", "request2", "scalar"])
+        self.assertEqual(manifest["measurement"]["role_order_by_sample"]["1"],
+                         ["scalar", "request2", "parent"])
+        for sample, expected in ((0, ["parent", "request2", "scalar"]),
+                                 (1, ["scalar", "request2", "parent"])):
+            runner = adapter._runner({"workload_id": manifest["workload_id"],
+                                      "sample": sample, "nonce": "test"})
+            actual = sorted(manifest["variants"],
+                            key=lambda role: runner.index(f"SATURN_ROLE_BEGIN|{role}|"))
+            self.assertEqual(actual, expected)
+        with self.assertRaisesRegex(ValueError, "fixed balanced role order"):
+            adapter._runner({"workload_id": manifest["workload_id"], "sample": 2,
+                             "nonce": "test"})
+
+    def test_n24_counter_gate_suppresses_rows_on_failure_and_accepts_complete_pass(self):
+        manifest = adapter.fixed_manifest("direct-strided-request-n24-v1")
+        measurement = manifest["measurement"]
+        kernels = measurement["kernels"]
+        checksums = measurement["counter_scale"]["expected_checksums"]
+
+        def output(pass_scale):
+            lines = []
+            cycles = (1000, 2000, 4000) if pass_scale else (1000, 1000, 1000)
+            for kernel in kernels:
+                for calls, count_cycles, checksum in zip(
+                        measurement["counter_scale"]["calls"], cycles,
+                        checksums[kernel], strict=True):
+                    lines.append(f"N24_COUNTER_SCALE|kernel={kernel}|calls={calls}|"
+                                 f"cycles={count_cycles}|checksum={checksum}")
+                ratio2, ratio4 = ((2.0, 4.0) if pass_scale else (1.0, 1.0))
+                lines.append(f"N24_COUNTER_SCALE_SUMMARY|kernel={kernel}|ratio2={ratio2:.6f}|"
+                             f"ratio4={ratio4:.6f}|status={'pass' if pass_scale else 'fail'}")
+            lines.append("N24_COUNTER_GATE|status=" + ("pass|timing=enabled" if pass_scale
+                                                       else "fail|timing=not-run"))
+            lines.extend(f"DIRECT_STRIDED_N24|case={kernel}|status=pass" for kernel in kernels)
+            lines.append("DIRECT_STRIDED_N24|result=complete|failed_cases=0|scale_failures="
+                         + ("0" if pass_scale else "4"))
+            lines.append("# direct-strided-request-n24-v1,calls=128,trials=5,ordered-fence=iorw")
+            lines.append(",".join(measurement["csv_columns"]))
+            if pass_scale:
+                for trial in range(measurement["trials_per_kernel"]):
+                    for kernel in kernels:
+                        lines.append(f"{kernel},{trial},{trial % 2},128,10000,1000,9000,"
+                                     "78.125000,7.812500,70.312500")
+            return "\n".join(lines) + "\n"
+
+        failed = adapter.validate_cycle_stdout(output(False), manifest)
+        self.assertTrue(failed["correctness_passed"])
+        self.assertEqual(failed["row_count"], 0)
+        passed = adapter.validate_cycle_stdout(output(True), manifest)
+        self.assertEqual(passed["row_count"], 20)
+        self.assertFalse(passed["timing_valid"])
+        malformed = output(False).replace("scale_failures=4", "scale_failures=0")
+        with self.assertRaisesRegex(ValueError, "failure count"):
+            adapter.validate_cycle_stdout(malformed, manifest)
+
     def test_original_portable_tsvc_s000_contract_and_full_array_parser(self):
         manifest = adapter.fixed_manifest("tsvc-original-s000-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)
