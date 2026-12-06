@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json",
+      "sha256": "3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a",
+      "kind": "compiler-dump",
+      "observation": "Current GCC 15.1 full-TU portable TSVC screen finds equal vectorized-function coverage but distinct s122 profitability and epilogue codegen behavior.",
+      "uncertainty": "No execution or timing for this full-TU screen; s122 target correctness previously failed."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "kind": "hardware-result",
+      "observation": "A CHIA-selected DIV/REM element-cost candidate passed two exploratory boots and changed vector DIV/REM choices; use the exact per-role result and its limitations.",
+      "uncertainty": "Two boots do not certify target rdcycle semantics or make a global coefficient recommendation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Two successful boots retain correctness-passing reduction and scalar-transfer observations with raw target rows and separate control cycles.",
+      "uncertainty": "Results are exploratory; target-cycle semantics are not independently certified and one separate boot panicked."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+      "sha256": "4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+      "kind": "gcc-source",
+      "observation": "GCC's s2102 saving calculation is scalar-single-iteration cost times VF minus vector-body cost; identical request demand cancels and cannot change profitability.",
+      "uncertainty": "The source algebra establishes the decision model, not equivalence of scalar and vector memory service on silicon."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json",
+      "sha256": "b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f",
+      "kind": "compiler-dump",
+      "observation": "The full-TU reduction profitability bypass changes a path, but the standalone s31111 extraction produces an ELF byte-identical to stock under tested flags.",
+      "uncertainty": "This is a context/reachability limitation and supplies no standalone hardware performance result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/proposal-review-20261206t164412z-6dff027d.json",
+      "sha256": "21799d0af257fc50346bee3fea2c2c5b0224a8c3b56bba21eb2e449a665fe29b",
+      "kind": "prior-proposal",
+      "observation": "CHIA round11 repeated the already implemented direct-strided request=2 short-trip candidate and was rejected as a duplicate.",
+      "uncertainty": "This rejection applies to that exact candidate signature, not every memory-cost formulation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/proposal-review-round12-invalid-draft-20261206.json",
+      "sha256": "7be2751a0ef24faf038cd47bad902248ab8f231d904d3b5c07765a296898203d",
+      "kind": "prior-proposal",
+      "observation": "The preserved round12 draft repeated DIV/REM element-cost 0-to-4 at N12 and returned a noncanonical parameter mapping; it was rejected without implementation.",
+      "uncertainty": "The draft is evidence of proposer repetition/schema failure, not a new measured result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-v2-20261206.json",
+      "sha256": "e6c13c5bc40027c4801cff9ce83d9cfef521f7e033da6e92e75a6f49f9bbb6f5",
+      "kind": "compiler-dump",
+      "observation": "The NF2 segmented-store group charge changes s127 cost records but not full-TU or tested standalone assembly; the predicted codegen boundary was not observed.",
+      "uncertainty": "A codegen-negative screen does not establish that segment service costs are accurate or inaccurate."
+    }
+  ]
+}

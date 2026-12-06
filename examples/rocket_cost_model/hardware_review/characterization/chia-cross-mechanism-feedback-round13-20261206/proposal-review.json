@@ -1,0 +1,54 @@
+{
+  "schema": "saturn-chia-cross-mechanism-proposal-review-v1",
+  "date": "2026-12-06",
+  "proposal_id": "saturn-proposal-20261206t172427z-909b6955",
+  "proposal_sha256": "0f689f5d7a42c2a393b2da873b9065574e297d4ba2894498401efffbd4648dcb",
+  "reviewer": "coordinator",
+  "disposition": "reject-as-cost-model-change; retain-as-diagnostic",
+  "findings": [
+    "The proposal changes GCC's static selection policy for reduction loops at a hard trip-count boundary; it does not revise a cost abstraction or coefficient representing Saturn behavior.",
+    "In the inspected GCC 15 loop-vectorizer source, `vect_analyze_loop` rejects known iteration counts only when `niters < th` (tree-vect-loop.cc:2431-2443) and the estimated-count check likewise uses a strict less-than comparison (2487-2494). Thus equality passing is the existing generic tie policy, not evidence by itself of a Saturn-specific missing cost.",
+    "The two N=8 hardware comparisons are exploratory whole-kernel scalar-control versus Saturn-vector results. They include call, loads, arithmetic, reduction, extraction and harness effects; the scalar-first role order is fixed, a separate boot panicked, and the project still does not certify rdcycle semantics. They do not establish that a general Saturn reduction path should reject every N<=8 loop.",
+    "The local +4 vec_to_scalar sensitivity already changed the reported loop profitability threshold from 6 to 8 while leaving N=8, N=16 and N=256 ELFs byte-identical under normal flags. A separate basic-block SLP surcharge was not reached on the normal-flags path. The present proposal's forced scalar fallback therefore does not explain or repair an identified undercounted reduction operation; it bypasses the cost calculation that prior work showed was not controlling final code.",
+    "The proposed scope says both supplied N=8 reduction kernels should scalarize, but its controls do not include nearby trip counts around the proposed cutoff or enough reduction shapes to show that N=8 is a stable architecture boundary. The evidence also contains a longer multi-stream reduction where vector code was beneficial, so a blanket reduction/tiny-trip rule needs stronger workload and decision-path evidence.",
+    "The current portable TSVC screen adds codegen differences for s1112, s112 and s122, but none supplies valid reduction target evidence: s1112's changed tail is dormant at its fixed extent; s112 has no target result after pre-workload panics; and s122 failed its hardware full-array oracle. They are not grounds to calibrate this equality guard."
+  ],
+  "source_audit": {
+    "source_snapshot": "local GCC 15.1 research checkout under scratch; outer repository HEAD 5b023ff21179a8ea5e6bd639cc58653fddd513f3, not asserted identical to the hardware compiler source revision",
+    "consumer": "gcc/tree-vect-loop.cc::vect_analyze_loop",
+    "locations": [
+      {
+        "lines": "2405-2443",
+        "finding": "The static cost model produces `th`; known trip counts are rejected only when the count is strictly below `th`. Equality is admitted by the generic check."
+      },
+      {
+        "lines": "2487-2494",
+        "finding": "The estimated iteration check also rejects only when the estimate is strictly below the maximum threshold."
+      },
+      {
+        "lines": "4611-4623; 5063-5275",
+        "finding": "`vect_estimate_min_profitable_iters` derives runtime/static thresholds from the recorded vector-inside, vector-outside, scalar-iteration and scalar-outside costs. The proposal adds a separate guard after this calculation rather than correcting a measured cost term."
+      }
+    ],
+    "limitation": "This read-only snapshot audit supports the control-flow observation but does not bind the source snapshot to the accepted hardware compiler binaries."
+  },
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "finding": "Two successful N=8 boots reproduce the raw scalar/vector ranking but are explicitly exploratory; one other boot panicked, fixed order remains, and counter semantics are uncertified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+      "sha256": "9736092f32e58c3ab4ece924aadcca864b2cd4204eefd4a208fb167d4198a877",
+      "finding": "The +4 loop extraction sensitivity changed the recorded threshold but left final normal-flags ELFs byte-identical at N=8, N=16 and N=256; the separate BB-SLP surcharge was not controlling the normal-flags result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json",
+      "sha256": "3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a",
+      "finding": "The current full-TU screen has equal vectorized-function coverage; the observed s122 Saturn epilogue path failed its target oracle and the s1112/s112 deltas do not supply reduction profitability measurements."
+    }
+  ],
+  "decision": "Do not implement the reduction-and-trip-count equality guard or dispatch hardware for it. Keep the proposal and its limits in the CHIA history. Revisit reduction costing only after a source/dump trace identifies the exact normal-flags profitability consumer and a cost component that is missing or incorrectly assigned.",
+  "next_action": "Return the rejection to CHIA with the exact generic strict-inequality source path and the prior +4 sensitivity failure. Ask for a different reachable mechanism supported by cost traces and codegen evidence, or a no-go. Do not infer a globally correct policy from N=8 timing."
+}

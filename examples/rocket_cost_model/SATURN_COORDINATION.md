@@ -7520,3 +7520,95 @@ guard or substitute artifacts.
   portable-TSVC matrix; worker2 remains subject to its own fresh admission and
   storage check before use. Do not treat counter scaling alone as cycle
   semantics validation.
+
+### CHIA round13 cross-mechanism proposal review (2026-12-06)
+
+- Bound eight current evidence artifacts in
+  `hardware_review/characterization/chia-cross-mechanism-feedback-round13-20261206.json`
+  (manifest SHA-256 `b3aada6f392f783de39fa2e57421bd11a7fca2d10a32cbac46ddeb2b006232ba`).
+  The packet includes the portable-TSVC stock/Saturn compiler screen, DIV/REM
+  and reduction target records, the s2102 GCC algebra audit, s31111 reach
+  results, and prior duplicate/codegen-negative proposal reviews.
+- CHIA (`gpt-6-sol`, high reasoning) proposed a Saturn-only known-trip
+  reduction guard that rejects reduction loops with trip count at most 8 when
+  the modeled threshold equals 8. The exact request and validated proposal are
+  retained at
+  `hardware_review/characterization/chia-cross-mechanism-feedback-round13-20261206/`.
+- Review rejected this as a cost-model change. The inspected local GCC 15
+  `tree-vect-loop.cc` path uses strict `<` rejection against its threshold, so
+  equality admission is generic tie policy. The proposed guard would bypass
+  that cost model for a benchmark-selected reduction/trip-count condition.
+  Its two successful N=8 target boots remain exploratory and do not establish
+  that all Saturn reductions through N=8 should be scalar.
+- The earlier +4 extraction sensitivity already moved the loop trace's
+  threshold from 6 to 8 while normal-flags N=8/N=16/N=256 ELFs remained
+  identical; the separate BB-SLP surcharge was not the controlling normal
+  path. No source patch, compiler build, correctness run, manager change or
+  hardware task was performed for round13.
+- Current next step: feed CHIA this rejection and its exact source-path reason;
+  pursue a different reached cost consumer only if the evidence identifies a
+  model deficiency and a local decision boundary. Keep worker dispatch gated
+  on new candidate correctness and fresh formal admission.
+
+### CHIA round14 and portable-TSVC full-function assembly review (2026-12-06)
+
+- CHIA round14 (`gpt-6-sol`, high reasoning) returned a measurement-only
+  request for the N=8 reduction's `<unknown>` scalar statement records. The
+  request, proposal and review are retained in
+  `hardware_review/characterization/chia-cross-mechanism-feedback-round14-20261206/`;
+  its evidence manifest is
+  `hardware_review/characterization/chia-cross-mechanism-feedback-round14-20261206.json`
+  (SHA-256 `c05132ddc1b5174e040cd1d850c0d0a04df4c29d0faa6e3abf3b17e4a6e98352`).
+  Review answered it from existing dumps/source: the charges are GCC's
+  fully-with-length setup and length-update accounting, while the N=8 final
+  function is statically unrolled and has no matching dynamic update. No new
+  compiler build or hardware task was warranted. This is now a known
+  measurement answer, not an open action.
+- A complete function-body instruction comparison of the private stock/Saturn
+  portable-TSVC assembly was added at
+  `hardware_review/characterization/portable-tsvc-full-function-asm-diff-screen-20261206.json`
+  (SHA-256 `8e2e57dcd5620bc16a35616e9f8d41c36ed51824f78be682f742cbc6e6e343e6`).
+  Across 158 definitions, six function bodies differ: s1112, s112, s114, s122,
+  s332 and s482. Only s1112/s112/s122 change RVV instruction sequence/count;
+  s332/s482 retain opcode sequence and differ in operands/register assignment.
+  s114 has three fewer total instructions but the same five RVV instructions
+  and same `e32,m1` configuration; its scalar/control reordering is not yet
+  attributed to a changed vector cost consumer.
+- The s112 trace audit is now bound in
+  `hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json`.
+  For its live 7-element VLEN256 tail, the stock-tune trace estimates 3 scalar
+  epilogue iterations (epilogue cost 12; vector body 7; scalar iteration 4;
+  threshold 4), while Saturn-tune estimates 7 (cost 28; same body/scalar
+  costs; threshold 8). This aligns with the tune-specific vector-width
+  estimates (VLEN128-style four-lane versus VLEN256 eight-lane tail), not a
+  demonstrated inaccuracy in the memory or arithmetic unit costs. Both
+  candidates vectorize the 31,999-element reverse recurrence, both assembly
+  functions use runtime `vlenb`-based address/loop logic, and no hardware
+  correctness or timing result exists. Do not equate the modeled tail count
+  with a fixed dynamic instruction count or tune VLEN cost from this one case.
+- The full assembly screen is still compile-time-only. s112's actual tail is
+  live, unlike s1112's divisible-by-8 extent; s122 remains excluded from timing
+  because its Saturn standalone full-array oracle failed. The exact raw dumps
+  and assembly remain private in scratch; only sanitized counts, hashes and
+  bounded interpretations are tracked here.
+- The s112 detail is additionally captured in
+  `hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json`
+  (SHA-256 `57a8a4df7619f60038735228d6181ffdf5f46abc28aebb4f39e58c3b9f266e91`).
+  The trace shows equal vector-body cost 7 and scalar-iteration cost 4, but
+  the modeled tail differs (3 versus 7 scalar iterations), producing epilogue
+  cost 12/28 and thresholds 4/8. This is consistent with tune-specific
+  four/eight-lane width estimates, but the exact target hook supplying that
+  estimate has not yet been traced; both emitted functions use runtime
+  `vlenb`-based control. Treat this as target-width/tail-model evidence, not a
+  demonstrated bad per-operation coefficient or a runtime instruction count.
+- An assembly audit of s114 found unchanged RVV mnemonic count/config and
+  equal vectorizer cost trace across tunes (main mode threshold 3). Its total
+  function-body delta is in scalar/control instruction placement and
+  allocation; no vector-cost attribution has been established. It is not a
+  cost-model candidate without a more specific source-to-codegen explanation.
+- No compiler source, workload, accepted image or worker state changed in this
+  checkpoint. Next, use the s112 trace as a VLEN/vector-tail accounting
+  observation, inspect s114's scalar reorder only if the optimized-tree or RTL
+  mapping yields a concrete hypothesis, and prioritize distinct, correctness-
+  ready TSVC decisions across mechanisms. Hardware work still requires fresh
+  formal admission; do not restart the failed s112/s122 attempts.

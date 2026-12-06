@@ -1,0 +1,88 @@
+{
+  "schema": "saturn-portable-tsvc-s112-cost-trace-audit-v1",
+  "date": "2026-12-06",
+  "status": "compiler-trace-and-assembly-only; no correctness-or-target-performance-claim",
+  "workload": {
+    "suite": "original portable C TSVC",
+    "kernel": "s112",
+    "source_line": 120,
+    "semantics": "descending recurrence a[i+1] = a[i] + b[i]",
+    "trip_count": 31999,
+    "source_archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "translation_unit_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af"
+  },
+  "compiler": {
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "common_flags": [
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math"
+    ],
+    "stock_tune": "-mtune=rocket",
+    "saturn_tune": "-mtune=saturn-refv256d128"
+  },
+  "artifacts": {
+    "stock_vect_dump_sha256": "3a210991d3986c054d8ef116fc48c6b60fd3672fc3e7d1c29985edd6c82e4522",
+    "saturn_vect_dump_sha256": "f0ecc43b121198c28281288216d2640ff97de5e1822a6d89dd0b053e2c1b210c",
+    "stock_assembly_sha256": "d939320e1d964b7c842826517c3df8ffaf7ba1a2b65f9a711dd3cd8c76c3af31",
+    "saturn_assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+    "raw_files_private": true
+  },
+  "primary_scalable_mode_analysis": {
+    "mode": "RVVM1SF",
+    "stock": {
+      "vector_body_cost": 7,
+      "scalar_iteration_cost": 4,
+      "epilogue_iterations_estimated": 3,
+      "vector_epilogue_cost": 12,
+      "vector_outside_cost": 12,
+      "calculated_minimum_iterations": 4,
+      "runtime_profitability_threshold": 4
+    },
+    "saturn": {
+      "vector_body_cost": 7,
+      "scalar_iteration_cost": 4,
+      "epilogue_iterations_estimated": 7,
+      "vector_epilogue_cost": 28,
+      "vector_outside_cost": 28,
+      "calculated_minimum_iterations": 8,
+      "runtime_profitability_threshold": 8
+    },
+    "interpretation": "The fourfold epilogue charge tracks the trace\u2019s 3 versus 7 estimated scalar tail iterations, while body/scalar costs match. This is consistent with tune-specific width/VF estimates (4 versus 8 lanes for e32,m1), but the trace alone does not prove precisely which target hook supplied that estimate. Both builds retain scalable semantics and emit vlenb-based runtime loop/address logic; modeled tail iterations must not be equated to a fixed runtime instruction count."
+  },
+  "other_candidate_modes": [
+    {
+      "mode": "RVVMF8QI",
+      "stock_threshold": 2,
+      "saturn_threshold": 4,
+      "note": "Alternative scalable epilogue candidate; not the selected primary loop mode."
+    }
+  ],
+  "assembly_observation": {
+    "stock_rvv_instruction_count_excluding_vsetvli": 25,
+    "saturn_rvv_instruction_count_excluding_vsetvli": 18,
+    "vset_configurations": {
+      "stock": [
+        "e32m1",
+        "e32mf2"
+      ],
+      "saturn": [
+        "e32m1",
+        "e32mf2"
+      ]
+    },
+    "codegen_difference": "Instruction-sequence difference is in vector/tail lowering, but its dynamic impact and target correctness are unknown.",
+    "hardware_status": "A prior task panicked before workload entry; no valid target s112 correctness or timing."
+  },
+  "limitations_and_next_steps": [
+    "Do not change coefficients from this case alone; modeled tail cost may reflect target width rather than inaccurate per-operation costs.",
+    "Confirm the exact GCC target-width/VF source path behind the 3-versus-7 tail estimate before making a causal target-hook claim.",
+    "Keep s112 out of performance claims until a correct run and fresh formal worker admission are available.",
+    "Compare other loops under matched ISA and scalable semantics, distinguishing stock tune from the Saturn VLEN256 tune."
+  ]
+}

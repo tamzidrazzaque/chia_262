@@ -1,0 +1,120 @@
+{
+  "created_at": "2026-12-06T17:30:57.058319Z",
+  "hypothesis": {
+    "claim": "The unresolved discriminator is which normal-flags GCC decision produces the N=8 reduce_sum vector code after the +4 extraction sensitivity changes the reported profitability threshold but leaves the ELF unchanged. Trace that decision before proposing another reduction cost change [2,7].",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json",
+        "observation": "Equal vectorized-function coverage but code-shape/threshold deltas in only s1112, s112, s122.",
+        "revision": "sha256:3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a",
+        "uncertainty": "Compiler screen only; no correctness or runtime timing from this whole-TU compile."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+        "observation": "The coefficient candidate has repeated exploratory target observations and documented validity limits.",
+        "revision": "sha256:2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+        "uncertainty": "This does not certify counter semantics or justify transferring cost units."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+        "observation": "Two successful boots reproduce the N8 raw scalar/vector ranking; a separate boot panicked.",
+        "revision": "sha256:00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+        "uncertainty": "Fixed role order and unresolved counter semantics make this exploratory."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+        "observation": "The common demand term cancels in GCC profitability algebra and cannot move the compiler decision.",
+        "revision": "sha256:4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+        "uncertainty": "This is compiler algebra, not evidence of equal scalar/vector memory service."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round13-20261206/proposal-review.json",
+        "observation": "Review rejected the guard because it bypasses the reached cost model without identifying an inaccurate cost component.",
+        "revision": "sha256:c15d3fe2a29bd24aa0d312eb4686d98503ca4c90bba4cec46cd58646777f045e",
+        "uncertainty": "The rejection is a design review, not experimental falsification of its predicted codegen."
+      }
+    ],
+    "falsification_conditions": [
+      "The trace cannot attribute the final N=8 vector code to a specific normal-flags vectorizer decision.",
+      "The trace contradicts the recorded threshold change or byte-identical final ELFs [7]."
+    ],
+    "known_limits": [
+      "The N=8 target rankings are exploratory whole-kernel results with fixed role order and uncertified counter semantics; they do not isolate reduction cost [2].",
+      "The reviewed GCC source snapshot is not established as identical to the hardware compiler source revision [7].",
+      "The full-TU screen supplies no valid reduction performance result [0]."
+    ]
+  },
+  "intervention": {
+    "controls": [
+      "Compare the existing parent and +4 normal-flags cost records, pass decisions, and final ELF identities [7].",
+      "Keep loop-vectorizer analysis distinct from basic-block SLP [7]."
+    ],
+    "description": "Using the existing N=8 reduce_sum normal-flags parent and +4 outputs, make one source-to-dump provenance trace: identify the pass that produces the final vector code, the exact profitability check it reaches, and the origin of the unattributed scalar-statement cost record. Record whether the changed threshold is consumed at equality or belongs to a path that does not control the final ELF. Select no model value.",
+    "kind": "measurement-only",
+    "patch_sha256": null,
+    "scope": [
+      "N=8 reduce_sum; fixed original C semantics, compiler, target, ISA, and flags"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "codegen": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "correctness": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "hardware": {
+        "evidence": [],
+        "status": "not-run"
+      }
+    }
+  },
+  "mechanism": "reduction",
+  "parent_proposal_id": "saturn-proposal-20261206t164412z-6dff027d",
+  "prediction": {
+    "code_generation": "No code-generation change is proposed. The existing parent and +4 N=8 ELFs should remain identical; a mismatch invalidates the provenance comparison [7].",
+    "cost_records": [
+      "gcc/tree-vect-loop.cc::vect_estimate_min_profitable_iters vector-inside, vector-outside, scalar-iteration, scalar-outside, and threshold records consumed by gcc/tree-vect-loop.cc::vect_analyze_loop on the normal-flags N=8 path [7]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Determine whether the N=8 reduce_sum loop is admitted at the reached threshold equality or whether another decision produces its final vector code; retain the current decision pending that trace."
+  },
+  "proposal_id": "saturn-proposal-20261206t173057z-6e7fbe16",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "reasoning_history": [
+    {
+      "action": "drafted a measurement-only cost-model proposal",
+      "agent_id": "chia-codex-cost-model",
+      "feedback": "Seed evidence hashes: {\"prior_proposal_sha256\": \"91b7815c1f088907804c30b2a55f5a663881e3c177646a19482b29ff3cb9cd51\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json\", \"sha256\": \"3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json\", \"sha256\": \"2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json\", \"sha256\": \"4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json\", \"sha256\": \"b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-v2-20261206.json\", \"sha256\": \"e6c13c5bc40027c4801cff9ce83d9cfef521f7e033da6e92e75a6f49f9bbb6f5\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round13-20261206/saturn-structural-proposals/saturn-proposal-20261206t172427z-909b6955.json\", \"sha256\": \"0f689f5d7a42c2a393b2da873b9065574e297d4ba2894498401efffbd4648dcb\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round13-20261206/proposal-review.json\", \"sha256\": \"c15d3fe2a29bd24aa0d312eb4686d98503ca4c90bba4cec46cd58646777f045e\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round14-20261206.json\", \"manifest_sha256\": \"c05132ddc1b5174e040cd1d850c0d0a04df4c29d0faa6e3abf3b17e4a6e98352\"}}; prior V3 status: round13-rejected-as-cost-model-change",
+      "rationale": "The round13 guard bypasses GCC's cost equation, and the prior extraction sensitivity already changed trace costs without changing normal-flags code [7]. The repeated DIV/REM result concerns an already tested coefficient candidate and does not provide a new reduction cost value [1]. The direct-strided algebra likewise supplies no transferable reduction cost [3].",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV semantics",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "vlen_bits": 256
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "schema": "saturn-portable-tsvc-full-function-asm-diff-v1",
+  "date": "2026-12-06",
+  "status": "offline-assembly-screen-only-no-execution-correctness-or-performance-claim",
+  "provenance": {
+    "source_archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "translation_unit_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
+    "compiler_xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "compiler_cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "stock_assembly_sha256": "d939320e1d964b7c842826517c3df8ffaf7ba1a2b65f9a711dd3cd8c76c3af31",
+    "saturn_assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+    "flags": [
+      "-std=c99",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-fdump-tree-vect-details",
+      "-S"
+    ],
+    "stock_tune": "-mtune=rocket",
+    "saturn_tune": "-mtune=saturn-refv256d128"
+  },
+  "comparison": {
+    "defined_functions_each": 158,
+    "normalized_full_instruction_sequence_differences": 6,
+    "opcode_sequence_differences": [
+      "s1112",
+      "s112",
+      "s114",
+      "s122"
+    ],
+    "same_opcode_sequence_operand_differences": [
+      "s332",
+      "s482"
+    ],
+    "normalization": "Compared instructions within each .type/.size function body; ignored directives, labels and comments; local-label operands normalized; compared opcode sequence separately from operands."
+  },
+  "function_details": {
+    "s1112": {
+      "stock_instructions": 205,
+      "saturn_instructions": 179,
+      "opcode_sequence_same": false,
+      "stock_rvv_mnemonics": 29,
+      "saturn_rvv_mnemonics": 24,
+      "stock_rvv_config_instructions": [
+        "vsetvli a5,zero,e32,m1,ta,ma",
+        "vsetvli a5,zero,e32,mf2,ta,ma",
+        "vsetvli a1,zero,e32,m1,ta,ma",
+        "vsetvli a1,zero,e32,mf2,ta,ma",
+        "vsetvli a5,zero,e32,m1,ta,ma"
+      ],
+      "saturn_rvv_config_instructions": [
+        "vsetvli a5,zero,e32,m1,ta,ma",
+        "vsetvli a5,zero,e32,mf2,ta,ma",
+        "vsetvli a1,zero,e32,m1,ta,ma",
+        "vsetvli a5,zero,e32,mf2,ta,ma",
+        "vsetvli a4,zero,e32,m1,ta,ma",
+        "vsetvli a4,zero,e32,mf2,ta,ma"
+      ]
+    },
+    "s112": {
+      "stock_instructions": 185,
+      "saturn_instructions": 177,
+      "opcode_sequence_same": false,
+      "stock_rvv_mnemonics": 27,
+      "saturn_rvv_mnemonics": 20,
+      "stock_rvv_config_instructions": [
+        "vsetvli a1,zero,e32,m1,ta,ma",
+        "vsetvli a1,zero,e32,mf2,ta,ma"
+      ],
+      "saturn_rvv_config_instructions": [
+        "vsetvli a1,zero,e32,m1,ta,ma",
+        "vsetvli a5,zero,e32,mf2,ta,ma"
+      ]
+    },
+    "s114": {
+      "stock_instructions": 130,
+      "saturn_instructions": 127,
+      "opcode_sequence_same": false,
+      "stock_rvv_mnemonics": 5,
+      "saturn_rvv_mnemonics": 5,
+      "stock_rvv_config_instructions": [
+        "vsetvli a4,a3,e32,m1,ta,ma"
+      ],
+      "saturn_rvv_config_instructions": [
+        "vsetvli a4,a3,e32,m1,ta,ma"
+      ]
+    },
+    "s122": {
+      "stock_instructions": 167,
+      "saturn_instructions": 205,
+      "opcode_sequence_same": false,
+      "stock_rvv_mnemonics": 8,
+      "saturn_rvv_mnemonics": 16,
+      "stock_rvv_config_instructions": [
+        "vsetvli a0,zero,e32,m1,ta,ma"
+      ],
+      "saturn_rvv_config_instructions": [
+        "vsetvli a1,zero,e32,m1,ta,ma",
+        "vsetvli a3,zero,e32,mf2,ta,ma"
+      ]
+    },
+    "s332": {
+      "stock_instructions": 132,
+      "saturn_instructions": 132,
+      "opcode_sequence_same": true,
+      "stock_rvv_mnemonics": 16,
+      "saturn_rvv_mnemonics": 16,
+      "stock_rvv_config_instructions": [
+        "vsetvli a5,zero,e32,m1,ta,ma",
+        "vsetvli a0,zero,e32,m1,ta,ma",
+        "vsetvli a5,a4,e8,mf4,ta,ma",
+        "vsetvli a3,zero,e32,m1,ta,ma",
+        "vsetvli zero,a5,e32,m1,ta,ma"
+      ],
+      "saturn_rvv_config_instructions": [
+        "vsetvli a5,zero,e32,m1,ta,ma",
+        "vsetvli a0,zero,e32,m1,ta,ma",
+        "vsetvli a5,a4,e8,mf4,ta,ma",
+        "vsetvli a3,zero,e32,m1,ta,ma",
+        "vsetvli zero,a5,e32,m1,ta,ma"
+      ]
+    },
+    "s482": {
+      "stock_instructions": 159,
+      "saturn_instructions": 159,
+      "opcode_sequence_same": true,
+      "stock_rvv_mnemonics": 26,
+      "saturn_rvv_mnemonics": 26,
+      "stock_rvv_config_instructions": [
+        "vsetvli a7,zero,e32,m1,ta,ma",
+        "vsetvli a5,zero,e32,m1,ta,ma",
+        "vsetvli t3,zero,e32,m1,ta,ma",
+        "vsetvli zero,a5,e32,m1,ta,ma",
+        "vsetvli a5,a3,e8,mf4,ta,ma",
+        "vsetvli a4,zero,e32,m1,ta,ma",
+        "vsetvli zero,a5,e32,m1,ta,ma"
+      ],
+      "saturn_rvv_config_instructions": [
+        "vsetvli a6,zero,e32,m1,ta,ma",
+        "vsetvli a5,zero,e32,m1,ta,ma",
+        "vsetvli t3,zero,e32,m1,ta,ma",
+        "vsetvli zero,a5,e32,m1,ta,ma",
+        "vsetvli a5,a3,e8,mf4,ta,ma",
+        "vsetvli a4,zero,e32,m1,ta,ma",
+        "vsetvli zero,a5,e32,m1,ta,ma"
+      ]
+    }
+  },
+  "interpretation": [
+    "The complete instruction pass found six differences, not only the three functions found by the earlier RVV-mnemonic/config screen. s114 also changes scalar/non-RVV instruction order/count; this requires classification before attributing it to vector cost changes.",
+    "s332 and s482 preserve opcode sequence but differ in register/operand assignment; do not count these as different RVV algorithms.",
+    "Only s1112, s112 and s122 have distinct RVV mnemonic sequence/count or vector configuration. s1112 tail delta is dormant at N=32000 divisible by VLMAX 8; s112 has a live 7-element tail; s122 Saturn-only epilogue path has a recorded hardware full-array correctness failure and is excluded from performance consideration.",
+    "Assembly differences are codegen observations only. This screen did not execute QEMU or hardware and does not provide dynamic hotness or measured performance."
+  ],
+  "next_actions": [
+    "Audit s114 scalar/control delta against exact vectorizer diagnostics before associating it with Saturn vector costing.",
+    "Prioritize a correctness-ready, fixed-semantics s112 tail comparison only after existing guest reliability/admission gates permit; its tail is live, but previous target tasks panicked before workload entry.",
+    "Keep s122 out of performance evaluation unless the target correctness failure is first resolved with a new independently validated artifact."
+  ]
+}

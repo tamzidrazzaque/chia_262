@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json",
+      "sha256": "3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a",
+      "kind": "compiler-dump",
+      "observation": "Equal vectorized-function coverage but code-shape/threshold deltas in only s1112, s112, s122.",
+      "uncertainty": "Compiler screen only; no correctness or runtime timing from this whole-TU compile."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "kind": "hardware-result",
+      "observation": "The coefficient candidate has repeated exploratory target observations and documented validity limits.",
+      "uncertainty": "This does not certify counter semantics or justify transferring cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Two successful boots reproduce the N8 raw scalar/vector ranking; a separate boot panicked.",
+      "uncertainty": "Fixed role order and unresolved counter semantics make this exploratory."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+      "sha256": "4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+      "kind": "gcc-source",
+      "observation": "The common demand term cancels in GCC profitability algebra and cannot move the compiler decision.",
+      "uncertainty": "This is compiler algebra, not evidence of equal scalar/vector memory service."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json",
+      "sha256": "b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f",
+      "kind": "compiler-dump",
+      "observation": "The full-TU bypass changes a path, but standalone s31111 remains byte-identical to stock.",
+      "uncertainty": "No standalone target timing follows from this local reach result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-v2-20261206.json",
+      "sha256": "e6c13c5bc40027c4801cff9ce83d9cfef521f7e033da6e92e75a6f49f9bbb6f5",
+      "kind": "compiler-dump",
+      "observation": "An NF2 group-cost change did not change tested full-TU or standalone assembly.",
+      "uncertainty": "Negative codegen does not settle segmented-memory hardware cost."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round13-20261206/saturn-structural-proposals/saturn-proposal-20261206t172427z-909b6955.json",
+      "sha256": "0f689f5d7a42c2a393b2da873b9065574e297d4ba2894498401efffbd4648dcb",
+      "kind": "prior-proposal",
+      "observation": "CHIA proposed a Saturn reduction trip-count equality guard at N8.",
+      "uncertainty": "It is retained as a proposal, not an implemented/tested candidate."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round13-20261206/proposal-review.json",
+      "sha256": "c15d3fe2a29bd24aa0d312eb4686d98503ca4c90bba4cec46cd58646777f045e",
+      "kind": "prior-proposal",
+      "observation": "Review rejected the guard because it bypasses the reached cost model without identifying an inaccurate cost component.",
+      "uncertainty": "The rejection is a design review, not experimental falsification of its predicted codegen."
+    }
+  ]
+}

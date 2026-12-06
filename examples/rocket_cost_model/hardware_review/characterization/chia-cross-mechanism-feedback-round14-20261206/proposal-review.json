@@ -1,0 +1,40 @@
+{
+  "schema": "saturn-chia-cross-mechanism-proposal-review-v1",
+  "date": "2026-12-06",
+  "proposal_id": "saturn-proposal-20261206t173057z-6e7fbe16",
+  "proposal_sha256": "b9d2b9efb7e1d436e72278af9e4846cd2dbbb0fd9807a99c5c44e02dffe16255",
+  "reviewer": "coordinator",
+  "disposition": "measurement-question-answered-from-existing-artifacts; no-new-run",
+  "findings": [
+    "Round14 proposes tracing the normal-flags N=8 reduction path and the two `<unknown>` scalar-statement records. This is answerable from the already preserved parent/+4 dumps and the local GCC source snapshot; no compiler build or new experiment is needed.",
+    "In both N=8 vectorizer dumps, the first `RVVM1SI` analysis emits one `<unknown>` scalar_stmt cost in the prologue and one in the body (parent dump lines 266-267; +4 dump lines 505-506). The associated GCC source branch is `LOOP_VINFO_FULLY_WITH_LENGTH_P` in `tree-vect-loop.cc:4912-4979`, which adds scalar_stmt costs for VLA length setup and per-iteration length updates. The one-item prologue corresponds to one length setup; the one-item body is consistent with one decrementing-IV length update for the single length group. These are length-control estimates, not unidentified reduction arithmetic.",
+    "The parent and +4 vectorizer dumps report the loop candidate and the threshold change 6 to 8, while their final assembly and ELF hashes are identical. Parent final assembly uses `vsetivli` with fixed AVL 4, two vector loads, vector add, reduction, scalar extraction and return; there is no dynamic loop branch or repeated length-update sequence in the emitted function. Thus the VLA control estimate is not visible in this final N=8 instruction stream after later simplification/unrolling. This is a compiler-analysis versus final-code shape observation, not proof the same source path is used by the accepted hardware compiler revision.",
+    "The generic vectorizer's known-count test admits equality (`niters < th` is the rejection condition); round13's proposed special equality guard remains unsupported and rejected. Round14 correctly avoids another coefficient, but its requested trace was substantially present in prior artifacts and the answer does not establish a new cost-model deficiency.",
+    "The +4 sensitivity did not change N=8/N=16/N=256 final code. The newly attributed length-control estimate does not by itself justify removing those costs: nonconstant or non-unrolled fully-with-length loops may execute the control, and no evidence here identifies a profitable compiler decision lost specifically to this charge."
+  ],
+  "source_audit": {
+    "source_snapshot": "local GCC 15.1 research checkout; outer repo snapshot 5b023ff21179a8ea5e6bd639cc58653fddd513f3; not asserted identical to accepted hardware compiler sources",
+    "source": "gcc/tree-vect-loop.cc",
+    "lines": "4912-4979",
+    "finding": "For fully-with-length loops, GCC counts scalar_stmt prologue setup and body length-update operations based on length groups and IV style. The unavailable statement identity is expected because these model entries are synthesized with no GIMPLE statement location."
+  },
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+      "sha256": "9736092f32e58c3ab4ece924aadcca864b2cd4204eefd4a208fb167d4198a877",
+      "finding": "Matched parent/+4 local outputs show thresholds 6/8 at N=8 and byte-identical normal-flags ELF/assembly, plus source-pass and BB-SLP diagnostic distinctions."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+      "sha256": "96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095",
+      "finding": "The previously recorded N=8 cost record marked the synthesized scalar_stmt location as unknown; this review attributes it to GCC's fully-with-length control estimate in the local source snapshot."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round13-20261206/proposal-review.json",
+      "sha256": "c15d3fe2a29bd24aa0d312eb4686d98503ca4c90bba4cec46cd58646777f045e",
+      "finding": "Round13's special reduction equality guard was rejected as a policy override without a demonstrated inaccurate cost component."
+    }
+  ],
+  "decision": "Keep the round14 measurement-only proposal in the history, but do not rerun its already available N=8/+4 trace. The scalar_stmt records are identifiable as modeled VLA control operations, while final N=8 assembly is statically unrolled and contains no corresponding dynamic control sequence. This is a candidate for broader cross-checking only if a real codegen or profitability miss is located.",
+  "next_action": "Expand compiler-local inspection of the portable TSVC stock/Saturn output beyond instruction-count deltas: compare complete function assembly for all 158 defined functions using the preserved exact assembly files, then prioritize correctness-ready codegen differences that map to reached, actionable GCC cost consumers. Do not use the failed s122 target variant as a performance candidate."
+}

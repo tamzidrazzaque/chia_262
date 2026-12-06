@@ -1,0 +1,116 @@
+{
+  "created_at": "2026-12-06T17:24:27.861070Z",
+  "hypothesis": {
+    "claim": "For the two supplied N=8 reduction kernels, test whether GCC's profitability decision at the reported threshold of 8 is sensitive to rejecting equality. This is a bounded structural candidate, not a calibrated reduction cost. [2]",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+        "observation": "Two successful boots retain correctness-passing reduction and scalar-transfer observations with raw target rows and separate control cycles.",
+        "revision": "sha256:00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+        "uncertainty": "Results are exploratory; target-cycle semantics are not independently certified and one separate boot panicked."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json",
+        "observation": "The full-TU reduction profitability bypass changes a path, but the standalone s31111 extraction produces an ELF byte-identical to stock under tested flags.",
+        "revision": "sha256:b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f",
+        "uncertainty": "This is a context/reachability limitation and supplies no standalone hardware performance result."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/proposal-review-round12-invalid-draft-20261206.json",
+        "observation": "The preserved round12 draft repeated DIV/REM element-cost 0-to-4 at N12 and returned a noncanonical parameter mapping; it was rejected without implementation.",
+        "revision": "sha256:7be2751a0ef24faf038cd47bad902248ab8f231d904d3b5c07765a296898203d",
+        "uncertainty": "The draft is evidence of proposer repetition/schema failure, not a new measured result."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-v2-20261206.json",
+        "observation": "The NF2 segmented-store group charge changes s127 cost records but not full-TU or tested standalone assembly; the predicted codegen boundary was not observed.",
+        "revision": "sha256:e6c13c5bc40027c4801cff9ce83d9cfef521f7e033da6e92e75a6f49f9bbb6f5",
+        "uncertainty": "A codegen-negative screen does not establish that segment service costs are accurate or inaccurate."
+      }
+    ],
+    "falsification_conditions": [
+      "Either N=8 kernel remains vectorized after the guarded equality change.",
+      "A loop outside the reduction guard changes its vectorization decision.",
+      "The scalar alternative fails the existing functional oracle."
+    ],
+    "known_limits": [
+      "The two successful N=8 boots reproduce the raw-cycle ranking, but role order is fixed, one separate boot panicked, and target counter semantics remain unverified. The timed kernels do not isolate reduction latency. [2]",
+      "The reduction dump contains a scalar-statement cost record of unknown origin; the proposal does not claim that a reduction operation is missing from the cost totals. [2]",
+      "The estimated VF of 2 is compile-time cost accounting. It establishes neither runtime active VL nor execution bandwidth. [2]",
+      "The standalone s31111 profitability bypass produced a byte-identical ELF, so it supplies no separate target candidate. [4]"
+    ]
+  },
+  "intervention": {
+    "controls": [
+      "Compare parent and candidate compiler decisions and assembly for both existing N=8 reduction kernels using identical sources and flags.",
+      "Check a non-reduction loop under the same build as a scope control."
+    ],
+    "description": "At the known-trip profitability check consuming the threshold computed by tree-vect-loop.cc::vect_estimate_min_profitable_iters, add a Saturn-only guard for loops with a reduction and scalar result extraction whose proven constant trip count is at most 8. Baseline: the observed N=8 loop is accepted at threshold T=8. Candidate: require N>T for this guard, so N=8 is rejected at equality; retain the computed cost totals and the existing decision rule everywhere else. Leave both legal scalar and RVV implementations available. [2]",
+    "kind": "structural",
+    "patch_sha256": null,
+    "scope": [
+      "Fixed supplied GCC revision, Saturn tune, ISA, flags, target, and N=8 reduction kernels",
+      "Known-trip reduction profitability at the equality boundary"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "codegen": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "correctness": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "hardware": {
+        "evidence": [],
+        "status": "not-run"
+      }
+    }
+  },
+  "mechanism": "reduction",
+  "parent_proposal_id": "saturn-proposal-20261206t164412z-6dff027d",
+  "prediction": {
+    "code_generation": "Both N=8 kernels should emit scalar code under the candidate. Vector assembly in either kernel falsifies the proposed boundary.",
+    "cost_records": [
+      "tree-vect-loop.cc::vect_estimate_min_profitable_iters profitability totals for the N=8 reduction: reported scalar iteration cost 2, vector body cost 3, prologue cost 4, epilogue cost 4, and threshold 8 remain unchanged. [2]"
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The guarded N=8 equality case changes from vectorized to scalar; decisions outside the guard remain unchanged."
+  },
+  "proposal_id": "saturn-proposal-20261206t172427z-909b6955",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "reasoning_history": [
+    {
+      "action": "drafted a structural cost-model proposal",
+      "agent_id": "chia-codex-cost-model",
+      "feedback": "Seed evidence hashes: {\"prior_proposal_sha256\": \"91b7815c1f088907804c30b2a55f5a663881e3c177646a19482b29ff3cb9cd51\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json\", \"sha256\": \"3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json\", \"sha256\": \"2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json\", \"sha256\": \"4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json\", \"sha256\": \"b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/proposal-review-20261206t164412z-6dff027d.json\", \"sha256\": \"21799d0af257fc50346bee3fea2c2c5b0224a8c3b56bba21eb2e449a665fe29b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/proposal-review-round12-invalid-draft-20261206.json\", \"sha256\": \"7be2751a0ef24faf038cd47bad902248ab8f231d904d3b5c07765a296898203d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-v2-20261206.json\", \"sha256\": \"e6c13c5bc40027c4801cff9ce83d9cfef521f7e033da6e92e75a6f49f9bbb6f5\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round13-20261206.json\", \"manifest_sha256\": \"b3aada6f392f783de39fa2e57421bd11a7fca2d10a32cbac46ddeb2b006232ba\"}}; prior V3 status: round13-draft-unreviewed",
+      "rationale": "The reduction screen reports a reached profitability threshold of 8 and vector code for N=8, while two successful target boots rank the existing scalar implementations ahead in raw cycles. That supports testing the compiler decision boundary without converting cycles to GCC units. Prior duplicate coefficient proposals and the codegen-negative segmented surcharge argue for an observable assembly boundary before any broader tuning claim. [2, 6, 7]",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV semantics",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "vlen_bits": 256
+  }
+}
