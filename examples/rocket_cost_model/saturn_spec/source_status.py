@@ -218,6 +218,9 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # parent and request2 did not pass the fixed scale gate. Retain only this
     # exact descriptor/README for source audit; never retry the consumed stage.
     "saturn-generic-c-5721604f4b4c86fe9645c0de",
+    # DIV/REM element3 N=12 worker1 sample001 panicked before workload entry;
+    # retain this exact descriptor/README for source-status checks only.
+    "saturn-generic-c-e9e912623834046ec4f0f6d2",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

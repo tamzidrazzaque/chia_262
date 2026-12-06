@@ -6970,3 +6970,72 @@ guard or substitute artifacts.
   keeping boot reliability as a parallel investigation. Any next hardware
   attempt needs a concrete discriminator or a known-good guest path, not a
   duplicate N=12 run.
+
+### Recovery checkpoint: scalar-IV boundary evidence and exact worker admission (2026-12-06)
+
+- Recovered the uncommitted loop-control ablation after commit `30384388b`.
+  The default-off scalar-IV / scalar-backedge / vector-backedge parameters are
+  confined to the scratch experimental GCC build; the accepted compiler and
+  hardware artifacts were not changed. GCC source identity is now bound to
+  archive `1b306039ac49f8ad91ca71d3de3150a3c9fa792a` (SHA-256
+  `b45e06e7…eda96ad`) and the exact 13-file source-tree delta in
+  `hardware_review/characterization/chia-loop-control-balanced-20261206/gcc-source-provenance-round19.json`.
+  A previous `base_source_revision=5b023ff…` label in the local report refers
+  to the enclosing CHIA checkout, not GCC; the new provenance record corrects
+  that without rewriting the historical reports.
+- The N=8–256 screen places the extracted s2102 codegen transition between
+  N=16 and N=17. At N=17–256, scalar-IV-only emits `vsse32.v`; N=8 and 16
+  remain scalar. The separate synthetic padded-array grid shows the same
+  trip-count decision across its finite pitch set. Full-array QEMU checks pass
+  for 45 baseline/IV/balanced trip-count executions and 17 scalar-IV pitch
+  executions; QEMU cycles are discarded. These are local correctness and
+  codegen findings, not Saturn measurements.
+- A direct cost-consumer audit for N=23 finds the relevant source IV update
+  has `relevant-use=1`, `scalar-record=0`; scalar iteration cost is 1 without
+  the adjustment and 2 with it, while vector-body cost remains 9. The
+  scalar-only assembly has a store, a 92-byte address increment, and a
+  backedge. This supports a narrowly scoped omitted-scalar-control accounting
+  hypothesis, but does not equate GCC cost units with target cycles or show
+  the vector code is faster. See
+  `hardware_review/characterization/chia-loop-control-balanced-20261206/loop-control-cost-audit-round19.json`.
+- CHIA round 19 proposed the scalar-IV-only correction. Review corrected its
+  mechanism label (it is loop control, not integer arithmetic). Round 20
+  incorporated the exact source provenance, trip/pitch boundary, QEMU
+  correctness, and the `scalar-record=0` audit; it conditionally supports a
+  default-off target pilot and requires falsification if the scalar update is
+  already represented. The two proposals and reviews remain distinct records
+  under the same characterization directory. Round 20 is a proposal
+  refinement, not a target-performance iteration.
+- The stale worker-1 source-status failure was one exact unrecognized generic
+  descriptor: `saturn-generic-c-e9e912623834046ec4f0f6d2`, bound to consumed
+  DIV/REM element3 N=12 worker1 sample001, which panicked before benchmark
+  entry. Added only that ID to the exact retention list, with a unit check
+  that accepts its descriptor/README and rejects a neighboring ID. A private
+  current verifier copy passed fresh, read-only formal preflight on both
+  workers at 11:28 UTC. Worker 1 had 39.81 GB free; worker 2 had 6.34 GB free.
+  Receipt hashes and sanitized status are in
+  `hardware_review/characterization/worker-readonly-preflight-20261206.json`;
+  full receipts remain under private scratch. Both workers were idle. No stage,
+  image, reservation, or task was created.
+- Independent reviewers could not start their execution host because
+  `codex-code-mode-host` is absent; they made no file or worker changes. One
+  reasoning review confirmed the scalar-IV term must not be promoted until
+  the ordinary scalar record and emitted loop are reconciled. Continue direct
+  local analysis while this delegation path is unavailable.
+- A matched N=23 tune-only control was compiled from the existing GCC build
+  with candidate parameters disabled. `-mtune=rocket` and
+  `-mtune=saturn-refv256d128` produced byte-identical kernel objects and
+  complete ELF files (`fd8fe175…315b` and `8820536d…f85b`). This establishes
+  that the reported N=23 baseline code is a tune/codegen alias under this
+  patched compiler build; it is not an unmodified stock-GCC source build and
+  provides no hardware timing. See
+  `hardware_review/characterization/chia-loop-control-balanced-20261206/rocket-tune-control-n23.json`.
+- Next: commit/push this local checkpoint, preserve the tune-alias control
+  without relabeling it as an unmodified stock build, then prepare one
+  **fresh** fixed generic-C contract for the N=23/24 scalar-IV comparison.
+  Use the worker-1 lock after new preflight and the exact current verifier;
+  do not reuse the consumed DIV/REM stage or change accepted hardware files.
+  Require full-array oracle, scale/completion gate, valid target counter rows,
+  clean shutdown, and idle postflight. In parallel, screen a distinct
+  arithmetic or reduction TSVC boundary; do not make loop control the only
+  active model direction.

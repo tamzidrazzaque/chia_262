@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "experiment_id": "s2102-scalar-iv-only-qemu-correctness-20261206",
+  "compiler": {
+    "revision": "GCC 15.1 source plus recorded Saturn overlay; experimental source archive not revalidated in this record",
+    "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+    "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355",
+    "experimental_patch_sha256": "69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1",
+    "qemu": "qemu-riscv64-static 8.2.2"
+  },
+  "roles": [
+    "none: all loop-control params 0",
+    "iv: scalar-IV term only",
+    "balanced: scalar-IV + scalar-backedge + vector-backedge"
+  ],
+  "trip_count_results": [
+    {
+      "n": 8,
+      "role": "none",
+      "elf_sha256": "301ea571e4e3d188b62e5debbf7ed0cc64bb384b80045e201f04c6dfb367942a",
+      "oracle_fnv": "c16411402098f3e5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 10961468
+    },
+    {
+      "n": 8,
+      "role": "iv",
+      "elf_sha256": "301ea571e4e3d188b62e5debbf7ed0cc64bb384b80045e201f04c6dfb367942a",
+      "oracle_fnv": "c16411402098f3e5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 11998436
+    },
+    {
+      "n": 8,
+      "role": "balanced",
+      "elf_sha256": "301ea571e4e3d188b62e5debbf7ed0cc64bb384b80045e201f04c6dfb367942a",
+      "oracle_fnv": "c16411402098f3e5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 11667992
+    },
+    {
+      "n": 16,
+      "role": "none",
+      "elf_sha256": "2f81a9e01c19a05102e69ae956611aee65d7569c1ff4514ac44ea76f16990f32",
+      "oracle_fnv": "d3d64e01b9d4b4a5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 18017932
+    },
+    {
+      "n": 16,
+      "role": "iv",
+      "elf_sha256": "2f81a9e01c19a05102e69ae956611aee65d7569c1ff4514ac44ea76f16990f32",
+      "oracle_fnv": "d3d64e01b9d4b4a5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 19531052
+    },
+    {
+      "n": 16,
+      "role": "balanced",
+      "elf_sha256": "2f81a9e01c19a05102e69ae956611aee65d7569c1ff4514ac44ea76f16990f32",
+      "oracle_fnv": "d3d64e01b9d4b4a5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 18024432
+    },
+    {
+      "n": 17,
+      "role": "none",
+      "elf_sha256": "0be087ff5e3aa00c0cfb8f5b800f92beb2d909f4bb09e934a23cd7aef048a3d3",
+      "oracle_fnv": "86887da9e5ef7498",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 1049812
+    },
+    {
+      "n": 17,
+      "role": "iv",
+      "elf_sha256": "b2fd24973aa857e48d0fa7676991457f51da3e58598f7ca0b8c5bdd4925ca0ca",
+      "oracle_fnv": "86887da9e5ef7498",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 29113780
+    },
+    {
+      "n": 17,
+      "role": "balanced",
+      "elf_sha256": "b2fd24973aa857e48d0fa7676991457f51da3e58598f7ca0b8c5bdd4925ca0ca",
+      "oracle_fnv": "86887da9e5ef7498",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 30007872
+    },
+    {
+      "n": 18,
+      "role": "none",
+      "elf_sha256": "da1513bc70d1c2d7728a92c15b7537d8ff7e4c1f5cfdd020ce4f89d0cac243a2",
+      "oracle_fnv": "b37ffc065dc019f5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 3112996
+    },
+    {
+      "n": 18,
+      "role": "iv",
+      "elf_sha256": "7dccb9965cc19e390badcab15e3fc32fea548c42f2372957b16f4fc68c695c1b",
+      "oracle_fnv": "b37ffc065dc019f5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 33190132
+    },
+    {
+      "n": 18,
+      "role": "balanced",
+      "elf_sha256": "7dccb9965cc19e390badcab15e3fc32fea548c42f2372957b16f4fc68c695c1b",
+      "oracle_fnv": "b37ffc065dc019f5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 35651060
+    },
+    {
+      "n": 19,
+      "role": "none",
+      "elf_sha256": "95fbeb137fd0b3248b2cdb8bf723b5d3248fdf16d953606723affa7900eb9e3b",
+      "oracle_fnv": "4a64a96329d6d9d8",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 3443500
+    },
+    {
+      "n": 19,
+      "role": "iv",
+      "elf_sha256": "59943ba5111fb2be9f6cbfdb578bebbb4cc4b53a118ef1f653d0230270848aa9",
+      "oracle_fnv": "4a64a96329d6d9d8",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 29743320
+    },
+    {
+      "n": 19,
+      "role": "balanced",
+      "elf_sha256": "59943ba5111fb2be9f6cbfdb578bebbb4cc4b53a118ef1f653d0230270848aa9",
+      "oracle_fnv": "4a64a96329d6d9d8",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 29054264
+    },
+    {
+      "n": 20,
+      "role": "none",
+      "elf_sha256": "96e231570c027a79edea4cf2a1779e63f37301617e2863c1473e50bdf82aeb24",
+      "oracle_fnv": "662acfaaa103b985",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 3502816
+    },
+    {
+      "n": 20,
+      "role": "iv",
+      "elf_sha256": "e548749a5410d53d79c4a7ce3e59542003c51d4b00d95d8d0833358d2afd4518",
+      "oracle_fnv": "662acfaaa103b985",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 30285280
+    },
+    {
+      "n": 20,
+      "role": "balanced",
+      "elf_sha256": "e548749a5410d53d79c4a7ce3e59542003c51d4b00d95d8d0833358d2afd4518",
+      "oracle_fnv": "662acfaaa103b985",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 28876088
+    },
+    {
+      "n": 21,
+      "role": "none",
+      "elf_sha256": "1cf7f05f2078114ebf65ca141af9b7253b41627191a0e97ba64f123571afcd60",
+      "oracle_fnv": "36218d36ef6dbd58",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 3783644
+    },
+    {
+      "n": 21,
+      "role": "iv",
+      "elf_sha256": "6123316d94bb3514c90e2f08bc0932e98a60759de5279c4f7cd61aa00bb8e837",
+      "oracle_fnv": "36218d36ef6dbd58",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 34969052
+    },
+    {
+      "n": 21,
+      "role": "balanced",
+      "elf_sha256": "6123316d94bb3514c90e2f08bc0932e98a60759de5279c4f7cd61aa00bb8e837",
+      "oracle_fnv": "36218d36ef6dbd58",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 33645876
+    },
+    {
+      "n": 22,
+      "role": "none",
+      "elf_sha256": "7029f54efa64439d511bfde52e9a35863c3432b66b67ee7dcf12c1d96fd1d5f6",
+      "oracle_fnv": "1e0fc5f166c26355",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 3729244
+    },
+    {
+      "n": 22,
+      "role": "iv",
+      "elf_sha256": "1d3591750f0555edce22e8abb64e3b03271d7d702b7f639aaa8479521bef9abf",
+      "oracle_fnv": "1e0fc5f166c26355",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 35347228
+    },
+    {
+      "n": 22,
+      "role": "balanced",
+      "elf_sha256": "1d3591750f0555edce22e8abb64e3b03271d7d702b7f639aaa8479521bef9abf",
+      "oracle_fnv": "1e0fc5f166c26355",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 33380440
+    },
+    {
+      "n": 23,
+      "role": "none",
+      "elf_sha256": "8820536d5a9ca875923738c0e6c2122f50b84a81ec0e2e4d46c6300e09dcf85b",
+      "oracle_fnv": "60c6d3fc829dc618",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 4383932
+    },
+    {
+      "n": 23,
+      "role": "iv",
+      "elf_sha256": "f615eb6c07d68f0f18841909c3508144ba84ff6ccc97c39e28f3c153dd8027fa",
+      "oracle_fnv": "60c6d3fc829dc618",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 36385800
+    },
+    {
+      "n": 23,
+      "role": "balanced",
+      "elf_sha256": "f615eb6c07d68f0f18841909c3508144ba84ff6ccc97c39e28f3c153dd8027fa",
+      "oracle_fnv": "60c6d3fc829dc618",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 35625064
+    },
+    {
+      "n": 24,
+      "role": "none",
+      "elf_sha256": "dfbec71e13c0f3c247d011335f25048e87a7e6cc034e99df1a95a8563af37878",
+      "oracle_fnv": "df1316781b385165",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 4361600
+    },
+    {
+      "n": 24,
+      "role": "iv",
+      "elf_sha256": "42b2a5393da7bbc8ec7dc231c50ee3a1934f48021a5bc575311ccae62ff993c8",
+      "oracle_fnv": "df1316781b385165",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 38638928
+    },
+    {
+      "n": 24,
+      "role": "balanced",
+      "elf_sha256": "42b2a5393da7bbc8ec7dc231c50ee3a1934f48021a5bc575311ccae62ff993c8",
+      "oracle_fnv": "df1316781b385165",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 38880192
+    },
+    {
+      "n": 32,
+      "role": "none",
+      "elf_sha256": "089e918f559d2ebe6a4cddb141aa66b788e547fa740acfcfa3977b6de48b0559",
+      "oracle_fnv": "4123cdb06ece9e25",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 5926468
+    },
+    {
+      "n": 32,
+      "role": "iv",
+      "elf_sha256": "be1bccd99de6a67db611923c3250877eb2b3085565ffe61dc4b8d061f6272728",
+      "oracle_fnv": "4123cdb06ece9e25",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 51952248
+    },
+    {
+      "n": 32,
+      "role": "balanced",
+      "elf_sha256": "be1bccd99de6a67db611923c3250877eb2b3085565ffe61dc4b8d061f6272728",
+      "oracle_fnv": "4123cdb06ece9e25",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 48654720
+    },
+    {
+      "n": 48,
+      "role": "none",
+      "elf_sha256": "63ecb05d4d654e43ad5c81352aa57432405aef304d834bfc69c3e5f993e79433",
+      "oracle_fnv": "524fd9920559cfa5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 8219512
+    },
+    {
+      "n": 48,
+      "role": "iv",
+      "elf_sha256": "eb8f2691a66f3584877611d1f35c99e6fdce2d265b192e876e916ea26e720504",
+      "oracle_fnv": "524fd9920559cfa5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 72772488
+    },
+    {
+      "n": 48,
+      "role": "balanced",
+      "elf_sha256": "eb8f2691a66f3584877611d1f35c99e6fdce2d265b192e876e916ea26e720504",
+      "oracle_fnv": "524fd9920559cfa5",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 68547368
+    },
+    {
+      "n": 64,
+      "role": "none",
+      "elf_sha256": "24f377422903d71c1c820e8fd5b1a0426cdc8bdcd9618d83922953d79ac6008b",
+      "oracle_fnv": "1edaf83472745925",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 11028420
+    },
+    {
+      "n": 64,
+      "role": "iv",
+      "elf_sha256": "10c1100d9108de2a3b513eb6e491a6e33882b8a995296463657336a13f037c07",
+      "oracle_fnv": "1edaf83472745925",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 102788996
+    },
+    {
+      "n": 64,
+      "role": "balanced",
+      "elf_sha256": "10c1100d9108de2a3b513eb6e491a6e33882b8a995296463657336a13f037c07",
+      "oracle_fnv": "1edaf83472745925",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 96437064
+    },
+    {
+      "n": 128,
+      "role": "none",
+      "elf_sha256": "bcc24b9aa21170cb6d7141ebaccfee59a2c3f304f3f3426da8198746e236dfb8",
+      "oracle_fnv": "92389977b5ab8f25",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 50043536
+    },
+    {
+      "n": 128,
+      "role": "iv",
+      "elf_sha256": "17112807a6f251fffe33ed4a286ec603d85afc15dbb39c20442d5dd777dfd2cf",
+      "oracle_fnv": "92389977b5ab8f25",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 194980068
+    },
+    {
+      "n": 128,
+      "role": "balanced",
+      "elf_sha256": "17112807a6f251fffe33ed4a286ec603d85afc15dbb39c20442d5dd777dfd2cf",
+      "oracle_fnv": "92389977b5ab8f25",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 205025724
+    },
+    {
+      "n": 256,
+      "role": "none",
+      "elf_sha256": "18cd512fea438be71120bb8a33a56a1d3d1aadbb71e39c0b09de92c5f8bc88be",
+      "oracle_fnv": "acd96c78c2c8fb25",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 171783664
+    },
+    {
+      "n": 256,
+      "role": "iv",
+      "elf_sha256": "27d0b0c00d5af5f6010f558b553dae7bc43303bd33a4ba74d668a6560c4b6395",
+      "oracle_fnv": "acd96c78c2c8fb25",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 435119995
+    },
+    {
+      "n": 256,
+      "role": "balanced",
+      "elf_sha256": "27d0b0c00d5af5f6010f558b553dae7bc43303bd33a4ba74d668a6560c4b6395",
+      "oracle_fnv": "acd96c78c2c8fb25",
+      "mismatches": 0,
+      "exit_status": 0,
+      "qemu_cycles_discarded": 495058300
+    }
+  ],
+  "limits": [
+    "QEMU correctness only; cycle output explicitly not performance evidence.",
+    "Standalone extraction modifies compile-time LEN2 in private header; not standard TSVC runtime.",
+    "No target correctness or performance result."
+  ]
+}

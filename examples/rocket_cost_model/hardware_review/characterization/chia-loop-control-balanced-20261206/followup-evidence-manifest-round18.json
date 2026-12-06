@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/trip-count-screen.json",
+      "sha256": "2066a7395cad4a9cf3c7fd9bba4f4cbcef2bcb93673bb9d1eb617f479d373a3f",
+      "kind": "compiler-dump",
+      "observation": "An eight-way independent-term sweep at trip counts 8 through 256 isolates scalar IV, scalar branch, and vector branch effects.",
+      "uncertainty": "One extracted direct-strided-store kernel only; no hardware result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/qemu-trip-count-correctness.json",
+      "sha256": "8d7491cb8452ab890382c93c157d49e61d8489f535ec1e93ea2502df609b088c",
+      "kind": "correctness",
+      "observation": "The scalar baseline and balanced candidate pass full-array identity checks for eight trip counts.",
+      "uncertainty": "QEMU cycles are explicitly discarded; target correctness is untested."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+      "sha256": "af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+      "kind": "compiler-dump",
+      "observation": "The all-three treatment changes s2102 codegen and charges scalar and vector records separately.",
+      "uncertainty": "Only s2102 changes among 157 full-TU functions; hardware timing is absent."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json",
+      "sha256": "d91d10f92c42679bec91630ac9a2d26a1dc28448794decffb894e7bfda9503a7",
+      "kind": "compiler-dump",
+      "observation": "Per-function hashes show no other changed body in the full-TU screen.",
+      "uncertainty": "Compile-time code identity does not imply execution benefit."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t103918z-c197aa1e.json",
+      "sha256": "e0a2269b5a2b046fb527b06fcb1f4ed2d77f9e7c6a8cf2c5360e7012a1bede74",
+      "kind": "prior-proposal",
+      "observation": "Round 17 repeated the round-16 balanced loop-control structural hypothesis.",
+      "uncertainty": "Its follow-up is a refinement, not a new mechanism or measured result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round17.json",
+      "sha256": "bda86b0822b16cb6b4a784162e7c33fdef4e891fd67ec0b6a2a00629c9d4a379",
+      "kind": "prior-proposal",
+      "observation": "The coordinator review explicitly retained unknown performance and withheld promotion.",
+      "uncertainty": "Review relies on QEMU correctness, not Saturn cycles."
+    }
+  ]
+}

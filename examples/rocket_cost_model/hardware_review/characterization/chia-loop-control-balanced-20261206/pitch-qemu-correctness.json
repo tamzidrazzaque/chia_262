@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "experiment_id": "strided-store-scalar-iv-pitch-qemu-correctness-20261206",
+  "compiler": {
+    "revision": "GCC 15.1 source plus recorded Saturn overlay; experimental source archive not revalidated in this record",
+    "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+    "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355",
+    "experimental_patch_sha256": "69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1",
+    "qemu": "qemu-riscv64-static 8.2.2"
+  },
+  "results": [
+    {
+      "n": 16,
+      "pitch_floats": 128,
+      "stride_bytes": 512,
+      "role": "scalar_iv",
+      "elf_sha256": "0f13ffbcbf75181ea07f047226d209038b399e4b5fc4dce9cb9ef0b056892645",
+      "oracle_fnv": "d3d64e01b9d4b4a5",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 16,
+      "pitch_floats": 16,
+      "stride_bytes": 64,
+      "role": "scalar_iv",
+      "elf_sha256": "c40f79853d4e7c0ff1b924a8ae2db40a5fd4773db34c937f5f25af247d603a1a",
+      "oracle_fnv": "d3d64e01b9d4b4a5",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 16,
+      "pitch_floats": 32,
+      "stride_bytes": 128,
+      "role": "scalar_iv",
+      "elf_sha256": "144fcf9973c1f7f70afc783be7b56ea4fbcb8965657b00908bf57b0a9313d99e",
+      "oracle_fnv": "d3d64e01b9d4b4a5",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 16,
+      "pitch_floats": 44,
+      "stride_bytes": 176,
+      "role": "scalar_iv",
+      "elf_sha256": "6e9b4091b90725d802fc6e9b4d0c50153211f7446be28abe22da6c3a4b76651a",
+      "oracle_fnv": "d3d64e01b9d4b4a5",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 16,
+      "pitch_floats": 64,
+      "stride_bytes": 256,
+      "role": "scalar_iv",
+      "elf_sha256": "bb941d3f6d3e18836c47ba5fc2e95a7aeac7d14e06cfd07e8ae92c7a8124f462",
+      "oracle_fnv": "d3d64e01b9d4b4a5",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 24,
+      "pitch_floats": 128,
+      "stride_bytes": 512,
+      "role": "scalar_iv",
+      "elf_sha256": "3cb19f3e7dee0a48a6118d826f9ecd6705a09b8a35cedd609e1ef2a6023c0227",
+      "oracle_fnv": "df1316781b385165",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 24,
+      "pitch_floats": 24,
+      "stride_bytes": 96,
+      "role": "scalar_iv",
+      "elf_sha256": "a8c99980224c80b0c0ecad8212d450d1afe4236cddb46ed99432b592d268e885",
+      "oracle_fnv": "df1316781b385165",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 24,
+      "pitch_floats": 32,
+      "stride_bytes": 128,
+      "role": "scalar_iv",
+      "elf_sha256": "c7d3835e01e9a09c558eba8564a9bf0c91c681869b80b021d2f931e07c69fe61",
+      "oracle_fnv": "df1316781b385165",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 24,
+      "pitch_floats": 44,
+      "stride_bytes": 176,
+      "role": "scalar_iv",
+      "elf_sha256": "c6f2d389f8fd59c021ea4ae3b1739d6c937fc96edc8577c70877d38506266156",
+      "oracle_fnv": "df1316781b385165",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 24,
+      "pitch_floats": 64,
+      "stride_bytes": 256,
+      "role": "scalar_iv",
+      "elf_sha256": "8acdbd953b042449edf8e6feb9238a4d2914103ad44ef4ad1ea74f0f78b05c8a",
+      "oracle_fnv": "df1316781b385165",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 32,
+      "pitch_floats": 128,
+      "stride_bytes": 512,
+      "role": "scalar_iv",
+      "elf_sha256": "66695cc68f6759645626d5b5714e929f978dba7cdf552552ffa21df4e60caf47",
+      "oracle_fnv": "4123cdb06ece9e25",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 32,
+      "pitch_floats": 32,
+      "stride_bytes": 128,
+      "role": "scalar_iv",
+      "elf_sha256": "145c6b56151ff0e1638adb51695766ff2f9e160b36dadc4071de292ffb7dc649",
+      "oracle_fnv": "4123cdb06ece9e25",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 32,
+      "pitch_floats": 44,
+      "stride_bytes": 176,
+      "role": "scalar_iv",
+      "elf_sha256": "63f286130eef6b93420010c0ed642c54d614843f8ba29626611f72e1d14e2019",
+      "oracle_fnv": "4123cdb06ece9e25",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 32,
+      "pitch_floats": 64,
+      "stride_bytes": 256,
+      "role": "scalar_iv",
+      "elf_sha256": "7eef994af5e67ca692d71a8f17afba37df39105e282332af73c0314d265b11a9",
+      "oracle_fnv": "4123cdb06ece9e25",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 48,
+      "pitch_floats": 128,
+      "stride_bytes": 512,
+      "role": "scalar_iv",
+      "elf_sha256": "682ea459b040def0a07e385f0654e4f154d807cf74680745962c102119bdf0a5",
+      "oracle_fnv": "524fd9920559cfa5",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 48,
+      "pitch_floats": 48,
+      "stride_bytes": 192,
+      "role": "scalar_iv",
+      "elf_sha256": "6cf85783e9f90924a684f56e822900859ca92256930c670e5a19c3ffd5d93551",
+      "oracle_fnv": "524fd9920559cfa5",
+      "mismatches": 0,
+      "exit_status": 0
+    },
+    {
+      "n": 48,
+      "pitch_floats": 64,
+      "stride_bytes": 256,
+      "role": "scalar_iv",
+      "elf_sha256": "d1b86eb2dff5baafa7080c40d4ba239ff6e79e37568da26ba88433ac60932849",
+      "oracle_fnv": "524fd9920559cfa5",
+      "mismatches": 0,
+      "exit_status": 0
+    }
+  ],
+  "limitations": [
+    "Synthetic padded-array diagnostic, not upstream TSVC.",
+    "QEMU correctness only; no timing or Saturn behavior."
+  ]
+}

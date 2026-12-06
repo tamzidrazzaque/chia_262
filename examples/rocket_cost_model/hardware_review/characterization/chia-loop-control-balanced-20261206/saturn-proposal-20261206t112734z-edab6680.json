@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t112734z-edab6680",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T11:27:34.276678Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "For the fixed Saturn tune, account for the scalar induction-variable update in the fully-with-length loop profitability comparison if an audit confirms that the same update is not already charged. This is a structural change to the reachable cost consumer for the s2102 direct-strided-store decision.",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/trip-count-screen.json",
+        "revision": "sha256:5828ed3de9f7aa8f8cc6c79d1e53ddccd47ee5dde5d98bf96eba630958de347e",
+        "observation": "Trip-count ablation brackets the extracted original s2102 decision boundary between N16 and N17; scalar-IV-only changes code only from N17 through N256.",
+        "uncertainty": "One extracted workload; no target timing."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/trip-vs-pitch-screen.json",
+        "revision": "sha256:5644eeccafbf6431f9f24dd80a57d77c3f45f155fa28ba02b8837bf3f9628080",
+        "observation": "Orthogonal synthetic grid shows the decision follows trip count across tested physical pitches.",
+        "uncertainty": "Finite synthetic grid; no target timing."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/qemu-scalar-iv-only-correctness.json",
+        "revision": "sha256:c3d4c488d8c680e66d956f28aef44662dbd36f283517d388abb8f524cfdae400",
+        "observation": "Baseline, scalar-IV-only, and balanced roles pass full-array correctness for the 15 tested trip counts.",
+        "uncertainty": "QEMU cycles discarded; does not establish Saturn correctness/performance."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+        "revision": "sha256:af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+        "observation": "Only s2102 changed in the 157-function TU; scalar-IV-only and scalar-backedge-only emit the same s2102 function bytes, while vector-backedge-only remains baseline.",
+        "uncertainty": "Prototype ablation, not accepted model; source identity correction supplied separately."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round19.json",
+        "revision": "sha256:82324a597a1a4d869fe5a9c6c928d43779a6f7d59446786bd836317bb801b362",
+        "observation": "Coordinator review identifies the remaining target/performance and source-cost questions.",
+        "uncertainty": "Review is not an independent CHIA result."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/gcc-source-provenance-round19.json",
+        "revision": "sha256:629cee5097584213c63a814f28d481d681f72602616c01084720486131db06b7",
+        "observation": "Pins the GCC archive, build outputs, and exact source-tree delta for the ablation.",
+        "uncertainty": "Does not establish target performance."
+      }
+    ],
+    "falsification_conditions": [
+      "The pinned GCC cost records already charge the relevant scalar induction update.",
+      "A matched baseline and scalar-IV-only build fails to reproduce the scalar cost or s2102 code-generation contrast.",
+      "The candidate changes other function bodies in the 157-function translation unit or fails the full-array correctness oracle."
+    ],
+    "known_limits": [
+      "The N=16 to N=17 boundary comes from one extracted loop; the independent pitch grid is synthetic and finite [0, 1].",
+      "QEMU correctness does not establish Saturn correctness or speed, and its cycle outputs were discarded [2].",
+      "The prototype has no Saturn timing; its source provenance establishes build identity, not performance [6, 7].",
+      "This direct-strided-store result supplies no evidence about indexed-memory cost or runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Audit the scalar baseline records, then add the relevant induction-variable update using the existing scalar-statement cost to the scalar-iteration side of the fully-with-length profitability consumer only if the audit finds it omitted.",
+    "scope": [
+      "GCC revision 1b306039ac49f8ad91ca71d3de3150a3c9fa792a and the fixed Saturn tune",
+      "Fully-with-length profitability, initially the s2102 direct-strided-store decision"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, target, ISA, flags, inputs, direct-strided memory cost, and active-length costing fixed.",
+      "Compare baseline and scalar-IV-only cost records and function bodies under matched builds.",
+      "Keep scalar-IV, scalar-backedge, and vector-backedge terms independently switchable; use single-term and combined treatments to distinguish their main effects and interactions."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The scalar-IV-only treatment emits the direct-strided vector-store loop for the extracted kernel at N=17 through 256, remains scalar at N=8 and 16, and changes only s2102 in the reported full translation unit [0, 4].",
+    "cost_records": [
+      "For the reported [4,4] candidate, scalar-iteration cost rises from 1 to 2 GCC units while vector-body cost stays 9 [4]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Select the s2102 vector loop through scalar induction accounting; the independent pitch grid reproduces that decision at N=24, 32, and 48 across its tested pitches [1]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new trip-count and pitch results show a repeatable, reachable profitability contrast, while scalar-IV-only correctness checks pass [0, 1, 2]. The source provenance resolves the earlier GCC revision ambiguity [7]. The remaining source-cost audit determines whether the proposed charge represents omitted work; Saturn timing remains necessary to learn whether the selected vector code is faster [6].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/trip-count-screen.json\", \"sha256\": \"5828ed3de9f7aa8f8cc6c79d1e53ddccd47ee5dde5d98bf96eba630958de347e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/trip-vs-pitch-screen.json\", \"sha256\": \"5644eeccafbf6431f9f24dd80a57d77c3f45f155fa28ba02b8837bf3f9628080\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/qemu-scalar-iv-only-correctness.json\", \"sha256\": \"c3d4c488d8c680e66d956f28aef44662dbd36f283517d388abb8f524cfdae400\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/pitch-qemu-correctness.json\", \"sha256\": \"2dd494ec9ab2f54e232d35a1b16d0ffd58767048ac1fc22b358eaad1376d1f60\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json\", \"sha256\": \"af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t105715z-e2982346.json\", \"sha256\": \"b7c6c8f1f59b6cca6fbaa6745077ccf5ef1f905380d09c0b4664eb3ba3a5b019\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round19.json\", \"sha256\": \"82324a597a1a4d869fe5a9c6c928d43779a6f7d59446786bd836317bb801b362\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/gcc-source-provenance-round19.json\", \"sha256\": \"629cee5097584213c63a814f28d481d681f72602616c01084720486131db06b7\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/followup-evidence-manifest-round20.json\", \"manifest_sha256\": \"57397628dbe95276877acc44685650f86b658e65a1ae1c5794c23160e883ddba\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

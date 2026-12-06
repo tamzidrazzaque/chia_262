@@ -405,6 +405,12 @@ def test_source_status_only_allows_named_runtime_installs():
     validate_source_status(
         '?? deploy/workloads/' + failed_s112 + '.json\n'
         '?? deploy/workloads/' + failed_s112 + '/README\n', 'sims/firesim')
+    # DIV/REM element3 N=12 worker1 sample001 panicked before benchmark entry;
+    # retain its exact generated descriptor only, not as retry permission.
+    failed_divrem = 'saturn-generic-c-e9e912623834046ec4f0f6d2'
+    validate_source_status(
+        '?? deploy/workloads/' + failed_divrem + '.json\n'
+        '?? deploy/workloads/' + failed_divrem + '/README\n', 'sims/firesim')
     # These two exact descriptors are bound to preserved pre-workload panic
     # receipts for the portable TSVC v2 batch. Their retention is not retry
     # permission and must not admit a nearby or inferred descriptor ID.
@@ -426,6 +432,10 @@ def test_source_status_only_allows_named_runtime_installs():
                    '?? deploy/workloads/saturn-spec-' + 'a' * 24 + '.json\n',
                    '?? deploy/workloads/' + admitted + '/unexpected.py\n']:
         with pytest.raises(ValueError): validate_source_status(status, 'sims/firesim')
+    with pytest.raises(ValueError):
+        validate_source_status(
+            '?? deploy/workloads/saturn-generic-c-e9e912623834046ec4f0f6d3.json\n',
+            'sims/firesim')
     fresh = 'saturn-spec-' + 'a' * 24
     validate_source_status('?? deploy/workloads/' + fresh + '.json\n', 'sims/firesim',
                            allowed_workload=fresh)

@@ -1,0 +1,1146 @@
+{
+  "schema_version": 1,
+  "experiment_id": "s2102-trip-count-control-ablation-20261206",
+  "compiler": {
+    "source_revision": "5b023ff21179a8ea5e6bd639cc58653f3ddd513f3",
+    "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+    "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355",
+    "patch_sha256": "69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1",
+    "build_script_sha256": "4474e24ae1df737d35b9ca7a101a859b717cd66deb05b81cd8182a172f336f6e"
+  },
+  "source": {
+    "kernel_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+    "private_common_header_sha256": "a73b6ec7eca38d2b0a9f624492b856da0e0f9f09d2cc3402e89c6a6301569ba9",
+    "header_policy": "LEN2 is overridden at compile time in a private copy; original loop body retained",
+    "trip_counts": [
+      8,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      32,
+      48,
+      64,
+      128,
+      256
+    ],
+    "five_roles": [
+      "none",
+      "iv",
+      "scalar_branch",
+      "vector_branch",
+      "balanced"
+    ]
+  },
+  "roles": [
+    {
+      "n": 8,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "301ea571e4e3d188b62e5debbf7ed0cc64bb384b80045e201f04c6dfb367942a",
+      "first_cost_record": null
+    },
+    {
+      "n": 8,
+      "role": "iv",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "301ea571e4e3d188b62e5debbf7ed0cc64bb384b80045e201f04c6dfb367942a",
+      "first_cost_record": null
+    },
+    {
+      "n": 8,
+      "role": "scalar_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "301ea571e4e3d188b62e5debbf7ed0cc64bb384b80045e201f04c6dfb367942a",
+      "first_cost_record": null
+    },
+    {
+      "n": 8,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "301ea571e4e3d188b62e5debbf7ed0cc64bb384b80045e201f04c6dfb367942a",
+      "first_cost_record": null
+    },
+    {
+      "n": 8,
+      "role": "balanced",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "301ea571e4e3d188b62e5debbf7ed0cc64bb384b80045e201f04c6dfb367942a",
+      "first_cost_record": null
+    },
+    {
+      "n": 16,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "2f81a9e01c19a05102e69ae956611aee65d7569c1ff4514ac44ea76f16990f32",
+      "first_cost_record": null
+    },
+    {
+      "n": 16,
+      "role": "iv",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "2f81a9e01c19a05102e69ae956611aee65d7569c1ff4514ac44ea76f16990f32",
+      "first_cost_record": null
+    },
+    {
+      "n": 16,
+      "role": "scalar_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "2f81a9e01c19a05102e69ae956611aee65d7569c1ff4514ac44ea76f16990f32",
+      "first_cost_record": null
+    },
+    {
+      "n": 16,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "2f81a9e01c19a05102e69ae956611aee65d7569c1ff4514ac44ea76f16990f32",
+      "first_cost_record": null
+    },
+    {
+      "n": 16,
+      "role": "balanced",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "2f81a9e01c19a05102e69ae956611aee65d7569c1ff4514ac44ea76f16990f32",
+      "first_cost_record": null
+    },
+    {
+      "n": 17,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "0be087ff5e3aa00c0cfb8f5b800f92beb2d909f4bb09e934a23cd7aef048a3d3",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 17,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "b2fd24973aa857e48d0fa7676991457f51da3e58598f7ca0b8c5bdd4925ca0ca",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 17,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "b2fd24973aa857e48d0fa7676991457f51da3e58598f7ca0b8c5bdd4925ca0ca",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 17,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "0be087ff5e3aa00c0cfb8f5b800f92beb2d909f4bb09e934a23cd7aef048a3d3",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 17,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "b2fd24973aa857e48d0fa7676991457f51da3e58598f7ca0b8c5bdd4925ca0ca",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 18,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "da1513bc70d1c2d7728a92c15b7537d8ff7e4c1f5cfdd020ce4f89d0cac243a2",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 18,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "7dccb9965cc19e390badcab15e3fc32fea548c42f2372957b16f4fc68c695c1b",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 18,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "7dccb9965cc19e390badcab15e3fc32fea548c42f2372957b16f4fc68c695c1b",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 18,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "da1513bc70d1c2d7728a92c15b7537d8ff7e4c1f5cfdd020ce4f89d0cac243a2",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 18,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "7dccb9965cc19e390badcab15e3fc32fea548c42f2372957b16f4fc68c695c1b",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 19,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "95fbeb137fd0b3248b2cdb8bf723b5d3248fdf16d953606723affa7900eb9e3b",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 19,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "59943ba5111fb2be9f6cbfdb578bebbb4cc4b53a118ef1f653d0230270848aa9",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 19,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "59943ba5111fb2be9f6cbfdb578bebbb4cc4b53a118ef1f653d0230270848aa9",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 19,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "95fbeb137fd0b3248b2cdb8bf723b5d3248fdf16d953606723affa7900eb9e3b",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 19,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "59943ba5111fb2be9f6cbfdb578bebbb4cc4b53a118ef1f653d0230270848aa9",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 20,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "96e231570c027a79edea4cf2a1779e63f37301617e2863c1473e50bdf82aeb24",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 20,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "e548749a5410d53d79c4a7ce3e59542003c51d4b00d95d8d0833358d2afd4518",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 20,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "e548749a5410d53d79c4a7ce3e59542003c51d4b00d95d8d0833358d2afd4518",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 20,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "96e231570c027a79edea4cf2a1779e63f37301617e2863c1473e50bdf82aeb24",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 20,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "e548749a5410d53d79c4a7ce3e59542003c51d4b00d95d8d0833358d2afd4518",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 21,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "1cf7f05f2078114ebf65ca141af9b7253b41627191a0e97ba64f123571afcd60",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 21,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "6123316d94bb3514c90e2f08bc0932e98a60759de5279c4f7cd61aa00bb8e837",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 21,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "6123316d94bb3514c90e2f08bc0932e98a60759de5279c4f7cd61aa00bb8e837",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 21,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "1cf7f05f2078114ebf65ca141af9b7253b41627191a0e97ba64f123571afcd60",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 21,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "6123316d94bb3514c90e2f08bc0932e98a60759de5279c4f7cd61aa00bb8e837",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 22,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "7029f54efa64439d511bfde52e9a35863c3432b66b67ee7dcf12c1d96fd1d5f6",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 22,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "1d3591750f0555edce22e8abb64e3b03271d7d702b7f639aaa8479521bef9abf",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 22,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "1d3591750f0555edce22e8abb64e3b03271d7d702b7f639aaa8479521bef9abf",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 22,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "7029f54efa64439d511bfde52e9a35863c3432b66b67ee7dcf12c1d96fd1d5f6",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 22,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "1d3591750f0555edce22e8abb64e3b03271d7d702b7f639aaa8479521bef9abf",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 23,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "8820536d5a9ca875923738c0e6c2122f50b84a81ec0e2e4d46c6300e09dcf85b",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 23,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "f615eb6c07d68f0f18841909c3508144ba84ff6ccc97c39e28f3c153dd8027fa",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 23,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "f615eb6c07d68f0f18841909c3508144ba84ff6ccc97c39e28f3c153dd8027fa",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 23,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "8820536d5a9ca875923738c0e6c2122f50b84a81ec0e2e4d46c6300e09dcf85b",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 23,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "f615eb6c07d68f0f18841909c3508144ba84ff6ccc97c39e28f3c153dd8027fa",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 24,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "dfbec71e13c0f3c247d011335f25048e87a7e6cc034e99df1a95a8563af37878",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 24,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "42b2a5393da7bbc8ec7dc231c50ee3a1934f48021a5bc575311ccae62ff993c8",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 24,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "42b2a5393da7bbc8ec7dc231c50ee3a1934f48021a5bc575311ccae62ff993c8",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 24,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "dfbec71e13c0f3c247d011335f25048e87a7e6cc034e99df1a95a8563af37878",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 24,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "42b2a5393da7bbc8ec7dc231c50ee3a1934f48021a5bc575311ccae62ff993c8",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 32,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "089e918f559d2ebe6a4cddb141aa66b788e547fa740acfcfa3977b6de48b0559",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 32,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "be1bccd99de6a67db611923c3250877eb2b3085565ffe61dc4b8d061f6272728",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 32,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "be1bccd99de6a67db611923c3250877eb2b3085565ffe61dc4b8d061f6272728",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 32,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "089e918f559d2ebe6a4cddb141aa66b788e547fa740acfcfa3977b6de48b0559",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 32,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "be1bccd99de6a67db611923c3250877eb2b3085565ffe61dc4b8d061f6272728",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 48,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "63ecb05d4d654e43ad5c81352aa57432405aef304d834bfc69c3e5f993e79433",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 48,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "eb8f2691a66f3584877611d1f35c99e6fdce2d265b192e876e916ea26e720504",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 48,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "eb8f2691a66f3584877611d1f35c99e6fdce2d265b192e876e916ea26e720504",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 48,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "63ecb05d4d654e43ad5c81352aa57432405aef304d834bfc69c3e5f993e79433",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 48,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "eb8f2691a66f3584877611d1f35c99e6fdce2d265b192e876e916ea26e720504",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 64,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "24f377422903d71c1c820e8fd5b1a0426cdc8bdcd9618d83922953d79ac6008b",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 64,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "10c1100d9108de2a3b513eb6e491a6e33882b8a995296463657336a13f037c07",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 64,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "10c1100d9108de2a3b513eb6e491a6e33882b8a995296463657336a13f037c07",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 64,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "24f377422903d71c1c820e8fd5b1a0426cdc8bdcd9618d83922953d79ac6008b",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 64,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "10c1100d9108de2a3b513eb6e491a6e33882b8a995296463657336a13f037c07",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 128,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "bcc24b9aa21170cb6d7141ebaccfee59a2c3f304f3f3426da8198746e236dfb8",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 128,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "17112807a6f251fffe33ed4a286ec603d85afc15dbb39c20442d5dd777dfd2cf",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 128,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "17112807a6f251fffe33ed4a286ec603d85afc15dbb39c20442d5dd777dfd2cf",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 128,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "bcc24b9aa21170cb6d7141ebaccfee59a2c3f304f3f3426da8198746e236dfb8",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 128,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "17112807a6f251fffe33ed4a286ec603d85afc15dbb39c20442d5dd777dfd2cf",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 256,
+      "role": "none",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "18cd512fea438be71120bb8a33a56a1d3d1aadbb71e39c0b09de92c5f8bc88be",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 256,
+      "role": "iv",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "27d0b0c00d5af5f6010f558b553dae7bc43303bd33a4ba74d668a6560c4b6395",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "vector_outside": 5,
+        "minimum_iterations": 8
+      }
+    },
+    {
+      "n": 256,
+      "role": "scalar_branch",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "27d0b0c00d5af5f6010f558b553dae7bc43303bd33a4ba74d668a6560c4b6395",
+      "first_cost_record": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    },
+    {
+      "n": 256,
+      "role": "vector_branch",
+      "direct_strided_store": false,
+      "vectorized_loop_marker": false,
+      "elf_sha256": "18cd512fea438be71120bb8a33a56a1d3d1aadbb71e39c0b09de92c5f8bc88be",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "vector_outside": 5,
+        "minimum_iterations": null
+      }
+    },
+    {
+      "n": 256,
+      "role": "balanced",
+      "direct_strided_store": true,
+      "vectorized_loop_marker": true,
+      "elf_sha256": "27d0b0c00d5af5f6010f558b553dae7bc43303bd33a4ba74d668a6560c4b6395",
+      "first_cost_record": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "vector_outside": 5,
+        "minimum_iterations": 4
+      }
+    }
+  ],
+  "decision_summary": {
+    "8": {
+      "none": false,
+      "iv": false,
+      "scalar_branch": false,
+      "vector_branch": false,
+      "balanced": false
+    },
+    "16": {
+      "none": false,
+      "iv": false,
+      "scalar_branch": false,
+      "vector_branch": false,
+      "balanced": false
+    },
+    "17": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "18": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "19": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "20": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "21": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "22": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "23": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "24": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "32": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "48": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "64": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "128": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    },
+    "256": {
+      "none": false,
+      "iv": true,
+      "scalar_branch": true,
+      "vector_branch": false,
+      "balanced": true
+    }
+  },
+  "interpretation": [
+    "N=8 and 16 remain scalar for all three isolated terms and their combination.",
+    "N=17 through 256 are scalar with no adjustments; scalar-IV alone, scalar-backedge alone, and all three select the same direct-strided vector-store code.",
+    "Vector-backedge alone adds vector body cost and stays scalar at every screened N.",
+    "This one-kernel codegen result does not prove scalar-control units model execution accurately or that vector code is faster.",
+    "The dimension N also determines physical row stride in this original matrix layout, so this sweep does not isolate trip count from stride."
+  ]
+}

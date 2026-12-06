@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "experiment_id": "s2102-n23-rocket-tune-alias-control-20261206",
+  "compiler": {
+    "source_provenance": "gcc-source-provenance-round19.json",
+    "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+    "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355",
+    "patch_sha256": "69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1"
+  },
+  "workload": {
+    "kernel": "extracted original portable TSVC s2102",
+    "logical_trip_count": 23,
+    "source_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+    "flags": "-march=rv64gcv_zvbb -mabi=lp64d -mrvv-vector-bits=scalable -static -O3 -ffast-math",
+    "roles": [
+      {
+        "tune": "rocket",
+        "object_sha256": "fd8fe1755864afaab196c596b05c71c2dfd790303338956ee449e439c176315b",
+        "elf_sha256": "8820536d5a9ca875923738c0e6c2122f50b84a81ec0e2e4d46c6300e09dcf85b"
+      },
+      {
+        "tune": "saturn-refv256d128",
+        "object_sha256": "fd8fe1755864afaab196c596b05c71c2dfd790303338956ee449e439c176315b",
+        "elf_sha256": "8820536d5a9ca875923738c0e6c2122f50b84a81ec0e2e4d46c6300e09dcf85b"
+      }
+    ]
+  },
+  "result": {
+    "machine_code_equivalent": true,
+    "interpretation": "For this N=23 kernel and this patched compiler build with candidate parameters disabled, changing only -mtune=rocket versus -mtune=saturn-refv256d128 produced byte-identical kernel objects and complete ELF files. This is a tune/codegen alias control, not evidence from an unmodified stock GCC source build, and not a hardware performance result.",
+    "hardware_status": "not-run"
+  },
+  "artifact_directory_private": "/scratch/trazzaque/Corey/saturn-vector-control-cost-20261206/rocket-tune-control-n23"
+}

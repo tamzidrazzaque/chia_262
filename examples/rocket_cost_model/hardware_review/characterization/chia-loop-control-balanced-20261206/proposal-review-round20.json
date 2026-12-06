@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t112734z-edab6680",
+  "proposal_sha256": "8cb76c5b66a6d3421c4aee00f4f16b7e3a2cd8d2cc79a8758f9dc98d517216b5",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "status": "supported-local-accounting-hypothesis; target-evaluation-required",
+  "review": {
+    "what_changed_from_round19": [
+      "CHIA corrected the mechanism label to other rather than integer-arithmetic.",
+      "CHIA conditioned the proposed charge on an audit proving the scalar update is missing from the existing scalar cost records.",
+      "The source archive and modified tree are now content-bound, and the independent-trip/pitch and scalar-IV QEMU evidence are included."
+    ],
+    "source_audit": {
+      "evidence": "loop-control-cost-audit-round19.json",
+      "finding": "For s2102 N=23, the GCC dump records relevant-use=1 and scalar-record=0 for j_20 = j_35 + 1. The ordinary scalar iteration cost is 1; scalar-IV-only adds one scalar-statement cost, producing scalar cost 2 while vector-body cost remains 9. The scalar binary's inner loop contains a store, a 92-byte address increment, and a backedge. The target-side adjustment checks the cost vector before charging, so it avoids adding a second scalar cost record for an already represented update."
+    },
+    "limits": [
+      "The scalar assembly and cost trace support an omitted scalar recurrence in this exact decision, but do not prove its cycle cost equals one GCC scalar-statement unit.",
+      "The candidate has local codegen and QEMU correctness evidence only. There is no Saturn correctness or performance result for scalar-IV-only.",
+      "The change affects one function in the full TSVC translation unit. Generality beyond this direct-strided-store family is unproven; IV-eliminated and pointer-strength-reduced controls remain necessary.",
+      "The worker preflights are read-only admission evidence and do not establish a workload stage or authorize reusing consumed stages."
+    ],
+    "decision": "Accept as a narrowly scoped, default-off experimental candidate for a fresh matched Saturn pilot after the fixed contract, descriptor, image, source-status, and preflight gates are satisfied. Compare the exact N=23 or N=24 scalar/stock/parent/scalar-IV roles; report target cycles only after full-array correctness, counter-scale and clean-shutdown validation. Do not promote the accounting rule globally based on this kernel."
+  }
+}

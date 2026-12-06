@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "experiment_id": "s2102-loop-control-gcc-source-provenance-20261206",
+  "gcc_archive": {
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "sha256": "b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+    "base_version": "15.1.0"
+  },
+  "build": {
+    "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355",
+    "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+    "configure_log_sha256": "fbbedc092fca56168473cd319e10e6c0a4165a8fe701317eb979ea50e4036977",
+    "loop_control_patch_sha256": "69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1",
+    "configure_pkgversion": "g1b306039a-saturn-strided-tie-v1",
+    "build_source_tree_verified_against_archive": true
+  },
+  "source_tree_delta": {
+    "audit": "The complete built source tree was compared against the exact GCC archive: 143314 archive file/link entries; zero missing files, zero symlink mismatches, 13 changed files, and one extra uncompiled `gcc/config/riscv/riscv.cc.orig`.",
+    "archive_sha256": "b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+    "changed_files": {
+      "gcc/config/riscv/riscv-cores.def": "932ff7724aedc06c1b441d6a39c5655f67822205a163c991512d4be301e59b92",
+      "gcc/config/riscv/riscv-vector-costs.cc": "e7c561062d821da790e5612bbac9940c1d981c0b72ba323e7785abf9a7b69695",
+      "gcc/config/riscv/riscv-vector-costs.h": "074e0dbbdb5a82da6fd3d6318572f9ae9422c3e5f6eedafdb04b243e5df58d3f",
+      "gcc/config/riscv/riscv.cc": "af5c3a1a9a6235587f428b3a8d03c4e6cdcbd1bad2db4af7b0816f6153a0a265",
+      "gcc/params.opt": "43a6d876360e4b30b5eeff78a11da3a57391c1a8a7cb10d764da27ad5b0ea551",
+      "gcc/target.def": "333db20234e4e519c79da7da751acd157cb8799791d99c6b7452cc104be49530",
+      "gcc/target.h": "9141333a25c79c74718cd5a7f80c8cbe7dcfca49c391562d93beafe50f8fb422",
+      "gcc/targhooks.cc": "281fedcc2fdb4368a39984c8b35b1d50ed4bd8b58437336d90e25e03f378a16e",
+      "gcc/targhooks.h": "14c7dade66ad7053d9d932b3f8841779999d8980ca4565504588e3c8a07fbd71",
+      "gcc/tree-vect-loop.cc": "4752a12eb707bbb36ffff8792abfbb8e6ae9d86fb87ab159bb3d617d01d7e7b5",
+      "gcc/tree-vect-stmts.cc": "8b81b993abf6e86a8cab073ecbda119ea831cfb9e126925a722f4d46605ea9de",
+      "gcc/tree-vectorizer.cc": "695bc317bc5c4e3a6ea32c67528ad3a3d5e2fd0de1d81a2b48cf6954587d7090",
+      "gcc/tree-vectorizer.h": "25ac10b67676a38cba0e0a60ad79414632e08fb3d94fcfd84343d4070536b25c"
+    },
+    "interpretation": "The historical `base_source_revision` field in local-ablation.json names the enclosing CHIA repository checkout, not GCC. Exact GCC archive identity is now bound here; the complete modified source is reproducible from this archive plus the listed path/content hashes."
+  },
+  "scope": "Source/build identity only. This does not establish Saturn correctness or performance."
+}

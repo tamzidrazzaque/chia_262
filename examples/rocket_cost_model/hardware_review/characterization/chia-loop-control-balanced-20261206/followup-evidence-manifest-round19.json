@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/trip-count-screen.json",
+      "sha256": "5828ed3de9f7aa8f8cc6c79d1e53ddccd47ee5dde5d98bf96eba630958de347e",
+      "kind": "compiler-dump",
+      "observation": "Trip-count ablation now brackets the extracted kernel transition between N16 and N17.",
+      "uncertainty": "Original s2102 dimension and row stride scale together."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/trip-vs-pitch-screen.json",
+      "sha256": "5644eeccafbf6431f9f24dd80a57d77c3f45f155fa28ba02b8837bf3f9628080",
+      "kind": "compiler-dump",
+      "observation": "A separate padded-array grid holds trip count and physical row pitch apart; codegen decision follows trip count across tested pitches.",
+      "uncertainty": "Synthetic kernel, QEMU correctness only, and finite pitch grid."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/qemu-trip-count-correctness.json",
+      "sha256": "f02f163012eab7f36fe6c56a3956c35d561d04d24d06e17f60ceb9cfb70802cd",
+      "kind": "correctness",
+      "observation": "Baseline and balanced original-s2102 extracted binaries pass full-array identity checks across trip counts.",
+      "uncertainty": "QEMU cycles discarded; no Saturn timing."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+      "sha256": "af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+      "kind": "compiler-dump",
+      "observation": "Independent scalar and vector control terms have different cost effects; only s2102 changed in the original full TU.",
+      "uncertainty": "Compile-only full-TU and single-kernel evidence."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json",
+      "sha256": "d91d10f92c42679bec91630ac9a2d26a1dc28448794decffb894e7bfda9503a7",
+      "kind": "compiler-dump",
+      "observation": "Function hashes bound the full-TU changed-function count and identity.",
+      "uncertainty": "Code identity does not establish runtime value."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t105107z-71a7df18.json",
+      "sha256": "dd65387b984444e1462a3ad2bc8f3b611f0a5277f71968f5b807db33dd6add72",
+      "kind": "prior-proposal",
+      "observation": "Round 18 repeats the balanced loop-control hypothesis with the coarser N24-256 boundary.",
+      "uncertainty": "Generated before the later N17-23 and trip/pitch results; no target run."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round18.json",
+      "sha256": "88bc02efd80e06ed75a7816ad46ee2cfa1635f1275c60176eae1c43acff35de7",
+      "kind": "prior-proposal",
+      "observation": "The coordinator review rejects duplicate promotion and records the updated evidence required next.",
+      "uncertainty": "Review is not an independent model output."
+    }
+  ]
+}

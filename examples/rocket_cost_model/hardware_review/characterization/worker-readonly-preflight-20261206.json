@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-12-06T11:28:24Z/2026-12-06T11:28:26Z",
+  "verifier": {
+    "canonical_commit": "30384388b8b3726e95bb9e48ee5a45b9746cacdf",
+    "isolated_source_status_update_sha256": "d293a63333d5147014d41754a815a845235061d463c3941b85eef709767ea616",
+    "accepted_platform_artifacts_unchanged": true
+  },
+  "workers": {
+    "worker1": {
+      "status": "idle; source-status pass after admitting one exact consumed descriptor for the DIV/REM N=12 pre-workload panic",
+      "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+      "receipt_sha256": "e51ebb06bce48dd827f60ac77ac771aba3c374a4e0c5f2362b11492a8960cf84",
+      "free_bytes": 39812378624
+    },
+    "worker2": {
+      "status": "idle; source-status pass with existing retained IDs",
+      "platform_lock_sha256": "b17e6b1ef3eb73bae989cd7eed89b7e3945672bfd77a32c2d0cacbe817921c49",
+      "receipt_sha256": "eeae921981c5ce14b16d76b0845f8f6af6ad5805507ed009bad225b0bc8cbcb9",
+      "free_bytes": 6339252224
+    }
+  },
+  "scope": {
+    "read_only": true,
+    "reservation_held": false,
+    "stage_created": false,
+    "image_built": false,
+    "task_dispatched": false,
+    "accepted_agfi_driver_bootbinary_and_rootfs_modified": false
+  },
+  "notes": [
+    "Worker1's prior failure was one unrecognized generic-C descriptor plus README; unrelated SPEC-generated descriptors were already covered by their generated allowlist.",
+    "Worker1's exact retained ID is saturn-generic-c-e9e912623834046ec4f0f6d2. It maps to the consumed DIV/REM element3 N=12 worker1 sample001 stage that panicked before workload execution; retention is not retry permission.",
+    "The valid receipt files are preserved privately under /scratch/trazzaque/Corey/saturn-worker-preflight-20261206/. Earlier first-attempt files have malformed output framing and are not authoritative."
+  ]
+}

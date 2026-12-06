@@ -1,0 +1,1528 @@
+{
+  "schema_version": 1,
+  "experiment_id": "strided-store-loop-control-trip-vs-pitch-screen-20261206",
+  "purpose": "Check whether the default-off scalar-control profitability change follows trip count or physical row pitch/byte stride.",
+  "compiler": {
+    "gcc_revision": "5b023ff21179a8ea5e6bd639cc58653f3ddd513f3",
+    "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+    "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355",
+    "patch_sha256": "69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1",
+    "flags": "-O3 -ffast-math -march=rv64gcv_zvbb -mabi=lp64d -mrvv-vector-bits=scalable -mtune=saturn-refv256d128",
+    "roles": [
+      "none",
+      "scalar_iv",
+      "scalar_branch",
+      "vector_branch",
+      "balanced"
+    ]
+  },
+  "kernel": "Extracted C loop: for i<N, for j<N, a[j][i]=0.0f; then a[i][i]=1.0f. N and physical row pitch are independent compile-time constants. Separate non-LTO driver checks the full N by N logical matrix against an identity oracle. This is a synthetic diagnostic, not an upstream TSVC kernel.",
+  "design": {
+    "logical_trip_counts": [
+      16,
+      24,
+      32,
+      48
+    ],
+    "physical_pitches_in_floats": {
+      "16": [
+        16,
+        32,
+        44,
+        64,
+        128
+      ],
+      "24": [
+        24,
+        32,
+        44,
+        64,
+        128
+      ],
+      "32": [
+        32,
+        44,
+        64,
+        128
+      ],
+      "48": [
+        48,
+        64,
+        128
+      ]
+    },
+    "byte_stride_formula": "4 * pitch",
+    "role_count": 85,
+    "qemu_correctness_runs": 34
+  },
+  "results": [
+    {
+      "n": 16,
+      "pitch": 128,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "0f13ffbcbf75181ea07f047226d209038b399e4b5fc4dce9cb9ef0b056892645",
+      "first_cost": null,
+      "kernel_source_sha256": "b7e2cc9cb476f571b193fbf39d916da8a615d67160faa7cd3fd78bbb48b342fa",
+      "driver_source_sha256": "1878d9626deb776b96f3bd944281bce245f4846dcbcb3341132afe670d7299f5",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "d3d64e01b9d4b4a5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 16,
+      "pitch": 128,
+      "role": "scalar_iv",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "0f13ffbcbf75181ea07f047226d209038b399e4b5fc4dce9cb9ef0b056892645",
+      "first_cost": null,
+      "kernel_source_sha256": "b7e2cc9cb476f571b193fbf39d916da8a615d67160faa7cd3fd78bbb48b342fa",
+      "driver_source_sha256": "1878d9626deb776b96f3bd944281bce245f4846dcbcb3341132afe670d7299f5",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 128,
+      "role": "scalar_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "0f13ffbcbf75181ea07f047226d209038b399e4b5fc4dce9cb9ef0b056892645",
+      "first_cost": null,
+      "kernel_source_sha256": "b7e2cc9cb476f571b193fbf39d916da8a615d67160faa7cd3fd78bbb48b342fa",
+      "driver_source_sha256": "1878d9626deb776b96f3bd944281bce245f4846dcbcb3341132afe670d7299f5",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 128,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "0f13ffbcbf75181ea07f047226d209038b399e4b5fc4dce9cb9ef0b056892645",
+      "first_cost": null,
+      "kernel_source_sha256": "b7e2cc9cb476f571b193fbf39d916da8a615d67160faa7cd3fd78bbb48b342fa",
+      "driver_source_sha256": "1878d9626deb776b96f3bd944281bce245f4846dcbcb3341132afe670d7299f5",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 128,
+      "role": "balanced",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "0f13ffbcbf75181ea07f047226d209038b399e4b5fc4dce9cb9ef0b056892645",
+      "first_cost": null,
+      "kernel_source_sha256": "b7e2cc9cb476f571b193fbf39d916da8a615d67160faa7cd3fd78bbb48b342fa",
+      "driver_source_sha256": "1878d9626deb776b96f3bd944281bce245f4846dcbcb3341132afe670d7299f5",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "d3d64e01b9d4b4a5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 16,
+      "pitch": 16,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "c40f79853d4e7c0ff1b924a8ae2db40a5fd4773db34c937f5f25af247d603a1a",
+      "first_cost": null,
+      "kernel_source_sha256": "63996b49114278d3d68d25c684e37cdd1dcb55c9bde4f3bcd1da66d05049699c",
+      "driver_source_sha256": "1f6352441e56bb446a567be47638bc610148c8e13d4f4bcde02672626db2fe52",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "d3d64e01b9d4b4a5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 16,
+      "pitch": 16,
+      "role": "scalar_iv",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "c40f79853d4e7c0ff1b924a8ae2db40a5fd4773db34c937f5f25af247d603a1a",
+      "first_cost": null,
+      "kernel_source_sha256": "63996b49114278d3d68d25c684e37cdd1dcb55c9bde4f3bcd1da66d05049699c",
+      "driver_source_sha256": "1f6352441e56bb446a567be47638bc610148c8e13d4f4bcde02672626db2fe52",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 16,
+      "role": "scalar_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "c40f79853d4e7c0ff1b924a8ae2db40a5fd4773db34c937f5f25af247d603a1a",
+      "first_cost": null,
+      "kernel_source_sha256": "63996b49114278d3d68d25c684e37cdd1dcb55c9bde4f3bcd1da66d05049699c",
+      "driver_source_sha256": "1f6352441e56bb446a567be47638bc610148c8e13d4f4bcde02672626db2fe52",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 16,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "c40f79853d4e7c0ff1b924a8ae2db40a5fd4773db34c937f5f25af247d603a1a",
+      "first_cost": null,
+      "kernel_source_sha256": "63996b49114278d3d68d25c684e37cdd1dcb55c9bde4f3bcd1da66d05049699c",
+      "driver_source_sha256": "1f6352441e56bb446a567be47638bc610148c8e13d4f4bcde02672626db2fe52",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 16,
+      "role": "balanced",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "c40f79853d4e7c0ff1b924a8ae2db40a5fd4773db34c937f5f25af247d603a1a",
+      "first_cost": null,
+      "kernel_source_sha256": "63996b49114278d3d68d25c684e37cdd1dcb55c9bde4f3bcd1da66d05049699c",
+      "driver_source_sha256": "1f6352441e56bb446a567be47638bc610148c8e13d4f4bcde02672626db2fe52",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "d3d64e01b9d4b4a5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 16,
+      "pitch": 32,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "144fcf9973c1f7f70afc783be7b56ea4fbcb8965657b00908bf57b0a9313d99e",
+      "first_cost": null,
+      "kernel_source_sha256": "1ac9276b039eca561a940ad7f7eae2a55cab3d41a219604b2912ad82a6348727",
+      "driver_source_sha256": "61ea0de216542a5739eef0869efac81265ff162a9d54400704809c8911afd1f9",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "d3d64e01b9d4b4a5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 16,
+      "pitch": 32,
+      "role": "scalar_iv",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "144fcf9973c1f7f70afc783be7b56ea4fbcb8965657b00908bf57b0a9313d99e",
+      "first_cost": null,
+      "kernel_source_sha256": "1ac9276b039eca561a940ad7f7eae2a55cab3d41a219604b2912ad82a6348727",
+      "driver_source_sha256": "61ea0de216542a5739eef0869efac81265ff162a9d54400704809c8911afd1f9",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 32,
+      "role": "scalar_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "144fcf9973c1f7f70afc783be7b56ea4fbcb8965657b00908bf57b0a9313d99e",
+      "first_cost": null,
+      "kernel_source_sha256": "1ac9276b039eca561a940ad7f7eae2a55cab3d41a219604b2912ad82a6348727",
+      "driver_source_sha256": "61ea0de216542a5739eef0869efac81265ff162a9d54400704809c8911afd1f9",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 32,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "144fcf9973c1f7f70afc783be7b56ea4fbcb8965657b00908bf57b0a9313d99e",
+      "first_cost": null,
+      "kernel_source_sha256": "1ac9276b039eca561a940ad7f7eae2a55cab3d41a219604b2912ad82a6348727",
+      "driver_source_sha256": "61ea0de216542a5739eef0869efac81265ff162a9d54400704809c8911afd1f9",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 32,
+      "role": "balanced",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "144fcf9973c1f7f70afc783be7b56ea4fbcb8965657b00908bf57b0a9313d99e",
+      "first_cost": null,
+      "kernel_source_sha256": "1ac9276b039eca561a940ad7f7eae2a55cab3d41a219604b2912ad82a6348727",
+      "driver_source_sha256": "61ea0de216542a5739eef0869efac81265ff162a9d54400704809c8911afd1f9",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "d3d64e01b9d4b4a5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 16,
+      "pitch": 44,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "6e9b4091b90725d802fc6e9b4d0c50153211f7446be28abe22da6c3a4b76651a",
+      "first_cost": null,
+      "kernel_source_sha256": "ea29ee8e6658ce9aa197d633bfab92dee5993e679a65209eaaa1226b622a8b93",
+      "driver_source_sha256": "a4bb03a87bba6a91e5b03f3d015afbe441779cea95dbe5e7b534633a3d515192",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "d3d64e01b9d4b4a5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 16,
+      "pitch": 44,
+      "role": "scalar_iv",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "6e9b4091b90725d802fc6e9b4d0c50153211f7446be28abe22da6c3a4b76651a",
+      "first_cost": null,
+      "kernel_source_sha256": "ea29ee8e6658ce9aa197d633bfab92dee5993e679a65209eaaa1226b622a8b93",
+      "driver_source_sha256": "a4bb03a87bba6a91e5b03f3d015afbe441779cea95dbe5e7b534633a3d515192",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 44,
+      "role": "scalar_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "6e9b4091b90725d802fc6e9b4d0c50153211f7446be28abe22da6c3a4b76651a",
+      "first_cost": null,
+      "kernel_source_sha256": "ea29ee8e6658ce9aa197d633bfab92dee5993e679a65209eaaa1226b622a8b93",
+      "driver_source_sha256": "a4bb03a87bba6a91e5b03f3d015afbe441779cea95dbe5e7b534633a3d515192",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 44,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "6e9b4091b90725d802fc6e9b4d0c50153211f7446be28abe22da6c3a4b76651a",
+      "first_cost": null,
+      "kernel_source_sha256": "ea29ee8e6658ce9aa197d633bfab92dee5993e679a65209eaaa1226b622a8b93",
+      "driver_source_sha256": "a4bb03a87bba6a91e5b03f3d015afbe441779cea95dbe5e7b534633a3d515192",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 44,
+      "role": "balanced",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "6e9b4091b90725d802fc6e9b4d0c50153211f7446be28abe22da6c3a4b76651a",
+      "first_cost": null,
+      "kernel_source_sha256": "ea29ee8e6658ce9aa197d633bfab92dee5993e679a65209eaaa1226b622a8b93",
+      "driver_source_sha256": "a4bb03a87bba6a91e5b03f3d015afbe441779cea95dbe5e7b534633a3d515192",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "d3d64e01b9d4b4a5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 16,
+      "pitch": 64,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "bb941d3f6d3e18836c47ba5fc2e95a7aeac7d14e06cfd07e8ae92c7a8124f462",
+      "first_cost": null,
+      "kernel_source_sha256": "59a4c7664d36b1c10b1a0dd785b1f7d7564736696817ec744cb15f9f0063e2f7",
+      "driver_source_sha256": "3e5d4022f0d6b2d42f370c44fb771a3aa11649df5203796e292f1a7f5a169da9",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "d3d64e01b9d4b4a5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 16,
+      "pitch": 64,
+      "role": "scalar_iv",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "bb941d3f6d3e18836c47ba5fc2e95a7aeac7d14e06cfd07e8ae92c7a8124f462",
+      "first_cost": null,
+      "kernel_source_sha256": "59a4c7664d36b1c10b1a0dd785b1f7d7564736696817ec744cb15f9f0063e2f7",
+      "driver_source_sha256": "3e5d4022f0d6b2d42f370c44fb771a3aa11649df5203796e292f1a7f5a169da9",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 64,
+      "role": "scalar_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "bb941d3f6d3e18836c47ba5fc2e95a7aeac7d14e06cfd07e8ae92c7a8124f462",
+      "first_cost": null,
+      "kernel_source_sha256": "59a4c7664d36b1c10b1a0dd785b1f7d7564736696817ec744cb15f9f0063e2f7",
+      "driver_source_sha256": "3e5d4022f0d6b2d42f370c44fb771a3aa11649df5203796e292f1a7f5a169da9",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 64,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "bb941d3f6d3e18836c47ba5fc2e95a7aeac7d14e06cfd07e8ae92c7a8124f462",
+      "first_cost": null,
+      "kernel_source_sha256": "59a4c7664d36b1c10b1a0dd785b1f7d7564736696817ec744cb15f9f0063e2f7",
+      "driver_source_sha256": "3e5d4022f0d6b2d42f370c44fb771a3aa11649df5203796e292f1a7f5a169da9",
+      "qemu_correctness": null
+    },
+    {
+      "n": 16,
+      "pitch": 64,
+      "role": "balanced",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "bb941d3f6d3e18836c47ba5fc2e95a7aeac7d14e06cfd07e8ae92c7a8124f462",
+      "first_cost": null,
+      "kernel_source_sha256": "59a4c7664d36b1c10b1a0dd785b1f7d7564736696817ec744cb15f9f0063e2f7",
+      "driver_source_sha256": "3e5d4022f0d6b2d42f370c44fb771a3aa11649df5203796e292f1a7f5a169da9",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "d3d64e01b9d4b4a5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 24,
+      "pitch": 128,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "495e370161f573e5fbe387f6a8a03ad1f9987ee92cfca3626d360ac6e6a0e1ad",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "b967ad1cc8e9019a0c8ef38d8eae19a34a75eac4a7c512a7049c9decbe25ca89",
+      "driver_source_sha256": "33dc92c7455c27c8e621aa9547d23f62988673122d8712376de6e68f4fbbec54",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "df1316781b385165",
+        "bad": 0
+      }
+    },
+    {
+      "n": 24,
+      "pitch": 128,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "3cb19f3e7dee0a48a6118d826f9ecd6705a09b8a35cedd609e1ef2a6023c0227",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "b967ad1cc8e9019a0c8ef38d8eae19a34a75eac4a7c512a7049c9decbe25ca89",
+      "driver_source_sha256": "33dc92c7455c27c8e621aa9547d23f62988673122d8712376de6e68f4fbbec54",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 128,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "3cb19f3e7dee0a48a6118d826f9ecd6705a09b8a35cedd609e1ef2a6023c0227",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "b967ad1cc8e9019a0c8ef38d8eae19a34a75eac4a7c512a7049c9decbe25ca89",
+      "driver_source_sha256": "33dc92c7455c27c8e621aa9547d23f62988673122d8712376de6e68f4fbbec54",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 128,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "495e370161f573e5fbe387f6a8a03ad1f9987ee92cfca3626d360ac6e6a0e1ad",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "b967ad1cc8e9019a0c8ef38d8eae19a34a75eac4a7c512a7049c9decbe25ca89",
+      "driver_source_sha256": "33dc92c7455c27c8e621aa9547d23f62988673122d8712376de6e68f4fbbec54",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 128,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "3cb19f3e7dee0a48a6118d826f9ecd6705a09b8a35cedd609e1ef2a6023c0227",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "b967ad1cc8e9019a0c8ef38d8eae19a34a75eac4a7c512a7049c9decbe25ca89",
+      "driver_source_sha256": "33dc92c7455c27c8e621aa9547d23f62988673122d8712376de6e68f4fbbec54",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "df1316781b385165",
+        "bad": 0
+      }
+    },
+    {
+      "n": 24,
+      "pitch": 24,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "30b2436094f203c4dfb7be45c9ebbc77ae49f73d33a7e96f38ce503ceb7ba98a",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "70e5564f7693362d385b4853c3733f76e0a0d20402878e368bd8cea5c312bd2c",
+      "driver_source_sha256": "a4fb6fe6b3cfd0f9987fe222c371907473a5a06e4d700f723691b0a1674baba6",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "df1316781b385165",
+        "bad": 0
+      }
+    },
+    {
+      "n": 24,
+      "pitch": 24,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "a8c99980224c80b0c0ecad8212d450d1afe4236cddb46ed99432b592d268e885",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "70e5564f7693362d385b4853c3733f76e0a0d20402878e368bd8cea5c312bd2c",
+      "driver_source_sha256": "a4fb6fe6b3cfd0f9987fe222c371907473a5a06e4d700f723691b0a1674baba6",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 24,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "a8c99980224c80b0c0ecad8212d450d1afe4236cddb46ed99432b592d268e885",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "70e5564f7693362d385b4853c3733f76e0a0d20402878e368bd8cea5c312bd2c",
+      "driver_source_sha256": "a4fb6fe6b3cfd0f9987fe222c371907473a5a06e4d700f723691b0a1674baba6",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 24,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "30b2436094f203c4dfb7be45c9ebbc77ae49f73d33a7e96f38ce503ceb7ba98a",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "70e5564f7693362d385b4853c3733f76e0a0d20402878e368bd8cea5c312bd2c",
+      "driver_source_sha256": "a4fb6fe6b3cfd0f9987fe222c371907473a5a06e4d700f723691b0a1674baba6",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 24,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "a8c99980224c80b0c0ecad8212d450d1afe4236cddb46ed99432b592d268e885",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "70e5564f7693362d385b4853c3733f76e0a0d20402878e368bd8cea5c312bd2c",
+      "driver_source_sha256": "a4fb6fe6b3cfd0f9987fe222c371907473a5a06e4d700f723691b0a1674baba6",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "df1316781b385165",
+        "bad": 0
+      }
+    },
+    {
+      "n": 24,
+      "pitch": 32,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "ad0a827b27f4a7fe9629d93ee6f6324a400dc65f09c5f4e895da0d5db225d301",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "4c935bffb4e2aa3f0c28209af86c35045e9dc5884d9acfa243bd0f852bf75f39",
+      "driver_source_sha256": "3f472b0a6388518c887a387dc0edbfaf7fad20feda6752bea98e2a56b0337899",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "df1316781b385165",
+        "bad": 0
+      }
+    },
+    {
+      "n": 24,
+      "pitch": 32,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "c7d3835e01e9a09c558eba8564a9bf0c91c681869b80b021d2f931e07c69fe61",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "4c935bffb4e2aa3f0c28209af86c35045e9dc5884d9acfa243bd0f852bf75f39",
+      "driver_source_sha256": "3f472b0a6388518c887a387dc0edbfaf7fad20feda6752bea98e2a56b0337899",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 32,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "c7d3835e01e9a09c558eba8564a9bf0c91c681869b80b021d2f931e07c69fe61",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "4c935bffb4e2aa3f0c28209af86c35045e9dc5884d9acfa243bd0f852bf75f39",
+      "driver_source_sha256": "3f472b0a6388518c887a387dc0edbfaf7fad20feda6752bea98e2a56b0337899",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 32,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "ad0a827b27f4a7fe9629d93ee6f6324a400dc65f09c5f4e895da0d5db225d301",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "4c935bffb4e2aa3f0c28209af86c35045e9dc5884d9acfa243bd0f852bf75f39",
+      "driver_source_sha256": "3f472b0a6388518c887a387dc0edbfaf7fad20feda6752bea98e2a56b0337899",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 32,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "c7d3835e01e9a09c558eba8564a9bf0c91c681869b80b021d2f931e07c69fe61",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "4c935bffb4e2aa3f0c28209af86c35045e9dc5884d9acfa243bd0f852bf75f39",
+      "driver_source_sha256": "3f472b0a6388518c887a387dc0edbfaf7fad20feda6752bea98e2a56b0337899",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "df1316781b385165",
+        "bad": 0
+      }
+    },
+    {
+      "n": 24,
+      "pitch": 44,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "af0e72aaab2d1cb934b6c39bbc22a2ea086353a9d04ac596f6e2851892cbc4f8",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "ee542c4fa5a70ae37bae347ccd36c2195acaab44fe12c75528c180cc055539fe",
+      "driver_source_sha256": "0d8273a1dfbb081c82d46d8c7d762b35eb0bd837ba0a50d96156a0cd08ebb00a",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "df1316781b385165",
+        "bad": 0
+      }
+    },
+    {
+      "n": 24,
+      "pitch": 44,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "c6f2d389f8fd59c021ea4ae3b1739d6c937fc96edc8577c70877d38506266156",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "ee542c4fa5a70ae37bae347ccd36c2195acaab44fe12c75528c180cc055539fe",
+      "driver_source_sha256": "0d8273a1dfbb081c82d46d8c7d762b35eb0bd837ba0a50d96156a0cd08ebb00a",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 44,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "c6f2d389f8fd59c021ea4ae3b1739d6c937fc96edc8577c70877d38506266156",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "ee542c4fa5a70ae37bae347ccd36c2195acaab44fe12c75528c180cc055539fe",
+      "driver_source_sha256": "0d8273a1dfbb081c82d46d8c7d762b35eb0bd837ba0a50d96156a0cd08ebb00a",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 44,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "af0e72aaab2d1cb934b6c39bbc22a2ea086353a9d04ac596f6e2851892cbc4f8",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "ee542c4fa5a70ae37bae347ccd36c2195acaab44fe12c75528c180cc055539fe",
+      "driver_source_sha256": "0d8273a1dfbb081c82d46d8c7d762b35eb0bd837ba0a50d96156a0cd08ebb00a",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 44,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "c6f2d389f8fd59c021ea4ae3b1739d6c937fc96edc8577c70877d38506266156",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "ee542c4fa5a70ae37bae347ccd36c2195acaab44fe12c75528c180cc055539fe",
+      "driver_source_sha256": "0d8273a1dfbb081c82d46d8c7d762b35eb0bd837ba0a50d96156a0cd08ebb00a",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "df1316781b385165",
+        "bad": 0
+      }
+    },
+    {
+      "n": 24,
+      "pitch": 64,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "430b55cf73e6873cd302736215dd7093342c726b4252e3f2fa78a83f787c5a61",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "d0b7ce95f92f439aafded15106cc4f0f53360a1792d9126649baf19815ded313",
+      "driver_source_sha256": "ba9c0ff3cf8df8d52bdfc499298958ef26ebdeb0951fde63a53b1eb7219f7e63",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "df1316781b385165",
+        "bad": 0
+      }
+    },
+    {
+      "n": 24,
+      "pitch": 64,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "8acdbd953b042449edf8e6feb9238a4d2914103ad44ef4ad1ea74f0f78b05c8a",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "d0b7ce95f92f439aafded15106cc4f0f53360a1792d9126649baf19815ded313",
+      "driver_source_sha256": "ba9c0ff3cf8df8d52bdfc499298958ef26ebdeb0951fde63a53b1eb7219f7e63",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 64,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "8acdbd953b042449edf8e6feb9238a4d2914103ad44ef4ad1ea74f0f78b05c8a",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "d0b7ce95f92f439aafded15106cc4f0f53360a1792d9126649baf19815ded313",
+      "driver_source_sha256": "ba9c0ff3cf8df8d52bdfc499298958ef26ebdeb0951fde63a53b1eb7219f7e63",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 64,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "430b55cf73e6873cd302736215dd7093342c726b4252e3f2fa78a83f787c5a61",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "d0b7ce95f92f439aafded15106cc4f0f53360a1792d9126649baf19815ded313",
+      "driver_source_sha256": "ba9c0ff3cf8df8d52bdfc499298958ef26ebdeb0951fde63a53b1eb7219f7e63",
+      "qemu_correctness": null
+    },
+    {
+      "n": 24,
+      "pitch": 64,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "8acdbd953b042449edf8e6feb9238a4d2914103ad44ef4ad1ea74f0f78b05c8a",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "d0b7ce95f92f439aafded15106cc4f0f53360a1792d9126649baf19815ded313",
+      "driver_source_sha256": "ba9c0ff3cf8df8d52bdfc499298958ef26ebdeb0951fde63a53b1eb7219f7e63",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "df1316781b385165",
+        "bad": 0
+      }
+    },
+    {
+      "n": 32,
+      "pitch": 128,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "5a8ccf507c2e5b0829eabb1785750e3f34a3b61338b4ec2c9a90c21d1ac0bee2",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "3d9d05f1c2a4fb87ad84f0149a48f6e12564678e03989981b6499ee9f3af0246",
+      "driver_source_sha256": "bba3693d8f6ec49308e53af46914221f5c5e23b84eef52d1b13096e84fb87579",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "4123cdb06ece9e25",
+        "bad": 0
+      }
+    },
+    {
+      "n": 32,
+      "pitch": 128,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "66695cc68f6759645626d5b5714e929f978dba7cdf552552ffa21df4e60caf47",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "3d9d05f1c2a4fb87ad84f0149a48f6e12564678e03989981b6499ee9f3af0246",
+      "driver_source_sha256": "bba3693d8f6ec49308e53af46914221f5c5e23b84eef52d1b13096e84fb87579",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 128,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "66695cc68f6759645626d5b5714e929f978dba7cdf552552ffa21df4e60caf47",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "3d9d05f1c2a4fb87ad84f0149a48f6e12564678e03989981b6499ee9f3af0246",
+      "driver_source_sha256": "bba3693d8f6ec49308e53af46914221f5c5e23b84eef52d1b13096e84fb87579",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 128,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "5a8ccf507c2e5b0829eabb1785750e3f34a3b61338b4ec2c9a90c21d1ac0bee2",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "3d9d05f1c2a4fb87ad84f0149a48f6e12564678e03989981b6499ee9f3af0246",
+      "driver_source_sha256": "bba3693d8f6ec49308e53af46914221f5c5e23b84eef52d1b13096e84fb87579",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 128,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "66695cc68f6759645626d5b5714e929f978dba7cdf552552ffa21df4e60caf47",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "3d9d05f1c2a4fb87ad84f0149a48f6e12564678e03989981b6499ee9f3af0246",
+      "driver_source_sha256": "bba3693d8f6ec49308e53af46914221f5c5e23b84eef52d1b13096e84fb87579",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "4123cdb06ece9e25",
+        "bad": 0
+      }
+    },
+    {
+      "n": 32,
+      "pitch": 32,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "5e1dc157667ca12d42b63564a2fd1b96d82cf8d6bc06cd9a957f8e38d57d26b3",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "5e7590940cdea0f7b623ae44ecc15ee9a21a9949d6ef5d911e6432161f63db9e",
+      "driver_source_sha256": "45a0b75ec1eecd3cccd495e03f80eb198ba6255c8f4439843e8edad13d57cab7",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "4123cdb06ece9e25",
+        "bad": 0
+      }
+    },
+    {
+      "n": 32,
+      "pitch": 32,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "145c6b56151ff0e1638adb51695766ff2f9e160b36dadc4071de292ffb7dc649",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "5e7590940cdea0f7b623ae44ecc15ee9a21a9949d6ef5d911e6432161f63db9e",
+      "driver_source_sha256": "45a0b75ec1eecd3cccd495e03f80eb198ba6255c8f4439843e8edad13d57cab7",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 32,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "145c6b56151ff0e1638adb51695766ff2f9e160b36dadc4071de292ffb7dc649",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "5e7590940cdea0f7b623ae44ecc15ee9a21a9949d6ef5d911e6432161f63db9e",
+      "driver_source_sha256": "45a0b75ec1eecd3cccd495e03f80eb198ba6255c8f4439843e8edad13d57cab7",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 32,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "5e1dc157667ca12d42b63564a2fd1b96d82cf8d6bc06cd9a957f8e38d57d26b3",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "5e7590940cdea0f7b623ae44ecc15ee9a21a9949d6ef5d911e6432161f63db9e",
+      "driver_source_sha256": "45a0b75ec1eecd3cccd495e03f80eb198ba6255c8f4439843e8edad13d57cab7",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 32,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "145c6b56151ff0e1638adb51695766ff2f9e160b36dadc4071de292ffb7dc649",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "5e7590940cdea0f7b623ae44ecc15ee9a21a9949d6ef5d911e6432161f63db9e",
+      "driver_source_sha256": "45a0b75ec1eecd3cccd495e03f80eb198ba6255c8f4439843e8edad13d57cab7",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "4123cdb06ece9e25",
+        "bad": 0
+      }
+    },
+    {
+      "n": 32,
+      "pitch": 44,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "bbda2342efbb4fa46f46db949cbba89694bf0c345419208110e910accf0d3b69",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "1fce75fc7083ecd68b10e8eeaf4dab79c776856475ba09c963c6670164ffbc5b",
+      "driver_source_sha256": "9ef39117c2d65b9b234b8d48e86eeee6d06ee24b3c9ea15202dc179f47cae0d8",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "4123cdb06ece9e25",
+        "bad": 0
+      }
+    },
+    {
+      "n": 32,
+      "pitch": 44,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "63f286130eef6b93420010c0ed642c54d614843f8ba29626611f72e1d14e2019",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "1fce75fc7083ecd68b10e8eeaf4dab79c776856475ba09c963c6670164ffbc5b",
+      "driver_source_sha256": "9ef39117c2d65b9b234b8d48e86eeee6d06ee24b3c9ea15202dc179f47cae0d8",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 44,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "63f286130eef6b93420010c0ed642c54d614843f8ba29626611f72e1d14e2019",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "1fce75fc7083ecd68b10e8eeaf4dab79c776856475ba09c963c6670164ffbc5b",
+      "driver_source_sha256": "9ef39117c2d65b9b234b8d48e86eeee6d06ee24b3c9ea15202dc179f47cae0d8",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 44,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "bbda2342efbb4fa46f46db949cbba89694bf0c345419208110e910accf0d3b69",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "1fce75fc7083ecd68b10e8eeaf4dab79c776856475ba09c963c6670164ffbc5b",
+      "driver_source_sha256": "9ef39117c2d65b9b234b8d48e86eeee6d06ee24b3c9ea15202dc179f47cae0d8",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 44,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "63f286130eef6b93420010c0ed642c54d614843f8ba29626611f72e1d14e2019",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "1fce75fc7083ecd68b10e8eeaf4dab79c776856475ba09c963c6670164ffbc5b",
+      "driver_source_sha256": "9ef39117c2d65b9b234b8d48e86eeee6d06ee24b3c9ea15202dc179f47cae0d8",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "4123cdb06ece9e25",
+        "bad": 0
+      }
+    },
+    {
+      "n": 32,
+      "pitch": 64,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "8c537e69e3e6430f7e7111cafcb75364000d04e8f66093b5f7a5adfa74d612e9",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "342cc259ace5b3f6ae097017d3ac18f6012b3d5cf4ef8e7b729591d4ecd17082",
+      "driver_source_sha256": "e7ef2e4e1c12c8c616a686d274969255402776c52447a7281c6d3791240aea5c",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "4123cdb06ece9e25",
+        "bad": 0
+      }
+    },
+    {
+      "n": 32,
+      "pitch": 64,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "7eef994af5e67ca692d71a8f17afba37df39105e282332af73c0314d265b11a9",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "342cc259ace5b3f6ae097017d3ac18f6012b3d5cf4ef8e7b729591d4ecd17082",
+      "driver_source_sha256": "e7ef2e4e1c12c8c616a686d274969255402776c52447a7281c6d3791240aea5c",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 64,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "7eef994af5e67ca692d71a8f17afba37df39105e282332af73c0314d265b11a9",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "342cc259ace5b3f6ae097017d3ac18f6012b3d5cf4ef8e7b729591d4ecd17082",
+      "driver_source_sha256": "e7ef2e4e1c12c8c616a686d274969255402776c52447a7281c6d3791240aea5c",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 64,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "8c537e69e3e6430f7e7111cafcb75364000d04e8f66093b5f7a5adfa74d612e9",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "342cc259ace5b3f6ae097017d3ac18f6012b3d5cf4ef8e7b729591d4ecd17082",
+      "driver_source_sha256": "e7ef2e4e1c12c8c616a686d274969255402776c52447a7281c6d3791240aea5c",
+      "qemu_correctness": null
+    },
+    {
+      "n": 32,
+      "pitch": 64,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "7eef994af5e67ca692d71a8f17afba37df39105e282332af73c0314d265b11a9",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "342cc259ace5b3f6ae097017d3ac18f6012b3d5cf4ef8e7b729591d4ecd17082",
+      "driver_source_sha256": "e7ef2e4e1c12c8c616a686d274969255402776c52447a7281c6d3791240aea5c",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "4123cdb06ece9e25",
+        "bad": 0
+      }
+    },
+    {
+      "n": 48,
+      "pitch": 128,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "a1639187741f438a8a2804d4b180e537c82d1fca46a8ea09b169b055fa3790c1",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "9d9918f5765badfc6965ae8e95b96e28656def9468496114d0d414faec1f1534",
+      "driver_source_sha256": "37b0c32ad21928a0d6bd1fe592ae9d1b4485da1bb8b3f69c7b4506942ded9c83",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "524fd9920559cfa5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 48,
+      "pitch": 128,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "682ea459b040def0a07e385f0654e4f154d807cf74680745962c102119bdf0a5",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "9d9918f5765badfc6965ae8e95b96e28656def9468496114d0d414faec1f1534",
+      "driver_source_sha256": "37b0c32ad21928a0d6bd1fe592ae9d1b4485da1bb8b3f69c7b4506942ded9c83",
+      "qemu_correctness": null
+    },
+    {
+      "n": 48,
+      "pitch": 128,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "682ea459b040def0a07e385f0654e4f154d807cf74680745962c102119bdf0a5",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "9d9918f5765badfc6965ae8e95b96e28656def9468496114d0d414faec1f1534",
+      "driver_source_sha256": "37b0c32ad21928a0d6bd1fe592ae9d1b4485da1bb8b3f69c7b4506942ded9c83",
+      "qemu_correctness": null
+    },
+    {
+      "n": 48,
+      "pitch": 128,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "a1639187741f438a8a2804d4b180e537c82d1fca46a8ea09b169b055fa3790c1",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "9d9918f5765badfc6965ae8e95b96e28656def9468496114d0d414faec1f1534",
+      "driver_source_sha256": "37b0c32ad21928a0d6bd1fe592ae9d1b4485da1bb8b3f69c7b4506942ded9c83",
+      "qemu_correctness": null
+    },
+    {
+      "n": 48,
+      "pitch": 128,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "682ea459b040def0a07e385f0654e4f154d807cf74680745962c102119bdf0a5",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "9d9918f5765badfc6965ae8e95b96e28656def9468496114d0d414faec1f1534",
+      "driver_source_sha256": "37b0c32ad21928a0d6bd1fe592ae9d1b4485da1bb8b3f69c7b4506942ded9c83",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "524fd9920559cfa5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 48,
+      "pitch": 48,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "1aabdb74edb881bd837d021935919417d5e8937a053e4508fd74e3d69c5fb749",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "b01cc8baf39cacc455aaeb0d2169dfc8a709a5880fd885316b65bd5ee82218c7",
+      "driver_source_sha256": "b0262625b1d8951a58c96a3366739530f42ca9f43dbb5c0dcd8797b4a0bade41",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "524fd9920559cfa5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 48,
+      "pitch": 48,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "6cf85783e9f90924a684f56e822900859ca92256930c670e5a19c3ffd5d93551",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "b01cc8baf39cacc455aaeb0d2169dfc8a709a5880fd885316b65bd5ee82218c7",
+      "driver_source_sha256": "b0262625b1d8951a58c96a3366739530f42ca9f43dbb5c0dcd8797b4a0bade41",
+      "qemu_correctness": null
+    },
+    {
+      "n": 48,
+      "pitch": 48,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "6cf85783e9f90924a684f56e822900859ca92256930c670e5a19c3ffd5d93551",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "b01cc8baf39cacc455aaeb0d2169dfc8a709a5880fd885316b65bd5ee82218c7",
+      "driver_source_sha256": "b0262625b1d8951a58c96a3366739530f42ca9f43dbb5c0dcd8797b4a0bade41",
+      "qemu_correctness": null
+    },
+    {
+      "n": 48,
+      "pitch": 48,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "1aabdb74edb881bd837d021935919417d5e8937a053e4508fd74e3d69c5fb749",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "b01cc8baf39cacc455aaeb0d2169dfc8a709a5880fd885316b65bd5ee82218c7",
+      "driver_source_sha256": "b0262625b1d8951a58c96a3366739530f42ca9f43dbb5c0dcd8797b4a0bade41",
+      "qemu_correctness": null
+    },
+    {
+      "n": 48,
+      "pitch": 48,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "6cf85783e9f90924a684f56e822900859ca92256930c670e5a19c3ffd5d93551",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "b01cc8baf39cacc455aaeb0d2169dfc8a709a5880fd885316b65bd5ee82218c7",
+      "driver_source_sha256": "b0262625b1d8951a58c96a3366739530f42ca9f43dbb5c0dcd8797b4a0bade41",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "524fd9920559cfa5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 48,
+      "pitch": 64,
+      "role": "none",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "aad2967d5ea93b95b0b52564057e2746b02d875231a342a1c0adbdd1aea0bf8a",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "fe78c5dc13cced2605a7437e8748f85ca70c8563c8235d564b7e9345bb214730",
+      "driver_source_sha256": "d3f96dac80e0449a153d18601c50791c1d4122c3a525390940603956a2f91543",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "524fd9920559cfa5",
+        "bad": 0
+      }
+    },
+    {
+      "n": 48,
+      "pitch": 64,
+      "role": "scalar_iv",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "d1b86eb2dff5baafa7080c40d4ba239ff6e79e37568da26ba88433ac60932849",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 2,
+        "minimum_iters": 8
+      },
+      "kernel_source_sha256": "fe78c5dc13cced2605a7437e8748f85ca70c8563c8235d564b7e9345bb214730",
+      "driver_source_sha256": "d3f96dac80e0449a153d18601c50791c1d4122c3a525390940603956a2f91543",
+      "qemu_correctness": null
+    },
+    {
+      "n": 48,
+      "pitch": 64,
+      "role": "scalar_branch",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "d1b86eb2dff5baafa7080c40d4ba239ff6e79e37568da26ba88433ac60932849",
+      "first_cost": {
+        "vector_body": 9,
+        "vector_prologue": 5,
+        "scalar_iteration": 4,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "fe78c5dc13cced2605a7437e8748f85ca70c8563c8235d564b7e9345bb214730",
+      "driver_source_sha256": "d3f96dac80e0449a153d18601c50791c1d4122c3a525390940603956a2f91543",
+      "qemu_correctness": null
+    },
+    {
+      "n": 48,
+      "pitch": 64,
+      "role": "vector_branch",
+      "vsse32": false,
+      "optimized_vect_marker": false,
+      "elf_sha256": "aad2967d5ea93b95b0b52564057e2746b02d875231a342a1c0adbdd1aea0bf8a",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 1,
+        "minimum_iters": null
+      },
+      "kernel_source_sha256": "fe78c5dc13cced2605a7437e8748f85ca70c8563c8235d564b7e9345bb214730",
+      "driver_source_sha256": "d3f96dac80e0449a153d18601c50791c1d4122c3a525390940603956a2f91543",
+      "qemu_correctness": null
+    },
+    {
+      "n": 48,
+      "pitch": 64,
+      "role": "balanced",
+      "vsse32": true,
+      "optimized_vect_marker": true,
+      "elf_sha256": "d1b86eb2dff5baafa7080c40d4ba239ff6e79e37568da26ba88433ac60932849",
+      "first_cost": {
+        "vector_body": 12,
+        "vector_prologue": 5,
+        "scalar_iteration": 5,
+        "minimum_iters": 4
+      },
+      "kernel_source_sha256": "fe78c5dc13cced2605a7437e8748f85ca70c8563c8235d564b7e9345bb214730",
+      "driver_source_sha256": "d3f96dac80e0449a153d18601c50791c1d4122c3a525390940603956a2f91543",
+      "qemu_correctness": {
+        "exit_status": 0,
+        "oracle_fnv": "524fd9920559cfa5",
+        "bad": 0
+      }
+    }
+  ],
+  "interpretation": [
+    "N=16 stayed scalar for every role across pitches 64 through 512 bytes.",
+    "N=24,32,48 were scalar with no adjustment and with vector-backedge-only; scalar-IV-only, scalar-backedge-only, and balanced roles emitted direct-strided vector stores at every tested pitch.",
+    "This isolates the observed codegen boundary from row pitch over these points: trip count/associated profitability dominates the decision, and vector backedge alone counteracts it.",
+    "All baseline and balanced binaries passed QEMU full-array correctness for all 17 N/pitch combinations. QEMU cycles were not used."
+  ],
+  "limitations": [
+    "No Saturn hardware measurements; no claim that vector code is faster.",
+    "Synthetic padded-array C diagnostic changes layout and is not standardized TSVC.",
+    "Only four trip counts and a finite pitch grid were tested; no load/indexed controls in this experiment.",
+    "GCC cost units are not hardware cycles."
+  ]
+}

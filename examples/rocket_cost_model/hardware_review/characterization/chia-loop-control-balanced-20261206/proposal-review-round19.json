@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t105715z-e2982346",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "status": "local-candidate-only; target-validation-required",
+  "proposal_sha256": "b7c6c8f1f59b6cca6fbaa6745077ccf5ef1f905380d09c0b4664eb3ba3a5b019",
+  "review": {
+    "supported": [
+      "The scalar-IV-only ablation is independently selectable and changes only s2102 in the 157-function full translation-unit screen.",
+      "For the extracted s2102 loop, code generation remains scalar at N=8 and 16 and emits a direct-strided vector store from N=17 through N=256.",
+      "A separate synthetic padded-array grid shows the same trip-count decision across the finite tested pitches; scalar-IV-only QEMU full-array checks pass for all reported cases.",
+      "The vector-backedge-only ablation does not select the vector loop, while scalar-IV-only and scalar-backedge-only emit the same s2102 function bytes. This supports examining omitted scalar-side work but does not identify which model term is architecturally right."
+    ],
+    "corrections": [
+      "The proposal labels its mechanism integer-arithmetic. The actual mechanism is scalar loop-control / induction-variable accounting; the proposal schema lacks that category, so this should be classified as other until the taxonomy is extended.",
+      "The local-ablation field base_source_revision=5b023ff21179a8ea5e6bd639cc58653f3ddd513f3 is the enclosing CHIA repository commit, not a GCC revision. The exact GCC archive and modified source-tree delta are now bound by gcc-source-provenance-round19.json.",
+      "The QEMU scalar-IV-only report supersedes the proposal lifecycle's not-run correctness label, but the generated proposal is immutable history. Record the validation in a separate addendum rather than editing it."
+    ],
+    "limitations": [
+      "QEMU establishes functional behavior for the listed test artifacts only; it provides no Saturn performance evidence.",
+      "The synthetic pitch grid is not standardized TSVC and does not establish workload importance or generalization beyond tested points.",
+      "No Saturn correctness result exists for the scalar-IV-only ELF. Worker 1's source-status mismatch is resolved in the local exact-ID verifier update, but no workload stage has been prepared or admitted.",
+      "The current evidence establishes a change in GCC's profitability decision, not that the selected vector code is faster."
+    ],
+    "decision": "Keep the candidate default-off. Before a hardware comparison, reconstruct exact parent/candidate ELFs from the source archive plus the bound Saturn source delta, prepare a fresh admitted worker stage, and run the bounded correctness/cycle protocol. In parallel, inspect the exact scalar baseline cost records and scalar-only instruction sequence to rule out charging an update already represented by another record."
+  }
+}

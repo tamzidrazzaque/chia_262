@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t105107z-71a7df18",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T10:51:07.153636Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "For the fixed Saturn target, adding recurring loop-control costs to the reachable profitability comparison for fully-with-length loops will select the direct-strided-store vector loop in s2102 at trip counts 24 through 256, while leaving trip counts 8 and 16 scalar [0].",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/trip-count-screen.json",
+        "revision": "sha256:2066a7395cad4a9cf3c7fd9bba4f4cbcef2bcb93673bb9d1eb617f479d373a3f",
+        "observation": "An eight-way independent-term sweep at trip counts 8 through 256 isolates scalar IV, scalar branch, and vector branch effects.",
+        "uncertainty": "One extracted direct-strided-store kernel only; no hardware result."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/qemu-trip-count-correctness.json",
+        "revision": "sha256:8d7491cb8452ab890382c93c157d49e61d8489f535ec1e93ea2502df609b088c",
+        "observation": "The scalar baseline and balanced candidate pass full-array identity checks for eight trip counts.",
+        "uncertainty": "QEMU cycles are explicitly discarded; target correctness is untested."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+        "revision": "sha256:af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+        "observation": "The all-three treatment changes s2102 codegen and charges scalar and vector records separately.",
+        "uncertainty": "Only s2102 changes among 157 full-TU functions; hardware timing is absent."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json",
+        "revision": "sha256:d91d10f92c42679bec91630ac9a2d26a1dc28448794decffb894e7bfda9503a7",
+        "observation": "Per-function hashes show no other changed body in the full-TU screen.",
+        "uncertainty": "Compile-time code identity does not imply execution benefit."
+      }
+    ],
+    "falsification_conditions": [
+      "Source inspection shows any proposed term is already charged in the same profitability comparison.",
+      "Matched builds fail to reproduce the stated s2102 decisions, or change another function body in the 157-function translation unit.",
+      "The candidate fails the full-array correctness oracle."
+    ],
+    "known_limits": [
+      "The trip-count screen covers one extracted direct-strided-store kernel; it supplies no evidence for indexed-memory costing [0].",
+      "Baseline and balanced builds pass QEMU correctness, but QEMU cycles were discarded and Saturn performance is unknown [1].",
+      "Only s2102 changes in the full translation unit; code identity does not establish execution benefit [2, 3].",
+      "Estimated vectorization factors do not establish runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "In the Saturn profitability consumer, account for relevant scalar induction updates and scalar backedges per estimated scalar iteration, and vector backedges per estimated vector iteration. Use existing operation costs and charge active-length setup once. This changes the reachable cost comparison; it does not tune a coefficient.",
+    "scope": [
+      "Fixed Saturn target and tune",
+      "Fully-with-length profitability, initially the s2102 direct-strided-store decision"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, ISA, flags, target, inputs, direct-strided-store cost, and active-length costing fixed.",
+      "Keep scalar induction, scalar backedge, and vector backedge terms independently switchable; compare none, each single term, each pair, and all three to separate main effects and interactions.",
+      "Compare s2102 and the other 156 function bodies under matched builds."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The balanced treatment emits the s2102 direct-strided vector-store loop at trip counts 24 through 256 and retains scalar code at 8 and 16; no other full-translation-unit function body changes [0, 3].",
+    "cost_records": [
+      "For the reported candidate at trip count 24, scalar iteration cost changes from 1 to 5 GCC units and vector body cost from 9 to 12; vector prologue and outside costs remain 5 each [0].",
+      "Scalar induction alone and scalar backedge alone each cross profitability; vector backedge alone does not [0, 2]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Select the s2102 vector loop for trip counts 24 through 256 under the balanced treatment [0]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new independent-term screen narrows the predicted decision boundary and shows that the balanced treatment makes the same code-generation choice as either scalar-side correction alone [0]. Full-array QEMU checks support correctness across those trip counts, while leaving target performance unresolved [1]. This is a bounded refinement of the existing loop-control hypothesis, not a new indexed-memory claim [0, 2].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/trip-count-screen.json\", \"sha256\": \"2066a7395cad4a9cf3c7fd9bba4f4cbcef2bcb93673bb9d1eb617f479d373a3f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/qemu-trip-count-correctness.json\", \"sha256\": \"8d7491cb8452ab890382c93c157d49e61d8489f535ec1e93ea2502df609b088c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json\", \"sha256\": \"af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/full-tu-delta-summary.json\", \"sha256\": \"d91d10f92c42679bec91630ac9a2d26a1dc28448794decffb894e7bfda9503a7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t103918z-c197aa1e.json\", \"sha256\": \"e0a2269b5a2b046fb527b06fcb1f4ed2d77f9e7c6a8cf2c5360e7012a1bede74\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round17.json\", \"sha256\": \"bda86b0822b16cb6b4a784162e7c33fdef4e891fd67ec0b6a2a00629c9d4a379\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/followup-evidence-manifest-round18.json\", \"manifest_sha256\": \"ae19c4ceabb65363768d950a77a4f79f71207f2fa54c56e77cc77fc0f15ebf8c\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

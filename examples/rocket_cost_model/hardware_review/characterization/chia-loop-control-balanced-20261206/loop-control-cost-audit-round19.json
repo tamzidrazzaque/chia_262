@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "experiment_id": "s2102-scalar-iv-cost-consumer-audit-20261206",
+  "source_identity": "gcc-source-provenance-round19.json",
+  "source_paths": {
+    "gcc/gcc/tree-vect-loop.cc": {
+      "sha256": "4752a12eb707bbb36ffff8792abfbb8e6ae9d86fb87ab159bb3d617d01d7e7b5",
+      "relevant_lines": "4715-4724"
+    },
+    "gcc/gcc/config/riscv/riscv-vector-costs.cc": {
+      "sha256": "e7c561062d821da790e5612bbac9940c1d981c0b72ba323e7785abf9a7b69695",
+      "relevant_lines": "1480-1605"
+    }
+  },
+  "cost_consumer": {
+    "path": "gcc/gcc/tree-vect-loop.cc:4715-4724",
+    "finding": "GCC obtains scalar_single_iter_cost from the scalar cost vector total, then adds the target scalar_iteration_cost_adjustment before applying profitability. The experimental hook scans relevant source IVs and checks whether the update already appears in scalar_cost_vec before charging it.",
+    "n23_vect_dump": {
+      "path": "trip-screen/n23/roles/iv.vect",
+      "observed": "relevant-use=1 scalar-record=0; target scalar loop-control adjustment=1; scalar iteration cost changes from 1 to 2; vector body remains 9 and prologue remains 5."
+    }
+  },
+  "emitted_scalar_control": {
+    "function": "tsvc_original_s2102",
+    "baseline_elf_sha256": "8820536d5a9ca875923738c0e6c2122f50b84a81ec0e2e4d46c6300e09dcf85b",
+    "candidate_elf_sha256": "f615eb6c07d68f0f18841909c3508144ba84ff6ccc97c39e28f3c153dd8027fa",
+    "baseline_inner_loop": ["sw zero,0(a3)", "addi a3,a3,92", "bne a3,a2,inner_loop"],
+    "candidate_inner_loop": ["vsetvli", "vsse32.v", "advance vector pointer/count", "branch on remaining count"],
+    "interpretation": "The scalar assembly performs an address/induction increment per inner iteration, while the scalar cost record has no separate entry for the relevant source IV update. The experimental hook charges one existing scalar-statement cost only when that update is relevant and absent from the record."
+  },
+  "conclusion": "The specific s2102 scalar-IV term is reachable and not double-counted as a separate scalar-cost record in this dump. This supports the accounting hypothesis but does not prove the scalar and vector machine-code work are equal-cost or that vectorization improves Saturn performance.",
+  "remaining_tests": [
+    "Confirm the isolated scalar IV update maps to the observed pointer increment across the final matched build and generated assembly.",
+    "Run the matched scalar/stock/parent/scalar-IV candidate with the validated target cycle protocol and full-array correctness.",
+    "Test an IV-eliminated or pointer-strength-reduced negative control before generalizing this hook beyond the specific direct-strided loop class."
+  ],
+  "status": "source-and-cost-trace audit complete; no target run"
+}

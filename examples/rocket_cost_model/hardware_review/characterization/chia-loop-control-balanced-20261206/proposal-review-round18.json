@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t105107z-71a7df18",
+  "proposal_sha256": "dd65387b984444e1462a3ad2bc8f3b611f0a5277f71968f5b807db33dd6add72",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "status": "same-hypothesis-refinement; no new candidate",
+  "result_type": "CHIA-generated refinement using QEMU and ablation evidence; no target performance result",
+  "review": {
+    "positive": [
+      "CHIA now cites separated scalar-IV, scalar-backedge and vector-backedge ablations instead of collapsing them.",
+      "It corrects the performance prediction to unknown and keeps the candidate default-off.",
+      "The new trip-count correctness result is properly treated as QEMU-only."
+    ],
+    "limitations": [
+      "This repeats the round-17 structural hypothesis; it is not a distinct mechanism or a second optimization iteration.",
+      "The trip-count statement was N24-256 based on the then-attached evidence. Subsequent local screening puts the codegen transition between N16 and N17 for the extracted original kernel.",
+      "No Saturn correctness or target cycle data exists for this loop-control candidate."
+    ],
+    "decision": "Retain as proposal history, not an implementation approval. Do not promote or dispatch based on this result. The next review should use the newly checked N17-23 boundary and orthogonal trip-count/pitch screen; require a distinct mechanism or a concrete falsifiable correction, not another restatement."
+  }
+}

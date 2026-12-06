@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "experiment_id": "s2102-scalar-iv-qemu-validation-addendum-20261206",
+  "proposal_id": "saturn-proposal-20261206t105715z-e2982346",
+  "proposal_sha256": "b7c6c8f1f59b6cca6fbaa6745077ccf5ef1f905380d09c0b4664eb3ba3a5b019",
+  "codegen_evidence": {
+    "trip_counts": [8, 16, 17, 18, 19, 20, 21, 22, 23, 24, 32, 48, 64, 128, 256],
+    "result": "No parameter treatment changed emitted code at N=8 or N=16. For N=17 through N=256, scalar-IV-only selected the direct-strided vector-store loop; scalar-backedge-only and balanced treatments selected the same function bytes. Vector-backedge-only remained equivalent to baseline.",
+    "full_translation_unit": "Across 157 functions, scalar-IV-only changed only s2102 relative to no-control; exact role codegen hashes and counts are in local-ablation.json and full-tu-function-hash-summary.json."
+  },
+  "correctness": {
+    "trip_count_report": "qemu-scalar-iv-only-correctness.json",
+    "trip_count_report_sha256": "c3d4c488d8c680e66d956f28aef44662dbd36f283517d388abb8f524cfdae400",
+    "trip_count_cases": 45,
+    "trip_count_result": "All baseline, scalar-IV-only, and balanced executions for the 15 trip counts exited 0 and matched the full-array identity oracle; QEMU cycle values were discarded.",
+    "pitch_report": "pitch-qemu-correctness.json",
+    "pitch_report_sha256": "2dd494ec9ab2f54e232d35a1b16d0ffd58767048ac1fc22b358eaad1376d1f60",
+    "pitch_cases": 17,
+    "pitch_result": "All scalar-IV-only synthetic padded-array cases exited 0 and matched the full-array identity oracle.",
+    "qemu": "qemu-riscv64-static 8.2.2"
+  },
+  "interpretation": "This addendum updates the proposal's separate validation record without rewriting its immutable lifecycle fields. Evidence establishes local codegen and QEMU functional correctness, not target correctness or timing.",
+  "hardware": {"status": "not-run"}
+}
