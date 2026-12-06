@@ -1,3 +1,26 @@
+# Storage checkpoint: verified completed-agent archives moved off scratch (2026-12-07)
+
+- Shared scratch had only 6.2 GiB free. Moved the compressed completed-agent
+  archives for the 210-session 2026-12-05 set and 40-session 2026-12-07
+  follow-up to local `/var/tmp` on the separate root ext4 filesystem. Both
+  destination archives were byte-hash checked, the full copied folders passed
+  `diff -qr`, and both `zstd -t` checks passed. The first manifest classifies
+  all 210 entries as `task_complete`; the follow-up manifest's previous checks
+  report zstd, tar comparison, exact member list, and source stability passed.
+- New archive root: `/var/tmp/trazzaque/saturn-storage-archive-move-20261207/`.
+  Relocation manifest:
+  `/var/tmp/trazzaque/saturn-storage-archive-move-20261207/relocation-manifest.json`.
+  SHA-256s are 210-session archive
+  `ead7e5d636b62ec167b2d90b8c6c035da1b89993b6a408c4e7e771a85b654c5a` and
+  follow-up archive `a999abfc8f0f7e33a37c15e2ce7c2844c297d1b4de92c28e81cb8ad84300979b`.
+  Original session files were not deleted. Small source-side manifests and
+  receipts remain under the former scratch backup folders; no session database,
+  current session, credentials, research evidence, or compiler artifact changed.
+- Scratch availability increased from 6.2 GiB to 17 GiB; home remains 18 GiB
+  free. Root local filesystem has 360 GiB free. This is a relocation, not an
+  archive purge. Do not remove the root-local archive copies without a new
+  verified destination.
+
 # Checkpoint: N64 DIV mode-set correctness screen (2026-12-07)
 
 - Reused the existing GCC build and `integer_divrem_cost_v1/timed_bench_v2.c`
