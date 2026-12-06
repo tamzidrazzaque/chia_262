@@ -107,7 +107,9 @@
       "vle32.v": 2,
       "vse32.v": 1
     },
-    "observed_shape_difference": "Both emit an e32,m1 main loop and an e32,mf2 remainder path. Stock unrolls two mf2 vector groups in its remainder loop body; Saturn emits one mf2 group and loops back. This is a correlation with the failing Saturn ELF, not a localized or proven cause."
+    "executed_path": "LEN=32000 is divisible by the e32,m1 VLMAX=8 at VLEN=256. The main loop advances by eight elements and reaches the exact-length branch, which bypasses both e32,mf2 remainder blocks. The executed RVV instruction sequence in the main loop is the same in stock and Saturn: vsetvli e32,m1; vl1re32.v x2; vrgather.vv; vfadd.vv; vs1r.v.",
+    "nonexecuted_remainder_difference": "Stock unrolls two e32,mf2 vector groups in its remainder body; Saturn emits one group and loops back. This path is not reached by this input and cannot explain the observed mismatches.",
+    "interpretation": "The tested codegen difference does not localize the failure. The executed vector instruction sequence matches, while scalar register allocation and surrounding control flow differ. No specific hardware or compiler cause is established."
   },
   "limitations": [
     "All three exact ELFs passed QEMU full-array correctness before this hardware run; QEMU cycles were not used.",

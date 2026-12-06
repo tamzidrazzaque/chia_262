@@ -19,14 +19,17 @@
   those are exploratory raw observations only. No independent-boot repeat,
   counter-scaling control, or cycle-semantics certification was part of this
   contract. The successful stock role is not a certified performance sample.
-- Stock and Saturn both auto-vectorized the reverse-indexed gather kernel, but
-  emitted different remainder code. Both have an e32,m1 main loop and e32,mf2
-  remainder path; stock unrolls two mf2 vector groups in its remainder body,
-  while Saturn uses one group and loops. This is only a codegen correlation;
-  the first failure has no per-element index and does not localize a fault.
-  Local QEMU full-array checks had passed all three ELFs, so this is a target
-  correctness discrepancy, not yet an identified compiler or hardware cause.
-  No retry was launched.
+- Stock and Saturn both auto-vectorized the reverse-indexed gather kernel.
+  Reviewing the actual executed path shows that LEN=32000 is divisible by the
+  e32,m1 VLMAX=8 at VLEN=256, so both builds bypass their e32,mf2 remainder
+  blocks. The executed RVV sequence in the main loop matches: `vsetvli
+  e32,m1`, two `vl1re32.v`, `vrgather.vv`, `vfadd.vv`, and `vs1r.v`. Their
+  scalar register allocation and surrounding control flow differ. Thus the
+  previously noted stock/Saturn remainder unroll difference cannot explain
+  this sample. The first failure has no per-element mismatch index and does
+  not localize a fault. Local QEMU full-array checks had passed all three
+  ELFs, so this is a target correctness discrepancy, not yet an identified
+  compiler or hardware cause. No retry was launched.
 - Raw UART, per-role outputs/status, stage/image/task receipts, and postflight
   were copied to private scratch and verified against the manager archive SHA
   recorded in the result JSON. They remain outside Git. The incomplete earlier
