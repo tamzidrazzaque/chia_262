@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t175726z-72d3ebee",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T17:57:26.275050Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "A bounded numeric trial of the existing Saturn integer DIV/REM cost is warranted: at N=12, the candidate selects scalar code across four kernel shapes, and exploratory target results favor that choice.",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element-cost-grid-20261206.json",
+        "revision": "sha256:409a6fa4fb0b9eaad5f1c3cf66452fc347279c35a01cdcb9747ba604df974ad5",
+        "observation": "DIV/REM element-cost grid is insensitive at +1, changes u64 REM code shape at +2, mixes VLA/scalar decisions at +3, and scalarizes the four N=12 kernels at +4.",
+        "uncertainty": "QEMU correctness only for this local grid; no target timing for exact grid ELFs."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+        "revision": "sha256:2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+        "observation": "The element4 N=12 DIV/REM treatment passed correctness and target scale gates on two workers with reversed role order; exploratory raw-cycle medians favored scalar element4 in all groups.",
+        "uncertainty": "One boot per worker; worker and order are confounded and rdcycle completion semantics are not fully certified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+        "revision": "sha256:3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+        "observation": "At N=12, parent vectors simple, independent and dependent u32 DIV plus u64 REM; element cost 4 scalarizes each, with different GCC cost thresholds by operation count and width.",
+        "uncertainty": "Custom workload, local compiler snapshot; target cycle data comes from other exact profiles."
+      }
+    ],
+    "falsification_conditions": [
+      "The cost or assembly contrast fails to reproduce with the bound compiler and source.",
+      "Valid target measurements with worker and execution order separated fail to preserve the N=12 ranking.",
+      "Held-out loop shapes show material regressions that outweigh the N=12 result."
+    ],
+    "known_limits": [
+      "The two target boots confound worker with execution order, and rdcycle completion semantics are not fully certified [5].",
+      "The coefficient also affects other DIV/REM loops and can change vector-length policy; the N=12 result does not justify global adoption [4].",
+      "Compile-time estimated elements are neither runtime active VL nor target cycles [4, 7]."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Evaluate the existing coefficient at the candidate value as a Saturn-only DIV/REM cost-model trial; retain the parent profile as control.",
+    "scope": [
+      "Fixed Saturn target and GCC revision",
+      "Native vector integer DIV/REM cost records",
+      "N=12 evidence as the current performance scope"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep the issue cost at 1 in both profiles.",
+      "Keep source, ISA flags, scalable RVV semantics, target, and test inputs identical.",
+      "Compare simple, independent-pair, dependent-chain, and 64-bit remainder results separately."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 0,
+        "candidate": 4,
+        "justification": "This existing value crosses the recorded N=12 profitability boundaries for all four shapes; two exploratory target boots favor the resulting scalar code. It is a sensitivity choice, not a conversion from cycles to GCC units [4, 5, 7]."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The four recorded N=12 kernels change from vector DIV/REM sequences to scalar DIV/REM sequences; effects on other loops remain open [4, 7].",
+    "cost_records": [
+      "N=12 vector inside costs increase enough to reject the recorded vector modes for the four kernels [4, 7]."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Reject vectorization for the four recorded N=12 kernels; do not infer the decision for other trip counts."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new grid identifies a reachable existing coefficient and its code-generation boundary [4, 7]. The two target boots supply a consistent, correctness-checked N=12 direction, while their worker/order confounding and incomplete counter semantics restrict the prediction to a trial rather than adoption [5].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json\", \"sha256\": \"d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round23.json\", \"sha256\": \"bef9b9f01fa415cd8f8eff88eb0f5c99eb30d1cc641b4547744c650bc8dd76c5\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json\", \"sha256\": \"2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-full-function-asm-diff-screen-20261206.json\", \"sha256\": \"8e2e57dcd5620bc16a35616e9f8d41c36ed51824f78be682f742cbc6e6e343e6\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element-cost-grid-20261206.json\", \"sha256\": \"409a6fa4fb0b9eaad5f1c3cf66452fc347279c35a01cdcb9747ba604df974ad5\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json\", \"sha256\": \"2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json\", \"sha256\": \"3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round24-20261206.json\", \"manifest_sha256\": \"6ee465542779c380c8a0237e22e6298570d6c2bc42717d934ac9e6dd78f34832\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

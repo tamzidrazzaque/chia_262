@@ -1,0 +1,61 @@
+{
+  "evidence": [
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA repeated the already measured DIV/REM element-cost 0-to-4 N12 comparison despite the supplied two-worker target outcome.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round24-20261206/saturn-structural-proposals/saturn-proposal-20261206t175726z-72d3ebee.json",
+      "sha256": "a33890c84fc48362150390957bba46c5a03b913423482ddb5e6e2ffa4fc4c3b4",
+      "uncertainty": "Proposal novelty and correctness do not establish new performance evidence."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Coordinator rejected round24 as duplicate and recorded that it omitted the s2102 regression and TSVC width evidence.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round24-20261206/proposal-review.json",
+      "sha256": "40e3e75d84aeff21ba06b7c2ed1294fe38a36fe43ea3918cc1e50fdf6fe3583c",
+      "uncertainty": "Review is not independent model evidence; use it to correct proposal process."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "s112 has unchanged body/scalar costs; tune-specific scalable width estimate changes modeled tail from 3 to 7.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json",
+      "sha256": "2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8",
+      "uncertainty": "No valid target execution/timing; local GCC snapshot only."
+    },
+    {
+      "kind": "assembly",
+      "observation": "Only s1112/s112/s122 change RVV opcode sequences in the full portable TSVC screen; s114 retains RVV sequence and configuration.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-full-function-asm-diff-screen-20261206.json",
+      "sha256": "8e2e57dcd5620bc16a35616e9f8d41c36ed51824f78be682f742cbc6e6e343e6",
+      "uncertainty": "Compile-time screen only; s122 correctness failed and s112 did not reach workload."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "The scalar-IV candidate changed s2102 to strided vector stores but was slower than stock and parent in all six N/scale rows of one target boot.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+      "sha256": "d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+      "uncertainty": "Fixed order, one worker/boot; exploratory only."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "The completed element4 N12 treatment passed correctness and scale gates on two workers, with exploratory raw-cycle medians favoring scalar element4.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "uncertainty": "One boot per worker; worker/order confounded and cycle semantics incomplete."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "A mode-aware VLS iteration estimate changed N64 arithmetic code from fixed AVL2 to scalable AVL4 and matched the Rocket ELF; N2..N128 local builds/QEMU passed.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/mode-aware-vls-prototype-20261202.json",
+      "sha256": "33536ca94c3db4b3729e3b905911bfb50ba941ad0477bd74f7a189fd1dcff44f",
+      "uncertainty": "No target cycle result; changes arithmetic kernel modes together and has separate source/provenance limitations."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Reduction results distinguish short setup-dominated cases from longer recurrence behavior and reject a blanket extraction charge.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "uncertainty": "Custom kernel data, exploratory; do not equate target cycles with GCC cost units."
+    }
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t180330z-2498c092",
+  "proposal_sha256": "0f824062e354529ff9af0596b7fd719ebed59eb674dbc503f1049a0ca09f3df2",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "status": "revise-before-implementation",
+  "review": {
+    "summary": "Round25 identifies a plausible joint main-loop/epilogue-strategy accounting gap, but its reading of the s112 dump is too strong: the reported Vector epilogue cost of 28 is scalar peeled-tail work in the main-loop cost bucket, not the cost of the emitted vector epilogue loop.",
+    "source_evidence": {
+      "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "tree_vect_loop_sha256": "20f4108944b13b0d010ddb50834660fe4b83905103517d1f177a192015f7a276",
+      "tree_vectorizer_h_sha256": "cf5a53a2da905604addceb8eebd848c2d32745d4a3928b9f8cd071a8df2dda16",
+      "facts": [
+        "vect_get_known_peeling_cost records entries from scalar_cost_vec at location vect_epilogue for each estimated residual scalar iteration; the location name denotes code outside the main vector loop, not a vectorized epilogue-loop strategy.",
+        "vect_estimate_min_profitable_iters also charges LOOP_VINFO_SCALAR_ITERATION_COST at vect_epilogue for known peeled tails. This is the path that explains 7 residual iterations times scalar cost 4 equals 28 for Saturn s112.",
+        "vect_analyze_loop_1 performs profitability analysis for a loop candidate before vect_analyze_loop's later epilogue-vector analysis. The vector epilogue is represented by a separate loop_vec_info and selected through its own cost comparison.",
+        "The s112 assembly contains the main e32,m1 loop, a separate e32,mf2 vector epilogue loop, and a scalar tail path. The dump's 28 therefore describes the main candidate's scalar-tail fallback accounting; it is not a measured or derived cost for the e32,mf2 epilogue loop."
+      ],
+      "assembly_path": "/scratch/trazzaque/Corey/tsvc-stock-saturn-config-screen-20261206/saturn/tsvc.s",
+      "dump_path": "/scratch/trazzaque/Corey/tsvc-stock-saturn-config-screen-20261206/saturn/tsvc.c.183t.vect"
+    },
+    "assessment": {
+      "supported": "GCC analyzes the main loop and the vector epilogue as separate cost objects; the main-loop threshold accounts for a scalar residual tail, while the eventual generated code may use a vector epilogue for part of that residual.",
+      "not_established": "The current evidence does not show that the scalar-tail estimate is incorrectly charged, that it is used as the vector epilogue candidate's cost, or that replacing it with vector-mode costs improves a compiler decision. The scalar tail remains a generated fallback path.",
+      "likely_research_question": "Does GCC need a combined strategy cost for main-vector loop plus selected vector epilogue plus remaining scalar tail when choosing vector modes or deciding profitability, rather than independently thresholding the main loop and epilogue?"
+    },
+    "decision": "Do not implement the proposal as written and do not reduce the s112 scalar-tail charge. Retain it as a revised hypothesis about joint strategy costing. First trace the exact main/epilogue comparison and determine whether their costs are combined anywhere; then design a local sensitivity probe that changes a decision only when an epilogue loop is actually selected.",
+    "required_followup": [
+      "Trace the main-loop and epilogue-loop cost objects through mode selection and code generation, including how the residual count is split between vector epilogue and scalar fallback.",
+      "Compare s112 with a zero-tail control and a known-trip loop whose residual is handled entirely by the vector epilogue; include a case where scalar fallback remains.",
+      "Add diagnostics that report main vector cost, vector-epilogue cost, residual scalar-tail cost, and the combined strategy cost separately without changing selection.",
+      "Only then test a strategy-aware combined-cost candidate; require unchanged behavior for no-vector-epilogue cases and correctness before target timing."
+    ],
+    "limitations": [
+      "s112 has no valid target correctness or performance run; a prior task failed before workload entry.",
+      "The target-specific width estimate changes modeled residual count from 3 to 7, but the count is not the runtime active VL or a fixed instruction count.",
+      "This source snapshot proves GCC accounting behavior for its pinned revision; it does not certify Saturn hardware cost or justify changing the accepted width hook."
+    ],
+    "hardware_action": "none",
+    "accepted_baseline_changed": false
+  }
+}

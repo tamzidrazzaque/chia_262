@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t175726z-72d3ebee",
+  "proposal_sha256": "a33890c84fc48362150390957bba46c5a03b913423482ddb5e6e2ffa4fc4c3b4",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "status": "rejected-as-duplicate-completed-target-comparison",
+  "review": {
+    "summary": "CHIA selected the existing riscv-saturn-int-div-element-cost 0-to-4 change at N=12, a comparison already completed on two workers. It is not a new experiment or model revision.",
+    "evidence_use": {
+      "cited": [
+        "divrem-element-cost-grid-20261206.json",
+        "divrem-element4-n12-chia-feedback-20261206.json",
+        "divrem-n12-cost-shape-20261206.json"
+      ],
+      "omitted_relevant_evidence": [
+        "s2102 scalar-IV target result and its regression versus parent and stock",
+        "round23 review rejecting repeated direct-strided setup charging",
+        "portable-TSVC full-function assembly comparison",
+        "s112 expected-width and tail-cost audit"
+      ],
+      "assessment": "The new proposal did not use several supplied cross-mechanism results or explain how they changed its recommendation."
+    },
+    "performance_claim": "The proposal sets performance_direction to improve. That overstates the available result: the exact N=12 element4 treatment already has two exploratory target boots with worker and role order confounded, and target rdcycle completion semantics remain incompletely validated. No new candidate measurement is proposed that could establish improvement.",
+    "decision": "Do not rebuild or dispatch this profile. Preserve the two-boot N=12 result with its limitations, and require the next CHIA response to acknowledge this duplicate and propose a distinct reachable cost-model change or a genuinely new discriminator.",
+    "no_repeat_constraints": [
+      "Do not repeat DIV/REM element-cost 0-to-4 at N=12.",
+      "Do not repeat direct-strided entry/setup/request/store-request or scalar-IV treatments already screened.",
+      "Do not repeat the reduction N<=8 guard/extraction or s127 segmented-store surcharge.",
+      "Do not request generic cycle-boundary or unknown-record measurements without a new hypothesis and exact minimal discriminator."
+    ],
+    "limitations": [
+      "The review does not disprove the N=12 scalar-versus-vector result; that result remains exploratory and unconfirmed.",
+      "The rejection is about proposal novelty and evidence use, not the correctness of the existing DIV/REM coefficient implementation."
+    ],
+    "hardware_action": "none",
+    "accepted_baseline_changed": false
+  }
+}

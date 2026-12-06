@@ -1,0 +1,61 @@
+{
+  "evidence": [
+    {
+      "kind": "hardware-result",
+      "observation": "At N=23 and N=24, scalar-IV accounting caused Saturn to emit strided vector stores and pass full-array correctness, but its single fixed-order target boot was slower than stock and parent in all six N/scale rows.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+      "sha256": "d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+      "uncertainty": "One worker, one boot, fixed order; exploratory only."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "The latest CHIA direct-strided setup proposal was rejected because the proposed cost consumer was already charged and the intervention duplicated prior entry-cost work.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round23.json",
+      "sha256": "bef9b9f01fa415cd8f8eff88eb0f5c99eb30d1cc641b4547744c650bc8dd76c5",
+      "uncertainty": "Coordinator review; source accounting and performance inference remain limited."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "s112 has unchanged vector-body cost 7 and scalar iteration cost 4; the 3-versus-7 modeled tail comes from Rocket versus Saturn expected scalable width estimates.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json",
+      "sha256": "2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8",
+      "uncertainty": "No valid target correctness or timing; prior task failed before guest entry."
+    },
+    {
+      "kind": "assembly",
+      "observation": "Only s1112, s112 and s122 differ in RVV opcode sequences/counts across the full TU; s114 has unchanged RVV sequence/config and only scalar/control deltas.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-full-function-asm-diff-screen-20261206.json",
+      "sha256": "8e2e57dcd5620bc16a35616e9f8d41c36ed51824f78be682f742cbc6e6e343e6",
+      "uncertainty": "Offline assembly comparison; no runtime or dynamic-hotness evidence."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "DIV/REM element-cost grid is insensitive at +1, changes u64 REM code shape at +2, mixes VLA/scalar decisions at +3, and scalarizes the four N=12 kernels at +4.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element-cost-grid-20261206.json",
+      "sha256": "409a6fa4fb0b9eaad5f1c3cf66452fc347279c35a01cdcb9747ba604df974ad5",
+      "uncertainty": "QEMU correctness only for this local grid; no target timing for exact grid ELFs."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "The element4 N=12 DIV/REM treatment passed correctness and target scale gates on two workers with reversed role order; exploratory raw-cycle medians favored scalar element4 in all groups.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "uncertainty": "One boot per worker; worker and order are confounded and rdcycle completion semantics are not fully certified."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Reduction characterization separates short setup-dominated cases from longer recurrence behavior and was previously used to reject a blanket extraction charge.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "uncertainty": "Custom kernels and exploratory target measurement; do not equate cycles with GCC cost units."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "At N=12, parent vectors simple, independent and dependent u32 DIV plus u64 REM; element cost 4 scalarizes each, with different GCC cost thresholds by operation count and width.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "uncertainty": "Custom workload, local compiler snapshot; target cycle data comes from other exact profiles."
+    }
+  ],
+  "schema_version": 1
+}

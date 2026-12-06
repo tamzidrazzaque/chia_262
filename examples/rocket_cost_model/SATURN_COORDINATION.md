@@ -1,3 +1,47 @@
+# Checkpoint: round25 epilogue proposal source review and storage status (2026-12-06)
+
+- Reviewed CHIA round25 (`saturn-proposal-20261206t180330z-2498c092`, proposal
+  SHA-256 `0f824062e354529ff9af0596b7fd719ebed59eb674dbc503f1049a0ca09f3df2`)
+  against the pinned GCC 1b306039 source snapshot and the portable-TSVC s112
+  cost dump/assembly. The proposal identifies a plausible missing **combined
+  strategy** cost for a main vector loop plus vector epilogue plus residual
+  scalar tail. Its current wording incorrectly treats the dump's “Vector
+  epilogue cost: 28” as the vector-epilogue loop's cost. GCC records scalar
+  iteration-cost entries in the `vect_epilogue` location for that main-loop
+  estimate. The vector epilogue has a separate `loop_vec_info`, is analyzed
+  after the main-loop profitability check, and is compared separately. s112
+  assembly has main e32,m1 code, a separate e32,mf2 epilogue loop, and a scalar
+  fallback. This does **not** prove the current scalar-tail charge is wrong;
+  it motivates an explicit main+epilogue+fallback accounting audit. Do not
+  alter the width estimate or implement a “replace 28 with vector cost” patch
+  until that strategy-level accounting is traced. Review:
+  [`round25 source review`](hardware_review/characterization/chia-cross-mechanism-feedback-round25-20261206/proposal-review.json).
+- The hash-bound round24 duplicate proposal/review, round25 evidence manifest,
+  and round25 response are now staged for review. Round24 repeated the closed
+  N12 DIV/REM element=4 experiment and claimed `improve` despite its
+  worker/order confounds; it is rejected as duplicate. Round25 is a distinct,
+  substantive structural hypothesis, but not yet implementation-ready. No
+  compiler, worker, or accepted hardware artifact changed.
+- Storage checkpoint: home reports 0 bytes available; scratch reports 22 GiB
+  free. The approved 210-file completed-subagent archive has SHA-256
+  `ead7e5d636b62ec167b2d90b8c6c035da1b89993b6a408c4e7e771a85b654c5a` and
+  manifest SHA-256 `1d26dd36f6969daac6e0a67702d30a6dc2dcbbc2613a078050b7440937875cf7`.
+  Its archived member list exactly matches the 210-line expected list; all 210
+  approved originals are already absent. That authorization cannot recover
+  more space. No other session/research data was deleted. Further cleanup
+  requires an exact candidate manifest and approval. Avoid large Home writes.
+- The code-mode host process remains but its configured executable path is
+  missing; new subagent attempts fail immediately. Do not retry the same
+  spawn mechanism until the host is safely restored. No worker dispatch was
+  attempted; worker admission receipts are stale. Refresh both formal
+  preflights before any task.
+- Next: (1) make the round25 follow-up a source-grounded **combined strategy**
+  question and only then consider a diagnostic cost trace; (2) continue the
+  independent divider, measurement, FP/reduction, width/LMUL, and s122 tracks
+  locally; (3) prepare a bounded next hardware experiment only after storage
+  and fresh worker admission are resolved. Exact current uncommitted evidence
+  must be validated and checkpointed before continuing.
+
 # Checkpoint: portable-TSVC stock/Saturn full-TU screen (2026-12-06 17:15 UTC)
 
 - Reused the current GCC 15.1 compiler and the archived original portable TSVC
