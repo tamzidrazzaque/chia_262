@@ -1,4 +1,40 @@
-## Current checkpoint: short-trip source-status repair and TSVC screen audit (2026-12-06)
+## Current checkpoint: IV-only s2102 sensitivity and fresh worker admission (2026-12-06/07)
+
+- Followed the exact CHIA scalar-IV proposal with an isolated one-unit
+  sensitivity check. The parent s2102 trace is vector-inside 9 versus scalar
+  iteration 1 at assumed VF 8, so GCC rejects vectorization (9 >= 8). Charging
+  only one relevant scalar source-IV update raises the scalar iteration to 2
+  and its VF-scaled comparison to 16, selecting the vector candidate. The
+  candidate emits `vsetvli`/`vsse32.v` for the inner clear; the parent uses
+  scalar `sw` and pointer/backedge code. Its object and ELF are byte-identical
+  to the earlier four-unit candidate, so the experiment proves the three-unit
+  branch surcharge was unnecessary to cross this one boundary, but does not
+  isolate a hardware effect between those coefficient settings. See
+  [`scalar-iv-only-s2102-followup-20261207.json`](hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json).
+- Full portable-TSVC object screening reports only `s2102` changed machine
+  code among 158 defined text functions; seven adjusted functions are
+  codegen-negative controls. The exact candidate ELF passed its existing
+  standalone QEMU full-array oracle (FNV `acd96c78c2c8fb25`, zero mismatches).
+  QEMU cycles are discarded. The follow-up recompile lacks its own invocation
+  receipt, although it is byte-identical to the earlier provenance-bound
+  candidate; retain that compiler-provenance limitation.
+- Read-only manager admission was refreshed with an isolated verifier package
+  whose `source_status.py` hash matches canonical commit `dc5a5ec1b`
+  (`9d440267…a6ba999a`). The exact package SHA-256 is
+  `a2bc719a…252a3bfe`. Both worker preflights passed at 2026-12-06 07:20 UTC
+  and reported idle, no reservation after check, accepted AGFI/driver/SDK, and
+  fresh 300-second receipts. Worker1 reported about 42.0 GB free; worker2
+  about 8.54 GB. Receipt hashes: worker1 `ce5d62b8…70beb368`, worker2
+  `e1a0f8c8…ae95db51`. These snapshots have expired; neither worker is
+  currently certified available. No stage, image, or task was created.
+- Next: broaden local compiler screens of the scalar-IV charge on distinct
+  direct-strided stores and load/indexed negative controls; then decide whether
+  a new parent/candidate target bundle is justified. Do not describe the
+  existing short-trip single-boot result or this QEMU pass as confirmed
+  performance. Preserve independent arithmetic, reduction, width, and
+  measurement-methodology tracks.
+
+## Previous checkpoint: short-trip source-status repair and TSVC screen audit (2026-12-06)
 
 - The worker2 source-status mismatch was narrowed to one completed short-trip
   stage, `saturn-generic-c-192445009803306214fd17c0`. Its exact descriptor hash

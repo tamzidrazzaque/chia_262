@@ -1,0 +1,97 @@
+{
+  "schema": "saturn-scalar-iv-only-s2102-followup-v1",
+  "status": "local-codegen-and-QEMU-correctness-passed; target-hardware-not-run",
+  "question": "Is a one-unit relevant source-IV update charge sufficient to alter s2102 profitability, without the earlier four-unit IV-plus-branch treatment?",
+  "workload": {
+    "suite": "original portable TSVC extracted s2102",
+    "source": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/kernel_s2102.c",
+    "source_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+    "full_tu_source_commit": "911fc639b933df38a7728477ce4b2e68e9c8eeff",
+    "full_tu_source_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 local Saturn tie-control snapshot; no upstream ancestry claim",
+    "treatment": "--param=riscv-saturn-direct-strided-scalar-control=1",
+    "parameter_range": "boolean 0/1",
+    "current_source_sha256": {
+      "riscv_vector_costs_cc": "8fc91fa82d0508d30a6de8c7f61db629934346505d671bfd2ab282a10291c5e8",
+      "riscv_vector_costs_h": "686385fe0e1f0b59c0dd5aaf484f9c656c3d6127f2ac4a8fd9ed8931bf223143",
+      "tree_vect_loop_cc": "20f4108944b13b0d010ddb50834660fe4b83905103517d1f177a192015f7a276",
+      "params_opt": "cf0e1e2a23197202c1a8f856388775fc40bf6faa7aee2f3ff9f6428ecc5abf25"
+    },
+    "compiler_invocation_limit": "The IV-only vectorizer dump is preserved, but a separate invocation log binding this recompile to the current xgcc/cc1 is absent. The resulting object/ELF is byte-identical to the previously provenance-bound four-unit treatment candidate. Do not overstate the new compile's toolchain provenance."
+  },
+  "cost_consumer": {
+    "source": "GCC tree-vect-loop.cc local snapshot",
+    "comparison": "saving_per_viter = scalar_single_iter_cost * assumed_vf - vec_inside_cost",
+    "mode": "RVVM1SF, assumed VF 8",
+    "parent": {
+      "vector_inside_cost": 9,
+      "scalar_iteration_cost": 1,
+      "scalar_times_vf": 8,
+      "decision": "reject because 9 >= 8"
+    },
+    "iv_only": {
+      "vector_inside_cost": 9,
+      "scalar_iteration_cost": 2,
+      "scalar_times_vf": 16,
+      "prologue_cost": 5,
+      "vector_outside_cost": 5,
+      "minimum_profitable_trip_count": 8,
+      "decision": "select for the fixed 256-element loop"
+    },
+    "interpretation": "The one-unit adjustment crosses the per-vector-iteration comparison; it is sufficient for s2102 despite the separate four-unit prototype. This demonstrates sensitivity, not that one is a hardware-calibrated cost. The scalar IV update is the only charged term in this version; branch cost remains excluded because vector loop backedge work is not symmetrically modeled."
+  },
+  "codegen": {
+    "full_tu_defined_text_functions_compared": 158,
+    "functions_with_changed_instruction_stream": [
+      "s2102"
+    ],
+    "unchanged_negative_controls": [
+      "s111",
+      "s1111",
+      "s128",
+      "s171",
+      "s1232",
+      "s257",
+      "s2101"
+    ],
+    "parent_s2102": {
+      "text_bytes": 286,
+      "instruction_stream_sha256": "397d4e99214655d98de0fae898733375e2498219e1451efcbc5b8b91342557f2"
+    },
+    "iv_only_s2102": {
+      "text_bytes": 296,
+      "instruction_stream_sha256": "8fe738242effdd6b44a12d180daf3dbdb0e2891c416dffa1e1bc6f3955031216"
+    },
+    "machine_objects": {
+      "parent_sha256": "93fc1d9126cfa539d53ccc5c310edba03f72363b9a839bc3ed786224eb332ab2",
+      "iv_only_sha256": "d8a066ba9b420d5a9c0254029221b0d4a047e86470ac43a7d3ea381e4207d6bd",
+      "same_as_prior_four_unit_candidate": true
+    },
+    "elves": {
+      "parent_sha256": "18cd512fea438be71120bb8a33a56a1d3d1aadbb71e39c0b09de92c5f8bc88be",
+      "iv_only_sha256": "27d0b0c00d5af5f6010f558b553dae7bc43303bd33a4ba74d668a6560c4b6395",
+      "same_as_prior_four_unit_candidate": true
+    }
+  },
+  "correctness": {
+    "qemu": "8.2.2",
+    "parent_fnv": "acd96c78c2c8fb25",
+    "iv_only_fnv": "acd96c78c2c8fb25",
+    "mismatches": 0,
+    "qemu_cycle_text_is_performance": false
+  },
+  "hardware": {
+    "dispatched": false,
+    "timing": null,
+    "accepted_agfi_unchanged": true
+  },
+  "limits": [
+    "No target performance data; QEMU cycle counts were ignored.",
+    "A single fixed trip count does not validate generalization of the one-unit adjustment.",
+    "Full-TU evidence shows changed code only at s2102 for this source/flag configuration; unrelated datasets and memory patterns were not covered.",
+    "The exact compiler invocation for the one-unit recompile is not logged; binary identity to the earlier four-unit candidate is exact."
+  ],
+  "next_test": "Use fresh fixed contracts and counter-scale validation to test whether the 1-unit scalar-IV correction preserves correctness and improves cycles across short/long trips, while direct-strided-load and indexed-memory cases remain negative controls. Do not charge branch on the scalar side without a matched vector loop-control term."
+}
