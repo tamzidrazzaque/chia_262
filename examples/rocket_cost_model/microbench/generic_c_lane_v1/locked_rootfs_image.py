@@ -166,8 +166,8 @@ def build(stage: Path, plan_only: bool = False) -> dict:
     plan = adapter.verify_stage(stage)
     if plan.get("image_build_mode") != MODE:
         raise ValueError("stage is not admitted for locked-rootfs image construction")
-    if plan["identity"]["workload_id"] not in adapter.LOCKED_ROOTFS_TSVC_WORKLOADS:
-        raise ValueError("locked-rootfs image path is restricted to fixed original portable TSVC kernels")
+    if plan["identity"]["workload_id"] not in adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS:
+        raise ValueError("locked-rootfs image path is restricted to fixed admitted overlay workloads")
     receipt_path = stage / "image-receipt.json"
     if receipt_path.exists():
         raise ValueError("stage image receipt already exists; use a fresh stage")

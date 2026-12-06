@@ -129,33 +129,41 @@ class GenericCLaneTests(unittest.TestCase):
             bundle.mkdir()
             (bundle / "manifest.json").write_text(json.dumps(manifest))
             with mock.patch.object(adapter, "verify_bundle", return_value={}), \
-                 self.assertRaisesRegex(ValueError, "restricted to fixed original portable TSVC kernels"):
+                 self.assertRaisesRegex(ValueError, "restricted to fixed admitted overlay workloads"):
                 adapter.stage(bundle, root / "platform.json", root / "stage",
                               image_build_mode=locked_rootfs_image.MODE)
 
     def test_portable_s000_locked_rootfs_stage_binds_mode_and_builder(self):
-        self._assert_original_portable_tsvc_locked_rootfs_stage(
+        self._assert_locked_rootfs_stage(
             "tsvc-original-s000-v1")
 
     def test_portable_s111_locked_rootfs_stage_binds_mode_and_builder(self):
-        self._assert_original_portable_tsvc_locked_rootfs_stage(
+        self._assert_locked_rootfs_stage(
             "tsvc-original-s111-v1")
 
     def test_portable_s112_locked_rootfs_stage_binds_mode_and_builder(self):
-        self._assert_original_portable_tsvc_locked_rootfs_stage(
+        self._assert_locked_rootfs_stage(
             "tsvc-original-s112-v1")
 
     def test_portable_s122_locked_rootfs_stage_binds_mode_and_builder(self):
-        self._assert_original_portable_tsvc_locked_rootfs_stage(
+        self._assert_locked_rootfs_stage(
             "tsvc-original-s122-v1")
 
     def test_portable_s31111_locked_rootfs_stage_binds_mode_and_builder(self):
-        self._assert_original_portable_tsvc_locked_rootfs_stage(
+        self._assert_locked_rootfs_stage(
             "tsvc-original-s31111-v1")
         self.assertIn("tsvc-original-s31111-v1", adapter.LOCKED_ROOTFS_TSVC_WORKLOADS)
 
+    def test_locked_rootfs_overlay_allowlist_is_exact(self):
+        self.assertIn("direct-strided-shorttrip-request-v1", adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        self.assertNotIn("memory-stride176-cycle-v1", adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+
+    def test_shorttrip_request_locked_rootfs_stage_binds_builder_and_base(self):
+        self._assert_locked_rootfs_stage(
+            "direct-strided-shorttrip-request-v1")
+
     def test_portable_tsvc_batch_locked_rootfs_stage_binds_mode_and_builder(self):
-        self._assert_original_portable_tsvc_locked_rootfs_stage(
+        self._assert_locked_rootfs_stage(
             "tsvc-original-portable-batch-v1")
 
     def test_portable_tsvc_batch_v2_adds_only_fixed_s122_roles(self):
@@ -225,7 +233,7 @@ class GenericCLaneTests(unittest.TestCase):
             self.assertTrue(all(not group["timing_valid"]
                                 for group in result["comparison_groups"].values()))
 
-    def _assert_original_portable_tsvc_locked_rootfs_stage(self, workload_id):
+    def _assert_locked_rootfs_stage(self, workload_id):
         import yaml
         manifest = adapter.fixed_manifest(workload_id)
         with tempfile.TemporaryDirectory() as temp:

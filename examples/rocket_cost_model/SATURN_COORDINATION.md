@@ -1,57 +1,11 @@
-## Current checkpoint: short-trip candidate contract staged for worker1 (2026-12-06 00:20 UTC)
+## Current checkpoint: short-trip candidate using locked-rootfs image path on worker2 (2026-12-06 00:32 UTC)
 
-- Resumed the isolated GCC short-trip request candidate from the prior
-  checkpoint. The five-role local build and QEMU validation are preserved;
-  no compiler rebuild was repeated. The candidate scalarizes N=8/16 cases and
-  retains the parent vector code at N=32, while global request=2 scalarizes all
-  nine cases. This is the expected compiler boundary, not a target result.
-- Added a fixed, fail-closed generic-C manifest for the exact scalar, stock,
-  Saturn-parent, global-request2, and conditional-shorttrip ELFs. It also binds
-  the C source files, proposal patch, and local validation record. The fixed
-  bundle is at
-  `/scratch/trazzaque/Corey/saturn-shorttrip-request-v1-build-20261205/pilot-bundle-v1/`
-  with manifest SHA-256
-  `05674ce64da5745e9ffac41482b71a94cc08b432c259afa416897a4073fb5308`.
-  Existing bundle verification passes. Generic-C lane tests pass (105 tests).
-- The contract requires 45 rows per role (nine kernels, five trials),
-  alternating measured-kernel/control order, and the complete correctness
-  prefix. It deliberately has no counter-scale gate and sets
-  `timing_valid_for_final_claim=false`; any eventual target values are
-  exploratory only. The unresolved `rdcycle` semantics and scale gate must
-  remain explicit. Parent and stock are different ELFs in this build and both
-  are retained; no aliasing or duplicate-role assumption is made.
-- A current formal preflight at 00:18:55 UTC passed worker1 with no reservation,
-  the accepted AGFI/driver/SDK, and 44.19 GB free. Using the exact fixed bundle
-  and isolated checked-in adapter, created a stage-only plan
-  `saturn-generic-c-f5ee7cda73d0fb30b396e973` (image ID
-  `f5ee7cda…05fa4fa2`; plan SHA-256
-  `c9a48ebe…a0af6d369a`). `verify_stage` passed and the plan binds the pinned
-  FireSim source root plus accepted bootbinary SHA
-  `dbdf30ca…39673eb8`. The descriptor has not been installed; no image was
-  constructed and no task was dispatched. The stage-plan and preflight summary
-  is in
-  [`shorttrip-request-stage-plan-20261206.json`](hardware_review/characterization/shorttrip-request-stage-plan-20261206.json).
-- Worker2 was also formally idle at 00:15:30 UTC with 12.93 GB free, but is
-  not staged. Avoid broad duplicate transfer there until worker1's workload
-  result establishes the bundle completes. The manager checkout is still stale
-  and dirty `8052453`; no manager repo or FireSim source files were changed.
-  Both formal receipts expire 300 seconds after their own checks and must be
-  refreshed before any task operation.
-- The isolated CHIA proposer agent again could not execute because its
-  code-mode host is unavailable. Other completed review agents report the
-  same execution-host limitation; their supplied evidence has been preserved,
-  but there are no fresh independent reviews. Continue coordinator-side work
-  and retry delegation only after a bounded host-availability check.
-- Next: inspect the exact guarded FireMarshal action graph and no-op host-init
-  hashes for the prepared worker1 stage. Construct/dispatch only if the
-  existing generic-C path requires no base/trigger/compiler/driver/FPGA rebuild
-  and fresh formal preflight remains valid. A timing comparison must include
-  candidate, parent, stock, request2, and scalar role rows as contracted,
-  retain all failures, and be reported exploratory. Continue CHIA with the
-  two-boot request evidence and local candidate codegen; do not claim the
-  follow-up’s unsupported `improve` prediction. Broader CHIA shared-demand
-  remains deferred until a decision-changing, non-double-counted residual is
-  shown.
+- The fixed five-role, nine-kernel contract is unchanged. Its private bundle manifest SHA-256 is `05674ce64da5745e9ffac41482b71a94cc08b432c259afa416897a4073fb5308`. Local scalar, stock, Saturn-parent, global-request2, and conditional-shorttrip roles passed QEMU at VLEN128/256; the candidate scalarizes N=8/16 and retains parent RVV code at N=32. Any target cycles remain exploratory because this contract has no counter scale gate and Rocket `rdcycle` semantics are not certified.
+- The first stage `saturn-generic-c-f5ee7cda73d0fb30b396e973` is preserved but blocked: worker1's isolated pinned Chipyard tree has empty `software/firemarshal` and no `marshal` executable. No image or task was attempted there.
+- A worker2 stage from the same bundle is preserved in inherited mode as `saturn-generic-c-05dd946c943ae0716a1119ce` (image ID `05dd946c…0580c4b7`; plan SHA `877669538609eb54aeffed357a9a8fcd6efbea0ada2d451722a186699302d`). Its known-good pinned FireMarshal checkout is `21119e5c…f7ac064`. It is still unconstructed; no worker task is active.
+- Read-only FireMarshal source inspection shows the inherited image graph includes `br-base` as a task dependency and an always-run `host-init` (`exec make -C trigger`). The trigger's `make -q` returned 0 and its six source hashes match the recorded values, but no inherited build has been attempted. To avoid relying on timestamp state for protected base outputs, a local change now adds this one exact fixed workload ID to the existing locked-rootfs overlay-only builder. That path binds the accepted rootfs as input-only and requires `makeImage` as the sole write target with no task dependencies. It strips inherited base hooks. The focused generic-C adapter suite passes 107 tests.
+- The new adapter/builder change is local and uncommitted. Next: review and checkpoint it, transfer only the exact checked-in adapter and image builder into a unique manager `/tmp` package, refresh worker2 preflight, and create a fresh locked-rootfs-mode stage. Keep both inherited-mode stages untouched. Inspect the builder's `--plan-only` receipt; proceed only if it identifies the stage image as the sole target and the accepted rootfs is input-only and hash-stable. Then verify the output image, bind its descriptor, refresh preflight, and use the existing guarded runner for one bounded pilot. Stop on any guard mismatch or protected action.
+- Manager checkout remains stale/dirty `8052453`; no manager repository or pinned FireSim source files were changed. Worker1 and worker2 were read as idle around 00:29 UTC; worker2 had about 12.9 GB free. The previous worker2 preflight is now near/over the 300-second validity window and must be refreshed before any worker operation. The isolated CHIA proposer agent failed to start because its code-mode host executable is unavailable; its fallback analysis says the s2102 common scalar/vector request term cancels (`1*8-8=0`) and proposes exact GCC multiplicity traces at N24/N32/N40/N48 with load/indexed controls before a meaningful residual model proposal.
 
 ---
 

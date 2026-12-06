@@ -92,6 +92,12 @@ LOCKED_ROOTFS_TSVC_WORKLOADS = (
     | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS
     | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS
 )
+LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
+    *LOCKED_ROOTFS_TSVC_WORKLOADS,
+    # This fixed microbenchmark bundle uses the same generic-C runner and
+    # overlay-only image contract. Keep the exception exact and manifest-bound.
+    "direct-strided-shorttrip-request-v1",
+})
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
 WORKLOAD_ROOT = "/root/saturn-generic-c"
@@ -1946,8 +1952,8 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
     bundle_receipt = verify_bundle(bundle)
     manifest = validate_manifest(_strict_json(Path(bundle) / "manifest.json"))
     if (image_build_mode == "locked-rootfs-overlay-v1"
-            and manifest["workload_id"] not in LOCKED_ROOTFS_TSVC_WORKLOADS):
-        raise ValueError("locked-rootfs image mode is restricted to fixed original portable TSVC kernels")
+            and manifest["workload_id"] not in LOCKED_ROOTFS_OVERLAY_WORKLOADS):
+        raise ValueError("locked-rootfs image mode is restricted to fixed admitted overlay workloads")
     if (manifest["workload_id"] == "tsvc-validation-batch-v1"
             and progress_interval_seconds != 0):
         raise ValueError("TSVC in-program progress markers replace the perturbing CPU monitor")
@@ -2115,7 +2121,7 @@ def verify_stage(directory: Path) -> dict:
         raise ValueError("generic image build mode is missing or inconsistent")
     if mode == "locked-rootfs-overlay-v1":
         builder = HERE / "locked_rootfs_image.py"
-        if (plan["identity"]["workload_id"] not in LOCKED_ROOTFS_TSVC_WORKLOADS
+        if (plan["identity"]["workload_id"] not in LOCKED_ROOTFS_OVERLAY_WORKLOADS
                 or plan.get("image_builder_sha256") != sha256(builder)
                 or plan.get("locked_base_rootfs_sha256")
                 != site["artifacts"]["base_rootfs"]["sha256"]):

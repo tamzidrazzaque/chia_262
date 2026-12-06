@@ -48,7 +48,8 @@ The new `direct-strided-entry16-eval-v1` contract tests the entry=8→16 coeffic
 
 `adapter.py` provides offline bundle validation, stage generation, stage integrity verification, image admission (`verify_image` checks every overlay byte plus the accepted bootbinary), and result validation. Its generic native guard validates this lane’s plan/image/preflight and holds the accepted worker lease; it does not call the SPEC-only stage verifier. `stage()` writes a private FireMarshal workload/config descriptor and a guarded native manager adapter. It does **not** invoke FireMarshal, create an image, dispatch a worker task, or change manager/worker state. Output must be outside the source checkout. The accepted native adapter is hash-checked, then its copied FireSim root is rebound to the platform lock's pinned `chipyard_root/sims/firesim`. The binder accepts the prior `FIRESIM_DIR`/`DEPLOY_DIR` constant layout and the manager-verified `root = Path(.../sims/firesim/deploy)` layout; the production platform verifier still requires the exact accepted source-adapter hash. An unknown layout fails before stage creation. The generated wrapper and root are hash-bound in the stage plan; the accepted source adapter itself is unchanged. Local tests cover both layouts. The generic-C lane has passed manager preflight and completed guarded hardware execution for the single-role smoke and DIV/REM v2 pilot. That does not validate every fixed manifest: each new workload still requires its own current intake, fresh preflight, image verification, and guarded execution result.
 
-For fixed original portable TSVC s000 and s111 contracts,
+For the fixed original portable TSVC contracts already admitted by this lane, and
+the fixed `direct-strided-shorttrip-request-v1` comparison,
 `stage(...,
 image_build_mode="locked-rootfs-overlay-v1")` selects
 `locked_rootfs_image.py`. It lets FireMarshal's `ConfigManager` resolve the
@@ -63,8 +64,9 @@ before and after the copy/overlay, then verifies the output image and
 bootbinary. The build mode and builder-source hash are bound into the stage
 identity. This avoids the normal inherited `br-base` task when FireMarshal's
 historical dependency database marks the accepted base image stale. The mode
-is unavailable to other workloads, and the generated action graph must still
-be reviewed before use.
+is admitted through an exact workload-ID allowlist and remains unavailable to
+other workloads. The generated action graph must still be reviewed before
+use.
 
 After the canonical package has been copied to the manager's isolated reviewed
 package root and the pinned FireSim manager environment is sourced, invoke the
