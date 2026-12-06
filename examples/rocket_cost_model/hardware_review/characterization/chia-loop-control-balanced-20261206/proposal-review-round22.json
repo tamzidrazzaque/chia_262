@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t130034z-a39ca2c4",
+  "proposal_sha256": "511c5a7b4e3e8896d16e21c99b9cda7ef5e74971b8afb1f6c8068de87421e3bf",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "status": "rejected-as-duplicate-completed-divrem-evaluation",
+  "review": {
+    "new_evidence": [
+      "The proposed candidate value riscv-saturn-int-div-element-cost=4 is already the element4 treatment in the two-boot N=8 target comparison; it is not a new calibration point.",
+      "The bound DIV/REM target record includes five roles (parent, element3, element4, scalar controls) with 80 rows per role for the complete passing N=8 group, and the primary rankings reproduce across two independent boots.",
+      "The local coefficient grid additionally screens element costs 0 through 4 on four N=12 loops: +1 is codegen-neutral; +2 changes only the u64 remainder loop shape; +3 changes multiple forms differently; +4 scalarizes all four loops and matches the earlier element4 ELF.",
+      "The cited N=256 result is partial and includes counter-scale gate failures. A repeated N=256 task is not justified as part of this broadening phase without a specific new discriminator."
+    ],
+    "decision": "Do not build, stage, or dispatch this candidate as a new treatment. The proposal restates a completed N=8 value-4 experiment and asks to revisit existing partial N=256 evidence. Preserve those existing results and move CHIA to a distinct mechanism or an explicit, source-grounded structural revision whose compiler effect is not already measured.",
+    "what_chia_should_learn": [
+      "The tested value 4 already scalarizes N=8 and the N=12 four-kernel local grid; a new proposal must not claim it is a fresh candidate.",
+      "N=8 target evidence shows a tested case-specific scalar/vector difference; it does not calibrate a universal coefficient or prove the operation-dependent hardware explanation.",
+      "Portable TSVC's DIV/REM cost hook is unreachable in the screened source set, so calibration should remain in the fixed custom C DIV/REM family while broader TSVC work targets reached mechanisms.",
+      "A proposal may reject further DIV/REM changes if evidence is insufficient; it should not generate another measurement request for already collected N=8 roles."
+    ],
+    "limits": [
+      "The DIV/REM counter semantics are not fully certified, although N=8 role rankings repeated across two boots and the per-role scale/correctness gates passed.",
+      "N=256 remains partial and must be reported as such; this review does not infer its missing rows.",
+      "The N=12 local grid is QEMU correctness and compiler/codegen evidence, not hardware timing."
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t124112z-361fa074",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T12:41:12.377448Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "The s2102 scalar-IV candidate selects a direct-strided vector-store loop at N=23 and N=24, while the matched scalar loops remain selected by the parent. Audit whether the vector loop's setup and control work is absent from the profitability records, and account for any missing work in that reachable comparison.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+        "revision": "sha256:d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+        "observation": "Single worker1 boot: all six roles pass full-array correctness and scale gates; the proposed scalar-IV vectorization emits vsse32.v but is slower than stock and Saturn parent at every N/scale.",
+        "uncertainty": "One fixed role order and one boot; target rdcycle semantics and repeatability remain uncertified."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t112734z-edab6680.json",
+        "revision": "sha256:8cb76c5b66a6d3421c4aee00f4f16b7e3a2cd8d2cc79a8758f9dc98d517216b5",
+        "observation": "Prior CHIA proposal adds a scalar-IV cost when source audit shows the scalar recurrence is absent from GCC records.",
+        "uncertainty": "Proposal has local codegen/QEMU support only and did not predict this target regression."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/loop-control-cost-audit-round19.json",
+        "revision": "sha256:f6102ea8d8b15dc021699ff00c005bec3f966d4ad911922fe490516f9b14546e",
+        "observation": "At N=23 the GCC trace reports scalar cost 1, vector body cost 9, and the scalar-IV candidate adds one scalar statement cost.",
+        "uncertainty": "GCC units do not equal Saturn cycles; the trace alone cannot establish profitability."
+      }
+    ],
+    "falsification_conditions": [
+      "The vector cost records already account for the emitted setup and loop-control operations.",
+      "Accounting for verified omissions does not change the N=23 or N=24 profitability decision.",
+      "A matched build fails to reproduce the scalar-IV candidate's direct-strided vector-store contrast."
+    ],
+    "known_limits": [
+      "The observed target-cycle disadvantage comes from one boot with fixed role order; repeatability and rdcycle semantics are uncertified [0].",
+      "The cost audit establishes an omitted scalar-IV record, but does not establish an omitted vector-control record or equate GCC units with target cycles [3].",
+      "This direct-strided-store case supplies no indexed-memory cost evidence."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "For the fixed Saturn tune, audit the fully-with-length profitability cost vector for the emitted s2102 vector loop. Record any missing vector setup and per-iteration control work through the existing appropriate GCC cost categories, charging each operation only if it is absent. Keep the audited scalar-IV charge as a separately switchable treatment.",
+    "scope": [
+      "GCC revision 1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "The s2102 direct-strided-store fully-with-length profitability decision at N=23 and N=24"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Use a 2\u00d72 comparison with scalar-IV accounting and vector-control accounting independently enabled and disabled to separate their main effects and interaction.",
+      "Hold direct-strided store cost, source, ISA, flags, inputs, and target fixed.",
+      "Keep direct-strided loads and indexed memory as separate negative controls.",
+      "Compare cost records and assembly for every treatment; repeat the matched target comparison with reversed role order on an independent boot."
+    ]
+  },
+  "prediction": {
+    "code_generation": "If omitted vector-control costs are large enough to cross the audited threshold, the combined treatment returns N=23 and N=24 to the parent's scalar loop instead of emitting vsse32.v.",
+    "cost_records": [
+      "The scalar-IV treatment retains scalar-iteration cost 2 versus baseline 1; the audited vector body starts at 9 GCC units [3].",
+      "The vector-control treatment increases only the cost component corresponding to verified unrecorded operations."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Test whether accounting for verified vector-control work reverses the scalar-IV candidate's N=23 and N=24 vectorization decisions."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The scalar-IV change reaches a documented GCC profitability decision and produces a direct-strided code-generation contrast [1, 3]. In the new single-boot result, that vectorized role passed correctness and scale gates but reported more cycles than both scalar controls at every tested N and sweep count [0]. This warrants a bounded audit and structural cost-consumer candidate; the uncertified counter semantics limit any performance conclusion.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json\", \"sha256\": \"d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t112734z-edab6680.json\", \"sha256\": \"8cb76c5b66a6d3421c4aee00f4f16b7e3a2cd8d2cc79a8758f9dc98d517216b5\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round20.json\", \"sha256\": \"0562b71933784ad893f6cdd69a3a4ff8bda8420237b0ce3ee2e1b9c1faecf629\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/loop-control-cost-audit-round19.json\", \"sha256\": \"f6102ea8d8b15dc021699ff00c005bec3f966d4ad911922fe490516f9b14546e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/target-result.json\", \"sha256\": \"669d0a9fdc1862aaae21b7e0eebe6a374992d9a679fc526c7f224e7535de6d50\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/followup-evidence-manifest-round21.json\", \"manifest_sha256\": \"e51ebe3ce441ae3a8a087a0c0921306d91c4e3ea8bf62826412e69fd1f71ea3b\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

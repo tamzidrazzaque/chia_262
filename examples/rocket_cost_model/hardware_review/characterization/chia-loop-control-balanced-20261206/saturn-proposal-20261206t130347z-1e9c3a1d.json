@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t130347z-1e9c3a1d",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T13:03:47.845791Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "The direct-strided store decision should account separately for vector-loop setup when a scalar induction variable supplies the stride. The scalar-IV candidate emits vsse32.v at N=23 and N=24 and was slower than scalar controls in all six reported comparisons, but those results come from one fixed-order boot [5].",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round22.json",
+        "revision": "sha256:469720f269469dc66974058abb46992f2d91cf5b03b380a360f1105e1156db94",
+        "observation": "Coordinator review rejects the value-4 proposal as a duplicate and explicitly directs the next round away from already completed N=8 DIV/REM roles.",
+        "uncertainty": "Review is a research decision; its conclusions remain bounded by the underlying measurements."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+        "revision": "sha256:d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+        "observation": "The latest scalar-IV candidate changed a reachable TSVC decision but was slower than stock and parent in all six rows of one boot; do not infer a confirmed regression.",
+        "uncertainty": "Fixed order and one boot leave ordering/repeatability uncertainty."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json",
+        "revision": "sha256:16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f",
+        "observation": "Cross-mechanism evidence includes direct-strided memory boundaries, reductions, DIV/REM, FP arithmetic and portable TSVC reachability; it supplies alternative reachable directions for CHIA.",
+        "uncertainty": "Results have different protocols and should not be pooled or directly compared."
+      }
+    ],
+    "falsification_conditions": [
+      "The proposed setup records are already fully charged to the vector candidate.",
+      "With setup charged once, the N=23 and N=24 cost records change but the vectorization decision does not.",
+      "An order-balanced target comparison does not reproduce the reported scalar advantage for the changed code [5]."
+    ],
+    "known_limits": [
+      "The N=23 and N=24 result has one boot, fixed role order, and uncertified target-cycle semantics [5].",
+      "The longer-trip s2102 result used a different request-cost treatment; it cannot isolate a trip-count effect [7].",
+      "Direct-strided evidence does not establish indexed-memory costs [7]."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "At the reachable native direct-strided IFN cost consumer, record scalar-stride materialization and vector-loop setup once in the vector prologue using existing statement-cost rules. Retain the current direct-strided body surrogate. This changes where setup is represented without selecting a new coefficient.",
+    "scope": [
+      "Saturn-tuned native direct-strided stores with a scalar induction stride",
+      "The fixed compiler, ISA, flags, source, inputs, and target"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare the scalar-IV candidate before and after this sole structural change.",
+      "Keep stock, Saturn parent, and vectorization-disabled scalar builds as unchanged controls.",
+      "Keep the separate request-cost-zero treatment out of this comparison; test any longer-trip case with the same scalar-IV settings on both sides."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The N=23 and N=24 vector loops should return to scalar code if the newly represented setup crosses their profitability boundary; unrelated indexed loops should remain unchanged.",
+    "cost_records": [
+      "One direct-strided vector-prologue setup charge appears per affected loop.",
+      "Direct-strided body and indexed gather/scatter records retain their prior costs."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Expect scalar selection at the tested N=23 and N=24 boundary; verify the exact decision and a held-out trip count before extending the rule."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The latest reachable code-generation contrast supplies a bounded place to test setup accounting [5]. The prior value-4 DIV/REM action duplicates completed roles, so it supplies no new candidate [1]. Direct-strided results vary across kernels and treatments [7], making a narrowly controlled setup test more informative than a shared memory coefficient.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t130034z-a39ca2c4.json\", \"sha256\": \"511c5a7b4e3e8896d16e21c99b9cda7ef5e74971b8afb1f6c8068de87421e3bf\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round22.json\", \"sha256\": \"469720f269469dc66974058abb46992f2d91cf5b03b380a360f1105e1156db94\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element-cost-grid-20261206.json\", \"sha256\": \"409a6fa4fb0b9eaad5f1c3cf66452fc347279c35a01cdcb9747ba604df974ad5\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-followup-evidence-v2-20261203.json\", \"sha256\": \"7c1eede3719c3a0723f192b1e23ed6d99ec4c4d5ae5f6f18f138135d83610fc1\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json\", \"sha256\": \"d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json\", \"sha256\": \"16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/followup-evidence-manifest-round23.json\", \"manifest_sha256\": \"139bbd321ff171eb1e3ef1bc12c80785166469eb2cec6bbd9445fd3c6c5f2fff\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

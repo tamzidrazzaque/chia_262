@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+      "sha256": "d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+      "kind": "hardware-result",
+      "observation": "Single worker1 boot: all six roles pass full-array correctness and scale gates; the proposed scalar-IV vectorization emits vsse32.v but is slower than stock and Saturn parent at every N/scale.",
+      "uncertainty": "One fixed role order and one boot; target rdcycle semantics and repeatability remain uncertified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t112734z-edab6680.json",
+      "sha256": "8cb76c5b66a6d3421c4aee00f4f16b7e3a2cd8d2cc79a8758f9dc98d517216b5",
+      "kind": "prior-proposal",
+      "observation": "Prior CHIA proposal adds a scalar-IV cost when source audit shows the scalar recurrence is absent from GCC records.",
+      "uncertainty": "Proposal has local codegen/QEMU support only and did not predict this target regression."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round20.json",
+      "sha256": "0562b71933784ad893f6cdd69a3a4ff8bda8420237b0ce3ee2e1b9c1faecf629",
+      "kind": "prior-proposal",
+      "observation": "The review accepted scalar-IV as a default-off, narrow candidate and required matched target evaluation before broader adoption.",
+      "uncertainty": "Review is coordinator-authored, not an independent architectural proof."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/loop-control-cost-audit-round19.json",
+      "sha256": "f6102ea8d8b15dc021699ff00c005bec3f966d4ad911922fe490516f9b14546e",
+      "kind": "gcc-source",
+      "observation": "At N=23 the GCC trace reports scalar cost 1, vector body cost 9, and the scalar-IV candidate adds one scalar statement cost.",
+      "uncertainty": "GCC units do not equal Saturn cycles; the trace alone cannot establish profitability."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/target-result.json",
+      "sha256": "669d0a9fdc1862aaae21b7e0eebe6a374992d9a679fc526c7f224e7535de6d50",
+      "kind": "hardware-result",
+      "observation": "Earlier store-request-cost pilot shows that changing a strided-store cost can move the s2102 vectorization boundary; keep load/indexed controls separate.",
+      "uncertainty": "Exploratory target evidence; must not conflate the store-request and scalar-IV interventions."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "The DIV/REM pilot supplies an independent arithmetic example where compiler decision changes and target cycles can diverge by trip count/width; failed subgroups are explicitly retained.",
+      "uncertainty": "One hardware sample and unresolved rdcycle semantics; do not convert observed cycles into GCC cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Reduction data distinguishes recurrence/setup behavior from independent arithmetic and motivates phase-aware costs.",
+      "uncertainty": "Target measurements remain exploratory and workload-specific."
+    }
+  ]
+}

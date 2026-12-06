@@ -592,6 +592,19 @@ class GenericCLaneTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source pin/status changed"):
                 validate_source_status("?? " + path + "\n", "sims/firesim")
 
+    def test_completed_s2102_scalar_iv_stage_is_retained_only(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+        from examples.rocket_cost_model.saturn_spec.source_status import retained_generic_workload_ids
+        name = "saturn-generic-c-3cca39e4e3c89616af55504b"
+        self.assertIn(name, retained_generic_workload_ids())
+        validate_source_status(
+            "?? deploy/workloads/" + name + ".json\n"
+            "?? deploy/workloads/" + name + "/README\n", "sims/firesim")
+        for path in ("deploy/workloads/saturn-generic-c-3cca39e4e3c89616af55504c.json",
+                     "deploy/workloads/" + name + "/unexpected.py"):
+            with self.assertRaisesRegex(ValueError, "source pin/status changed"):
+                validate_source_status("?? " + path + "\n", "sims/firesim")
+
     def test_staged_only_s000_descriptor_is_exact_retention_only(self):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
         from examples.rocket_cost_model.saturn_spec.source_status import retained_generic_workload_ids

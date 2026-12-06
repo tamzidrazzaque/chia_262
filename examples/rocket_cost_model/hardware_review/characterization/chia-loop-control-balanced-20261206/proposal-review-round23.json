@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t130347z-1e9c3a1d",
+  "proposal_sha256": "df86ff622bc534827aebf1cfd54a6b7bd378dff51b86670ef11f59ee75722239",
+  "review_status": "reject-as-duplicate-currently-unsupported",
+  "reviewed_at": "2026-12-06",
+  "decision": {
+    "summary": "Do not implement or dispatch this proposal as a new mechanism. It returns to the direct-strided prologue surcharge already tested in earlier rounds, and its prediction is not supported by the latest scalar-IV result.",
+    "reasons": [
+      "Direct-strided entry/prologue costs have already been implemented and screened at multiple values. The existing entry=8 candidate changed short-loop decisions, helped N=24 in exploratory data, and failed to scalarize the faster-at-scalar N=48 stride-176 case; a fixed surcharge is therefore not a new representation or a demonstrated general solution.",
+      "The cited s2102 scalar-IV result is one fixed-order boot. It shows the scalar-IV candidate emitted a strided vector store and was slower than stock/parent in its six rows, but it does not establish that a new setup term causes the scalar route to be faster or that the effect reproduces.",
+      "The latest GCC trace already contains vector prologue/setup costs. The proposal must identify a currently uncharged, reachable operation and its exact cost consumer before charging it again. Its own first falsification condition says setup may already be fully charged.",
+      "The prediction that N=23/N=24 return to scalar must be evaluated against exact codegen and existing coefficient sensitivities before any new target work. No performance direction is known."
+    ],
+    "evidence": [
+      {
+        "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-local-screen-20261204.json",
+        "sha256": "6b12a3be86873b239218eddb2834bf316f9206b61a26efa7d027cb9a10b50fa9",
+        "finding": "Prior entry-cost sensitivity and held-out boundary record."
+      },
+      {
+        "path": "examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/evidence.json",
+        "sha256": "5f476f99a310a57efa134ed94ac0260a8fc7e68f72b867623e117d9a0be27b0c",
+        "finding": "Records earlier entry/request tradeoffs and warns that global request inflation loses at longer trips."
+      },
+      {
+        "path": "examples/rocket_cost_model/hardware_review/characterization/loop-control-cost-audit-round19.json",
+        "sha256": "f6102ea8d8b15dc021699ff00c005bec3f966d4ad911922fe490516f9b14546e",
+        "finding": "Shows the scalar-IV target adjustment is reachable and not represented as a separate scalar-body record in the reviewed dump; it does not show an uncharged vector setup operation."
+      },
+      {
+        "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+        "sha256": "d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+        "finding": "One exploratory, fixed-order boot; candidate code changed, but the measurement is not an independent confirmation."
+      }
+    ]
+  },
+  "next_evidence_needed": [
+    "Identify a concrete direct-strided setup action absent from the existing vector prologue records and trace its exact reachable consumer.",
+    "Screen the proposed action locally on s2102, stride-176, contiguous and indexed negative controls; report exact cost-record deltas and ELF changes.",
+    "If codegen changes and correctness passes, run a role-order-balanced independent target comparison with a valid cycle-scale gate. Do not reuse the consumed s2102 stage."
+  ],
+  "hardware_action": "none",
+  "accepted_baseline_changed": false
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t124112z-361fa074",
+  "proposal_sha256": "4d4b56d042f125cbba9550f29521904120886c644697ccef9498fc39d846377d",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "status": "rejected-as-redundant-at-reviewed-control-value; retain-performance-regression-evidence",
+  "review": {
+    "new_evidence": [
+      "The proposed two-factor scalar-IV/vector-control treatment was already present in local-ablation.json as scalar_iv_plus_vector_backedge.",
+      "At N=23 and N=24, the vector branch term uses the target's actual cond_branch_taken value (3 GCC cost units), increasing vector body cost from 9 to 12 while leaving scalar iteration cost at 2.",
+      "The scalar-IV-plus-vector-backedge treatment emits the same s2102 function hash as scalar-IV-only at both N=23 and N=24; it does not reverse vectorization.",
+      "The single worker1 pilot reports scalar-IV candidate cycles above both stock and parent at all six N/scale comparisons. All roles passed the full-array and counter-scale gates, but fixed role order and one boot leave performance exploratory."
+    ],
+    "source_accounting": {
+      "fully_with_length_select_vl": "The existing RISC-V adjust_vect_cost_per_loop path records LOOP_VINFO_LENS control work in the vector body. No extra SELECT_VL charge is justified without a specific missing operation in the emitted path.",
+      "steady_backedge": "GCC's scalar-cost hook and the reviewed ablation treat branch work as omitted on both sides. The exact vector-backedge-only and scalar-IV-plus-vector-backedge tests already evaluate this cost consumer; adding the current branch value has no code-generation effect on the decision under discussion.",
+      "scalar_iv": "The scalar-IV hook is a separate accounting adjustment for a relevant scalar source-IV update missing from scalar cost records. That cost trace supports reachability but does not equate one GCC unit with one Saturn cycle."
+    },
+    "decision": "Do not implement or re-run the proposed 2x2 control experiment. It duplicates an existing coefficient/codegen ablation and its stated decision reversal is falsified at the target branch cost. Keep scalar-IV default-off and do not call its vectorization a performance improvement. Future work should investigate another mechanism or a model that predicts the observed slower vector-store path, without folding target cycles directly into GCC units.",
+    "limits": [
+      "The hardware result is one worker1 boot with fixed role order. It is not a statistically confirmed regression.",
+      "The result concerns one original TSVC store kernel, two nearby trip counts, one data layout, and a vector strided store; it does not establish a general scalar/vector rule.",
+      "The full-TU TSVC screen does not reach every target-specific cost hook; unchanged codegen there is a reachability limit, not evidence that the mechanism is accurate."
+    ]
+  }
+}

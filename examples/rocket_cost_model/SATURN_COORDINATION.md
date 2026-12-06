@@ -1,3 +1,46 @@
+## Current checkpoint: CHIA evidence review and worker1 source-status repair (2026-12-06 13:10 UTC)
+
+- CHIA round23 reconsidered direct-strided loop setup after receiving the
+  completed s2102 scalar-IV sample, prior entry-cost sensitivity, reduction,
+  DIV/REM and cross-mechanism evidence. It proposed adding a one-time
+  direct-strided setup charge. Review rejects this as a new mechanism for now:
+  direct-strided entry surcharges were already explored, and the proposal does
+  not identify an uncharged vector setup operation in the current cost trace.
+  The cited s2102 result is one fixed-order boot and is not a confirmation.
+  See [`round23 CHIA proposal`](hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t130347z-1e9c3a1d.json)
+  and [`round23 review`](hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round23.json).
+- Worker1's fresh read-only source check found pinned root, Saturn, Rocket-chip,
+  and FireSim HEADs match. FireSim has 30 generated workload descriptors
+  (60 exact descriptor/README paths); only
+  `saturn-generic-c-3cca39e4e3c89616af55504b` was absent from canonical exact
+  retention. Its preserved s2102 scalar-IV sample001 receipts show successful
+  image construction, run return code 0, accepted AGFI/driver, full-array
+  validation and idle postflight. I added only this exact ID to the
+  source-status retention list and a test rejecting adjacent IDs or extra
+  files. This retention admits source audit only; it does not authorize a
+  retry or task dispatch. The other four FireSim source roots were clean. The
+  apparent SDK HEAD miss was from checking the wrong relative path; the pinned
+  F2 SDK is `sims/firesim/platforms/f2/aws-fpga-firesim-f2`, not
+  `tools/FireSim`.
+- The focused source-status test and full generic-C lane suite pass: **117
+  tests**. The source-status change has not yet been copied into the manager's
+  isolated verifier, so worker1 still has no fresh passing preflight. Worker2's
+  last preflight passed at 13:04:59 UTC with 6.34 GB free but is time-limited
+  and expired; no hardware tasks are active. No stage or dispatch occurred.
+- Home has 1.2 GB free after clearing only the disposable user cache and cached
+  VSIX files. The verified 210-session archive remains intact on scratch; all
+  210 originals listed in its manifest were already absent. The main Codex
+  history/state was preserved. Child-agent execution remains unavailable due
+  to the missing versioned VS Code ChatGPT host executable; the old host
+  process still has the removed executable mapped. Do not alter extensions or
+  create compatibility symlinks without a reviewed fix.
+- Next: validate the complete local diff, commit/push the exact retention fix
+  and CHIA review, then refresh the isolated manager verifier and run a new
+  read-only preflight for both workers. Hardware execution remains deferred
+  until the preflight passes and there is a distinct correctness-ready
+  experiment; continue local TSVC/compiler analysis and broaden CHIA evidence
+  beyond direct-strided setup meanwhile.
+
 ## Current checkpoint: balanced loop-control ablation and QEMU validation (2026-12-06 10:40 UTC)
 
 - Recovered the completed private GCC build in `saturn-vector-control-cost-20261206`; the isolated `make -j12 all-gcc` passed. Its source/build copy leaves the canonical compiler and prior build untouched. The experimental patch SHA-256 is `69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1`; built `cc1` SHA-256 is `32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355`. Three controls default to 0: scalar source-IV, scalar backedge, and vector backedge.

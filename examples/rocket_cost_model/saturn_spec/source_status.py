@@ -221,6 +221,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # DIV/REM element3 N=12 worker1 sample001 panicked before workload entry;
     # retain this exact descriptor/README for source-status checks only.
     "saturn-generic-c-e9e912623834046ec4f0f6d2",
+    # Completed s2102 scalar-IV boundary sample001 on worker1; its plan,
+    # image/run receipts, full-array checks, and idle postflight are preserved.
+    # Retain only this exact descriptor/README for source-status checks; never
+    # reuse or retry the consumed stage.
+    "saturn-generic-c-3cca39e4e3c89616af55504b",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/saturn-proposal-20261206t130034z-a39ca2c4.json",
+      "sha256": "511c5a7b4e3e8896d16e21c99b9cda7ef5e74971b8afb1f6c8068de87421e3bf",
+      "kind": "prior-proposal",
+      "observation": "CHIA proposed element cost 4 as a new candidate, but that exact profile is already the measured N=8 element4 role.",
+      "uncertainty": "The proposal is unimplemented and its candidate is duplicate, not new evidence."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round22.json",
+      "sha256": "469720f269469dc66974058abb46992f2d91cf5b03b380a360f1105e1156db94",
+      "kind": "prior-proposal",
+      "observation": "Coordinator review rejects the value-4 proposal as a duplicate and explicitly directs the next round away from already completed N=8 DIV/REM roles.",
+      "uncertainty": "Review is a research decision; its conclusions remain bounded by the underlying measurements."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "The sanitized N=8 summary explicitly identifies the measured element4 and scalar roles; rankings repeat across two boots. N=256 remains partial.",
+      "uncertainty": "Counter semantics are not fully certified and no missing N=256 rows are inferred."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element-cost-grid-20261206.json",
+      "sha256": "409a6fa4fb0b9eaad5f1c3cf66452fc347279c35a01cdcb9747ba604df974ad5",
+      "kind": "gcc-source",
+      "observation": "A 0-to-4 local grid across four N=12 integer DIV/REM loops shows +1 codegen-neutral, +2 changes the u64 remainder loop shape, +3 produces mixed decisions, and +4 scalarizes all four loops while matching the previous element4 ELF.",
+      "uncertainty": "QEMU validates correctness only; GCC coefficients are not target cycles."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-followup-evidence-v2-20261203.json",
+      "sha256": "7c1eede3719c3a0723f192b1e23ed6d99ec4c4d5ae5f6f18f138135d83610fc1",
+      "kind": "prior-proposal",
+      "observation": "The earlier CHIA follow-up already proposed element cost 4 and was rejected because the exact N=8 target roles existed.",
+      "uncertainty": "This is historical evidence of duplicated proposals; it is not a performance measurement."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+      "sha256": "d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+      "kind": "hardware-result",
+      "observation": "The latest scalar-IV candidate changed a reachable TSVC decision but was slower than stock and parent in all six rows of one boot; do not infer a confirmed regression.",
+      "uncertainty": "Fixed order and one boot leave ordering/repeatability uncertainty."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Short reduction and independent multi-stream reduction evidence point in different directions and motivate separating setup/recurrence/extraction from body arithmetic.",
+      "uncertainty": "Exploratory microbenchmarks do not map directly to GCC cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json",
+      "sha256": "16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f",
+      "kind": "hardware-result",
+      "observation": "Cross-mechanism evidence includes direct-strided memory boundaries, reductions, DIV/REM, FP arithmetic and portable TSVC reachability; it supplies alternative reachable directions for CHIA.",
+      "uncertainty": "Results have different protocols and should not be pooled or directly compared."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+      "sha256": "d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+      "kind": "hardware-result",
+      "observation": "On one boot, scalar-IV forced direct-strided vector stores and was slower than stock and parent at N=23/24 for every 100/200/400 sweep; all full-array and scale checks passed, but order and boot repeatability remain unresolved.",
+      "uncertainty": "Do not call this a confirmed regression or map cycles to GCC units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round21.json",
+      "sha256": "0eecdad61ca9906892ddfa242ab09995203cfb834bd03bbc03ac4fd1f7942d1f",
+      "kind": "prior-proposal",
+      "observation": "CHIA round21 proposed scalar-IV plus vector-control accounting; review found the exact treatment was already screened at the actual branch cost and did not change the N=23/24 code.",
+      "uncertainty": "One family and one boot; this rejects a duplicate local test, not every possible loop-control model."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+      "sha256": "af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+      "kind": "gcc-source",
+      "observation": "Eight-way ablation shows scalar-IV, scalar backedge, and their combinations vectorize s2102; vector-backedge cost alone does not. Scalar-IV plus vector backedge emits the same candidate as scalar-IV-only.",
+      "uncertainty": "Branch cost is a GCC cost unit, not measured Saturn cycles."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json",
+      "sha256": "16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f",
+      "kind": "hardware-result",
+      "observation": "Cross-mechanism evidence spans FP32 reductions, FP64 reduction/transfer, direct-strided stores, stride-176 memory, DIV/REM, and full-TU reachability. Results vary by workload shape and are exploratory.",
+      "uncertainty": "Keep separate kernels/distributions; counter semantics remain uncertified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+      "sha256": "a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+      "kind": "hardware-result",
+      "observation": "Repeated DIV/REM N=8 outcomes and incomplete N=256 subgroups bound arithmetic-cost hypotheses to tested widths/distributions.",
+      "uncertainty": "N=256 gate failures and multi-field operand-distribution changes prevent broad width-only conclusions."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Short single-stream reduction and independent multi-stream reduction evidence point in different directions; recurrence/setup/extraction may matter.",
+      "uncertainty": "Raw hardware patterns are not GCC abstract cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "kind": "gcc-source",
+      "observation": "The original portable TSVC translation unit shows the current integer DIV/REM cost parameter is unreachable for this workload set; bypass, assembly inspection and kernel selection reveal decision differences that simple vectorized-line counts miss.",
+      "uncertainty": "Static instructions and compile-time VFs do not give dynamic hotness or cycles."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-div-cost-reach-20261206.json",
+      "sha256": "9347154a0d21fe8ffeaa4f399ead09d1da8c6d13fe8c6cbd8ca285ec5a16b6c9",
+      "kind": "gcc-source",
+      "observation": "Changing the target integer DIV/REM coefficient did not change this full portable TSVC object or normalized diagnostics; use a focused reachable kernel for that mechanism.",
+      "uncertainty": "This is a TSVC reachability negative, not a falsification of DIV/REM costing."
+    }
+  ]
+}
