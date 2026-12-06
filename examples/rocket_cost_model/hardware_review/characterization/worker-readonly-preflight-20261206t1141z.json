@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-12-06T11:41:18Z/2026-12-06T11:41:20Z",
+  "verifier": {
+    "canonical_commit": "10376ab04",
+    "isolated_package_root_id": "saturn-pref-light-10376ab04-v1",
+    "source_status_sha256": "d293a63333d5147014d41754a815a845235061d463c3941b85eef709767ea616",
+    "platform_module_sha256": "1ae3584626b4e7e1923b43c5d3f9710a1bb247e13fe6afded7d391b5d3c667b1",
+    "bundle_module_sha256": "c3da9abdf5948f3d791da86d9676e4ccea827131c877a8646469358b9c9328f2",
+    "accepted_platform_artifacts_unchanged": true
+  },
+  "workers": {
+    "worker1": {
+      "status": "idle; formal read-only source/pin/artifact preflight passed",
+      "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+      "receipt_sha256": "52e11a4badef94b2d7f4028a1a1580672e72fc59af1a4b98c7d4225b7c4977fe",
+      "free_bytes": 39812354048,
+      "agfi": "agfi-012e92467d7d2149a",
+      "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+    },
+    "worker2": {
+      "status": "idle; formal read-only source/pin/artifact preflight passed",
+      "platform_lock_sha256": "b17e6b1ef3eb73bae989cd7eed89b7e3945672bfd77a32c2d0cacbe817921c49",
+      "receipt_sha256": "96a851d3a86c21ec766cd7dda9ea053a197f512c61f9d9fcc16e56a4cfa450b2",
+      "free_bytes": 6339215360,
+      "agfi": "agfi-012e92467d7d2149a",
+      "accepted_driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+    }
+  },
+  "scope": {
+    "read_only": true,
+    "reservation_held": false,
+    "stage_created": false,
+    "image_built": false,
+    "task_dispatched": false,
+    "accepted_agfi_driver_bootbinary_and_rootfs_modified": false
+  },
+  "limitations": [
+    "Receipts expire after 300 seconds and do not admit or authorize a later stage/task.",
+    "Worker2 has limited free space and should not receive the large generic-lane image sync until storage is inspected and a bounded space requirement is established.",
+    "A prior receipt serialization attempt in a separate temporary directory ended with a literal backslash-n and is superseded; this record binds the valid JSON receipts named above."
+  ]
+}

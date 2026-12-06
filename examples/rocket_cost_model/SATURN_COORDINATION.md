@@ -7039,3 +7039,44 @@ guard or substitute artifacts.
   clean shutdown, and idle postflight. In parallel, screen a distinct
   arithmetic or reduction TSVC boundary; do not make loop control the only
   active model direction.
+
+### Follow-up checkpoint: valid fresh admission and tune-alias control (2026-12-06 11:42 UTC)
+
+- The CHIA round20 evidence manifest was checked against all eight referenced
+  file hashes. Its proposal SHA binds to the round20 coordinator review; the
+  exact N=23 tune-control object and ELF hashes were independently confirmed.
+  The source-status unit change was directly exercised: the exact consumed
+  DIV/REM descriptor is retained and the adjacent fabricated ID is rejected.
+  The full generic-C adapter suite passes **114 tests**.
+- Worker1 and worker2 both passed fresh formal read-only preflight against the
+  exact current isolated verifier after checkpoint `10376ab04`. Both were idle
+  with the accepted AGFI/driver/shell/SDK. Worker1 had 39.81 GB free; worker2
+  had 6.34 GB free. The valid receipt hashes and source/lock hashes are in
+  [`11:41 worker preflight`](hardware_review/characterization/worker-readonly-preflight-20261206t1141z.json);
+  private raw JSON is under scratch. Receipts expire after 300 seconds. No
+  stage, image, reservation or workload was created.
+- The exact tune-only N=23 control found Rocket and Saturn tune settings
+  byte-identical for both kernel object and complete ELF in this already
+  patched compiler build with candidate parameters disabled. It is an alias
+  check, not a stock-source GCC comparison or performance result. Therefore
+  avoid redundant target runs of the tune-only baseline; retain the scalar-IV
+  candidate as the meaningful codegen treatment.
+- The shared manager emits `Agent pid ...` before noninteractive SSH output,
+  which breaks `scp`/`sftp` subsystem transfers. Raw receipts were recovered
+  through a narrowly filtered base64-over-SSH read, parsed as JSON, and
+  SHA-256 checked. A first separate receipt serialization had a literal
+  backslash-n; it is superseded and not used. There were no changes to manager
+  source, platform locks, worker state, images or tasks.
+- Independent agent reviews could not run because the configured
+  `codex-code-mode-host` executable is unavailable. Their failed shell attempts
+  made no changes. Continue local research without repeatedly retrying that
+  host.
+- Next: prepare a new exact fixed generic-C contract for matched N=23/24
+  parent/scalar-IV/scalar correctness and target-cycle checks; do not reuse a
+  consumed stage. Use worker1 first because worker2 has only 6.34 GB free.
+  Stage-local setup must reuse the reviewed accepted-base overlay path and
+  demonstrate a no-op trigger/base action before construction. A run still
+  needs full-array correctness, 1x/2x/4x scaling, completed-work readback,
+  fresh preflight, valid rows, clean shutdown and idle postflight. Continue
+  independent arithmetic/reduction/TSVC local screening and CHIA proposal
+  refinement while this contract is prepared.
