@@ -911,6 +911,19 @@ Hashes, estimated costs, ELF identities, and explicit scope limitations are in
 the machine-readable
 [`codegen-screen-20261202.json`](hardware_review/tsvc-rvv-pilot/codegen-screen-20261202.json).
 
+A current-GCC full-TU re-screen confirms the same boundary story and adds one
+important caveat. Stock Rocket and Saturn vectorize the same 112 of 158
+functions; only s1112, s112 and s122 differ in RVV instruction/configuration
+counts. s122 gains an additional Saturn epilogue-vectorized path (main
+profitability threshold 4 stock versus 8 Saturn, epilogue threshold 4), while
+s1112 and s112 retain their common steady loop. The fixed-argument Saturn
+s122 ELF previously failed its target full-array oracle, so this extra path is
+not a performance candidate until correctness is understood. The exact
+current-source/compiler screen is in
+[`portable-tsvc-stock-saturn-config-screen-20261206.json`](hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json).
+Do not count code-shape differences or thresholds as gains without a
+correctness-passing execution and hardware timing.
+
 Pilot the upstream [TSVC-RVV suite](https://github.com/nthu-pllab/tsvc_rvv) at
 commit `70718d5eaf03e8112be95d1f7439f81278f13881`. Preserve its license if
 vendored. First prove its Linux ABI, accepted-image `cycle` counter, per-kernel

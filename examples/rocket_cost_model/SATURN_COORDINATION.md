@@ -1,3 +1,35 @@
+# Checkpoint: portable-TSVC stock/Saturn full-TU screen (2026-12-06 17:15 UTC)
+
+- Reused the current GCC 15.1 compiler and the archived original portable TSVC
+  translation unit to compare Rocket-tuned stock against Saturn-tuned parent.
+  Both roles vectorize 112/158 defined functions. Only `s1112`, `s112` and
+  `s122` differ in the inspected per-function RVV mnemonic counts or
+  `vsetvli` configurations. Aggregate `e32,mf2` configuration occurrences are
+  5 stock versus 7 Saturn; all other configuration counts match. This does
+  not imply the remaining scalar instructions/functions are byte-identical.
+- The changed cost diagnostics are localized: s1112 thresholds 3→4, s112
+  thresholds 2→4, and s122's main threshold 4→8; Saturn additionally
+  vectorizes a s122 epilogue at threshold 4 using `RVVMF8QI`. s1112's changed
+  remainder is dormant for LEN=32000 at VLEN256. s112's seven-element tail is
+  live but the steady reverse-recurrence loop remains common. s122 is the
+  clearest extra code path, but the prior fixed-argument Saturn target run
+  failed its full-array oracle with eight mismatches, so do not time or promote
+  it as a candidate. No QEMU or hardware run was made for this full-TU screen.
+- Exact source/compiler/flag/output hashes and limits are recorded in the
+  [`portable TSVC stock/Saturn screen`](hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json).
+  This confirms the older s1112/s112 screening conclusion under the current
+  compiler, while adding the s122 epilogue difference. It does not establish a
+  new general performance opportunity. Next local screening should compare
+  integrated/numerical profiles and retain kernels only when there is a
+  distinct reachable code path plus local correctness; the existing s122
+  target failure remains a separate correctness blocker.
+- Read-only manager inspection at 17:10 UTC found the expected host-key
+  fingerprint and no active FireSim/FireMarshal/rsync process. That did not
+  establish either worker's lease, disk, or formal admission state. There is
+  no current fresh worker preflight and no dispatch. Home has about 206 MiB
+  free; scratch has about 23 GiB free. Keep outputs on scratch and do not
+  remove unapproved session or research artifacts.
+
 # Current checkpoint: segmented-store sensitivity and CHIA feedback audit (2026-12-06 16:54 UTC)
 
 - CHIA round10 proposed aggregate NF2 segment-store accounting. The exact private GCC candidate was rebuilt cleanly after removing temporary debug logging. In the full original portable TSVC compile, 568 vector-store cost records were compared: only the two records at `tsvc.c:540` changed, from 2 units each to 1 each (aggregate 4 to 3), while both ordinary store bases remained charged. The complete assembly stayed byte-identical. A source-line debug trace established that s127 reaches this through an SLP node (`count=2`, `group_size=2`); the first non-SLP-only implementation missed it. The final test removed that gate and retains all other memory records.

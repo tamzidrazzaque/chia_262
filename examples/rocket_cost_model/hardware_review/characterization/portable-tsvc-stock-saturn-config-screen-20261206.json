@@ -1,0 +1,103 @@
+{
+  "schema": "saturn-portable-tsvc-stock-saturn-rvv-screen-v1",
+  "date": "2026-12-06",
+  "status": "compiler-screen-only; no correctness or timing claim",
+  "source": {
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "translation_unit": "/scratch/trazzaque/Corey/TSVC_2-portable-20261204/src/tsvc.c",
+    "translation_unit_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 custom Saturn build",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "common_flags": [
+      "-std=c99",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-fdump-tree-vect-details",
+      "-S"
+    ],
+    "stock_tune": "-mtune=rocket",
+    "saturn_tune": "-mtune=saturn-refv256d128"
+  },
+  "artifacts": {
+    "stock_assembly_sha256": "d939320e1d964b7c842826517c3df8ffaf7ba1a2b65f9a711dd3cd8c76c3af31",
+    "saturn_assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+    "stock_vectorizer_dump_sha256": "3a210991d3986c054d8ef116fc48c6b60fd3672fc3e7d1c29985edd6c82e4522",
+    "saturn_vectorizer_dump_sha256": "f0ecc43b121198c28281288216d2640ff97de5e1822a6d89dd0b053e2c1b210c",
+    "raw_assembly_and_full_dumps_are_private": true
+  },
+  "aggregate": {
+    "defined_functions": {"stock": 158, "saturn": 158},
+    "functions_with_rvv_instructions": {"stock": 112, "saturn": 112},
+    "vsetvli_configuration_counts": {
+      "stock": {"e32m1": 291, "e64m2": 17, "e8mf4": 8, "e32mf2": 5, "e8m1": 1},
+      "saturn": {"e32m1": 291, "e64m2": 17, "e8mf4": 8, "e32mf2": 7, "e8m1": 1}
+    },
+    "functions_with_different_vector_mnemonic_count_or_vset_configuration": ["s1112", "s112", "s122"],
+    "scope_note": "This is not a full function-byte-identity audit; the list compares RVV mnemonic counts and vset configurations only. Scalar register allocation and surrounding instructions can also differ."
+  },
+  "kernel_deltas": {
+    "s1112": {
+      "source_line": 140,
+      "trip_count": 32000,
+      "vector_instruction_count_excluding_vsetvli": {"stock": 24, "saturn": 18},
+      "vset_config_sequence": {
+        "stock": ["e32m1", "e32mf2", "e32m1", "e32mf2", "e32m1"],
+        "saturn": ["e32m1", "e32mf2", "e32m1", "e32mf2", "e32m1", "e32mf2"]
+      },
+      "cost_model_diagnostics": {
+        "stock_profitability_threshold_iterations": 3,
+        "saturn_profitability_threshold_iterations": 4,
+        "epilogue_vectorized_in_both": "RVVMF8QI"
+      },
+      "scope": "The fixed 32000 extent is divisible by e32,m1 VLMAX=8 at VLEN256, so the changed remainder path is not exercised by the dominant loop. No runtime correctness or target timing receipt exists."
+    },
+    "s112": {
+      "source_line": 120,
+      "trip_count": 31999,
+      "tail_elements_at_vlen256_e32m1": 7,
+      "vector_instruction_count_excluding_vsetvli": {"stock": 25, "saturn": 18},
+      "vset_config_sequence": {
+        "stock": ["e32m1", "e32mf2"],
+        "saturn": ["e32m1", "e32mf2"]
+      },
+      "cost_model_diagnostics": {
+        "stock_profitability_threshold_iterations": 2,
+        "saturn_profitability_threshold_iterations": 4,
+        "epilogue_vectorized_in_both": "RVVMF8QI"
+      },
+      "scope": "The steady reverse recurrence remains vectorized in both tunes; code differences are in tail/epilogue paths. A prior worker task panicked before workload entry, so there is no target correctness or performance result."
+    },
+    "s122": {
+      "source_line": 402,
+      "loop": "a[i] += b[LEN-k] with runtime n1/n3 loop bounds and reverse-indexed input",
+      "vector_instruction_count_excluding_vsetvli": {"stock": 7, "saturn": 14},
+      "vset_config_sequence": {
+        "stock": ["e32m1"],
+        "saturn": ["e32m1", "e32mf2"]
+      },
+      "cost_model_diagnostics": {
+        "stock_main_profitability_threshold_iterations": 4,
+        "saturn_main_profitability_threshold_iterations": 8,
+        "saturn_epilogue_profitability_threshold_iterations": 4,
+        "saturn_epilogue_vector_mode": "RVVMF8QI",
+        "stock_rejected_small_iteration_estimates": 6,
+        "saturn_rejected_small_iteration_estimates": 0
+      },
+      "scope": "This is the only inspected global function where Saturn adds an epilogue vector path in this screen. The existing fixed-argument Saturn standalone target ELF failed its full-array oracle on hardware (8 mismatches); its timing is invalid. QEMU correctness passed, so the hardware discrepancy remains unresolved. Do not treat this codegen delta as a performance candidate."
+    }
+  },
+  "interpretation": [
+    "Stock Rocket tune and Saturn tune vectorize the same 112 of 158 functions in this portable TSVC translation unit.",
+    "The screen reveals cost-threshold and epilogue/code-shape differences, not additional vectorized kernels overall.",
+    "s122 is a useful reachability/correctness diagnostic for the Saturn-only epilogue path, but the prior target correctness failure blocks timing interpretation.",
+    "No QEMU execution, hardware task, or performance measurement was performed for this full-translation-unit screen."
+  ]
+}
