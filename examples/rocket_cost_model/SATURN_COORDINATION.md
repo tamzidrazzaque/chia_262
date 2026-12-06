@@ -1,3 +1,50 @@
+# Current checkpoint: original portable TSVC s122 target result (2026-12-06 13:45 UTC)
+
+- The full fixed s122 standalone batch completed on worker1 using the accepted
+  Saturn image/driver and the locked-rootfs overlay builder. The plan-only
+  FireMarshal graph had a single named workload image target, no task
+  dependencies, and the accepted rootfs as input only. The base rootfs and
+  bootbinary hashes stayed unchanged. Image verification, guarded infrasetup,
+  guarded runworkload, and read-only idle postflight all passed.
+- The runner actually entered the guest, passed the VLEN-256 probe, and
+  executed all three roles. Scalar-only and stock Rocket-tuned GCC passed the
+  full-array oracle. Saturn-tuned GCC completed its kernel but failed the
+  oracle with 8 mismatches (`actual_fnv=b09d0d05b7b159e9`, expected
+  `b0d10c9641df0f09`); the collection correctly exited nonzero. Do not use
+  Saturn's raw cycle count and do not call this a performance improvement.
+  Exact role ELF hashes, return codes, image/task identities, and raw-evidence
+  archive hash are in
+  [`s122 sample 002 hardware result`](hardware_review/tsvc-rvv-pilot/original-portable-s122-hardware-sample002-20261206.json).
+- Scalar and stock reported 4,816,604 and 550,313 target `rdcycle` counts;
+  those are exploratory raw observations only. No independent-boot repeat,
+  counter-scaling control, or cycle-semantics certification was part of this
+  contract. The successful stock role is not a certified performance sample.
+- Stock and Saturn both auto-vectorized the reverse-indexed gather kernel, but
+  emitted different remainder code. Both have an e32,m1 main loop and e32,mf2
+  remainder path; stock unrolls two mf2 vector groups in its remainder body,
+  while Saturn uses one group and loops. This is only a codegen correlation;
+  the first failure has no per-element index and does not localize a fault.
+  Local QEMU full-array checks had passed all three ELFs, so this is a target
+  correctness discrepancy, not yet an identified compiler or hardware cause.
+  No retry was launched.
+- Raw UART, per-role outputs/status, stage/image/task receipts, and postflight
+  were copied to private scratch and verified against the manager archive SHA
+  recorded in the result JSON. They remain outside Git. The incomplete earlier
+  `1328Z` stage and its empty receipt artifact are preserved and were not
+  reused.
+- Current read-only worker state: worker1 idle with about 35.4 GB free;
+  worker2 idle with about 6.34 GB free. Do not send the large image sync to
+  worker2 until its storage situation is addressed. No active task is known.
+- CHIA round23's repeated direct-strided entry surcharge remains rejected as
+  duplicate and is committed with the previous checkpoint. Next research
+  actions: (1) inspect s122 source, local cost trace, and emitted remainder
+  blocks to form a bounded, falsifiable correctness hypothesis without another
+  hardware run yet; (2) continue local TSVC compiler screening for a distinct
+  memory/arithmetic/reduction decision; (3) admit the next target batch only
+  after its scalar, stock, and Saturn oracles pass locally and include guest
+  progress plus full-array validation; (4) keep cycle values exploratory until
+  scaling and independent-boot controls pass.
+
 ## Current checkpoint: CHIA evidence review and worker1 source-status repair (2026-12-06 13:10 UTC)
 
 - CHIA round23 reconsidered direct-strided loop setup after receiving the

@@ -1,0 +1,122 @@
+{
+  "schema": "saturn-original-portable-tsvc-hardware-result-v1",
+  "workload_id": "tsvc-original-s122-v1",
+  "status": "completed-with-saturn-correctness-failure",
+  "interpretation": "Exploratory correctness and target-counter observation only. This sample is not valid performance evidence: the Saturn role failed the full-array oracle, target rdcycle semantics remain uncertified for this workload, and no independent-boot repeat or counter-scaling control was performed.",
+  "provenance": {
+    "manifest_sha256": "b7d8314a827c07a3e791a2956b272d701bef599c796d42b75d7c162881d760c9",
+    "bundle_sha256": "9807e406cb46907a675eed0a563d7cd6ced6059644871b04052d55c91daa8118",
+    "image_id": "55bb08e39f19c3913e4026bc85407fddc155a12b419c7f81070509b200f4d435",
+    "plan_sha256": "ae2ebe8a2ddfc21ee86160b24aca36e8c83df8a88a45fe777f7bc9c5a5df47c0",
+    "image_receipt_sha256": "41042fc78acb922e521ff34465b64ec0f2b84d03770a8b274929cf09cb1c0312",
+    "rootfs_sha256": "ab2a59ba16546e9a5354bc016639bf8c5fe39101ffab497b79f8c4dbfffc768c",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+    "worker": "worker1",
+    "sample": 2,
+    "run_log_id": "30JOYDA6NCTL220E",
+    "guest_nonce": "f153cb4cabea4e5299b767c549947c40",
+    "return_codes": {
+      "image_build": 0,
+      "infrasetup": 0,
+      "firesim_runworkload": 0,
+      "guest_job": 1,
+      "collection": 1
+    },
+    "worker_postflight": "idle; accepted AGFI, driver, shell, and SDK matched"
+  },
+  "benchmark": {
+    "kernel": "s122",
+    "source": "original portable TSVC C body, isolated standalone harness",
+    "harness_changes": [
+      "Only the s122 body and required initialization/verification were linked.",
+      "Original arguments n1=1,n3=1 and LEN=32000 were retained.",
+      "The original 200000 outer iterations were scaled to 10.",
+      "A separate full-array oracle ran after the timed region.",
+      "Progress markers bracketed initialization, kernel execution, and oracle validation."
+    ],
+    "inputs": "a[i]=1; b[i]=1/(i+1)^2; each pass computes a[i] += b[LEN-(i+1)]",
+    "expected_fnv1a64": "b0d10c9641df0f09",
+    "target": {
+      "vlen_bits": 256,
+      "dlen_bits": 128,
+      "isa": "rv64gcv_zvbb",
+      "abi": "lp64d"
+    }
+  },
+  "roles": {
+    "scalar": {
+      "elf_sha256": "40582dc3dfc12f1901ef8b7d5b2c9b0fc8ca136db61a5c9f18fcd987a48fc209",
+      "status": 0,
+      "correct": true,
+      "actual_fnv1a64": "b0d10c9641df0f09",
+      "mismatches": 0,
+      "raw_rdcycle": 4816604
+    },
+    "stock_rocket_tune": {
+      "elf_sha256": "cd3ae1a6eaf8ab5de48a93af65c11977eb099a5ace82935c2535914ab0f118c4",
+      "status": 0,
+      "correct": true,
+      "actual_fnv1a64": "b0d10c9641df0f09",
+      "mismatches": 0,
+      "raw_rdcycle": 550313
+    },
+    "saturn_tune": {
+      "elf_sha256": "1120e4035d09ce2a7f260a168a78985b75b27ebd9c9eafc3da63b8befb29d37f",
+      "status": 1,
+      "correct": false,
+      "actual_fnv1a64": "b09d0d05b7b159e9",
+      "mismatches": 8,
+      "raw_rdcycle": 551025,
+      "timing_admissible": false
+    }
+  },
+  "runner_progress": {
+    "runner_entry": true,
+    "rvv_probe": "passed; VLEN=256",
+    "scalar": "all progress phases and full-array oracle passed",
+    "stock_rocket_tune": "all progress phases and full-array oracle passed",
+    "saturn_tune": "reached kernel completion; oracle-fail marker; process returned 1",
+    "clean_simulator_shutdown": true
+  },
+  "codegen": {
+    "scalar_kernel_disassembly_sha256": "be666c8339cd286c82a6355de1201156c11c46357ff5063d1f04026d1a31b114",
+    "stock_kernel_disassembly_sha256": "a37c8170b8566137f0893d9731278963ae4722a4a1aa16e5f3ad6a6180fa324e",
+    "saturn_kernel_disassembly_sha256": "8c481b3b7d04bc2b433853a5e4042f11542c70f4e92a5045f9134eeae6410d23",
+    "stock_vector_instruction_counts": {
+      "vsetvli": 2,
+      "vid.v": 2,
+      "vrsub.vx": 2,
+      "vl1re32.v": 2,
+      "vrgather.vv": 3,
+      "vfadd.vv": 3,
+      "vs1r.v": 1,
+      "vle32.v": 4,
+      "vse32.v": 2
+    },
+    "saturn_vector_instruction_counts": {
+      "vsetvli": 2,
+      "vid.v": 2,
+      "vrsub.vx": 2,
+      "vl1re32.v": 2,
+      "vrgather.vv": 2,
+      "vfadd.vv": 2,
+      "vs1r.v": 1,
+      "vle32.v": 2,
+      "vse32.v": 1
+    },
+    "observed_shape_difference": "Both emit an e32,m1 main loop and an e32,mf2 remainder path. Stock unrolls two mf2 vector groups in its remainder loop body; Saturn emits one mf2 group and loops back. This is a correlation with the failing Saturn ELF, not a localized or proven cause."
+  },
+  "limitations": [
+    "All three exact ELFs passed QEMU full-array correctness before this hardware run; QEMU cycles were not used.",
+    "There is no per-element mismatch index in the preserved guest output, only the full-array mismatch count and hash.",
+    "The raw target cycle fields are retained for audit but are not valid performance samples.",
+    "No retry was made after the Saturn correctness failure."
+  ],
+  "private_raw_evidence": {
+    "storage_key": "tsvc-s122-target-20261206/evidence/private-evidence-v2.tar.gz",
+    "sha256": "6c52bbe6ee1cdc32881ecf029cddcc79325e32a18a265ed3aa2f779867cef531"
+  }
+}
