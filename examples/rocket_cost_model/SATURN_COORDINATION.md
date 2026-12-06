@@ -1,4 +1,38 @@
-# Checkpoint: round25 epilogue proposal source review and storage status (2026-12-06)
+# Checkpoint: divider and measurement source audit (2026-12-07)
+
+- 2026-12-07 source follow-up confirmed the sequencing behind round25: GCC
+  makes the main-loop profitability decision before it analyzes an optional
+  vector epilogue. The epilogue candidate is then costed separately against
+  other epilogue candidates using residual iterations and its own outside
+  costs; GCC does not re-run the main profitability check using one combined
+  main+vector-epilogue+remaining-scalar strategy total. This is a plausible
+  conservative gap, not yet a proven cost-model error. The s112 trip count is
+  far above either threshold, so it does not demonstrate a changed decision.
+  See [`round25 source follow-up`](hardware_review/characterization/round25-combined-epilogue-source-followup-20261207.md).
+
+- Follow-up source audit on 2026-12-07 clarified two issues without touching
+  hardware: the checked Rocket `cycle` CSR counts the ungated core clock except
+  WFI/cease (including ordinary stalls), and the DIV/REM scale gate is a
+  separate scalar loop rather than a per-kernel/vector scaling test. The DIV
+  path in the pinned source is one 64-bit iterative divider with one
+  subtract/compare step per cycle, `divUnroll=1`, no early-out, and per-element
+  writeback backpressure. This improves the architectural explanation but does
+  not bind this source snapshot to the accepted AGFI or certify completion
+  boundaries. See [`measurement and divider source audit`](hardware_review/characterization/measurement-and-divide-source-audit-20261207.md).
+- `int_stmt.md` now records this divider path and the explicit caveats. No
+  coefficient was changed; the two-boot N12 performance evidence remains
+  exploratory. Next work: prove/bind completion semantics and per-kernel scale
+  before extending the DIV/REM boundary claims.
+
+- Environment status at this checkpoint: Home remains full and scratch has
+  approximately 22 GiB available. The exact 210 approved archived rollout
+  originals are already absent; do not repeat that cleanup. Other deletion
+  candidates have not been approved. Code-mode host executable is still absent
+  at the configured path. No subagent ran, and no hardware task/preflight was
+  started; worker admission remains stale. No hardware dispatch is authorized
+  from these source-only findings.
+
+## Prior checkpoint: round25 epilogue proposal source review (2026-12-06)
 
 - Reviewed CHIA round25 (`saturn-proposal-20261206t180330z-2498c092`, proposal
   SHA-256 `0f824062e354529ff9af0596b7fd719ebed59eb674dbc503f1049a0ca09f3df2`)

@@ -37,6 +37,44 @@ Normalization is **per estimated vector statement**, not per lane or 128-bit mic
 
 ## Original HDL facts relevant to this broad bucket
 
+### Divider service is a serial per-element path
+
+The pinned source has a more precise behavior than “vector divide is
+iterative.” In the checked Chipyard snapshot (`f503763b0c702ac3c423e58d8cc9d0975796a8c2`),
+`generators/saturn/src/main/scala/exu/int/IntegerDivide.scala` marks DIV/REM
+instructions as both `elementWise` and `iterative`, instantiates one Rocket
+`MulDiv` with a 64-bit datapath, and sets only `mulUnroll` in
+`MulDivParams`. The inherited Rocket defaults are `divUnroll=1` and
+`divEarlyOut=false`. The Saturn wrapper asserts stall while the divider is not
+ready and while a valid vector instruction has not completed its current
+element write; `last` is driven by `io.write.fire`. The response-ready signal
+is also tied to write readiness. This couples acceptance of the next element
+to completion/acceptance of the current result: it is not a SIMD divide pipe
+that launches all lanes together.
+
+In Rocket `Multiplier.scala`, `minDivLatency` is `1 + w/divUnroll` when
+early-out is disabled. Here `w=64` and `divUnroll=1`; the divider's recurrence
+performs one subtract/compare step per `s_div` cycle and terminates after the
+64-step count. The source therefore supports a structural estimate dominated
+by roughly a full-width iterative service per active element, plus request,
+response, and possible signed-normalization work. It does **not** establish a
+GCC cost-unit value or a precise target cycle count. Signed operations can
+take extra normalization/output state transitions when sign correction is
+needed. Because `divEarlyOut` is false, operand magnitude alone should not
+shorten the 64-step recurrence in this source configuration. This makes the
+large small-operand/full-width timing-ratio difference an open question about
+the exact input classes, scalar-versus-vector path, harness, or measurement; it
+is not evidence for a magnitude-sensitive Saturn divider model.
+
+Source binding and limits: `IntegerDivide.scala` SHA-256
+`7639bf2cc8978b8ec0b770544b1be5fbb9b3244624c5dfc6c5df54591e0585e3`;
+Rocket `Multiplier.scala` SHA-256
+`6a12af5508adc292c77b58cb31697c93c49e65c937590441c83b8e4cb825851a`.
+These files were clean in the checked snapshot. The snapshot is a source
+reference, not a cryptographic binding from these exact source files to the
+accepted synthesized AGFI. Treat the divider organization as source-verified
+and the mapping to deployed hardware as not independently proven.
+
 The REF configuration specifies VLEN256, datapath128, 128-bit system bus and one Huge Rocket (S/chipyard/SaturnConfigs.scala:33-37). `refParams` chooses a shared execution issue path with depth 3, four VRF banks, segmented integer multiply, and separate vector FP implementation (S/src/main/scala/common/Parameters.scala:23-35). The selected Shared structure has **one `fp_int` path and two sequencers**: `int` receives integer ALUs/divider/permute; `fp` receives all FP FUs **and integer MAC/multiply** (`:138-149,195-208`). `useIterativeIMul=false`, multiply depth4 and chaining enabled are parameter defaults (`:333-348`). Hence “all integer work competes with all integer work on one unit” is false.
 
 Original opcode factories establish:
