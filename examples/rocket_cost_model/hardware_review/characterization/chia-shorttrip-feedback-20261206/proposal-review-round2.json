@@ -1,0 +1,17 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "reviewed_proposal_id": "saturn-proposal-20261206t011022z-596f3e2a",
+  "status": "accepted-for-bounded-local-and-target-experiment-design",
+  "assessment": "After the first duplicate draft was explicitly rejected and the earlier shorttrip proposal was supplied, CHIA changed direction and proposed an N=24 decision-boundary experiment. This is a distinct, falsifiable follow-up, not a cost-model change and not evidence of improvement.",
+  "why_it_follows": "The integrated candidate is active only through N16, while N32 uses parent costs. N24 is the untested midpoint for the current stride64/stride512 direct-strided family. Earlier stride176 N24 data are a different stride and entry-cost experiment; they do not answer this request-cost case.",
+  "required_contract_adjustments": [
+    "Include scalar, stock, parent, and global request2. Include shorttrip only if N24 ELF differs from parent; otherwise record exact ELF equality and avoid duplicate execution.",
+    "Run all relevant N24 access patterns (one and two loads, strides 64 and 512) with full-array correctness.",
+    "Add explicit 1x/2x/4x repetition-scale and completion checks with accumulated result dependencies and ordered counter boundaries; retain raw cycles as primary and adjusted values as diagnostics.",
+    "Use two independent boots with reversed role order. Confirm worker1 can build only the workload overlay using a FireMarshal checkout whose gitlink hash exactly matches worker1 Chipyard, or use two safe worker2 boots if that remains blocked.",
+    "Do not infer the general threshold from N24 alone; use the outcome to choose a held-out trip/stride test and update CHIA."
+  ],
+  "measurement_claim": "Target `rdcycle` semantics remain unverified; even a passed scale gate is preliminary calibration, not final cycle-semantic certification.",
+  "proposal_sha256": "d1d20a9434be29a6581dcdf051cab7a62e088c29bae1bb952f87ba30012cfc0a",
+  "evidence_manifest_sha256": "cebd50c83bd6cba5fae63a9eeca7b1a6bf7e144f59ae6ea2c7a2cbc4923428b7"
+}

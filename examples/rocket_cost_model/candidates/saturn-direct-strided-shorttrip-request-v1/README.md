@@ -73,7 +73,32 @@ passes the existing bundle verifier; manifest SHA-256 is
 The lane enforces exact ELF/source/patch hashes, the complete five-trial CSV,
 and full correctness prefix. It explicitly marks cycles exploratory because
 the contract has no scale gate and `rdcycle` semantics remain unverified.
-No stage or hardware run has been created. The next safe step is stage-only
-admission through the current isolated verifier, followed by fresh preflight;
-do not dispatch until stage/image guards and current worker state pass. See
+At initial contract review, no stage or hardware run had been created. The
+first target pilot and its limitations are recorded below. See
 [`post-build CHIA review`](../../hardware_review/characterization/chia-entry16-generalization-followup-20261205/postbuild-review.md).
+
+## First target pilot (exploratory, 2026-12-06)
+
+The exact fixed bundle completed one worker-2 boot. All five roles completed
+45 rows each, passed all nine full-array oracles, and shut down cleanly. The
+per-kernel raw samples, ranges, diagnostic adjusted cycles, ELF/image hashes,
+and evidence archive hash are in
+[`shorttrip-request-v1-worker2-sample001-20261206.json`](../../hardware_review/characterization/shorttrip-request-v1-worker2-sample001-20261206.json).
+
+The raw medians follow the codegen boundary: the shorttrip candidate is close
+to scalar at N=8/16, then matches parent at N=32; global request=2 is close to
+scalar at N=8/16 but slower than parent at N=32. This is a one-boot signal,
+not a performance conclusion. There is no scale gate, target counter
+semantics remain unverified, roles used a fixed across-binary order, and
+several five-trial ranges contain outliers. Do not treat adjusted cycles as
+primary or promote the coefficient yet. The next experiment should freeze all
+ELFs, add scaling/completion validation, and repeat under independent boot
+with role order reversed if the fixed contract supports that safely.
+
+After the pilot, CHIA first returned the same `<=16` branch without its prior
+proposal in context; that duplicate was rejected. With the old proposal, the
+duplicate review, and the new result supplied together, CHIA proposed the
+missing N=24 direct-strided boundary as its next measurement question. This
+does not change the candidate or its coefficient. The generated proposal and
+review are in
+[`chia-shorttrip-feedback-20261206`](../../hardware_review/characterization/chia-shorttrip-feedback-20261206/).

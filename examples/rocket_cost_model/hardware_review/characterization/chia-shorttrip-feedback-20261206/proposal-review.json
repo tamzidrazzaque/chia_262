@@ -1,0 +1,16 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "reviewed_proposal_id": "saturn-proposal-20261206t010729z-5e06a4fe",
+  "status": "not-advanced-duplicate-hypothesis",
+  "review": "The draft restates the already implemented known-trip-count <=16 request-cost-2 branch. It was generated from the V3 seed plus the new pilot result, but the supplemental packet did not include the prior short-trip proposal or its implementation identity. Therefore it is not a new optimization iteration and must not trigger another rebuild or hardware run.",
+  "evidence_observation": "The single pilot is consistent with scalar selection at N8/N16 and parent vector selection at N32. Global request=2 is slower than parent on all three N32 cases in the raw medians. This is exploratory only; counter scale and rdcycle semantics remain unresolved.",
+  "required_followup_context": [
+    "Supply the exact earlier CHIA short-trip proposal and its patch/codegen validation as supplemental evidence.",
+    "Tell the proposer that the known-trip <=16 request-cost-2 branch is implemented and this duplicate draft is rejected.",
+    "Ask for a distinct falsifiable hypothesis informed by the N32 global-surcharge regression, or a narrowly designed scaling/order-balanced confirmation if no distinct model change is justified.",
+    "Do not call the one-boot target result a confirmed performance gain."
+  ],
+  "proposed_record_sha256": "c0559ddf242f09d6c7d11c92dd35332cb94a574599a1607ba9b9ee875456823d",
+  "prior_shorttrip_proposal_sha256": "ea64ea76ab074a454cf1518db0f5d220aae8752bb9a711c0b1bc4215ea312843",
+  "prior_shorttrip_patch_sha256": "unpatched-at-proposal-time"
+}

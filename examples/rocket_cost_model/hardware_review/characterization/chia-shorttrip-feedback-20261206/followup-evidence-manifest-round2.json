@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json",
+      "sha256": "4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9",
+      "kind": "hardware-result",
+      "observation": "A single clean boot showed conditional codegen/timing matching scalar for N8/N16 and parent vector behavior at N32; global request2 was slower than parent at all N32 cases.",
+      "uncertainty": "Exploratory only: one boot, no scale gate, unverified rdcycle semantics, fixed role order and outlier ranges."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-entry16-generalization-followup-20261205/saturn-structural-proposals/saturn-proposal-20261205t231845z-0b6f835a.json",
+      "sha256": "ea64ea76ab074a454cf1518db0f5d220aae8752bb9a711c0b1bc4215ea312843",
+      "kind": "prior-proposal",
+      "observation": "CHIA previously proposed and the coordinator implemented a known-trip <=16 direct-strided request-cost-2 branch, preserving parent request=1 otherwise.",
+      "uncertainty": "The original rationale used earlier exploratory global-request comparisons and did not have target feedback for the integrated conditional ELF."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-shorttrip-feedback-20261206/proposal-review.json",
+      "sha256": "2e24a1a93e406b2acddd2230f1ed85a959d02bf37635e04b7a0f715d3fbe3404",
+      "kind": "prior-proposal",
+      "observation": "The first post-pilot draft repeated the already implemented <=16 branch and was rejected as a duplicate rather than treated as new progress.",
+      "uncertainty": "The duplicate arose because that draft context did not bind the prior short-trip proposal/implementation. The next request includes both and demands a distinct prediction or a justified confirmation."
+    }
+  ]
+}

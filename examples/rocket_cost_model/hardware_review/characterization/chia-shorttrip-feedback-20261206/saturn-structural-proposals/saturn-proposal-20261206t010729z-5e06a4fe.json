@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t010729z-5e06a4fe",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T01:07:29.810932Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A known-trip-count branch in the reachable strided-memory cost consumer is a bounded candidate: select the tested request-cost-2 path for eligible N8/N16 loops and retain the parent request-cost-1 path at N32. The new result shows the corresponding scalar and vector code-generation split, but does not establish a performance improvement [0].",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json",
+        "revision": "sha256:4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9",
+        "observation": "In one clean worker-2 boot, the shorttrip role codegen scalarizes N8/N16 and retains parent vector code at N32; raw medians follow those generated-code groups, while the global request=2 role is slower than parent on all three N32 cases. All roles pass correctness.",
+        "uncertainty": "One boot, no 1x/2x/4x scale gate, rdcycle semantics unverified, fixed across-role order, and outlier trials; exploratory only, no performance claim."
+      }
+    ],
+    "falsification_conditions": [
+      "A lowering audit shows that the affected kernels do not use the intended direct-strided cost path.",
+      "With pinned compiler controls, the branch fails to scalarize N8/N16 or changes the N32 vector loop.",
+      "Counter-validated, order-balanced target repeats fail to reproduce the observed timing ordering."
+    ],
+    "known_limits": [
+      "The followup used one boot, fixed across-role order, unverified rdcycle semantics, no counter-scale gate, and included outlier trials [0].",
+      "The kernel labels alone do not prove direct-strided lowering. Indexed memory must remain outside this intervention.",
+      "The tested trip counts do not establish a general crossover threshold."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Add a known-trip-count selection in the reachable cost consumer for the verified direct-strided path. Select the already tested request-cost-2 path for known trip counts at most 16; otherwise retain the parent request-cost-1 path. Keep indexed gather/scatter costing separate.",
+    "scope": [
+      "Pinned Saturn GCC target and scalable RVV configuration",
+      "Eligible direct-strided loops with a compile-time known trip count"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare the conditional candidate with the parent request-cost-1 role and the global request-cost-2 role.",
+      "Retain the scalar and stock roles as independent code-generation and target-result controls.",
+      "Hold source, target, ISA flags, inputs, and runtime fixed; audit the lowering before extending beyond the tested kernels."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The tested N8/N16 loops select scalar code; N32 retains the parent vector code.",
+    "cost_records": [
+      "Eligible N8/N16 request-cost records select 2; N32 records retain 1.",
+      "Indexed gather/scatter records remain unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Reduce vectorization profitability for the bounded short-trip direct-strided cases while preserving the N32 parent decision."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The followup supplies a reachable decision contrast: the conditional role scalarizes N8/N16, preserves parent vector code at N32, and its raw medians follow those code-generation groups. The global request-cost-2 role is slower than parent in all three N32 cases [0]. This supports testing the conditional structure while the counter and trial limitations keep the performance claim unresolved [0].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json\", \"sha256\": \"4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-manifest-20261206.json\", \"manifest_sha256\": \"e0f303b60cad66651771658b98da36c81c09988239f123af5037bc554cc84618\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

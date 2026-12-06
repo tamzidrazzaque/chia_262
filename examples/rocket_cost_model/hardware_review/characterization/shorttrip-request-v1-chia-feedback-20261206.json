@@ -1,0 +1,705 @@
+{
+  "schema": "saturn-shorttrip-chia-feedback-v1",
+  "pilot_status": "correct-clean-shutdown; exploratory timing only",
+  "target": {
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "worker_label": "worker2",
+    "accepted_agfi": "agfi-012e92467d7d2149a"
+  },
+  "model_roles": {
+    "parent": "request cost 1, no short-trip override",
+    "global_request2": "request cost 2 for all eligible tested loops",
+    "shorttrip": "request cost 2 only for known trip count <=16; parent otherwise",
+    "scalar": "rv64gc auto-vectorization disabled",
+    "stock": "stock Rocket tune"
+  },
+  "elf_sha256": {
+    "scalar": "596498c93ef04556ef202866598c7424c26ab887766b39eaccd808df78c218b9",
+    "stock": "defb4f8f7ed3291b26ef4864a208b7881f3f3a18f6d126fc79de664c852e59df",
+    "parent": "5df5adfd207662409c0f6f5edb8c7528e774be9803ad8dce7b5e59b5bf37db2b",
+    "request2": "78fdfab2f3cbff0209b22ff081ea430cb4e20247e92153575376d626e7cfc9be",
+    "shorttrip": "8e846c8ba1c0316ee655ee8566be488f78dda223bef042ca441b4ee39581e2b2"
+  },
+  "method": {
+    "kernels": 9,
+    "trials_per_role_kernel": 5,
+    "calls_per_sample": 128,
+    "roles_per_boot": 5,
+    "role_order": [
+      "scalar",
+      "stock",
+      "parent",
+      "request2",
+      "shorttrip"
+    ],
+    "counter": "rdcycle",
+    "primary_metric": "raw cycles per call",
+    "control_subtraction": "diagnostic only",
+    "counter_scale_gate": false,
+    "rdcycle_semantics_verified": false
+  },
+  "correctness": {
+    "all_five_roles_exit_zero": true,
+    "all_nine_full_array_oracles_pass_each_role": true,
+    "clean_shutdown": true
+  },
+  "conclusion_limits": [
+    "one boot on one worker",
+    "no 1x/2x/4x target counter scale gate",
+    "rdcycle semantics not certified",
+    "across-role order fixed",
+    "several trial ranges contain outliers",
+    "do not claim performance improvement"
+  ],
+  "cases": [
+    {
+      "kernel": "stride64-one-n8",
+      "trip_count": 8,
+      "raw_cycles_per_call": {
+        "scalar": {
+          "samples": [
+            36.242188,
+            34.515625,
+            34.132812,
+            34.140625,
+            34.132812
+          ],
+          "median": 34.140625,
+          "min": 34.132812,
+          "max": 36.242188
+        },
+        "stock": {
+          "samples": [
+            143.875,
+            105.421875,
+            105.265625,
+            105.226562,
+            105.210938
+          ],
+          "median": 105.265625,
+          "min": 105.210938,
+          "max": 143.875
+        },
+        "parent": {
+          "samples": [
+            139.390625,
+            104.40625,
+            104.273438,
+            104.257812,
+            104.234375
+          ],
+          "median": 104.273438,
+          "min": 104.234375,
+          "max": 139.390625
+        },
+        "request2": {
+          "samples": [
+            37.09375,
+            34.234375,
+            34.335938,
+            34.140625,
+            34.132812
+          ],
+          "median": 34.234375,
+          "min": 34.132812,
+          "max": 37.09375
+        },
+        "shorttrip": {
+          "samples": [
+            36.703125,
+            34.515625,
+            34.132812,
+            34.140625,
+            34.132812
+          ],
+          "median": 34.140625,
+          "min": 34.132812,
+          "max": 36.703125
+        }
+      },
+      "parent_over_role_ratio": {
+        "scalar": 3.05423,
+        "stock": 0.99057,
+        "request2": 3.04587,
+        "shorttrip": 3.05423
+      }
+    },
+    {
+      "kernel": "stride64-one-n16",
+      "trip_count": 16,
+      "raw_cycles_per_call": {
+        "scalar": {
+          "samples": [
+            61.492188,
+            58.65625,
+            58.132812,
+            58.148438,
+            58.132812
+          ],
+          "median": 58.148438,
+          "min": 58.132812,
+          "max": 61.492188
+        },
+        "stock": {
+          "samples": [
+            173.140625,
+            172.039062,
+            171.507812,
+            172.34375,
+            171.859375
+          ],
+          "median": 172.039062,
+          "min": 171.507812,
+          "max": 173.140625
+        },
+        "parent": {
+          "samples": [
+            169.75,
+            167.59375,
+            167.382812,
+            167.648438,
+            167.4375
+          ],
+          "median": 167.59375,
+          "min": 167.382812,
+          "max": 169.75
+        },
+        "request2": {
+          "samples": [
+            61.929688,
+            58.757812,
+            58.734375,
+            58.453125,
+            58.132812
+          ],
+          "median": 58.734375,
+          "min": 58.132812,
+          "max": 61.929688
+        },
+        "shorttrip": {
+          "samples": [
+            61.445312,
+            58.453125,
+            58.226562,
+            58.148438,
+            58.132812
+          ],
+          "median": 58.226562,
+          "min": 58.132812,
+          "max": 61.445312
+        }
+      },
+      "parent_over_role_ratio": {
+        "scalar": 2.88217,
+        "stock": 0.97416,
+        "request2": 2.85342,
+        "shorttrip": 2.8783
+      }
+    },
+    {
+      "kernel": "stride64-one-n32",
+      "trip_count": 32,
+      "raw_cycles_per_call": {
+        "scalar": {
+          "samples": [
+            344.289062,
+            341.320312,
+            341.171875,
+            341.226562,
+            341.15625
+          ],
+          "median": 341.226562,
+          "min": 341.15625,
+          "max": 344.289062
+        },
+        "stock": {
+          "samples": [
+            298.382812,
+            296.90625,
+            296.671875,
+            296.5625,
+            296.554688
+          ],
+          "median": 296.671875,
+          "min": 296.554688,
+          "max": 298.382812
+        },
+        "parent": {
+          "samples": [
+            292.515625,
+            290.914062,
+            290.742188,
+            290.648438,
+            290.585938
+          ],
+          "median": 290.742188,
+          "min": 290.585938,
+          "max": 292.515625
+        },
+        "request2": {
+          "samples": [
+            344.710938,
+            341.320312,
+            341.171875,
+            341.226562,
+            341.15625
+          ],
+          "median": 341.226562,
+          "min": 341.15625,
+          "max": 344.710938
+        },
+        "shorttrip": {
+          "samples": [
+            335.15625,
+            290.953125,
+            290.679688,
+            290.570312,
+            290.585938
+          ],
+          "median": 290.679688,
+          "min": 290.570312,
+          "max": 335.15625
+        }
+      },
+      "parent_over_role_ratio": {
+        "scalar": 0.85205,
+        "stock": 0.98001,
+        "request2": 0.85205,
+        "shorttrip": 1.00022
+      }
+    },
+    {
+      "kernel": "stride512-one-n8",
+      "trip_count": 8,
+      "raw_cycles_per_call": {
+        "scalar": {
+          "samples": [
+            39.460938,
+            37.34375,
+            37.34375,
+            37.234375,
+            37.125
+          ],
+          "median": 37.34375,
+          "min": 37.125,
+          "max": 39.460938
+        },
+        "stock": {
+          "samples": [
+            108.578125,
+            107.804688,
+            107.65625,
+            107.6875,
+            107.65625
+          ],
+          "median": 107.6875,
+          "min": 107.65625,
+          "max": 108.578125
+        },
+        "parent": {
+          "samples": [
+            106.25,
+            105.3125,
+            105.28125,
+            105.25,
+            105.226562
+          ],
+          "median": 105.28125,
+          "min": 105.226562,
+          "max": 106.25
+        },
+        "request2": {
+          "samples": [
+            38.648438,
+            37.445312,
+            37.125,
+            37.140625,
+            37.125
+          ],
+          "median": 37.140625,
+          "min": 37.125,
+          "max": 38.648438
+        },
+        "shorttrip": {
+          "samples": [
+            38.40625,
+            37.140625,
+            37.117188,
+            37.140625,
+            37.117188
+          ],
+          "median": 37.140625,
+          "min": 37.117188,
+          "max": 38.40625
+        }
+      },
+      "parent_over_role_ratio": {
+        "scalar": 2.81925,
+        "stock": 0.97766,
+        "request2": 2.83467,
+        "shorttrip": 2.83467
+      }
+    },
+    {
+      "kernel": "stride512-one-n16",
+      "trip_count": 16,
+      "raw_cycles_per_call": {
+        "scalar": {
+          "samples": [
+            66.625,
+            64.921875,
+            64.132812,
+            64.148438,
+            64.132812
+          ],
+          "median": 64.148438,
+          "min": 64.132812,
+          "max": 66.625
+        },
+        "stock": {
+          "samples": [
+            170.414062,
+            169.539062,
+            169.382812,
+            169.445312,
+            170.25
+          ],
+          "median": 169.539062,
+          "min": 169.382812,
+          "max": 170.414062
+        },
+        "parent": {
+          "samples": [
+            170.382812,
+            169.601562,
+            169.445312,
+            169.429688,
+            169.3125
+          ],
+          "median": 169.445312,
+          "min": 169.3125,
+          "max": 170.382812
+        },
+        "request2": {
+          "samples": [
+            67.023438,
+            64.148438,
+            64.132812,
+            64.148438,
+            64.132812
+          ],
+          "median": 64.148438,
+          "min": 64.132812,
+          "max": 67.023438
+        },
+        "shorttrip": {
+          "samples": [
+            67.085938,
+            64.234375,
+            64.117188,
+            64.140625,
+            64.117188
+          ],
+          "median": 64.140625,
+          "min": 64.117188,
+          "max": 67.085938
+        }
+      },
+      "parent_over_role_ratio": {
+        "scalar": 2.64146,
+        "stock": 0.99945,
+        "request2": 2.64146,
+        "shorttrip": 2.64178
+      }
+    },
+    {
+      "kernel": "stride512-one-n32",
+      "trip_count": 32,
+      "raw_cycles_per_call": {
+        "scalar": {
+          "samples": [
+            364.757812,
+            347.054688,
+            347.078125,
+            347.054688,
+            347.078125
+          ],
+          "median": 347.078125,
+          "min": 347.054688,
+          "max": 364.757812
+        },
+        "stock": {
+          "samples": [
+            292.648438,
+            291.914062,
+            291.664062,
+            291.640625,
+            291.585938
+          ],
+          "median": 291.664062,
+          "min": 291.585938,
+          "max": 292.648438
+        },
+        "parent": {
+          "samples": [
+            294.109375,
+            291.960938,
+            291.734375,
+            291.625,
+            291.703125
+          ],
+          "median": 291.734375,
+          "min": 291.625,
+          "max": 294.109375
+        },
+        "request2": {
+          "samples": [
+            359.226562,
+            361.445312,
+            347.078125,
+            347.054688,
+            347.078125
+          ],
+          "median": 347.078125,
+          "min": 347.054688,
+          "max": 361.445312
+        },
+        "shorttrip": {
+          "samples": [
+            293.742188,
+            291.960938,
+            665.476562,
+            291.773438,
+            291.625
+          ],
+          "median": 291.960938,
+          "min": 291.625,
+          "max": 665.476562
+        }
+      },
+      "parent_over_role_ratio": {
+        "scalar": 0.84054,
+        "stock": 1.00024,
+        "request2": 0.84054,
+        "shorttrip": 0.99922
+      }
+    },
+    {
+      "kernel": "stride64-two-n8",
+      "trip_count": 8,
+      "raw_cycles_per_call": {
+        "scalar": {
+          "samples": [
+            56.820312,
+            53.65625,
+            53.632812,
+            53.148438,
+            53.132812
+          ],
+          "median": 53.632812,
+          "min": 53.132812,
+          "max": 56.820312
+        },
+        "stock": {
+          "samples": [
+            132.148438,
+            131.445312,
+            131.273438,
+            131.289062,
+            131.257812
+          ],
+          "median": 131.289062,
+          "min": 131.257812,
+          "max": 132.148438
+        },
+        "parent": {
+          "samples": [
+            131.226562,
+            130.414062,
+            130.304688,
+            130.265625,
+            130.265625
+          ],
+          "median": 130.304688,
+          "min": 130.265625,
+          "max": 131.226562
+        },
+        "request2": {
+          "samples": [
+            57.117188,
+            53.757812,
+            54.171875,
+            53.148438,
+            53.132812
+          ],
+          "median": 53.757812,
+          "min": 53.132812,
+          "max": 57.117188
+        },
+        "shorttrip": {
+          "samples": [
+            56.476562,
+            53.421875,
+            53.210938,
+            53.234375,
+            53.210938
+          ],
+          "median": 53.234375,
+          "min": 53.210938,
+          "max": 56.476562
+        }
+      },
+      "parent_over_role_ratio": {
+        "scalar": 2.42957,
+        "stock": 0.9925,
+        "request2": 2.42392,
+        "shorttrip": 2.44775
+      }
+    },
+    {
+      "kernel": "stride64-two-n16",
+      "trip_count": 16,
+      "raw_cycles_per_call": {
+        "scalar": {
+          "samples": [
+            97.585938,
+            92.796875,
+            92.429688,
+            92.140625,
+            92.125
+          ],
+          "median": 92.429688,
+          "min": 92.125,
+          "max": 97.585938
+        },
+        "stock": {
+          "samples": [
+            223.203125,
+            221.648438,
+            222.53125,
+            221.617188,
+            221.46875
+          ],
+          "median": 221.648438,
+          "min": 221.46875,
+          "max": 223.203125
+        },
+        "parent": {
+          "samples": [
+            228.578125,
+            227.539062,
+            227.148438,
+            226.875,
+            226.46875
+          ],
+          "median": 227.148438,
+          "min": 226.46875,
+          "max": 228.578125
+        },
+        "request2": {
+          "samples": [
+            96.820312,
+            92.90625,
+            92.34375,
+            92.234375,
+            92.125
+          ],
+          "median": 92.34375,
+          "min": 92.125,
+          "max": 96.820312
+        },
+        "shorttrip": {
+          "samples": [
+            96.914062,
+            92.25,
+            92.125,
+            92.148438,
+            92.125
+          ],
+          "median": 92.148438,
+          "min": 92.125,
+          "max": 96.914062
+        }
+      },
+      "parent_over_role_ratio": {
+        "scalar": 2.45753,
+        "stock": 1.02481,
+        "request2": 2.45981,
+        "shorttrip": 2.46503
+      }
+    },
+    {
+      "kernel": "stride64-two-n32",
+      "trip_count": 32,
+      "raw_cycles_per_call": {
+        "scalar": {
+          "samples": [
+            576.21875,
+            572.125,
+            571.46875,
+            571.0,
+            571.070312
+          ],
+          "median": 571.46875,
+          "min": 571.0,
+          "max": 576.21875
+        },
+        "stock": {
+          "samples": [
+            409.484375,
+            408.046875,
+            407.765625,
+            406.710938,
+            406.710938
+          ],
+          "median": 407.765625,
+          "min": 406.710938,
+          "max": 409.484375
+        },
+        "parent": {
+          "samples": [
+            399.078125,
+            398.054688,
+            397.84375,
+            397.726562,
+            397.703125
+          ],
+          "median": 397.84375,
+          "min": 397.703125,
+          "max": 399.078125
+        },
+        "request2": {
+          "samples": [
+            576.265625,
+            571.9375,
+            571.351562,
+            571.0,
+            571.070312
+          ],
+          "median": 571.351562,
+          "min": 571.0,
+          "max": 576.265625
+        },
+        "shorttrip": {
+          "samples": [
+            399.054688,
+            397.054688,
+            396.78125,
+            397.640625,
+            397.765625
+          ],
+          "median": 397.640625,
+          "min": 396.78125,
+          "max": 399.054688
+        }
+      },
+      "parent_over_role_ratio": {
+        "scalar": 0.69618,
+        "stock": 0.97567,
+        "request2": 0.69632,
+        "shorttrip": 1.00051
+      }
+    }
+  ]
+}

@@ -1653,12 +1653,67 @@ confirmed performance improvement. See the current
 [`integrated candidate record`](candidates/saturn-direct-strided-shorttrip-request-v1/README.md), and the
 [`post-build CHIA review`](hardware_review/characterization/chia-entry16-generalization-followup-20261205/postbuild-review.md).
 
-The latest formal worker receipts dated 2026-12-05 22:58 UTC expired before
-this checkpoint. A manager SSH connection and manager-side process scan are
-not substitutes for worker preflight. No worker task was dispatched. Refresh
-source-bound per-worker admission before staging the matched conditional ELF
-pilot; keep accepted FPGA/driver/base artifacts unchanged. The manager's
-research checkout is stale/dirty, so use the reviewed isolated verifier path.
+The first bounded target pilot has since completed; see the dated result below.
+The accepted FPGA/driver/base artifacts remain frozen. The result is
+exploratory only and does not validate target counter semantics.
+
+### First short-trip target pilot (2026-12-06)
+
+One worker-2 boot ran the fixed five-role contract (scalar, stock, parent,
+global request=2, conditional shorttrip) across nine direct-strided cases.
+All roles exited successfully, all exact full-array oracles passed, all 225
+role/kernel/trial rows were collected, and the guest shut down cleanly. The
+machine-readable receipt includes raw per-call samples, medians, ranges,
+adjusted values marked diagnostic, exact ELFs, image identities and the
+private-evidence archive hash:
+[`shorttrip-request-v1-worker2-sample001-20261206.json`](hardware_review/characterization/shorttrip-request-v1-worker2-sample001-20261206.json).
+
+The shorttrip codegen matches the proposal boundary: scalar for N=8/16 and
+parent vector code for N=32. In the one-boot readings, shorttrip is close to
+the scalar role for N=8/16, and close to parent at N=32; global request=2 is
+also close to scalar at short trips but slower than parent at N=32. This is
+useful exploratory evidence that trip-selective costing avoids the large-loop
+regression seen with a global surcharge. It is not a certified performance
+claim: this contract has no target 1x/2x/4x scaling gate, the counter semantics
+are not certified, role order across binaries is fixed, and the sample is one
+boot on one worker with outlier trials. The corrected raw values and ranges
+must be retained; control subtraction is diagnostic only.
+
+Next validation should keep all five ELFs frozen, add an explicit counter
+scaling/completion gate, and perform an independent boot with reversed role
+order if the fixed runner can support it without relaxing the contract. Check
+whether worker1 has a usable pinned FireMarshal/rootfs construction path before
+using it for the independent repeat. Do not promote the coefficient or claim
+improvement from this pilot alone. Feed the N=8/16 versus N=32 results to CHIA
+as evidence for its next proposal, including the global-request regression.
+
+### CHIA follow-up after the first target pilot (2026-12-06)
+
+The existing CHIA structural proposer runtime was recovered using the already
+installed private Python environment; no dependency install or new framework
+was needed. Its first post-pilot proposal repeated the implemented `trip <=16`
+request-cost branch because the prompt did not include that prior proposal.
+We rejected that draft as duplicate feedback and persisted the review. After
+binding the prior CHIA proposal, its review, and the new pilot data, CHIA
+shifted to a distinct N=24 decision-boundary experiment. It proposes comparing
+scalar, parent, and global request=2 on one-load/two-load stride64/stride512
+cases, plus two boots, reversed role order, and 1x/2x/4x scaling. The generated
+proposal, evidence manifest, and coordinator review are in
+[`chia-shorttrip-feedback-20261206`](hardware_review/characterization/chia-shorttrip-feedback-20261206/).
+
+This is a measurement-only proposal, not an implementation or improvement.
+The N=24 point is missing for this direct-strided request-cost family; prior
+stride-176 N=24 entry-cost results are a different workload/configuration and
+must not be used as a substitute. Before staging, compile the exact N=24 roles
+with the existing GCC and source, inspect the cost trace/assembly, and omit
+the conditional ELF from hardware runs if it is byte-identical to parent (but
+record that equality). The target protocol must make the scale gate explicit
+and require accumulated result dependence, full-array correctness, clean
+shutdown, and an independent reversed-order boot. Even passing those checks
+does not by itself certify Rocket `rdcycle` semantics. CHIA's earlier duplicate
+is a process-learning result: subsequent proposal context must include the
+already implemented candidate and prior proposal outcome to prevent proposing
+the same branch again.
 ### Fixed target contract for short-trip request candidate (2026-12-06)
 
 The integrated CHIA candidate now has a fixed generic-C workload contract at

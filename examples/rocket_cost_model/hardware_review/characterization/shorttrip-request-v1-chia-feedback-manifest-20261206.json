@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json",
+      "sha256": "4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9",
+      "kind": "hardware-result",
+      "observation": "In one clean worker-2 boot, the shorttrip role codegen scalarizes N8/N16 and retains parent vector code at N32; raw medians follow those generated-code groups, while the global request=2 role is slower than parent on all three N32 cases. All roles pass correctness.",
+      "uncertainty": "One boot, no 1x/2x/4x scale gate, rdcycle semantics unverified, fixed across-role order, and outlier trials; exploratory only, no performance claim."
+    }
+  ]
+}
