@@ -1,0 +1,17 @@
+{
+  "schema": "saturn-chia-proposal-attempt-v1",
+  "proposal_round": "round35-divrem-tripcount",
+  "attempted_at_utc": "2026-12-07",
+  "model": "gpt-6-sol",
+  "status": "failed-before-generation-authentication",
+  "seed_record": "examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/structural-proposal.json",
+  "seed_record_sha256": "c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a",
+  "evidence_manifest": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-tripcount-round35-manifest-20261207.json",
+  "evidence_manifest_sha256": "084670184f368a9b92642d78482aa9d3a68c350dda2771a1c4e7276bf2927c2c",
+  "research_registry": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v10.json",
+  "research_registry_sha256": "2e8c751e3fe2d020c02c4c66f5e404163b71085f5b81d618ae33a732656580a6",
+  "validation_error": "CodexLLM call failed with authentication_failed / HTTP 401 Unauthorized after using the previously documented isolated CHIA proposer environment.",
+  "raw_draft_available": false,
+  "impact": "No accepted proposal, rejected draft, compiler patch/build, queue change, or hardware task was created. This is an authentication/runtime failure, not a CHIA research outcome.",
+  "followup": "Resume after the authenticated Codex endpoint is restored; do not substitute a manually written proposal for a CHIA-generated one."
+}

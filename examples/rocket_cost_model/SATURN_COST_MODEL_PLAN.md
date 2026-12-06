@@ -2,8 +2,37 @@
 
 Status: active research roadmap. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns. The current
-hash-bound research registry is version 9; registries v1-v8 remain immutable
+hash-bound research registry is version 10; registries v1-v9 remain immutable
 historical snapshots because prior CHIA proposals cite their digests.
+
+### Current resume checkpoint: longer-trip DIV/REM local sensitivity (2026-12-07)
+
+- Reused the exact recorded `g1b306039a-saturn-divrem-clean` xgcc/cc1 and
+  ordinary-C quotient-class kernels to screen N=64, 128, 256, 512, 1024 and
+  4096 with `int_div_element_cost` 0–4. Cost 0/1/2 retained all four u32/u64
+  DIV/REM loops as RVV; cost 3 retained u32 but scalarized u64; cost 4
+  scalarized all four through N=4096. The c=3 cases at N=64/256/4096 and c=4
+  at all N are local code-generation evidence, not timing.
+- N=64 and N=4096 correctness subsets for costs 0/3/4 passed the probe's
+  full-array scalar oracle under QEMU. No target cycles were collected. This
+  does not establish that scalar division wins at long trips; it shows that
+  the current per-vector-operation surcharge does not recover vectorization
+  as N grows in this kernel. Keep coefficients exploratory.
+- Machine-readable record:
+  [`DIV/REM trip-count sensitivity`](hardware_review/characterization/divrem-tripcount-cost-sensitivity-local-20261207.json)
+  and raw compiler artifacts remain privately archived. Registry v10 adds this
+  evidence without promoting a coefficient.
+- The s122 failure reporter now emits first mismatch indices and FP32 bit
+  patterns to inherited stderr after the timed region. Role kernel objects
+  match the prior target artifacts byte-for-byte; scalar, stock and Saturn
+  roles all pass locally under QEMU. This does not explain the prior eight
+  Saturn target mismatches and no target task has been started.
+- Next: obtain approval for removal of the separate 40-session completed-agent
+  archive originals, then recover home space. Keep worker2 idle until storage
+  is adequate. After fresh worker1 preflight, collect the new s122 failure
+  detail in a distinct stage and prepare long-trip DIV/REM hardware evaluation
+  with per-kernel scaling and independent-boot controls. Continue width/LMUL,
+  FP/reduction and CHIA work in parallel.
 
 ### Current resume checkpoint: quotient-class codegen and CHIA rejection capture (2026-12-06)
 

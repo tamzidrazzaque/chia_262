@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-tripcount-cost-sensitivity-local-20261207.json",
+      "sha256": "506728617ea9b86861d54c86b724030fec80eab1f13dc0cd7032e1d7a8fee7e7",
+      "kind": "compiler-dump",
+      "observation": "Trip counts N64 through N4096: c0/1/2 keep u32/u64 vector DIV/REM; c3 leaves u32 vector and scalarizes u64; c4 scalarizes all. QEMU passes only for N64 and N4096 at c0/3/4.",
+      "uncertainty": "Compiler-local and functional only; no target timings, and c3 is not complete at all N."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json",
+      "sha256": "14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb",
+      "kind": "gcc-source",
+      "observation": "The current vector-only hook adjusts native vector DIV/REM statement cost while scalar statements retain generic costs.",
+      "uncertainty": "Estimated lane capacity is compile-time metadata, not runtime active VL; no cycles-to-cost conversion."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json",
+      "sha256": "f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223",
+      "kind": "rtl",
+      "observation": "Pinned source differentiates Rocket scalar early-out from Saturn vector iterative per-element service.",
+      "uncertainty": "Source-to-accepted-AGFI correspondence remains unproven."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/measurement-cycle-completion-audit-20261206.json",
+      "sha256": "2eb7a2d6a35cc9bbb8cfb7619c007e4c90d9d2e3e38a3437d194a0eb1349a387",
+      "kind": "microbenchmark",
+      "observation": "Pinned source-level FENCE/backend-busy analysis supports vector drain before the stop counter read.",
+      "uncertainty": "Independent simulator-cycle check and per-kernel scaling remain incomplete."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-cost-consumer-round33/review.json",
+      "sha256": "e37006f728cdd871ded2beaceb9c8cbafa77766e4ec38264e9a256d0a203b541",
+      "kind": "prior-proposal",
+      "observation": "Round33 repeated element-cost 0-to-4 as a retest and did not justify a new model change.",
+      "uncertainty": "Round33 itself is not a new optimization or performance validation."
+    }
+  ]
+}

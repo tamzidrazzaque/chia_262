@@ -6,6 +6,21 @@ immutable compiler construction, SPEC validation, QEMU correctness checks, and
 RVV ELF audits. That graph is the preparation side of the Saturn experiment;
 it should be reused rather than duplicated in shell hooks.
 
+## Latest DIV/REM feedback (2026-12-07)
+
+The local N64–N4096 code-generation screen is now in research-registry v10 and
+must inform the next CHIA proposal. With the exact saved compiler, element
+cost 0/1/2 keeps u32/u64 DIV/REM vectorized; cost 3 keeps u32 vectorized but
+scalarizes u64; cost 4 scalarizes both widths at every tested trip count,
+including N=4096. QEMU checks cover only the N64 and N4096 c=0/3/4 cells; there
+is no target timing. This indicates the current operation penalty does not
+recover vectorization with longer N in the selected C probe, but it does not
+show scalar wins on hardware. A substantive next proposal should explain how
+scalar and vector divider service are represented, predict width-specific
+decision boundaries, and select a long-trip target comparison that can
+falsify the prediction. Do not turn the local result into a global coefficient
+or an arbitrary trip-count cutoff.
+
 ## Ownership boundary
 
 CHIA should own:

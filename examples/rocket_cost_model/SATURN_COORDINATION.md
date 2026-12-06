@@ -1,3 +1,99 @@
+# Checkpoint: divider long-trip local sensitivity (2026-12-07)
+
+- Screened the ordinary-C u32/u64 DIV/REM probe under the exact saved
+  `g1b306039a-saturn-divrem-clean` compiler at N=64, 128, 256, 512, 1024, and
+  4096. Parameter values 0/2/4 cover all N; values 1/3 cover N=64/256/4096.
+  The final assembly decision tuple (u32 DIV, u32 REM, u64 DIV, u64 REM) is
+  `VVVV` for 0/1/2, `VVSS` for 3 at each sampled trip count, and `SSSS` for 4
+  at each trip count. At N=64 the vector body is statically unrolled more
+  heavily; do not infer dynamic instruction counts from static opcode totals.
+- QEMU full-array checks passed for N=64 and 4096 at c=0/3/4 (six ELFs).
+  No target timing was taken. The result is that the existing per-vector
+  operation penalty does not make c=3/4 return to RVV at longer N in this
+  probe; it is **not** evidence scalar is faster at long trips. The c=3
+  width split is a compiler sensitivity, not a proposed global coefficient.
+- GCC c=3, N=256 traces show the specific operation-aware distinction: u32
+  DIV's selected RVVM1SI analysis succeeds with vector inside cost 29, scalar
+  iteration cost 4, and runtime threshold 8; u64 DIV's VF2 trial has vector
+  inside cost 10 versus scalar 4 (`10/4 >= 2`) and is rejected. Multiple mode
+  trials exist; see the raw trace archive before interpreting any individual
+  threshold. The complete matrix and hashes are in
+  `hardware_review/characterization/divrem-tripcount-cost-sensitivity-local-20261207.{md,json}`.
+- Registry v10 is a new immutable snapshot, SHA-256
+  `2e8c751e3fe2d020c02c4c66f5e404163b71085f5b81d618ae33a732656580a6`; all 18
+  entries and referenced evidence hashes validate. It updates the DIV element
+  entry with this local screen but does not promote any value.
+- Attempted a real round35 CHIA proposal using the documented isolated Python
+  3.12/Ray runtime, hash-bound supplemental evidence, and registry v10. Imports
+  and local validation passed, but CodexLLM returned HTTP 401
+  `authentication_failed`; no draft or proposal was generated. The sanitized
+  attempt record is
+  `hardware_review/characterization/chia-divrem-tripcount-round35-attempt-failure.json`.
+  Do not count this as a CHIA iteration or replace it with a manually-authored
+  record. Retry only after the authenticated endpoint is restored.
+- The s122 mismatch-detail reporter has been added separately and locally
+  validated, including an intentional one-element oracle-failure negative
+  control that confirms index/bit details reach stderr while stdout stays one
+  result line. See next checkpoint in this document. No worker, image, stage or
+  task state changed; last worker receipts are expired.
+- Current storage check (2026-12-07): home has about 18 GiB available, scratch
+  about 8.8 GiB, and worker2's last receipt showed about 4.15 GB free. The
+  verified 40-session archive remains under
+  `/scratch/trazzaque/Corey/storage-backup/codex-completed-subagents-followup-2026-12-07/`;
+  its originals are not covered by prior deletion approval and remain intact.
+  Do not create another archive copy or delete those originals without explicit
+  authorization. Keep large new artifacts off home and recheck scratch/worker2
+  before staging.
+- Latest CHIA runtime attempt failed before proposal generation with
+  `authentication_failed` / HTTP 401. This is an endpoint/runtime blocker, not
+  a proposal outcome. Do not inspect credential files or count it as an
+  iteration. Resume after the documented authenticated endpoint works.
+- Next: keep worker2 idle until its storage is sufficient; refresh worker1
+  formal preflight before any new stage. Continue local compiler and CHIA
+  evidence preparation rather than dispatching against expired receipts.
+
+# Checkpoint: s122 failure-detail capture locally validated (2026-12-07)
+
+- Recovered the exact s122 target failure receipt and raw archive. The Saturn
+  role had 8 full-array mismatches, but the saved guest stdout contained only
+  the mismatch count/hash; no output array or mismatch indices were collected.
+  The earlier codegen review still shows the stock/Saturn common e32,m1 body
+  is the executed path at `LEN=32000`; the static mf2 difference is outside
+  that path. This does not establish a cause.
+- Updated only the isolated original-s122 harness failure branch to write the
+  first 16 mismatch indices, FP32 bit patterns, and hexadecimal values to
+  inherited stderr after the timed region. The existing one-line stdout
+  result format stays intact on pass and failure, so the generic-C parser
+  contract does not need to accept diagnostic lines as results.
+- Rebuilt with the exact recorded xgcc/cc1 and reused the role-specific kernel
+  object files. Scalar, stock, and Saturn kernel objects are byte-identical
+  to the earlier target bundle; the harness is the only code-generation
+  change. All three roles pass the full-array QEMU oracle at VLEN=256, and
+  success output has no mismatch diagnostics. QEMU cycles are not timing
+  data. Machine-readable record:
+  `hardware_review/tsvc-rvv-pilot/s122-mismatch-detail-local-20261207.json`.
+  Private ELFs and stdout/stderr checksums are in
+  `/scratch/trazzaque/Corey/tsvc-s122-mismatch-detail-local-20261207/`.
+- A controlled local negative control injected a one-element oracle mismatch
+  after timing: QEMU exited 1, stdout remained exactly one normal result line,
+  and inherited stderr identified index 0 with exact actual/expected FP32
+  bits and a count of one. Its private source/ELF/output hashes are recorded
+  in the s122 JSON. This validates the failure-reporting channel, not the
+  hardware failure itself.
+- No worker task, stage, image, or preflight was created. The last formal
+  preflight remains expired; worker2 remains too low on storage for staging.
+  Home is at 100% capacity. A separate 40-session completed-agent archive is
+  verified on scratch, but its originals are not covered by the earlier
+  210-session deletion authorization; do not remove them without explicit
+  approval. This archive is the only currently identified large, safely
+  movable home-space recovery candidate.
+- Next: once authorized storage is available and worker1 passes fresh
+  admission, create a distinct s122 diagnostic bundle using these exact
+  binaries. Require stdout oracle handling and preserve inherited stderr/UART
+  on a failed role. Do not retry the old stage, infer the cause from the
+  mismatch count, or include any failed role in performance results. Continue
+  independent compiler/CHIA work while storage and admission are addressed.
+
 # Checkpoint: fixed-width DIV/REM quotient-class screen and CHIA state (2026-12-06 20:55 UTC)
 
 - Added `microbench/integer_divrem_cost_v1/quotient_class_probe.c` and its
