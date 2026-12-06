@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t095731z-399c440b",
+  "proposal_sha256": "fe00e34295a39be5cdb5fc42d0ecc4aff3afc0d217416af60a48eb3b029f950d",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "status": "accepted-for-local-ablation-only",
+  "result_type": "CHIA-generated structural hypothesis; no patch or target performance claim",
+  "review": {
+    "positive": [
+      "The hypothesis addresses a real cost-consumer asymmetry: the loop profitability algebra compares scalar per-source-iteration cost against vector per-vector-iteration cost, then scales scalar by estimated VF.",
+      "The proposal correctly treats SELECT_VL/active-length accounting as separate from the loop backedge and asks for main-effect controls before combination.",
+      "It is grounded in portable TSVC full-TU evidence and preserves load/indexed negative controls."
+    ],
+    "correction": [
+      "The exact experimental source used for the previous scalar-control screen documents that `scalar_iteration_cost_adjustment` charges omitted relevant source IV updates only and explicitly excludes branch cost. The new structural hypothesis therefore requires a scalar-backedge term as well as a vector-backedge term; adding only the vector branch beside the current scalar-IV hook would still be asymmetric.",
+      "For an interpretable ablation, separate existing scalar-IV charge, scalar latch-backedge, and vector-loop backedge. A minimum useful matrix is none; scalar-IV only; scalar backedge only; vector backedge only; scalar-IV plus scalar backedge; and all three. Then report the proposal-requested none/scalar-control/vector-control/combined projections.",
+      "Use the existing `cond_branch_taken` cost primitive only for the recurring branch approximation, document that final loop exit direction is not separately modeled, and ensure the VLA active-length charge remains exactly once. Do not infer branch cost units from target cycles."
+    ],
+    "falsification_and_controls": [
+      "The original full-TU screen shows eight scalar-IV-adjusted sites but only s2102 changes emitted function bytes; retain other adjusted sites as codegen negative controls.",
+      "Check local cost dumps and exact symbols for s2102 and representative strided-load, contiguous, indexed and non-memory controls. Reject if the loop-backedge hooks leak to scalar costing, duplicate a recorded branch, or alter controls outside the intended scope.",
+      "The target s2102 samples remain exploratory and do not calibrate these cost units. No hardware experiment is admitted until the existing boot path is reliable or a discriminating validated workaround is available."
+    ],
+    "decision": "Proceed with isolated GCC source/parameter ablations and local full-TU compiler-dump, ELF, and correctness screening. Do not merge into the canonical GCC model or launch hardware yet."
+  }
+}

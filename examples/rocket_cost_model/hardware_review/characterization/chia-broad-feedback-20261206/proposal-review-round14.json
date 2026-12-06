@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t095347z-5304518f",
+  "proposal_sha256": "528530b632d241232cce00cc02c3e694963622e359635fd8fe51b25db50c15e3",
+  "review_status": "defer-as-duplicate-candidate; no new implementation or hardware result",
+  "reviewer": "coordinator",
+  "review_date": "2026-12-06",
+  "assessment": {
+    "supported": [
+      "The value-3 element coefficient has a repeatable local GCC decision/codegen contrast in the bound fixed-N12 compile record.",
+      "The proposal correctly sets target performance direction to unknown and does not claim the two boot failures are a performance result."
+    ],
+    "limitations": [
+      "The intervention repeats the existing value-0 versus value-3 N12 candidate and explicitly asks to retain it; it does not add a model mechanism, change the candidate, or produce new compiler evidence.",
+      "Both fresh target guests panicked in S10mdev before the benchmark-dispatch marker, so there is no workload correctness or cycle result.",
+      "The record lifecycle marks build, correctness, and codegen not-run even though prior hash-bound records contain local build/codegen and QEMU correctness evidence. Those statuses refer only to this proposal lifecycle and must not erase or contradict the linked artifacts.",
+      "The fixed four-kernel N12 set is calibration only; it is not held out and cannot calibrate a global coefficient."
+    ],
+    "decision": "Keep value 3 as an unvalidated bounded candidate for a future admitted target comparison. Do not rebuild, retune, or promote from this response. CHIA follow-up should select a distinct reachable mechanism using the portable TSVC full-TU screen and existing reduction/memory evidence, with explicit negative controls and falsifiable compiler predictions."
+  }
+}

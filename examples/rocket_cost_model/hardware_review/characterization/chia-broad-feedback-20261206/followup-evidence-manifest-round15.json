@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-broad-feedback-20261206/saturn-proposal-20261206t095347z-5304518f.json",
+      "sha256": "528530b632d241232cce00cc02c3e694963622e359635fd8fe51b25db50c15e3",
+      "kind": "prior-proposal",
+      "observation": "The latest CHIA response retained the already compiled DIV/REM element-cost 0-to-3 candidate; it added no new implementation or measurement.",
+      "uncertainty": "The proposal is bounded and performance direction is unknown; it does not evaluate target performance."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-broad-feedback-20261206/proposal-review-round14.json",
+      "sha256": "21e09198514ea1722c84302defba15a01d66dadd7eb2ee24876ad30e9231ecc5",
+      "kind": "prior-proposal",
+      "observation": "Coordinator review accepts the local decision contrast but defers the repeated candidate because both new guests failed before workload dispatch.",
+      "uncertainty": "The review does not identify the Linux panic cause or grant performance validity."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element3-n12-boot-outcome-20261206.json",
+      "sha256": "858ed24d551ea0d9fbbd04e93e5843c675bd54ba62022afcd02d72ad6396861a",
+      "kind": "hardware-result",
+      "observation": "The two order-balanced N12 guests had the same early S10mdev panic on different workers and distinct rootfs images before benchmark launch.",
+      "uncertainty": "This is boot reliability evidence only; no workload timing or correctness was produced."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element3-timed-compiler-validation-20261206.json",
+      "sha256": "bda26dad83179f34a660a631b580fc1ce79ff875e1bf3e29354da830ada87dba",
+      "kind": "compiler-dump",
+      "observation": "Matched local builds establish the N12 value-0/value-3 GCC decisions, ELF identities, and QEMU functional checks.",
+      "uncertainty": "QEMU cycle scaling failed and is not performance evidence; target execution did not reach user code."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "kind": "compiler-dump",
+      "observation": "A full original-portable-TSVC screen found eight adjusted sites but only s2102 changed function code; vector control and scalar control are charged asymmetrically in the inspected cost consumer.",
+      "uncertainty": "This is one local GCC source snapshot and no hardware timing; the prototype charge is not calibrated."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+      "sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517",
+      "kind": "compiler-dump",
+      "observation": "A +4 loop reduction-extraction charge changed cost diagnostics but not N8/N16/N256 final ELF bytes under the standard flags.",
+      "uncertainty": "It falsifies that scalar-fallback codegen prediction, not all reduction-cost hypotheses or the separate SLP path."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "Two admitted s2102 boots reported a large scalar-versus-store-request0 difference with matching role ELF identities and correctness evidence on successful samples.",
+      "uncertainty": "Cycle validity remains exploratory and worker2 had a correctness failure; this single store mechanism does not calibrate all memory requests."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+      "sha256": "a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+      "kind": "hardware-result",
+      "observation": "The N24 direct-strided sample preserves per-kernel data and correctly excluded the parent rows after its scaling gate failed.",
+      "uncertainty": "No complete parent/candidate performance comparison is established; failed scale rows cannot tune a coefficient."
+    }
+  ]
+}

@@ -1,3 +1,48 @@
+## Current checkpoint: CHIA loop-control hypothesis and isolated GCC ablation (2026-12-06 10:07 UTC)
+
+- Recovered CHIA round 14 (`saturn-proposal-20261206t095347z-5304518f`). It
+  retained the already compiled DIV/REM element-cost 0-to-3 N12 candidate and
+  correctly left performance unknown after both target boots panicked before
+  workload dispatch. The proposal adds no new implementation or measurement;
+  its lifecycle `not-run` fields apply to that proposal only and do not erase
+  the linked local build/codegen/QEMU records. The sanitized proposal and
+  review are preserved under
+  [`chia-broad-feedback-20261206`](hardware_review/characterization/chia-broad-feedback-20261206/).
+- A hash-pinned CHIA round 15 (`saturn-proposal-20261206t095731z-399c440b`)
+  proposed a structural, paired loop-control model: account for scalar IV and
+  latch-backedge work per scalar iteration, vector backedge work per vector
+  iteration, and retain existing active-length costing once. The cross-mechanism
+  packet included the N12 boot outcome, DIV traces, full portable-TSVC control
+  screen, reduction falsification, s2102 and direct-strided controls. The
+  proposal and the 8-item evidence manifest have been copied, hash verified,
+  and reviewed in
+  [`chia-loop-control-balanced-20261206`](hardware_review/characterization/chia-loop-control-balanced-20261206/).
+- Review correction: the existing experimental scalar-control hook charges
+  omitted relevant source-IV updates but explicitly excludes branch cost. A
+  proper ablation must separate scalar-IV, scalar-backedge, and vector-backedge
+  terms. Charging only a vector branch beside the existing scalar-IV term
+  would still be asymmetric. The current private compiler build contains a
+  default-off vector-backedge-only hook gated to fully-with-length loops with
+  direct-strided stores. It uses GCC's existing `cond_branch_taken` cost and
+  adds one term to vector body cost, separate from the existing VLA active-
+  length update. This first build isolates the vector contribution; a scalar
+  backedge term is a separate next patch if the initial build/dump review is
+  clean. No claim is made that the branch unit is hardware calibrated.
+- An isolated copy of the existing GCC source/build is under scratch at
+  `saturn-vector-control-cost-20261206` (source 1.2 GiB, build 3.2 GiB). The
+  incremental `make -j4 all-gcc` is active; the original experimental source
+  and compiler tree are untouched. When complete, compile matched full-TU
+  portable TSVC roles for no control, scalar-IV only, vector-backedge only,
+  and both; compare vectorizer dumps and per-function `.text` hashes, with
+  s2102 as the positive decision case and the other seven adjusted sites plus
+  strided-load/indexed/contiguous cases as controls. Extend to scalar-backedge
+  controls only after verifying this first ablation and its cost records.
+- Both FireSim workers are idle after the order-balanced N12 pilot failed in
+  early Linux init on both workers before workload dispatch. No correctness or
+  cycle result exists for that pair. Preserve the boot evidence; do not repeat
+  that stage or claim a model effect. Continue local GCC/TSVC and CHIA work
+  while boot reliability remains an independent unresolved workstream.
+
 ## Current checkpoint: DIV/REM element-cost contract ready for admission (2026-12-06 08:56 UTC)
 
 - Round13 CHIA now proposes `riscv-saturn-int-div-element-cost=3` against 0

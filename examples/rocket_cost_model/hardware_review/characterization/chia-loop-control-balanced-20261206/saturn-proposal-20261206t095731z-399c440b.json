@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t095731z-399c440b",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T09:57:31.402663Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "Account for recurring loop control on both sides of Saturn's vectorizer profitability comparison. The full-translation-unit screen found a reachable comparison: a scalar-only control charge changed s2102 from a scalar store loop to a direct-strided vector store loop. Its scalar and vector accounting was asymmetric, so the crossover needs a balanced test. [4]",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+        "revision": "sha256:12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+        "observation": "A full original-portable-TSVC screen found eight adjusted sites but only s2102 changed function code; vector control and scalar control are charged asymmetrically in the inspected cost consumer.",
+        "uncertainty": "This is one local GCC source snapshot and no hardware timing; the prototype charge is not calibrated."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+        "revision": "sha256:febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+        "observation": "Two admitted s2102 boots reported a large scalar-versus-store-request0 difference with matching role ELF identities and correctness evidence on successful samples.",
+        "uncertainty": "Cycle validity remains exploratory and worker2 had a correctness failure; this single store mechanism does not calibrate all memory requests."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+        "revision": "sha256:a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+        "observation": "The N24 direct-strided sample preserves per-kernel data and correctly excluded the parent rows after its scaling gate failed.",
+        "uncertainty": "No complete parent/candidate performance comparison is established; failed scale rows cannot tune a coefficient."
+      }
+    ],
+    "falsification_conditions": [
+      "The balanced comparison does not select the direct-strided vector loop for s2102 under the matched build.",
+      "The added control costs are already included elsewhere in either alternative, causing double counting.",
+      "The treatment changes unrelated function code or fails the s2102 full-array correctness check."
+    ],
+    "known_limits": [
+      "The full-translation-unit result is from one local GCC snapshot; it has no target timing and does not validate the prototype's four-unit charge. [4]",
+      "The separate s2102 target contrast is exploratory: cycle semantics remain uncertified and one worker had a candidate correctness failure. It cannot calibrate loop-control costs. [6]",
+      "The N24 direct-strided sample has no complete parent/candidate timing comparison because a parent scale gate failed. It supplies no coefficient estimate. [7]"
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Change the reachable loop-profitability cost consumer to count scalar induction updates and backedges per estimated scalar iteration, and vector backedges per estimated vector iteration. Use existing target operation costs and retain the existing active-length charge exactly once.",
+    "scope": [
+      "Saturn tune on the fixed target",
+      "The s2102 direct-strided-store decision, followed by the seven other adjusted sites in the supplied full-translation-unit screen"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compile matched none, scalar-control-only, vector-control-only, and combined treatments to separate each main effect and their interaction.",
+      "Keep source, target, flags, inputs, and active-length costing fixed across treatments.",
+      "Compare cost records, vectorizer decisions, emitted function bytes, and full-array correctness; keep indexed-memory costing unchanged."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The combined treatment emits vsetvli and vsse32.v for the s2102 inner loop; the matched baseline emits scalar sw. The other seven screened functions retain identical emitted code.",
+    "cost_records": [
+      "The scalar alternative gains recurring induction-update and backedge costs scaled by scalar iterations.",
+      "The vector alternative gains a recurring backedge cost scaled by vector iterations; its existing active-length cost appears once.",
+      "The four controls expose the scalar and vector contributions separately before their combined profitability decision."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The balanced comparison selects the direct-strided vector loop for s2102; failure to cross that decision rejects this crossover hypothesis."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new screen identifies both the reachable GCC decision and the accounting asymmetry, making a balanced cost-consumer change testable without deriving GCC units from target cycles. The target and N24 results limit performance claims; they do not erase the compiler decision contrast. [4, 6, 7]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-broad-feedback-20261206/saturn-proposal-20261206t095347z-5304518f.json\", \"sha256\": \"528530b632d241232cce00cc02c3e694963622e359635fd8fe51b25db50c15e3\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-broad-feedback-20261206/proposal-review-round14.json\", \"sha256\": \"21e09198514ea1722c84302defba15a01d66dadd7eb2ee24876ad30e9231ecc5\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element3-n12-boot-outcome-20261206.json\", \"sha256\": \"858ed24d551ea0d9fbbd04e93e5843c675bd54ba62022afcd02d72ad6396861a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element3-timed-compiler-validation-20261206.json\", \"sha256\": \"bda26dad83179f34a660a631b580fc1ce79ff875e1bf3e29354da830ada87dba\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json\", \"sha256\": \"12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json\", \"sha256\": \"3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json\", \"sha256\": \"febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json\", \"sha256\": \"a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-broad-feedback-20261206/followup-evidence-manifest-round15.json\", \"manifest_sha256\": \"27a855b9d98a17735f80a398c736597ea77064877a2cd86ab2279f13ab825173\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

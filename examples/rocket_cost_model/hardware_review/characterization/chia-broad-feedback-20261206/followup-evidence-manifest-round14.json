@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element3-n12-boot-outcome-20261206.json",
+      "sha256": "858ed24d551ea0d9fbbd04e93e5843c675bd54ba62022afcd02d72ad6396861a",
+      "kind": "hardware-result",
+      "observation": "The fixed N12 parent/element3 pilot panicked identically on both workers before guest dispatch; no correctness or timing result exists.",
+      "uncertainty": "This does not assess the coefficient's performance and does not establish the Linux panic cause."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t083939z-823c7b14.json",
+      "sha256": "2bea6984576fccefe5d868041484f2174458a467ae2c66effca3f240b3d0abf7",
+      "kind": "prior-proposal",
+      "observation": "Round 13 proposed element-cost 0-to-3 for a fixed N12 DIV/REM set, predicting retained vector code for two u32 loops and scalar code for a dependent u32 loop and u64 REM.",
+      "uncertainty": "The proposal predicted improvement before review corrected the direction to unknown; the hardware run failed before workload execution."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round13.json",
+      "sha256": "00dfdd2b5aa3736458cd642bd1315b592e7065ad7e7a4e978049be0ffd8a3cb9",
+      "kind": "prior-proposal",
+      "observation": "The review classifies the local element3 codegen prediction as exploratory and explicitly rejects a performance claim or held-out label.",
+      "uncertainty": "The review predates the two boot failures and contains no new target timing."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element3-timed-compiler-validation-20261206.json",
+      "sha256": "bda26dad83179f34a660a631b580fc1ce79ff875e1bf3e29354da830ada87dba",
+      "kind": "compiler-dump",
+      "observation": "Matched local GCC builds bind the N12 source, compiler, exact parent/candidate ELFs, cost-grid predictions, and QEMU full-array correctness.",
+      "uncertainty": "QEMU counter scaling fails and is not timing evidence; the two target attempts never dispatched the guest benchmark."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+      "sha256": "8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+      "kind": "hardware-result",
+      "observation": "Earlier target DIV/REM microbenchmarks distinguish scalar and vector cases and preserve individual raw results and controls.",
+      "uncertainty": "These exploratory measurements have unresolved counter scaling and are not direct timing of the compiler-generated N12 kernels or GCC cost units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+      "sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517",
+      "kind": "compiler-dump",
+      "observation": "The proposed +4 loop reduction extraction surcharge changed the cost trace but left N8, N16, and N256 final ELFs byte-identical; the normal-flags scalar-fallback prediction was falsified.",
+      "uncertainty": "This is local codegen/QEMU evidence, not target timing, and does not resolve the distinct SLP cost consumer."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+      "sha256": "a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+      "kind": "hardware-result",
+      "observation": "The fixed N24 direct-strided request pilot retained per-kernel raw trials and isolated the parent scale-gate failure rather than pooling invalid rows.",
+      "uncertainty": "The candidate comparison is incomplete because the parent failed scaling; no request-cost improvement is established."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "Two valid s2102 boots reproduced a large exploratory scalar advantage over the store-request0 vector candidate with full-array correctness.",
+      "uncertainty": "Cycle semantics remain uncertified and worker2 had a separate correctness failure; this evidence is specific to that store kernel and is not a global memory-cost calibration."
+    }
+  ]
+}
