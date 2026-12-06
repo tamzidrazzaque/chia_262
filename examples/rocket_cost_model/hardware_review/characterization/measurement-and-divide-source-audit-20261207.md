@@ -62,10 +62,21 @@ integer vector statements and scaling service demand with active element
 count. It does not establish the right GCC cost units, exact measured latency,
 or a magnitude-dependent early-out rule. Since the checked divider has
 early-out disabled, operand magnitude alone should not shorten its fixed
-64-step recurrence. The large small-operand/full-width measurement difference
-therefore remains unresolved; the exact input distributions, signedness,
-scalar-versus-vector execution, and measurement boundary need to be audited
-before interpreting it.
+64-step recurrence.
+
+The same source tree configures the scalar Rocket tile differently:
+`WithNHugeCores` explicitly sets `divEarlyOut=true` in Rocket
+`rocket/Configs.scala`, while the Saturn vector divider above inherits false.
+The small unsigned tests use comparatively low-significance dividends and
+small divisors; Rocket's early-out logic can skip leading divide iterations.
+The full-width holdout sets high bits in both dividend and divisor, reducing
+that opportunity. This predicts that scalar gets a larger benefit on small
+inputs and that its advantage narrows on full-width inputs. That is a
+source-supported hypothesis for the measured distribution sensitivity, not a
+confirmed target cause: the source-to-AGFI binding is unproven, and the
+existing scale gate times a different scalar loop. Keep the two classes
+separate and do not generalize `element_cost=4` without a per-kernel,
+boundary-validated result.
 
 ## Next measurement validation
 
@@ -94,6 +105,7 @@ before interpreting it.
 | Rocket `Multiplier.scala` | `6a12af5508adc292c77b58cb31697c93c49e65c937590441c83b8e4cb825851a` |
 | Rocket `CSR.scala` | `10fbf32035cf5eece8c802f16b189afbec824287cddc8b8f1218c1d8209ed61f` |
 | Rocket `Core.scala` | `96ed0ad1045fdc7ddc91d963de94692006a6d3de1230d865bad5f8a6529b7882` |
+| Rocket `Configs.scala` | `78e97e9c2d1fa129629a3ee200a21f89a597aacee43c9ee50f403f74cf098254` |
 
 No hardware, worker, accepted image, compiler, or benchmark artifact was
 modified by this audit.

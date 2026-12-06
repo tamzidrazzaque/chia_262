@@ -61,15 +61,22 @@ response, and possible signed-normalization work. It does **not** establish a
 GCC cost-unit value or a precise target cycle count. Signed operations can
 take extra normalization/output state transitions when sign correction is
 needed. Because `divEarlyOut` is false, operand magnitude alone should not
-shorten the 64-step recurrence in this source configuration. This makes the
-large small-operand/full-width timing-ratio difference an open question about
-the exact input classes, scalar-versus-vector path, harness, or measurement; it
-is not evidence for a magnitude-sensitive Saturn divider model.
+shorten the 64-step recurrence in the Saturn vector path. The scalar Rocket
+tile in the same checked Chipyard tree is configured with `divEarlyOut=true`
+(`WithNHugeCores` in Rocket `Configs.scala`), so the scalar and vector paths
+have a real early-out asymmetry. This predicts that small positive operands
+can benefit scalar division more than the Saturn VU, while high-bit-set
+full-width operands reduce that advantage. This is a plausible explanation
+for the observed distribution sensitivity, not a confirmed target cause:
+source-to-AGFI binding and per-kernel timing completion remain unverified. Do
+not interpret element-cost=4 as distribution-independent.
 
 Source binding and limits: `IntegerDivide.scala` SHA-256
 `7639bf2cc8978b8ec0b770544b1be5fbb9b3244624c5dfc6c5df54591e0585e3`;
 Rocket `Multiplier.scala` SHA-256
 `6a12af5508adc292c77b58cb31697c93c49e65c937590441c83b8e4cb825851a`.
+Rocket scalar tile configuration `Configs.scala` SHA-256
+`78e97e9c2d1fa129629a3ee200a21f89a597aacee43c9ee50f403f74cf098254`.
 These files were clean in the checked snapshot. The snapshot is a source
 reference, not a cryptographic binding from these exact source files to the
 accepted synthesized AGFI. Treat the divider organization as source-verified

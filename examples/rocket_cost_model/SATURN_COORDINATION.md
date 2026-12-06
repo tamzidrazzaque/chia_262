@@ -16,9 +16,11 @@
   separate scalar loop rather than a per-kernel/vector scaling test. The DIV
   path in the pinned source is one 64-bit iterative divider with one
   subtract/compare step per cycle, `divUnroll=1`, no early-out, and per-element
-  writeback backpressure. This improves the architectural explanation but does
-  not bind this source snapshot to the accepted AGFI or certify completion
-  boundaries. See [`measurement and divider source audit`](hardware_review/characterization/measurement-and-divide-source-audit-20261207.md).
+  writeback backpressure. In the same tree, the scalar Rocket tile sets
+  `divEarlyOut=true`, unlike the Saturn vector divider. This is a concrete
+  hypothesis for the small/full-width DIV/REM timing difference, pending exact
+  AGFI source binding and per-kernel timing certification. See [`measurement
+  and divider source audit`](hardware_review/characterization/measurement-and-divide-source-audit-20261207.md).
 - `int_stmt.md` now records this divider path and the explicit caveats. No
   coefficient was changed; the two-boot N12 performance evidence remains
   exploratory. Next work: prove/bind completion semantics and per-kernel scale
