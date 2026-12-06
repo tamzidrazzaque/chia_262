@@ -476,6 +476,8 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-328bd805f400015874d70df9",  # original portable s000 Linux panic
             "saturn-generic-c-abd1901bcbce33e380de25b0",  # original portable s112 Linux panic
             "saturn-generic-c-55bb08e39f19c3913e4026bc",  # original portable s122 correctness failure
+            "saturn-generic-c-36f42ec01f3d221a532cf5c5",  # completed DIV/REM element4 N12 worker2 sample002
+            "saturn-generic-c-bc15e6850c96acd76480ccf6",  # s122 worker1 sample003 pre-workload panic
             "saturn-generic-c-4106e61a876b4a8b21dba40c",  # completed s2102 request0 pilot, consumed
             "saturn-generic-c-1a8e9dfdc796caba512ccdfe",  # completed reverse-order s2102 repeat
             "saturn-generic-c-cf3ebfc39727e1b7ccfa30a5",  # completed earlier s2102 request0 sample

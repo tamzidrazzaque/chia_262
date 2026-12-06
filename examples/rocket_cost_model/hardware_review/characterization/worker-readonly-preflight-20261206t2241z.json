@@ -1,0 +1,53 @@
+{
+  "schema": "saturn-dual-worker-readonly-preflight-summary-v1",
+  "checked_at_utc": "2026-12-06T22:41:45Z",
+  "read_only": true,
+  "reservation_held_after_check": false,
+  "source_status_allowlist_sha256": "0cb03ef7d750a94212ea9a3d14978f6e149184fac5f00894a0a5e2546247856a",
+  "retained_stage_ids_added_for_source_status_only": [
+    "saturn-generic-c-36f42ec01f3d221a532cf5c5",
+    "saturn-generic-c-bc15e6850c96acd76480ccf6"
+  ],
+  "platform_lock_method": {
+    "original_locks_modified": false,
+    "accepted_artifacts_modified": false,
+    "note": "The common shared br-base-bin path no longer matched its accepted SHA-256. Fresh temporary lock copies changed only the paths for br-base.img, br-base-bin, linux_config, and busybox_config to an existing copy under the worker2 pinned tree. All four contents matched the original accepted digests; all other lock fields remained unchanged.",
+    "worker1_original_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+    "worker1_temporary_lock_sha256": "b99e8ed1375760e1b6cd14bb33c78853b12b65396dd2aadbcab1cca229687c19",
+    "worker2_original_lock_sha256": "cf02c794741cae1d77cfcecc3b5724f4f040023de248e31309591292b0361ad0",
+    "worker2_temporary_lock_sha256": "314406cae7d57da835497e335af68d52e6d034ddd12f862d1208f19baca13193",
+    "accepted_base_artifact_sha256": {
+      "br-base.img": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c",
+      "br-base-bin": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+      "linux_config": "b2e153cf4583fd4eb6e664f45c7ecd12433d47feddfbc2d2ca0d3b96295f6984",
+      "busybox_config": "15afc5209bb9dea3cac235f3cde53ed6feff5bee635ff6903421547dd6ac6471"
+    },
+    "mismatching_shared_br_base_bin_sha256": "83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66"
+  },
+  "accepted_platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "sdk": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+    "shell": "0x10212415"
+  },
+  "workers": {
+    "worker1": {
+      "instance_id": "i-06397d31ea48ce801",
+      "idle": true,
+      "free_bytes": 31053365248,
+      "platform_sha256": "b99e8ed1375760e1b6cd14bb33c78853b12b65396dd2aadbcab1cca229687c19",
+      "manager_receipt_sha256": "27695921f4f23741e0bfbcd7776d156abeee418edfe038200ba88a26668ac66d"
+    },
+    "worker2": {
+      "instance_id": "i-004583aa06559da95",
+      "idle": true,
+      "free_bytes": 4148637696,
+      "platform_sha256": "314406cae7d57da835497e335af68d52e6d034ddd12f862d1208f19baca13193",
+      "manager_receipt_sha256": "81d274d083d62170565475cd0be40fa314d15408270efee0344649d2efd05bc3"
+    }
+  },
+  "task_or_image_changes": false,
+  "stage_admission": false,
+  "expires_after_seconds": 300,
+  "private_receipts_directory": "/scratch/trazzaque/Corey/worker-preflight-refresh-20261206/"
+}

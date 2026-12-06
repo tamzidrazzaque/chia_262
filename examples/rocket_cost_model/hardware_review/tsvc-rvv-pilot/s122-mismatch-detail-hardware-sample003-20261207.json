@@ -1,0 +1,128 @@
+{
+  "schema": "saturn-original-portable-s122-mismatch-detail-hardware-v1",
+  "workload_id": "tsvc-original-s122-mismatch-detail-v1",
+  "status": "pre-workload-kernel-panic-no-benchmark-result",
+  "interpretation": "The guest panicked in Linux init before the diagnostic runner or any benchmark role launched. This is evidence about platform instruction execution, not an s122 correctness result, target-cycle result, or cost-model comparison.",
+  "provenance": {
+    "worker": "worker1",
+    "sample": 3,
+    "stage_name": "saturn-generic-c-bc15e6850c96acd76480ccf6",
+    "workload_image_id": "bc15e6850c96acd76480ccf6f7fadefaec8cb82c823a2e08948cdc926fe23807",
+    "stage_plan_sha256": "94ba360ff01fb38a076244d1294fec14700f14ccbcb17296bdf7f0fc85464fd6",
+    "manifest_sha256": "9dd8dcb82738713ba849957658c9afd204fcddf17955f16c3576992b8ade7120",
+    "private_bundle_tar_sha256": "9f959790e5fdb371ff6faad54521c993b2f5293ff1054a08d4ee0668660cc768",
+    "private_bundle_tar_path": "/scratch/trazzaque/Corey/tsvc-s122-mismatch-detail-bundle-v1.tar.gz",
+    "role_elf_sha256": {
+      "scalar": "d964c8205fc02de938cb1a8fdec73caae78cc96b0ef60d180f587bdedd41d3b4",
+      "stock_rocket_tune": "32528231e6808b53e872176a6c275486ee85c4343b23b031289a5f67631df3b1",
+      "saturn_tune": "ec1f8a87f37f7b4f6b1c056fe31a7ae171febb5b5da62c4c1dbe9236fa392505"
+    },
+    "accepted_platform": {
+      "platform_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+      "agfi": "agfi-012e92467d7d2149a",
+      "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+      "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+      "rootfs_sha256": "3159f67ab928af2442c3052832caa57abcdf26c7d6e9e51d5e97e89eebc4e34a",
+      "accepted_base_rootfs_sha256_before_and_after_build": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c"
+    }
+  },
+  "execution": {
+    "image_build": "Only the exact workload image target was built from the accepted base rootfs; the verified FireMarshal graph had no task dependencies and did not target the accepted base. No compiler, driver, trigger, or FPGA image was rebuilt.",
+    "infrasetup_returncode": 0,
+    "runworkload_manager_returncode": 0,
+    "guest_result_file": "missing",
+    "guest_init_dispatch_marker_seen": false,
+    "runner_main_or_role_markers_seen": false,
+    "firemarshal_result_sync": "rsync returned 23 because the guest result file was absent",
+    "firesim_reported_shutdown": "simulation exited successfully after the exact failed FireSim process was terminated by the reviewed panic handler; this is not guest or workload success",
+    "reported_simulator_cycles_until_stop": 7804550147,
+    "cycle_use": "diagnostic simulator-cycle count only; not workload rdcycle and not performance evidence",
+    "failure_evidence": {
+      "worker_uart_sha256": "962f006137152e740bafe1a9396018b5c03e66beef1f1c8fe18595683405ead6",
+      "failure_record_sha256": "cd497f75a08bd8227bff94fb3e5c62867ed7614c7d8068eb883f45ba4c275c9a",
+      "manager_run_log_sha256": "0e7aca6b75a1cde8b758dc142fc2854f16c4cf9884887037afaf03b03e59db1f",
+      "postflight_sha256": "305ef1c0915b9d712964e0b1dda1191c3fa9a4389ec062e6731dd69d6ffe5bc4",
+      "evidence_archive_sha256": "4d69710d7709816dbe279bdf1a693f960c2f2b59bbd11bc0713bc1632c1358c7",
+      "private_evidence_archive": "/scratch/trazzaque/Corey/tsvc-s122-mismatch-detail-hardware-sample003-20261207/evidence.tar.gz"
+    },
+    "postflight": {
+      "worker_idle": true,
+      "accepted_agfi_and_driver_match": true,
+      "free_bytes": 31053438976
+    }
+  },
+  "panic": {
+    "uptime_seconds": 1.157293,
+    "task": "find",
+    "pid": 81,
+    "kernel": "6.6.0-00004-g67bc4513761f",
+    "exception": "illegal instruction",
+    "scause": 2,
+    "sepc": "0xffffffff80060004",
+    "symbol": "do_raw_spin_unlock+0x88/0x11e",
+    "ra": "kernfs_dop_revalidate+0x38/0x108",
+    "stval_reported_as_badaddr": "0x00000000000f0007",
+    "sstatus": "0x0000000200000120",
+    "vs_state": "Off",
+    "call_trace": [
+      "do_raw_spin_unlock+0x88/0x11e",
+      "lookup_fast+0x6e/0xd4",
+      "walk_component+0x1a/0x158",
+      "link_path_walk.part.0.constprop.0+0x19e/0x292",
+      "path_lookupat+0x34/0x168",
+      "filename_lookup+0x8a/0x140",
+      "vfs_statx+0x8a/0x164",
+      "vfs_fstatat+0x5a/0xf0",
+      "__do_sys_newfstatat+0x42/0x74",
+      "__riscv_sys_newfstatat+0x16/0x1e"
+    ],
+    "static_code_binding": {
+      "debug_elf_sha256": "101183a5d06b1768b81aa9cd288b45f120c02e5d5d0ac98893b98fff1ea49fbf",
+      "debug_elf_build_id": "25ed3bed30b4a98022286f161bca7e129cbb765c",
+      "binding_reference": "hardware_review/characterization/vls-v2-boot-panic-20261202.json",
+      "branch_pc": "0xffffffff8005ffa8",
+      "branch_instruction": "bnez a4,+0x5a",
+      "branch_target": "0xffffffff80060002",
+        "captured_a4": "0x0000000000000000",
+        "captured_a4_uart_location": "1.157403s register dump",
+        "branch_predicate_from_captured_a4": "not taken because the register is zero",
+        "not_taken_fallthrough": "0xffffffff8005ffaa",
+      "instruction_at_target": "sh zero,2(a5), 32-bit instruction",
+      "reported_epc": "0xffffffff80060004",
+      "epc_offset_from_target": 2,
+      "bytes_at_epc_and_next_instruction": "07 00 0f 00",
+      "combined_word_if_decoded_at_epc": "0x000f0007",
+      "decode": "vle8.v v0,(t5)",
+        "assessment": "The trap EPC is the second 16-bit parcel of a 32-bit store at the static bnez target. The saved a4 is zero, so if register capture and normal branch execution are trustworthy, this branch should be not taken to 0xffffffff8005ffaa; the trap PC instead lies at target+2. Starting decode at EPC combines the store's upper halfword (0x0007) with the next instruction's lower halfword (0x000f), yielding a vector byte load. VS=Off explains why that decode traps. This makes an unexpected PC/control-flow or saved-state anomaly more likely, but does not identify which one."
+    },
+      "pinned_rocket_source_audit": {
+        "rocket_chip_sha": "55bcad0f59436de98ea510334121de8546b9e9d7",
+        "worktree_status": "clean",
+        "frontend_source": "generators/rocket-chip/src/main/scala/rocket/Frontend.scala",
+        "frontend_facts": [
+          "alignPC masks only coreInstBytes-1; with compressed instructions the fetch PC is 2-byte aligned.",
+          "Frontend predecodes compressed branches and can use BTB/BHT prediction to select predicted_npc.",
+          "The static target at 0xffffffff80060002 is therefore a legal IALIGN=16 address and starts the 32-bit sh instruction."
+        ],
+        "rocketcore_source": "generators/rocket-chip/src/main/scala/rocket/RocketCore.scala",
+        "rocketcore_facts": [
+          "mem_npc is masked with -2, preserving 2-byte alignment when C is enabled.",
+          "take_pc_mem detects branch/target misprediction and drives ibuf.io.kill.",
+          "On a resolved misprediction, io.imem.req.bits.pc is driven from mem_npc."
+        ],
+        "assessment": "The RTL contains explicit misprediction flush and redirect handling, so static code confirms the branch target is legal but does not explain why this trap reached target+2 with a false branch predicate. The available panic record cannot distinguish a failed prediction recovery/fetch path from corrupted exception PC/register state. A runtime trace of committed PC plus fetch/redirect PC and kill/flush state is needed to localize it."
+      },
+    "interpretation": {
+            "strongly_supported": "A runtime instruction-boundary/PC anomaly occurred: sepc is two bytes into a statically verified 32-bit kernel instruction, the reported illegal word is formed from adjacent instruction halfwords, and captured a4=0 makes the corresponding static bnez target unexpected under normal execution.",
+            "plausible_class": "branch prediction/redirect recovery, instruction fetch/length metadata, PC-state, or exception-state error; the captured false branch predicate narrows the anomaly toward an unexpected control transfer or corrupted saved state, but does not select among them",
+      "not_established": [
+        "The dynamic predecessor/branch history at the fault",
+        "Whether the wrong address was fetched/executed or only sepc/stval reporting was corrupted",
+        "The specific RTL block or signal responsible",
+        "A causal connection to the s122 kernel or compiler output"
+      ],
+      "trace_limit": "The accepted TraceRV smoke did not recover the expected PC subsequence and does not expose fetch/redirect history; no runtime instruction-fetch trace exists for this panic."
+    }
+  },
+  "next_step": "Keep this as an independent platform failure. Do not treat the external-stop FireSim PASS or manager returncode 0 as workload success. Any follow-up must first improve or replace the failed runtime-PC observability path; meanwhile continue independent compiler and CHIA work."
+}

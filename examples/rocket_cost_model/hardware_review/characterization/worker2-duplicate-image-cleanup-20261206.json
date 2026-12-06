@@ -1,0 +1,59 @@
+{
+  "schema": "saturn-worker-duplicate-guest-image-cleanup-v1",
+  "checked_at_utc": "2026-12-06T23:05:00Z",
+  "worker": "worker2",
+  "authorization_scope": "Remove only exact inactive worker-side guest image copies after verifying byte-identical manager-side copies.",
+  "preflight": {
+    "read_only": true,
+    "idle": true,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7d29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "sdk": "80b34d3c25aff03353c0b4f2d304bb6067a5011d",
+    "free_bytes_before_cleanup": 4148510720,
+    "receipt_sha256": "72081b4de524fffa9bb46284f5a695c388afe247909474378716acd6d7809348"
+  },
+  "images": [
+    {
+      "workload_id": "saturn-spec-021dde832bb071ed9f7a41f4",
+      "worker_path_relative": "sim_slot_0/saturn-spec-021dde832bb071ed9f7a41f40-saturn-spec-021dde832bb071ed9f7a41f4.img",
+      "manager_backup_relative": "FireMarshal images/firechip/<workload-id>/<image-id>.img",
+      "sha256_worker_and_manager": "b5fd90f5777e83ab1cf5a9e338d9bf0edd8f2718225adc26c6d8af73d580801a",
+      "logical_bytes": 2147483648,
+      "allocated_worker_bytes": 2147487744
+    },
+    {
+      "workload_id": "saturn-spec-04a6916ffc70e6af68356647",
+      "worker_path_relative": "sim_slot_0/saturn-spec-04a6916ffc70e6af683566470-saturn-spec-04a6916ffc70e6af68356647.img",
+      "manager_backup_relative": "FireMarshal images/firechip/<workload-id>/<image-id>.img",
+      "sha256_worker_and_manager": "ff77efd2fa9ad86387854001c8636f943cd20b2d9f4dbe775c03478a163c3969",
+      "logical_bytes": 2147483648,
+      "allocated_worker_bytes": 2147487744
+    },
+    {
+      "workload_id": "saturn-spec-06a150e91b7fd632a671df32",
+      "worker_path_relative": "sim_slot_0/saturn-spec-06a150e91b7fd632a671df320-saturn-spec-06a150e91b7fd632a671df32.img",
+      "manager_backup_relative": "FireMarshal images/firechip/<workload-id>/<image-id>.img",
+      "sha256_worker_and_manager": "21772349b1580c30b89a8c8a2acfbd84a7746ee0981125f7e41b9b7462cd7edb",
+      "logical_bytes": 2147483648,
+      "allocated_worker_bytes": 2147487744
+    }
+  ],
+  "verification": {
+    "manager_copy_sha256s_match_worker": true,
+    "manager_firemarshal_images_preserved": true,
+    "worker_fire_sim_f2_process_present": false,
+    "worker_firesim_screen_present": false,
+    "sudo_fuser_and_lsof_found_open_image_handles": false,
+    "cleanup_method": "Exact-path Python unlink inside rocket-runtime.lock after rechecking each SHA-256 and worker-idle state.",
+    "result": "removed_exact_verified_duplicates"
+  },
+  "post_cleanup": {
+    "completed_at_utc": "2026-12-06T23:07:13Z",
+    "freed_bytes": 6442463232,
+    "worker_free_bytes": 10590908416,
+    "read_only_postflight_idle": true,
+    "postflight_receipt_sha256": "fac524289b41e6ea76d1162ee248efd80ed98738206dea880596bf0e21423ecd",
+    "all_three_manager_backups_rehashed_after_cleanup": true,
+    "manager_backup_hashes_match_manifest": true
+  }
+}

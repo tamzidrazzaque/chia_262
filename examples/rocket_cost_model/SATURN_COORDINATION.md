@@ -1,3 +1,123 @@
+# Checkpoint: worker2 duplicate-image recovery and divider architecture audit (2026-12-06 23:08 UTC)
+
+- Recovered worker2 capacity without touching active research or accepted
+  platform files. Under its existing runtime lock, removed exactly three
+  inactive `saturn-spec-*` guest-image copies after confirming each image's
+  SHA-256 matched a retained manager-side FireMarshal copy. No image descriptor,
+  benchmark result, raw evidence, source tree, compiler, or accepted artifact
+  was deleted. The exact workload IDs, digests, sizes, verification, and
+  postflight are recorded in
+  [`worker2 duplicate image cleanup`](hardware_review/characterization/worker2-duplicate-image-cleanup-20261206.json).
+  Worker2 free space rose from 4.15 GB to 10.59 GB (6.44 GB recovered).
+- Fresh read-only admission passed both workers at 23:08 UTC. Worker1 has
+  31.05 GB free; worker2 has 10.59 GB free. Both report the accepted AGFI,
+  driver, SDK, shell, correct instance, and idle status. New receipts are
+  manager-side under `/tmp/saturn-dual-worker-preflight-20261207/`; their
+  SHA-256 digests are worker1 `f7f6647551533fa270c14893274d2ea7e36e18c70a991bec6cc1a4b9b3dee709`
+  and worker2 `9547ff7d4cc1bdf61cc379a48cc6398d9f9babe9baed9ba785d1388663a666ca`.
+  No hardware workload was staged or dispatched.
+- Audited the pinned divider implementation and saved
+  [`DIV/REM RTL architecture audit`](hardware_review/characterization/divrem-rtl-architecture-audit-20261206.md).
+  Source establishes scalar Rocket's operand-sensitive divider early-out,
+  while Saturn vector DIV/REM is elementwise through one iterative 64-bit
+  `MulDiv` configured without early-out; vector requests set `DW_64`, and the
+  element index advances by one. This predicts a larger relative vector cost
+  for narrow quotient classes and 32-bit vector operations. It does not prove
+  the accepted bitstream was elaborated from the reviewed RTL, certify cycle
+  boundaries, or justify a global element-cost coefficient. The audit defines
+  falsifiable width/sign/operand-class/dependency/trip-count experiments.
+- Added immutable CHIA mechanism-registry snapshot v11, recording divider
+  early-out asymmetry as an evidence-linked refinement of the existing DIV/REM
+  mechanism. It references the architecture audit, two-boot N12 target feedback,
+  and local quotient-class screen; it makes no coefficient recommendation.
+  Snapshot SHA-256 is `2803892c7cfbc9abe9ff78a927baa028354e5133d905e878f79ac58b6acfefaa`;
+  v10 is unchanged. CHIA has not received a new proposal because its
+  authenticated service still returns 401.
+- The s122 sample003 pre-workload panic report and its exact source-status
+  admission changes remain uncommitted. The diagnostic guest panicked in Linux
+  init before the runner; no s122 benchmark ran. Do not reuse that consumed
+  stage. The false `bnez a4` predicate versus saved `sepc` at target+2 sharpens
+  the control-flow anomaly, but still does not locate the failing block.
+- Current working changes include the source-status exact-ID retention for the
+  completed DIV/REM and s122 stages, matching tests, the sample003 panic report,
+  this checkpoint, the divider audit, the worker cleanup record, and the
+  earlier read-only preflight record. Local validation and commit/push remain
+  pending. CHIA's most recent proposal attempt still failed HTTP 401 before a
+  proposal was generated; this is not a CHIA iteration.
+- Next: validate the exact-ID source-status tests and JSON/SHA references;
+  commit and push the coherent diagnostic/storage milestone. Then continue
+  local GCC consumer analysis across divider, width/LMUL, and FP/reduction
+  paths; prepare a CHIA evidence snapshot when its authenticated runtime is
+  available. Do not spend worker2's remaining capacity on a large image sync;
+  choose a bounded, correctness-ready batch sized for the actual available
+  space and keep platform-panic work independent.
+
+# Checkpoint: s122 panic evidence and dual-worker read-only admission (2026-12-06 22:42 UTC)
+
+- Recovered the interrupted s122 diagnostic state. The exact worker1 sample003
+  guest reached Linux init and panicked in `find` at 1.157293 s, before the
+  generic runner or any s122 role launched. This is a platform boot failure,
+  not an s122 correctness result or target-cycle measurement. FireSim's PASS
+  after the reviewed failed-driver stop and the manager return code 0 are not
+  guest success. The full private artifact archive and hashes are recorded in
+  [`s122 mismatch-detail sample003`](hardware_review/tsvc-rvv-pilot/s122-mismatch-detail-hardware-sample003-20261207.json).
+- New evidence sharpens the PC anomaly: UART saved `a4=0`; the exact bound
+  kernel instruction at `do_raw_spin_unlock+0x2c` is compressed
+  `bnez a4,+0x5a` at `0xffffffff8005ffa8`. Its predicate should be false, but
+  the reported `sepc=0xffffffff80060004` is two bytes into the 32-bit `sh`
+  at the branch's static target `0xffffffff80060002`. Decoding at `sepc`
+  combines halfwords `0x0007` and `0x000f` into `vle8.v`; VS=Off explains the
+  illegal-instruction trap. The accepted pinned Rocket source has explicit
+  branch-misprediction kill/redirect logic and permits 2-byte PC alignment
+  with C enabled. Evidence therefore points to an unexpected PC/control-flow
+  or saved-state anomaly, but does not identify the faulty RTL block. Fetch,
+  redirect, instruction-length, and exception-state traces are still missing.
+  Keep this separate from the old s122 target oracle failure.
+- All raw UART, guest failure record, task/image receipts, and postflight were
+  copied to the verified private archive
+  `/scratch/trazzaque/Corey/tsvc-s122-mismatch-detail-hardware-sample003-20261207/evidence.tar.gz`
+  (SHA-256 `4d69710d7709816dbe279bdf1a693f960c2f2b59bbd11bc0713bc1632c1358c7`).
+  The worker1 postflight passed idle with the accepted AGFI/driver; no workload
+  role ran. Do not retry this stage or spend more time on this single guest
+  failure without a distinct diagnostic that observes runtime fetch/redirect.
+- Reconciled strict source-status entries for exactly two consumed stage IDs:
+  completed DIV/REM element4 N12 worker2 sample002
+  (`saturn-generic-c-36f42ec01f3d221a532cf5c5`) and the new s122 panic sample
+  (`saturn-generic-c-bc15e6850c96acd76480ccf6`). Their descriptor/README
+  digests are tied to the archived receipts. The updated tests admit only
+  these exact descriptor and README paths; neighboring IDs or extra files
+  remain rejected. This is source-audit retention only, not stage or retry
+  authorization.
+- Fresh formal read-only preflight passed both workers at 22:41:45 UTC using
+  temporary platform-lock copies that changed only the paths for the four
+  accepted base Linux artifacts. The originally referenced shared `br-base-bin`
+  had drifted to SHA-256 `83f55a08…f0f4e66`; an existing copy under the worker2
+  pinned tree matched the accepted bootbinary SHA-256 `dbdf30ca…9673eb8`, and
+  its rootfs/Linux/BusyBox files also matched their locked digests. No original
+  lock, accepted artifact, worker configuration, image, or task was modified.
+  Sanitized receipts are in
+  [`dual-worker read-only preflight`](hardware_review/characterization/worker-readonly-preflight-20261206t2241z.json);
+  exact temporary locks and manager receipts remain private under
+  `/scratch/trazzaque/Corey/worker-preflight-refresh-20261206/`.
+- Live preflight found both workers idle and the accepted AGFI, driver, shell,
+  and SDK intact. Worker1 has 31.05 GB free. Worker2 has only 4.15 GB free and
+  must remain idle until safe space is recovered. The receipts expire after
+  300 seconds; they admit no task by themselves. No new workload was staged or
+  dispatched in this checkpoint.
+- Storage is not currently critical on home (about 18 GiB free), but scratch
+  has only about 6.3 GiB free and worker2 remains near full. Do not create more
+  large copies or remove unverified artifacts. CHIA's last runtime attempt
+  still fails with HTTP 401 before proposal generation. Independent agent
+  execution remains unavailable because the configured
+  `codex-code-mode-host` executable is missing; prior reviewers completed
+  without running shell commands. Do not repeatedly retry that mechanism.
+- Immediate work: keep the panic receipt and source audit intact; investigate
+  the saved false-branch/PC+2 discrepancy only through a concrete fetch/redirect
+  observability path. Meanwhile continue compiler-local analysis and CHIA
+  evidence preparation. Revisit worker2 storage and CHIA runtime when a safe,
+  specific path is available; do not treat either as completion of the broader
+  optimization goal.
+
 # Checkpoint: divider long-trip local sensitivity (2026-12-07)
 
 - Screened the ordinary-C u32/u64 DIV/REM probe under the exact saved

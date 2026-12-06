@@ -240,6 +240,14 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # panicked in S10mdev before workload launch. Retain this exact descriptor
     # for source-status checks only; it is consumed and cannot be retried.
     "saturn-generic-c-332087bc2647b9585a30125f",
+    # Completed DIV/REM element4 N=12 worker2 sample002. The two-boot report
+    # and private receipt bind its exact descriptor/rootfs; retain only these
+    # source files for strict preflight, never as stage reuse or retry access.
+    "saturn-generic-c-36f42ec01f3d221a532cf5c5",
+    # Original portable s122 sample003 panicked in Linux init before runner
+    # entry. Retain only this exact descriptor/README for source checks, never
+    # for stage reuse or retry; its hash-bound failure receipt is preserved.
+    "saturn-generic-c-bc15e6850c96acd76480ccf6",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
