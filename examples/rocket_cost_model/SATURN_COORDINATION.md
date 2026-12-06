@@ -7576,16 +7576,6 @@ guard or substitute artifacts.
   attributed to a changed vector cost consumer.
 - The s112 trace audit is now bound in
   `hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json`.
-  For its live 7-element VLEN256 tail, the stock-tune trace estimates 3 scalar
-  epilogue iterations (epilogue cost 12; vector body 7; scalar iteration 4;
-  threshold 4), while Saturn-tune estimates 7 (cost 28; same body/scalar
-  costs; threshold 8). This aligns with the tune-specific vector-width
-  estimates (VLEN128-style four-lane versus VLEN256 eight-lane tail), not a
-  demonstrated inaccuracy in the memory or arithmetic unit costs. Both
-  candidates vectorize the 31,999-element reverse recurrence, both assembly
-  functions use runtime `vlenb`-based address/loop logic, and no hardware
-  correctness or timing result exists. Do not equate the modeled tail count
-  with a fixed dynamic instruction count or tune VLEN cost from this one case.
 - The full assembly screen is still compile-time-only. s112's actual tail is
   live, unlike s1112's divisible-by-8 extent; s122 remains excluded from timing
   because its Saturn standalone full-array oracle failed. The exact raw dumps
@@ -7593,14 +7583,20 @@ guard or substitute artifacts.
   bounded interpretations are tracked here.
 - The s112 detail is additionally captured in
   `hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json`
-  (SHA-256 `57a8a4df7619f60038735228d6181ffdf5f46abc28aebb4f39e58c3b9f266e91`).
-  The trace shows equal vector-body cost 7 and scalar-iteration cost 4, but
-  the modeled tail differs (3 versus 7 scalar iterations), producing epilogue
-  cost 12/28 and thresholds 4/8. This is consistent with tune-specific
-  four/eight-lane width estimates, but the exact target hook supplying that
-  estimate has not yet been traced; both emitted functions use runtime
-  `vlenb`-based control. Treat this as target-width/tail-model evidence, not a
-  demonstrated bad per-operation coefficient or a runtime instruction count.
+  (SHA-256 `2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8`).
+  For the live 7-element VLEN256 tail, the stock-tune trace estimates 3 scalar epilogue iterations
+  (epilogue cost 12; vector body 7; scalar iteration 4; threshold 4), while
+  Saturn-tune estimates 7 (cost 28; same body/scalar costs; threshold 8).
+  The target hook is now identified in the source audit: under the exact
+  Saturn tune, scalable RVV and `TARGET_MIN_VLEN=128`,
+  `riscv_vectorize_estimated_poly_value_for_cost` changes the likely width
+  estimate from the generic polynomial's minimum coefficient to the sum of
+  both coefficients. For the `[4,4]` e32,m1 VF, that is 4 versus 8 lanes and
+  explains the estimated 3 versus 7 scalar tail. This is intentional
+  fixed-target profitability accounting, not a per-operation cost change.
+  Both emitted functions still use runtime `vlenb`-based logic; the modelled
+  tail is not a fixed runtime instruction count, and the prior task panicked
+  before workload entry, so there is no target correctness or timing result.
 - An assembly audit of s114 found unchanged RVV mnemonic count/config and
   equal vectorizer cost trace across tunes (main mode threshold 3). Its total
   function-body delta is in scalar/control instruction placement and

@@ -53,7 +53,7 @@
       "calculated_minimum_iterations": 8,
       "runtime_profitability_threshold": 8
     },
-    "interpretation": "The fourfold epilogue charge tracks the trace\u2019s 3 versus 7 estimated scalar tail iterations, while body/scalar costs match. This is consistent with tune-specific width/VF estimates (4 versus 8 lanes for e32,m1), but the trace alone does not prove precisely which target hook supplied that estimate. Both builds retain scalable semantics and emit vlenb-based runtime loop/address logic; modeled tail iterations must not be equated to a fixed runtime instruction count."
+    "interpretation": "The fourfold epilogue charge tracks the trace's 3 versus 7 estimated scalar tail iterations, while body/scalar costs match. The source path is identified: riscv_vectorize_estimated_poly_value_for_cost in gcc/config/riscv/riscv.cc uses coeffs[0] + coeffs[1] for likely scalable-width estimates only under the exact Saturn tune, scalable RVV, and TARGET_MIN_VLEN=128; the generic likely estimate in riscv-v.cc returns coeffs[0]. For this loop's polynomial VF [4,4], that is 8 versus 4 lanes, giving 31999 mod 8 = 7 versus 31999 mod 4 = 3. This is an intentional pinned-target width assumption in profitability accounting, not a per-operation cost change. Both builds retain scalable ISA semantics and emit vlenb-based runtime loop/address logic; modeled tail iterations must not be equated to a fixed runtime instruction count."
   },
   "other_candidate_modes": [
     {
@@ -79,9 +79,19 @@
     "codegen_difference": "Instruction-sequence difference is in vector/tail lowering, but its dynamic impact and target correctness are unknown.",
     "hardware_status": "A prior task panicked before workload entry; no valid target s112 correctness or timing."
   },
+  "source_audit": {
+    "base_gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_hook": "gcc/config/riscv/riscv.cc:riscv_vectorize_estimated_poly_value_for_cost, lines 11857-11864",
+    "saturn_riscv_cc_sha256": "af5c3a1a9a6235587f428b3a8d03c4e6cdcbd1bad2db4af7b0816f6153a0a265",
+    "generic_hook": "gcc/config/riscv/riscv-v.cc:estimated_poly_value; scalable POLY_VALUE_LIKELY returns val.coeffs[0]",
+    "generic_riscv_v_cc_sha256": "882957726b1c193739fc7a96eb5482ae9ee290b53df2448b7748870d96398c96",
+    "conditions": "Saturn tune, TARGET_VECTOR, scalable -mrvv-vector-bits, and TARGET_MIN_VLEN == 128",
+    "polynomial_example": "The loop VF is [4,4] for e32,m1. Generic likely estimate is 4; Saturn likely cost estimate is 4+4=8. For N=31999 these yield scalar tails 3 and 7 respectively.",
+    "scope": "This hook changes vectorizer costing estimates; it does not change the scalable RVV ISA or force runtime VL. It explains the trace arithmetic, not hardware correctness/performance."
+  },
   "limitations_and_next_steps": [
     "Do not change coefficients from this case alone; modeled tail cost may reflect target width rather than inaccurate per-operation costs.",
-    "Confirm the exact GCC target-width/VF source path behind the 3-versus-7 tail estimate before making a causal target-hook claim.",
+    "Check other tail-sensitive kernels to determine whether this width estimate predicts useful compiler choices; do not adjust it based on s112 alone.",
     "Keep s112 out of performance claims until a correct run and fresh formal worker admission are available.",
     "Compare other loops under matched ISA and scalable semantics, distinguishing stock tune from the Saturn VLEN256 tune."
   ]
