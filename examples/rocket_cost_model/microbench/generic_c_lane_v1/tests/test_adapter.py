@@ -563,6 +563,32 @@ class GenericCLaneTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source pin/status changed"):
                 validate_source_status("?? " + path + "\n", "sims/firesim")
 
+    def test_n24_scale_gate_failure_descriptor_is_retained_only(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+        from examples.rocket_cost_model.saturn_spec.source_status import retained_generic_workload_ids
+        name = "saturn-generic-c-2894bff0fda822e803ffb330"
+        self.assertIn(name, retained_generic_workload_ids())
+        validate_source_status(
+            "?? deploy/workloads/" + name + ".json\n"
+            "?? deploy/workloads/" + name + "/README\n", "sims/firesim")
+        for path in ("deploy/workloads/saturn-generic-c-2894bff0fda822e803ffb331.json",
+                     "deploy/workloads/" + name + "/unexpected.py"):
+            with self.assertRaisesRegex(ValueError, "source pin/status changed"):
+                validate_source_status("?? " + path + "\n", "sims/firesim")
+
+    def test_n24_reversed_sample_descriptor_is_retained_only(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+        from examples.rocket_cost_model.saturn_spec.source_status import retained_generic_workload_ids
+        name = "saturn-generic-c-5721604f4b4c86fe9645c0de"
+        self.assertIn(name, retained_generic_workload_ids())
+        validate_source_status(
+            "?? deploy/workloads/" + name + ".json\n"
+            "?? deploy/workloads/" + name + "/README\n", "sims/firesim")
+        for path in ("deploy/workloads/saturn-generic-c-5721604f4b4c86fe9645c0df.json",
+                     "deploy/workloads/" + name + "/unexpected.py"):
+            with self.assertRaisesRegex(ValueError, "source pin/status changed"):
+                validate_source_status("?? " + path + "\n", "sims/firesim")
+
     def test_staged_only_s000_descriptor_is_exact_retention_only(self):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
         from examples.rocket_cost_model.saturn_spec.source_status import retained_generic_workload_ids
@@ -935,6 +961,30 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fixed balanced role order"):
             adapter._runner({"workload_id": manifest["workload_id"], "sample": 2,
                              "nonce": "test"})
+
+    def test_n24_uart_role_markers_follow_sample_balancing_order(self):
+        manifest = adapter.fixed_manifest("direct-strided-request-n24-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 1,
+                    "nonce": "sample-one", "progress_interval_seconds": 0}
+        lines = ["SATURN_GENERIC_C_BEGIN|workload=direct-strided-request-n24-v1|"
+                 "sample=1|nonce=sample-one",
+                 "SATURN_GENERIC_C_PROBE_PASS|sha=" + "0" * 64]
+        for name in manifest["measurement"]["role_order_by_sample"]["1"]:
+            variant = manifest["variants"][name]
+            lines.extend((f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}",
+                          f"SATURN_ROLE_END|{name}|status=0"))
+        lines.append("SATURN_GENERIC_C_COLLECTION=0")
+        parsed = adapter.validate_guest_progress_markers("\n".join(lines), identity, manifest)
+        self.assertEqual(list(parsed["roles"]), ["scalar", "request2", "parent"])
+
+        wrong_order = [lines[0], lines[1]]
+        for name in manifest["measurement"]["role_order_by_sample"]["0"]:
+            variant = manifest["variants"][name]
+            wrong_order.extend((f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}",
+                                 f"SATURN_ROLE_END|{name}|status=0"))
+        wrong_order.append("SATURN_GENERIC_C_COLLECTION=0")
+        with self.assertRaisesRegex(ValueError, "role-entry marker/order"):
+            adapter.validate_guest_progress_markers("\n".join(wrong_order), identity, manifest)
 
     def test_n24_counter_gate_suppresses_rows_on_failure_and_accepts_complete_pass(self):
         manifest = adapter.fixed_manifest("direct-strided-request-n24-v1")

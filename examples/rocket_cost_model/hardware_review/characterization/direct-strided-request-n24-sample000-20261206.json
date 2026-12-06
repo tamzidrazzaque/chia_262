@@ -1,0 +1,381 @@
+{
+  "schema": "saturn-direct-strided-request-n24-sample-v1",
+  "sample_status": "correctness-passed-clean-shutdown-parent-scale-gate-failed",
+  "interpretation": "Exploratory measurement diagnostic only; no matched parent-versus-request2 speedup can be calculated because the parent role emitted no timing rows. Hardware rdcycle semantics and repeatability remain unverified.",
+  "identity": {
+    "workload_id": "direct-strided-request-n24-v1",
+    "sample": 0,
+    "image_id": "2894bff0fda822e803ffb330c9dd7433843eac12ea68d64ccbaf97dd7eca8db7",
+    "stage_name": "saturn-generic-c-2894bff0fda822e803ffb330",
+    "platform": "accepted Rocket+Saturn F2, worker2, VLEN=256, DLEN=128",
+    "manifest_sha256": "91014773c0d6b57bf199d6b8d8835166d06b145121aad3a6d9263edcf33c814a",
+    "plan_sha256": "e648574accb6638e0c84fd6c45e59d98d7ad4f6c6511520df7c332c5cb39bbbc",
+    "rootfs_sha256": "458960bb20a67cefcfff0e0ec164aac589f97e895720c4abb3b577808f74a1af",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "variant_elf_sha256": {
+      "parent": "453b787b4aa102049e28d2f89c1f77e65b0e77be37573067d13a2ac68e33915c",
+      "request2": "efa0cfed158b66307d9c4fd36ea18834f23cdb553e6aef8a64826f975cda79c2",
+      "scalar": "c305b3502bf1096302b7de908b91c231d867c9fd352173ed23936a7ce81b91db"
+    }
+  },
+  "protocol": {
+    "calls_per_timing_sample": 128,
+    "trials_per_kernel": 5,
+    "scale_calls": [
+      64,
+      128,
+      256
+    ],
+    "scale_gate_ranges": {
+      "ratio2": [
+        1.6,
+        2.4
+      ],
+      "ratio4": [
+        3.2,
+        4.8
+      ]
+    },
+    "boundary": "fence iorw,iorw around rdcycle; accumulated return consumed before ending read; correctness oracle after treatment; full-array oracle also run after each kernel",
+    "control_subtraction": "reported only as diagnostic; raw cycles primary"
+  },
+  "result": {
+    "correctness_all_roles": true,
+    "guest_clean_shutdown": true,
+    "target_cycles_whole_boot_context_only": 4212011267,
+    "cycle_semantics_verified": false,
+    "performance_claim_allowed": false,
+    "postflight_idle": true,
+    "roles": {
+      "parent": {
+        "full_array_correctness_passed": true,
+        "scale_gate_status": "correctness-only-counter-scale-failed",
+        "timing_rows_admitted": 0,
+        "scale_checks": [
+          {
+            "kernel": "stride64-one-n24",
+            "ratio2": 1.461417245284877,
+            "ratio4": 2.902102723198897,
+            "status": "fail"
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "ratio2": 1.975921795040021,
+            "ratio4": 3.981236058260071,
+            "status": "pass"
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "ratio2": 1.9893680445151034,
+            "ratio4": 3.945647853736089,
+            "status": "pass"
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "ratio2": 1.9507645108614973,
+            "ratio4": 3.8821317234895343,
+            "status": "pass"
+          }
+        ],
+        "kernels": {}
+      },
+      "request2": {
+        "full_array_correctness_passed": true,
+        "scale_gate_status": "correct-exploratory-cycles",
+        "timing_rows_admitted": 20,
+        "scale_checks": [
+          {
+            "kernel": "stride64-one-n24",
+            "ratio2": 1.9180988032442856,
+            "ratio4": 3.7854914638988144,
+            "status": "pass"
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "ratio2": 1.9155471319471542,
+            "ratio4": 3.819164947878923,
+            "status": "pass"
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "ratio2": 1.9737884683409974,
+            "ratio4": 3.8846126636009903,
+            "status": "pass"
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "ratio2": 1.9566339167767504,
+            "ratio4": 3.894753137384412,
+            "status": "pass"
+          }
+        ],
+        "kernels": {
+          "stride64-one-n24": {
+            "samples": 5,
+            "raw_cycles_per_call": {
+              "samples": [
+                262.101562,
+                260.351562,
+                260.351562,
+                260.328125,
+                260.351562
+              ],
+              "median": 260.351562,
+              "min": 260.328125,
+              "max": 262.101562
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "samples": [
+                250.367188,
+                249.921875,
+                248.703125,
+                249.890625,
+                248.703125
+              ],
+              "median": 249.890625,
+              "min": 248.703125,
+              "max": 250.367188
+            }
+          },
+          "stride512-one-n24": {
+            "samples": 5,
+            "raw_cycles_per_call": {
+              "samples": [
+                274.242188,
+                267.40625,
+                267.265625,
+                267.164062,
+                267.265625
+              ],
+              "median": 267.265625,
+              "min": 267.164062,
+              "max": 274.242188
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "samples": [
+                262.59375,
+                256.96875,
+                255.617188,
+                256.726562,
+                255.617188
+              ],
+              "median": 256.726562,
+              "min": 255.617188,
+              "max": 262.59375
+            }
+          },
+          "stride64-two-n24": {
+            "samples": 5,
+            "raw_cycles_per_call": {
+              "samples": [
+                429.421875,
+                428.914062,
+                428.335938,
+                428.414062,
+                428.335938
+              ],
+              "median": 428.414062,
+              "min": 428.335938,
+              "max": 429.421875
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "samples": [
+                417.804688,
+                418.476562,
+                416.71875,
+                418.007812,
+                416.71875
+              ],
+              "median": 417.804688,
+              "min": 416.71875,
+              "max": 418.476562
+            }
+          },
+          "stride512-two-n24": {
+            "samples": 5,
+            "raw_cycles_per_call": {
+              "samples": [
+                729.828125,
+                1142.960938,
+                737.679688,
+                737.25,
+                740.210938
+              ],
+              "median": 737.679688,
+              "min": 729.828125,
+              "max": 1142.960938
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "samples": [
+                718.210938,
+                1132.554688,
+                727.257812,
+                725.78125,
+                728.59375
+              ],
+              "median": 727.257812,
+              "min": 718.210938,
+              "max": 1132.554688
+            }
+          }
+        }
+      },
+      "scalar": {
+        "full_array_correctness_passed": true,
+        "scale_gate_status": "correct-exploratory-cycles",
+        "timing_rows_admitted": 20,
+        "scale_checks": [
+          {
+            "kernel": "stride64-one-n24",
+            "ratio2": 1.9253230121236269,
+            "ratio4": 3.8009562297228072,
+            "status": "pass"
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "ratio2": 1.9291303375810418,
+            "ratio4": 3.8273530069304718,
+            "status": "pass"
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "ratio2": 1.9137399022293105,
+            "ratio4": 3.803279825260895,
+            "status": "pass"
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "ratio2": 1.9355157912096974,
+            "ratio4": 3.871196503669498,
+            "status": "pass"
+          }
+        ],
+        "kernels": {
+          "stride64-one-n24": {
+            "samples": 5,
+            "raw_cycles_per_call": {
+              "samples": [
+                261.148438,
+                260.726562,
+                260.445312,
+                260.328125,
+                260.351562
+              ],
+              "median": 260.445312,
+              "min": 260.328125,
+              "max": 261.148438
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "samples": [
+                249.414062,
+                250.296875,
+                248.796875,
+                249.890625,
+                248.703125
+              ],
+              "median": 249.414062,
+              "min": 248.703125,
+              "max": 250.296875
+            }
+          },
+          "stride512-one-n24": {
+            "samples": 5,
+            "raw_cycles_per_call": {
+              "samples": [
+                272.585938,
+                268.453125,
+                267.265625,
+                267.164062,
+                267.265625
+              ],
+              "median": 267.265625,
+              "min": 267.164062,
+              "max": 272.585938
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "samples": [
+                260.9375,
+                258.015625,
+                255.617188,
+                256.726562,
+                255.617188
+              ],
+              "median": 256.726562,
+              "min": 255.617188,
+              "max": 260.9375
+            }
+          },
+          "stride64-two-n24": {
+            "samples": 5,
+            "raw_cycles_per_call": {
+              "samples": [
+                429.15625,
+                428.445312,
+                428.335938,
+                428.414062,
+                428.335938
+              ],
+              "median": 428.414062,
+              "min": 428.335938,
+              "max": 429.15625
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "samples": [
+                417.539062,
+                418.007812,
+                416.71875,
+                418.007812,
+                416.71875
+              ],
+              "median": 417.539062,
+              "min": 416.71875,
+              "max": 418.007812
+            }
+          },
+          "stride512-two-n24": {
+            "samples": 5,
+            "raw_cycles_per_call": {
+              "samples": [
+                745.632812,
+                735.335938,
+                735.851562,
+                737.539062,
+                737.546875
+              ],
+              "median": 737.539062,
+              "min": 735.335938,
+              "max": 745.632812
+            },
+            "adjusted_cycles_per_call_diagnostic": {
+              "samples": [
+                735.132812,
+                723.835938,
+                724.210938,
+                726.070312,
+                725.929688
+              ],
+              "median": 725.929688,
+              "min": 723.835938,
+              "max": 735.132812
+            }
+          }
+        }
+      }
+    }
+  },
+  "evidence": {
+    "private_archive_sha256": "1890f24ebc7a19e4b38b95e040540b5b160eb32eb5704422daddab0360573e24",
+    "execution_validation_sha256": "31343500aeff60f8eb22d9fd11f45320717b19a936a62094205053808577d9ef",
+    "uart_sha256": "68f68c12708632ff6416834196a2aa907691a27c77ab067ab3d0adf0a187ce21",
+    "private_local_archive": "/scratch/trazzaque/Corey/direct-strided-request-n24-worker2-sample000-20261206/evidence.tar.gz"
+  },
+  "failure_analysis": {
+    "parent_failed_case": "stride64-one-n24",
+    "parent_scale_ratio2": 1.461417245284877,
+    "parent_scale_ratio4": 2.902102723198897,
+    "parent_timing_rows_suppressed": true,
+    "candidate_outlier": "request2 stride512-two-n24 has a high raw-cycle sample; retain it and report median/range, do not discard.",
+    "cause": "undetermined; the single-run scale pattern is consistent with a fixed first-measurement or transient cost, but evidence does not identify the cause.",
+    "next_method_change": "Add per-kernel warm-up and independent per-kernel scale admission. Preserve rows for kernels whose own scale gate passes, and suppress only the failing kernel; increase/repeat samples before comparing roles."
+  }
+}

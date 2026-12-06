@@ -1,0 +1,612 @@
+{
+  "schema": "saturn-direct-strided-request-n24-sample-v1",
+  "sample_status": "correctness-passed-clean-shutdown-parent-and-request2-counter-scale-failed",
+  "interpretation": "No parent-versus-request2 timing comparison is admitted. Both roles emitted zero timed rows because at least one per-kernel scale gate failed. Scalar produced 20 exploratory rows. Cycle semantics remain unverified.",
+  "identity": {
+    "workload_id": "direct-strided-request-n24-v1",
+    "sample": 1,
+    "image_id": "5721604f4b4c86fe9645c0dead5ed931c73a92504d9832a6405b653fbcfe0810",
+    "stage_name": "saturn-generic-c-5721604f4b4c86fe9645c0de",
+    "platform": "accepted Rocket+Saturn F2, worker1, VLEN=256, DLEN=128",
+    "manifest_sha256": "91014773c0d6b57bf199d6b8d8835166d06b145121aad3a6d9263edcf33c814a",
+    "plan_sha256": "bd9784cd970045951f7d5880d2751e294bb838cdd172889aca84051828cb4b74",
+    "rootfs_sha256": "e434594e743f8c717e7516b9e94ad9ddab9cb07e2bd7145caf8be3b42f3d18e9",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "variant_elf_sha256": {
+      "parent": "453b787b4aa102049e28d2f89c1f77e65b0e77be37573067d13a2ac68e33915c",
+      "request2": "efa0cfed158b66307d9c4fd36ea18834f23cdb553e6aef8a64826f975cda79c2",
+      "scalar": "c305b3502bf1096302b7de908b91c231d867c9fd352173ed23936a7ce81b91db"
+    },
+    "role_order": [
+      "scalar",
+      "request2",
+      "parent"
+    ]
+  },
+  "protocol": {
+    "calls_per_timing_sample": 128,
+    "trials_per_kernel": 5,
+    "scale_calls": [
+      64,
+      128,
+      256
+    ],
+    "scale_gate_ranges": {
+      "ratio2": [
+        1.6,
+        2.4
+      ],
+      "ratio4": [
+        3.2,
+        4.8
+      ]
+    },
+    "boundary": "fence iorw,iorw around rdcycle; accumulated return consumed before ending read; correctness oracle after treatment; full-array oracle also run after each kernel",
+    "control_subtraction": "reported only as diagnostic; raw cycles primary"
+  },
+  "result": {
+    "correctness_all_roles": true,
+    "guest_clean_shutdown": true,
+    "target_cycles_whole_boot_context_only": 4189958852,
+    "cycle_semantics_verified": false,
+    "performance_claim_allowed": false,
+    "postflight_idle": true,
+    "roles": {
+      "parent": {
+        "full_array_correctness_passed": true,
+        "scale_gate_status": "correctness-only-counter-scale-failed",
+        "timing_rows_admitted": 0,
+        "scale_checks": [
+          {
+            "kernel": "stride64-one-n24",
+            "ratio2": 1.5083515256130375,
+            "ratio4": 2.990607706757374,
+            "status": "fail",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 19697,
+                "checksum": "0fb4b5120274e325"
+              },
+              {
+                "calls": 128,
+                "cycles": 29710,
+                "checksum": "1818a7f490f4e325"
+              },
+              {
+                "calls": 256,
+                "cycles": 58906,
+                "checksum": "128c032d2f74e325"
+              }
+            ]
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "ratio2": 1.9825759053377543,
+            "ratio4": 3.944086860412197,
+            "status": "pass",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 15381,
+                "checksum": "ba740cebeedb6325"
+              },
+              {
+                "calls": 128,
+                "cycles": 30494,
+                "checksum": "d94ee34fd55b6325"
+              },
+              {
+                "calls": 256,
+                "cycles": 60664,
+                "checksum": "a5a4e2cd87db6325"
+              }
+            ]
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "ratio2": 1.9782898966421048,
+            "ratio4": 3.926314227782998,
+            "status": "pass",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 20221,
+                "checksum": "3d6ec3cb6d1d2325"
+              },
+              {
+                "calls": 128,
+                "cycles": 40003,
+                "checksum": "e6e3e238829d2325"
+              },
+              {
+                "calls": 256,
+                "cycles": 79394,
+                "checksum": "3be803a15e1d2325"
+              }
+            ]
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "ratio2": 1.9830516825146574,
+            "ratio4": 3.8641178499285607,
+            "status": "pass",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 20297,
+                "checksum": "8042863a3c5be325"
+              },
+              {
+                "calls": 128,
+                "cycles": 40250,
+                "checksum": "80e214b2b6dbe325"
+              },
+              {
+                "calls": 256,
+                "cycles": 78430,
+                "checksum": "a63b3495f15be325"
+              }
+            ]
+          }
+        ]
+      },
+      "request2": {
+        "full_array_correctness_passed": true,
+        "scale_gate_status": "correctness-only-counter-scale-failed",
+        "timing_rows_admitted": 0,
+        "scale_checks": [
+          {
+            "kernel": "stride64-one-n24",
+            "ratio2": 1.9221641875780628,
+            "ratio4": 3.784262518451232,
+            "status": "pass",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 17614,
+                "checksum": "0fb4b5120274e325"
+              },
+              {
+                "calls": 128,
+                "cycles": 33857,
+                "checksum": "1818a7f490f4e325"
+              },
+              {
+                "calls": 256,
+                "cycles": 66656,
+                "checksum": "128c032d2f74e325"
+              }
+            ]
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "ratio2": 1.8736939486286461,
+            "ratio4": 3.7281780583369613,
+            "status": "pass",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 18376,
+                "checksum": "ba740cebeedb6325"
+              },
+              {
+                "calls": 128,
+                "cycles": 34431,
+                "checksum": "d94ee34fd55b6325"
+              },
+              {
+                "calls": 256,
+                "cycles": 68509,
+                "checksum": "a5a4e2cd87db6325"
+              }
+            ]
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "ratio2": 1.9530861566872648,
+            "ratio4": 3.893564883869593,
+            "status": "pass",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 28158,
+                "checksum": "3d6ec3cb6d1d2325"
+              },
+              {
+                "calls": 128,
+                "cycles": 54995,
+                "checksum": "e6e3e238829d2325"
+              },
+              {
+                "calls": 256,
+                "cycles": 109635,
+                "checksum": "3be803a15e1d2325"
+              }
+            ]
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "ratio2": 1.9162396328538207,
+            "ratio4": 4.929801815150954,
+            "status": "fail",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 48591,
+                "checksum": "8042863a3c5be325"
+              },
+              {
+                "calls": 128,
+                "cycles": 93112,
+                "checksum": "80e214b2b6dbe325"
+              },
+              {
+                "calls": 256,
+                "cycles": 239544,
+                "checksum": "a63b3495f15be325"
+              }
+            ]
+          }
+        ]
+      },
+      "scalar": {
+        "full_array_correctness_passed": true,
+        "scale_gate_status": "correct-exploratory-cycles",
+        "timing_rows_admitted": 20,
+        "scale_checks": [
+          {
+            "kernel": "stride64-one-n24",
+            "ratio2": 1.9274493001999429,
+            "ratio4": 3.8104541559554415,
+            "status": "pass",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 17505,
+                "checksum": "0fb4b5120274e325"
+              },
+              {
+                "calls": 128,
+                "cycles": 33740,
+                "checksum": "1818a7f490f4e325"
+              },
+              {
+                "calls": 256,
+                "cycles": 66702,
+                "checksum": "128c032d2f74e325"
+              }
+            ]
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "ratio2": 1.903790893015031,
+            "ratio4": 3.7824381078691425,
+            "status": "pass",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 18096,
+                "checksum": "ba740cebeedb6325"
+              },
+              {
+                "calls": 128,
+                "cycles": 34451,
+                "checksum": "d94ee34fd55b6325"
+              },
+              {
+                "calls": 256,
+                "cycles": 68447,
+                "checksum": "a5a4e2cd87db6325"
+              }
+            ]
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "ratio2": 1.9367860668452967,
+            "ratio4": 3.8674023409956284,
+            "status": "pass",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 28364,
+                "checksum": "3d6ec3cb6d1d2325"
+              },
+              {
+                "calls": 128,
+                "cycles": 54935,
+                "checksum": "e6e3e238829d2325"
+              },
+              {
+                "calls": 256,
+                "cycles": 109695,
+                "checksum": "3be803a15e1d2325"
+              }
+            ]
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "ratio2": 1.9567921780736426,
+            "ratio4": 3.897482837528604,
+            "status": "pass",
+            "raw": [
+              {
+                "calls": 64,
+                "cycles": 48070,
+                "checksum": "8042863a3c5be325"
+              },
+              {
+                "calls": 128,
+                "cycles": 94063,
+                "checksum": "80e214b2b6dbe325"
+              },
+              {
+                "calls": 256,
+                "cycles": 187352,
+                "checksum": "a63b3495f15be325"
+              }
+            ]
+          }
+        ],
+        "timing_rows": [
+          {
+            "kernel": "stride64-one-n24",
+            "trial": "0",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "33415",
+            "control_cycles": "1507",
+            "adjusted_cycles": "31908",
+            "raw_cycles_per_call": "261.054688",
+            "control_cycles_per_call": "11.773438",
+            "adjusted_cycles_per_call": "249.281250"
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "trial": "0",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "34885",
+            "control_cycles": "1491",
+            "adjusted_cycles": "33394",
+            "raw_cycles_per_call": "272.539062",
+            "control_cycles_per_call": "11.648438",
+            "adjusted_cycles_per_call": "260.890625"
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "trial": "0",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "55426",
+            "control_cycles": "1487",
+            "adjusted_cycles": "53939",
+            "raw_cycles_per_call": "433.015625",
+            "control_cycles_per_call": "11.617188",
+            "adjusted_cycles_per_call": "421.398438"
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "trial": "0",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "94625",
+            "control_cycles": "1487",
+            "adjusted_cycles": "93138",
+            "raw_cycles_per_call": "739.257812",
+            "control_cycles_per_call": "11.617188",
+            "adjusted_cycles_per_call": "727.640625"
+          },
+          {
+            "kernel": "stride64-one-n24",
+            "trial": "1",
+            "order": "1",
+            "repetitions": "128",
+            "raw_cycles": "33860",
+            "control_cycles": "1339",
+            "adjusted_cycles": "32521",
+            "raw_cycles_per_call": "264.531250",
+            "control_cycles_per_call": "10.460938",
+            "adjusted_cycles_per_call": "254.070312"
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "trial": "1",
+            "order": "1",
+            "repetitions": "128",
+            "raw_cycles": "34269",
+            "control_cycles": "1336",
+            "adjusted_cycles": "32933",
+            "raw_cycles_per_call": "267.726562",
+            "control_cycles_per_call": "10.437500",
+            "adjusted_cycles_per_call": "257.289062"
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "trial": "1",
+            "order": "1",
+            "repetitions": "128",
+            "raw_cycles": "54937",
+            "control_cycles": "1336",
+            "adjusted_cycles": "53601",
+            "raw_cycles_per_call": "429.195312",
+            "control_cycles_per_call": "10.437500",
+            "adjusted_cycles_per_call": "418.757812"
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "trial": "1",
+            "order": "1",
+            "repetitions": "128",
+            "raw_cycles": "93797",
+            "control_cycles": "1332",
+            "adjusted_cycles": "92465",
+            "raw_cycles_per_call": "732.789062",
+            "control_cycles_per_call": "10.406250",
+            "adjusted_cycles_per_call": "722.382812"
+          },
+          {
+            "kernel": "stride64-one-n24",
+            "trial": "2",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "33396",
+            "control_cycles": "1491",
+            "adjusted_cycles": "31905",
+            "raw_cycles_per_call": "260.906250",
+            "control_cycles_per_call": "11.648438",
+            "adjusted_cycles_per_call": "249.257812"
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "trial": "2",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "34210",
+            "control_cycles": "1491",
+            "adjusted_cycles": "32719",
+            "raw_cycles_per_call": "267.265625",
+            "control_cycles_per_call": "11.648438",
+            "adjusted_cycles_per_call": "255.617188"
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "trial": "2",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "54830",
+            "control_cycles": "1487",
+            "adjusted_cycles": "53343",
+            "raw_cycles_per_call": "428.359375",
+            "control_cycles_per_call": "11.617188",
+            "adjusted_cycles_per_call": "416.742188"
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "trial": "2",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "94927",
+            "control_cycles": "1487",
+            "adjusted_cycles": "93440",
+            "raw_cycles_per_call": "741.617188",
+            "control_cycles_per_call": "11.617188",
+            "adjusted_cycles_per_call": "730.000000"
+          },
+          {
+            "kernel": "stride64-one-n24",
+            "trial": "3",
+            "order": "1",
+            "repetitions": "128",
+            "raw_cycles": "33322",
+            "control_cycles": "1336",
+            "adjusted_cycles": "31986",
+            "raw_cycles_per_call": "260.328125",
+            "control_cycles_per_call": "10.437500",
+            "adjusted_cycles_per_call": "249.890625"
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "trial": "3",
+            "order": "1",
+            "repetitions": "128",
+            "raw_cycles": "34197",
+            "control_cycles": "1336",
+            "adjusted_cycles": "32861",
+            "raw_cycles_per_call": "267.164062",
+            "control_cycles_per_call": "10.437500",
+            "adjusted_cycles_per_call": "256.726562"
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "trial": "3",
+            "order": "1",
+            "repetitions": "128",
+            "raw_cycles": "54837",
+            "control_cycles": "1332",
+            "adjusted_cycles": "53505",
+            "raw_cycles_per_call": "428.414062",
+            "control_cycles_per_call": "10.406250",
+            "adjusted_cycles_per_call": "418.007812"
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "trial": "3",
+            "order": "1",
+            "repetitions": "128",
+            "raw_cycles": "94620",
+            "control_cycles": "1332",
+            "adjusted_cycles": "93288",
+            "raw_cycles_per_call": "739.218750",
+            "control_cycles_per_call": "10.406250",
+            "adjusted_cycles_per_call": "728.812500"
+          },
+          {
+            "kernel": "stride64-one-n24",
+            "trial": "4",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "33325",
+            "control_cycles": "1491",
+            "adjusted_cycles": "31834",
+            "raw_cycles_per_call": "260.351562",
+            "control_cycles_per_call": "11.648438",
+            "adjusted_cycles_per_call": "248.703125"
+          },
+          {
+            "kernel": "stride512-one-n24",
+            "trial": "4",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "34210",
+            "control_cycles": "1491",
+            "adjusted_cycles": "32719",
+            "raw_cycles_per_call": "267.265625",
+            "control_cycles_per_call": "11.648438",
+            "adjusted_cycles_per_call": "255.617188"
+          },
+          {
+            "kernel": "stride64-two-n24",
+            "trial": "4",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "54827",
+            "control_cycles": "1487",
+            "adjusted_cycles": "53340",
+            "raw_cycles_per_call": "428.335938",
+            "control_cycles_per_call": "11.617188",
+            "adjusted_cycles_per_call": "416.718750"
+          },
+          {
+            "kernel": "stride512-two-n24",
+            "trial": "4",
+            "order": "0",
+            "repetitions": "128",
+            "raw_cycles": "93911",
+            "control_cycles": "1487",
+            "adjusted_cycles": "92424",
+            "raw_cycles_per_call": "733.679688",
+            "control_cycles_per_call": "11.617188",
+            "adjusted_cycles_per_call": "722.062500"
+          }
+        ]
+      }
+    }
+  },
+  "evidence": {
+    "private_archive_sha256": "682deac76919396f9737476a797de97f33a89cba56838e9f0a441d91516d1489",
+    "execution_validation_sha256": "c722774e63b8b7c59ec366efe00ce931e3856ce8b4008188296bfcd3f8ca4d97",
+    "uart_sha256": "421c2de854f034270eeb55661ca96da89545cd4190ad890cfe866168f7134cfd",
+    "private_local_archive": "/scratch/trazzaque/Corey/direct-strided-request-n24-worker1-sample001-20261206/evidence.tar.gz"
+  },
+  "failure_analysis": {
+    "parent_failed_cases": [
+      "stride64-one-n24"
+    ],
+    "request2_failed_cases": [
+      "stride512-two-n24"
+    ],
+    "cause": "undetermined; see sample000 and sample001 cross-boot discussion. The parent gate failure reproduces at stride64-one. The request2 4x sample is an outlier; no cause assigned.",
+    "next_method_change": "Do not loosen thresholds. Add per-kernel warm-up and independent scale/timing gates with repeated scaling measurements; retain all failed gates and allow passing kernels to produce rows."
+  }
+}

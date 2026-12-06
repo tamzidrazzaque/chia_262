@@ -1,3 +1,44 @@
+## Current checkpoint: N=24 reversed-order repeat completed; scale protocol blocks comparison (2026-12-06 02:31 UTC)
+
+- Completed worker1 sample001 using the same fixed manifest/ELFs as worker2
+  sample000, with reversed order `scalar, request2, parent`. Full-array
+  correctness passed for all roles, the guest powered down cleanly after
+  4,189,958,852 whole-boot cycles, and formal postflight found worker1 idle.
+  Whole-boot cycles are context only. Exact plan SHA is
+  `bd9784cd970045951f7d5880d2751e294bb838cdd172889aca84051828cb4b74`; image
+  ID is `5721604f4b4c86fe9645c0dead5ed931c73a92504d9832a6405b653fbcfe0810`.
+- No parent/request2 timing comparison is admitted. Parent failed the same
+  `stride64-one-n24` scale gate on both independent worker boots (sample000
+  ratios 1.4614/2.9021; sample001 1.5084/2.9906). Request2 passed all four
+  gates on worker2 but failed `stride512-two-n24` on worker1 because its 4x
+  reading was 239,544 cycles (ratio 4.9298, above the fixed 4.8 maximum).
+  Scalar passed its scale gates on both. Preserve these failures; do not
+  loosen thresholds or attribute them to a specific runtime cause. Because
+  the current role-level gate suppresses all rows if any kernel fails, only
+  scalar produced 20 exploratory rows in sample001. `rdcycle` semantics
+  remain unverified; there is no speedup result.
+- Fixed a validator omission revealed by this repeat: guest-progress
+  validation now consumes N=24 role markers in the exact sample-specific
+  balanced order already used by the runner. The earlier check hard-coded
+  manifest order and rejected valid sample001 UART. Added a regression test
+  for reversed order acceptance and wrong-order rejection. A first preflight
+  receipt write also contained a literal backslash-n; the fail-closed guard rejected
+  it before creating a run receipt. The malformed file is preserved in raw
+  evidence; corrected fresh preflight passed and no duplicate task was
+  started.
+- The 112-test generic-C suite passes. Machine-readable sample001 results are
+  in [`direct-strided-request-n24-sample001-20261206.json`](hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json)
+  with analysis in its adjacent Markdown. Raw evidence is privately archived
+  under `/scratch/trazzaque/Corey/direct-strided-request-n24-worker1-sample001-20261206/`
+  (archive SHA-256
+  `682deac76919396f9737476a797de97f33a89cba56838e9f0a441d91516d1489`).
+- Do not repeat this bundle again. For a future N=24 follow-up, add a warm-up,
+  repeated scale readings, and per-kernel admission without relaxing the fixed
+  scale range. Meanwhile continue CHIA work and independent memory/reduction/
+  TSVC experiments. Worker1 and worker2 must receive fresh separate
+  preflights before any later dispatch; latest verified worker1 postflight is
+  idle and worker2's last postflight remains idle.
+
 ## Current checkpoint: N=24 request-cost boundary ready for target admission (2026-12-06 01:50 UTC)
 
 - Completed a fixed N=24 direct-strided family: FP32 one-/two-load loops at 64 B and 512 B strides. The three distinct roles are Saturn parent/request=1, Saturn request=2, and scalar. Stock Rocket and short-trip role ELFs were exact aliases of parent under this build, so they are not executed redundantly. This is a boundary experiment prompted by CHIA proposal `saturn-proposal-20261206t011022z-596f3e2a`, not a global coefficient adoption.
@@ -6333,3 +6374,41 @@ guard or substitute artifacts.
   candidate whose code differs under a validated model. Keep the
   cycle-semantics review active and continue hardware-backed CHIA work without
   waiting for the panic/TraceRV track.
+
+### Checkpoint: N=24 direct-strided request pilot exposed a scale-gate failure (2026-12-06)
+
+- Built and staged the fixed N=24 parent/request2/scalar bundle using the
+  existing locked-rootfs overlay path. The accepted bootbinary, base rootfs,
+  driver, SDK, and AGFI identities were unchanged. Stage/image ID is
+  `2894bff0fda822e803ffb330c9dd7433843eac12ea68d64ccbaf97dd7eca8db7`;
+  plan hash is `e648574accb6638e0c84fd6c45e59d98d7ad4f6c6511520df7c332c5cb39bbbc`.
+- The worker2 image verification and descriptor binding passed; fresh
+  source-bound preflights passed immediately before infrasetup and runworkload.
+  Infrasetup completed with the accepted AGFI. The guest reached S99run, ran
+  all three roles, passed all full-array correctness checks, and shut down
+  cleanly after 4,212,011,267 whole-boot cycles. Postflight reported worker2
+  idle.
+- **No parent-vs-request2 performance comparison is admitted.** The parent
+  scale gate failed on `stride64-one-n24` (ratios 1.4614 and 2.9021 at 2x/4x),
+  so the contract suppressed all parent timings. The other three parent
+  scale checks passed but were not timed. Request2 and scalar passed all four
+  gates and produced five trials per kernel; their medians are nearly
+  identical, but one request2 `stride512-two` sample is a large retained
+  outlier (1142.961 raw cycles/call versus a 737.680 median). Do not interpret
+  that as a cost-model win or a reliable request2/scalar difference.
+- The failure cause is unknown. A first-measurement fixed cost is a plausible
+  hypothesis only. The next harness version should warm each kernel before
+  scaling and apply scale admission independently per kernel, preserving
+  valid rows for kernels that pass while suppressing only a failed kernel.
+  Keep the failed sample and exact ratios as evidence; do not relax thresholds.
+- Sanitized per-trial results and limitations are in
+  [`direct-strided-request-n24-sample000-20261206.md`](hardware_review/characterization/direct-strided-request-n24-sample000-20261206.md)
+  and its JSON companion. Raw UART, FireSim output, and manager receipts remain
+  private under `/scratch/trazzaque/Corey/direct-strided-request-n24-worker2-sample000-20261206/`
+  with verified archive SHA-256
+  `1890f24ebc7a19e4b38b95e040540b5b160eb32eb5704422daddab0360573e24`.
+- This is a measurement-method diagnostic, not completed cost-model
+  validation. Next continue with a corrected per-kernel gate and an independent
+  role-order sample, while separately progressing the shared scalar/vector
+  memory-demand proposal and TSVC candidate coverage. Refresh worker admission
+  before any new task; the run has already passed idle postflight.

@@ -205,6 +205,15 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # store-request0 exited with SIGSEGV (139); job/collection status is 1.
     # Retain only this exact descriptor/README for source audit, never retry.
     "saturn-generic-c-725d620c5b5da38728d69e0f",
+    # N=24 direct-strided request-cost sample000 completed correctness and
+    # shutdown, but the parent counter-scale gate failed and admitted no
+    # parent timing rows. Retain this exact descriptor/README for source audit
+    # only; the consumed stage is not retry permission.
+    "saturn-generic-c-2894bff0fda822e803ffb330",
+    # N=24 reversed-order sample001 completed correctness and shutdown, but
+    # parent and request2 did not pass the fixed scale gate. Retain only this
+    # exact descriptor/README for source audit; never retry the consumed stage.
+    "saturn-generic-c-5721604f4b4c86fe9645c0de",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

@@ -2599,7 +2599,15 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
         r"\|utime_ticks=([0-9]+)\|stime_ticks=([0-9]+)"
     )
     diagnostic_monitor = bool(identity.get("progress_interval_seconds", 0))
-    for name, variant in manifest["variants"].items():
+    variant_items = list(manifest["variants"].items())
+    if identity["workload_id"] in N24_DIRECT_STRIDED_WORKLOADS:
+        order = manifest["measurement"]["role_order_by_sample"].get(
+            str(identity["sample"]))
+        if (not isinstance(order, list) or len(order) != len(manifest["variants"])
+                or set(order) != set(manifest["variants"])):
+            raise ValueError("N=24 sample has no fixed balanced role order")
+        variant_items = [(name, manifest["variants"][name]) for name in order]
+    for name, variant in variant_items:
         expected_role = f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}"
         if index >= len(markers) or markers[index] != expected_role:
             raise ValueError("UART role-entry marker/order differs from staged manifest")
