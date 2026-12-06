@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-local-validation.json",
+      "sha256": "6e1ff4795e4d3aa1206e42bd4cc3ed654523203fd4e03500401f95e59b3eaf3e",
+      "kind": "correctness",
+      "observation": "On the same compiler source and flags, default-off reproduces the parent ELF; enabling scalar-control adds one source-IV update and the target three-unit taken branch, changes s2102 from rejected to RVV, and passes the complete QEMU oracle.",
+      "uncertainty": "No target timing was collected and this candidate ELF differs from the prior FireSim ELF."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-negative-controls.json",
+      "sha256": "a11d4fec9c72fd6e4566b8b1ccbb952add54e4575681b7bd03c962eb3abf8448",
+      "kind": "compiler-dump",
+      "observation": "The ordinary contiguous s000 and stride-two s111 objects are byte-identical with the parameter off and on; s111 records strided-store costs but emitted no scalar-control adjustment.",
+      "uncertainty": "The specific no-adjustment gate for s111 remains to be isolated; direct-strided-load and indexed controls remain open."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t033329z-b7ed6012.json",
+      "sha256": "0d31e7bc58374fb96397d37538635fb0e6dd79e14d6c6d02eb81526086f2573c",
+      "kind": "prior-proposal",
+      "observation": "The previous CHIA proposal hypothesized adding omitted scalar induction and loop-exit controls while preserving vector request and active-length costs.",
+      "uncertainty": "The proposal had no implementation or local falsification result when generated."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/chia-followup-proposal-review.json",
+      "sha256": "d89df377a58a008c476a560ab52757e1cb8cd52270dc091d1f263952f7e7f538",
+      "kind": "prior-proposal",
+      "observation": "Earlier review rejected waiving the recurring vector-side length cost as asymmetric; it requested evidence for the omitted scalar side instead.",
+      "uncertainty": "No cycle-certified model-to-hardware conversion is available."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "The exact historical request-zero ELF passed two worker1 boots in opposite role order with full oracle and scale gates; worker2 had a correctness failure.",
+      "uncertainty": "Its candidate ELF differs from the new locally validated ELF, and the cycle metric is exploratory and invalid for performance claims."
+    }
+  ]
+}

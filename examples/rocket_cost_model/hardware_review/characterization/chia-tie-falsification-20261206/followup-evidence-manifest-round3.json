@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/local-codegen-correctness.json",
+      "sha256": "8a0e5d448678cc4b4b5f956dfe9022e63c26d6e523f7207381b1f00739f9d054",
+      "kind": "cost-model",
+      "observation": "The fresh source-bound-to-snapshot compiler trace is cost9 versus scalar1 at VF8: eight store-request units plus one fully-with-length scalar_stmt; tie policy leaves the ELF unchanged, request=0 changes it.",
+      "uncertainty": "The source copy lacks .git metadata; QEMU validates correctness only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/chia-followup-proposal-review.json",
+      "sha256": "d89df377a58a008c476a560ab52757e1cb8cd52270dc091d1f263952f7e7f538",
+      "kind": "prior-proposal",
+      "observation": "The follow-up proposes waiving the recurring vector length-update charge, but its relative scalar loop-control cost is unmodeled and the override is deferred.",
+      "uncertainty": "No hardware evidence calibrates a one-unit credit."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "Exact parent/request0 binaries produced two opposite-role-order worker1 boots with full-array correctness and 1x/2x/4x scale pass, giving exploratory parent/candidate ratios 5.12\u20135.21x; one worker2 candidate correctness failure remains.",
+      "uncertainty": "Cycle semantics are unverified, timing_valid=false, and performance claims are explicitly disallowed."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-reverse-chia-followup-20261205/saturn-proposal-20261205t215417z-a3477b92.json",
+      "sha256": "394dee29b678ed6300e257a7b216680f6b153280cbd29721be6fa5875d0b9b45",
+      "kind": "prior-proposal",
+      "observation": "The prior CHIA history considered an exact-zero-savings store tie before the complete body trace disproved that premise.",
+      "uncertainty": "No accepted model patch or certified target performance resulted."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "experiment_id": "divrem-n12-cost-shape-20261206",
+  "status": "local-codegen-and-qemu-correctness-only; hardware-not-run",
+  "purpose": "Check whether the existing Saturn vector DIV/REM element-cost knob creates a distinct codegen boundary for multiple division dependency shapes at N=12.",
+  "source": {
+    "label": "private custom C kernel and full-array oracle",
+    "sha256": "982c18a586e204f1bf4a17b33d3283b259bbd07ad62cc8027435c95d44cb47f0",
+    "driver_sha256": "92d8acdf062839f30e1ba10ea4a6efe779c40353fb5e2344b00322bab0af1bf6",
+    "driver_object_sha256": "a2136548d18c5ef6c25fdea9d52140bfe13c5469626678675f697060e960a746",
+    "semantics": [
+      "N=12 unsigned 32-bit elementwise divide",
+      "N=12 two independent unsigned 32-bit divides per iteration",
+      "N=12 dependent two-stage unsigned 32-bit divide per element",
+      "N=12 unsigned 64-bit elementwise remainder"
+    ],
+    "harness": "Separate scalar-only driver initializes nonzero divisors, runs each kernel, and checks every output against independent scalar expressions. This is a modified custom-kernel diagnostic, not a standardized benchmark."
+  },
+  "compiler": {
+    "gcc_source_base": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "source_tree_dirty": true,
+    "riscv_vector_costs_sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
+    "riscv_opt_sha256": "2890f25b14e9d235df2f2a2fe44cdfec447d25f74da487626bd00c83fa09f77c",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "version": "GCC 15.1.0, Saturn DIV/REM build",
+    "common_flags": [
+      "-O3", "-march=rv64gcv_zvbb", "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable", "-mrvv-max-lmul=m1",
+      "-mtune=saturn-refv256d128"
+    ],
+    "parameter_profiles": [
+      {"name": "parent", "riscv-saturn-int-div-issue-cost": 1, "riscv-saturn-int-div-element-cost": 0},
+      {"name": "element4", "riscv-saturn-int-div-issue-cost": 1, "riscv-saturn-int-div-element-cost": 4}
+    ],
+    "model_equation": "vector_stmt_cost = issue_cost + estimated_elements(vectype) * element_cost for native Saturn TRUNC_DIV_EXPR/TRUNC_MOD_EXPR records with incoming statement cost 1; estimated_elements is a GCC compile-time scalable-width estimate, not runtime VL."
+  },
+  "results": [
+    {
+      "kernel": "u32_div_one",
+      "source_line": 9,
+      "parent": {"selected_mode": "RVVM1SI", "reported_vectorization_factor": 4, "cost_model_estimated_elements": 8, "assembly_active_vl": 4, "vector_inside_cost": 5, "scalar_iteration_cost": 4, "prologue_cost": 1, "threshold": 2, "loop_vectorized": true, "assembly": "three VL4 e32,m1 vdivu.vv instructions"},
+      "element4": {"loop_vectorized": false, "reported_vectorization_factor_before_rejection": 4, "cost_model_estimated_elements": 8, "vector_inside_cost": 37, "scalar_iteration_cost": 4, "prologue_cost": 1, "rejection": "the dump's cost-model comparison rejects at vector cost 37 / scalar iteration cost 4 >= comparison VF 8", "assembly": "12 scalar divuw instructions"}
+    },
+    {
+      "kernel": "u32_div_independent_pair",
+      "source_line": 16,
+      "parent": {"selected_mode": "RVVM1SI", "reported_vectorization_factor": 4, "cost_model_estimated_elements": 8, "assembly_active_vl": 4, "vector_inside_cost": 9, "scalar_iteration_cost": 8, "prologue_cost": 1, "threshold": 2, "loop_vectorized": true, "assembly": "six VL4 e32,m1 vdivu.vv instructions"},
+      "element4": {"loop_vectorized": false, "reported_vectorization_factor_before_rejection": 4, "cost_model_estimated_elements": 8, "vector_inside_cost": 73, "scalar_iteration_cost": 8, "prologue_cost": 1, "rejection": "the dump's cost-model comparison rejects at vector cost 73 / scalar iteration cost 8 >= comparison VF 8", "assembly": "24 scalar divuw instructions"}
+    },
+    {
+      "kernel": "u32_div_chain",
+      "source_line": 25,
+      "parent": {"selected_mode": "RVVM1SI", "reported_vectorization_factor": 4, "cost_model_estimated_elements": 8, "assembly_active_vl": 4, "vector_inside_cost": 7, "scalar_iteration_cost": 6, "prologue_cost": 1, "threshold": 2, "loop_vectorized": true, "assembly": "six VL4 e32,m1 vdivu.vv instructions in two dependent vector stages"},
+      "element4": {"loop_vectorized": false, "reported_vectorization_factor_before_rejection": 4, "cost_model_estimated_elements": 8, "vector_inside_cost": 71, "scalar_iteration_cost": 6, "prologue_cost": 1, "rejection": "the dump's cost-model comparison rejects at vector cost 71 / scalar iteration cost 6 >= comparison VF 8", "assembly": "24 scalar divuw instructions"}
+    },
+    {
+      "kernel": "u64_rem_width_generalization",
+      "source_line": 34,
+      "parent": {"selected_mode": "RVVM1DI", "reported_vectorization_factor": 2, "cost_model_estimated_elements": 4, "assembly_active_vl": 2, "vector_inside_cost": 5, "scalar_iteration_cost": 4, "prologue_cost": 1, "threshold": 2, "loop_vectorized": true, "assembly": "six VL2 e64,m1 vremu.vv instructions"},
+      "element4": {"loop_vectorized": false, "reported_vectorization_factor_before_rejection": 2, "cost_model_estimated_elements": 4, "vector_inside_cost": 21, "scalar_iteration_cost": 4, "prologue_cost": 1, "rejection": "the dump's cost-model comparison rejects at vector cost 21 / scalar iteration cost 4 >= comparison VF 4", "assembly": "12 scalar remu instructions"}
+    }
+  ],
+  "correctness": {
+    "qemu_binary": "qemu-riscv64 8.2.2 static user-mode emulator",
+    "parent_elf_sha256": "c46674a09252306059ef3b108754b9df10f0ae46b826ba5ef6cb4ab866ded80b",
+    "element4_elf_sha256": "a3a98fc9b628c07e06b00edcf96f00145e1fa92a7a08a4d673dbf85717aaac52",
+    "parent": "PASS: all four kernels and all 12 outputs per array matched scalar oracle",
+    "element4": "PASS: all four kernels and all 12 outputs per array matched scalar oracle"
+  },
+  "interpretation": {
+    "finding": "The existing element=4 knob reliably crosses the vectorizer profitability boundary for all four N=12 loops, including independent and dependent u32 divides and u64 remainder. This is broader codegen reach than a single simple DIV kernel, but not evidence that the scalar choice is faster on Saturn.",
+    "limitations": [
+      "No target cycles were measured; QEMU's rdcycle behavior is not performance evidence.",
+      "The N=12 source and flags are a custom diagnostic, not TSVC standardized workload evidence.",
+      "The u64 remainder case is an operation-width generalization check, not a held-out coefficient test: the same parameter directly changes its vector DIV/REM cost.",
+      "The compiler source tree was dirty; exact source files and built xgcc/cc1 are content-hash bound here, but this record does not claim a clean source release build.",
+      "The compiler's estimated vector factor is based on its scalable-mode minimum-width costing model; it must not be confused with runtime VLEN or actual active VL."
+    ],
+    "next_test": "Use the existing generic-C guarded hardware lane only after fresh source-bound worker preflight. Compare these exact matched ELFs with correctness and target-counter gates; preserve separate results for dependent chain versus independent pair. Do not convert the GCC cost coefficient to cycles or generalize element=4 globally from this screen."
+  },
+  "private_artifacts": "divrem-n12-cost-shape-20261206 under scratch; source, ELFs, dumps, assembly, and build logs remain outside Git"
+}

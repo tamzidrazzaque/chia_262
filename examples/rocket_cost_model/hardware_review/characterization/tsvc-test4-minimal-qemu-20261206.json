@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "experiment_id": "portable-tsvc-four-element-reduction-minimal-qemu-20261206",
+  "status": "qemu-correctness-pass; no-hardware-timing",
+  "upstream": {
+    "repository": "nthu-pllab/TSVC-RVV",
+    "commit": "70718d5eaf03e8112be95d1f7439f81278f13881",
+    "function": "extracted four-element float32 sum helper corresponding to the s31111 reduction shape",
+    "upstream_source_line": 2275
+  },
+  "source": {
+    "kernel_sha256": "5daa690dd78a09eb1004cc5c561b4f0a2e90aebb45e8f59655543268862d7249",
+    "driver_sha256": "3c50a7f8123ed0abc07742f72c7ab6adf5a7eb584f3c7dd3ad75af2e381c7a7f",
+    "harness_changes": "Standalone kernel/driver split, fixed four-element array, warm-up and 4096 helper invocations, full expected-sum equality check. Driver source is shared across compiler roles."
+  },
+  "compiler_configuration": "RV64GCV_ZVBB, LP64D, scalable vector semantics, Saturn tune; scalar control also disables loop-vectorizer and SLP. Profitability-bypass is a diagnostic control, not a proposed model.",
+  "qemu": {
+    "version": "8.2.2",
+    "binary": "qemu-riscv64-static",
+    "roles": [
+      {"name": "scalar-control", "elf_sha256": "097047605c949a49adea9ecabd9b0dd7871d2e0c9f7cdd94e7107c9d687c8b54", "exit": 0, "oracle": "PASS", "printed_target_cycles": 1289537, "cycle_interpretation": "discard; QEMU cycles are not Saturn timing"},
+      {"name": "stock-rocket", "elf_sha256": "4592700288da23e9ab87f4346bf331f51a517453f98ca6a9191e8e4072df0ced", "exit": 0, "oracle": "PASS", "printed_target_cycles": 2948794, "cycle_interpretation": "discard; QEMU cycles are not Saturn timing"},
+      {"name": "saturn-parent", "elf_sha256": "4592700288da23e9ab87f4346bf331f51a517453f98ca6a9191e8e4072df0ced", "exit": 0, "oracle": "PASS", "printed_target_cycles": 3020710, "cycle_interpretation": "discard; QEMU cycles are not Saturn timing"},
+      {"name": "profitability-bypass-diagnostic", "elf_sha256": "77c587a5e659c05f4b9813cfa5090468fd8b87ab7bb49fe97ac876afd24d74fa", "exit": 0, "oracle": "PASS", "printed_target_cycles": 3606686, "cycle_interpretation": "discard; QEMU cycles are not Saturn timing"}
+    ]
+  },
+  "codegen": {
+    "scalar-control": "scalar flw/fadd.s sequence; no explicit RVV intrinsics",
+    "stock_and_saturn_parent": "byte-identical ELF; vsetivli VL2,e32,mf2, vector loads/add/reduction/extract",
+    "profitability_bypass": "VL4,e32,m1 vector load/reduction shape with changed setup; diagnostic only"
+  },
+  "limitations": [
+    "This is a four-element helper diagnostic and not a complete standardized TSVC suite invocation.",
+    "QEMU checks functionality only; its printed rdcycle values are explicitly excluded from performance comparison.",
+    "No independent Saturn hardware correctness or timing has been collected for these exact ELFs."
+  ],
+  "private_artifacts": "tsvc-test4-probe-20261206 under scratch; ELFs and raw emulator outputs remain outside Git"
+}

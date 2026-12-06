@@ -1,0 +1,44 @@
+{
+  "schema": "saturn-chia-followup-evidence-manifest-v1",
+  "round": 7,
+  "purpose": "Use the full portable-TSVC codegen reach screen to revise or reject the scalar-control cost representation, and identify a distinct next compiler experiment rather than repeat measurement-only work.",
+  "artifacts": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "observation": "Same build-tree cc1 and flags; 32 scalar-control adjustment records across eight TSVC functions; only s2102 changes machine code among 158 functions, and vectorized loop count changes 116 to 117. Source audit finds scalar and vector recurring loop-control accounting asymmetric; no runtime or hardware result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-local-validation.json",
+      "sha256": "f222ddc4365476f20b1252467accd41064051b84527cedd772b35ca83e009ace",
+      "observation": "Standalone s2102 changes from scalar store to strided RVV store with a four-unit scalar comparison adjustment and passes a full-array QEMU oracle; its exact ELF has no target timing."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-negative-controls.json",
+      "sha256": "4b8d07fd24da71d12302630ae1852eed85559407589fc016e13f62a0a71e9852",
+      "observation": "s111's analysis threshold changes but final code does not; s114 direct-strided-load/contiguous-store does not trigger the adjustment; s000 and reverse-affine s122 are object-identical."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+      "sha256": "4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+      "observation": "Equal per-element request terms cancel in the s2102 VF=8 comparison and therefore cannot explain its scalar/vector decision by themselves."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "observation": "Two-boot request-zero results are exploratory and have correctness/measurement limitations; they belong to a different candidate ELF and are not target timing evidence for this scalar-control prototype."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t042647z-fbe658b8.json",
+      "sha256": "56cc97fb52db60cf484e7cea22d2c68e224e0f6a64ebd31dc355adf99de0cd52",
+      "observation": "Prior CHIA proposal restates the scalar-control hypothesis but predates the full-TU reach result."
+    }
+  ],
+  "required_feedback": [
+    "State how the 8-site/1-codegen-site reach result changes the prior proposal and avoid calling unmeasured codegen faster.",
+    "Assess whether the scalar IV/exit accounting is candidate-relative and whether it could double-count common loop control already present in the compared vector or scalar costs.",
+    "Propose one substantive, falsifiable next structural or numerical cost-model experiment in a different or complementary mechanism, preferably arithmetic/reduction/width if the current evidence does not justify widening memory scope.",
+    "For the proposal, give exact GCC cost consumer, predicted cost records and codegen differences, required controls/held-out workload, and outcomes that would reject the hypothesis.",
+    "Do not request another generic measurement audit without a discriminating hypothesis; do not infer performance from vectorization count or QEMU cycles."
+  ]
+}

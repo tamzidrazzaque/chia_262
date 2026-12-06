@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t0605z-reduction-slp-followup",
+  "proposer": "CHIA Codex proposal agent",
+  "model": "gpt-6-sol",
+  "input_artifact": "chia-reduction-extract-20261206/local-validation.json",
+  "input_sha256": "9736092f32e58c3ab4ece924aadcca864b2cd4204eefd4a208fb167d4198a877",
+  "event_stream_sha256": "6a9dd2c466b23232efb9673c98e874434742aaa4d109c33de82b4b42b2cc3951",
+  "proposal": {
+    "mechanism": "The normal-flags final code is supplied by SLP. The existing hook changes only a loop-vectorizer epilogue vec_to_scalar record, so its profitability threshold is not the controlling decision.",
+    "prior_hypothesis_update": "Falsified for N8: +4 changed the loop cost record and threshold (6\u21928), but N8, N16, and N256 assembly and ELFs were byte-identical. Even when +64 rejected the loop candidate, SLP still produced the vector reduction. The -fno-tree-slp-vectorize result diagnoses that path; it is not an evaluation result under normal flags.",
+    "hypothesis": {
+      "claim": "Represent unsigned u32 PLUS horizontal reduction arithmetic as a distinct, once-per-reduction-root vector cost in both loop and SLP candidates. A Saturn-specific premium on that arithmetic record will make N8 scalar under normal flags while retaining vector reduction at N16 and N256.",
+      "gcc_consumer": "The known loop consumer is costs::add_stmt_cost and its loop profitability decision. The exact SLP profitability consumer and reduction record are not established by the supplied trace. One local source-and-dump lookup must identify the SLP vector/scalar cost comparison and the record for the REDUC_PLUS arithmetic operation before changing it.",
+      "equation_or_cost_records": "For each candidate, C_vector_new = C_vector_old + F once at its reduction-arithmetic root; leave the existing generic vec_to_scalar transfer charge intact. Use the existing reduction-arithmetic record if present, rather than adding a duplicate. After locating both decisions, set F to one abstract unit above the larger measured N8 vector advantage; require F to remain below the measured N16 and N256 advantages. If that interval is empty, this hypothesis fails before code generation.",
+      "predicted_dump": "At N8, both loop and SLP vector costs rise by F, their scalar costs stay fixed, and both profitability decisions reject sum_u32. At N16 and N256, SLP remains profitable. The generic vec_to_scalar record is unchanged in all three dumps.",
+      "predicted_codegen": "Under the original normal flags, N8 sum_u32 becomes scalar loads and adds, with no vector load, reduction, or extract in that function. N16 and N256 retain their vector reduction sequences.",
+      "controls_and_holdout": "Use max_u32 as the negative control: its dump costs and assembly should remain unchanged. Choose F using N8 costs only; N16 is the held-out size and must remain vector. N256 checks preservation at the large size.",
+      "falsification_conditions": "Reject the proposal if the SLP comparison has no usable reduction-arithmetic record, the required cost interval is empty, either N8 candidate still wins, N8 final code stays vector, N16 or N256 becomes scalar, or max_u32 changes. Assembly changes alone establish a code-selection effect, not a performance gain.",
+      "risks": "The SLP record may already account for the full horizontal operation, or its profitability check may use a different cost representation. The source lookup must resolve that before applying F."
+    },
+    "immediate_next_action": "CHIA-generated, falsifiable proposal: in the local GCC 15.1 fork, trace the SLP cost-record creation and vector/scalar comparison for sum_u32 at N8, then run one matched normal-flags baseline-versus-F build with vectorizer dumps and assembly for N8, held-out N16, N256, and max_u32. No timing inference is proposed."
+  },
+  "coordinator_review": {
+    "status": "directionally-supported; implementation-not-yet-specified",
+    "supported_observation": "The round-eight +4 prediction is falsified; the GCC adjustment changes loop-vectorizer cost but does not change final code because an SLP path still emits the RVV reduction.",
+    "source_grounding_added_after_proposal": [
+      {
+        "source": "gcc/tree-vect-slp.cc",
+        "lines": "8376-8411",
+        "finding": "vectorizable_bb_reduc_epilogue records log2(vector-width) vector_stmt and vec_perm costs plus one vec_to_scalar extraction in vect_body, then scalar remainder statements."
+      },
+      {
+        "source": "gcc/tree-vect-loop.cc",
+        "lines": "2303-2406; 4611-4718; 5063-5145",
+        "finding": "loop costing accumulates target cost vectors and compares scalar cost against vector inside/outside cost; the measured hook modifies the loop epilogue record used by this decision."
+      },
+      {
+        "source": "gcc/tree-vect-loop.cc",
+        "lines": "2059-2061",
+        "finding": "the trace marker \u201cLoop contains only SLP stmts\u201d selects the SLP unrolling factor as vectorization factor for this loop candidate."
+      }
+    ],
+    "unresolved": "The exact source cost vector and profitability comparison responsible for the final N8 SLP-generated reduction code under normal flags are not proven to be the basic-block SLP reduction path at tree-vect-slp.cc:8376-8411. A trace must bind that path before choosing a surcharge or adding a second cost.",
+    "decision": "Do not implement the proposed F yet. First instrument/inspect the actual SLP candidate and its scalar/vector totals for this same function. The proposal\u2019s \u201cone unit above the N8 vector advantage\u201d is a screening rule, not architectural calibration; reject if it causes control changes or merely forces scalar code without Saturn evidence.",
+    "next_test": "Collect an exact dump/source call-path mapping for the loop-SLP and any subsequent basic-block SLP fallback, recording each reduction vec_to_scalar/vec_perm/vector_stmt record and whether each participates in a profitability comparison. Then implement a default-off, separately attributed experiment only for the demonstrated consumer."
+  }
+}

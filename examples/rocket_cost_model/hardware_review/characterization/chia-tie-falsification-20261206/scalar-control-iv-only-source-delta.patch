@@ -1,0 +1,25 @@
+--- a/gcc/config/riscv/riscv-vector-costs.cc (four-unit-control)
++++ b/gcc/config/riscv/riscv-vector-costs.cc (iv-only)
+@@ -1472,19 +1472,11 @@
+             break;
+           }
+     }
+
+-  /* Count the one scalar conditional that exits this loop.  Do not infer a
+-     branch cost for loops with multiple exits or non-conditional exits.  */
+-  edge exit = single_exit (loop);
+-  if (exit)
+-    {
+-      gimple_stmt_iterator exit_si = gsi_last_bb (exit->src);
+-      if (!gsi_end_p (exit_si) && is_a<gcond *> (gsi_stmt (exit_si)))
+-        adjustment += targetm.vectorize.builtin_vectorization_cost
+-          (cond_branch_taken, NULL_TREE, 0);
+-    }
+-
++  /* This experiment charges only relevant source IV updates.  Branch cost
++     is held out because the vector-side steady-state backedge is not
++     explicitly represented in the same comparison.  */
+   return adjustment;
+ }
+
+ void

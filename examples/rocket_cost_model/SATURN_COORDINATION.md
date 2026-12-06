@@ -1,3 +1,193 @@
+## Current checkpoint: N=12 DIV/REM codegen boundary and reduction harness QEMU check (2026-12-06 06:50 UTC)
+
+- Rechecked the prior reduction-extraction correction. Round ten is recorded as
+  a **direct Codex CLI response**, not a run of `saturn_structural_proposer.py`.
+  Its conditional store-cost suggestion remains unimplemented because it did
+  not identify the exact GCC cost record or prove a per-lane address charge.
+  The same provenance distinction applies to the later direct Codex round-eleven
+  response; neither should be counted among completed CHIA iterations.
+- A new N=12 custom DIV/REM code-shape screen uses the existing DIV/REM element
+  cost parameter at 0 and 4. Parent accepts all four loops and emits RVV
+  (`vdivu.vv` for u32 single, independent-pair, and dependent-chain kernels;
+  `vremu.vv` for u64 remainder). Element=4 rejects all four loop-vectorization
+  candidates and emits scalar `divuw`/`remu`. The exact per-kernel selected
+  modes, estimated factors, body/scalar costs, assembly descriptions, compiler
+  source and binary hashes are recorded in
+  [`divrem-n12-cost-shape-20261206.json`](hardware_review/characterization/divrem-n12-cost-shape-20261206.json).
+  This is a local decision-sensitivity result, not evidence that scalar is
+  faster on Saturn.
+- Reused QEMU 8.2.2 to run both N=12 linked role ELFs against a separate
+  scalar oracle. Every output across all four kernels matched. QEMU cycle text
+  is excluded. The u64 case is a width-generalization screen, not held-out
+  coefficient validation, because it uses the same DIV/REM parameter.
+- Reused the packaged QEMU binary that was missed in the earlier local
+  environment check. All four existing standalone four-element reduction
+  helper ELFs (scalar, stock Rocket, Saturn parent, profitability-bypass
+  diagnostic) pass the helper's full expected-sum check. Stock and Saturn
+  parent are byte-identical; bypass is a diagnostic. Its output and ELF
+  identities are in
+  [`tsvc-test4-minimal-qemu-20261206.json`](hardware_review/characterization/tsvc-test4-minimal-qemu-20261206.json).
+  No printed QEMU `rdcycle` value is performance evidence, and this helper is
+  not a full standardized TSVC run.
+- There was no GCC cost-model source change and no hardware operation. The
+  manager's bounded process check at 06:48 UTC found no FireSim/FireMarshal
+  task, but worker lock/preflight state remains **unknown**. Obtain fresh
+  formal per-worker admission before any dispatch.
+- The actual CHIA proposer runtime remains unavailable in this active shell
+  (`python3.10` and `ray` are absent); two requested subagents also failed
+  before shell startup because `codex-code-mode-host` is missing. Continue
+  local research directly. Do not describe direct Codex responses as CHIA
+  feedback iterations. A direct Codex round-eleven structural DIV/REM equation
+  was reviewed against the existing local hook and rejected as implementation
+  input until throughput-versus-dependence measurements justify its extra
+  coefficients; see
+  [`codex-round11-divrem-review-20261206.json`](hardware_review/characterization/codex-round11-divrem-review-20261206.json).
+- The standalone four-element reduction helper's current QEMU result is
+  recorded in
+  [`tsvc-test4-minimal-qemu-20261206.json`](hardware_review/characterization/tsvc-test4-minimal-qemu-20261206.json).
+  This validates its expected sum only; its QEMU cycle strings are excluded.
+- Current storage snapshot: home has about 4.7 GiB free and scratch about
+  65 GiB free. No cleanup or artifact relocation occurred in this checkpoint.
+- Next: use this correctness-passing N=12 source/ELF pair as an exact,
+  bounded hardware candidate only after fresh manager+worker preflight and
+  explicit counter validity gates. In parallel, locally screen a distinct
+  vector-width/LMUL or arithmetic kernel from the existing TSVC/compiler
+  evidence; avoid re-running completed N=8 DIV/REM roles. Preserve all raw
+  outputs and report failures and excluded roles.
+
+## Current checkpoint: reduction path audit corrected and local sensitivity completed (2026-12-06 06:27 UTC)
+
+- The matched N=8/16/256 loop-extraction +4 experiment remains a negative result:
+  each base/candidate pair is byte-identical and all six ELFs pass the complete
+  QEMU oracle. At N8 the loop profitability trace changes (extract 3→7,
+  outside 8→12, threshold 6→8), but generated e32,m1 reduction code does not.
+- A second scratch-only parameter was added to test only
+  `bb_vec_info`/`vec_to_scalar`/`vect_body` records for unsigned-u32 PLUS. With
+  standard flags, setting that BB-SLP parameter to 64 (loop charge fixed at 0)
+  leaves the ELF byte-identical to baseline (`486c3656…ce33fe`). The standard
+  vectorizer dump reports the loop vectorized; the BB-SLP-specific hook does
+  not control this final decision.
+- A separate diagnostic with `-fno-tree-loop-vectorize` does reach the BB-SLP
+  hook. At BB-SLP surcharge 64, its extraction record is 67, vector cost 73,
+  scalar cost 15, so that basic-block candidate is rejected and `loopdone`
+  GIMPLE retains scalar sum code. This proves the instrumentation is reachable
+  in that diagnostic path only. It neither calibrates 64 units nor explains
+  normal-flags profitability.
+- Avoid conflating the loop-vectorizer message “Loop contains only SLP stmts”
+  with the separate basic-block SLP pass. Any claim that a later SLP fallback
+  explains normal-flags code at a rejected loop cost still needs an exact
+  matched dump/provenance demonstration. CHIA round nine's direction remains
+  under-specified pending that mapping; no model change is accepted.
+- Updated machine record and interpretation:
+  [`local-validation.json`](hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json)
+  and [`README.md`](hardware_review/characterization/chia-reduction-extract-20261206/README.md).
+  New matched normal-flags outputs and diagnostic dumps are private under
+  `/scratch/trazzaque/Corey/reduction-extract-sensitivity-20261206/`.
+- Sent the corrected path evidence to Codex CLI directly for a research response; this did not execute the CHIA structural proposer workflow. Round ten declined an implementation-ready reduction change, then offered a conditional direct-strided-store equation. It did not identify the GCC store
+  record or prove that its hypothesized per-lane address term exists, so this
+  is not ready to implement. The actual CHIA proposer runtime remains unavailable
+  in the active environment (`python3.10` and `ray` are absent); proposal-runtime
+  restoration remains separate work. Response/review and request/event hashes
+  are retained in
+  [`codex-round10-response-review.json`](hardware_review/characterization/chia-reduction-extract-20261206/codex-round10-response-review.json).
+- No hardware task, stage, image, or accepted platform artifact was touched.
+  Both workers remain **unknown** because there is no fresh formal source-bound
+  preflight. No performance timing was collected for this reduction proposal.
+- Subagent attempts again failed before shell startup: the configured
+  `codex-code-mode-host` executable is unavailable. No agent changed files.
+  Continue directly rather than repeatedly attempting delegation.
+- Next: screen the existing portable TSVC compiler records for distinct
+  arithmetic, width/LMUL, reduction, and memory decisions; choose a new
+  correctness-ready candidate only when compiler/assembly differences are
+  material. Preserve the round-eight rejection and send CHIA the corrected
+  pass-path evidence before requesting a substantive follow-up.
+
+## Current checkpoint: IV-only scalar-control sensitivity and cross-mechanism TSVC reach (2026-12-06 05:40 UTC)
+
+- CHIA round 7 consumed the full-TU screen and recommended testing only the
+  missing scalar source-IV update, omitting the branch term because the
+  vector-side steady-state branch is not modeled symmetrically at the
+  profitability comparison. The isolated `+1` IV-only profile was compiled
+  with the same build-tree `cc1`: for s2102, scalar cost 1→2, assumed VF 8,
+  vector body cost 9. It selects `vsetvli e8,mf4; vsse32.v`. Its ELF is
+  byte-identical to the earlier `+4` treatment and passes that exact ELF's
+  QEMU full-array oracle. This confirms compiler-threshold sensitivity, not
+  Saturn performance or calibration of one GCC unit to one hardware cycle.
+  See [`scalar-iv-only-followup-validation.json`](hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-followup-validation.json)
+  and CHIA's round-seven proposal.
+- The original portable TSVC full-translation-unit reach screen for the
+  existing DIV/REM element parameter is complete. Raising only
+  `riscv-saturn-int-div-element-cost` from 0 to 4 produces byte-identical
+  objects and vector dumps equal after normalizing process-specific pointer
+  IDs. This TU has no reachable vector DIV/REM decision affected by this
+  parameter, so DIV/REM remains a custom-kernel calibration mechanism; this
+  is a TSVC coverage limit, not evidence against the model. The exact source,
+  compiler, flags, object and normalized dump identities are in
+  [`tsvc-div-cost-reach-20261206.json`](hardware_review/characterization/tsvc-div-cost-reach-20261206.json).
+- Round-7 CHIA protocol has been invoked for a distinct next mechanism, using
+  the IV-only result plus existing DIV/REM and reduction evidence. The model
+  call has not yet produced a final structured response. Do not attribute a
+  proposed follow-up until it is returned, reviewed, and saved.
+- Integrity audit found that the historical round-4 and round-5 evidence
+  manifests reference earlier hashes of two shared scalar-control JSON files
+  that have since been superseded. The manifests are retained as history, but
+  those old byte snapshots are not present and must not be described as
+  currently hash-valid. Round 2, 3, 6, and 7 references verify against the
+  files currently present. Keep this limitation explicit; do not rewrite the
+  old manifests to pretend their original inputs were unchanged.
+- Agent delegation remains unavailable in the tool sessions: new requested
+  source/measurement audits fail before shell execution because their
+  configured code-mode host is missing. The main shell is functioning and
+  local work continues. No worker operation, hardware task, image operation,
+  or formal worker preflight occurred in this checkpoint. Treat worker
+  availability as unknown until fresh source-bound preflight.
+- Storage at this checkpoint: home has about 6.1 GB free; scratch has about
+  66 GB free. Raw compiler outputs remain on scratch. No cleanup was done.
+- Next: (1) finish CHIA round 8 and reject unsupported/repeated claims;
+  (2) validate the proposal with exact local GCC records and a narrow compile
+  screen; (3) expand portable TSVC screening around reductions/FP/width rather
+  than a DIV-only parameter absent from the suite; (4) revisit manager and
+  worker admission only when a distinct, correctness-ready batch is selected.
+
+## Previous checkpoint: full portable-TSVC reach screen for scalar-control candidate (2026-12-06 04:38 UTC)
+
+- Completed a compiler-local full-translation-unit comparison of original
+  portable `tsvc.c`, parent versus the default-off
+  `riscv-saturn-direct-strided-scalar-control=1` prototype. Exact source,
+  `cc1`, flags, object, dump and code hashes are recorded in
+  [`original-portable-tsvc-full-tu-scalar-control-screen.json`](hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json).
+- The treatment records the 4-unit adjustment in 32 candidate analyses across
+  eight TSVC functions: s111, s1111, s128, s171, s1232, s257, s2101, s2102.
+  Across all 158 top-level text functions, only s2102's emitted bytes change;
+  its inner clear moves from scalar `sw` to `vsetvli`/`vsse32.v`. The other
+  seven sites have changed cost analysis but unchanged final function code.
+  The vectorized-loop report count changes 116→117. This is useful codegen
+  reach evidence, not timing, whole-suite correctness, or proof that four
+  GCC cost units match Saturn behavior. The exact standalone s2102 pair has a
+  separate QEMU full-array correctness record; the full TU was not linked or
+  executed.
+- This result sharpens the scalar-control hypothesis: the intervention has
+  broad analysis reach but one observed emitted-code effect in this build. Do
+  not promote it globally from this result. Next local work should add
+  direct-strided load and indexed-store controls, inspect candidate-relative
+  loop-control costs across a different loop shape, and compare the exact
+  s2102 output against the existing request-split parent under a new matched
+  target epoch if fresh platform admission permits.
+- A new CHIA proposal should consume this full-TU reach result plus prior
+  s2102/N24/s111 evidence, and must explain whether it retains, scopes, or
+  revises the scalar-control representation. Existing round-six proposal
+  remains prior history; it did not receive this new full-TU evidence.
+- Two independent requested audits (FP/reduction source review and rdcycle
+  methodology review) could not start because their tool sessions lack
+  `/home/eecs/trazzaque/.vscode-server/extensions/openai.chatgpt-26.51123.91003-linux-x64/bin/linux-x86_64/codex-code-mode-host`.
+  They made no file or worker changes. The primary shell is operational, so
+  continue those reviews directly rather than treating the missing subagent
+  host as a research blocker.
+- Home has about 6.9 GB free and scratch about 66 GB free at this checkpoint.
+  No hardware stage, image construction, reservation, or dispatch was done in
+  this work. Historical worker receipts are expired; current worker state
+  needs fresh formal preflight before any hardware task.
+
 ## Current checkpoint: CHIA's s2102 tie follow-up corrected, control-cost hypothesis open (2026-12-06 03:30 UTC)
 
 - The isolated GCC 15.1 screen falsified the prior exact-tie premise for

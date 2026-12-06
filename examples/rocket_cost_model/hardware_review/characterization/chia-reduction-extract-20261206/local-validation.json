@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t0540z-reduction-extract-sensitivity",
+  "experiment_id": "reduction-extract-sensitivity-recheck-20261206b",
+  "status": "local-codegen-and-qemu-validated; hardware-not-run",
+  "hypothesis_outcome": "predicted-N8-scalar-fallback-falsified-under-normal-flags",
+  "source": {
+    "file": "reduction_probe.c",
+    "sha256": "86aa63371a4f3f7a701382ffaf9a092a992fb91f3a898242fe90fb16d193dbc2",
+    "semantics": "unsigned sum/max, unsigned 64-bit sum, and elementwise add with full-array oracle"
+  },
+  "compiler": {
+    "gcc_source_base": "5b023ff21",
+    "xgcc_sha256": "106cc0dfbfc341ec742d76f5cc3bba5eeeb6faeffc7c8022bebefccc6e10a9c9",
+    "cc1_sha256": "cf9775dccb4a64313932100c4b149904a52f26d5f6ada653c627ec2a7cadc693",
+    "riscv_vector_costs_sha256": "8fc91fa82d0508d30a6de8c7f61db629934346505d671bfd2ab282a10291c5e8",
+    "params_opt_sha256": "cf0e1e2a23197202c1a8f856388775fc40bf6faa7aee2f3ff9f6428ecc5abf25",
+    "candidate_parameter": "riscv-saturn-reduction-extract-extra-cost",
+    "candidate_value": 4,
+    "candidate_scope": "one additional cost per unsigned 32-bit PLUS reduction vec_to_scalar record in vect_epilogue; preserves the generic transfer cost"
+  },
+  "flags": [
+    "-std=c11",
+    "-O3",
+    "-fno-unroll-loops",
+    "-fno-inline",
+    "-march=rv64gcv_zvbb",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-mrvv-max-lmul=m1",
+    "-mtune=saturn-refv256d128",
+    "-fdump-tree-vect-details"
+  ],
+  "matched_results": [
+    {
+      "trip_count": 8,
+      "base_elf_sha256": "486c365666c22f0c9b363d50b6a2a7ff3631639702b649a1f6d8e78fdcce33fe",
+      "candidate_elf_sha256": "486c365666c22f0c9b363d50b6a2a7ff3631639702b649a1f6d8e78fdcce33fe",
+      "base_assembly_sha256": "c44a2ad2ca5018b69cf2491f5d4e58b640865409dd2559b5e2a58b3f428cfb2a",
+      "candidate_assembly_sha256": "c44a2ad2ca5018b69cf2491f5d4e58b640865409dd2559b5e2a58b3f428cfb2a",
+      "base_qemu_exit": 0,
+      "candidate_qemu_exit": 0,
+      "compiler_trace": {
+        "base": {
+          "vec_to_scalar_cost": 3,
+          "vector_inside": 3,
+          "vector_prologue": 4,
+          "vector_epilogue": 4,
+          "scalar_iteration": 2,
+          "vector_outside": 8,
+          "profitability_threshold": 6,
+          "selected_loop_vector_mode": "RVVM1SI"
+        },
+        "candidate": {
+          "vec_to_scalar_cost": 7,
+          "vector_inside": 3,
+          "vector_prologue": 4,
+          "vector_epilogue": 8,
+          "scalar_iteration": 2,
+          "vector_outside": 12,
+          "profitability_threshold": 8,
+          "selected_loop_vector_mode": "RVVM1SI"
+        }
+      },
+      "emitted_sum_sequence": "unchanged RVV e32,m1 loads/add/reduction/extract"
+    },
+    {
+      "trip_count": 16,
+      "base_elf_sha256": "ad3c19975f7fc1093bf747fcbb28cfabc86678cd60ac6e1689e16f2f70de3dd4",
+      "candidate_elf_sha256": "ad3c19975f7fc1093bf747fcbb28cfabc86678cd60ac6e1689e16f2f70de3dd4",
+      "base_assembly_sha256": "544d2b82e6087936e00ba0c9ce01f21778c0a022c69596e5369d66210e36a000",
+      "candidate_assembly_sha256": "544d2b82e6087936e00ba0c9ce01f21778c0a022c69596e5369d66210e36a000",
+      "base_qemu_exit": 0,
+      "candidate_qemu_exit": 0,
+      "emitted_functions_and_instructions": "byte-identical"
+    },
+    {
+      "trip_count": 256,
+      "base_elf_sha256": "c4172f731d24e174c1dd495c7a9da55fbdf9837f61c45d304d6c646509dc919e",
+      "candidate_elf_sha256": "c4172f731d24e174c1dd495c7a9da55fbdf9837f61c45d304d6c646509dc919e",
+      "base_assembly_sha256": "61545f5bf2a623147dc00b65f7ac151a35a82cb641e77036283bc356b2fe9eb4",
+      "candidate_assembly_sha256": "61545f5bf2a623147dc00b65f7ac151a35a82cb641e77036283bc356b2fe9eb4",
+      "base_qemu_exit": 0,
+      "candidate_qemu_exit": 0,
+      "emitted_functions_and_instructions": "byte-identical"
+    }
+  ],
+  "mechanism_observation": {
+    "normal_flags": "With normal flags, the loop vectorizer emits the N8 RVV reduction. A matched normal-flags build with loop extraction surcharge=0 and basic-block SLP extraction surcharge=64 has the same ELF SHA as baseline (486c3656\u2026ce33fe). Its vect dump says the function loop was vectorized; the basic-block SLP-only surcharge hook is not reached for the controlling candidate in this configuration.",
+    "loop_vectorizer_path": "The dump marks the loop as \u201cLoop contains only SLP stmts\u201d, which is a loop-vectorizer mode/analysis label. It is not evidence that the separate basic-block SLP pass controls the normal-flags decision. The loop epilogue vec_to_scalar record is 3 in the matched base/SPL64 compile, and the loop output remains RVV.",
+    "basic_block_slp_diagnostic": "When the loop vectorizer is disabled, the separate basic-block SLP pass attempts to vectorize the unrolled recurrence. With the SLP-only extraction parameter=64, its exact record is 67, total vector cost=73 versus scalar=15, and it rejects that BB-SLP candidate. The slp1 dump contains the dispatch marker. This is a diagnostic path, not evidence that a 64-unit charge is calibrated or that normal-flags code changes.",
+    "interpretation": "The loop +4 CHIA hypothesis remains falsified: it changes the loop cost trace but not final normal-flags code. The added BB-SLP-specific parameter also has no effect under normal flags in the matched test. Do not describe the normal loop-vectorizer label \u201conly SLP stmts\u201d as proof of a distinct BB-SLP fallback. A separate proof is still needed for any alternate pass that supplies code after a loop profitability rejection."
+  },
+  "interpretation": {
+    "decision": "Reject the proposed +4 treatment as a demonstrated improvement: its predicted N8 scalar fallback did not occur and all matched ELF/assembly hashes are identical. Keep the implementation as an unmerged, default-off local sensitivity experiment only.",
+    "next_hypothesis": "Investigate cost consumers for loop-SLP reductions and their interaction with loop-vectorizer profitability. A useful candidate must change final code under normal flags, preserve max/u64/elementwise controls, and predict a hardware-measurable effect. Do not merely raise the same epilogue coefficient.",
+    "limitations": [
+      "QEMU proves only execution/correctness for the probe, not Saturn timing.",
+      "No target cycles were collected.",
+      "The +4 GCC cost unit is a sensitivity perturbation, not a hardware-cycle estimate.",
+      "No-SLP results use diagnostic-only optimization flags and are not evaluation results."
+    ]
+  },
+  "private_artifact_label": "reduction-extract-sensitivity-20261206/recheck-20261206b and n8-coefficient-boundary-20261206b (scratch; not committed)",
+  "slp_path_followup": {
+    "experiment_id": "reduction-slp-path-normal-20261206d",
+    "flags": "same standard flags as prior N8 screen; loop extraction param=0 in both; basic-block SLP extraction param 0 vs 64",
+    "base_and_candidate_elf_sha256": "486c365666c22f0c9b363d50b6a2a7ff3631639702b649a1f6d8e78fdcce33fe",
+    "result": "byte-identical N8 ELF; both sum_u32_n use vsetivli e32,m1; two vle32.v; vadd.vv; vredsum.vs; vmv.x.s. The normal vect dump reports loop vectorized. The basic-block SLP-only parameter does not alter or reach the controlling normal-flags record.",
+    "diagnostic_dump": "slp-all-dumps-20261206c was generated with the loop vectorizer disabled. Its .189t.slp1 dump reaches the BB SLP extraction hook at cost 64, records vec_to_scalar cost 67, vector total 73, scalar total 15, and rejects this BB-SLP attempt; its loopdone GIMPLE leaves sum_u32 scalar. This diagnosis is separate from the normal-flags compile.",
+    "assembly_sha256": "c44a2ad2ca5018b69cf2491f5d4e58b640865409dd2559b5e2a58b3f428cfb2a",
+    "no_timing": true
+  }
+}

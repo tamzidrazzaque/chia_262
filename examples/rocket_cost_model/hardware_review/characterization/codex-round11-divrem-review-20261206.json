@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "record_id": "codex-round11-divrem-response-review-20261206",
+  "provenance": {
+    "source": "direct Codex CLI research response; not a `saturn_structural_proposer.py` or CHIA iteration",
+    "model": "gpt-6-sol",
+    "request_sha256": "52a5c645435263408b46f96c9953e2778e78efb5aabf464993dd8a86865a6fb2",
+    "event_stream_sha256": "116ac13e00a81b1a92f07c388495be873a3aef29c6bf199615b7f927a16b758c",
+    "raw_request_and_events": "private scratch: chia-round11-divrem-measurement-feedback-request.txt and chia-round11-divrem-measurement-feedback-events.jsonl"
+  },
+  "proposal_summary": {
+    "mechanism": "Separate integer vector DIV/REM issue, service-group throughput and dependence-latency costs; retain a corresponding scalar path.",
+    "hypothesis_equation": "For K operations in a vector chunk, longest chain D, hypothesized service groups G=ceil(VL*SEW/128), model work as K*I + max(K*G*P, D*(L+(G-1)*P)).",
+    "proposed_test": "Matched N=12 u32 single divide, independent pair and two-deep chain, with N=12 u64 remainder as an operation-width generalization check."
+  },
+  "review": {
+    "local_source_limit": "The direct Codex response did not inspect the local source and incorrectly describes explicit DIV/REM costing as absent. The active GCC source already has an issue plus estimated-element cost hook for native Saturn TRUNC_DIV_EXPR and TRUNC_MOD_EXPR.",
+    "local_followup": "The proposed N=12 code-shape screen was independently run against the existing hook at element-cost 0 and 4. All four loops change from RVV to scalar at 4 and pass a full-array QEMU oracle. See divrem-n12-cost-shape-20261206.json.",
+    "decision": "Do not count this response as a CHIA iteration and do not implement its equation directly. It introduces unmeasured latency/service coefficients and assumes 128-bit grouping without a new target measurement that distinguishes issue throughput from dependency latency. First measure matched single, independent and dependent cases with the already correctness-passing N=12 bundle, then decide whether the existing element-cost shape is insufficient.",
+    "falsification_conditions": [
+      "The group term must use the actual candidate's active VL and SEW, with GCC's estimated vector length distinguished from runtime active VL.",
+      "Trace audit must show exactly which existing generic vector cost is replaced; no issue or per-element charge may be counted twice.",
+      "Independent and dependent chains must provide distinct measured information before separate throughput and latency coefficients are justified.",
+      "Scalar/vector model changes must produce reproducible hardware timing and correctness on multiple trip counts before adoption."
+    ]
+  },
+  "status": "review-only; no GCC source change or hardware dispatch"
+}

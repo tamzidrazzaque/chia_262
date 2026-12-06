@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t042647z-fbe658b8",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T04:26:47.500267Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "For eligible fully-with-length native direct-strided store candidates, the Saturn profitability comparison should count a relevant scalar induction update and the unique loop-exit branch once when those costs are absent.",
+    "evidence": [
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-local-validation.json",
+        "revision": "sha256:f222ddc4365476f20b1252467accd41064051b84527cedd772b35ca83e009ace",
+        "observation": "Build-tree cc1 hash 660c5794 was explicitly selected with build/gcc/xgcc -B build/gcc/. It changes s2102's decision and the exact treatment object matches the recorded candidate; installed-prefix cc1 hash 635d0c2a does not reproduce this change.",
+        "uncertainty": "The GCC source snapshot still lacks Git metadata; source identity is a recorded patch/file-hash bundle rather than verified repository ancestry."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-negative-controls.json",
+        "revision": "sha256:4b8d07fd24da71d12302630ae1852eed85559407589fc016e13f62a0a71e9852",
+        "observation": "With the same build-tree cc1, s000 is unchanged. s111 adjustment fires in four mode candidates and lowers thresholds, but final object hash is unchanged. The s114 direct-strided-load/contiguous-store control has no adjustment marker and byte-identical objects.",
+        "uncertainty": "Indexed-memory and another direct-strided-store control remain untested; no target correctness or performance result is added by these compile-only controls."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+        "revision": "sha256:febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+        "observation": "Historical request-zero target runs are exploratory and bind a different candidate ELF from the current scalar-control prototype.",
+        "uncertainty": "Timing is invalid for a performance claim; no previous target cycles apply to the current ELF."
+      }
+    ],
+    "falsification_conditions": [
+      "A source audit finds either scalar control cost already counted, so the added record would double-count it.",
+      "The bound build-tree compiler fails to reproduce the s2102 cost trace, vectorizer decision, or full-matrix correctness result.",
+      "The accounting reaches indexed memory or a direct-strided-load-only candidate, or its effects on s111 cannot be explained by the stated eligibility rule."
+    ],
+    "known_limits": [
+      "The validated candidate has no target timing. Historical cycles belong to a different ELF and have invalid timing semantics [0, 4].",
+      "s111 receives the adjustment in four candidate analyses despite unchanged final code; the remaining eligibility gates are unresolved [1].",
+      "The compiler source snapshot lacks independently verified Git ancestry, and indexed-memory and another direct-strided-store control remain untested [0, 1]."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "In the reachable Saturn profitability consumer, add the existing scalar statement costs for a relevant source induction update and unique taken exit exactly once, only after verifying they are absent for a fully-with-length native direct-strided store candidate. Retain vector store-request and length costs.",
+    "scope": [
+      "Fixed Saturn target and GCC revision",
+      "Fully-with-length native direct-strided store candidates meeting the audited control-flow gates"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare accounting enabled and disabled using the same bound build-tree cc1, source, flags, and inputs.",
+      "Keep direct-strided store-request and vector length costs fixed; use s2102 for the decision and full-matrix correctness comparison.",
+      "Check s000, s111, and s114 separately. Record s111's candidate-analysis thresholds as well as final code generation.",
+      "Check an indexed-memory candidate separately because indexed memory has a distinct cost and lowering path."
+    ]
+  },
+  "prediction": {
+    "code_generation": "s2102 changes from scalar sw to the locally observed vsetvli/vsse32.v loop; the recorded s000, s111, and s114 final objects remain unchanged under matched controls [0, 1].",
+    "cost_records": [
+      "For s2102, the scalar iteration cost changes from 1 to 5 by counting the existing one-unit induction update and three-unit taken exit once; vector inside cost remains 9 [0].",
+      "At the recorded assumed VF of 8, the scalar comparison changes from 8 to 40 against the unchanged vector cost of 9 [0].",
+      "s111's observed candidate-analysis threshold changes remain a required scope check even though its final object is unchanged [1]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Select the audited s2102 vector candidate; retain the existing decision where the eligibility and missing-cost checks fail."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The newly bound build-tree compiler reproduces a reachable s2102 decision and code-generation contrast, while the installed-prefix compiler does not [0]. The new controls narrow the observed final-code effect but show that s111 is affected during candidate analysis, so the structural accounting needs an explicit once-only and eligibility audit [1]. Historical target results cannot establish performance for this different candidate ELF [4].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-local-validation.json\", \"sha256\": \"f222ddc4365476f20b1252467accd41064051b84527cedd772b35ca83e009ace\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-negative-controls.json\", \"sha256\": \"4b8d07fd24da71d12302630ae1852eed85559407589fc016e13f62a0a71e9852\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t041851z-492bea71.json\", \"sha256\": \"5085d4bdf5e73b00bc566295a59ff0f3c73b125d7345558ec6593252af7ada79\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t041218z-37d9a165.json\", \"sha256\": \"0369cdea6bd904ad95d2cded8654bd77082bf67fe9e636f2b83fc9ae7617257a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json\", \"sha256\": \"febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/followup-evidence-manifest-round6.json\", \"manifest_sha256\": \"590a491b35ff54d49e82b798b8312258eacde9ddc3ba0a3bc0917e4de3ec6cb1\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

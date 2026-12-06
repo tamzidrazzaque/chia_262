@@ -1,0 +1,74 @@
+{
+  "schema": "saturn-s2102-scalar-loop-control-local-validation-v1",
+  "status": "isolated-compiler-build-codegen-and-qemu-correctness-passed; hardware-not-run",
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a-saturn-strided-tie-v1)",
+    "source_provenance": "Local source snapshot copied from the existing Saturn store-request split source tree; the snapshot has no GCC .git metadata. Do not assert independently verified upstream commit ancestry.",
+    "xgcc_sha256": "efb6e08576b07f430663ec6e53affd54d463ff679c11ba7779e0eefd00139854",
+    "cc1_sha256": "660c57948cfba1922299d3c7cff56bc62cc0b8d3d8b2a548d675f6998cbc0b10",
+    "actual_invocation": "build/gcc/xgcc with -B build/gcc/; GCC -v confirms that this selects build/gcc/cc1",
+    "installed_prefix_cc1_sha256": "635d0c2a89980d345004df91c7bfd85b8110a3ac925e0fb64a8422d618d08c92",
+    "installed_prefix_cc1_control": "For the same s2102 source and flags, the installed-prefix cc1 produced the parent object for both parameter-off and parameter-on. The build-tree cc1 produced parent object 93fc1d9126cfa539d53ccc5c310edba03f72363b9a839bc3ed786224eb332ab2 and treatment object d8a066ba9b420d5a9c0254029221b0d4a047e86470ac43a7d3ea381e4207d6bd. The local candidate result is therefore bound to the build-tree cc1, not merely the shared xgcc driver hash or compiler version string.",
+    "source_patch_path": "scalar-control-adjustment.patch",
+    "source_patch_sha256": "081789aac22f452911e4c2c6b66ee6019125cfd6547e5297fa8b3d3c9a598034",
+    "parameter": "riscv-saturn-direct-strided-scalar-control",
+    "parameter_default": 0
+  },
+  "workload": {
+    "name": "original portable-C TSVC s2102 standalone kernel",
+    "source": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/kernel_s2102.c",
+    "source_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+    "semantics": "256x256 FP32 matrix, exact original nested clear plus diagonal set loop, 100 sweeps under the declared bounded harness; full matrix checked against the identity oracle",
+    "flags_common": ["-march=rv64gcv_zvbb", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-static", "-O3", "-ffast-math", "-mtune=saturn-refv256d128"],
+    "only_treatment_difference": "--param=riscv-saturn-direct-strided-scalar-control=1"
+  },
+  "profitability": {
+    "parent": {
+      "vector_inside_cost": 9,
+      "direct_strided_store_request_records": 8,
+      "fully_with_length_scalar_stmt_records": 1,
+      "assumed_vf": 8,
+      "scalar_iteration_cost": 1,
+      "scalar_times_vf": 8,
+      "decision": "reject; vector body exceeds scalar*VF by one cost unit"
+    },
+    "treatment": {
+      "vector_inside_cost": 9,
+      "direct_strided_store_request_records": 8,
+      "fully_with_length_scalar_stmt_records": 1,
+      "assumed_vf": 8,
+      "added_scalar_control_units_per_iteration": 4,
+      "added_control_breakdown": {
+        "source_induction_update": 1,
+        "taken_loop_exit_branch": 3
+      },
+      "scalar_iteration_cost": 5,
+      "scalar_times_vf": 40,
+      "decision": "select vector candidate"
+    },
+    "scope": "The parameter acts only for a Saturn candidate that recorded a native direct-strided store and is fully-with-length. It charges a non-artificial induction update only when that IV feeds a relevant loop statement, and charges the conditional on the unique loop exit edge. The direct-store request and vector length costs remain unchanged."
+  },
+  "artifacts": {
+    "parent_elf_sha256": "18cd512fea438be71120bb8a33a56a1d3d1aadbb71e39c0b09de92c5f8bc88be",
+    "candidate_elf_sha256": "27d0b0c00d5af5f6010f558b553dae7bc43303bd33a4ba74d668a6560c4b6395",
+    "parent_object_sha256": "93fc1d9126cfa539d53ccc5c310edba03f72363b9a839bc3ed786224eb332ab2",
+    "candidate_object_sha256": "d8a066ba9b420d5a9c0254029221b0d4a047e86470ac43a7d3ea381e4207d6bd",
+    "codegen": "Parent contains scalar sw in the 1024-byte-stride loop. Candidate contains vsetvli e8,mf4 and vsse32.v (effective data EMUL=m1), then VL decrement, stride advance, and loop branch; the diagonal store remains scalar.",
+    "candidate_matches_prior_local_request0_elf": true,
+    "candidate_matches_prior_FireSim_request0_elf": false,
+    "prior_FireSim_request0_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9"
+  },
+  "correctness": {
+    "qemu": "Both exact ELFs passed the complete 256x256 matrix identity oracle with zero mismatches and matching FNV acd96c78c2c8fb25.",
+    "parent_qemu_stdout_sha256": "4f61c57d8762c03c470cacf627397173bf2f033145e3d92969a81a0d2a40e1f0",
+    "candidate_qemu_stdout_sha256": "5159452dc82ad7d4af0d179b0837981b9227d20384e340292920f9c91c49a1bb",
+    "qemu_cycle_output_is_performance_data": false
+  },
+  "limits": [
+    "The candidate ELF is not byte-identical to the earlier FireSim request-zero ELF; prior target cycles cannot be reused for this candidate.",
+    "No target execution was performed. QEMU validates functionality and code generation, not performance.",
+    "The source snapshot is not cryptographically bound to a clean GCC Git checkout.",
+    "Only s2102 currently demonstrates the intended decision change. Direct-strided-load and indexed-memory controls remain outstanding."
+  ],
+  "raw_artifacts": "Private under /scratch/trazzaque/Corey/saturn-strided-store-tie-v1-20261206/eval/final"
+}

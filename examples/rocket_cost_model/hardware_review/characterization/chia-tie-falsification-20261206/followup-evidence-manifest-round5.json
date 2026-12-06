@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-local-validation.json",
+      "sha256": "6e1ff4795e4d3aa1206e42bd4cc3ed654523203fd4e03500401f95e59b3eaf3e",
+      "kind": "correctness",
+      "observation": "The default-off scalar-control parameter preserves the local parent ELF. Enabling it changes s2102 from scalar to a vsse32.v loop, adds 1 cost unit for the relevant source-IV update and 3 for the unique taken loop-exit branch, and passes the complete 256x256 QEMU oracle. The exact candidate has not been timed on hardware.",
+      "uncertainty": "The private GCC source snapshot lacks a .git directory, and the new candidate ELF differs from the previously timed FireSim candidate."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-negative-controls.json",
+      "sha256": "910209377b5e03f8cd4fa291e5aca2ac4caa050c41313a6be8465c579473e328",
+      "kind": "compiler-dump",
+      "observation": "s000 remains byte-identical. On s111, four mode analyses receive the +4 adjustment and their thresholds fall (RVVM1SF 5 to 3; RVVMF8QI 4 to 2), but the final parameter-on/off object hashes remain identical. Thus s111 is a final-codegen negative control, not an analysis-level negative control.",
+      "uncertainty": "The remaining mode-analysis gates and whether other eligible direct-strided stores change final code are not yet mapped."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t041218z-37d9a165.json",
+      "sha256": "0369cdea6bd904ad95d2cded8654bd77082bf67fe9e636f2b83fc9ae7617257a",
+      "kind": "prior-proposal",
+      "observation": "CHIA proposed the scalar loop-control adjustment while preserving vector request and active-length charges.",
+      "uncertainty": "The proposal's reasoning-history hashes refer to an intermediate patch and validation record, despite its evidence list citing the later manifest-bound validation; its 'not-run' lifecycle fields are stale."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "The previous request-zero candidate had two successful worker1 boots with opposite role order and a worker2 correctness failure; its candidate ELF is not the current local candidate.",
+      "uncertainty": "Cycle semantics remain unverified and timing_valid is false, so this result cannot rank the new candidate."
+    }
+  ]
+}

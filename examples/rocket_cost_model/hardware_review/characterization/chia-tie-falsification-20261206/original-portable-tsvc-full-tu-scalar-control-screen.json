@@ -1,0 +1,83 @@
+{
+  "schema": "saturn-full-tu-scalar-control-screen-v1",
+  "status": "local-compiler-screen-complete; runtime-and-hardware-not-tested",
+  "question": "How broadly does the experimental scalar-loop-control adjustment affect original portable TSVC compiler analysis and emitted code?",
+  "compiler": {
+    "version": "GCC 15.1.0 (g1b306039a-saturn-strided-tie-v1)",
+    "driver_sha256": "efb6e08576b07f430663ec6e53affd54d463ff679c11ba7779e0eefd00139854",
+    "actual_cc1_sha256": "660c57948cfba1922299d3c7cff56bc62cc0b8d3d8b2a548d675f6998cbc0b10",
+    "invocation_binding": "build/gcc/xgcc with -B build/gcc/; GCC -v confirmed the build-tree cc1 was used. The installed-prefix cc1 is a different binary and does not reproduce the s2102 treatment object.",
+    "source_provenance": "Isolated local source snapshot has no GCC .git metadata; do not claim independently verified upstream ancestry.",
+    "flags": [
+      "-std=c99", "-O3", "-fstrict-aliasing", "-fivopts", "-ffast-math",
+      "-march=rv64gcv_zvbb", "-mabi=lp64d", "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128", "-fdump-tree-vect-details"
+    ],
+    "only_treatment_difference": "--param=riscv-saturn-direct-strided-scalar-control=1"
+  },
+  "source": {
+    "repository": "nthu-pllab/TSVC-RVV portable C source checkout",
+    "commit": "911fc639b933df38a7728477ce4b2e68e9c8eeff",
+    "path": "/scratch/trazzaque/Corey/TSVC_2-portable-20261204/src/tsvc.c",
+    "sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
+    "build_scope": "Full original C translation unit compiled to object and vectorizer dump; no link, harness execution, or runtime correctness test."
+  },
+  "artifacts": {
+    "parent_object_sha256": "ba21fbd5fabcce07766554783529dbb47d52ca75272d5541c6250981dcbcb92c",
+    "treatment_object_sha256": "8ee467b100bc09f2eb5a4026eb59368d46caf01211dd20f9d343309cbc4fe045",
+    "parent_vect_dump_sha256": "9adf1fb2ea26158f9369c5a801cdfa5fd0ddb835e1337596ddba2d443569cbb7",
+    "treatment_vect_dump_sha256": "778348b99b77921555050c55001f70c5d77f3554e9028b404d2d1bd56c906cf3",
+    "parent_object_bytes": 604392,
+    "treatment_object_bytes": 604216,
+    "parent_toplevel_vectorized_loop_count": 116,
+    "treatment_toplevel_vectorized_loop_count": 117,
+    "raw_artifacts": "/scratch/trazzaque/Corey/saturn-strided-store-tie-v1-20261206/eval/original-portable-tsvc-full-tu"
+  },
+  "observations": {
+    "adjustment_records": 32,
+    "adjustment_per_record": 4,
+    "candidate_sites": [
+      {"function": "s111", "source_line": 78, "pattern": "odd-index FP update; strided store"},
+      {"function": "s1111", "source_line": 98, "pattern": "arithmetic expression with stride-two output"},
+      {"function": "s128", "source_line": 568, "pattern": "coupled induction variables and interleaved accesses"},
+      {"function": "s171", "source_line": 811, "pattern": "direct-strided read-modify-write through a runtime increment"},
+      {"function": "s1232", "source_line": 1141, "pattern": "triangular nested-loop matrix update"},
+      {"function": "s257", "source_line": 1602, "pattern": "recurrence plus matrix accesses"},
+      {"function": "s2101", "source_line": 2187, "pattern": "diagonal multiply-add update"},
+      {"function": "s2102", "source_line": 2210, "pattern": "matrix clear with inner direct-strided store"}
+    ],
+    "per_site_candidate_analyses": "Four treatment analyses recorded the four-unit adjustment at each of the eight sites; the parent had zero such records.",
+    "top_level_function_code_comparison": {
+      "defined_text_functions_compared": 158,
+      "changed_functions": ["s2102"],
+      "unchanged_functions": ["s111", "s1111", "s128", "s171", "s1232", "s257", "s2101"],
+      "s2102_parent_code_bytes": 286,
+      "s2102_parent_code_sha256": "2401e6a9e5688dba222b19ca6d6f2888074e6b329588f64bc45d8252d9a73f14",
+      "s2102_treatment_code_bytes": 296,
+      "s2102_treatment_code_sha256": "9f4cf09f6a7710d11d824e6902b06da3d09bae0ad57ff99eaf723e1f9dc85e9b"
+    },
+    "s2102_codegen": "Parent emits a scalar sw loop for the inner matrix clear. Treatment emits vsetvli and vsse32.v in that inner loop. Seven other adjusted TSVC functions have identical top-level function machine-code bytes in this full-TU object comparison."
+  },
+  "gcc_cost_consumer_audit": {
+    "source_snapshot": "/scratch/trazzaque/Corey/saturn-strided-store-tie-v1-20261206/tie-control-patch-base-v2",
+    "tree_vect_loop_cc_sha256": "9cbfde06efa459ad5c37381d42ba90667e2e810379de0abdcafc97a8399108e2",
+    "riscv_vector_costs_cc_sha256": "a47aa6f8454a597de4222586174cc14547ee8ab8b3d13ca4f3e53e2277543c49",
+    "scalar_cost_consumer": "tree-vect-loop.cc:4715 assigns scalar_single_iter_cost from loop_vinfo->scalar_costs->total_cost(); the subsequent stock path adds prologue and epilogue costs, but no explicit steady-state scalar backedge branch or IV update at this comparison point.",
+    "vector_cost_consumer": "riscv-vector-costs.cc:1353-1396 adds scalar_stmt cost for fully-with-length loop control to vect_body. The generic loop comparison does not add an explicit steady-state vector backedge branch at this point.",
+    "implication": "The prototype changes one side of an asymmetric abstraction. It adds scalar IV and branch work per scalar iteration while existing vector accounting has active-length work but no explicit vector backedge branch. The machine code executes scalar backedges per element and vector backedges per vector chunk. Treat the added four-unit scalar charge as a hypothesis about missing control terms, not yet as a validated relative-cost equation; a sound next model should compare both alternatives' recurring control work on their respective iteration counts and avoid counting the active-length operation twice.",
+    "source_provenance_limit": "This is a local source snapshot without Git metadata; file hashes bind the inspected files but do not establish upstream revision ancestry."
+  },
+  "interpretation": [
+    "The adjustment is not restricted to s2102; vectorizer analysis records it at eight source sites and changes the top-level vectorized-loop count from 116 to 117.",
+    "Only s2102 changes emitted function code among the 158 top-level text functions, so the threshold adjustments at the other seven sites do not alter final function code under this build and flag set.",
+    "This supports using full-TU screening to estimate practical codegen reach, but does not establish that the four-unit adjustment is hardware-accurate or faster.",
+    "The inspected comparison may still be control-asymmetric: the prototype adds scalar loop controls, while the stock active-VL adjustment models vector length work but not an explicit steady-state vector backedge branch. A candidate-relative formula must address both paths before promotion.",
+    "The s2102 standalone treatment has a separate local full-array QEMU correctness record; this full-TU object was not linked or run. No hardware timing is available for this exact full-TU treatment object."
+  ],
+  "limits": [
+    "The parameter is experimental, default-off, and tied to a local GCC snapshot without .git ancestry metadata.",
+    "Top-level function equality is a codegen-screening result, not runtime equivalence proof for the whole TSVC executable.",
+    "No stock-Rocket tune, numerical-only model, or integrated CHIA profile was compiled in this four-way experiment.",
+    "No measured performance claim is made."
+  ]
+}

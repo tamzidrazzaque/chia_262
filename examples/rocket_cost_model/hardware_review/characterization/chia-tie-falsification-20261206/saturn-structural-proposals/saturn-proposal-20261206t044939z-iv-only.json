@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t044939z-iv-only",
+  "parent_proposal_id": "saturn-proposal-20261206t042647z-fbe658b8",
+  "created_at": "2026-12-06T04:49:39Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "candidate-relative scalar loop-control costing",
+  "hypothesis": {
+    "claim": "For a candidate whose scalar body-cost records omit an executed relevant source induction update, adding only that missing update can correct a profitability decision. Do not add scalar exit-branch cost while steady-state vector backedge cost is unmodeled in the same comparison.",
+    "evidence": [
+      {
+        "kind": "compiler-dump-and-codegen",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+        "revision": "sha256:12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+        "observation": "Across full portable tsvc.c, 32 four-unit adjustment records at eight functions resulted in only one emitted-function change (s2102). The source comparison takes scalar_costs->total_cost() and Saturn separately adds active-length scalar_stmt costs to vector body; neither path explicitly adds its steady-state backedge at that comparison point.",
+        "uncertainty": "Full TU was compiled but not linked or executed; the exact relative control cost remains uncalibrated."
+      },
+      {
+        "kind": "compiler-dump-and-correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-local-validation.json",
+        "revision": "sha256:f222ddc4365476f20b1252467accd41064051b84527cedd772b35ca83e009ace",
+        "observation": "Standalone s2102 has vector body cost 9, scalar body cost 1, assumed VF 8. A four-unit adjustment selects the RVV store and the standalone full-array QEMU oracle passes, but this exact candidate has no hardware timing."
+      },
+      {
+        "kind": "negative-controls",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-negative-controls.json",
+        "revision": "sha256:4b8d07fd24da71d12302630ae1852eed85559407589fc016e13f62a0a71e9852",
+        "observation": "s111 thresholds change without code change; s114's direct-strided load/contiguous store does not trigger; s000 and reverse-affine s122 remain byte-identical."
+      },
+      {
+        "kind": "algebra-audit",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+        "revision": "sha256:4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+        "observation": "An equal shared request term cancels at the s2102 VF=8 boundary; the new experiment leaves direct-strided memory costs unchanged."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t042647z-fbe658b8.json",
+        "revision": "sha256:56cc97fb52db60cf484e7cea22d2c68e224e0f6a64ebd31dc355adf99de0cd52",
+        "observation": "Prior proposal charged both source IV update and scalar branch. This proposal drops the branch term pending symmetric steady-state control accounting."
+      }
+    ],
+    "falsification_conditions": [
+      "The scalar s2102 path does not execute a relevant per-element address/induction update, or that update is already included in scalar_costs->total_cost().",
+      "The one-unit correction does not reverse the s2102 decision despite the logged scalar-cost 2, VF 8, vector-cost 9 comparison.",
+      "The adjustment leaks into unrelated candidate cost objects or changes a negative-control final code sequence without a verified missing scalar IV.",
+      "After both scalar and vector control paths are modeled consistently, the one-unit correction is no longer favorable or fails to predict a held-out kernel."
+    ],
+    "known_limits": [
+      "This is an agent-proposed local sensitivity experiment, not a calibrated model or measured performance claim.",
+      "The scalar IV update is an emitted instruction in s2102, but the exact target cost unit is not established by that fact.",
+      "Full-TU scalar-control analysis reaches eight sites although only s2102 code changes in this particular build."
+    ]
+  },
+  "intervention": {
+    "kind": "structural-cost-sensitivity",
+    "description": "Compare the scalar baseline with a candidate-relative +1 cost for a relevant source IV update that is absent from the scalar body records. Keep the direct-strided-store request and vector active-length costs fixed; omit the scalar branch term until the vector-side recurring backedge is represented consistently.",
+    "scope": [
+      "First test existing direct-strided-store/full-length eligibility gates locally.",
+      "Do not globally adopt the adjustment from s2102 alone."
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Use identical build-tree cc1, source, target flags, and only the scalar-IV sensitivity enabled/disabled.",
+      "Retain s000, s111, s114, reverse-affine s122 and add an indexed-memory control.",
+      "Freeze an unseen indexed-store candidate as a held-out compile test after its baseline cost records are audited."
+    ]
+  },
+  "prediction": {
+    "code_generation": "For standalone s2102, the one-unit IV-only adjustment should select the vector candidate and emit the observed vsetvli/vsse32.v inner loop; other full-TU function code may remain unchanged.",
+    "cost_records": [
+      "s2102 baseline scalar iteration cost 1; verified missing IV update cost 1; effective scalar iteration cost 2; assumed VF 8; vector body cost 9.",
+      "No branch cost is added by this experiment. The existing active-length vector cost is retained exactly once."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Select s2102's vector candidate only if the logged one-unit candidate-relative correction crosses the existing profitability gate; preserve all other settings."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {"status": "not-run-at-proposal-time", "evidence": []},
+      "correctness": {"status": "not-run-at-proposal-time", "evidence": []},
+      "codegen": {"status": "not-run-at-proposal-time", "evidence": []},
+      "hardware": {"status": "not-run-at-proposal-time", "evidence": []}
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "revised the scalar-control proposal after receiving a full-TU reach and GCC consumer audit",
+      "rationale": "Eight sites record the prior four-unit adjustment, but only s2102 changes code. The scalar-side IV omission remains a testable one-unit explanation; the branch component is not symmetric with the modeled vector backedge and is deferred.",
+      "feedback": "Round-seven request SHA-256 2e5278cecd8e71f258153300bd6522b25d83b0a816c053d122e4f26818fd750f; exact structured response SHA-256 78c51ea7519fe16da8ebb9d6193de6387c5bc87c729669ec18571847324b8c84. Full CLI event stream remains private on scratch.",
+      "revision": "CHIA proposed IV-only codegen sensitivity, local controls and a held-out compile before target timing. A manual reviewer should reject the cost representation if the GCC scalar record audit finds the IV already included or if symmetric loop-control accounting changes the conclusion."
+    }
+  ]
+}

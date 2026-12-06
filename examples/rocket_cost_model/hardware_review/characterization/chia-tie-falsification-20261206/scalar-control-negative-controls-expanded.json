@@ -1,0 +1,70 @@
+{
+  "schema": "saturn-scalar-loop-control-negative-screen-v1",
+  "status": "local-object-and-vectorizer-dump-screen-only; s111 thresholds change but final object is identical",
+  "compiler_parameter": "riscv-saturn-direct-strided-scalar-control=1",
+  "compiler_binding": {
+    "xgcc_sha256": "efb6e08576b07f430663ec6e53affd54d463ff679c11ba7779e0eefd00139854",
+    "actual_cc1_sha256": "660c57948cfba1922299d3c7cff56bc62cc0b8d3d8b2a548d675f6998cbc0b10",
+    "actual_cc1_selection": "The recorded control builds use build/gcc/xgcc with -B build/gcc/, verified by GCC -v output. The installed prefix cc1 is a different binary (SHA-256 635d0c2a89980d345004df91c7bfd85b8110a3ac925e0fb64a8422d618d08c92) and does not reproduce the s2102 treatment object; do not use the installed-prefix cc1 for this experiment.",
+    "flags": ["-march=rv64gcv_zvbb", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-O3", "-ffast-math", "-mtune=saturn-refv256d128"]
+  },
+  "controls": {
+    "s000": {
+      "source": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s000_v1/kernel_s000.c",
+      "parameter_off_object_sha256": "e4b1f9b249490db819d41c05e7a964f74bcbcd8a734404faa0b61f4d0cbe31a2",
+      "parameter_on_object_sha256": "e4b1f9b249490db819d41c05e7a964f74bcbcd8a734404faa0b61f4d0cbe31a2",
+      "result": "byte-identical object; contiguous-store control was not changed"
+    },
+    "s111": {
+      "source": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s111_v1/kernel_s111.c",
+      "parameter_off_object_sha256": "08dbd38451a372141c65b8e1941337741abd75196e76ba8b73e70a036ec40911",
+      "parameter_on_object_sha256": "08dbd38451a372141c65b8e1941337741abd75196e76ba8b73e70a036ec40911",
+      "observed_vector_cost_records": ["vector_strided_entry_store", "vector_strided_issue_store", "vector_strided_request_store"],
+      "observed_scalar_control_adjustment": {
+        "adjustment_per_eligible_candidate": 4,
+        "components": {"relevant_source_iv_update": 1, "unique_taken_loop_exit": 3},
+        "eligible_vector_mode_candidates": ["RVVM1SF", "RVVMF2QI", "RVVMF4QI", "RVVMF8QI"],
+        "other_vector_mode_candidates": "no adjustment marker"
+      },
+      "profitability_effect": {
+        "vector_inside_cost": 14,
+        "scalar_iteration_cost_off": 4,
+        "scalar_iteration_cost_on": 8,
+        "runtime_profitability_threshold_off": 5,
+        "runtime_profitability_threshold_on": 3,
+        "RVVMF8QI_threshold_off": 4,
+        "RVVMF8QI_threshold_on": 2,
+        "final_loop_codegen": "unchanged; parameter-on and parameter-off objects are byte-identical"
+      },
+      "result": "The adjustment fires on s111 for four candidate analyses and lowers profitability thresholds, but does not change the final object. The earlier claim that no marker appeared was incorrect. s111 is a final-codegen negative control, not an analysis-level negative control."
+    },
+    "s114_bounded_strided_load": {
+      "source": "examples/rocket_cost_model/microbench/s114_bounded_v1/s114_bounded.c",
+      "source_sha256": "1ef3d7fa8cad095d76e1223f7e5ece528088c9b20f24424d8ec2d6d616f64b53",
+      "pattern": "TSVC-derived triangular loop with direct-strided FP32 load, contiguous FP32 load, and contiguous FP32 store",
+      "parameter_off_object_sha256": "727ef693229cd9cbf130d165374c27f0e6b9b7a2bb40f232dc91b81cdb4e93db",
+      "parameter_on_object_sha256": "727ef693229cd9cbf130d165374c27f0e6b9b7a2bb40f232dc91b81cdb4e93db",
+      "parameter_off_vect_dump_sha256": "202718f14f5b0d7876cf8e01e2ad59c3bda0ebd282c5a87150ea4651e1ac9179",
+      "parameter_on_vect_dump_sha256": "66043134f83f8b8b2b50c24e20952b63d95d61f8780ec2d86d8b99743b3021a9",
+      "vectorizer_summary": "Both builds vectorize the same loops using variable-length vectors. The direct-strided scalar-control adjustment marker is absent in both dumps.",
+      "result": "Byte-identical object and no adjustment: the direct-strided-load/contiguous-store control does not trigger the direct-strided-store hook. This is a local compile screen only; no new correctness or timing result."
+    },
+    "s122_reverse_affine_load": {
+      "source": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/kernel_s122.c",
+      "source_sha256": "e9b439fdc46b109b3822ad6fc40b90e9da75b82224ab5dade79ca1872570ad65",
+      "pattern": "Original portable TSVC reverse-affine load b[LEN-k] with contiguous update/store to a[i]",
+      "parameter_off_object_sha256": "7cd25ac81ee74af3e789151ff468732351767cd5ec7799e9ba3228894cae12d0",
+      "parameter_on_object_sha256": "7cd25ac81ee74af3e789151ff468732351767cd5ec7799e9ba3228894cae12d0",
+      "parameter_off_vect_dump_sha256": "4fb90a90d8e5bb503a5cdd2b9708ff363ceef78851eef399fe1dd03e02db7c22",
+      "parameter_on_vect_dump_sha256": "284ddd879e7b8541996f6d4f734c3eef99e423cd2ad0d2c0b802cd715e52e197",
+      "adjustment_markers": {"off": 0, "on": 0},
+      "result": "Byte-identical object and no scalar-control adjustment. This is a reverse-affine load with contiguous store, not an indirect-indexed-memory test; do not label it as one."
+    }
+  },
+  "limitations": [
+    "No target performance or correctness claim is made for these object-only controls.",
+    "The precise gate excluding other s111 candidate analyses is not yet isolated; analysis-level scope is broader than s2102 even though final s111 code is unchanged.",
+    "An indexed-memory control and an ordinary direct-strided store with a different control shape remain required before widening the parameter scope."
+  ],
+  "raw_artifacts": "Private under /scratch/trazzaque/Corey/saturn-strided-store-tie-v1-20261206/eval/controls and eval/buildtree-cc1-audit"
+}

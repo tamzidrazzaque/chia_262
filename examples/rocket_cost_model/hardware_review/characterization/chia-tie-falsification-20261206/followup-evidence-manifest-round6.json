@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-local-validation.json",
+      "sha256": "f222ddc4365476f20b1252467accd41064051b84527cedd772b35ca83e009ace",
+      "kind": "correctness",
+      "observation": "Build-tree cc1 hash 660c5794 was explicitly selected with build/gcc/xgcc -B build/gcc/. It changes s2102's decision and the exact treatment object matches the recorded candidate; installed-prefix cc1 hash 635d0c2a does not reproduce this change.",
+      "uncertainty": "The GCC source snapshot still lacks Git metadata; source identity is a recorded patch/file-hash bundle rather than verified repository ancestry."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-control-negative-controls.json",
+      "sha256": "4b8d07fd24da71d12302630ae1852eed85559407589fc016e13f62a0a71e9852",
+      "kind": "compiler-dump",
+      "observation": "With the same build-tree cc1, s000 is unchanged. s111 adjustment fires in four mode candidates and lowers thresholds, but final object hash is unchanged. The s114 direct-strided-load/contiguous-store control has no adjustment marker and byte-identical objects.",
+      "uncertainty": "Indexed-memory and another direct-strided-store control remain untested; no target correctness or performance result is added by these compile-only controls."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t041851z-492bea71.json",
+      "sha256": "5085d4bdf5e73b00bc566295a59ff0f3c73b125d7345558ec6593252af7ada79",
+      "kind": "prior-proposal",
+      "observation": "CHIA round five incorporated the s111 threshold shift in its narrative and retained the s2102 scalar-control hypothesis without proposing to remove vector request or active-length costs.",
+      "uncertainty": "Its feedback block still contains stale seed hashes; its supplemental evidence list was hash-bound at generation but one cited control artifact has since been superseded."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t041218z-37d9a165.json",
+      "sha256": "0369cdea6bd904ad95d2cded8654bd77082bf67fe9e636f2b83fc9ae7617257a",
+      "kind": "prior-proposal",
+      "observation": "CHIA round four proposed the same scalar loop-control concept, but its internal feedback cited intermediate evidence hashes.",
+      "uncertainty": "This proposal is retained as provenance, not treated as a clean evaluation record."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "Historical request-zero target runs are exploratory and bind a different candidate ELF from the current scalar-control prototype.",
+      "uncertainty": "Timing is invalid for a performance claim; no previous target cycles apply to the current ELF."
+    }
+  ]
+}

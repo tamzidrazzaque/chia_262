@@ -1,0 +1,161 @@
+--- a/gcc/tree-vectorizer.h
++++ b/gcc/tree-vectorizer.h
+@@ -1672,6 +1672,10 @@
+      The caller uses this to distinguish an exact break-even from a loss.  */
+   virtual bool vectorize_on_cost_tie_p () const { return false; }
+
++  /* Return extra scalar iteration cost for control statements omitted from
++     the ordinary scalar body but relevant to this vector candidate.  */
++  virtual int scalar_iteration_cost_adjustment () const { return 0; }
++
+   /* The costs in THIS and OTHER both describe ways of vectorizing
+      a main loop.  Return true if the costs described by THIS are
+      cheaper than the costs described by OTHER.  Return false if any
+--- a/gcc/tree-vect-loop.cc
++++ b/gcc/tree-vect-loop.cc
+@@ -4714,6 +4714,16 @@
+
+   scalar_single_iter_cost = loop_vinfo->scalar_costs->total_cost ();
+
++  /* A target may add scalar control work that is absent from the ordinary
++     scalar body records but is relevant to this vector candidate.  */
++  int scalar_control_adjustment
++    = loop_vinfo->vector_costs->scalar_iteration_cost_adjustment ();
++  scalar_single_iter_cost += scalar_control_adjustment;
++  if (scalar_control_adjustment && dump_enabled_p ())
++    dump_printf_loc (MSG_NOTE, vect_location,
++                     "cost model: adding %d target scalar loop-control "
++                     "units per iteration\n", scalar_control_adjustment);
++
+   /* Add additional cost for the peeled instructions in prologue and epilogue
+      loop.  (For fully-masked loops there will be no peeling.)
+
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1265,6 +1265,10 @@
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_store_tie_break) Init(0) IntegerRange(0, 1) Param Optimization
+ Admit an exact vector profitability tie only when a Saturn vector candidate has a native direct-strided store.
+
++-param=riscv-saturn-direct-strided-scalar-control=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_scalar_control) Init(0) IntegerRange(0, 1) Param Optimization
++Charge skipped scalar induction and loop-exit controls in direct-strided-store vectorization comparisons.
++
+ -param=riscv-saturn-direct-strided-entry-cost=
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_entry_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ One-time cost per direct-strided load or store in the vector-loop prologue, in GCC cost units.
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -1311,8 +1311,7 @@
+      structural trigger; no cost record or ISA decision is changed here.  */
+   if (kind == vector_strided_request_store
+       && !m_costing_for_scalar
+-      && riscv_use_native_gather_scatter_cost ()
+-      && param_riscv_saturn_direct_strided_store_tie_break)
++      && riscv_use_native_gather_scatter_cost ())
+     m_has_direct_strided_store = true;
+
+   /* Do one-time initialization based on the vinfo.  */
+@@ -1400,7 +1399,92 @@
+ bool
+ costs::vectorize_on_cost_tie_p () const
+ {
+-  return m_has_direct_strided_store;
++  return m_has_direct_strided_store
++    && param_riscv_saturn_direct_strided_store_tie_break;
++}
++
++int
++costs::scalar_iteration_cost_adjustment () const
++{
++  if (!m_has_direct_strided_store
++      || !param_riscv_saturn_direct_strided_scalar_control)
++    return 0;
++
++  loop_vec_info loop_vinfo = dyn_cast<loop_vec_info> (m_vinfo);
++  if (!loop_vinfo || !LOOP_VINFO_FULLY_WITH_LENGTH_P (loop_vinfo))
++    return 0;
++
++  class loop *loop = LOOP_VINFO_LOOP (loop_vinfo);
++  int adjustment = 0;
++
++  /* The scalar body-cost records omit induction updates.  Count the update
++     associated with each source induction variable, but skip compiler-created
++     artificial IVs: those can be redundant with the address-based loop exit
++     after lowering.  */
++  edge latch = loop_latch_edge (loop);
++  for (gphi_iterator si = gsi_start_phis (loop->header);
++       !gsi_end_p (si); gsi_next (&si))
++    {
++      gphi *phi = si.phi ();
++      stmt_vec_info phi_info = loop_vinfo->lookup_stmt (phi);
++      if (!phi_info
++          || STMT_VINFO_DEF_TYPE (phi_info) != vect_induction_def)
++        continue;
++
++      tree result = gimple_phi_result (phi);
++      tree var = TREE_CODE (result) == SSA_NAME ? SSA_NAME_VAR (result) : NULL_TREE;
++      if (!var || DECL_ARTIFICIAL (var))
++        continue;
++
++      for (unsigned int i = 0; i < gimple_phi_num_args (phi); ++i)
++        if (gimple_phi_arg_edge (phi, i) == latch)
++          {
++            tree update = gimple_phi_arg_def (phi, i);
++            if (TREE_CODE (update) != SSA_NAME)
++              break;
++            gimple *update_stmt = SSA_NAME_DEF_STMT (update);
++            stmt_vec_info update_info = loop_vinfo->lookup_stmt (update_stmt);
++            if (update_info
++                && STMT_VINFO_RELEVANT_P
++                     (vect_stmt_to_vectorize (update_info)))
++              break;
++
++            /* An IV used only to implement the loop exit can disappear into
++               an address comparison during scalar lowering.  Charge the
++               update only when the IV also feeds a relevant loop statement.  */
++            bool relevant_use = false;
++            imm_use_iterator imm_iter;
++            gimple *use_stmt;
++            FOR_EACH_IMM_USE_STMT (use_stmt, imm_iter, result)
++              {
++                stmt_vec_info use_info = loop_vinfo->lookup_stmt (use_stmt);
++                if (use_info
++                    && STMT_VINFO_RELEVANT_P
++                         (vect_stmt_to_vectorize (use_info)))
++                  {
++                    relevant_use = true;
++                    break;
++                  }
++              }
++            if (relevant_use && is_gimple_assign (update_stmt))
++              adjustment += targetm.vectorize.builtin_vectorization_cost
++                (scalar_stmt, NULL_TREE, 0);
++            break;
++          }
++    }
++
++  /* Count the one scalar conditional that exits this loop.  Do not infer a
++     branch cost for loops with multiple exits or non-conditional exits.  */
++  edge exit = single_exit (loop);
++  if (exit)
++    {
++      gimple_stmt_iterator exit_si = gsi_last_bb (exit->src);
++      if (!gsi_end_p (exit_si) && is_a<gcond *> (gsi_stmt (exit_si)))
++        adjustment += targetm.vectorize.builtin_vectorization_cost
++          (cond_branch_taken, NULL_TREE, 0);
++    }
++
++  return adjustment;
+ }
+
+ void
+--- a/gcc/config/riscv/riscv-vector-costs.h
++++ b/gcc/config/riscv/riscv-vector-costs.h
+@@ -51,6 +51,7 @@
+
+   bool better_main_loop_than_p (const vector_costs *other) const override;
+   bool vectorize_on_cost_tie_p () const override;
++  int scalar_iteration_cost_adjustment () const override;
+
+ private:
+   unsigned int add_stmt_cost (int count, vect_cost_for_stmt kind,
