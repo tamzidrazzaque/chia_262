@@ -1,0 +1,49 @@
+{
+  "schema": "saturn-chia-evidence-binding-audit-v1",
+  "audit_date": "2026-12-07",
+  "scope": "All evidence artifact hashes referenced by the scalar-control CHIA follow-up evidence manifests in this directory.",
+  "result": "Rounds 2, 3, 6, and 7 and the initial follow-up manifest match current committed artifact bytes. Rounds 4 and 5 each contain two stale hash references to scalar-control evidence records.",
+  "mismatches": [
+    {
+      "manifest": "followup-evidence-manifest-round4.json",
+      "artifact": "scalar-control-local-validation.json",
+      "expected_sha256": "6e1ff4795e4d3aa1206e42bd4cc3ed654523203fd4e03500401f95e59b3eaf3e",
+      "current_sha256": "f222ddc4365476f20b1252467accd41064051b84527cedd772b35ca83e009ace",
+      "impact": "Round 4's claim that s2102's exact candidate and cost trace match the referenced record is not cryptographically bound to the current committed record."
+    },
+    {
+      "manifest": "followup-evidence-manifest-round4.json",
+      "artifact": "scalar-control-negative-controls.json",
+      "expected_sha256": "a11d4fec9c72fd6e4566b8b1ccbb952add54e4575681b7bd03c962eb3abf8448",
+      "current_sha256": "4b8d07fd24da71d12302630ae1852eed85559407589fc016e13f62a0a71e9852",
+      "impact": "Round 4's s111 no-adjustment-marker observation conflicts with the current record, which shows analysis-threshold adjustments but byte-identical final code."
+    },
+    {
+      "manifest": "followup-evidence-manifest-round5.json",
+      "artifact": "scalar-control-local-validation.json",
+      "expected_sha256": "6e1ff4795e4d3aa1206e42bd4cc3ed654523203fd4e03500401f95e59b3eaf3e",
+      "current_sha256": "f222ddc4365476f20b1252467accd41064051b84527cedd772b35ca83e009ace",
+      "impact": "Round 5's claims about the referenced standalone candidate remain unbound to the current committed record."
+    },
+    {
+      "manifest": "followup-evidence-manifest-round5.json",
+      "artifact": "scalar-control-negative-controls.json",
+      "expected_sha256": "910209377b5e03f8cd4fa291e5aca2ac4caa050c41313a6be8465c579473e328",
+      "current_sha256": "4b8d07fd24da71d12302630ae1852eed85559407589fc016e13f62a0a71e9852",
+      "impact": "Round 5 references a different negative-control snapshot than the current committed record; its exact evidence inputs cannot be recovered from the repository history."
+    }
+  ],
+  "verified_manifests": [
+    "followup-evidence-manifest.json",
+    "followup-evidence-manifest-round2.json",
+    "followup-evidence-manifest-round3.json",
+    "followup-evidence-manifest-round6.json",
+    "followup-evidence-manifest-round7.json"
+  ],
+  "interpretation": {
+    "historical_files_preserved": true,
+    "manifests_rewritten": false,
+    "root_cause": "Unknown. Current Git history first contains the manifests and current scalar-control records in the same commit, so earlier intermediate bytes are not present in tracked history. The mismatch may have originated before that checkpoint or during evidence finalization; the audit cannot distinguish these cases.",
+    "chia_provenance_policy": "Do not count rounds 4 or 5 as verified evidence-conditioned iterations. Preserve their response artifacts as historical records, but use only hash-verified evidence when judging later proposal feedback. Rounds 2, 3, 6, and 7 pass the current byte-binding check."
+  }
+}

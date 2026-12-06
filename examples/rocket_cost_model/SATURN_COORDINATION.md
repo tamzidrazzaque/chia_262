@@ -1,5 +1,14 @@
 ## Current checkpoint: IV-only s2102 sensitivity and fresh worker admission (2026-12-06/07)
 
+- An audit of the CHIA scalar-control follow-up manifests found rounds 4 and 5
+  each bind two evidence paths to hashes that differ from the current committed
+  records. In particular, round 4 describes s111 as having no adjustment
+  marker, while the corrected record shows four adjusted mode analyses with
+  unchanged final code. Rounds 2, 3, 6, and 7 pass exact hash verification.
+  The missing historical bytes are not present in Git, so rounds 4 and 5 are
+  retained but excluded from verified evidence-conditioned iteration counts.
+  No old manifest was rewritten. Details:
+  [`round4_5_evidence_binding_audit-20261207.json`](hardware_review/characterization/chia-tie-falsification-20261206/round4_5_evidence_binding_audit-20261207.json).
 - Followed the exact CHIA scalar-IV proposal with an isolated one-unit
   sensitivity check. The parent s2102 trace is vector-inside 9 versus scalar
   iteration 1 at assumed VF 8, so GCC rejects vectorization (9 >= 8). Charging
