@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-cost-round27/review.json",
+      "sha256": "884bbb7b5f6ad3f1fbe8ffa84f53230d7f4e825d178dd421eb12c115e03449ce",
+      "kind": "prior-proposal",
+      "observation": "Round27 was an exact re-proposal of the already built scalar-IV-only treatment. Its ablation usefully showed the IV term and scalar backedge each independently toggle s2102, but no new patch or hardware result follows.",
+      "uncertainty": "Do not reimplement or count round27 as an optimization iteration; the scalar-IV candidate also vectorizes short N23/N24."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-cost-round27/proposal.json",
+      "sha256": "ce6a4792b82c4017b6f86924a6889a1247bd671038d82b8b328b236a2c3594d8",
+      "kind": "prior-proposal",
+      "observation": "CHIA classified the proposal as a revisit of loop_control.scalar_iv_cost, with the same intervention already present in prior local work.",
+      "uncertainty": "The model did not propose an independent cost representation or predict new generated code."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+      "sha256": "af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+      "kind": "compiler-dump",
+      "observation": "The three control terms are independently toggled; scalar-IV and scalar-backedge treatments both trigger the same s2102 output, while vector-backedge alone does not.",
+      "uncertainty": "This is compile-only; neither cost unit is mapped to cycles."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json",
+      "sha256": "8fa4a8b73b7734971bc5742c7776fe90bdeed5f61c9ac6b5a480469b006f9a24",
+      "kind": "compiler-dump",
+      "observation": "The one-unit scalar-IV candidate selects vsse32.v for s2102 at N256 and is byte-identical to the previously built four-unit candidate; QEMU correctness passes.",
+      "uncertainty": "Invocation provenance is incomplete and no target timing exists for this treatment."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-20261206.json",
+      "sha256": "6d98219331a23fd7a94bc7f75cc356a2a60029bed63813fe01a27ee3e01583e4",
+      "kind": "compiler-dump",
+      "observation": "At N23 and N24, parent and stock remain scalar but the scalar-IV candidate emits a strided RVV store.",
+      "uncertainty": "No target timing is available for these scalar-IV role ELFs; this is a potentially unprofitable decision, not measured regression."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/target-result.json",
+      "sha256": "669d0a9fdc1862aaae21b7e0eebe6a374992d9a679fc526c7f224e7535de6d50",
+      "kind": "hardware-result",
+      "observation": "A separate store-request0 candidate at N256 had a large one-boot raw-cycle decrease and exact full-array correctness.",
+      "uncertainty": "This is not the scalar-IV candidate; one ordered boot, no per-kernel scale gate, exploratory only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+      "sha256": "a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+      "kind": "hardware-result",
+      "observation": "At N24, the parent scale gate failed for the stride64 one-stream case; request2 passed all four cases in that sample.",
+      "uncertainty": "No matched pair rows admitted because parent failed; not evidence for the scalar-IV treatment."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json",
+      "sha256": "68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28",
+      "kind": "hardware-result",
+      "observation": "On another worker/boot, the parent and request2 each failed at least one per-kernel scale gate, while scalar passed.",
+      "uncertainty": "No comparison is admitted; preserve the failures and do not relax the gate."
+    }
+  ]
+}

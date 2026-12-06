@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t203547z-e667ebd7",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T20:35:47.662980Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "Revisit the existing Saturn vector DIV/REM per-element cost as a bounded numeric candidate. The reachable GCC hook and the N=12 scalarization provide a code-generation contrast, while two exploratory boots report lower raw cycles for the scalarized cases. This supports another controlled evaluation, not a global coefficient claim.",
+    "evidence": [
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json",
+        "revision": "sha256:14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb",
+        "observation": "The current vector DIV/REM hook replaces only native vector_stmt cost 1 with issue plus likely estimated lane capacity times element parameter; scalar remains generic.",
+        "uncertainty": "GCC likely lane capacity is not runtime active VL; no cycles-to-cost mapping."
+      },
+      {
+        "kind": "rtl",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json",
+        "revision": "sha256:f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223",
+        "observation": "Pinned source differs: Rocket scalar early-out is enabled while Saturn vector divider is iterative without early-out and serial per-element backpressure.",
+        "uncertainty": "The pinned sources are not proven identical to the accepted AGFI netlist."
+      },
+      {
+        "kind": "microbenchmark",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/measurement-cycle-completion-audit-20261206.json",
+        "revision": "sha256:2eb7a2d6a35cc9bbb8cfb7619c007e4c90d9d2e3e38a3437d194a0eb1349a387",
+        "observation": "Rocket source counter and fence/backend-busy source path support inclusion of vector drain in timed intervals.",
+        "uncertainty": "Source-to-AGFI match, per-kernel scaling, and independent simulator counter cross-check remain open."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+        "revision": "sha256:2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+        "observation": "Compact reviewed summary reports two exploratory boots with full-array correctness passing and scalarized candidate lower raw reported cycles across N12 groups.",
+        "uncertainty": "Per-kernel scaling and source-to-AGFI correspondence are not certified; operand quotient class and compiler mode vary."
+      }
+    ],
+    "falsification_conditions": [
+      "With the same compiler controls, the candidate fails to change the intended N=12 vectorizer decision or generated code.",
+      "Per-kernel 1x/2x/4x scaling or a matched independent cycle measure fails to support the reported N=12 timing contrast.",
+      "Fixed-width quotient-class controls or a held-out longer trip count show material regressions that outweigh the observed N=12 benefit."
+    ],
+    "known_limits": [
+      "GCC's likely estimated lane capacity is not runtime active VL, and target cycles cannot set GCC cost units [0].",
+      "The scalar early-out and vector iterative-divider distinction is established at pinned source revisions, but source-to-AGFI equivalence is unverified [1].",
+      "The fence and counter source path supports vector-work completion, while per-kernel scaling and an independent counter cross-check remain open [2].",
+      "The two-boot timing is exploratory; worker and order effects are confounded, and operand width varied with quotient class [3]."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Evaluate the existing per-element vector DIV/REM coefficient at the prior exploratory value. Keep the issue cost and scalar costing unchanged; compare identical binaries and inputs under fixed compiler and target controls.",
+    "scope": [
+      "Pinned Saturn tune and GCC revision",
+      "Native vector TRUNC_DIV_EXPR and TRUNC_MOD_EXPR statements reached by the current cost hook",
+      "N=12 decision boundary, with fixed-width quotient-class controls and a longer held-out trip count"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, ISA flags, scalable-vector semantics, trip count, operation, dependency pattern, and issue cost fixed in each pair.",
+      "Vary quotient class independently of operand width; check full-array results.",
+      "Use per-kernel 1x/2x/4x scaling, balanced compiler-role order, and independent boots."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 0,
+        "candidate": 4,
+        "justification": "This already tested sensitivity value scalarized N=12 cases with repeatably lower exploratory raw cycles; it is not calibrated from a cycle ratio."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The tested N=12 DIV/REM loops should switch from vector to scalar code under the candidate; held-out cases may differ.",
+    "cost_records": [
+      "For eligible native vector statements whose existing cost is 1, the record changes from issue cost 1 to 1 plus four times GCC's likely estimated vector lane capacity.",
+      "Scalar statement costs remain generic."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Increase the recorded cost of eligible vector DIV/REM statements and reproduce the observed N=12 scalarization; test whether that decision remains favorable across controlled quotient classes and trip counts."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+    "novelty": "revisit",
+    "reason": "This revisits the recorded 0-to-4 sensitivity using the new GCC consumer, divider-source, and counter-completion audits. The unresolved quotient-class and per-kernel scaling questions bound the next evaluation.",
+    "related_registry_ids": [
+      "integer-divrem-element-cost-n12",
+      "divrem-scalar-earlyout-vs-vector-fixed-iteration",
+      "divrem-n12-per-kernel-scaling-retest-round32"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": [
+      "divrem-n12-per-kernel-scaling-retest-round32",
+      "divrem-scalar-earlyout-vs-vector-fixed-iteration"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new consumer audit identifies the exact reachable decision [0]. Pinned divider sources support a separate vector-service concern [1]. The completion audit strengthens interpretation of the existing timing window but leaves validation gaps [2]. The N=12 result supplies a repeatable, exploratory code-generation and target contrast [3].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v7.json\", \"sha256\": \"e0a0888dc78abf171520cb5dad2abeb96646f75b43eea6de51d06aee1a9a209b\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json\", \"sha256\": \"14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json\", \"sha256\": \"f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/measurement-cycle-completion-audit-20261206.json\", \"sha256\": \"2eb7a2d6a35cc9bbb8cfb7619c007e4c90d9d2e3e38a3437d194a0eb1349a387\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json\", \"sha256\": \"2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-divrem-gcc-cost-consumer-round33-manifest-20261207.json\", \"manifest_sha256\": \"8b20df117e12bb968f56446f84e4cc6a581a5dd6a27dd1fd2fb929ee793ed052\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

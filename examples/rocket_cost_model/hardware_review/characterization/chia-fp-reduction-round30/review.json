@@ -1,0 +1,31 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t194252z-6ae1a897",
+  "proposal_sha256": "b74fa2e0752c1e51f6c7f4ea8f12ab70401e2c95ee33369f40b29cdb57f7bf1a",
+  "reviewer": "research-coordinator",
+  "disposition": "question-answered-from-existing-evidence-do-not-repeat",
+  "classification": {
+    "origin": "CHIA-generated revisit using registered reduction evidence",
+    "registry_novelty": "revisit",
+    "mechanism_key": "reduction.scalar_extraction_transfer_cost",
+    "related_registry_ids": [
+      "reduction-scalar-extract-transfer"
+    ],
+    "registry_snapshot_sha256": "b148dd5321b26913cf008db31a14da57f54b75a67cc62eb6edd56dc9233b345f"
+  },
+  "summary": "The narrow question is answered by the already preserved N8 normal-flags vectorizer dump, final GIMPLE, assembly, ELF hashes and QEMU results. With N=8 and the extra-cost candidate threshold=8, the vector candidate is still accepted; final output is the same vector reduction ELF. A new instrumentation/build run would duplicate existing evidence.",
+  "evidence": {
+    "followup_path": "examples/rocket_cost_model/hardware_review/characterization/reduction-n8-threshold-disposition-20261207.json",
+    "followup_sha256": "7d00a0f8e7605bf74c83d33a9ff10921ebe3d5cf958e9ed30c508a9617955cee",
+    "source_dump_sha256": "30ac9770afc4b5ecaf136600080e2203e2531c01080b1a76da489dfd35d62793",
+    "candidate_dump_sha256": "733c08c4b50369d5c0f7e67fe4ff76e0a35c16535e62021f1d6fa2b4b1296af3",
+    "base_and_candidate_elf_sha256": "486c365666c22f0c9b363d50b6a2a7ff3631639702b649a1f6d8e78fdcce33fe",
+    "assembly_sha256": "c44a2ad2ca5018b69cf2491f5d4e58b640865409dd2559b5e2a58b3f428cfb2a"
+  },
+  "limits": [
+    "This resolves only the exact N8 local compiler path.",
+    "No target performance claim or new hardware measurement.",
+    "Do not infer a universal cost threshold from this case."
+  ],
+  "next_action": "Retire the requested N8 trace-only action. Continue to a different reachable reduction/FP/width mechanism and leave the already measured extraction coefficient at its baseline."
+}

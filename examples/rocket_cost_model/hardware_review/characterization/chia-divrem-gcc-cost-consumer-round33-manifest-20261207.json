@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json",
+      "sha256": "14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb",
+      "kind": "gcc-source",
+      "observation": "The current vector DIV/REM hook replaces only native vector_stmt cost 1 with issue plus likely estimated lane capacity times element parameter; scalar remains generic.",
+      "uncertainty": "GCC likely lane capacity is not runtime active VL; no cycles-to-cost mapping."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json",
+      "sha256": "f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223",
+      "kind": "rtl",
+      "observation": "Pinned source differs: Rocket scalar early-out is enabled while Saturn vector divider is iterative without early-out and serial per-element backpressure.",
+      "uncertainty": "The pinned sources are not proven identical to the accepted AGFI netlist."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/measurement-cycle-completion-audit-20261206.json",
+      "sha256": "2eb7a2d6a35cc9bbb8cfb7619c007e4c90d9d2e3e38a3437d194a0eb1349a387",
+      "kind": "microbenchmark",
+      "observation": "Rocket source counter and fence/backend-busy source path support inclusion of vector drain in timed intervals.",
+      "uncertainty": "Source-to-AGFI match, per-kernel scaling, and independent simulator counter cross-check remain open."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "kind": "hardware-result",
+      "observation": "Compact reviewed summary reports two exploratory boots with full-array correctness passing and scalarized candidate lower raw reported cycles across N12 groups.",
+      "uncertainty": "Per-kernel scaling and source-to-AGFI correspondence are not certified; operand quotient class and compiler mode vary."
+    }
+  ]
+}

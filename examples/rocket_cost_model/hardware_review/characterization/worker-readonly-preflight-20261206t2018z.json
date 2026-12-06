@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-12-06T20:18:35.026547Z/2026-12-06T20:18:38.268656Z",
+  "scope": {
+    "read_only": true,
+    "reservation_held": false,
+    "stage_created": false,
+    "image_built": false,
+    "task_dispatched": false
+  },
+  "accepted_target": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "workers": {
+    "worker1": {
+      "instance_id": "i-06397d31ea48ce801",
+      "idle": true,
+      "free_bytes": 33243164672,
+      "platform_lock_sha256": "76f8e262ffa7ec3db64af581049e0bb4e58ba0571f6dce912ee857656bca7f6b",
+      "receipt_sha256": "2304bb68a1920573bf54804715946f3f222bdcc8778fbf366d94079dc61e8df9"
+    },
+    "worker2": {
+      "instance_id": "i-004583aa06559da95",
+      "idle": true,
+      "free_bytes": 4148830208,
+      "platform_lock_sha256": "c98b0e599a0361d49bed24726ea6bf85fa12fabdf8fa8e3763570da58f58013e",
+      "receipt_sha256": "886d7ff7e14a5714007ad7876fbeb860008302a3ccb4b62a61969613a917d7fd"
+    }
+  },
+  "raw_receipts": {
+    "worker1": "/scratch/trazzaque/Corey/worker-preflight-resume-20261206/worker1.json",
+    "worker2": "/scratch/trazzaque/Corey/worker-preflight-resume-20261206/worker2.json"
+  },
+  "limitations": [
+    "Receipts expire after 300 seconds.",
+    "Idle and accepted-image checks are not task admission; no workload candidate was staged or dispatched.",
+    "Worker2 free space is too low for image staging under current lane requirements."
+  ]
+}

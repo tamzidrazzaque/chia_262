@@ -1,0 +1,29 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t191835z-c9a54de2",
+  "proposal_sha256": "ce6a4792b82c4017b6f86924a6889a1247bd671038d82b8b328b236a2c3594d8",
+  "reviewer": "research-coordinator",
+  "disposition": "do-not-reimplement; reuse-existing-local-candidate; target-evaluation-not-yet-admitted",
+  "classification": {
+    "origin": "CHIA-generated structural proposal",
+    "registry_novelty": "revisit",
+    "mechanism_key": "loop_control.scalar_iv_cost",
+    "related_registry_ids": [
+      "scalar-iv-profitability-surcharge"
+    ],
+    "registry_snapshot_sha256": "1cf071ad78ea72da69533e1e2482890691fd17d8eec82e31efe60544592952ef"
+  },
+  "summary": "CHIA revisited adding the source scalar-IV update to scalar iteration cost in fully-with-length direct-strided-store loops. The ablation is useful: scalar-IV alone and scalar-backedge alone trigger the same s2102 codegen, while vector-backedge alone does not. But the one-unit scalar-IV candidate and full-TU compile-only screen already exist; round27 proposes the same intervention and predicts codegen already observed.",
+  "useful_new_evidence": "The isolated 2^3 ablation separates which adjustment toggles s2102 codegen. It does not validate performance or show that scalar-IV is the missing physical cost globally.",
+  "blocking_concerns": [
+    "The proposal does not define a new compiler change beyond the existing scalar-IV-only patch/candidate; no GCC rebuild is warranted.",
+    "The candidate vectorizes N23 and N24 as well as N256, so its stated N256 prediction is not a scope guard. N23/N24 hardware impact is unmeasured and the vector choice may be unprofitable.",
+    "The proposed scalar iteration adjustment changes GCC profitability arithmetic, but the target cost unit has not been calibrated to the omitted scalar operation or branch behavior.",
+    "N24 request-cost scale failures are unrelated to this scalar-IV candidate and cannot validate its performance."
+  ],
+  "next_use_of_evidence": "Add the round27 proposal and review to CHIA persistent state. Require a distinct intervention or a genuinely new hypothesis that explains how scalar and vector loop control, vector setup, and recurring memory service combine without a benchmark-specific trip cutoff. If CHIA proposes the same scalar-IV adjustment again, classify it as a duplicate and do not rebuild.",
+  "claim_limits": [
+    "Round27 is a proposal-only CHIA call, not a new implementation or optimization iteration.",
+    "No patch, compiler build, QEMU run, hardware run, or performance result followed this proposal."
+  ]
+}

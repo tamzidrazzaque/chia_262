@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/fp-v6/fp-multiply-subset-for-chia-20261207.json",
+      "sha256": "9bf3a06d3c5110e95f47f7a7b1fea5407ec43fa32e28893bfdd11ab50a20c041",
+      "kind": "microbenchmark",
+      "observation": "All sixteen vector FP multiply cases across VL1-4 and 1/2/4/8 independent chains passed their planned repeats; raw medians and spread are provided alongside controls.",
+      "uncertainty": "Existing target rdcycle interpretation is not fully certified; control subtraction is secondary and may distort trends; no GCC cost-unit mapping is justified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json",
+      "sha256": "2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8",
+      "kind": "compiler-dump",
+      "observation": "For portable TSVC s112, the same body/scalar costs produce different estimated tails because the Saturn LIKELY scalable-width estimate doubles the estimated lane count for this fixed VLEN256 target.",
+      "uncertainty": "This is a compiler estimate and assembly-only audit; it does not establish target correctness or benefit."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "The existing reduction pilot provides raw per-role target samples for short kernels and explicitly records one worker panic.",
+      "uncertainty": "Only one valid worker guest, exploratory cycles, incomplete target-cycle completion certification."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cost-repro-current-profile.json",
+      "sha256": "9361deb4acbbaec9ad3d21ef0234d7dd34621862063d1693a4fae54645107d56",
+      "kind": "compiler-dump",
+      "observation": "The active reduction path can accept an initial scalable candidate and later select a fixed VLS/SLP loop through a different heuristic.",
+      "uncertainty": "The prior scalar-extraction cost adjustment changed estimates without changing final assembly."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+      "sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517",
+      "kind": "compiler-dump",
+      "observation": "Prior scalar-extraction sensitivity changed the printed estimate but not output code in the tested cases.",
+      "uncertainty": "Do not repeat the same coefficient-only intervention; it did not reach a changed decision."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/followup-proposal-review.json",
+      "sha256": "1ae30c8821731210946ed86490d2d933b35b1eae325c47bf9d9894d5bece505d",
+      "kind": "prior-proposal",
+      "observation": "Review of the extraction experiment identified the actual need: trace the final decision consumer for recurrence, setup and extraction, rather than alter an unused estimate.",
+      "uncertainty": "This review is source/compile evidence only and does not settle the reduction model."
+    }
+  ]
+}

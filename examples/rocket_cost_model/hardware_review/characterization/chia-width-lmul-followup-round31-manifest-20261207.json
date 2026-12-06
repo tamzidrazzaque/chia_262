@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/expected-width-consumer-map-20261207.json",
+      "sha256": "6ae142233c797ac3e74bc2dcb393d7d071933f991375a7552b32aa614aeae9ac",
+      "kind": "gcc-source",
+      "observation": "The target-specific likely-width hook reaches vector-factor/lane-cost helpers and the dynamic-LMUL spill heuristic; VLS unrolling uses the minimum estimate separately.",
+      "uncertainty": "No evidence yet shows the potential spill estimate changes a compiler decision or a real spill."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json",
+      "sha256": "2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8",
+      "kind": "compiler-dump",
+      "observation": "For s112, an e32,m1 scalable VF polynomial [4,4] is cost-estimated as 8 lanes under the Saturn likely estimate, changing the modeled tail from 3 to 7 for N=31999.",
+      "uncertainty": "This is trace/assembly evidence only; runtime VL and performance remain unverified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json",
+      "sha256": "3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a",
+      "kind": "compiler-dump",
+      "observation": "The full portable TSVC screen has only a small set of changed vectorization/configuration cases, including s112, useful as a negative-control matrix for width-hook reach.",
+      "uncertainty": "No target correctness or performance evidence from this screen; s122 separately fails target correctness."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-balanced-loop-control-tripcount-screen-20261207.json",
+      "sha256": "55ddcdf197b8f28a0c3dcec582ee9ed97a7776e95fce2c447452da1f92065227",
+      "kind": "compiler-dump",
+      "observation": "The three-term control model changes s2102 from scalar to VLA strided-store code beginning at N17; N23/N24 reuse exact prior scalar-IV ELFs.",
+      "uncertainty": "No target timing; N17/N31/N32/N48 are not QEMU checked."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-cost-round28/proposal.json",
+      "sha256": "33bfdb6c5ba1baec1caca8dadae95ba23a034b08dad2f22dac6b01f97eaf0aaa",
+      "kind": "prior-proposal",
+      "observation": "CHIA selected the existing balanced three-term control model and explicitly recognized the previous scalar-IV-only re-proposal.",
+      "uncertainty": "Proposal was not a new implementation and is not performance evidence."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-cost-round28/review.json",
+      "sha256": "b74c7aa3d8f0edd77d8524e05f245b0274eb021104a22907e2c4a6e767dac864",
+      "kind": "prior-proposal",
+      "observation": "Independent review confirms the N17 compiler boundary and rejects promotion without target validation.",
+      "uncertainty": "Estimated VF is GCC minimum lane capacity, not runtime VL."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "kind": "compiler-dump",
+      "observation": "The N12 DIV/REM cost shape and compiler traces identify a reachable element-service-cost decision.",
+      "uncertainty": "Hardware outcomes remain exploratory and operand distributions can trigger Rocket early-out."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-normalized-gap-source-followup-20261206.json",
+      "sha256": "84a16d6c9d4f81386f9e8e27ae29933cad36e16b2700c3e273328b08d753465e",
+      "kind": "gcc-source",
+      "observation": "The source follow-up motivates varying normalized operand MSB gap rather than labeling only by nominal width.",
+      "uncertainty": "Source-to-accepted-AGFI binding and per-kernel timing certification remain incomplete."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Existing reduction measurements contrast short reduction variants and motivate setup/recurrence/extraction cost analysis.",
+      "uncertainty": "Only exploratory measurements; cycle completion semantics are not certified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json",
+      "sha256": "2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8",
+      "kind": "compiler-dump",
+      "observation": "Portable TSVC s112 exposes width and epilogue costing with a concrete compiler trace.",
+      "uncertainty": "It does not alone establish a bad profitability decision or target benefit."
+    }
+  ]
+}

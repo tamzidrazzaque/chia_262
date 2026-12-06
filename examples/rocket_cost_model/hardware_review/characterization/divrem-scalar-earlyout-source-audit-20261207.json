@@ -1,0 +1,73 @@
+{
+  "schema": "saturn-divrem-earlyout-source-audit-v1",
+  "status": "source-pinned-hypothesis-supported-by-two-boot-exploratory-target-data",
+  "source_revisions": {
+    "accepted_config": "FireSimREFV256D128RocketConfig",
+    "chipyard": "19a07f6b8d4d1db81f5561d9aeceb2cdc43407fe",
+    "rocket": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "local_outer_checkout": "f503763b0c702ac3c423e58d8cc9d0975796a8c2"
+  },
+  "source_evidence": [
+    {
+      "file": "generators/rocket-chip/src/main/scala/rocket/Configs.scala",
+      "sha256": "78e97e9c2d1fa129629a3ee200a21f89a597aacee43c9ee50f403f74cf098254",
+      "claim": "WithNHugeCores(1) configures scalar MulDivParams(mulUnroll=8, mulEarlyOut=true, divEarlyOut=true); divUnroll defaults to 1."
+    },
+    {
+      "file": "generators/rocket-chip/src/main/scala/rocket/RocketCore.scala",
+      "sha256": "2f88a01afa8da2a4dd9706e19a1707aeac4f1edbfc0d3659e8252de76b5ce243",
+      "claim": "RocketCoreParams uses Some(MulDivParams()) by default and Rocket consumes that configured MulDivParams."
+    },
+    {
+      "file": "generators/saturn/src/main/scala/exu/int/IntegerDivide.scala",
+      "sha256": "7639bf2cc8978b8ec0b770544b1be5fbb9b3244624c5dfc6c5df54591e0585e3",
+      "claim": "Saturn vector DIV/REM constructs a 64-bit MulDiv with divUnroll default 1 and divEarlyOut default false, sets request dw=DW_64, and stalls the iterative functional unit until its element result fires."
+    },
+    {
+      "file": "generators/rocket-chip/src/main/scala/rocket/Multiplier.scala",
+      "sha256": "6a12af5508adc292c77b58cb31697c93c49e65c937590441c83b8e4cb825851a",
+      "claim": "The non-early-out divider uses one restoring iteration per cycle at divUnroll=1; the early-out branch computes a data-dependent iteration position from operand leading-bit positions."
+    },
+    {
+      "file": "generators/saturn/chipyard/SaturnConfigs.scala",
+      "sha256": "eb61feebe37b5201c9e7a42bcebe43343711c71f89be21f17aed0dee33518da0",
+      "claim": "REFV256D128RocketConfig composes WithRocketVectorUnit(256,128,refParams) with WithNHugeCores(1)."
+    }
+  ],
+  "N12_operand_classes": {
+    "contract": "examples/rocket_cost_model/microbench/generic_c_lane_v1/integer-divrem-element4-n12-v1.json",
+    "kernel_source": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+    "timed_harness": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c",
+    "small": "For u32 single, numerator is approximately 100k and denominator 3..15; quotient has multiple significant bits. For u64 single, numerator is approximately 2^32 and denominator 3..15.",
+    "full_width": "For each i=0..11, u32 a=0x80000001+i*1009 is less than b=0x90000003+i*101, so quotient=0. Likewise u64 a=0x8000000000000001+i*1000003 is less than b=0x9000000000000003+i*10007, so quotient=0.",
+    "independent_pair": "The second pair uses c near 0xe... and d near 0xa..., giving quotient 1 for the 12 tested elements.",
+    "interpretation": "Operand-width names conflate quotient classes; the full-width single-divide data is especially favorable to scalar early-out."
+  },
+  "target_evidence": {
+    "record": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-two-boot-20261206.json",
+    "same_parent_candidate_elf_pair_across_boots": true,
+    "boots": 2,
+    "workers": ["worker1", "worker2"],
+    "role_order": ["parent-then-element4", "element4-then-parent"],
+    "counter_gate": "passed on both roles; measures separate counter-work control and does not certify per-kernel scaling",
+    "correctness": "full-array pre/post oracle passed for both roles and both data modes",
+    "ratios_candidate_scalar_over_parent_vector": {
+      "u32_single_small": [0.3048, 0.304836],
+      "u32_single_full_width_quotient_zero": [0.113266, 0.113371],
+      "u32_chain_small": [0.263706, 0.26374],
+      "u32_chain_full_width": [0.341432, 0.341436],
+      "u64_single_small": [0.534858, 0.53488],
+      "u64_single_full_width_quotient_zero": [0.111532, 0.11147]
+    },
+    "status": "exploratory; rdcycle completion/scaling protocol is not certified"
+  },
+  "model_implication": "A vector DIV/REM per-element iterative-service model is architecturally justified as a candidate. Scalar service must remain separate because the scalar path has data-dependent early-out while Saturn vector DIV/REM does not. GCC generally lacks runtime operand quotient distributions, so no universal coefficient or data-specific predicate is justified by these runs.",
+  "next_experiment": "Hold operation width, trip count, compiler, and code shape fixed while varying quotient class (0, 1, high quotient bit-length, randomized). Include u32/u64 DIV and REM, single and independent-pair cases, per-kernel 1x/2x/4x completion scaling, full-array oracles, warmed runs, balanced order, independent boots, and a longer held-out trip count.",
+  "limitations": [
+    "Target timings are exploratory despite repeatability across two workers.",
+    "No source-to-AGFI netlist recovery was performed; source matches the accepted recorded pins.",
+    "The two input modes change quotient distributions together with bit widths and operand relationships.",
+    "No new compiler patch or hardware task was performed for this audit."
+  ]
+}

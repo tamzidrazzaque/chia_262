@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t194927z-d4eff74c",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T19:49:27.708687Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "expected-width",
+  "hypothesis": {
+    "claim": "For non-VLS, non-SLP e32,m1 candidates whose live vector values are all e32, the Saturn likely-width estimate may overstate register pressure in the dynamic-LMUL spill heuristic. Using encoded LMUL for that consumer could prevent an unwarranted spill veto without changing width-based profitability costs.",
+    "evidence": [
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/expected-width-consumer-map-20261207.json",
+        "revision": "sha256:6ae142233c797ac3e74bc2dcb393d7d071933f991375a7552b32aa614aeae9ac",
+        "observation": "The target-specific likely-width hook reaches vector-factor/lane-cost helpers and the dynamic-LMUL spill heuristic; VLS unrolling uses the minimum estimate separately.",
+        "uncertainty": "No evidence yet shows the potential spill estimate changes a compiler decision or a real spill."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json",
+        "revision": "sha256:2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8",
+        "observation": "For s112, an e32,m1 scalable VF polynomial [4,4] is cost-estimated as 8 lanes under the Saturn likely estimate, changing the modeled tail from 3 to 7 for N=31999.",
+        "uncertainty": "This is trace/assembly evidence only; runtime VL and performance remain unverified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json",
+        "revision": "sha256:3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a",
+        "observation": "The full portable TSVC screen has only a small set of changed vectorization/configuration cases, including s112, useful as a negative-control matrix for width-hook reach.",
+        "uncertainty": "No target correctness or performance evidence from this screen; s122 separately fails target correctness."
+      }
+    ],
+    "falsification_conditions": [
+      "The affected candidates never change their spill classification or selected mode.",
+      "The larger estimated LMUL represents register demand that encoded m1 fails to capture, or the counterfactual selects a mode with real spills.",
+      "Matched compilations change lane, tail, or arithmetic cost records outside the spill heuristic."
+    ],
+    "known_limits": [
+      "The source trace identifies a reachable candidate-selection consumer but has not shown a changed decision or real spill.",
+      "The s112 trace shows width-sensitive tail costs and code generation, not a spill-heuristic effect; its runtime correctness and performance are unverified.",
+      "The broader compiler screen has no target timing, and s122 has an unresolved target correctness failure."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "In the dynamic-LMUL spill heuristic, use encoded LMUL to estimate register groups only for non-VLS, non-SLP e32,m1 candidates with e32 live vector values. Keep the existing likely-width estimate for profitability, tail, and per-lane costs. Compare the two spill-consumer forms locally and retain the change only if candidate selection and actual spill evidence support it.",
+    "scope": [
+      "Pinned GCC revision and Saturn VLEN256/DLEN128 tune",
+      "Dynamic-LMUL spill heuristic for the restricted e32,m1 mode class"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Same source, ISA, flags, scalable semantics, and encoded modes",
+      "Low-live-range and high-live-range contiguous arithmetic loops to expose register-pressure sensitivity",
+      "s112 to check that its width-based tail records remain unchanged",
+      "A DIV/REM loop to check that lane-scaled arithmetic costs remain unchanged",
+      "VLS unrolling to check that its minimum-width estimate remains unchanged"
+    ]
+  },
+  "prediction": {
+    "code_generation": "Only candidates whose spill classification changes may select a different mode or emit different assembly; actual vector register spills must be inspected. No s112 code-generation change is predicted solely from its tail-cost contrast.",
+    "cost_records": [
+      "For the restricted e32,m1 case, the spill consumer uses m1 register grouping instead of the likely-VF-derived estimated LMUL of 2.",
+      "Existing likely-width profitability and per-lane records remain unchanged, including s112's modeled seven-element tail."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "A high-live-range candidate may cease to be rejected as spilling; low-live-range candidate choices should remain stable."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "vectorizer.expected_width_likely_estimate",
+    "novelty": "refinement",
+    "reason": "This narrows the registered width-estimate coupling risk to one reachable spill consumer and a mode class where the estimated and encoded LMUL differ; the new evidence does not yet establish a changed selection or real spill.",
+    "related_registry_ids": [
+      "expected-width-estimate-spill-heuristic-coupling"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "Evidence 0 identifies the spill consumer and the unresolved question of whether its estimate changes a choice or reflects real register demand. Evidence 1 shows that the same likely-width hook changes s112 tail accounting, so the proposed split must preserve that separate consumer. Evidence 2 supplies compiler-screen controls, while its lack of target timing and s122 correctness failure prevent a performance claim.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v4.json\", \"sha256\": \"094224a11adab3d66f1dc4ceb37195a7c99e7dbc14e2f675611c400e1e606ad2\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/expected-width-consumer-map-20261207.json\", \"sha256\": \"6ae142233c797ac3e74bc2dcb393d7d071933f991375a7552b32aa614aeae9ac\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json\", \"sha256\": \"2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json\", \"sha256\": \"3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-width-lmul-followup-round31-manifest-20261207.json\", \"manifest_sha256\": \"e81f268030712c44264a39ea3d36a3b51e95844b42aaf7f0ee061d66b63d6b39\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

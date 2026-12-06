@@ -1,0 +1,30 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t194927z-d4eff74c",
+  "proposal_sha256": "fd5e7096bedcc6e57538a3dda2a1e317e28e4dddd67a04469eb13996119d0556",
+  "reviewer": "research-coordinator",
+  "disposition": "defer-causal-test; not-reachable-under-fixed-evaluation-flags",
+  "classification": {
+    "origin": "CHIA-generated structural refinement",
+    "registry_novelty": "refinement of expected-width spill coupling",
+    "related_registry_ids": ["expected-width-estimate-spill-heuristic-coupling"],
+    "registry_snapshot_sha256": "094224a11adab3d66f1dc4ceb37195a7c99e7dbc14e2f675611c400e1e606ad2"
+  },
+  "findings": {
+    "fixed_flags": "The normal scalable Saturn flags leave -mrvv-max-lmul at its default m1. The source invokes record_potential_unexpected_spills only when rvv_max_lmul == RVV_DYNAMIC. Therefore the proposed spill-consumer change is not exercised in the current standard TSVC/evaluation lane.",
+    "diagnostic_stress_case": "An ordinary-C loop with 16 independent reductions compiles to e32,m1 without vector register stack spill instructions under standard flags. Adding only -mrvv-max-lmul=dynamic changes selected code to e32,m8 and emits 30 vs8r.v stores plus 30 vl8re8.v reloads. This shows a real dynamic-LMUL spill-heavy case, but does not isolate the likely-width estimate or prove the proposed encoded-LMUL substitution removes spills.",
+    "dump_limit": "The vectorizer dumps expose candidate mode comparisons but no spill-based smaller-LMUL selection message for the tested cases. The relevant private heuristic state and computed estimated LMUL are not printed."
+  },
+  "evidence": {
+    "local_probe": "examples/rocket_cost_model/hardware_review/characterization/expected-width-lmul-local-probe-20261207.json",
+    "expected_width_source_map": "examples/rocket_cost_model/hardware_review/characterization/expected-width-consumer-map-20261207.json",
+    "round31_manifest": "examples/rocket_cost_model/hardware_review/characterization/chia-width-lmul-followup-round31-manifest-20261207.json"
+  },
+  "limits": [
+    "No GCC source change or rebuild.",
+    "Custom stress loops are compiler diagnostics, not standard TSVC or application kernels.",
+    "No QEMU or target correctness/performance test.",
+    "The dynamic flag changes the candidate mode space and is outside the project's fixed m1 compiler flags."
+  ],
+  "next_action": "Do not implement the proposed m1 spill-estimate patch for the fixed evaluation lane. Keep the likely-width hook unchanged. If dynamic LMUL is studied as a separate compiler policy, first add isolated diagnostics for biggest_mode, estimated VF/LMUL, live-register count, spill classification, chosen candidate, and actual register spills, then run a single-variable counterfactual."
+}

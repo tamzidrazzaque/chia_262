@@ -1,0 +1,262 @@
+{
+  "schema": "saturn-s2102-balanced-loop-control-tripcount-screen-v1",
+  "status": "compiler-local-screen-complete; QEMU-not-run-for-new-N17..N48-objects; hardware-not-run",
+  "question": "Does the existing three-term balanced scalar/vector loop-control prototype preserve the parent s2102 decision across the short-trip boundary?",
+  "provenance": {
+    "compiler_source_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "f39c4f7dd68fda1f9074d3b4ef9c42f610e52b0107c267b033d5a457ac66af4d",
+    "cc1_sha256": "32aeabc76c700b61556d38a3b489655d287a74cc4a848e91146d4df4ef253355",
+    "prototype_patch_sha256": "69d3ff9389ce791e7824d642bdb9beb049ba849697fa1cd3368f77e1188b9ab1",
+    "kernel_source": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_scalar_iv_boundary_v1/kernel_s2102.c",
+    "kernel_source_sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+    "flags": [
+      "-O3",
+      "-ffast-math",
+      "-fno-lto",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128",
+      "-DLEN2=N"
+    ],
+    "treatment_parameters": {
+      "riscv-saturn-direct-strided-scalar-control": 1,
+      "riscv-saturn-direct-strided-scalar-backedge-control": 1,
+      "riscv-saturn-direct-strided-vector-control": 1
+    },
+    "hardware_target_configuration": "Rocket + Saturn, VLEN=256, DLEN=128; compiler-local only"
+  },
+  "compiler_decision": {
+    "parent": "No direct-strided RVV store from N8 through N48 in these standalone kernel objects.",
+    "balanced": "N8/N15/N16 unchanged; first vectorized direct-strided store at N17; vector code remains at N23/N24/N31/N32/N48.",
+    "cost_at_selected_candidate_mode": {
+      "parent": "vector inside 9, scalar iteration 1, vector outside 5; at estimated VF4, marginal saving is 1*4-9=-5, so vector candidate is rejected.",
+      "balanced": "vector inside 12, scalar iteration 5, vector outside 5; at estimated VF4, marginal saving is 5*4-12=8; recorded minimum profitable vector iterations=4.",
+      "interpretation": "The selected threshold predicts the observed N16 scalar / N17 vector transition for this shape. It is a GCC cost-model transition, not a measured Saturn performance boundary."
+    },
+    "generated_code": "Balanced objects at vectorized trip counts contain VLA code and vsse32.v. Parent objects remain scalar. The direct store is the zero-fill aa[j][i] with byte stride 4*N.",
+    "linked_elf_identity": {
+      "N23_parent_sha256": "1607d3e5c31a1adb88dce410dd4f382cddf641d9ab19d64f6eece180e9e05af7",
+      "N23_balanced_sha256": "067781a4893adea87e449bbe344eeb66bd5e5be04bdc79f7a0e3f3f68ab19bbe",
+      "N24_parent_sha256": "d3eb574f26884888abcf20f819b549ffb09f691ef932fb60b4bcb6ba02747f9f",
+      "N24_balanced_sha256": "e563b416b969e9317d7eee72b32c8fce5d73725afb3095233b3ef39767c922b8",
+      "candidate_alias": "Both balanced ELFs are byte-identical to the previously built scalar-IV-only candidates for N23/N24. No separate candidate implementation was produced."
+    }
+  },
+  "cases": [
+    {
+      "trip_count": 8,
+      "roles": {
+        "parent": {
+          "object_sha256": "60dca1e0e71be1840344cdc8d014ac0eebd28a39e209a8ee85ccda14f739a42e",
+          "vectorizer_dump_sha256": "56ad601772ba43b607bb8c2c41ffb6c6834b8f31f90919739a1d37c82256aaec",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        },
+        "balanced": {
+          "object_sha256": "60dca1e0e71be1840344cdc8d014ac0eebd28a39e209a8ee85ccda14f739a42e",
+          "vectorizer_dump_sha256": "56ad601772ba43b607bb8c2c41ffb6c6834b8f31f90919739a1d37c82256aaec",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        }
+      }
+    },
+    {
+      "trip_count": 15,
+      "roles": {
+        "parent": {
+          "object_sha256": "d2cade3301b4b4b8cd4700fb1a4dd9934176eef4bba6fa6e55ff356fa4efa10f",
+          "vectorizer_dump_sha256": "07d7cc1650daafe77fe1877b0b8dd81171c2c93a8b19f528052d1d5a9143b3c3",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        },
+        "balanced": {
+          "object_sha256": "d2cade3301b4b4b8cd4700fb1a4dd9934176eef4bba6fa6e55ff356fa4efa10f",
+          "vectorizer_dump_sha256": "07d7cc1650daafe77fe1877b0b8dd81171c2c93a8b19f528052d1d5a9143b3c3",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        }
+      }
+    },
+    {
+      "trip_count": 16,
+      "roles": {
+        "parent": {
+          "object_sha256": "808b1e0c199aac5979fa7f077131590d292bf900c4a28b214ce748c2a13c71ea",
+          "vectorizer_dump_sha256": "d93c4a14cc568212b858fa26e6d3e5b827b1315f18aaa0c3c191125200e370a2",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        },
+        "balanced": {
+          "object_sha256": "808b1e0c199aac5979fa7f077131590d292bf900c4a28b214ce748c2a13c71ea",
+          "vectorizer_dump_sha256": "d93c4a14cc568212b858fa26e6d3e5b827b1315f18aaa0c3c191125200e370a2",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        }
+      }
+    },
+    {
+      "trip_count": 17,
+      "roles": {
+        "parent": {
+          "object_sha256": "73414e866522e838bd40e8af703609a72082dd14394ad44bd2388f1233b7f3f1",
+          "vectorizer_dump_sha256": "0554e1e12cab6ceb1c02cb94c172da156de581960d159d3c722dc53facd5be8b",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        },
+        "balanced": {
+          "object_sha256": "7a371622f697681df1187ef8d45177b02cc3c09f48d87f329a4c7435519da92d",
+          "vectorizer_dump_sha256": "952c8dcf31f01ef525d800844ac00d7c2d92321c3fd51c0a42da6ab3a1c20b15",
+          "vla_vectorized_report": true,
+          "direct_strided_store_instruction": true
+        }
+      },
+      "balanced_selected_candidate_cost": {
+        "estimated_vf": null,
+        "vector_inside_cost": 12,
+        "scalar_iteration_cost": 5,
+        "vector_outside_cost": 5,
+        "minimum_profitable_vector_iterations": 4,
+        "estimated_min_vector_factor": 4,
+        "estimated_vector_factor_source": "GCC reports vector mode RVVM1SF and minimum scalable lane unit 4; this is not the runtime active VL on the VLEN256 target."
+      }
+    },
+    {
+      "trip_count": 23,
+      "roles": {
+        "parent": {
+          "object_sha256": "3189053bf4e7588ccf68ec17edbdc51c62839b8ff1aaae3dd672c0bf50f406f7",
+          "vectorizer_dump_sha256": "2e1bd877cccbee9a9718c75254bc553d5a31767bfab2bd19fa56e34ce6fdd2b2",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        },
+        "balanced": {
+          "object_sha256": "c56af5e2c0f39211c403231d473594aebe05cb4661a4df6be530e88c8c712716",
+          "vectorizer_dump_sha256": "eb970bbeedadb6f9a72d6868bfe648fb8b3dc0d9b5a027b01beb2cbf4f61ce87",
+          "vla_vectorized_report": true,
+          "direct_strided_store_instruction": true
+        }
+      },
+      "balanced_selected_candidate_cost": {
+        "estimated_vf": null,
+        "vector_inside_cost": 12,
+        "scalar_iteration_cost": 5,
+        "vector_outside_cost": 5,
+        "minimum_profitable_vector_iterations": 4,
+        "estimated_min_vector_factor": 4,
+        "estimated_vector_factor_source": "GCC reports vector mode RVVM1SF and minimum scalable lane unit 4; this is not the runtime active VL on the VLEN256 target."
+      }
+    },
+    {
+      "trip_count": 24,
+      "roles": {
+        "parent": {
+          "object_sha256": "db15d523b91deb326ba97ec4f34839d9a709e741c5ceb182abafc520a0190622",
+          "vectorizer_dump_sha256": "4cc12d821555ec9891af7b42a11d8c8c6428eb546741372d559fc49532f8ee9e",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        },
+        "balanced": {
+          "object_sha256": "ac91a9f91ff17075f789e2171848618a84cf55c5e928d01ae925d66209c07e01",
+          "vectorizer_dump_sha256": "2d2e0ad692bdc26ed8a95e778bca5d1dd85c2d90d08f4cf67abafbb8932a0c7e",
+          "vla_vectorized_report": true,
+          "direct_strided_store_instruction": true
+        }
+      },
+      "balanced_selected_candidate_cost": {
+        "estimated_vf": null,
+        "vector_inside_cost": 12,
+        "scalar_iteration_cost": 5,
+        "vector_outside_cost": 5,
+        "minimum_profitable_vector_iterations": 4,
+        "estimated_min_vector_factor": 4,
+        "estimated_vector_factor_source": "GCC reports vector mode RVVM1SF and minimum scalable lane unit 4; this is not the runtime active VL on the VLEN256 target."
+      }
+    },
+    {
+      "trip_count": 31,
+      "roles": {
+        "parent": {
+          "object_sha256": "437cbf79bf347a80a0aa174cf4d5da1e1a49b11d99d3fcb23e008f892436e5a8",
+          "vectorizer_dump_sha256": "71449f050241600993250a6b13c442bccb2d211fa1243642f88506ce39a89f59",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        },
+        "balanced": {
+          "object_sha256": "6eac4ebbe700fffe634d41a02bb024a5d2058872b04e5a2b9c1f575aa82a6caa",
+          "vectorizer_dump_sha256": "d12fab1718be51ebee9b99c752a64895f62a4ef354c186edf198d4caca6fdc75",
+          "vla_vectorized_report": true,
+          "direct_strided_store_instruction": true
+        }
+      },
+      "balanced_selected_candidate_cost": {
+        "estimated_vf": null,
+        "vector_inside_cost": 12,
+        "scalar_iteration_cost": 5,
+        "vector_outside_cost": 5,
+        "minimum_profitable_vector_iterations": 4,
+        "estimated_min_vector_factor": 4,
+        "estimated_vector_factor_source": "GCC reports vector mode RVVM1SF and minimum scalable lane unit 4; this is not the runtime active VL on the VLEN256 target."
+      }
+    },
+    {
+      "trip_count": 32,
+      "roles": {
+        "parent": {
+          "object_sha256": "874959761e71a18ca12a8a76862f38248f6e087a2669fe258cb402b4fcad4e9f",
+          "vectorizer_dump_sha256": "e8a457d5e6d092aebdb27f93f39ee34f2ad2a69f360450c0c718c3c67858b9cf",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        },
+        "balanced": {
+          "object_sha256": "5cacd2812c2ef54a1d4a1a51b3f0b72b07cbc2c4ab0c2c0db84164e37c7d07cf",
+          "vectorizer_dump_sha256": "b93ca1605ce3a498c999f0804cb17252aea7d4c864be573150c8823ea60aacd9",
+          "vla_vectorized_report": true,
+          "direct_strided_store_instruction": true
+        }
+      },
+      "balanced_selected_candidate_cost": {
+        "estimated_vf": null,
+        "vector_inside_cost": 12,
+        "scalar_iteration_cost": 5,
+        "vector_outside_cost": 5,
+        "minimum_profitable_vector_iterations": 4,
+        "estimated_min_vector_factor": 4,
+        "estimated_vector_factor_source": "GCC reports vector mode RVVM1SF and minimum scalable lane unit 4; this is not the runtime active VL on the VLEN256 target."
+      }
+    },
+    {
+      "trip_count": 48,
+      "roles": {
+        "parent": {
+          "object_sha256": "2464b8618463dbfabe1704affad57f5016c1c8860a0259297c88c58e9440d9d1",
+          "vectorizer_dump_sha256": "1e694d71b941133352120901ee397059d381d672eb66623f7b821a490e3a1e9b",
+          "vla_vectorized_report": false,
+          "direct_strided_store_instruction": false
+        },
+        "balanced": {
+          "object_sha256": "6990e0f48ae12c9ab90d74440df06caa601ac67b950cc2c4cdd8cd8681676849",
+          "vectorizer_dump_sha256": "974961c54fccf439bcf9043f5584c468092e2977de978d851478a119d594f37b",
+          "vla_vectorized_report": true,
+          "direct_strided_store_instruction": true
+        }
+      },
+      "balanced_selected_candidate_cost": {
+        "estimated_vf": null,
+        "vector_inside_cost": 12,
+        "scalar_iteration_cost": 5,
+        "vector_outside_cost": 5,
+        "minimum_profitable_vector_iterations": 4,
+        "estimated_min_vector_factor": 4,
+        "estimated_vector_factor_source": "GCC reports vector mode RVVM1SF and minimum scalable lane unit 4; this is not the runtime active VL on the VLEN256 target."
+      }
+    }
+  ],
+  "validation": {
+    "qemu": "Not run for new N17/N31/N32/N48 object-only screening. The linked N23/N24 balanced ELF hashes match earlier scalar-IV ELFs with recorded QEMU full-array pass; that inherited result applies only to the exact N23/N24 hashes.",
+    "target": "Not run.",
+    "measurement": "No timing or cycle-scale claim.",
+    "raw_scratch_artifacts": "/scratch/trazzaque/Corey/s2102-balanced-trip-screen-20261207 (object files, GCC vectorizer dumps, linked N23/N24 ELFs and SHA256SUMS)."
+  },
+  "conclusion": "This balanced control candidate is not a new implementation relative to the scalar-IV candidate for N23/N24, and its compiler model begins selecting vector code at N17. The result motivates measuring the already existing exact candidate at held-out trips only after the target cycle protocol is admitted; it does not justify promoting the three control coefficients."
+}

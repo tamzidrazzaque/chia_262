@@ -1,0 +1,58 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t192344z-5915410f",
+  "proposal_sha256": "33bfdb6c5ba1baec1caca8dadae95ba23a034b08dad2f22dac6b01f97eaf0aaa",
+  "reviewer": "research-coordinator",
+  "disposition": "prediction-locally-confirmed-but-not-a-new-change; retain-as-local-sensitivity-only",
+  "classification": {
+    "origin": "CHIA-generated refinement using prior loop-control feedback",
+    "registry_novelty": "refinement",
+    "mechanism_key": "loop_control.balanced_scalar_vector_control",
+    "related_registry_ids": [
+      "scalar-iv-profitability-surcharge"
+    ],
+    "registry_snapshot_sha256": "1cf071ad78ea72da69533e1e2482890691fd17d8eec82e31efe60544592952ef"
+  },
+  "summary": "Round28 correctly avoided reimplementing the round27 scalar-IV-only candidate and proposed using the existing three-term balanced prototype. A fresh compiler-local N8/N15/N16/N17/N23/N24/N31/N32/N48 screen reproduces a profitability-driven codegen boundary: the balanced treatment remains scalar through N16 and emits a VLA vsse32.v loop from N17 onward. Parent remains scalar in all nine cases.",
+  "cost_trace": {
+    "parent_at_candidate_mode": {
+      "estimated_min_vf": 4,
+      "vector_body_cost": 9,
+      "scalar_iteration_cost": 1,
+      "vector_outside_cost": 5,
+      "saving_per_vector_iteration": -5,
+      "decision": "reject vector candidate"
+    },
+    "balanced_at_candidate_mode": {
+      "estimated_min_vf": 4,
+      "vector_body_cost": 12,
+      "scalar_iteration_cost": 5,
+      "vector_outside_cost": 5,
+      "saving_per_vector_iteration": 8,
+      "minimum_profitable_vector_iterations": 4,
+      "decision": "N17 crosses the threshold; N16 remains scalar"
+    },
+    "limit": "Minimum scalable VF 4 is a GCC estimate, not runtime active VL. This shows the cost model boundary only; it is not evidence that the vector store is faster."
+  },
+  "codegen_identity": {
+    "s2102_local_screen_sha256": "55ddcdf197b8f28a0c3dcec582ee9ed97a7776e95fce2c447452da1f92065227",
+    "N23_parent_elf_sha256": "1607d3e5c31a1adb88dce410dd4f382cddf641d9ab19d64f6eece180e9e05af7",
+    "N23_balanced_elf_sha256": "067781a4893adea87e449bbe344eeb66bd5e5be04bdc79f7a0e3f3f68ab19bbe",
+    "N24_parent_elf_sha256": "d3eb574f26884888abcf20f819b549ffb09f691ef932fb60b4bcb6ba02747f9f",
+    "N24_balanced_elf_sha256": "e563b416b969e9317d7eee72b32c8fce5d73725afb3095233b3ef39767c922b8",
+    "candidate_reuse": "N23/N24 balanced linked ELFs exactly equal the existing scalar-IV-only candidate ELFs; no second treatment binary or correctness result was created."
+  },
+  "blocking_concerns": [
+    "This is a sensitivity/codegen reproduction of an existing balanced prototype, not a new structural implementation or hardware evaluation.",
+    "The exact N17/N31/N32/N48 objects are not linked or QEMU-validated; no target execution or timing is available for them.",
+    "The cost model predicts the switch at N17 because its estimated VF and recurring costs cross the minimum iteration threshold. No measurement establishes that this boundary matches Saturn performance.",
+    "The prior N23/N24 counter-scale failures belong to the request-cost experiment and do not validate this loop-control treatment."
+  ],
+  "next_use_of_evidence": "Update the registry so CHIA sees the existing balanced candidate and its N17 boundary. For future feedback, require an alternative physically grounded representation or a justified reuse of the exact candidate; do not build an identical ELF or promote the coefficients. Hardware testing needs fresh admission, independent per-kernel scaling, full-array correctness, balanced order, and an explicit cycle-completion rationale.",
+  "claim_limits": [
+    "No target performance claim.",
+    "No new GCC build.",
+    "No coefficient promotion.",
+    "N23/N24 QEMU results are inherited only by byte-identical linked ELF hashes."
+  ]
+}

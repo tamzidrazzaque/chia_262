@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v5.json",
+      "sha256": "8213c9b38c2f736583a525cc5ac5045936b2ff43ccb877b7c0556bfd60c6326c",
+      "kind": "cost-model",
+      "observation": "Persistent mechanism state records the existing DIV coefficient candidate and its non-general status.",
+      "uncertainty": "Registry is curated and cannot infer semantic duplicates by itself."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json",
+      "sha256": "f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223",
+      "kind": "rtl",
+      "observation": "Accepted pinned source configures scalar early-out but the Saturn vector iterative divider leaves early-out disabled.",
+      "uncertainty": "Source correspondence is recorded to the accepted manifest; the generated netlist was not recovered."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "kind": "hardware-result",
+      "observation": "Compact two-boot summary records all 16 N12 measurement groups and reports each favored the scalarized candidate in raw median cycles.",
+      "uncertainty": "It reports two boots only; worker and order are confounded, and target rdcycle completion semantics remain exploratory."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "kind": "compiler-dump",
+      "observation": "Element=4 crosses vector profitability boundaries for single, independent, dependent u32 DIV and u64 REM at N12.",
+      "uncertainty": "This is local compiler/QEMU evidence, not hardware speed evidence, and uses a dirty compiler tree."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-codegen-summary-20261202.json",
+      "sha256": "58bbf0927b29611d5e2a6ec7e1f4823c54b01d8b6f1e6b5dcc04172fee9f6fcd",
+      "kind": "compiler-dump",
+      "observation": "Existing DIV/REM diagnostic maps vector records and selected scalar alternatives.",
+      "uncertainty": "Its cost units are abstract; do not equate them to hardware cycles."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/current-profile-divmode-diagnosis-20261202.json",
+      "sha256": "c4c912960e5d0627bc5dd1607621cc8a41484d7bc372038adcd13366b8e2ba79",
+      "kind": "compiler-dump",
+      "observation": "Mode-aware VLS/VLA analysis provides a prior code-generation control.",
+      "uncertainty": "It does not isolate divider early-out and should not be confused with the N12 scalar candidate."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-width-lmul-round31/review.json",
+      "sha256": "7191af5cba7f9cb17c2da9d291dc185582fca877974986d187e49d550f8b459f",
+      "kind": "prior-proposal",
+      "observation": "Round31 width proposal is deferred because its spill heuristic is outside the fixed m1 flags.",
+      "uncertainty": "Dynamic-LMUL stress evidence does not establish a DIV/REM model change."
+    }
+  ]
+}

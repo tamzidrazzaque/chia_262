@@ -1,4 +1,122 @@
+# Checkpoint: DIV/REM consumer audit and round33 CHIA feedback (2026-12-06 20:37 UTC)
+
+- Added a source-grounded GCC consumer audit at
+  `hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.{json,md}`.
+  It confirms that the existing hook reaches native vector `TRUNC_DIV_EXPR` /
+  `TRUNC_MOD_EXPR` only when the generic vector statement cost is 1, then uses
+  `issue + likely-estimated-lane-capacity * element`. Scalar statements remain
+  generically costed. The lane estimate is not runtime VL. No patch or compiler
+  build was made.
+- Preserved the CHIA round33 proposal and review under
+  `hardware_review/characterization/chia-divrem-cost-consumer-round33/`.
+  The model correctly used the new cost-consumer and divider evidence, but
+  repeated element-cost 0→4 as a measurement retest rather than proposing a
+  new structural/scalar-service model. It is retained as a retest plan only;
+  it does not justify a coefficient promotion or hardware run. Proposal SHA
+  `ee6d5eaec918e3f9d3ad1176c1c015e8ec60bbacdcc83ace976fd14413472604`; review
+  SHA `e37006f728cdd871ded2beaceb9c8cbafa77766e4ec38264e9a256d0a203b541`.
+- Registry v8 (`saturn-research-registry-v8.json`, SHA
+  `cb640fa171fc5d101f269b1c00a315dd4a41ddaf5fba765b3d7f10452917c6f8`)
+  records round33 as a reviewed duplicate retest with no model change. The
+  project registry loader validated all 17 entries and their evidence hashes.
+  Registry v7 remains immutable because round33 cites it.
+- Measurement-fence review agrees that pinned Rocket/Saturn source has a FENCE
+  interlock on vector backend busy, covering vector execution and memory
+  in-flight paths. This supports drain-before-read at source level, beyond the
+  CSR FENCE ordering rule, but does not bind that source to the accepted AGFI.
+  Both 1x/2x/4x per-kernel scaling and independent simulator-cycle cross-check
+  remain open. The independent s122 reviewer could not inspect evidence due
+  the unavailable code-mode host; no new s122 conclusion is claimed.
+- No hardware task was dispatched. The last formal worker receipts are the
+  2026-12-06 20:18 UTC read-only checks; they are expired and cannot admit a
+  future task. Worker2 had only 4.15 GB free at that check. Refresh formal
+  preflight and confirm storage before planning a batch.
+- Home remains critically full; no additional files were deleted. The old
+  code-mode host still points to a missing NFS executable path. The independent
+  review agents failed before shell execution; no worker or repository state
+  was changed by them. Continue local compiler/source analysis; do not repeat
+  subagent spawning until the host can be safely restored.
+- Next high-information step: prepare a fixed-width DIV/REM quotient-class
+  test matrix and map it through the existing GCC trace/codegen first. Hold
+  operation, trip count, signedness, and dependency constant while varying
+  quotient class; add a longer held-out trip count. Require per-kernel scaling
+  and full-array correctness before hardware. In parallel, continue the fixed-
+  m1 width/LMUL, FP/reduction decision-path, and s122 work from existing
+  artifacts. Do not rerun N12 element-cost 0→4 as if round33 were new evidence.
+
 # Checkpoint: divider and measurement source audit (2026-12-07)
+
+## Resume checkpoint (2026-12-06 20:18 UTC)
+
+- Recovered the interrupted local state without resetting or overwriting any
+  branch: canonical worktree `/tmp/saturn-canonical`, branch
+  `codex/saturn-cost-model-implementation`, HEAD
+  `67093d3a5962b5941192f0073fa34d0ee89502af`. The existing research additions
+  are still uncommitted; no compiler or hardware artifacts were rebuilt.
+- CHIA round32 is now preserved at
+  `hardware_review/characterization/chia-divrem-architecture-round32/`.
+  Proposal SHA-256 is
+  `1d3c6cdb2b6965a1f89be780ef07367b1541954e559525875fb6f4e22ed9cf78`;
+  review SHA-256 is
+  `2b58f0f91c5f93591467114fc7a5793d5d0d78ef38d176fd539bdfc5e23ce23f`.
+  It is classified as a bounded measurement retest of the existing N12
+  element-cost 0→4 candidate, not a new model improvement. Its
+  `performance_direction=improve` is unsupported as a prediction; no target
+  rerun was started.
+- Divider source review: accepted pinned Rocket config enables scalar
+  `divEarlyOut`; Saturn's vector iterative unit uses a 64-bit `MulDiv`,
+  `divUnroll=1`, `divEarlyOut=false`, and serial per-element backpressure. The
+  source-to-accepted-AGFI netlist binding is not proven. The existing N12
+  “full-width” single-divide operands produce quotient 0 for every element;
+  small-divisor operands produce a different quotient-work class. Therefore
+  the observed contrast cannot be attributed to operand width alone. See
+  `hardware_review/characterization/divrem-scalar-earlyout-architecture-20261207.md`
+  and its machine-readable source audit.
+- Measurement-boundary audit now establishes two important source-level facts:
+  Rocket `cycle` counts the ungated target core clock except WFI/cease or
+  counter inhibit; and the DIV/REM v2 `fence iorw,iorw` after each measured
+  block stalls while Saturn's backend/FUs and vector-memory interfaces remain
+  busy. Its result readback then precedes the stop `rdcycle`. This closes the
+  source-level question of whether the v2 boundary can stop while vector work
+  is still outstanding for the accepted recorded pins. It does **not** certify
+  the synthesized AGFI match, per-kernel 1x/2x/4x scaling, or the independent
+  FireSim-cycle cross-check. The current scale gate remains a separate scalar
+  `counter_work` loop. Full audit:
+  `hardware_review/characterization/measurement-cycle-completion-audit-20261206.md`
+  and `.json` (JSON SHA-256
+  `2eb7a2d6a35cc9bbb8cfb7619c007e4c90d9d2e3e38a3437d194a0eb1349a387`).
+- The v5 research registry remains immutable. Registry v6
+  (`saturn-research-registry-v6.json`, SHA-256
+  `164f80d9afa840129dbf06869c683cbc8600b5553dd0ec72664d33dfa3278ba6`)
+  adds the round32 retest and its limits for future CHIA context.
+- A fresh read-only formal preflight was run sequentially for both workers at
+  20:18 UTC using the exact hash-matched manager verifier package. Both report
+  idle on accepted AGFI `agfi-012e92467d7d2149a` and the accepted driver.
+  Worker1 has 33,243,164,672 bytes free; worker2 has 4,148,830,208 bytes free.
+  The receipts expire after 300 seconds and do not authorize dispatch. Raw
+  receipt hashes are `2304bb68…e8df9` (worker1) and `886d7ff7…7d7fd`
+  (worker2); sanitized record:
+  `hardware_review/characterization/worker-readonly-preflight-20261206t2018z.json`.
+  No stage, image, reservation or workload task was created. Worker2 is below
+  the image-staging storage margin and should remain unused until safely
+  reclaimed.
+- Storage check: home has 114 MiB available; targeted `.cache` and
+  `.local/share` total only ~36 KiB, so clearing them would not meaningfully
+  help. Scratch has ~13 GiB available. No session, authentication, database,
+  research, or compiler artifact was deleted. The exact 210-file archive is
+  already cleaned up; the separate 40-file archive remains pending the
+  existing approval boundary.
+- Delegation remains unavailable safely: the long-running old code-mode host
+  points to an NFS `.nfs*` executable path, while a new extension directory
+  contains a 62 MB host binary. Neither the live host nor session state was
+  changed. Do not launch repeated agents through the same stale host.
+- Next: build a controlled DIV/REM operand matrix that fixes width while
+  varying quotient class/MSB gap, use per-kernel scaling and an observable
+  completion boundary, and include longer held-out trip counts. In parallel,
+  continue fixed-m1 width/LMUL source analysis, FP/reduction decision-path
+  work, and the independent s122 correctness investigation. Refresh formal
+  preflight immediately before any later task; use worker1 first and keep
+  worker2 idle until its storage margin is restored.
 
 ## Follow-up correction and live recovery state (2026-12-06)
 

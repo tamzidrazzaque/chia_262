@@ -1,0 +1,53 @@
+{
+  "schema": "saturn-rdcycle-vector-completion-audit-v1",
+  "status": "source-backed-boundary-completion-supported; per-kernel-scaling-and-runtime-cross-check-pending",
+  "source_pin": {
+    "chipyard": "19a07f6b8d4d1db81f5561d9aeceb2cdc43407fe",
+    "rocket": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn": "dfe75de2a8868d51d42c20612821431a9fcf645e"
+  },
+  "counter": {
+    "source_file": "generators/rocket-chip/src/main/scala/rocket/CSR.scala",
+    "source_sha256": "10fbf32035cf5eece8c802f16b189afbec824287cddc8b8f1218c1d8209ed61f",
+    "line_refs": [
+      "594",
+      "731",
+      "1163"
+    ],
+    "semantics": "In the non-commit-log path, cycle is a 64-bit WideCounter clocked from io.ungated_clock and incremented when !io.csr_stall, except mcountinhibit.CY; csr_stall is reg_wfi || status.cease. Thus it counts target core clock cycles including ordinary issue/scoreboard/memory/vector stalls, not host wall time or FireSim simulator time; it pauses for WFI/cease and if inhibited."
+  },
+  "completion_path": {
+    "rocket_core_source_sha256": "2f88a01afa8da2a4dd9706e19a1707aeac4f1edbfc0d3659e8252de76b5ce243",
+    "rocket_line_refs": [
+      "416-418",
+      "1070-1075"
+    ],
+    "saturn_integration_source_sha256": "8a6c699bafc9077bad7a37a50991ff9d33cf2f21d047c9aca1e254d8ae84a7f6",
+    "integration_line_ref": "59",
+    "backend_source_sha256": "1b1432a46c478d5e67e2b5d1a8cf88bae20fa41567ef2b0911896e282eab5dc4",
+    "backend_line_ref": "532",
+    "conclusion": "Rocket stalls decode of FENCE while id_vec_busy is true. id_vec_busy includes vector backend_busy and trap_check_busy. Rocket Saturn integration drives backend_busy from vector execution-unit busy plus vector/TL memory inflight busy and vector memory-unit busy; backend busy reflects pending sequencer/FU work. Therefore the v2 fence after the measured kernel repetitions waits for outstanding Saturn vector arithmetic and vector memory work before the following scalar result readback and ending counter read. This is a source-path proof at recorded pins, not independent proof of synthesized-AGFI equivalence."
+  },
+  "timing_harness": {
+    "source": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c",
+    "sha256": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a",
+    "line_refs": [
+      "42-53",
+      "85-103"
+    ],
+    "behavior": "Each start/end rdcycle is bracketed by fence iorw,iorw and a compiler memory clobber. After repetitions, an explicit fence executes, then the last element of each result stream is read and consumed through a volatile sink before stop rdcycle. Full-array correctness checks occur before and after timed blocks. The raw window includes fences/readback and drain latency; control subtraction remains diagnostic only."
+  },
+  "isa_ordering": {
+    "official_source": "https://docs.riscv.org/reference/isa/unpriv/zicsr.html",
+    "finding": "Zicsr specifies that CSR accesses are not ordered with explicit memory accesses by default; CSR reads are treated as device input for FENCE. The harness uses FENCE IORW,IORW on both sides of RDCYCLE, so the CSR/memory boundary is correctly ordered at the ISA level.",
+    "vector_memory_caveat": "RVV unit-stride and constant-stride element accesses are not individually ordered, but the boundary waits for the vector unit and its memory interfaces to become idle before proceeding. The full-array oracle remains necessary to validate all produced elements."
+  },
+  "remaining_validation": [
+    "The old DIV/REM 1x/2x gate measures a separate scalar counter_work loop; it is not per-kernel completion/scaling validation.",
+    "Add per-kernel 1x/2x/4x target scaling with identical role binaries and full-array oracle checks; preserve nonlinear results rather than loosening thresholds.",
+    "Cross-check target rdcycle deltas against an independent FireSim/RTL cycle measure on the same bounded task; no such matched receipt is present yet.",
+    "Use warm-up and balanced order across independent boots/workers to quantify cold-start, interrupt, and worker effects.",
+    "The source hashes match the recorded accepted source pins; exact synthesized source-to-AGFI equivalence remains unverified."
+  ],
+  "no_hardware_action": true
+}

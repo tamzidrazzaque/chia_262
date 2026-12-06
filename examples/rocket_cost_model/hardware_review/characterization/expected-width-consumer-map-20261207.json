@@ -1,0 +1,119 @@
+{
+  "schema": "saturn-expected-width-consumer-map-v1",
+  "status": "source-grounded-risk; no new compiler build; no target validation",
+  "target_model": "Saturn VLEN256/DLEN128 with scalable RVV semantics and ISA minimum VLEN128",
+  "source_identity": {
+    "compiler_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "source_copies": "The target-specific source files are the hash-bound files retained with the N24 trip-screen source snapshot; generic GCC files are from the pinned GCC source archive. Exact file digests below bind the inspected contents.",
+    "files": [
+      {
+        "path": "gcc/config/riscv/riscv.cc",
+        "sha256": "af5c3a1a9a6235587f428b3a8d03c4e6cdcbd1bad2db4af7b0816f6153a0a265",
+        "anchors": [
+          "11853-11865",
+          "14417-14419"
+        ]
+      },
+      {
+        "path": "gcc/config/riscv/riscv-vector-costs.cc",
+        "sha256": "e7c561062d821da790e5612bbac9940c1d981c0b72ba323e7785abf9a7b69695",
+        "anchors": [
+          "626-640",
+          "861-883",
+          "984-989",
+          "1158-1163"
+        ]
+      },
+      {
+        "path": "gcc/tree-vectorizer.h",
+        "sha256": "84ef2588c5564dbe085ce9058993926acbd34c8215aec240d8f5c7d36d4781ba",
+        "anchors": [
+          "2230-2260"
+        ]
+      },
+      {
+        "path": "gcc/tree-vectorizer.cc",
+        "sha256": "695bc317bc5c4e3a6ea32c67528ad3a3d5e2fd0de1d81a2b48cf6954587d7090",
+        "anchors": [
+          "1962-1980",
+          "2093-2101"
+        ]
+      },
+      {
+        "path": "gcc/tree-vect-data-refs.cc",
+        "sha256": "02353aaa7ba4123e42b8a2bbdc9d6bea638926ee0f74981c28555e1e59d49a8c",
+        "anchors": [
+          "2469",
+          "2699"
+        ]
+      },
+      {
+        "path": "gcc/targhooks.cc",
+        "sha256": "281fedcc2fdb4368a39984c8b35b1d50ed4bd8b58437336d90e25e03f378a16e",
+        "anchors": [
+          "773"
+        ]
+      },
+      {
+        "path": "gcc/config/riscv/riscv-v.cc",
+        "sha256": "882957726b1c193739fc7a96eb5482ae9ee290b53df2448b7748870d96398c96",
+        "anchors": [
+          "estimated_poly_value implementation recorded in verify-gcc.md"
+        ]
+      }
+    ]
+  },
+  "verified_behavior": [
+    {
+      "consumer": "riscv_vectorize_estimated_poly_value_for_cost",
+      "behavior": "For POLY_VALUE_LIKELY only, Saturn tune + scalable RVV + TARGET_MIN_VLEN=128 returns coeffs[0]+coeffs[1]. Other estimate kinds and nonmatching targets fall back to the generic target estimate. This does not change ISA legality or runtime VL."
+    },
+    {
+      "consumer": "vect_vf_for_cost and vect_nunits_for_cost",
+      "behavior": "Both route through targetm.vectorize.estimated_poly_value_for_cost with POLY_VALUE_LIKELY. These values reach vectorizer thresholds, lane-scaled cost terms, candidate comparison, and target cost code."
+    },
+    {
+      "consumer": "RISC-V dynamic LMUL spill heuristic",
+      "behavior": "compute_estimated_lmul derives estimated_lmul = estimated_vf * largest live scalar-mode bits / TARGET_MIN_VLEN for non-VLS, non-SLP loops. That value is passed to compute_nregs_for_mode and used by has_unexpected_spills_p; a candidate marked as spilling can cause costs::better_main_loop_than_p to prefer a smaller-LMUL candidate."
+    },
+    {
+      "consumer": "VLS unrolling heuristic",
+      "behavior": "The estimate of fixed-width VLS iteration count explicitly requests POLY_VALUE_MIN, not the likely-width hook. This is separate from scalable profitability and candidate-choice estimates."
+    },
+    {
+      "consumer": "integer DIV/REM custom cost",
+      "behavior": "The Saturn adjustment multiplies its per-element term by vect_nunits_for_cost, so likely vector lane capacity changes this charge. It is a compile-time estimate, not runtime active VL."
+    },
+    {
+      "consumer": "s112 trace",
+      "behavior": "For e32,m1, the vector factor polynomial [4,4] is estimated as 8 rather than 4 for likely costing; at N=31999 the modeled tail becomes 7 rather than 3. The emitted ISA remains scalable."
+    }
+  ],
+  "architectural_distinctions": {
+    "vlen": "Architectural vector register capacity and runtime VLMAX for a given SEW/LMUL.",
+    "dlen": "Datapath width governing how many elements can be processed per Saturn execution group; distinct from vector register capacity.",
+    "minimum_vlen": "ISA legality and minimum scalable factor; do not raise it to imitate a fixed target estimate.",
+    "likely_vf": "Cost heuristic for an expected target width; useful for some profitability estimates but not a throughput or runtime VL measurement.",
+    "encoded_lmul": "Architectural operand grouping used by vtype; for a given m1 candidate this is still m1 at VLEN256.",
+    "execution_groups": "Potentially ceil(active_elements * EEW / DLEN) for suitable elementwise operation classes, but instruction-specific request/latency behavior must be modeled separately."
+  },
+  "falsifiable_risk": {
+    "claim_to_test": "The likely-VF estimate may inflate the dynamic-LMUL register-pressure approximation for a VLA m1 candidate on the fixed VLEN256 target: with e32 VF estimate 8 and TARGET_MIN_VLEN128, the heuristic derives estimated_lmul=2 although emitted scalable code can still use encoded LMUL=m1 and one architectural vector register per value. The exact meaning of biggest_mode and all affected mode classes must be traced before concluding this is inaccurate.",
+    "not_established": "No evidence yet shows this heuristic changed an emitted loop, caused an actual spill, or selected a slower configuration. Larger VLEN also increases per-register bits, but not the architectural number of vector registers.",
+    "next_local_test": "Select existing ordinary-C/portable-TSVC loops with multiple live vector values and alternative LMUL candidates. Record each candidate\u2019s encoded LMUL, target hook estimate, estimated_lmul, has_unexpected_spills result, vectorizer selection, actual spills, and assembly. Use existing compiler build if diagnostics suffice; any source toggle needs an isolated compiler rebuild and exact artifact provenance.",
+    "controls": [
+      "s112 for likely-width tail costing without asserting performance",
+      "low-live-range contiguous arithmetic loop",
+      "high-live-range arithmetic loop with several independent accumulators",
+      "DIV/REM loop to keep estimated lane-scaled service separate",
+      "VLS unrolling path to confirm MIN estimate remains unchanged"
+    ],
+    "pass_condition": "A local counterfactual changes only the spill-heuristic estimate while holding ISA, encoded mode, source, and all costs fixed; then demonstrate whether that changes the chosen mode and real spills. If no selection or spill difference occurs, retain the hook and reject the risk as non-actionable for the tested domain."
+  },
+  "claim_limits": [
+    "This is source analysis, not a compiler correction.",
+    "It does not equate estimated VF with runtime active VL or DLEN groups.",
+    "It does not convert target cycles to GCC cost units.",
+    "No hardware experiment, source edit, or compiler rebuild was performed."
+  ]
+}

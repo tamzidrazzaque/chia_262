@@ -1,0 +1,41 @@
+{
+  "schema": "saturn-reduction-n8-threshold-disposition-v1",
+  "question": "Does the existing N8 normal-flags trace require another instrumentation run to determine why the +4 extraction charge left vector code unchanged?",
+  "status": "resolved-from-existing-hash-bound-dump-and-assembly; no-new-compile",
+  "provenance": {
+    "existing_local_validation_path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+    "existing_local_validation_sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517",
+    "source_sha256": "86aa63371a4f3f7a701382ffaf9a092a992fb91f3a898242fe90fb16d193dbc2",
+    "gcc_source_base": "5b023ff21",
+    "xgcc_sha256": "106cc0dfbfc341ec742d76f5cc3bba5eeeb6faeffc7c8022bebefccc6e10a9c9",
+    "cc1_sha256": "cf9775dccb4a64313932100c4b149904a52f26d5f6ada653c627ec2a7cadc693",
+    "flags": "same normal flags as the bound local validation record; no new build"
+  },
+  "n8_normal_flags": {
+    "loop_trip_count": 8,
+    "estimated_vector_factor": "[4,4]",
+    "base_profitability_threshold": 6,
+    "extra4_profitability_threshold": 8,
+    "base_loop_vectorizer_result": "analysis succeeds with RVVM1SI; dump reports vectorized 1 loops in function",
+    "extra4_loop_vectorizer_result": "analysis succeeds with RVVM1SI; dump reports vectorized 1 loops in function",
+    "threshold_interpretation": "N8 equals the candidate threshold rather than falling below it. The observed accepted vector code establishes that equality passes in this exact path; do not generalize beyond the exact compiler/configuration.",
+    "final_gimple": "sum_u32_n contains a vector load and vector add in the loop, followed by .REDUC_PLUS at exit.",
+    "final_assembly": "Two e32,m1 vector loads at offsets 0 and 16, a vector add, vredsum.vs, and vmv.x.s. The base and extra4 assemblies are byte-identical.",
+    "slp_label": "The dump label \u201cLoop contains only SLP stmts\u201d is within loop-vectorizer analysis; it does not establish that a separate basic-block SLP pass supplied final code.",
+    "qemu": "passed for the exact byte-identical ELF; functional correctness only"
+  },
+  "artifact_hashes": {
+    "base_vect_dump_sha256": "30ac9770afc4b5ecaf136600080e2203e2531c01080b1a76da489dfd35d62793",
+    "extra4_vect_dump_sha256": "733c08c4b50369d5c0f7e67fe4ff76e0a35c16535e62021f1d6fa2b4b1296af3",
+    "base_elf_sha256": "486c365666c22f0c9b363d50b6a2a7ff3631639702b649a1f6d8e78fdcce33fe",
+    "extra4_elf_sha256": "486c365666c22f0c9b363d50b6a2a7ff3631639702b649a1f6d8e78fdcce33fe",
+    "assembly_sha256": "c44a2ad2ca5018b69cf2491f5d4e58b640865409dd2559b5e2a58b3f428cfb2a"
+  },
+  "disposition": {
+    "proposal_assessment": "The requested trace-path discriminator is answered by existing raw normal-flags dumps and final GIMPLE/assembly. The N8 candidate did not become scalar because 8 equals the reported minimum profitable iteration count and the loop vectorizer accepts that candidate.",
+    "new_instrumentation_needed": false,
+    "new_model_change": false,
+    "hardware_timing": false,
+    "next_use": "Do not repeat the +4 extraction experiment or request the same trace. Any new reduction proposal must change a reachable decision on another justified cost component, with a separate compiler decision trace and hardware evidence when safely admitted."
+  }
+}

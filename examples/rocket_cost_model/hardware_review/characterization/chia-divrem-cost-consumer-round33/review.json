@@ -1,0 +1,28 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t203547z-e667ebd7",
+  "proposal_sha256": "ee6d5eaec918e3f9d3ad1176c1c015e8ec60bbacdcc83ace976fd14413472604",
+  "reviewer": "coordinating-research-agent",
+  "disposition": "measurement-retest-only; not-a-new-model-revision",
+  "classification": "revisit of the existing integer-divrem.element_service_cost 0-to-4 candidate",
+  "supported_contribution": "The proposal correctly cites the newly traced reachable GCC consumer and the scalar-versus-vector divider source asymmetry. It constrains the next experiment to fixed-width quotient-class controls and names per-kernel scaling.",
+  "reasons_not_to_implement_or_dispatch_from_this_proposal": [
+    "The parameter pair and predicted N=12 scalarization repeat the prior round32/element4 proposal; no new cost representation or coefficient was proposed.",
+    "The proposal leaves scalar service generic and proposes no concrete structural alternative despite the newly exposed asymmetry.",
+    "Prior N12 timing remains exploratory: per-kernel 1x/2x/4x validation is absent, worker/order effects are confounded, and source-to-AGFI identity is not bound.",
+    "No fresh worker preflight is available for task admission; worker2 storage is constrained."
+  ],
+  "next_useful_step": "Prepare an operand-width-fixed quotient-class matrix and inspect actual GCC decision/codegen reach for a scalar/vector service model. Only after the per-kernel measurement protocol is valid should a bounded worker1 run be admitted. Require an explicit held-out trip count and preserve the current scalar and vector routes as controls.",
+  "validation_status": {
+    "build": "not-run",
+    "correctness": "existing N12 correctness only",
+    "codegen": "proposal repeats known boundary; no new compiler run",
+    "hardware": "not-run; no task dispatched"
+  },
+  "evidence_bindings": {
+    "gcc_cost_consumer_audit_sha256": "14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb",
+    "source_architecture_audit_sha256": "f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223",
+    "measurement_audit_sha256": "2eb7a2d6a35cc9bbb8cfb7619c007e4c90d9d2e3e38a3437d194a0eb1349a387",
+    "proposal_manifest_sha256": "8b20df117e12bb968f56446f84e4cc6a581a5dd6a27dd1fd2fb929ee793ed052"
+  }
+}

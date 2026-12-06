@@ -1,0 +1,451 @@
+{
+  "schema": "saturn-fp-multiply-proposal-subset-v1",
+  "source_path": "examples/rocket_cost_model/hardware_review/characterization/fp-v6/summary.json",
+  "source_sha256": "3d0f8a8b08556af673abf1d2d685c7e02134794c3959b4f355b41f2f9677335d",
+  "selection": "All 16 vector multiply cases from the source summary: requested VL1-4; dependent one-chain and independent 2/4/8-chain cases.",
+  "measurement_limits": [
+    "These are target rdcycle measurements from an existing characterization; completion semantics have not been fully certified.",
+    "Raw cycles per operation are primary; adjusted cycles subtract a control and may distort trends.",
+    "The file contains summary statistics, not raw per-repeat samples; source summary and its private raw artifact binding remain canonical.",
+    "Do not convert cycle ratios into GCC cost units or equate predicted DLEN128 group demand with runtime issue count."
+  ],
+  "suite_failure_status": {
+    "vector_add_failed_or_unusable_cases": 16,
+    "vector_fma_failed_or_unusable_cases": 16,
+    "vector_multiply_cases_all_repeats_passed": true
+  },
+  "cases": [
+    {
+      "requested_vl": 1,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 5.27211,
+        "min": 5.00017,
+        "max": 5.68161,
+        "mad": 0.27193999999999985
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 3.24355,
+        "min": 2.72393,
+        "max": 3.486155,
+        "mad": 0.24260500000000018
+      }
+    },
+    {
+      "requested_vl": 2,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 5.24653,
+        "min": 5.00017,
+        "max": 5.338075,
+        "mad": 0.09154499999999999
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 2.92632,
+        "min": 2.661245,
+        "max": 3.337965,
+        "mad": 0.26507499999999995
+      }
+    },
+    {
+      "requested_vl": 3,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 5.178565,
+        "min": 5.000205,
+        "max": 5.27228,
+        "mad": 0.09371500000000044
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 2.85902,
+        "min": 2.72431,
+        "max": 3.271895,
+        "mad": 0.1347100000000001
+      }
+    },
+    {
+      "requested_vl": 4,
+      "dependence": "dependent",
+      "chains": 1,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 5.16458,
+        "min": 5.000205,
+        "max": 5.336655,
+        "mad": 0.10824000000000034
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 2.78874,
+        "min": 2.72484,
+        "max": 3.336545,
+        "mad": 0.06390000000000029
+      }
+    },
+    {
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 2.5902,
+        "min": 2.50011,
+        "max": 2.6741475,
+        "mad": 0.07778750000000034
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 1.429645,
+        "min": 1.3616425,
+        "max": 1.674055,
+        "mad": 0.06800249999999997
+      }
+    },
+    {
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 1.54558375,
+        "min": 1.5000975,
+        "max": 1.5856975,
+        "mad": 0.029717500000000063
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 0.9654025,
+        "min": 0.91387125,
+        "max": 1.08561875,
+        "mad": 0.05153125000000003
+      }
+    },
+    {
+      "requested_vl": 1,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "1": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 1.279296875,
+        "min": 1.250058125,
+        "max": 1.2925925,
+        "mad": 0.013295625000000033
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 0.989676875,
+        "min": 0.965690625,
+        "max": 1.042548125,
+        "mad": 0.023986249999999987
+      }
+    },
+    {
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 2.6115525,
+        "min": 2.5001175,
+        "max": 2.6371325,
+        "mad": 0.02512499999999962
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 1.47364,
+        "min": 1.3614375,
+        "max": 1.6370325,
+        "mad": 0.11220249999999998
+      }
+    },
+    {
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 1.54548375,
+        "min": 1.500105,
+        "max": 1.58875,
+        "mad": 0.029118750000000082
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 0.96534875,
+        "min": 0.9096475,
+        "max": 1.088675,
+        "mad": 0.055701249999999924
+      }
+    },
+    {
+      "requested_vl": 2,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 1,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "2": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 1.270955,
+        "min": 1.25006,
+        "max": 1.293139375,
+        "mad": 0.013529374999999844
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 0.979318125,
+        "min": 0.957659375,
+        "max": 1.043091875,
+        "mad": 0.02165875000000006
+      }
+    },
+    {
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 2.5824425,
+        "min": 2.50011,
+        "max": 2.6685175,
+        "mad": 0.05437499999999984
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 1.396205,
+        "min": 1.36241,
+        "max": 1.6684125,
+        "mad": 0.03379500000000002
+      }
+    },
+    {
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 2.0415425,
+        "min": 2.00007,
+        "max": 2.08550125,
+        "mad": 0.0414724999999998
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 1.45765625,
+        "min": 1.43093625,
+        "max": 1.58544625,
+        "mad": 0.026720000000000077
+      }
+    },
+    {
+      "requested_vl": 3,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "3": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 2.029205625,
+        "min": 2.00759875,
+        "max": 2.04199875,
+        "mad": 0.01279312499999996
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 1.739425625,
+        "min": 1.723123125,
+        "max": 1.791948125,
+        "mad": 0.016302499999999887
+      }
+    },
+    {
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 2,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 2.590365,
+        "min": 2.5001,
+        "max": 2.6762075,
+        "mad": 0.08499000000000034
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 1.43,
+        "min": 1.36226,
+        "max": 1.6761325,
+        "mad": 0.06773999999999991
+      }
+    },
+    {
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 4,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 2.0417175,
+        "min": 2.00007375,
+        "max": 2.08444,
+        "mad": 0.04162124999999994
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 1.45822625,
+        "min": 1.43095625,
+        "max": 1.58436625,
+        "mad": 0.027270000000000127
+      }
+    },
+    {
+      "requested_vl": 4,
+      "dependence": "independent",
+      "chains": 8,
+      "predicted_fp_groups_dlen128": 2,
+      "warmup_status": "passed",
+      "planned_repeats": 7,
+      "attempted_repeats": 7,
+      "passed_repeats": 7,
+      "failed_repeats": 0,
+      "actual_vl_counts_by_repeat": {
+        "4": 7
+      },
+      "raw_cycles_per_op": {
+        "median": 2.030931875,
+        "min": 2.000048125,
+        "max": 2.042878125,
+        "mad": 0.01194625000000027
+      },
+      "control_cycles_per_op": null,
+      "adjusted_cycles_per_op": {
+        "median": 1.740911875,
+        "min": 1.71561,
+        "max": 1.79282625,
+        "mad": 0.02530187500000003
+      }
+    }
+  ]
+}

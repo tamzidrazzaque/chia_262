@@ -1,0 +1,36 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t201121z-28059239",
+  "proposal_sha256": "1d3c6cdb2b6965a1f89be780ef07367b1541954e559525875fb6f4e22ed9cf78",
+  "reviewer": "research-coordinator",
+  "disposition": "retain-as-bounded-measurement-retest; not-a-new-model-improvement",
+  "classification": {
+    "origin": "CHIA-generated numeric revisit",
+    "registry_novelty": "revisit",
+    "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+    "related_registry_ids": [
+      "integer-divrem-element-cost-n12",
+      "divrem-scalar-earlyout-vs-vector-fixed-iteration"
+    ],
+    "registry_snapshot_sha256": "8213c9b38c2f736583a525cc5ac5045936b2ff43ccb877b7c0556bfd60c6326c"
+  },
+  "summary": "CHIA correctly connects the source-level scalar/vector divider early-out asymmetry to the existing N12 DIV/REM sensitivity result, but proposes remeasuring the already tested element=4 candidate with stronger per-kernel scaling and balanced order. This is useful as a measurement protocol follow-up, not a substantive cost-model revision. No target retest is admitted until a validated per-kernel completion boundary is available.",
+  "supported_findings": [
+    "The pinned source configuration selects scalar Rocket division early-out while the Saturn vector iterative divider uses fixed one-bit-per-cycle division without early-out; generated-netlist identity to the accepted AGFI remains unproven.",
+    "The N12 result is exploratory: two boots, role order reversed across workers, correctness and the existing unrelated counter_work scale gate passed, and all 16 groups favored the scalar candidate in raw medians.",
+    "The so-called full-width single-divide fixture yields quotient zero for every element; operand width and quotient class therefore cannot be interpreted independently. The small-divisor fixture has a larger normalized MSB gap and more quotient work.",
+    "The proposal's recommendation to add per-kernel scaling/completion checks is methodologically useful, but it does not independently validate vector completion or explain the observed ratios."
+  ],
+  "blocking_concerns": [
+    "The proposal sets performance_direction=improve. This is not supported as a prediction for a new intervention: the coefficient and generated code are already known, and the proposed work is a retest whose outcome is unresolved.",
+    "The proposed element=4 setting is already registered and evaluated at N12; there is no new structural representation or evidence that this numerical value generalizes.",
+    "The existing 1x/2x scale gate is a separate scalar counter_work loop and does not test per-kernel scaling or outstanding vector completion.",
+    "A rerun of the same N12 code pair has low information value until the cycle boundary is independently validated. A useful next experiment should control quotient class and MSB gap at fixed width, then test held-out trip counts."
+  ],
+  "next_action": "Do not rebuild or dispatch the same N12 element=4 pair now. First validate completion semantics for a per-kernel result dependency and scaling protocol. Then use a controlled operand matrix that varies quotient class/MSB gap independently of width, signedness, dependence, and trip count; keep element=4 as a diagnostic baseline and include longer trip counts where vector division may become profitable.",
+  "claim_limits": [
+    "No compiler patch, build, correctness run, codegen run, or hardware run followed this proposal.",
+    "Do not describe the proposal as a completed CHIA optimization iteration or report a new performance gain.",
+    "The source audit is not proof of the exact accepted FPGA netlist."
+  ]
+}

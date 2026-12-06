@@ -1,7 +1,79 @@
 # Hardware-aware GCC cost-model plan for the fixed Saturn target
 
-Status: updated December 6, 2026. Historical procedures and experiment records
-remain evidence, not instructions to restart old campaigns.
+Status: active research roadmap. Historical procedures and experiment records
+remain evidence, not instructions to restart old campaigns. The current
+hash-bound research registry is version 8; registries v1-v7 remain immutable
+historical snapshots because prior CHIA proposals cite their digests.
+
+### Current resume checkpoint: DIV/REM consumer and CHIA feedback (2026-12-06)
+
+- The new GCC audit confirms the vector-only DIV/REM hook and likely lane
+  capacity calculation; scalar operations remain on generic cost. It does not
+  support translating measured cycles to GCC cost units or using runtime
+  quotient distributions that GCC cannot know. See
+  [`DIV/REM GCC cost consumer`](hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.md).
+- CHIA round33 used this evidence but repeated the prior element-cost 0→4 as a
+  measurement retest. Review records no new structural/numeric change. Registry
+  v8 adds that outcome and the audit; v7 is the exact registry snapshot cited
+  by round33.
+- Measurement review supports vector drain at `fence` for the recorded RTL
+  pins because the Rocket fence interlock waits for Saturn vector backend busy.
+  Netlist-to-source binding and per-kernel scaling remain uncertified.
+- Current worker receipts are expired. Do not dispatch until fresh admission,
+  storage, and a correctness-ready fixed-width quotient-class batch pass.
+
+### Current resume checkpoint: divider architecture, target admission, and model scope
+
+- The accepted pinned source configures scalar Rocket division with
+  `divEarlyOut=true`; Saturn's vector iterative divider uses one 64-bit
+  `MulDiv` with `divUnroll=1`, `divEarlyOut=false`, and per-element issue/write
+  backpressure. This is a plausible hardware basis for the N12 scalar/vector
+  difference, but generated-netlist correspondence to the accepted AGFI is
+  not established. See
+  [`divider source audit`](hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json).
+- The N12 “full-width” single-divide operands produce quotient 0 for every
+  element, while the small-divisor case has a substantially wider quotient
+  class. Thus width and quotient-work were confounded. The two-boot result is
+  exploratory and the old counter gate was a separate scalar loop; it does not
+  certify per-kernel vector completion or scaling.
+- CHIA round32 proposed a bounded retest of the existing element-cost 0→4
+  coefficient with per-kernel scaling and balanced order. Review retains it as
+  a measurement retest only; the proposal's `performance_direction=improve`
+  is unsupported as a new prediction. Do not repeat the N12 pair until a
+  validated result boundary is established. Registry v6 records the proposal,
+  its review, and the quotient-class limitation.
+- Round31's dynamic-LMUL spill proposal is outside the standard evaluation
+  flags: `-mrvv-max-lmul` is m1, and GCC only calls the unexpected-spill
+  heuristic for dynamic max LMUL. A synthetic dynamic-LMUL high-live case
+  spills, but it does not show that the likely-width hook caused the spills.
+  Keep the width hook unchanged until a one-variable counterfactual reaches
+  the standard decision path.
+- Fresh read-only manager preflights passed for both workers at 2026-12-06
+  20:18 UTC. Both were idle with the accepted AGFI and driver. Worker1 had
+  33.24 GB free; worker2 had 4.15 GB free and is below the lane's usual image
+  staging margin. These receipts expire after 300 seconds and do not authorize
+  any dispatch. Raw receipts are archived privately under
+  `/scratch/trazzaque/Corey/worker-preflight-resume-20261206/`; the sanitized
+  record is
+  [`worker preflight`](hardware_review/characterization/worker-readonly-preflight-20261206t2018z.json).
+- Home remains critically full (114 MiB free); the targeted `.cache` and
+  `.local/share` directories together contain only about 36 KiB. No session,
+  research, or compiler artifact was deleted. Scratch has about 13 GiB
+  available. The previous completed-subagent archive and pending archive are
+  separate; do not remove additional originals without the specific approval
+  already recorded for the exact 210-file list.
+- The old code-mode host process is still alive but its `/proc/<pid>/exe`
+  points at an NFS `.nfs*` path from the older VS Code extension. A
+  `codex-code-mode-host` executable exists in the newer extension directory.
+  No active agent state was modified and the host was not restarted. Use one
+  bounded fresh delegation attempt only after checking the active session
+  owner; do not kill or replace the running host during this research session.
+- Next compiler/hardware question: construct a quotient-controlled DIV/REM
+  matrix at fixed width (q=0, q=1, and several quotient bit-length classes),
+  with DIV and REM, signedness and dependency controlled; include longer held
+  out trip counts. Before dispatch, establish per-kernel 1×/2×/4× scaling and
+  an observable completion dependency, then refresh worker admission and use
+  worker1 only unless worker2 storage is recovered safely.
 
 ### CHIA persistent research-state gate (Dec 6, 2026)
 

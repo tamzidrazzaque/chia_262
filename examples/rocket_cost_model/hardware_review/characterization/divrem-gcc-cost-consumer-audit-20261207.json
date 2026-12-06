@@ -1,0 +1,41 @@
+{
+  "schema": "saturn-divrem-gcc-cost-consumer-audit-v1",
+  "status": "source-grounded-current-hook-reachability-confirmed-no-new-model-patch-yet",
+  "gcc_source": {
+    "snapshot_head": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "riscv_vector_costs_cc_sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
+    "tree_vectorizer_h_sha256": "84ef2588c5564dbe085ce9058993926acbd34c8215aec240d8f5c7d36d4781ba",
+    "riscv_cc_sha256": "f1cebaa50a73088dc285036c053cfe9b339778bcce5a18db7366bcd7b74afa3f",
+    "riscv_params_opt_sha256": "b04fecffda6b6ec1f47c4d26f36b3778c4f8d8af70bca9a8aff2897343c4610d"
+  },
+  "current_cost_consumer": {
+    "file": "gcc/config/riscv/riscv-vector-costs.cc",
+    "lines": "1133-1165",
+    "reachability": "adjust_stmt_cost intercepts vector_stmt for native vector costs when the GIMPLE assignment is TRUNC_DIV_EXPR or TRUNC_MOD_EXPR and the preexisting statement cost is exactly 1.",
+    "formula": "cost = issue_parameter + estimated_elements * element_parameter",
+    "estimated_elements": "vect_nunits_for_cost uses TYPE_VECTOR_SUBPARTS(vec_type) through vect_estimated_poly_value_for_cost(..., POLY_VALUE_LIKELY); this is GCC's estimated vector lane capacity for the selected vector type, not runtime active VL.",
+    "scalar_cost": "The scalar_stmt path uses the generic scalar integer statement cost. The current Saturn-specific DIV/REM replacement does not apply a corresponding operation-specific scalar divider service cost.",
+    "parameter_range": "Both tunable parameters are constrained to 0..64; current defaults are issue=1 and element=0."
+  },
+  "architecture_link": {
+    "source_audit": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json",
+    "source_audit_sha256": "f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223",
+    "verified_at_source_level": [
+      "Rocket scalar divider config enables divEarlyOut with divUnroll=1.",
+      "Saturn vector divider uses a 64-bit iterative MulDiv with divEarlyOut=false and divUnroll=1.",
+      "The vector iterative unit backpressures per-element issue/writeback until its result fires."
+    ],
+    "unverified": "The checked source revisions have not been cryptographically tied to the accepted synthesized AGFI."
+  },
+  "model_assessment": {
+    "supported_candidate": "Keep vector iterative-service cost separate from scalar divider service; a future structural representation may account for fixed vector iteration work per element while retaining issue/setup separately.",
+    "not_supported": "Do not map measured target cycles directly to GCC cost units, or treat scalar early-out as a single universal scalar coefficient. Scalar service depends on runtime operands; GCC's ordinary vectorizer cost model does not know the quotient distribution of the input data.",
+    "current_n12_limitation": "The previous element=4 N12 hardware data conflates input width and quotient class: the so-called full-width single-divide cases yield quotient zero, while small-divisor cases have larger quotient work. The separate scalar counter-work gate is not per-kernel scaling.",
+    "implementation_status": "No new GCC patch, build, or target task was made from this audit."
+  },
+  "falsifiable_next_study": {
+    "controls": ["fixed source, compiler, flags, trip count, SEW, operation, and dependency pattern", "vary quotient class at fixed operand width using quotient 0, 1, high-bit-length, and randomized distributions", "include signed/unsigned DIV and REM and dependent/independent chains", "use a longer held-out trip count"],
+    "validity": ["full-array correctness oracle", "per-kernel target cycle scaling at 1x/2x/4x", "balanced compiler-role order across independent boots", "preserve failed counter gates and raw samples"],
+    "decision_rule": "Only implement a structural change if it is reachable in GCC diagnostics, changes an actual decision or generated code, and predicts held-out outcomes. Do not infer operand-specific profitability from compile-time-unavailable runtime distributions."
+  }
+}
