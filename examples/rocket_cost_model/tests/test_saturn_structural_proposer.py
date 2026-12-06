@@ -823,6 +823,73 @@ class StructuralProposerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'intervention kind must be'):
             structural._validate_draft(invalid, 5)
 
+    def test_hash_bound_registry_is_supplied_and_persisted(self):
+        supplemental = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'int-divrem-v1/proposal-evidence.json')
+        registry = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-research-registry-v1.json')
+        with TemporaryDirectory() as temp:
+            output = Path(temp) / 'saturn-structural-proposals'
+            observed = {}
+
+            def generate(packet, _model):
+                observed.update(packet)
+                return {
+                    **draft(),
+                    'evidence_indices': [0],
+                    'research_classification': {
+                        'novelty': 'new',
+                        'mechanism_key': 'data_movement.register_gather_selector',
+                        'related_registry_ids': [],
+                        'reason': 'This selector lowering is not represented in the current registry.',
+                    },
+                }
+
+            path = structural.propose(
+                SEED, output, generate=generate,
+                supplemental_evidence_manifest=supplemental,
+                research_registry_path=registry)
+            record = structural.load_record(path)
+            self.assertIn('research_registry', observed)
+            expected_hash = structural._sha256(
+                structural._repo_characterization_file(registry.as_posix(), 'registry')[0])
+            feedback = record['reasoning_history'][0]['feedback']
+            self.assertIn(expected_hash, feedback)
+            self.assertEqual(record['research_registry_assessment']['novelty'], 'new')
+            self.assertEqual(record['research_registry_assessment']['mechanism_key'],
+                             'data_movement.register_gather_selector')
+
+    def test_registry_duplicate_blocks_before_proposal_is_saved(self):
+        supplemental = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'int-divrem-v1/proposal-evidence.json')
+        registry = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-research-registry-v1.json')
+        with TemporaryDirectory() as temp:
+            output = Path(temp) / 'saturn-structural-proposals'
+
+            def duplicate(_packet, _model):
+                return {
+                    **draft(),
+                    'evidence_indices': [0],
+                    'research_classification': {
+                        'novelty': 'new',
+                        'mechanism_key': 'memory.direct_strided.global_request_cost',
+                        'related_registry_ids': [],
+                        'reason': 'This claim is worded differently from previous work.',
+                    },
+                }
+
+            with self.assertRaisesRegex(ValueError, 'existing mechanism as new'):
+                structural.propose(
+                    SEED, output, generate=duplicate,
+                    supplemental_evidence_manifest=supplemental,
+                    research_registry_path=registry)
+            self.assertFalse(output.exists())
+
     def test_never_overwrites_existing_output(self):
         with TemporaryDirectory() as temp:
             out = Path(temp) / 'saturn-structural-proposals'
@@ -897,6 +964,73 @@ class StructuralProposerTests(unittest.TestCase):
         self.assertIn('Never map target cycles directly to GCC cost units',
                       selected[0]['system_message'])
         self.assertEqual(prompt_calls, [{'tools': []}])
+
+    def test_hash_bound_registry_is_supplied_and_persisted(self):
+        supplemental = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'int-divrem-v1/proposal-evidence.json')
+        registry = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-research-registry-v1.json')
+        with TemporaryDirectory() as temp:
+            output = Path(temp) / 'saturn-structural-proposals'
+            observed = {}
+
+            def generate(packet, _model):
+                observed.update(packet)
+                return {
+                    **draft(),
+                    'evidence_indices': [0],
+                    'research_classification': {
+                        'novelty': 'new',
+                        'mechanism_key': 'data_movement.register_gather_selector',
+                        'related_registry_ids': [],
+                        'reason': 'This selector lowering is not represented in the current registry.',
+                    },
+                }
+
+            path = structural.propose(
+                SEED, output, generate=generate,
+                supplemental_evidence_manifest=supplemental,
+                research_registry_path=registry)
+            record = structural.load_record(path)
+            self.assertIn('research_registry', observed)
+            expected_hash = structural._sha256(
+                structural._repo_characterization_file(registry.as_posix(), 'registry')[0])
+            feedback = record['reasoning_history'][0]['feedback']
+            self.assertIn(expected_hash, feedback)
+            self.assertEqual(record['research_registry_assessment']['novelty'], 'new')
+            self.assertEqual(record['research_registry_assessment']['mechanism_key'],
+                             'data_movement.register_gather_selector')
+
+    def test_registry_duplicate_blocks_before_proposal_is_saved(self):
+        supplemental = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'int-divrem-v1/proposal-evidence.json')
+        registry = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-research-registry-v1.json')
+        with TemporaryDirectory() as temp:
+            output = Path(temp) / 'saturn-structural-proposals'
+
+            def duplicate(packet, _model):
+                return {
+                    **draft(),
+                    'evidence_indices': [0],
+                    'research_classification': {
+                        'novelty': 'new',
+                        'mechanism_key': 'memory.direct_strided.global_request_cost',
+                        'related_registry_ids': [],
+                        'reason': 'This claim is worded differently from previous work.',
+                    },
+                }
+
+            with self.assertRaisesRegex(ValueError, 'existing mechanism as new'):
+                structural.propose(
+                    SEED, output, generate=duplicate,
+                    supplemental_evidence_manifest=supplemental,
+                    research_registry_path=registry)
+            self.assertFalse(output.exists())
 
 
 if __name__ == '__main__':

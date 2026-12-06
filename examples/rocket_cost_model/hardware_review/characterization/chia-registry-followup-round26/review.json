@@ -1,0 +1,52 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t190511z-cd397ff4",
+  "proposal_sha256": "95a170c045b8f2c7af0d2146129024d9e9c1a6fc2495d9cd5cc5b85dac3ee581",
+  "reviewer": "research-coordinator",
+  "disposition": "revise-before-implementation",
+  "classification": {
+    "origin": "CHIA-generated structural proposal",
+    "registry_novelty": "refinement",
+    "registry_ids": [
+      "direct-strided-entry-cost-boundary",
+      "direct-strided-conditional-shorttrip-request-x2"
+    ],
+    "registry_snapshot_sha256": "940dfae4a3ac9fd8ddf10bacb1c6540d175d2d33194c309be5a0d5e861f0266b"
+  },
+  "summary": "CHIA proposed applying the already screened direct-strided entry charge 16 only for compile-time known N<=16, preserving entry=0 for longer loops. The prediction is locally falsifiable, but the cutoff is not yet a hardware-derived cost rule.",
+  "supporting_evidence": [
+    "The entry=16 local screen scalarized eight of nine kernels at N8/N16 and also scalarized one-load N32, while retaining vector code for two-load N32.",
+    "The proposed conditional gate would reproduce the short-trip decisions while preserving N32 parent decisions, if the cost consumer reaches the same trip-count metadata.",
+    "This is distinct from the prior short-trip request-cost override because it changes the prologue entry term, not recurring request cost."
+  ],
+  "blocking_concerns": [
+    "The entry charge represents a fixed per-stream prologue cost. The proposed step function makes that modeled setup disappear for N>16 even though the hardware setup is not shown to disappear.",
+    "The cutoff is inferred from N8/N16/N32 only; no adjacent N15/N17 or N24/N31 cases establish the boundary, and no target timing exists for the entry=16 treatment.",
+    "The two-boot short-trip request=2 result is a different cost term and cannot validate entry=16 performance.",
+    "The proposal has no cost trace from the proposed conditional implementation and no full-array correctness or assembly evidence for that implementation."
+  ],
+  "required_before_hardware": [
+    "Show the exact GCC cost consumer and a compiled trace for the conditional rule, including the N<=16 decision predicate, one-time entry multiplicity, scalar/vector loop-control accounting, and unaffected indexed/Rocket controls.",
+    "Screen N8, N15, N16, N17, N24, N31, N32, and N48 with one and multiple direct-strided streams, load/store/RMW, and at least two strides; retain variable-trip negative controls.",
+    "Explain why the effective setup charge should be trip-dependent, or replace the cutoff with a physically interpretable fixed-plus-recurring whole-loop cost model.",
+    "Pass exact full-array QEMU correctness and final linked-code comparison against parent before considering target evaluation."
+  ],
+  "claim_limits": [
+    "No implementation, build, codegen check, target run, or performance gain has been established for this proposal.",
+    "Do not count the proposal as a completed CHIA optimization iteration."
+  ],
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-generalization-local-20261205.json",
+      "sha256": "e8f8b626bfb6f61c0ed0cccb0aa736f2a810e872956c548acc17feb0c99868cb"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json",
+      "sha256": "9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-entry16-generalization-followup-20261205/proposal-review.md",
+      "sha256": "ef08ce19e07d1b9fa5f9e9609102611807e9431d1ca6f688d36133caaff6e04a"
+    }
+  ]
+}

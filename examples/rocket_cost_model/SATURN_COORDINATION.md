@@ -30,11 +30,41 @@
   executable remains unavailable; the measurement/divider auditors could not
   run, so continue local source/trace work rather than retrying the same broken
   spawn path.
-- Immediate work: checkpoint the corrected divider hypothesis; then create a
-  compact, hash-bound CHIA mechanism/evidence registry to prevent repeat
-  proposals; screen its current proposal against that registry before invoking
-  CHIA. In parallel, continue source-grounded FP/reduction and width/LMUL
-  analysis, and preserve s122 as an independent correctness issue.
+- Immediate work: use the reviewed round26 outcome and exact N8/N16/N32
+  evidence to reject the arbitrary cutoff unless a fixed-plus-recurring model
+  is source-grounded. Continue source-grounded FP/reduction and width/LMUL
+  analysis, preserve s122 as a separate correctness issue, and return to
+  hardware only after fresh worker admission and measurement gates.
+- The hash-bound CHIA registry is now implemented. Registry v1
+  (`940dfae4a3ac9fd8ddf10bacb1c6540d175d2d33194c309be5a0d5e861f0266b`)
+  records eight earlier mechanisms and verifies evidence
+  file digests. The proposer can require a canonical mechanism key and novelty
+  class, reject an existing key or exact parameter update labeled “new,” check
+  curated aliases, require prior IDs for refinements/retests, and persist the
+  registry hash and classification in proposal reasoning. Registry v1 is
+  immutable because round26 cites it; v2
+  (`1cf071ad78ea72da69533e1e2482890691fd17d8eec82e31efe60544592952ef`) adds the reviewed
+  round26 entry. Tests cover tampered evidence, alias/key/numeric duplicates,
+  justified revisits, and snapshot immutability.
+- CHIA's existing saved runtime worked for one real proposal-only call using
+  `gpt-6-sol` / high reasoning and the round26 evidence manifest
+  (`64c02ce6387ab4331e2eee0e54d890c9d1c988e574b574785adcb186c55f1006`). It proposed conditional direct-strided entry cost 16
+  for known trip counts `N<=16`, classified as a refinement related to the
+  existing entry and short-trip request mechanisms. Proposal ID
+  `saturn-proposal-20261206t190511z-cd397ff4`, SHA-256
+  `95a170c045b8f2c7af0d2146129024d9e9c1a6fc2495d9cd5cc5b85dac3ee581`.
+  Independent review disposition is
+  `revise-before-implementation`: the local N8/N16/N32 codegen makes the
+  proposed decision testable, but the step rule makes a fixed setup term vanish
+  for `N>16`, has no target measurement for entry=16, and leaves adjacent
+  trip-count/stream cases untested. No patch, build, or hardware run was made;
+  this is not a completed optimization iteration. Exact proposal/review are in
+  [`round26 registry feedback`](hardware_review/characterization/chia-registry-followup-round26/).
+- The registry workflow and proposer integration passed 64 focused unit tests.
+  The attempted measurement-audit subagent also failed before execution because
+  its configured code-mode host executable is missing; no shared files or
+  workers changed. Continue measurement/source review directly; do not retry
+  that same broken agent host.
 
 - 2026-12-07 source follow-up confirmed the sequencing behind round25: GCC
   makes the main-loop profitability decision before it analyzes an optional

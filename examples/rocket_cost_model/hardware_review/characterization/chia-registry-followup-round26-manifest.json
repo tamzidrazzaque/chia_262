@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-normalized-gap-source-followup-20261206.json",
+      "sha256": "84a16d6c9d4f81386f9e8e27ae29933cad36e16b2700c3e273328b08d753465e",
+      "kind": "gcc-source",
+      "observation": "The source-grounded quotient-class correction reverses the earlier operand-width prediction; N12 timing remains exploratory.",
+      "uncertainty": "Source is not bound to the accepted AGFI, and the measured pair is worker/order-confounded."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-20261206.json",
+      "sha256": "6d98219331a23fd7a94bc7f75cc356a2a60029bed63813fe01a27ee3e01583e4",
+      "kind": "hardware-result",
+      "observation": "A scalar-IV adjustment regressed short N23/N24 decisions despite targeting a plausible scalar/vector control-cost asymmetry.",
+      "uncertainty": "This is one kernel family and does not certify the target-cycle protocol."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+      "sha256": "4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+      "kind": "compiler-dump",
+      "observation": "The s2102 scalar/vector shared-demand term cancels in GCC profitability arithmetic; vector body 9 versus scalar iteration 1 at VF8 leaves zero estimated saving.",
+      "uncertainty": "Equal operation counts do not prove equal hardware request service or latency."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round25-20261206/proposal-review.json",
+      "sha256": "cb373a02980d5a7579aa5f85295f0b7829086a6b2a89afa8493e85870b23431a",
+      "kind": "gcc-source",
+      "observation": "GCC selects main-loop profitability before evaluating vector epilogues; the combined-strategy gap is plausible but the reviewed s112 case is not a decision-boundary demonstration.",
+      "uncertainty": "No implementation or target timing supports the proposal yet."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Two boots reproduce exploratory N8 Saturn/scalar cycle ratios for reduction and scalar-transfer probes, with a retained outlier.",
+      "uncertainty": "Cycles are not certified and the probes combine several resources."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json",
+      "sha256": "3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a",
+      "kind": "compiler-dump",
+      "observation": "The full portable TSVC screen found a small set of kernels with differences beyond vectorized-loop counts, including configuration and epilogue changes.",
+      "uncertainty": "This is static compiler evidence; dynamic hotness and target correctness vary by kernel."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-generalization-local-20261205.json",
+      "sha256": "e8f8b626bfb6f61c0ed0cccb0aa736f2a810e872956c548acc17feb0c99868cb",
+      "kind": "compiler-dump",
+      "observation": "Entry-cost boundary evidence does not support a universal threshold: N24 and N48 can select different scalar/vector strategies.",
+      "uncertainty": "Local compiler/QEMU evidence only; target timing not collected for every treatment."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-v2-20261206.json",
+      "sha256": "e6c13c5bc40027c4801cff9ce83d9cfef521f7e033da6e92e75a6f49f9bbb6f5",
+      "kind": "compiler-dump",
+      "observation": "The NF2 segmented-store cost treatment changed trace arithmetic but did not alter the screened s127 assembly.",
+      "uncertainty": "This negative result is scoped to the named compiler, kernel forms, and inputs."
+    }
+  ]
+}

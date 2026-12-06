@@ -143,6 +143,26 @@
         }
       }
     },
+    "research_registry_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "novelty",
+        "mechanism_key",
+        "related_registry_ids",
+        "reason",
+        "matched_alias_entries",
+        "matched_parameter_entries"
+      ],
+      "properties": {
+        "novelty": {"enum": ["new", "refinement", "generalization", "replication", "revisit"]},
+        "mechanism_key": {"type": "string", "minLength": 3},
+        "related_registry_ids": {"type": "array", "items": {"type": "string"}},
+        "reason": {"type": "string", "minLength": 20},
+        "matched_alias_entries": {"type": "array", "items": {"type": "string"}},
+        "matched_parameter_entries": {"type": "array", "items": {"type": "string"}}
+      }
+    },
     "lifecycle": {
       "type": "object",
       "additionalProperties": false,

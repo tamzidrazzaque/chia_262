@@ -26,6 +26,10 @@ from examples.rocket_cost_model.saturn_structural_proposal import (
     load_record,
     validate_record,
 )
+from examples.rocket_cost_model.saturn_research_registry import (
+    load_registry,
+    validate_classification,
+)
 
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -743,6 +747,9 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
         draft = {key: value for key, value in draft.items()
                  if key not in ('prior_prediction_assessment', 'outcome_reasoning')}
     draft = _validate_draft(draft, len(evidence_catalog), minimum_evidence_index)
+    registry_assessment = bindings.get('research_registry_assessment')
+    reasoning_bindings = {key: value for key, value in bindings.items()
+                          if key != 'research_registry_assessment'}
     created = created_at or datetime.now(timezone.utc)
     created_text = created.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
     safe_id = 'saturn-proposal-' + created.strftime('%Y%m%dt%H%M%Sz') + '-' + uuid.uuid4().hex[:8]
@@ -774,6 +781,8 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
                if 'parameters' in draft['intervention'] else {}),
         },
         'prediction': draft['prediction'],
+        **({'research_registry_assessment': registry_assessment}
+           if registry_assessment is not None else {}),
         'lifecycle': {
             'stage': 'proposed',
             'validation': {
@@ -785,7 +794,7 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
             'agent_id': 'chia-codex-cost-model',
             'action': 'drafted a ' + draft['intervention']['kind'] + ' cost-model proposal',
             'rationale': rationale,
-            'feedback': (('Seed evidence hashes: ' + json.dumps(bindings, sort_keys=True)
+            'feedback': (('Seed evidence hashes: ' + json.dumps(reasoning_bindings, sort_keys=True)
                           + '; prior V3 status: ' + local['status']) if outcome is None else
                          ('Prior evaluation sha256: ' + outcome['packet_sha256']
                           + '; prediction assessed ' + outcome['assessment'] + ': '
@@ -825,7 +834,8 @@ def validate_output_dir(path: Path) -> Path:
 def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             model: str | None = None,
             supplemental_evidence_manifest: Path | None = None,
-            prior_evaluation_path: Path | None = None) -> Path:
+            prior_evaluation_path: Path | None = None,
+            research_registry_path: Path | None = None) -> Path:
     outcome = None
     if prior_evaluation_path is None:
         seed, local, bindings = load_v3_seed(seed_path)
@@ -889,6 +899,23 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             },
         },
     }
+    registry = None
+    if research_registry_path is not None:
+        if supplemental_evidence_manifest is None:
+            raise ValueError('research registry requires a hash-bound supplemental evidence manifest')
+        registry, registry_binding = load_registry(research_registry_path)
+        bindings['research_registry'] = registry_binding
+        packet['research_registry'] = registry
+        packet['output_contract']['fields'].append('research_classification')
+        packet['output_contract']['research_classification'] = {
+            'novelty': ['new', 'refinement', 'generalization', 'replication', 'revisit'],
+            'mechanism_key': 'canonical stable key such as memory.direct_strided.entry_cost',
+            'related_registry_ids': ['known registry IDs for refinements/retests; empty for genuinely new work'],
+            'reason': 'explain why the work is new or how new evidence justifies revisiting prior work',
+            'rule': ('A wording change does not create a new mechanism. Exact canonical mechanism keys, '
+                     'curated aliases, and exact numeric parameter signatures are checked before the '
+                     'proposal is saved. Revisit/generalization must cite the prior IDs and new evidence.'),
+        }
     if outcome is not None:
         packet['prior_evaluation'] = outcome['packet']
         packet['prior_prediction'] = seed['prediction']
@@ -930,6 +957,11 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
                        for index in indices):
             raise ValueError('proposal cites an unknown supplemental evidence index')
         draft = {**draft, 'evidence_indices': [supplemental_start + index for index in indices]}
+    if registry is not None:
+        classification = validate_classification(draft, registry)
+        draft = {key: value for key, value in draft.items()
+                 if key != 'research_classification'}
+        bindings['research_registry_assessment'] = classification
     record = make_record(seed, local, bindings, draft, selected_model,
                          evidence_catalog=evidence_catalog,
                          minimum_evidence_index=(supplemental_start
@@ -972,10 +1004,13 @@ def main() -> None:
         help='Optional repo-relative, SHA-256-bound characterization evidence manifest')
     parser.add_argument('--prior-evaluation', type=Path,
                         help='Hash-bound evaluation packet for a reviewed prior proposal')
+    parser.add_argument('--research-registry', type=Path,
+                        help='Hash-checked mechanism registry; requires supplemental evidence')
     args = parser.parse_args()
     result = propose(args.seed_record, args.out_dir, model=args.model,
                      supplemental_evidence_manifest=args.supplemental_evidence_manifest,
-                     prior_evaluation_path=args.prior_evaluation)
+                     prior_evaluation_path=args.prior_evaluation,
+                     research_registry_path=args.research_registry)
     print(result)
 
 

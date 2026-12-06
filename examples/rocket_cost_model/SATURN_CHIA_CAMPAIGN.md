@@ -123,11 +123,27 @@ Without this option, proposal generation retains the V3-only evidence packet.
 For example, the int-divrem characterization manifest is
 `examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/proposal-evidence.json`.
 
+Use `--research-registry` for subsequent proposals. The latest registry
+`hardware_review/characterization/saturn-research-registry-v2.json` records
+tested mechanisms, exact numeric settings, code-generation outcomes, negative
+results, and SHA-256-bound evidence references. Registry-backed proposals must
+classify themselves as `new`, `refinement`, `generalization`, `replication`, or
+`revisit`, provide a canonical `mechanism_key`, and explain how the proposal
+relates to earlier registry entries. The validator blocks a known mechanism
+key or exact numeric setting from being mislabeled as new and checks curated
+mechanism-specific aliases. Repeated work remains allowed when explicitly
+justified and connected to new evidence. The registry digest is preserved in
+the proposal's reasoning history and the classification is stored as a
+structured proposal field. This is a conservative duplicate check rather than
+a general semantic-understanding system; new aliases and mechanism keys still
+require review.
+
 ```text
 python -m examples.rocket_cost_model.saturn_structural_proposer \
   --seed-record examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/structural-proposal.json \
   --out-dir /private/path/saturn-structural-proposals \
-  --supplemental-evidence-manifest examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/proposal-evidence.json
+  --supplemental-evidence-manifest examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/proposal-evidence.json \
+  --research-registry examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v2.json
 ```
 
 Review the generated record and source hypothesis before any implementation;

@@ -1,0 +1,39 @@
+{
+  "schema": "saturn-divrem-normalized-gap-source-followup-v1",
+  "status": "source-supported-hypothesis; accepted-AGFI-binding-unproven",
+  "source_binding": {
+    "chipyard": "f503763b0c702ac3c423e58d8cc9d0975796a8c2",
+    "rocket_chip": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "divider_source_sha256": "7639bf2cc8978b8ec0b770544b1be5fbb9b3244624c5dfc6c5df54591e0585e3",
+    "scalar_tile_config_sha256": "78e97e9c2d1fa129629a3ee200a21f89a597aacee43c9ee50f403f74cf098254"
+  },
+  "architecture": {
+    "scalar_rocket": "WithNHugeCores sets divEarlyOut=true. The early-out recurrence count depends on the normalized dividend/divisor leading-bit gap, so the quotient class matters; operand width alone does not predict work.",
+    "saturn_vector": "The checked Saturn path shares one 64-bit iterative Rocket MulDiv across active elements, divUnroll=1, divEarlyOut=false, with result writeback backpressure between elements.",
+    "compiler_limit": "The current GCC vector statement adjustment is not informed by runtime operand values or quotient class. Do not assume a vectorizer can statically distinguish these input distributions."
+  },
+  "fixture_and_result": {
+    "trip_count": 12,
+    "full_width_class": "Dividend and divisor occupy the same top-bit position; divisor is equal to or greater than dividend, so quotient is generally 0 or 1. This should favor scalar early-out.",
+    "small_class": "Dividend has substantially more significant bits than the small divisor, so quotient has multiple bits and leaves more scalar recurrence work.",
+    "observed_ratio": "Two exploratory samples: median element-cost=4 / parent raw-cycle ratio about 0.11 full-width and 0.35 small.",
+    "limitations": [
+      "One boot per worker, with worker and role order confounded.",
+      "The checked source is not cryptographically bound to the accepted AGFI.",
+      "The broad COUNTER_SCALE loop does not validate per-kernel scaling or all vector completion boundaries.",
+      "This result does not justify a distribution-independent element-cost coefficient."
+    ]
+  },
+  "next_discriminator": "Cross normalized leading-bit gap and quotient class while holding operation, width, dependency pattern, and trip count fixed; separately vary width and signedness. Include both small quotient and multi-bit quotient cases, and require per-kernel scale/completion gates.",
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/measurement-and-divide-source-audit-20261207.md",
+      "sha256": "92dcf9409f0adda9ee38ebbdc00f2901a30a6043fa4ec72d085a9254b7ff4359"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-two-boot-20261206.json",
+      "sha256": "045703dd3795b54d9373509b3d270fd2509663f527143f7660a94b47e92379a9"
+    }
+  ]
+}

@@ -3,6 +3,30 @@
 Status: updated December 6, 2026. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns.
 
+### CHIA persistent research-state gate (Dec 6, 2026)
+
+CHIA structural proposals now have an optional, hash-bound mechanism registry:
+`hardware_review/characterization/saturn-research-registry-v2.json`. Registry
+snapshots are immutable once referenced by a proposal; v1 remains preserved
+because the round26 proposal binds its digest. The registry records canonical
+mechanism keys, exact numeric settings, implementation/evaluation status,
+negative results, known aliases, and hashes for evidence. Registry-backed
+proposals must classify novelty (new mechanism, refinement, generalization,
+replication, or revisit) and cite related IDs where appropriate. The validator
+rejects known keys, curated aliases, and exact parameter updates labeled new,
+while permitting evidence-grounded revisits. Alias matching is deliberately
+curated and conservative, not a general semantic solver; human review remains
+required. Future work should evaluate whether this persistent state reduces
+duplicate CHIA proposals without suppressing useful generalization.
+
+Round26 is the first proposal generated through that gate. CHIA proposed an
+entry-cost-16 rule conditional on compile-time `N<=16`; the review retained it
+as a refinement hypothesis but blocked implementation because the step rule
+has no architectural justification for dropping a fixed setup charge at
+`N>16`, has no target timing, and has not tested adjacent counts. It remains a
+proposal, not an optimization result. See
+[`round26 proposal and review`](hardware_review/characterization/chia-registry-followup-round26/).
+
 ### s127 NF2 segment-cost sensitivity result and CHIA follow-up (Dec 6, 2026)
 
 The round10 proposal was tested in an isolated scratch GCC clone. Its aggregate NF2 rule preserves the ordinary memory base charge for each field and applies the `segment_permute_2` surcharge once to a complete group. The full original portable TSVC dump has 568 vector-store records; exactly the two records at source line 540 change from cost 2 each to cost 1 each. The SLP path is reachable (`count=2`, `group_size=2`); an initial non-SLP-only guard missed it and was removed from the final isolated candidate. The final gate also requires GCC’s aligned-access predicate; it includes the reached s127 SLP records. The full-TU assembly remains byte-identical. Standalone s127 forms at N=1,2,3,4,8,12,16,24,32,48,64 likewise have byte-identical parent/candidate assembly. This is a negative profitability/codegen result: do not use hardware time for identical executables and do not promote the group coefficient from this evidence. The source-trace arithmetic is correct, but the predicted s127 boundary did not occur.
