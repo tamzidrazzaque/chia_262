@@ -1,0 +1,61 @@
+{
+  "evidence": [
+    {
+      "kind": "prior-proposal",
+      "observation": "The first post-result CHIA reply repeated the completed N=12 comparison and overstated exploratory direction; the review rejected that as its next action.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t152148z-6de91437.json",
+      "sha256": "b82bd3c56066de5585367c42f52f7868073efecf30e428a4dccb1ffc3278351c",
+      "uncertainty": "Prior target-cycle semantics remain uncertified."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "The next CHIA reply proposed a structural loop-context distinction for strided read-modify-write versus store-only loops.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t152444z-ab435fcc.json",
+      "sha256": "991a81251de9197e4c353e663398344f5ed7e22ecd84060daea3c1bd946ca968",
+      "uncertainty": "It is a proposed abstraction, not an implemented or hardware-tested change."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Pinned GCC charges one prologue entry per direct-strided load and store; entry16 RMW traces therefore show two separate 16-unit records.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t152444z-ab435fcc.json",
+      "sha256": "7bcf3cd4d521106a1dbaa4c857e75825525c81e4d04b08101dc88e80220278b6",
+      "uncertainty": "The read-modify-write grouping lacks a hardware basis; store-only controls are already scalar, so this proposal is deferred."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Two correctness- and scale-passing boots with reversed execution order show element4 lower raw medians across all per-kernel/mode groups.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "uncertainty": "Exploratory only: two workers/orders co-vary and rdcycle completion semantics are incomplete."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Existing DIV/REM element costing changes four N=12 profitability decisions and produces distinct scalar versus vector code.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "uncertainty": "It is coefficient sensitivity, not a new cost abstraction or global calibration."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Entry16 changes stride-176 read-modify-write codegen at N24/N32/N48; the per-kernel outcomes differ from entry8 and parent.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+      "sha256": "213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+      "uncertainty": "Small hot kernels and uncertified timing; direct-store controls were scalar across all profiles."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "The s2102 zero-request case has repeatable exploratory cycle contrast when correct, but includes a worker2 correctness failure.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "uncertainty": "Timing is not valid under current acceptance; do not treat request0 as a general rule."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "The short reduction/scalar-transfer ordering repeated across two successful boots.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "uncertainty": "Probe combines memory, arithmetic, reduction, and extraction; it cannot set an isolated reduction coefficient."
+    }
+  ],
+  "schema_version": 1
+}

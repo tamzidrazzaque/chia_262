@@ -1,0 +1,39 @@
+{
+  "date_utc": "2026-12-06",
+  "decision": "Retain this as a negative CHIA/compiler-sensitivity result; do not promote the coefficient or dispatch hardware. Feed the exact no-boundary result back to CHIA and require the next candidate to target a distinct reachable GCC decision with an explicit predicted compiler boundary.",
+  "disposition": "not-promoted-no-codegen-boundary-found",
+  "evidence": [
+    {
+      "finding": "No generic gather/scatter records in this TSVC compile; indexed/strided paths are separately reached.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/portable-tsvc-full-tu-reach-screen.json",
+      "sha256": "73d50a653d76b4024df5812074688cb363150d66f45641d6e5bdd5d468f74d2b"
+    },
+    {
+      "finding": "Original s127 has two vector-store cost records (total 4) and emits one vsseg2e32.v.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/tsvc-s127-segmented-store-trace.json",
+      "sha256": "0f40e783f8cca7973bc0e92be550d015193e2bcce54c7305416138658217a338"
+    },
+    {
+      "finding": "Segmenter resource evidence motivates an aggregate residual hypothesis but does not calibrate GCC units.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-cost-source-summary.json",
+      "sha256": "c88a7ada22c454538fbf952627c8e4c7a2c84017852f5f4ff7cddc4b35974c63"
+    },
+    {
+      "finding": "The candidate changes only the two s127 source-line-540 records 4 to 3; the full-TU assembly and all N=1..64 trip probes remain byte-identical.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-20261206.json",
+      "sha256": "12e2b7407ef988d4a87ba35b4290f3ff382d85353b055ebfd91b708b5d7fd27c"
+    }
+  ],
+  "findings": [
+    "The final isolated candidate was rebuilt without the temporary trace print. Its only source delta from the matched parent is the aggregate NF2 store record accounting in add_stmt_cost.",
+    "An initial non-SLP-only condition missed s127 because its actual two records enter with slp_node != NULL. A temporary focused trace established count=2, group_size=2, SLP=1. The final private sensitivity path accepts this complete NF2 record; unrelated vector_store records remain unchanged.",
+    "The full-TU comparison has 568 vector_store records on each side. Exactly two records at original tsvc.c line 540 change from 2 units each to 1 unit each, lowering aggregate cost from 4 to 3 while preserving both ordinary base costs. All other records match.",
+    "The full-TU final assembly is byte-identical. Standalone ordinary-C s127 probes at trip counts 1,2,3,4,8,12,16,24,32,48,64 also produce identical parent/candidate assembly hashes. Both vectorize with vsseg2e32.v at N=3..64; neither vectorizes at N=1,2.",
+    "Thus the cost record responds but does not move the hypothesized profitability/codegen boundary on this workload family. No distinct executable exists; hardware dispatch would be redundant and is rejected.",
+    "This falsifies the specific prediction that aggregating the NF2 surcharge changes s127 code generation in the tested trip range. It does not establish the hardware surcharge itself is correct or incorrect, and is not a runtime-performance result."
+  ],
+  "proposal_id": "saturn-proposal-20261206t161805z-34f721fc",
+  "proposal_sha256": "bad8e904f89029ce269e6daf0d608454c11626a223fae04cd5c7730e7bcf0cf6",
+  "reviewer": "coordinator",
+  "schema": "saturn-proposal-review-v1"
+}

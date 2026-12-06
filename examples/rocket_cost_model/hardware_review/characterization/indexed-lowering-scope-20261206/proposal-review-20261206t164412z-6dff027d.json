@@ -1,0 +1,31 @@
+{
+  "date_utc": "2026-12-06",
+  "decision": "Preserve round11 as a rejected duplicate. Before the next CHIA call, bind the exact previous shorttrip proposal, local-validation record, target feedback, and this review, then constrain the next structural proposal to an independent mechanism such as DIV/REM, reduction, or vector-width accounting.",
+  "disposition": "rejected-duplicate-existing-shorttrip-candidate",
+  "evidence": [
+    {
+      "finding": "Round11 proposes request cost 2 for proven trip<=16 and 1 above/unknown.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/saturn-structural-proposals/saturn-proposal-20261206t164412z-6dff027d.json",
+      "sha256": "91b7815c1f088907804c30b2a55f5a663881e3c177646a19482b29ff3cb9cd51"
+    },
+    {
+      "finding": "The exact request=2 for known trip<=16 candidate was already implemented, built, QEMU checked and recorded; the exact proposal hash is ea64ea76\u20262843.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-integrated-local-validation-20261205.json",
+      "sha256": "236242180a0cae3e6fdf9cbc387517d382dce16934d350361c61ce662b3823d7"
+    },
+    {
+      "finding": "Existing target feedback already covered shorttrip N8/N16 vs N32 and the global request=2 regression, with exploratory limitations.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json",
+      "sha256": "e0f303b60cad66651771658b98da36c81c09988239f123af5037bc554cc84618"
+    }
+  ],
+  "findings": [
+    "The requested conditional direct-strided request coefficient is materially the same as the already built CHIA shorttrip candidate: request cost 2 for known trip counts <=16 and parent request cost 1 otherwise/unknown. The exact prior proposal is saturn-proposal-20261205t231845z-0b6f835a (SHA-256 ea64ea76ab074a454cf1518db0f5d220aae8752bb9a711c0b1bc4215ea312843).",
+    "The round11 evidence packet included both the existing local candidate record and CHIA target-feedback record, but the model still rediscovered that candidate. This is an agent-context/selection failure, not a new optimization iteration.",
+    "Do not rebuild or rerun this exact candidate. The prior feedback already records one exploratory pilot and its counter limitations; any confirmation is a separate measurement plan, not a new cost-model proposal."
+  ],
+  "proposal_id": "saturn-proposal-20261206t164412z-6dff027d",
+  "proposal_sha256": "91b7815c1f088907804c30b2a55f5a663881e3c177646a19482b29ff3cb9cd51",
+  "reviewer": "coordinator",
+  "schema": "saturn-proposal-review-v1"
+}

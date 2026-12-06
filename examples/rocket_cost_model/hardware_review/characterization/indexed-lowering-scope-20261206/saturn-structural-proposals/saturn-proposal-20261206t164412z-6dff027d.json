@@ -1,0 +1,132 @@
+{
+  "created_at": "2026-12-06T16:44:12.979654Z",
+  "hypothesis": {
+    "claim": "Make the reached direct-strided request cost sensitive to a known short trip count. The prior short-trip role separates N=8,16 from N=32, while a global request increase regresses N=32; keeping N=23,24 on the parent path also avoids the scalar-IV candidate's observed regression [0,2,3].",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/portable-tsvc-full-tu-reach-screen.json",
+        "observation": "Full original portable TSVC reaches explicit direct-strided and native indexed records but no generic gather/scatter records.",
+        "revision": "sha256:73d50a653d76b4024df5812074688cb363150d66f45641d6e5bdd5d468f74d2b",
+        "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-20261206.json",
+        "observation": "Round10 aggregate NF2 surcharge changed s127 trace 4 to 3 but did not change full-TU or trip-count 1..64 assembly.",
+        "revision": "sha256:12e2b7407ef988d4a87ba35b4290f3ff382d85353b055ebfd91b708b5d7fd27c",
+        "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+        "observation": "One target boot: scalar-IV vectorized at N23/N24 while stock and parent remained scalar; candidate was slower in all measured rows, correctness passed. Exploratory only.",
+        "revision": "sha256:d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+        "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json",
+        "observation": "CHIA feedback record binds the shorttrip target pilot and its limitations, including N8/N16 versus N32 behavior and global request regression.",
+        "revision": "sha256:4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9",
+        "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-worker1-sample001-20261206.json",
+        "observation": "One-worker target result for element4 DIV/REM N12; use with the dedicated two-boot summary to understand exploratory evidence and explicitly preserve its validity limitations.",
+        "revision": "sha256:02b716f05ae6d1d02048a477e36b9b58bec5902e77856aa047ac4862e5157011",
+        "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+        "observation": "Existing reduction characterization with short versus longer reduction behavior and stated measurement limitations.",
+        "revision": "sha256:00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+        "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate does not change a direct-strided request cost record in a known-trip N=8 or N=16 case.",
+      "Matched assembly does not cross the predicted scalar/vector boundary at N=8 or N=16.",
+      "N=32 or s2102 N=23,24 changes from the Saturn parent, or native indexed, contiguous, or segmented records change."
+    ],
+    "known_limits": [
+      "The short-trip pilot reports timing and model roles, but does not establish the predicted assembly boundary; its counter semantics and role-order effects remain unresolved [3].",
+      "The s2102 regression comes from one boot with uncertified target-cycle semantics [2].",
+      "The separate DIV/REM result and N=8 reduction result concern different consumers; neither supplies a direct-strided coefficient or a transferable GCC cost unit [4,5].",
+      "Dump record counts are optimization records, not dynamic operations; compile-time trip counts do not establish runtime active VL [0]."
+    ]
+  },
+  "intervention": {
+    "controls": [
+      "Compare matched stock GCC, Saturn parent, the prior short-trip role, and this candidate on identical sources and flags.",
+      "Use N=8 and N=16 as boundary probes; use N=32 and s2102 N=23,24 as trip-count negative controls.",
+      "Check native indexed, contiguous, segmented, and unknown-trip direct-strided records as cost-scope negative controls."
+    ],
+    "description": "In riscv-vector-costs.cc add_stmt_cost, introduce known-trip context for the explicit direct-strided request consumer: charge 2 GCC units per direct-strided request when the loop's proven constant trip count is at most 16, and retain the current 1-unit charge when it is greater than 16 or unknown. Keep entry and issue charges unchanged. This is one conditional cost representation, not a coefficient sweep; it does not use the generic gather/scatter or native indexed consumers.",
+    "kind": "structural",
+    "patch_sha256": null,
+    "scope": [
+      "Fixed Saturn tune, target, ISA, flags, workloads, and GCC revision",
+      "Explicit direct-strided requests in loops with a proven constant trip count"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "codegen": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "correctness": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "hardware": {
+        "evidence": [],
+        "status": "not-run"
+      }
+    }
+  },
+  "mechanism": "direct-strided-memory",
+  "parent_proposal_id": "saturn-proposal-20261206t161805z-34f721fc",
+  "prediction": {
+    "code_generation": "At N=8 or N=16, expect at least one direct-strided probe to replace its vector-strided assembly with scalar assembly, matching the prior short-trip role. Identical candidate and parent assembly at both counts falsifies the proposed boundary.",
+    "cost_records": [
+      "Explicit vector_strided_request_store or vector_strided_request_load records reached in a proven N=8 or N=16 loop: request charge 1 to 2 GCC units.",
+      "The same request records at N=32 or unknown trip count: request charge remains 1 GCC unit."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Predict at least one N=8 or N=16 direct-strided probe moves from vector to scalar; N=32 and s2102 N=23,24 retain their parent decisions."
+  },
+  "proposal_id": "saturn-proposal-20261206t164412z-6dff027d",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "reasoning_history": [
+    {
+      "action": "drafted a structural cost-model proposal",
+      "agent_id": "chia-codex-cost-model",
+      "feedback": "Prior evaluation sha256: 7af7bda256acba0466329c0e84399591d2035f3e911f878f91e3779ef4cf3519; prediction assessed refuted: Round10 changed the reached s127 NF2 store cost from 4 to 3, but full-TSVC assembly and every tested N=1..64 assembly remained identical. N=1,2 stayed scalar; N=3..64 stayed vectorized. The proposed surcharge was therefore not the decision boundary for s127 in that range [1].",
+      "rationale": "The full TSVC screen reaches explicit direct-strided cost records in several functions, whereas generic gather/scatter records are absent; native indexed records are a separate path [0]. The short-trip pilot suggests a bounded decision opportunity and shows why a global increase is unsuitable at N=32 [3]. The s2102 contrast constrains the gate above N=16 [2]. The proposal tests a compiler decision, with runtime benefit left unclaimed because the available target timing is exploratory [2,3].",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV semantics",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "vlen_bits": 256
+  }
+}

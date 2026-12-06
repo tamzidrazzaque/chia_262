@@ -1,0 +1,348 @@
+{
+  "compiler": {
+    "build": "Private clone of GCC source/build; only gcc/config/riscv/riscv-vector-costs.cc changed; candidate rebuilt with make -C <private-build> -j2 all-gcc. Temporary source-line debug print was removed before the final candidate build.",
+    "candidate_cc1_sha256": "63ab46527d4230ee0c3ecacb29f72d910220d0ec5be745a4bc867266aff998f0",
+    "candidate_patch_path": "/scratch/trazzaque/Corey/segmented-group-cost-v1-20261206/aggregate-nf2.patch",
+    "candidate_patch_sha256": "5aaf259c6fa16dfb2e6995e47366225f291c1f8530d4717a5545ce1a9efd55dc",
+    "candidate_source_sha256": "775e41fc3fe626615c73bfee9a766d576867282bd3ed902dc67a262f72724be0",
+    "candidate_xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "parent_cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "parent_source_path": "/scratch/trazzaque/Corey/gcc-saturn-divrem-clean-20261202/source/gcc/gcc/config/riscv/riscv-vector-costs.cc",
+    "parent_source_sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
+    "parent_xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c"
+  },
+  "date_utc": "2026-12-06",
+  "decision": {
+    "correctness": "No distinct machine code was generated; no QEMU run was performed for this cost-only sensitivity. This is not a workload correctness result.",
+    "hardware": "Do not dispatch: there is no distinct executable for a matched hardware comparison.",
+    "interpretation": "The hypothesis that the current per-field surcharge is the reason s127 misses a vectorization opportunity is unsupported by this boundary screen. The group charge could still affect another loop or a broader workload; no such decision-changing case has been identified. Keep as a negative compiler-sensitivity result and ask CHIA to propose a different reachable mechanism with a predicted codegen boundary.",
+    "result": "Cost-trace arithmetic changed as predicted, but no emitted instruction or vectorization decision changed on s127 across N=1,2,3,4,8,12,16,24,32,48,64 or in the full TSVC translation unit."
+  },
+  "diagnostic_history": {
+    "final_gate": "The private sensitivity candidate removed the SLP exclusion and applies only to vector_store records with segment_loadstore_group_size==2 and count divisible by 2. Temporary debug logging was removed and the clean candidate rebuilt before the full-TU and boundary screens.",
+    "initial_non_slp_gate": "First implementation excluded node!=NULL. The focused debug trace showed the reached s127 store records have count=2, group_size=2, slp=1, so that gate missed the relevant call path.",
+    "setup_failure": "An initial boundary probe declared arrays static; GCC eliminated the unused function and produced only ret. That compile attempt was discarded. The retained probe uses externally visible arrays; its source hash is recorded above."
+  },
+  "full_original_portable_tsvc": {
+    "all_other_vector_store_cost_records_unchanged": true,
+    "assembly_identical": true,
+    "candidate_assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+    "candidate_vectorizer_dump_sha256": "5a6e4d9301b52a81492ec32a428764367ec0fb3f64ae249196667232c63e833b",
+    "changed_vector_store_cost_records": [
+      {
+        "candidate": "2 records x 1 base + one 1-unit group surcharge = 3 total",
+        "parent": "2 records x 2 units = 4 total",
+        "source_line": 540
+      }
+    ],
+    "comparison_method": "Compare vector_store cost records aggregated by latest tsvc.c source line, multiplicity, and cost; 568 records in both dumps. The only delta is two records at line 540 changing 4->3.",
+    "flags": [
+      "-std=c99",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128",
+      "-fdump-tree-vect-details",
+      "-S"
+    ],
+    "parent_assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+    "parent_vectorizer_dump_sha256": "6329d82009ca4990afb909c200ddf0a6a55ae61ea9eb39e3f10c9a9056b1417b",
+    "source_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af"
+  },
+  "private_artifacts": {
+    "boundary_summary_sha256": "6ee3ea5b39712ca61a937ee24c8101083d94bb9b1ba8c1336329046e14cf7004",
+    "candidate_clean_full_dump_sha256": "5a6e4d9301b52a81492ec32a428764367ec0fb3f64ae249196667232c63e833b",
+    "parent_full_dump_sha256": "6329d82009ca4990afb909c200ddf0a6a55ae61ea9eb39e3f10c9a9056b1417b",
+    "patch_sha256": "5aaf259c6fa16dfb2e6995e47366225f291c1f8530d4717a5545ce1a9efd55dc",
+    "root": "/scratch/trazzaque/Corey/segmented-group-cost-v1-20261206"
+  },
+  "proposal": {
+    "candidate": "For a complete aligned NF2 segmented-store group, retain ordinary vector-store base cost for each field record but charge the existing segment_permute_2 surcharge once per complete group.",
+    "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/saturn-structural-proposals/saturn-proposal-20261206t161805z-34f721fc.json",
+    "sha256": "bad8e904f89029ce269e6daf0d608454c11626a223fae04cd5c7730e7bcf0cf6"
+  },
+  "s127_trip_count_sensitivity": {
+    "flags": [
+      "-std=c99",
+      "-O3",
+      "-ffast-math",
+      "-fno-unroll-loops",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128",
+      "-fdump-tree-vect-details"
+    ],
+    "profiles": {
+      "1": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "d48af4b9bebd5641da3bbc507cf89b279c0ac44336dd0b90eb9cfd33f426cdb0",
+        "candidate_has_segmented_store": false,
+        "candidate_vector_store_cost_records": [],
+        "candidate_vectorized": false,
+        "parent_assembly_sha256": "d48af4b9bebd5641da3bbc507cf89b279c0ac44336dd0b90eb9cfd33f426cdb0",
+        "parent_has_segmented_store": false,
+        "parent_vector_store_cost_records": [],
+        "parent_vectorized": false
+      },
+      "12": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "074d7fbc2565cf91f8ab6d324ee07707056af059fb679d0ff9f93cb79f4b083b",
+        "candidate_has_segmented_store": false,
+        "candidate_vector_store_cost_records": [
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "candidate_vectorized": true,
+        "parent_assembly_sha256": "074d7fbc2565cf91f8ab6d324ee07707056af059fb679d0ff9f93cb79f4b083b",
+        "parent_has_segmented_store": false,
+        "parent_vector_store_cost_records": [
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "parent_vectorized": true
+      },
+      "16": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "dc29590852a8e53b34dc222fc26e97d2c2d0805bcf6cde4dada216f73c92466b",
+        "candidate_has_segmented_store": false,
+        "candidate_vector_store_cost_records": [
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "candidate_vectorized": true,
+        "parent_assembly_sha256": "dc29590852a8e53b34dc222fc26e97d2c2d0805bcf6cde4dada216f73c92466b",
+        "parent_has_segmented_store": false,
+        "parent_vector_store_cost_records": [
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "parent_vectorized": true
+      },
+      "2": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "f35989aead481c238af4f4a47929945ebee6520a5cfeb4dba4ea4c39e8a301d5",
+        "candidate_has_segmented_store": false,
+        "candidate_vector_store_cost_records": [],
+        "candidate_vectorized": false,
+        "parent_assembly_sha256": "f35989aead481c238af4f4a47929945ebee6520a5cfeb4dba4ea4c39e8a301d5",
+        "parent_has_segmented_store": false,
+        "parent_vector_store_cost_records": [],
+        "parent_vectorized": false
+      },
+      "24": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "97b11beb1659ca74ac15fed92a7ace306339c45c286764ad22f4dd3dbbf378d1",
+        "candidate_has_segmented_store": false,
+        "candidate_vector_store_cost_records": [
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "candidate_vectorized": true,
+        "parent_assembly_sha256": "97b11beb1659ca74ac15fed92a7ace306339c45c286764ad22f4dd3dbbf378d1",
+        "parent_has_segmented_store": false,
+        "parent_vector_store_cost_records": [
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "parent_vectorized": true
+      },
+      "3": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "7b212ea8df720421726c5470f5ae9e8bd5a5128d5b687dd7c2dee42ef4d26523",
+        "candidate_has_segmented_store": true,
+        "candidate_vector_store_cost_records": [
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "candidate_vectorized": true,
+        "parent_assembly_sha256": "7b212ea8df720421726c5470f5ae9e8bd5a5128d5b687dd7c2dee42ef4d26523",
+        "parent_has_segmented_store": true,
+        "parent_vector_store_cost_records": [
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "parent_vectorized": true
+      },
+      "32": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "bbdfe5849fcafdf94fa076de6c89d1d22f973734240a7115ee2f2f484599ea85",
+        "candidate_has_segmented_store": false,
+        "candidate_vector_store_cost_records": [
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "candidate_vectorized": true,
+        "parent_assembly_sha256": "bbdfe5849fcafdf94fa076de6c89d1d22f973734240a7115ee2f2f484599ea85",
+        "parent_has_segmented_store": false,
+        "parent_vector_store_cost_records": [
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "parent_vectorized": true
+      },
+      "4": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "9beb4b6e63230b6fb13bdfc6005c75aaa1cba4344e4b988ae4e93506240c9e01",
+        "candidate_has_segmented_store": false,
+        "candidate_vector_store_cost_records": [
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "candidate_vectorized": true,
+        "parent_assembly_sha256": "9beb4b6e63230b6fb13bdfc6005c75aaa1cba4344e4b988ae4e93506240c9e01",
+        "parent_has_segmented_store": false,
+        "parent_vector_store_cost_records": [
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "parent_vectorized": true
+      },
+      "48": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "8b4f55cd44d23f0fe5337fee15d057b2d7240dd4355ff84e3436302db90e0362",
+        "candidate_has_segmented_store": false,
+        "candidate_vector_store_cost_records": [
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "candidate_vectorized": true,
+        "parent_assembly_sha256": "8b4f55cd44d23f0fe5337fee15d057b2d7240dd4355ff84e3436302db90e0362",
+        "parent_has_segmented_store": false,
+        "parent_vector_store_cost_records": [
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "parent_vectorized": true
+      },
+      "64": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "659f74e041eaed065c4c05fa945dac95edfa497819841af0dbe6aa18b159201a",
+        "candidate_has_segmented_store": false,
+        "candidate_vector_store_cost_records": [
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "candidate_vectorized": true,
+        "parent_assembly_sha256": "659f74e041eaed065c4c05fa945dac95edfa497819841af0dbe6aa18b159201a",
+        "parent_has_segmented_store": false,
+        "parent_vector_store_cost_records": [
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "parent_vectorized": true
+      },
+      "8": {
+        "assembly_identical": true,
+        "candidate_assembly_sha256": "af46a8d168b4840375a62cd1628b0a179eba0e9b354c46707bfed73b68fa908e",
+        "candidate_has_segmented_store": false,
+        "candidate_vector_store_cost_records": [
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 3 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "candidate_vectorized": true,
+        "parent_assembly_sha256": "af46a8d168b4840375a62cd1628b0a179eba0e9b354c46707bfed73b68fa908e",
+        "parent_has_segmented_store": false,
+        "parent_vector_store_cost_records": [
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 4 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body",
+          "_5 2 times vector_store costs 2 in body"
+        ],
+        "parent_vectorized": true
+      }
+    },
+    "source_description": "Standalone ordinary-C form of the two original s127 interleaved FP32 assignments; non-TSVC harness wrapper only, no explicit vector intrinsics.",
+    "source_sha256": "c758126a043f5f8bfe8d1d43f022e412c2ceb3efce857d273ef3697ae4ac5285",
+    "summary": "Parent and candidate assembly hashes match at every tested trip count. For N=3..64 both retain one vsseg2e32.v; N=1,2 have no vectorized loop. Candidate cost record changes but does not move a profitability or code-generation boundary in this sweep.",
+    "tested_trip_counts": [
+      1,
+      2,
+      3,
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64
+    ]
+  },
+  "schema": "saturn-segmented-group-cost-local-screen-v1",
+  "status": "isolated scratch compiler screen; no distinct codegen, no QEMU or hardware timing"
+}

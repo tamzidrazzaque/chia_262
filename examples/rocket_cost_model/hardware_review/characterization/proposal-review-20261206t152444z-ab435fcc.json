@@ -1,0 +1,18 @@
+{
+  "assessment": {
+    "classification": "structural loop-context cost hypothesis; not implementation-ready",
+    "concern": "The proposed RMW-versus-store-only distinction has no direct RTL or target evidence. A loop-context rule could be technically reachable through RISC-V vector_costs::analyze_loop_vinfo/adjust_stmt_cost, but the direct-strided support predicate is currently local to tree-vect-stmts.cc; its exact pattern classification must be shared or re-established. The proposal must define whether it means a per-stream entry charge or a loop-level interaction term, so the existing two load/store entries are not double-counted.",
+    "decision": "Keep the hypothesis for local falsification, but do not patch/build or dispatch from this proposal yet. It identifies a reachable code-generation boundary but does not justify the context-specific hardware cost rule.",
+    "evidence_limit": "The entry16 corpus shows N24/N32/N48 RMW code scalarizes and has lower exploratory raw medians in those cases. The direct-store controls are already scalar under parent, entry8, and entry16, so routing them back to parent does not demonstrate a cost-model improvement or that their vector cost should be zero.",
+    "next_local_gate": "Before implementation, identify a precise classification at a shared vectorizer/GCC cost consumer and reproduce parent/entry16 record counts for one load-only, one store-only, and one read-modify-write loop at the held-out trip counts. The intervention must leave indexed and contiguous controls unchanged, and it must not add an extra loop charge on top of existing per-stream entry records.",
+    "performance_direction": "unknown; no new hardware run is warranted until a distinct, source-grounded candidate changes codegen beyond the already tested entry16 profile.",
+    "source_grounding": "In pinned GCC tree-vect-stmts.cc, a supported direct-strided store records one vector_strided_entry_store in vect_prologue at line 9501; a supported direct-strided load records one vector_strided_entry_load in vect_prologue at line 11654. riscv.cc maps both categories to the same riscv-saturn-direct-strided-entry-cost. Therefore a one-load/one-store RMW loop receives two entry records at a nonzero value (entry16 trace shows 16+16); store-only receives one. Exact entry16 GCC dump for rw176_n32 reports vect_model_load_cost inside=8/prologue=16 and vect_model_store_cost inside=8/prologue=16; it records one vector_strided_entry_load and one vector_strided_entry_store, each 16. Private dump SHA-256: 580b69a8aafc4d443e6a0d3115bfda3bf062159650d5e9b5625a1b568dcc86fb."
+  },
+  "hardware_dispatch": "not-authorized; no task dispatched",
+  "proposal_id": "saturn-proposal-20261206t152444z-ab435fcc",
+  "proposal_sha256": "991a81251de9197e4c353e663398344f5ed7e22ecd84060daea3c1bd946ca968",
+  "provenance": "CHIA-generated structural proposal following the reviewed N12 DIV/REM outcome; retained as a hypothesis, not accepted implementation.",
+  "review_date": "2026-12-06",
+  "schema": "saturn-proposal-review-v1",
+  "status": "deferred-pending-cost-consumer-definition"
+}

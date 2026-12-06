@@ -1,0 +1,17 @@
+{
+  "assessment": {
+    "classification": "numeric coefficient follow-up; not a new optimization iteration",
+    "decision": "Preserve the CHIA reasoning record and measured evidence, but do not run another N=12 experiment or count this as a new model change. The exact N=12 pair has already completed twice.",
+    "next_iteration": "Use the completed DIV/REM outcome as feedback, do not repeat N=12, and propose a distinct reachable cost-model intervention or coefficient experiment grounded in the direct-strided/s2102, reduction, arithmetic, and compiler-reachability evidence. Include a falsifiable predicted cost/codegen change and controls that separate the chosen mechanism.",
+    "not_supported": "performance_direction=improve is too strong for an unverified target-cycle completion boundary with only two boots and worker identity confounded with execution order. The proposal must label direction unknown and distinguish exploratory cycle observations from certified performance.",
+    "reason": "It retains the same element-cost=4 parameter and only requests further validation; it does not derive a distinct structural or numerical revision from the new evidence or advance another architectural mechanism.",
+    "supported": "The proposal accurately reports that the prior compiler/codegen prediction was confirmed and that the two exploratory boots favored element4 in every measured group."
+  },
+  "hardware_dispatch": "not-authorized; no task dispatched",
+  "preservation": "The proposal is retained as CHIA-generated intermediate history. The two-boot raw target records remain in divrem-element4-n12-two-boot-20261206.json.",
+  "proposal_id": "saturn-proposal-20261206t152148z-6de91437",
+  "proposal_sha256": "1ffdccc32a788a20482072f65a75f38f6389c46ad1907a516fd520a9d0740899",
+  "review_date": "2026-12-06",
+  "schema": "saturn-proposal-review-v1",
+  "status": "rejected-as-next-experiment"
+}

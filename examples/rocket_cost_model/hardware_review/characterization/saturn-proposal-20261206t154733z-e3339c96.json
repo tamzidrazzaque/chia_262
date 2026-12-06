@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t154733z-e3339c96",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T15:47:33.473853Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "The Saturn vectorizer profitability comparison should account for recurring loop control on both the scalar and vector paths. The existing scalar-control prototype changes s2102 from a scalar store loop to a direct-strided vector store loop, but charges only the scalar path; a balanced comparison is needed before adopting that decision [4].",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+        "revision": "sha256:12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+        "observation": "A scalar loop-control adjustment changed s2102 code only among 158 functions; seven other analyzed sites were codegen-inert.",
+        "uncertainty": "Full-TU compile-only finding; no target timing for that candidate."
+      }
+    ],
+    "falsification_conditions": [
+      "A cost-record audit shows that the proposed scalar or vector control work is already counted at the comparison point.",
+      "The revised comparison counts the existing active-length operation twice or uses the wrong iteration count for either path.",
+      "With matched compiler controls, the revised cost records do not reflect control work on both paths."
+    ],
+    "known_limits": [
+      "The prototype's s2102 code-generation change is a compile-only result; no timing or full-program correctness result exists for that object [4].",
+      "The inspected source snapshot lacks verified upstream ancestry, and the balanced model may retain the scalar s2102 decision [4]."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "At the reachable Saturn loop-profitability comparison, represent scalar induction and backedge work per scalar iteration and vector induction and backedge work per vector iteration. Count the existing active-length work once. First inspect the resulting cost records and decision for s2102.",
+    "scope": [
+      "Saturn fully-with-length loop profitability costing",
+      "s2102 direct-strided store as the first code-generation check"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep source, compiler, ISA, flags, target, and memory costs fixed.",
+      "Compare parent, scalar-only prototype, and balanced-model cost records to identify each control term's effect.",
+      "Keep direct-strided memory costs fixed so the loop-control effect is identifiable."
+    ]
+  },
+  "prediction": {
+    "code_generation": "s2102 is the sensitive site: the balanced model may retain its scalar sw loop or select the vsse32.v loop. The emitted choice must follow the recorded two-path comparison.",
+    "cost_records": [
+      "The scalar alternative gains explicit recurring induction and backedge entries at its scalar iteration count.",
+      "The vector alternative gains explicit recurring induction and backedge entries at its vector iteration count; its existing active-length entry appears once."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The s2102 decision will reflect control work on both alternatives; the scalar-only prototype's vectorization result is not assumed to survive [4]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The full translation-unit screen found a reachable decision and an emitted-code contrast at s2102, while its consumer audit identified the asymmetric accounting that prevents treating the prototype's four-unit scalar charge as a validated model [4].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t154531z-2408a0ef.json\", \"sha256\": \"dd3f405e189a416a502331ef24ca0ab2dd0cfdbd5c86a2fa56e968166d3f201d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t154531z-2408a0ef.json\", \"sha256\": \"5a812bd9085e111524d345f92d228a82cbb52fb01c488207479bd876731e3e0e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json\", \"sha256\": \"9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json\", \"sha256\": \"2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json\", \"sha256\": \"12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json\", \"sha256\": \"3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round7-20261206.json\", \"manifest_sha256\": \"101584df6acb7d6e4b0a8f0e997bdd8890b1954f6c90f247320e80c89bf6b2e1\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

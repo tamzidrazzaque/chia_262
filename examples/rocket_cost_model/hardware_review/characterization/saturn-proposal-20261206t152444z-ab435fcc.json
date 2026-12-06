@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t152444z-ab435fcc",
+  "parent_proposal_id": "saturn-proposal-20261206t141213z-1467522c",
+  "created_at": "2026-12-06T15:24:44.414115Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A loop-context distinction for direct-strided read-modify-write accesses can preserve the observed entry16 scalar decisions while keeping standalone direct-strided stores on their parent cost path [5].",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t152148z-6de91437.json",
+        "revision": "sha256:b82bd3c56066de5585367c42f52f7868073efecf30e428a4dccb1ffc3278351c",
+        "observation": "The review requires a distinct cost-model mechanism or coefficient experiment and forbids repeating the completed N=12 pair.",
+        "uncertainty": "This is a coordinator review constraint, not hardware evidence."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+        "revision": "sha256:2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+        "observation": "Two boots with reversed role order show lower element4 raw medians in all per-kernel/input-mode groups; full-array correctness and 1x/2x scale gates pass.",
+        "uncertainty": "Worker and order are confounded, and target rdcycle completion semantics remain uncertified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+        "revision": "sha256:3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+        "observation": "Element-cost=4 crosses distinct N=12 DIV/REM vectorization boundaries for single, independent, dependent, and u64 remainder cases.",
+        "uncertainty": "Existing numeric parameter sensitivity does not establish a general element-cost model."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+        "revision": "sha256:febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+        "observation": "On two worker1 boots, request0 gives an exploratory large raw cycle contrast for s2102 with correct output; the candidate also failed once on worker2.",
+        "uncertainty": "The bundle is timing-invalid under current criteria and store-request0 is not generally validated."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+        "revision": "sha256:213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+        "observation": "Entry cost changes vectorization at stride-176 N24/N32/N48; the N48 scalar case can outperform the vector candidate while N24 and N32 boundaries differ.",
+        "uncertainty": "Hot microbenchmarks, timing exploratory, and a single trip-count threshold does not explain the full pattern."
+      }
+    ],
+    "falsification_conditions": [
+      "Under the fixed compiler controls, the new read-modify-write cost records fail to match the observed entry16 decisions at N=24, N=32, and N=48 [5].",
+      "Standalone direct-strided store cost records change from their parent profile, or indexed-memory records change.",
+      "The predicted scalar read-modify-write lowering fails to reproduce at any of the three supplied trip counts [5]."
+    ],
+    "known_limits": [
+      "The direct-strided target results are hot-cache microbenchmarks with fixed cross-profile order and uncertified cycle semantics; they support a code-generation hypothesis, not a certified performance gain [5].",
+      "The supplied read-modify-write and store-only cases do not independently isolate load, store, and interaction effects [5].",
+      "The s2102 store-request result is a separate, timing-invalid contrast with one candidate correctness failure; it does not establish a direct-strided cost [4]."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Add a loop-context route to the reachable direct-strided vector cost consumer. Route the supplied read-modify-write cases through the already screened entry16 profile and standalone direct-strided stores through the parent profile. The change is the context-dependent cost representation, using the existing profiles rather than sweeping coefficients [5].",
+    "scope": [
+      "Direct-strided vector cost records on the fixed Saturn target",
+      "The supplied stride-176 read-modify-write and direct-store kernels at N=24, N=32, and N=48"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep compiler revision, source, target, ISA, flags, inputs, and all other cost terms fixed.",
+      "Compare parent, existing global entry16, and context-routed cost dumps for each supplied kernel and trip count.",
+      "Inspect read-modify-write and store-only records separately; leave indexed-memory accounting on its separate path.",
+      "Do not attribute a load, store, or interaction main effect without independent controls for those effects."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The context-routed read-modify-write cases lower to scalar code at N=24, N=32, and N=48, matching entry16; the supplied direct-store cases remain scalar [5].",
+    "cost_records": [
+      "Read-modify-write direct-strided records follow the observed entry16 profile at all three trip counts [5].",
+      "Standalone direct-strided store records follow the parent profile; indexed-memory records are unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Reject vectorization for the supplied stride-176 read-modify-write cases at N=24, N=32, and N=48; preserve the supplied direct-store decisions [5]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "Entry16 changes reachable read-modify-write decisions, while the supplied store-only kernels remain scalar across profiles [5]. A context route tests whether GCC can represent that distinction directly. The exploratory cycle ordering motivates the test but does not set GCC cost units or establish a performance direction [5].",
+      "feedback": "Prior evaluation sha256: 88a551851ed6c9d0668d0804add475302fbbcc5549c46b596817554ec5e41fbb; prediction assessed confirmed: The N=12 compiler evidence confirms the predicted vector-to-scalar DIV/REM decisions. Two boots also favor the scalar candidate in exploratory raw cycles, but worker and role order are confounded and rdcycle completion semantics remain uncertified [2,3]. The completed N=12 pair should not be repeated [1]. A separate direct-strided result identifies reachable vectorizer decisions at N=24, N=32, and N=48, motivating a distinct cost-consumer change [5].",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

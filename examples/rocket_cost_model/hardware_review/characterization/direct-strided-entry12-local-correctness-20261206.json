@@ -1,0 +1,93 @@
+{
+  "schema": "saturn-direct-strided-entry12-local-correctness-v1",
+  "date_utc": "2026-12-06",
+  "proposal_id": "saturn-proposal-20261206t153208z-d35441da",
+  "proposal_sha256": "e53ad43342b6e8920dfd7583217ffbd1c0f6ea8d1f8092c99dbd69c3553ebc56",
+  "compiler": {
+    "revision": "GCC 15.1.0, source 1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88"
+  },
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry16_eval_v1/kernels.c",
+    "sha256": "ed64f739dad9a8820e76f9b2f846f440651e9d40ea3be2a012f7c41722c1647e"
+  },
+  "compiler_flags": [
+    "-O3",
+    "-static",
+    "-fno-lto",
+    "-mabi=lp64d",
+    "-march=rv64gcv_zvbb",
+    "-mtune=saturn-refv256d128",
+    "-mrvv-vector-bits=scalable",
+    "direct-strided-issue-cost=0",
+    "direct-strided-request-cost=1"
+  ],
+  "profiles": {
+    "0": {
+      "entry_cost": 0,
+      "kernel_object_sha256": "e708cee36f288e35e5d49e4c212f4bd0398b28cc5350b0caa8b3766570512f2c",
+      "freestanding_oracle_elf_sha256": "9a77cca660c1ee9425ff70362422c93263bf0e8c0f6606741d3d1d58d56c68b8",
+      "qemu_exit_status": 0,
+      "qemu_configuration": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+      "correctness": "full touched/untouched array checks and return-value checks pass for direct-store and stride-176 RMW at N=24,32,48"
+    },
+    "8": {
+      "entry_cost": 8,
+      "kernel_object_sha256": "32c8ebfd21f142732d187fbf7687c88089771ff381e01881cf1d05408a4be855",
+      "freestanding_oracle_elf_sha256": "81602024e9e6910d1d961dd01fcafde27872a4765999fd82f9cf161581ee3612",
+      "qemu_exit_status": 0,
+      "qemu_configuration": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+      "correctness": "full touched/untouched array checks and return-value checks pass for direct-store and stride-176 RMW at N=24,32,48"
+    },
+    "12": {
+      "entry_cost": 12,
+      "kernel_object_sha256": "1d3d5e3d22bbc24fbdcecd763267ea08cb0f78e0acbaaca90ae21f0904b65c9e",
+      "freestanding_oracle_elf_sha256": "1564831c108a1f812184153433cb54107b86436235486941a375ff0a84ded91a",
+      "qemu_exit_status": 0,
+      "qemu_configuration": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+      "correctness": "full touched/untouched array checks and return-value checks pass for direct-store and stride-176 RMW at N=24,32,48"
+    },
+    "16": {
+      "entry_cost": 16,
+      "kernel_object_sha256": "1dbf11255ae533d5a79c8ce37eb44a37e4b2c57cffce30cf28ccbf35c1df2f18",
+      "freestanding_oracle_elf_sha256": "6b2c9e0ed101c3b89e0a0b8097e3524b703cf88e93bcaf4ae5ce0bd1baecbc0b",
+      "qemu_exit_status": 0,
+      "qemu_configuration": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+      "correctness": "full touched/untouched array checks and return-value checks pass for direct-store and stride-176 RMW at N=24,32,48"
+    }
+  },
+  "local_codegen_screen": {
+    "assembly_sha256": "32d1469a71034a996bd10da8776fa34bce26096854cebdbdbd2a312de068d634",
+    "vectorizer_log_sha256": "59adef7166ee879e10d673068c63de97c67f21ec85afb4770044457f8f204b5a",
+    "vectorizer_dump_sha256": "ec21b858c432c7f24490529a8d631976143b9c60721ac8ad7aa0313ef7f78e35",
+    "entry12_codegen": {
+      "rw176_n24": "scalar",
+      "rw176_n32": "scalar",
+      "rw176_n48": "VLA RVV e32,m1; vlse32.v, vadd.vv, vsse32.v",
+      "direct_store_n24_n32_n48": "scalar"
+    },
+    "trace": "For rw176 N24/N32, candidate includes one load entry and one store entry of 12 each; body cost is 9, scalar iteration cost is 1, and VF is 8. GCC rejects vectorization because 9 >= 8. N48 emits vector code in assembly."
+  },
+  "correctness_oracle": {
+    "source_sha256": "4dab9e7d9320cfdb8f5e54e9b81aed197804e8e7ff0202b989ebcc0b89c47915",
+    "startup_assembly_sha256": "5e30ca494978182861900628cbe4bfd525487c334e8babe87baceb31b7afb915",
+    "qemu_user_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "scope": "Freestanding scalar harness initializes complete arrays, calls all six original kernels, validates every touched and untouched word plus return value; checks run outside any timed region."
+  },
+  "interpretation": {
+    "result": "All four coefficient profiles pass local VLEN256 functional checks. Entry12 locates an intermediate code-generation boundary: relative to entry8, it changes rw176_n32 from vector to scalar while preserving rw176_n48 vector; N24 is scalar at 8,12,16. Store-only controls remain scalar for all values.",
+    "status": "local compiler sensitivity and QEMU correctness only; no FireSim hardware timing or performance conclusion",
+    "decision": "Retain the proposal as completed local screening. Do not promote entry12 globally and do not spend another hardware run solely on this same stride family; prioritize other mechanisms and held-out workloads.",
+    "limits": [
+      "one access pattern, one stride and one working-set arrangement",
+      "QEMU establishes functional correctness, not timing",
+      "existing rdcycle completion semantics remain under audit",
+      "the QEMU harness is a local validation harness, not the standardized portable TSVC evaluation harness"
+    ]
+  },
+  "private_artifacts": {
+    "screen_directory": "/scratch/trazzaque/Corey/direct-strided-entry12-screen-20261206",
+    "qemu_validation_directory": "/scratch/trazzaque/Corey/direct-strided-entry12-qemu-20261206"
+  }
+}

@@ -2168,6 +2168,30 @@ class GenericCLaneTests(unittest.TestCase):
                             runner.index(f"SATURN_ROLE_BEGIN|{second}|"))
             self.assertEqual(runner.count("./program"), 2)
 
+            ordered = manifest["measurement"]["role_order_by_sample"][str(sample)]
+            identity = {"workload_id": manifest["workload_id"], "sample": sample,
+                        "nonce": f"element4-sample-{sample}",
+                        "progress_interval_seconds": 0}
+            markers = [
+                f"SATURN_GENERIC_C_BEGIN|workload={identity['workload_id']}"
+                f"|sample={sample}|nonce={identity['nonce']}",
+                "SATURN_GENERIC_C_PROBE_PASS|sha=" + "a" * 64,
+            ]
+            for name in ordered:
+                markers.extend([
+                    f"SATURN_ROLE_BEGIN|{name}|elf={manifest['variants'][name]['elf_sha256']}",
+                    f"SATURN_ROLE_END|{name}|status=0",
+                ])
+            markers.append("SATURN_GENERIC_C_COLLECTION=0")
+            progress = adapter.validate_guest_progress_markers(
+                "\n".join(markers), identity, manifest)
+            self.assertEqual(list(progress["roles"]), ordered)
+            wrong_order = markers.copy()
+            wrong_order[2:6] = wrong_order[4:6] + wrong_order[2:4]
+            with self.assertRaisesRegex(ValueError, "role-entry marker/order"):
+                adapter.validate_guest_progress_markers(
+                    "\n".join(wrong_order), identity, manifest)
+
         for selector in manifest["variants"]:
             with self.subTest(selector=selector):
                 parsed = adapter.validate_cycle_stdout(

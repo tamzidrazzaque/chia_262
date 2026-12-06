@@ -1,0 +1,93 @@
+{
+  "schema": "saturn-indexed-lowering-scope-screen-v1",
+  "date_utc": "2026-12-06",
+  "status": "local-compiler-screen-complete; qemu-and-target-not-run",
+  "compiler": {
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "flags": [
+      "-O3",
+      "-std=c11",
+      "-fno-unroll-loops",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128",
+      "-fdump-tree-vect-details"
+    ],
+    "scope": "one scratch compile of three ordinary-C memory loops to assembly and vectorizer dump; no compiler rebuild"
+  },
+  "source": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/probe.c",
+    "sha256": "074a508586e840e0b777b56cca46f89db2ace8d35997d5de830a271837f17584"
+  },
+  "compiler_outputs": {
+    "assembly_sha256": "60ba71df8ca3f8f05b9a036d5d4cc2c4934cf6f4300982c3cba3fd1b48bec922",
+    "vectorizer_dump_sha256": "df50c5e42244b2468dcca0dd308261f877e374bea94b58946ecbee9b67c7bb08",
+    "private_output_dir": "/scratch/trazzaque/Corey/indexed-classification-local-20261206"
+  },
+  "observations": [
+    {
+      "kernel": "native_index_load",
+      "source_shape": "out[i] = in[index[i]]",
+      "vect_lowering": "MASK_LEN_GATHER_LOAD",
+      "machine_instruction": "vluxei64.v",
+      "cost_records": "one vector_indexed_setup_per_vector_op_load record (1 unit) plus eight vector_indexed_request_load records (2 units each), total 17 in the shown vector candidate"
+    },
+    {
+      "kernel": "scalar_stride_load",
+      "source_shape": "out[i] = in[i * runtime_stride]",
+      "vect_lowering": "MASK_LEN_STRIDED_LOAD path",
+      "machine_instruction": "vlse32.v",
+      "cost_records": "one vector_strided_entry_load record (0), four vector_strided_request_load records (1 each), and one vector_strided_issue_load record (0), total 4 in the shown candidate"
+    },
+    {
+      "kernel": "scaled_index_load",
+      "source_shape": "out[i] = in[index[i] * runtime_scale]",
+      "machine_instruction": "vector index preparation followed by vluxei64.v in its vector path",
+      "cost_records": "native indexed setup/request records appear for the accepted indexed vector candidates; other candidates are rejected as unprofitable"
+    }
+  ],
+  "relevant_source_facts": [
+    {
+      "file": "gcc/tree-vect-stmts.cc",
+      "line": "101-108",
+      "sha256": "8b81b993abf6e86a8cab073ecbda119ea831cfb9e126925a722f4d46605ea9de",
+      "fact": "The generic vector cost adapter rewrites vector_load/unaligned_load to vector_gather_load when STMT_VINFO_GATHER_SCATTER_P is true; this classification is not itself proof of final machine lowering."
+    },
+    {
+      "file": "gcc/tree-vect-stmts.cc",
+      "line": "9500-9520, 11650-11675",
+      "sha256": "8b81b993abf6e86a8cab073ecbda119ea831cfb9e126925a722f4d46605ea9de",
+      "fact": "The special supported gather/scatter path records indexed setup/request costs; a separately detected supported direct-strided access records strided entry/issue/request costs."
+    },
+    {
+      "file": "gcc/config/riscv/riscv.cc",
+      "line": "12576-12593",
+      "sha256": "f1cebaa50a73088dc285036c053cfe9b339778bcce5a18db7366bcd7b74afa3f",
+      "fact": "The vector_gather_load/scatter builtin cost multiplier is gated by the Saturn tune helper and receives only cost kind/vectype/misalignment, not stmt_info or the final lowering."
+    },
+    {
+      "file": "gcc/config/riscv/riscv-vector-costs.cc",
+      "line": "1302-1350",
+      "sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
+      "fact": "The target add_stmt_cost/adjust_stmt_cost path does receive stmt_info and could host lowering-aware refinement, but there is no vector_gather_load/scatter classification override in the inspected current source."
+    },
+    {
+      "file": "gcc/tree-vect-stmts.cc",
+      "line": "1578-1604",
+      "sha256": "8b81b993abf6e86a8cab073ecbda119ea831cfb9e126925a722f4d46605ea9de",
+      "fact": "For VMAT_GATHER_SCATTER, the vectorizer queries supported MASK_LEN_GATHER/SCATTER or MASK_GATHER/SCATTER internal functions; later lowering chooses indexed gather when offsets are vectors and strided lowering for scalar offsets."
+    }
+  ],
+  "interpretation": {
+    "supported": "The tested ordinary indexed and runtime-strided loops are distinctly lowered and charged through the explicit indexed and direct-strided cost records.",
+    "unresolved": "This probe produced no vector_gather_load/vector_scatter_store record lines. It does not establish whether any reachable generic remapped record receives the broad V3 multiplier while lowering to a non-indexed sequence.",
+    "decision": "No GCC patch, candidate rebuild, QEMU run, or hardware dispatch follows from this screen. The classification hypothesis needs one concrete misclassified cost record and emitted lowering before implementation."
+  },
+  "limitations": [
+    "Compiler source identity is bound by file hashes, not independently verified upstream ancestry.",
+    "This source screen has no executable, runtime correctness, or hardware timing.",
+    "The per-record estimated vector element count is a GCC costing estimate and is not runtime active VL."
+  ]
+}

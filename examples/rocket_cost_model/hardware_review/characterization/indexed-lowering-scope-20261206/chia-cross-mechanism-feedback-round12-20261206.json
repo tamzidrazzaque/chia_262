@@ -1,0 +1,40 @@
+{
+  "evidence": [
+    {
+      "kind": "compiler-dump",
+      "observation": "Round10 segmented NF2 aggregate-cost candidate altered the trace but not assembly across original TSVC or s127 trip counts.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-20261206.json",
+      "sha256": "12e2b7407ef988d4a87ba35b4290f3ff382d85353b055ebfd91b708b5d7fd27c",
+      "uncertainty": "See source record for experimental validity and provenance; do not treat exploratory target cycles as certified performance."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Round11 duplicated the already implemented trip<=16 request=2 direct-strided candidate despite both local and target feedback being supplied.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/proposal-review-20261206t164412z-6dff027d.json",
+      "sha256": "21799d0af257fc50346bee3fea2c2c5b0224a8c3b56bba21eb2e449a665fe29b",
+      "uncertainty": "See source record for experimental validity and provenance; do not treat exploratory target cycles as certified performance."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Existing exact direct-strided request=2 for known trip<=16 model is already implemented and built; do not propose it again.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-integrated-local-validation-20261205.json",
+      "sha256": "236242180a0cae3e6fdf9cbc387517d382dce16934d350361c61ce662b3823d7",
+      "uncertainty": "See source record for experimental validity and provenance; do not treat exploratory target cycles as certified performance."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "CHIA feedback and recorded target/compiler evidence for element-sensitive integer DIV/REM; respect its sample and measurement scope.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "uncertainty": "See source record for experimental validity and provenance; do not treat exploratory target cycles as certified performance."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Existing reduction data covers a distinct vector mechanism; consult its exact scope/limitations before drawing conclusions.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "uncertainty": "See source record for experimental validity and provenance; do not treat exploratory target cycles as certified performance."
+    }
+  ],
+  "schema_version": 1
+}

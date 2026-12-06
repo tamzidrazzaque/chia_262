@@ -1,0 +1,32 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "date_utc": "2026-12-06",
+  "proposal_id": "saturn-proposal-20261206t160101z-dd5a9f5c",
+  "proposal_sha256": "7effb539a79b2d6d225504d23f427f76d0e553dca1fcaa8f77aef7364565324b",
+  "reviewer": "coordinator",
+  "disposition": "promising-hypothesis-needs-reachable-record",
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/structural-proposal.json",
+      "sha256": "c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a",
+      "finding": "V3 itself calls out that the doubled generic gather/scatter category may reach non-native or remapped paths and requires caller/lowering audit."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/indexed-lowering-scope-local-screen-20261206.json",
+      "sha256": "784104e11357febf958d461651c7577faf9d6e253f4c866baf829f20edcb4e65",
+      "finding": "A local codegen screen shows native indexed loads and direct-strided loads use distinct explicit GCC record classes and machine instructions; this screen did not reach a vector_gather_load/scatter generic record."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/followup-proposal-review.json",
+      "sha256": "1ae30c8821731210946ed86490d2d933b35b1eae325c47bf9d9894d5bece505d",
+      "finding": "The broader campaign requires exact reachable-record and consumer evidence before implementing a structural cost change."
+    }
+  ],
+  "findings": [
+    "The proposed scope distinction is plausible and is consistent with the existing V3 warning, but the proposal cites direct-strided entry=12 correctness as its new evidence; that result does not establish a misclassified indexed record.",
+    "The bounded local probe found native indexed lowering (MASK_LEN_GATHER_LOAD to vluxei64.v) charged as explicit indexed setup/request records and a runtime-strided path (MASK_LEN_STRIDED_LOAD to vlse32.v) charged with explicit strided records. No generic vector_gather_load/scatter record appeared in those three kernels.",
+    "Generic tree-vect-stmts remapping is based on STMT_VINFO_GATHER_SCATTER_P, while the target builtin multiplier is tune-gated and lacks stmt_info. A lowering-aware refinement could be placed in the RISC-V add_stmt_cost path, which receives stmt_info, but only if a concrete reachable record proves the current broad mapping changes cost for a non-indexed lowering.",
+    "The current evidence does not show that the additional classifier would alter any TSVC or application decision. No implementation or hardware timing is justified yet."
+  ],
+  "decision": "Keep this as a promising source-audit hypothesis. Next, inspect actual generic vector_gather_load/scatter cost records across the fixed portable TSVC corpus and the existing V3 probes, and bind each record to the generated instruction sequence. Implement only if at least one reachable record is misclassified; otherwise record the proposal as falsified or redundant. Keep native indexed and direct-strided costs unchanged during that test."
+}

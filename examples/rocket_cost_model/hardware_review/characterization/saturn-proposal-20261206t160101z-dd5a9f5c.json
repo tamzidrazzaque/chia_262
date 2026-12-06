@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t160101z-dd5a9f5c",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T16:01:01.490244Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "At Saturn's gather/scatter cost consumer, retain the exploratory V3 indexed cost only for records whose lowering is confirmed to use native indexed memory. Classify generic remapped records by their actual lowering.",
+    "evidence": [
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json",
+        "revision": "sha256:9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176",
+        "observation": "Entry=12 moves the stride-176 N32 RMW codegen decision relative to entry=8 and passes full-array QEMU correctness.",
+        "uncertainty": "No target timing; do not spend another run on this same stride family."
+      }
+    ],
+    "falsification_conditions": [
+      "The existing generic remapped gather/scatter records all lower to native indexed memory, leaving no misclassified record.",
+      "A supported direct-strided record changes cost, or a native indexed record loses its V3 cost."
+    ],
+    "known_limits": [
+      "The new direct-strided entry=12 result changes the N32 code-generation decision and passes QEMU correctness, but has no target timing [6]. It does not establish an indexed-memory cost.",
+      "V3 has no FireSim workload timing; its factor of two is exploratory.",
+      "The changed NAB scalar-fallback guard has unknown runtime importance."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "At Saturn's existing gather/scatter record consumer, carry enough lowering classification to apply the V3 indexed category only to native indexed operations. Return other generic remapped records to their existing non-indexed attribution. Keep the V3 factor fixed during this scope test.",
+    "scope": [
+      "Fixed GCC revision and Saturn tune",
+      "Existing generic gather/scatter records, native indexed records, and supported direct-strided records"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare against the same width-only and default-off V3 builds using identical source, flags, ISA, target, and inputs.",
+      "Check native indexed, supported direct-strided, and generic remapped records separately.",
+      "Keep memory coefficients and all other cost mechanisms fixed."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The existing NAB native indexed guard remains as in V3. Emitted code changes only if an existing generic remapped record was incorrectly receiving indexed cost.",
+    "cost_records": [
+      "Native indexed records retain their V3 cost.",
+      "Supported direct-strided records retain their separate scalar-load surrogate.",
+      "A generic remapped record without native indexed lowering returns to its prior cost category."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Only decisions reached through misclassified generic remapped records may change."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "V3 already reaches a real indexed profitability decision, while the newly supplied direct-strided result shows a separate reachable decision with correctness but no timing [6]. A lowering-based classification tests V3's unresolved generic-caller scope without treating direct-strided evidence or target cycles as an indexed GCC coefficient.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t155710z-98cbe763.json\", \"sha256\": \"92ff4094a399df0ec294aba7a349e15a907727229f56b75b7750a9e38d1ca956\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t155710z-98cbe763.json\", \"sha256\": \"2d2eb2edbb3f433b3d6e5376847f960adfcdecf1de1e48b9d5d2ca128e758399\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t154733z-e3339c96.json\", \"sha256\": \"cebfcaa9ffd5464348c678eb02ae0e3c3aceaeea3c3d8fd5991f875970c3f0d2\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t154733z-e3339c96.json\", \"sha256\": \"8069cb5b15e2ed72325a83173c1b520d463bd20eefdd245872c336d9f8eb5af7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json\", \"sha256\": \"3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json\", \"sha256\": \"2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json\", \"sha256\": \"9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json\", \"sha256\": \"12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round9-20261206.json\", \"manifest_sha256\": \"6a478b5e13159f3dd8235f572ce1f4ab0572817b4902585f3782442b931c79a3\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

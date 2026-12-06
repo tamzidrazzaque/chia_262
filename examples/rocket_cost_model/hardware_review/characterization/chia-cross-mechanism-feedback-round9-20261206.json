@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t155710z-98cbe763.json",
+      "sha256": "92ff4094a399df0ec294aba7a349e15a907727229f56b75b7750a9e38d1ca956",
+      "kind": "prior-proposal",
+      "observation": "CHIA proposed an explicit reduction-result transfer charge; the source trace shows vec_to_scalar is already charged and a previous +4 sensitivity did not change N8/N16/N256 code.",
+      "uncertainty": "The existing charge could still be numerically inaccurate, but no cycle-to-GCC-unit mapping is justified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t155710z-98cbe763.json",
+      "sha256": "2d2eb2edbb3f433b3d6e5376847f960adfcdecf1de1e48b9d5d2ca128e758399",
+      "kind": "prior-proposal",
+      "observation": "Review rejects adding another transfer record without demonstrating a missing emitted operation and the exact controlling comparison.",
+      "uncertainty": "No new build or target measurement followed this proposal."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t154733z-e3339c96.json",
+      "sha256": "cebfcaa9ffd5464348c678eb02ae0e3c3aceaeea3c3d8fd5991f875970c3f0d2",
+      "kind": "prior-proposal",
+      "observation": "CHIA proposed balanced recurring scalar/vector loop-control accounting; this duplicates the prior rounds16-20 chain.",
+      "uncertainty": "The available scalar-IV target result is one fixed-order boot."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t154733z-e3339c96.json",
+      "sha256": "8069cb5b15e2ed72325a83173c1b520d463bd20eefdd245872c336d9f8eb5af7",
+      "kind": "prior-proposal",
+      "observation": "Review records the loop-control rediscovery caused by omitting existing proposal history from its evidence packet.",
+      "uncertainty": "This is process evidence, not an architectural measurement."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+      "sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517",
+      "kind": "compiler-dump",
+      "observation": "The extracted N8 loop vectorizer records vec_to_scalar=3 in vect_epilogue; +4 raises it to 7 and the profitability threshold from 6 to 8, but final code stays byte-identical.",
+      "uncertainty": "This is a custom local probe and QEMU correctness evidence only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "kind": "hardware-result",
+      "observation": "The two-boot N12 element4 comparison is exploratory and has exact role results; repeated N12 or generic element4 proposals are redundant.",
+      "uncertainty": "Workers and order co-vary; counter completion semantics are not fully certified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json",
+      "sha256": "9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176",
+      "kind": "correctness",
+      "observation": "Entry=12 moves the stride-176 N32 RMW codegen decision relative to entry=8 and passes full-array QEMU correctness.",
+      "uncertainty": "No target timing; do not spend another run on this same stride family."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "kind": "compiler-dump",
+      "observation": "Among 158 original portable TSVC functions, only s2102 emitted changed function bytes under the scalar-control treatment.",
+      "uncertainty": "Compile-only reachability does not prove the control model is accurate or improves runtime."
+    }
+  ]
+}

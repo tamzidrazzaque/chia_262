@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t155710z-98cbe763",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T15:57:10.490353Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "scalar-vector-transfer",
+  "hypothesis": {
+    "claim": "Explicitly accounting for the vector-to-scalar result transfer may change Saturn's reachable profitability decision for the existing N=8 reduction kernels. The current cost trace does not establish whether that transfer is already included.",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t154733z-e3339c96.json",
+        "revision": "sha256:8069cb5b15e2ed72325a83173c1b520d463bd20eefdd245872c336d9f8eb5af7",
+        "observation": "Coordinator rejected round7 as a duplicate and recorded that the evidence packet omitted rounds 16-20.",
+        "uncertainty": "Review is an analysis record, not hardware evidence."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round20.json",
+        "revision": "sha256:0562b71933784ad893f6cdd69a3a4ff8bda8420237b0ce3ee2e1b9c1faecf629",
+        "observation": "The prior loop-control chain already includes a reviewed default-off candidate and requires target validation.",
+        "uncertainty": "The exact model is still experimental and hardware evidence is limited."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+        "revision": "sha256:d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+        "observation": "The scalar-IV candidate was slower than stock/parent in six rows from one fixed-order boot.",
+        "uncertainty": "One boot cannot establish a repeatable regression."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+        "revision": "sha256:00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+        "observation": "Short reductions and multi-stream reductions show different vector/scalar outcomes.",
+        "uncertainty": "These kernels combine mechanisms and do not determine a universal reduction coefficient."
+      }
+    ],
+    "falsification_conditions": [
+      "A cost-record audit shows that the existing epilogue or unidentified scalar-statement record already charges the result transfer once.",
+      "After any missing transfer is recorded once, neither N=8 profitability decision changes."
+    ],
+    "known_limits": [
+      "The two kernels also contain loads, additions, and reductions, so their cycle contrast does not isolate transfer cost.",
+      "The two successful boots used fixed role order; counter semantics remain unverified. Their repeated raw-cycle ranking is exploratory, not a GCC cost calibration [6].",
+      "The earlier loop-control proposal was rejected as a duplicate, and its single-boot s2102 result does not support a general rule [1,2,3]."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "At the Saturn reduction profitability consumer, attribute each vector result extracted to a scalar to one explicit transfer cost record using the existing cost class. First identify any transfer component in the reported epilogue cost of 4 or unidentified scalar-statement record, and replace that component rather than charging it twice. Stop the candidate if the audit finds the transfer is already fully represented.",
+    "scope": [
+      "Fixed Saturn target and GCC revision",
+      "The existing N=8 reduce_sum and scalar_transfer_sum decisions"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare parent and candidate cost records and assembly with identical source, flags, ISA, target, and inputs.",
+      "Keep reduction, memory, arithmetic, and loop-control costs fixed so the transfer effect is identifiable.",
+      "Check the existing scalar implementations as decision controls; use the second N=8 kernel as a held-out code-generation check."
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "If the audit finds an omitted transfer, each affected vector alternative gains exactly one attributed result-transfer record per scalar output; the scalar alternative does not.",
+      "The audited transfer component appears only once in the total cost."
+    ],
+    "vectorizer_decision": "The added cost is predicted to move at least one of the two N=8 kernels to the scalar alternative; unchanged decisions falsify this bounded crossover hypothesis.",
+    "code_generation": "A changed decision emits the existing scalar sequence in place of the reduction and extraction sequence; the other kernel provides a held-out check.",
+    "performance_direction": "unknown"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The N=8 kernels have a reachable vectorizer comparison, emit a vector reduction followed by scalar extraction, and show the same vector-over-scalar raw-cycle ranking in two successful boots [6]. The reported epilogue cost and unidentified record make attribution the key uncertainty. This action changes cost representation at that consumer without deriving a coefficient from target cycles.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t154733z-e3339c96.json\", \"sha256\": \"cebfcaa9ffd5464348c678eb02ae0e3c3aceaeea3c3d8fd5991f875970c3f0d2\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t154733z-e3339c96.json\", \"sha256\": \"8069cb5b15e2ed72325a83173c1b520d463bd20eefdd245872c336d9f8eb5af7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round20.json\", \"sha256\": \"0562b71933784ad893f6cdd69a3a4ff8bda8420237b0ce3ee2e1b9c1faecf629\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json\", \"sha256\": \"d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json\", \"sha256\": \"2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json\", \"sha256\": \"9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json\", \"sha256\": \"12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round8-20261206.json\", \"manifest_sha256\": \"defc1b4474e5c3888f0dab5799b926ef12e607b6a73a1ec2fd019f589e376812\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

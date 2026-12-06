@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/portable-tsvc-full-tu-reach-screen.json",
+      "sha256": "73d50a653d76b4024df5812074688cb363150d66f45641d6e5bdd5d468f74d2b",
+      "kind": "compiler-dump",
+      "observation": "The full original portable TSVC TU has zero generic vector_gather_load/vector_scatter_store cost records, but reaches explicit native indexed and direct-strided records; thus round9\u2019s generic classification premise is absent in this corpus.",
+      "uncertainty": "This is one compiler/configuration and dump record reachability, not a dynamic execution count or proof for all GCC clients."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/tsvc-s127-segmented-store-trace.json",
+      "sha256": "0f40e783f8cca7973bc0e92be550d015193e2bcce54c7305416138658217a338",
+      "kind": "compiler-dump",
+      "observation": "TSVC s127 reaches a segmented NF2 store: GCC reports two vector_store records at total cost 4 while assembly emits one vsseg2e32.v instruction for two interleaved output fields.",
+      "uncertainty": "The existing p2 surcharge is folded into the generic record; this trace alone does not establish incorrectness or runtime impact."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-cost-source-summary.json",
+      "sha256": "c88a7ada22c454538fbf952627c8e4c7a2c84017852f5f4ff7cddc4b35974c63",
+      "kind": "rtl",
+      "observation": "The pinned Saturn segmenter has distinct transpose buffering/service demand; prior source analysis recommends a residual aggregate model that preserves base memory cost and avoids adding raw handshakes as GCC units.",
+      "uncertainty": "No calibrated cycle-to-GCC-unit mapping; service overlap, direction, and exact EEW/VL must be tested."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t160101z-dd5a9f5c.json",
+      "sha256": "0dced5bbb86a199cb9abdcd6f98de90c703214a78931ac0d31c83482720c72fd",
+      "kind": "prior-proposal",
+      "observation": "The indexed generic-remapping proposal was plausible but not demonstrated; this full-TU screen now shows no generic gather/scatter record in the chosen TSVC compile.",
+      "uncertainty": "The GCC hook may still be reachable from other clients or passes."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t155710z-98cbe763.json",
+      "sha256": "2d2eb2edbb3f433b3d6e5376847f960adfcdecf1de1e48b9d5d2ca128e758399",
+      "kind": "prior-proposal",
+      "observation": "Round8 was rejected as a duplicate because GCC already records vec_to_scalar for reductions and a +4 test left codegen unchanged.",
+      "uncertainty": "The default numeric transfer cost may still be wrong, but no timing calibration of GCC units exists."
+    }
+  ]
+}

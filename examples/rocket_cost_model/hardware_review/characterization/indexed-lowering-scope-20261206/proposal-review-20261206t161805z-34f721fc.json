@@ -1,0 +1,33 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "date_utc": "2026-12-06",
+  "proposal_id": "saturn-proposal-20261206t161805z-34f721fc",
+  "proposal_sha256": "bad8e904f89029ce269e6daf0d608454c11626a223fae04cd5c7730e7bcf0cf6",
+  "reviewer": "coordinator",
+  "disposition": "approved-for-isolated-local-source-test-only",
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/portable-tsvc-full-tu-reach-screen.json",
+      "sha256": "73d50a653d76b4024df5812074688cb363150d66f45641d6e5bdd5d468f74d2b",
+      "finding": "Full original portable TSVC dump did not reach generic vector_gather_load/scatter records; explicit native indexed and direct-strided records were reached."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/tsvc-s127-segmented-store-trace.json",
+      "sha256": "0f40e783f8cca7973bc0e92be550d015193e2bcce54c7305416138658217a338",
+      "finding": "s127 reaches aligned NF2 vector-store costing with two vector_store records totaling 4 GCC units and one emitted vsseg2e32.v."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/memory-segmented-cost-research-20261202.md",
+      "sha256": "7c64c1c50db05c69c5128468ebe0b07aa4a4b7265a0c46e9022f15716eb6b9d5",
+      "finding": "Prior source analysis distinguishes shared segmenter/transpose demand from the preserved ordinary memory baseline; no conversion from hardware handshakes to GCC units."
+    }
+  ],
+  "findings": [
+    "Round9 assessment is supported for the fixed TSVC corpus: its generic remapped gather/scatter correction has no demonstrated cost record to alter here. This is corpus/configuration-specific, not a universal GCC reachability claim.",
+    "Round10 identifies a distinct, actually reached cost consumer and a concrete codegen trace. The candidate is falsifiable locally and preserves the two ordinary store base charges.",
+    "The candidate must be implemented in the aggregate record path, not by changing the current per-statement adjustment alone. Current add_stmt_cost computes adjusted_stmt_cost then records count * adjusted_stmt_cost; for s127, count=2 and group_size=2. The exact candidate total is 2*base + 1 group surcharge, not (base+1)*2.",
+    "Restrict the first test to non-SLP, aligned NF2 VMAT_LOAD_STORE_LANES stores with complete count divisible by group_size. Preserve current load behavior, SLP paths, unaligned kinds, other NF values, and ordinary stores. Add a test that rejects/falls back for count/group mismatch.",
+    "The 1-unit group charge is an exploratory cost-unit hypothesis, not derived from transpose handshake counts and not a performance claim. First establish trace arithmetic and a codegen/profitability sensitivity boundary before considering a hardware run."
+  ],
+  "decision": "Proceed with one isolated local source patch and compiler/codegen screening if a private reproducible build can be made without modifying the shared baseline. If not, retain as proposed and do not mutate the shared compiler source/build. No hardware dispatch is authorized by this review."
+}

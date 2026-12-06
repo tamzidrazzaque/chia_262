@@ -1,0 +1,299 @@
+{
+  "schema": "saturn-tsvc-indexed-strided-reach-screen-v1",
+  "date_utc": "2026-12-06T16:10:31Z",
+  "status": "full-TU local compiler screen; no QEMU or hardware timing",
+  "source": {
+    "path": "TSVC_2-portable-20261204/src/tsvc.c",
+    "sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af"
+  },
+  "compiler": {
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "flags": [
+      "-std=c99",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128",
+      "-fdump-tree-vect-details",
+      "-S"
+    ],
+    "outputs": {
+      "vectorizer_dump_sha256": "3396d723b0d20e63e33f0795903076f6a2f479752276ccfc381da34282bf2425",
+      "assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+      "dump_bytes": 43327607,
+      "assembly_bytes": 531440,
+      "private_directory": "/scratch/trazzaque/Corey/tsvc-indexed-lowering-screen-20261206"
+    }
+  },
+  "dump_marker_occurrences_across_optimization_records": {
+    "vector_gather_load": 0,
+    "vector_scatter_store": 0,
+    "vector_indexed_setup_per_vector_op_load": 50,
+    "vector_indexed_setup_per_vector_op_store": 14,
+    "vector_indexed_request_load": 50,
+    "vector_indexed_request_store": 14,
+    "vector_strided_entry_load": 40,
+    "vector_strided_entry_store": 36,
+    "vector_strided_request_load": 40,
+    "vector_strided_request_store": 36,
+    "vector_strided_issue_load": 40,
+    "vector_strided_issue_store": 36,
+    "MASK_LEN_GATHER_LOAD": 716,
+    "MASK_LEN_SCATTER_STORE": 219,
+    "MASK_LEN_STRIDED_LOAD": 32,
+    "MASK_LEN_STRIDED_STORE": 26
+  },
+  "functions_with_cost_or_lowering_markers": {
+    "s111": {
+      "vector_strided_entry_store": 4,
+      "vector_strided_issue_store": 4,
+      "vector_strided_request_store": 4,
+      "MASK_LEN_STRIDED_STORE": 5
+    },
+    "s1111": {
+      "vector_strided_entry_store": 4,
+      "vector_strided_issue_store": 4,
+      "vector_strided_request_store": 4,
+      "MASK_LEN_STRIDED_STORE": 3
+    },
+    "s1115": {
+      "vector_strided_entry_load": 4,
+      "vector_strided_request_load": 4,
+      "vector_strided_issue_load": 4,
+      "MASK_LEN_STRIDED_LOAD": 3
+    },
+    "s114": {
+      "vector_strided_entry_load": 4,
+      "vector_strided_request_load": 4,
+      "vector_strided_issue_load": 4,
+      "MASK_LEN_STRIDED_LOAD": 3
+    },
+    "s123": {
+      "MASK_LEN_SCATTER_STORE": 5
+    },
+    "s1232": {
+      "vector_strided_entry_load": 8,
+      "vector_strided_request_load": 8,
+      "vector_strided_issue_load": 8,
+      "vector_strided_entry_store": 4,
+      "vector_strided_issue_store": 4,
+      "vector_strided_request_store": 4,
+      "MASK_LEN_STRIDED_LOAD": 6,
+      "MASK_LEN_STRIDED_STORE": 3
+    },
+    "s128": {
+      "vector_strided_entry_store": 4,
+      "vector_strided_issue_store": 4,
+      "vector_strided_request_store": 4,
+      "MASK_LEN_STRIDED_STORE": 5
+    },
+    "s141": {
+      "MASK_LEN_GATHER_LOAD": 1,
+      "MASK_LEN_SCATTER_STORE": 3
+    },
+    "s171": {
+      "vector_strided_entry_load": 4,
+      "vector_strided_request_load": 4,
+      "vector_strided_issue_load": 4,
+      "vector_strided_entry_store": 4,
+      "vector_strided_issue_store": 4,
+      "vector_strided_request_store": 4,
+      "MASK_LEN_STRIDED_LOAD": 3,
+      "MASK_LEN_STRIDED_STORE": 3
+    },
+    "s2101": {
+      "vector_strided_entry_load": 12,
+      "vector_strided_request_load": 12,
+      "vector_strided_issue_load": 12,
+      "vector_strided_entry_store": 4,
+      "vector_strided_issue_store": 4,
+      "vector_strided_request_store": 4,
+      "MASK_LEN_STRIDED_LOAD": 9,
+      "MASK_LEN_STRIDED_STORE": 3
+    },
+    "s2102": {
+      "vector_strided_entry_store": 8,
+      "vector_strided_issue_store": 8,
+      "vector_strided_request_store": 8
+    },
+    "s257": {
+      "vector_strided_entry_load": 8,
+      "vector_strided_request_load": 8,
+      "vector_strided_issue_load": 8,
+      "vector_strided_entry_store": 4,
+      "vector_strided_issue_store": 4,
+      "vector_strided_request_store": 4,
+      "MASK_LEN_STRIDED_LOAD": 8,
+      "MASK_LEN_STRIDED_STORE": 4
+    },
+    "s341": {
+      "MASK_LEN_SCATTER_STORE": 3
+    },
+    "s342": {
+      "MASK_LEN_GATHER_LOAD": 3
+    },
+    "s343": {
+      "MASK_LEN_SCATTER_STORE": 2
+    },
+    "s353": {
+      "MASK_LEN_GATHER_LOAD": 244,
+      "vector_indexed_setup_per_vector_op_load": 20,
+      "vector_indexed_request_load": 20
+    },
+    "s4112": {
+      "MASK_LEN_GATHER_LOAD": 64,
+      "vector_indexed_setup_per_vector_op_load": 4,
+      "vector_indexed_request_load": 4
+    },
+    "s4113": {
+      "MASK_LEN_GATHER_LOAD": 74,
+      "MASK_LEN_SCATTER_STORE": 72,
+      "vector_indexed_setup_per_vector_op_load": 5,
+      "vector_indexed_request_load": 5,
+      "vector_indexed_setup_per_vector_op_store": 5,
+      "vector_indexed_request_store": 5
+    },
+    "s4114": {
+      "MASK_LEN_GATHER_LOAD": 64,
+      "vector_indexed_setup_per_vector_op_load": 4,
+      "vector_indexed_request_load": 4
+    },
+    "s4115": {
+      "MASK_LEN_GATHER_LOAD": 64,
+      "vector_indexed_setup_per_vector_op_load": 4,
+      "vector_indexed_request_load": 4
+    },
+    "s4116": {
+      "MASK_LEN_GATHER_LOAD": 64,
+      "vector_indexed_setup_per_vector_op_load": 4,
+      "vector_indexed_request_load": 4
+    },
+    "s4117": {
+      "MASK_LEN_GATHER_LOAD": 64,
+      "vector_indexed_setup_per_vector_op_load": 4,
+      "vector_indexed_request_load": 4
+    },
+    "s491": {
+      "MASK_LEN_SCATTER_STORE": 62,
+      "vector_indexed_setup_per_vector_op_store": 4,
+      "vector_indexed_request_store": 4
+    },
+    "vag": {
+      "MASK_LEN_GATHER_LOAD": 74,
+      "vector_indexed_setup_per_vector_op_load": 5,
+      "vector_indexed_request_load": 5
+    },
+    "vas": {
+      "MASK_LEN_SCATTER_STORE": 72,
+      "vector_indexed_setup_per_vector_op_store": 5,
+      "vector_indexed_request_store": 5
+    }
+  },
+  "emitted_instruction_classes_by_function": {
+    "s111": {
+      "vlseg2e32.v": 2,
+      "vsse32.v": 1
+    },
+    "s1111": {
+      "vsse32.v": 1
+    },
+    "s1112": {
+      "vrgather.vv": 4
+    },
+    "s1115": {
+      "vlse32.v": 1
+    },
+    "s112": {
+      "vrgather.vv": 6
+    },
+    "s114": {
+      "vlse32.v": 1
+    },
+    "s122": {
+      "vrgather.vv": 2
+    },
+    "s1232": {
+      "vlse32.v": 2,
+      "vsse32.v": 1
+    },
+    "s127": {
+      "vsseg2e32.v": 1
+    },
+    "s128": {
+      "vlseg2e32.v": 2,
+      "vsse32.v": 1
+    },
+    "s171": {
+      "vlse32.v": 1,
+      "vsse32.v": 1
+    },
+    "s2101": {
+      "vlse32.v": 3,
+      "vsse32.v": 1
+    },
+    "s252": {
+      "vslideup.vi": 1,
+      "vslidedown.vx": 1
+    },
+    "s254": {
+      "vslideup.vi": 1,
+      "vslidedown.vx": 1
+    },
+    "s257": {
+      "vlse32.v": 2,
+      "vsse32.v": 1,
+      "vslidedown.vx": 1
+    },
+    "s291": {
+      "vslideup.vi": 1,
+      "vslidedown.vx": 1
+    },
+    "s331": {
+      "vslidedown.vx": 1
+    },
+    "s353": {
+      "vluxei64.v": 5
+    },
+    "s4112": {
+      "vluxei64.v": 1
+    },
+    "s4113": {
+      "vluxei64.v": 1,
+      "vsuxei64.v": 1
+    },
+    "s4114": {
+      "vluxei64.v": 1
+    },
+    "s4115": {
+      "vluxei64.v": 1
+    },
+    "s4116": {
+      "vluxei64.v": 1
+    },
+    "s4117": {
+      "vluxei64.v": 1
+    },
+    "s491": {
+      "vsuxei64.v": 1
+    },
+    "vag": {
+      "vluxei64.v": 1
+    },
+    "vas": {
+      "vsuxei64.v": 1
+    }
+  },
+  "interpretation": {
+    "generic_gather_scatter_cost_reach": "No vector_gather_load or vector_scatter_store cost record string appeared in this full original portable TSVC translation-unit dump under this compiler/configuration.",
+    "native_indexed_cost_reach": "The dump contains indexed setup/request records in s353, s4112-s4117, s4113 store, s491 store, and vector helper functions vag/vas; assembly confirms vluxei64.v/vsuxei64.v in corresponding functions.",
+    "direct_strided_reach": "Explicit strided entry/request/issue records appear in direct-strided kernels including s1111/s1115/s114/s1232/s171/s2101/s2102/s257; assembly confirms vlse32.v/vsse32.v on emitted paths.",
+    "proposal_decision": "This result falsifies the claim that the broad generic gather/scatter cost category is reached by this full-TU TSVC compile. It does not prove the category is unreachable in other GCC callers/configurations, and does not justify a code change. Native indexed and direct-strided explicit records are separately exercised.",
+    "count_semantics": "GCC dump counts include multiple optimization decisions/loop versions and are not dynamic operation counts or runtime frequencies."
+  },
+  "next_step": "Close CHIA round9 as not demonstrated on TSVC; retain as an open source-scope question only if a separate real caller is found. Use native indexed and strided functions identified here for subsequent decision/codegen screening."
+}

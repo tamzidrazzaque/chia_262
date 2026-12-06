@@ -2641,12 +2641,13 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
     )
     diagnostic_monitor = bool(identity.get("progress_interval_seconds", 0))
     variant_items = list(manifest["variants"].items())
-    if identity["workload_id"] in N24_DIRECT_STRIDED_WORKLOADS:
-        order = manifest["measurement"]["role_order_by_sample"].get(
-            str(identity["sample"]))
+    order_map = manifest.get("measurement", {}).get("role_order_by_sample", {})
+    sample_order = order_map.get(str(identity["sample"])) if isinstance(order_map, dict) else None
+    if identity["workload_id"] in N24_DIRECT_STRIDED_WORKLOADS or sample_order is not None:
+        order = sample_order
         if (not isinstance(order, list) or len(order) != len(manifest["variants"])
                 or set(order) != set(manifest["variants"])):
-            raise ValueError("N=24 sample has no fixed balanced role order")
+            raise ValueError("sample has no fixed balanced role order")
         variant_items = [(name, manifest["variants"][name]) for name in order]
     for name, variant in variant_items:
         expected_role = f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}"

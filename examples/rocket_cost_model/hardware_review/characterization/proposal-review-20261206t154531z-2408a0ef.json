@@ -1,0 +1,16 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "date_utc": "2026-12-06",
+  "proposal_id": "saturn-proposal-20261206t154531z-2408a0ef",
+  "proposal_sha256": "dd3f405e189a416a502331ef24ca0ab2dd0cfdbd5c86a2fa56e968166d3f201d",
+  "reviewer": "coordinator",
+  "disposition": "revise-before-next-experiment",
+  "evidence": "divrem-element4-n12-two-boot-20261206.json",
+  "findings": [
+    "The N=12 result and element-cost=4 codegen contrast are already complete on two boots with reversed order. Repeating N=12 is redundant and contributes no new evidence.",
+    "The proposal's new value is only the held-out direction; it names no exact new trip count, signedness, distribution, or executable contract, so it is not yet ready to stage.",
+    "The proposal labels performance_direction=improve, although the supplied evidence remains exploratory: worker and role order co-vary and rdcycle completion semantics are not certified.",
+    "The proposal cites the N=12 result and cost shape but does not use the new entry=12 compiler/QEMU outcome to select another architectural mechanism."
+  ],
+  "decision": "Do not dispatch or rebuild for this proposal. Preserve element-cost=4 as an exploratory candidate; remove N=12 reproduction from any follow-up and keep performance direction unknown. Require CHIA's next proposal to either select a concrete held-out DIV/REM decision with new compiler trace evidence, or choose a distinct mechanism such as reduction, loop-control, FP/width, or memory based on the cited evidence."
+}

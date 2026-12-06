@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t152148z-6de91437",
+  "parent_proposal_id": "saturn-proposal-20261206t141213z-1467522c",
+  "created_at": "2026-12-06T15:21:48.721254Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "An existing DIV/REM cost coefficient is a bounded numeric candidate for the fixed target: its tested value rejects vectorization in the four N=12 diagnostics, and the resulting scalar code has lower exploratory raw-cycle medians [2,3]. This does not establish the value for other loops.",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t141213z-1467522c.json",
+        "revision": "sha256:03deec77e22002bb85c08f8cfd93ef46a3dab733c9056bafe0e63a116fb314ba",
+        "observation": "The previous CHIA proposal selected existing DIV/REM element-cost=4 for a bounded N=12 comparison.",
+        "uncertainty": "It predicted code-generation sensitivity but marked target performance unknown."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t141213z-1467522c.json",
+        "revision": "sha256:818fdc180a0f268228182f84b3e5ae44c668278c38fa45d8f2bcf341b07e0676",
+        "observation": "Independent review limited element-cost=4 to bounded evaluation and prohibited global promotion.",
+        "uncertainty": "The review preceded target measurements."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+        "revision": "sha256:3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+        "observation": "At N=12 the existing element-cost knob crosses four distinct vectorization decisions for division/remainder loops.",
+        "uncertainty": "Operand width and data distribution are not fully independently varied."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+        "revision": "sha256:2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+        "observation": "Two correctness- and scale-passing boots with reversed role order show element4 lower raw medians in each of 16 kernel/mode groups on both boots.",
+        "uncertainty": "Only two boots; worker and order are confounded; rdcycle semantics remain exploratory."
+      }
+    ],
+    "falsification_conditions": [
+      "The pinned compiler controls fail to reproduce the four vectorizer decisions and corresponding vector-to-scalar lowerings [2].",
+      "A correctness-checked comparison with certified counter completion semantics does not favor the candidate for the same matched N=12 kernels after worker and role order are separated [3]."
+    ],
+    "known_limits": [
+      "The target result has two boots; worker and role order are confounded, and rdcycle completion semantics are uncertified [3].",
+      "The four diagnostics do not independently vary every operand width, input distribution, and dependency shape [2].",
+      "The coefficient affects native DIV/REM costing beyond these diagnostics; the supplied review permits bounded evaluation, not global promotion [1].",
+      "Compile-time estimated elements are not runtime active VL, and target cycles do not define GCC cost units [2,3]."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Retain the tested value as a bounded numeric cost-model candidate for the existing N=12 diagnostics. The next assessment is whether its observed scalar-code advantage survives independent counter validation and separation of worker from role order; the present evidence supports no global coefficient promotion [1,3].",
+    "scope": [
+      "Native Saturn integer DIV/REM cost records on the fixed target",
+      "Evidence-based performance claim limited to the supplied N=12 diagnostics"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep source, ISA, flags, target, inputs, oracle, and all other cost terms fixed [2,3].",
+      "Report single divide, independent divides, dependent divides, and remainder separately; retain the distinct input modes [2,3].",
+      "Separate worker and role-order effects when assessing the target contrast, and require certified counter completion semantics before a performance conclusion [3]."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 0,
+        "candidate": 4,
+        "justification": "This exact value crosses four observed N=12 profitability boundaries and yields lower exploratory raw medians in both boots; it is a tested sensitivity value, not a conversion from cycles [2,3]."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "For the four matched N=12 compiler diagnostics, the baseline emits vector DIV/REM instructions and the candidate emits scalar divide or remainder instructions [2].",
+    "cost_records": [
+      "The reported vector body costs are 5 to 37 for single u32 divide, 9 to 73 for independent u32 divides, 7 to 71 for dependent u32 divides, and 5 to 21 for u64 remainder [2]."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "The baseline vectorizes all four N=12 loops; the candidate rejects vectorization for all four [2]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The prior proposal's compiler prediction is confirmed, and the new two-boot result supplies a repeatable but exploratory target contrast [0,2,3]. Keeping one tested numeric value makes the hypothesis falsifiable while respecting the review's limit on global promotion [1].",
+      "feedback": "Prior evaluation sha256: 88a551851ed6c9d0668d0804add475302fbbcc5549c46b596817554ec5e41fbb; prediction assessed confirmed: The N=12 compiler results confirm the predicted vector-to-scalar decisions for all four loops [2]. Two correctness- and scale-passing boots favor the scalar candidate in every reported kernel and input-mode group [3]. That adds an exploratory target-result contrast to the prior proposal, which left performance unknown [0]. Worker and execution order are confounded, and rdcycle completion semantics remain uncertified [3].",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "date_utc": "2026-12-06",
+  "proposal_id": "saturn-proposal-20261206t154733z-e3339c96",
+  "proposal_sha256": "cebfcaa9ffd5464348c678eb02ae0e3c3aceaeea3c3d8fd5991f875970c3f0d2",
+  "reviewer": "coordinator",
+  "disposition": "rejected-duplicate-no-new-intervention",
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round20.json",
+      "sha256": "0562b71933784ad893f6cdd69a3a4ff8bda8420237b0ce3ee2e1b9c1faecf629",
+      "finding": "CHIA had already refined scalar/vector loop-control accounting as a default-off hypothesis and the review required target validation; prior stages also include the scalar-IV and scalar-backedge ablations and their cost audits."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round17.json",
+      "sha256": "bda86b0822b16cb6b4a784162e7c33fdef4e891fd67ec0b6a2a00629c9d4a379",
+      "finding": "The earlier CHIA refinement already proposed scalar IV, scalar backedge, and vector backedge accounting together, matching the current structural direction; it was retained as a narrow, default-off hypothesis pending validation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+      "sha256": "d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+      "finding": "The latest scalar-IV treatment was slower than stock/parent in each of six rows of one fixed-order boot; this is exploratory and does not establish a robust regression."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round7-20261206.json",
+      "sha256": "101584df6acb7d6e4b0a8f0e997bdd8890b1954f6c90f247320e80c89bf6b2e1",
+      "finding": "The proposal context contains the full-TU reachability screen and the newer cross-mechanism evidence, but it does not include the already-completed loop-control proposal/review history."
+    }
+  ],
+  "findings": [
+    "The proposed equation is substantially the same balanced scalar/vector recurring-control treatment already reviewed in rounds 16–20; it is not a new mechanism or cost equation.",
+    "The evidence already shows that separate scalar-IV/scalar-backedge/vector-backedge ablations can change s2102 codegen, that a broad full-TU screen changes only s2102 among 158 top-level functions, and that an existing scalar-IV target pilot did not show a favorable direction in its six rows.",
+    "This draft was generated with an evidence packet that omitted the prior loop-control history and local ablation. That is a CHIA retrieval/evidence-packing failure, not new research evidence.",
+    "No new compiler build, correctness run, hardware task, or cost-model change is warranted by this duplicate proposal."
+  ],
+  "decision": "Reject as a duplicate. Preserve the default-off loop-control work and all its prior outcomes. The next CHIA prompt must explicitly include rounds 16–23, the local ablation/cost audit, and the s2102 pilot outcome, then require a distinct mechanism with a reachable GCC consumer and an exact falsifiable held-out case."
+}

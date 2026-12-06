@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t153208z-d35441da",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T15:32:08.291055Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A bounded entry-charge candidate can locate the GCC profitability crossover between the tested 8 and 16 settings for stride-176 read-modify-write loops at N=32 and N=48. This is a numeric coefficient experiment, not a structural change [2,5].",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t152444z-ab435fcc.json",
+        "revision": "sha256:7bcf3cd4d521106a1dbaa4c857e75825525c81e4d04b08101dc88e80220278b6",
+        "observation": "Pinned GCC charges one prologue entry per direct-strided load and store; entry16 RMW traces therefore show two separate 16-unit records.",
+        "uncertainty": "The read-modify-write grouping lacks a hardware basis; store-only controls are already scalar, so this proposal is deferred."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+        "revision": "sha256:213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+        "observation": "Entry16 changes stride-176 read-modify-write codegen at N24/N32/N48; the per-kernel outcomes differ from entry8 and parent.",
+        "uncertainty": "Small hot kernels and uncertified timing; direct-store controls were scalar across all profiles."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate fails to produce one 12-unit prologue entry record per supported direct-strided load or store [2].",
+      "The N=24 read-modify-write loop remains vectorized despite scalar code at both tested higher entry settings [5].",
+      "Indexed or contiguous cost records change under otherwise identical compiler controls."
+    ],
+    "known_limits": [
+      "The existing target results are small hot-kernel observations with fixed profile order and uncertified cycle semantics; they do not establish a performance gain [5].",
+      "Store-only controls were scalar under every tested setting, so the existing results do not isolate load, store, or interaction effects [2,5]."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Test one intermediate value of the existing direct-strided prologue entry charge at the reachable GCC cost consumer. Compare cost dumps and assembly for the supplied trip counts; do not promote the value from this compiler experiment alone.",
+    "scope": [
+      "Fixed Saturn GCC target and supported direct-strided vectorizer records",
+      "Stride-176 loops at N=24, N=32, and N=48"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, compiler revision, target, ISA, flags, and all other costs fixed; compare the parent, tested 8 and 16 settings, and the candidate.",
+      "Inspect load-only, store-only, and read-modify-write loops separately to expose each entry record and their combined decision.",
+      "Check indexed and contiguous records as unchanged controls."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-entry-cost",
+        "baseline": 0,
+        "candidate": 12,
+        "justification": "Twelve lies between tested values 8 and 16, which produced different N=32 and N=48 vectorizer decisions; it locates a compiler crossover without converting target cycles into GCC units [5]."
+      }
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "A supported load-only loop receives one 12-unit prologue entry record; a supported store-only loop receives one.",
+      "A supported read-modify-write loop receives separate 12-unit load and 12-unit store entry records, with no extra interaction charge [2]."
+    ],
+    "code_generation": "The N=24 read-modify-write loop uses scalar code. Assembly at N=32 and N=48 reveals which side of the intermediate entry charge contains each profitability boundary [5].",
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Reject vectorization for the N=24 read-modify-write loop; use the N=32 and N=48 decisions to narrow the observed 8-to-16 crossover [5]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new direct-strided result supplies repeatable code-generation contrasts, while the review identifies the exact reachable per-load and per-store cost records [2,5]. The intermediate candidate tests that cost boundary. Its outcome cannot validate target timing or assign separate hardware costs to loads and stores [2,5].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t152148z-6de91437.json\", \"sha256\": \"b82bd3c56066de5585367c42f52f7868073efecf30e428a4dccb1ffc3278351c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t152444z-ab435fcc.json\", \"sha256\": \"991a81251de9197e4c353e663398344f5ed7e22ecd84060daea3c1bd946ca968\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t152444z-ab435fcc.json\", \"sha256\": \"7bcf3cd4d521106a1dbaa4c857e75825525c81e4d04b08101dc88e80220278b6\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json\", \"sha256\": \"2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json\", \"sha256\": \"3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json\", \"sha256\": \"213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json\", \"sha256\": \"febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-broader-mechanism-proposal-round5-20261206.json\", \"manifest_sha256\": \"4d454c385cfcea4190f8c531d824f91e03fa0a05d3bb4ae339941bd3e7caf57a\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

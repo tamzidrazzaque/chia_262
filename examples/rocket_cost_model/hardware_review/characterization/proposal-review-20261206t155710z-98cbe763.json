@@ -1,0 +1,32 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "date_utc": "2026-12-06",
+  "proposal_id": "saturn-proposal-20261206t155710z-98cbe763",
+  "proposal_sha256": "92ff4094a399df0ec294aba7a349e15a907727229f56b75b7750a9e38d1ca956",
+  "reviewer": "coordinator",
+  "disposition": "revise-before-implementation",
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+      "sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517",
+      "finding": "Under normal flags, the extracted unsigned u32 reduction already records vec_to_scalar cost 3 in the vector epilogue. Raising the same record by four changes its cost to 7, epilogue cost 4 to 8, vector outside cost 8 to 12, and profitability threshold 6 to 8, but N8/N16/N256 final ELF and assembly remain byte-identical."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/followup-proposal-review.json",
+      "sha256": "1ae30c8821731210946ed86490d2d933b35b1eae325c47bf9d9894d5bece505d",
+      "finding": "The earlier source review already required identifying the exact controlling loop/SLP comparison before adding a reduction or extraction charge, and concluded the tested surcharge did not affect normal-flags output."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round8-20261206.json",
+      "sha256": "defc1b4474e5c3888f0dab5799b926ef12e607b6a73a1ec2fd019f589e376812",
+      "finding": "The cited N8 measurements are exploratory, include loads/add/reduction/extraction together, and do not isolate a transfer cost."
+    }
+  ],
+  "findings": [
+    "The proposal's uncertainty claim that the current trace does not establish whether result transfer is charged is contradicted by the existing trace: vec_to_scalar is explicitly recorded once in vect_epilogue with base cost 3.",
+    "The proposed operation is not a new structural representation; the hook and parameter already alter this exact vec_to_scalar record. A +4 perturbation was already tested and did not change normal-flags code at N8, N16, or N256.",
+    "The loop-vectorizer's reduction model separately records a vector reduction statement plus scalar extraction. The source-level decomposition must determine whether each corresponds to distinct emitted work; adding another extraction record risks double-counting the already recorded transfer.",
+    "The cited target timing does not isolate transfer cost and its repeated direction cannot calibrate a GCC cost unit."
+  ],
+  "decision": "Do not implement or dispatch this proposal as written. Keep the existing default-off extraction sensitivity artifact. Any revised proposal must identify a concrete mismatch between the already charged vec_to_scalar record and the emitted transfer sequence, name the exact controlling profitability consumer, and show a locally reachable codegen boundary not already falsified by the N8/N16/N256 sensitivity results."
+}

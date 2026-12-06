@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t154531z-2408a0ef",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T15:45:31.369812Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "For the fixed Saturn target, test the existing integer DIV/REM element-cost value 4 as a bounded short-trip profitability candidate. At N=12 it changes several vector DIV/REM loops to scalar code; exploratory target results favor that choice, but do not establish a general performance gain.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+        "revision": "sha256:2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+        "observation": "Two boots with reversed role order show the same exploratory element4-vs-parent raw-median direction across per-mode/kernel groups.",
+        "uncertainty": "Only two workers/boots; worker and order co-vary, rdcycle semantics not fully certified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+        "revision": "sha256:3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+        "observation": "GCC element-cost sensitivity changes several scalar/vector DIV/REM profitability decisions at N12.",
+        "uncertainty": "Custom microkernels; does not identify one universal arithmetic coefficient."
+      }
+    ],
+    "falsification_conditions": [
+      "With matched compiler controls, the candidate fails to reproduce the N=12 cost and scalar-versus-vector decisions.",
+      "A held-out short-trip DIV/REM case selected as scalar is consistently slower than its parent vector version under valid, order-balanced target measurements.",
+      "Either version fails the full-output correctness oracle."
+    ],
+    "known_limits": [
+      "The favorable target results cover two boots; worker and execution order co-vary, and rdcycle completion semantics are not fully certified [3].",
+      "The compiler contrasts use custom N=12 kernels, so they do not establish a universal arithmetic coefficient [4].",
+      "GCC's estimated element count is a compile-time cost estimate, not runtime active VL [4]."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Keep the candidate at 4 and test its profitability decision on held-out DIV/REM trip counts, signedness, and operand distributions. Compare matched parent and candidate binaries with a full-output oracle and order-balanced target runs; retain separate results for single operations, independent pairs, and dependent chains.",
+    "scope": [
+      "Fixed Saturn GCC target and native vector integer DIV/REM cost records",
+      "N=12 reproduction followed by held-out short-trip DIV/REM cases"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, compiler revision, ISA, flags, target, and all other costs fixed between parent and candidate.",
+      "Keep the integer DIV/REM issue cost at 1 in both profiles.",
+      "Compare each dependency shape and operand distribution within its own matched pair; balance target execution order and check correctness before timing."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 0,
+        "candidate": 4,
+        "justification": "This existing value produces repeatable N=12 code-generation contrasts, and both exploratory target boots favor its scalar result. The value is a bounded sensitivity candidate, not a conversion from cycles to GCC units [3, 4]."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The candidate reproduces scalar code for the four documented N=12 kernels; held-out cases may cross the profitability boundary at different trip counts [4].",
+    "cost_records": [
+      "For the documented u32 vector DIV/REM records with eight estimated elements, the per-statement cost changes from 1 to 33 [4].",
+      "For the documented u64 remainder record with four estimated elements, the per-statement cost changes from 1 to 17 [4]."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Reject the documented N=12 vector DIV/REM alternatives under the candidate; inspect held-out decisions individually rather than assuming the same crossover [4]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new compiler result identifies a reachable coefficient and multiple N=12 decisions [4]. Two exploratory boots favor the resulting scalar code across the measured groups [3]. Held-out matched cases test whether that direction extends beyond the custom N=12 kernels while preserving the counter and order uncertainty [3, 4].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t153208z-d35441da.json\", \"sha256\": \"e53ad43342b6e8920dfd7583217ffbd1c0f6ea8d1f8092c99dbd69c3553ebc56\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t153208z-d35441da.json\", \"sha256\": \"174d510b58b413a69e3f77aa8ee79d4c7bd40244561d191ee3979b9408e6d158\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json\", \"sha256\": \"9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json\", \"sha256\": \"2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json\", \"sha256\": \"3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json\", \"sha256\": \"12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round6-20261206.json\", \"manifest_sha256\": \"452cf6129bba6d58f0659037ec4a9188f25a07f6b79ad7abb1363c507be0dc2c\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "date_utc": "2026-12-06",
+  "decision": "Keep the source hypothesis as a negative local sensitivity result; do not promote or dispatch. Feed this result and the rejection of duplicate round11/12 proposals into a new CHIA round centered on an untested non-memory mechanism, with exact proposal-history bindings.",
+  "disposition": "not-promoted-no-codegen-boundary-found",
+  "evidence": [
+    {
+      "finding": "Aligned-gated candidate changed only the two s127 SLP NF2 store-cost records 4\u21923; all other store records and assembly across the full TU and trip-count sweep match parent.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-v2-20261206.json",
+      "sha256": "e6c13c5bc40027c4801cff9ce83d9cfef521f7e033da6e92e75a6f49f9bbb6f5"
+    },
+    {
+      "finding": "s127 reaches aligned NF2 segmented stores and emits vsseg2e32.v.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/tsvc-s127-segmented-store-trace.json",
+      "sha256": "0f40e783f8cca7973bc0e92be550d015193e2bcce54c7305416138658217a338"
+    },
+    {
+      "finding": "The full original portable TSVC source/compile is the corpus used for the broader reach/codegen screen.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/portable-tsvc-full-tu-reach-screen.json",
+      "sha256": "73d50a653d76b4024df5812074688cb363150d66f45641d6e5bdd5d468f74d2b"
+    }
+  ],
+  "findings": [
+    "The local source test was tightened to match the proposal review: aggregate accounting is gated by GCC aligned_access_p, vector_store kind, exact NF2 group identity, positive count divisible by two. It includes SLP because the actual s127 records have slp_node non-null; the initially requested non-SLP restriction could not exercise s127.",
+    "The clean candidate changed precisely two s127 line-540 cost records from two units each to one unit each, keeping the two base store charges and charging the group surcharge once. Other 566 vector_store records were unchanged.",
+    "Full-TU parent/candidate assembly hashes are identical. All standalone trip counts N=1,2,3,4,8,12,16,24,32,48,64 also have identical parent/candidate assembly. N3 emits vsseg2e32.v; N4..64 retain vector code with other store patterns; N1/2 remain scalar.",
+    "Thus round10\u2019s specific s127 profitability-boundary prediction is falsified in this sweep. It is not evidence that the segmented hardware cost is accurate, inaccurate, or a performance improvement. There is no distinct ELF for hardware evaluation."
+  ],
+  "proposal_id": "saturn-proposal-20261206t161805z-34f721fc",
+  "proposal_sha256": "bad8e904f89029ce269e6daf0d608454c11626a223fae04cd5c7730e7bcf0cf6",
+  "reviewer": "coordinator",
+  "schema": "saturn-proposal-review-v1"
+}

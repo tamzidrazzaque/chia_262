@@ -1,0 +1,47 @@
+{
+  "evidence": [
+    {
+      "kind": "compiler-dump",
+      "observation": "Full original portable TSVC reaches explicit direct-strided and native indexed records but no generic gather/scatter records.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/portable-tsvc-full-tu-reach-screen.json",
+      "sha256": "73d50a653d76b4024df5812074688cb363150d66f45641d6e5bdd5d468f74d2b",
+      "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Round10 aggregate NF2 surcharge changed s127 trace 4 to 3 but did not change full-TU or trip-count 1..64 assembly.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-20261206.json",
+      "sha256": "12e2b7407ef988d4a87ba35b4290f3ff382d85353b055ebfd91b708b5d7fd27c",
+      "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "One target boot: scalar-IV vectorized at N23/N24 while stock and parent remained scalar; candidate was slower in all measured rows, correctness passed. Exploratory only.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+      "sha256": "d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+      "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "CHIA feedback record binds the shorttrip target pilot and its limitations, including N8/N16 versus N32 behavior and global request regression.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json",
+      "sha256": "4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9",
+      "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "One-worker target result for element4 DIV/REM N12; use with the dedicated two-boot summary to understand exploratory evidence and explicitly preserve its validity limitations.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-worker1-sample001-20261206.json",
+      "sha256": "02b716f05ae6d1d02048a477e36b9b58bec5902e77856aa047ac4862e5157011",
+      "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Existing reduction characterization with short versus longer reduction behavior and stated measurement limitations.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "uncertainty": "Use the artifact\u2019s own scope and validity labels; exploratory timing is not certified performance and compiler dump records are not dynamic counts."
+    }
+  ],
+  "schema_version": 1
+}

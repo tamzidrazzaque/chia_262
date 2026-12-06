@@ -1,0 +1,1364 @@
+{
+  "calls_per_sample": 512,
+  "candidate": "Saturn-parent DIV element cost 0 vs CHIA-selected element cost 4",
+  "experiment_id": "divrem-element4-n12-two-boot-20261206",
+  "interpretation": {
+    "limitations": [
+      "Only two boots; one per worker.",
+      "Different worker and execution order coincide, so worker and order effects cannot be separated.",
+      "Target rdcycle semantics and completion boundary are not fully certified; scale gate is necessary but insufficient.",
+      "Comparison is Saturn parent vs element4 only; no separate stock-GCC binary in this exact pair.",
+      "Control subtraction is diagnostic only; raw cycles are primary.",
+      "Do not promote coefficient globally; validate held-out trip counts, signedness/distributions and additional kernel forms.",
+      "Raw manager/UART files are retained privately; public rows preserve the per-trial cycles."
+    ],
+    "observed_codegen_change": "element4 changes the N=12 vector DIV/REM candidate to scalar code; source/assembly identity is recorded in local codegen grid",
+    "result": "both independent boots/workers passed the exact functional oracle and 1x/2x target-cycle scale gate. All 16 per-sample groups favored element4 in raw median cycles, with ratio ranges and order reversed across workers."
+  },
+  "manifest_sha256": "ac6fb61b03cef4d43adcfde159d5ee536095cc06b0bd444f997117df031389fa",
+  "measurement_limit": "Exploratory only: two boots (one per worker), worker and role are confounded, target rdcycle completion semantics are not fully certified; control subtraction is diagnostic only. Complete raw trial arrays remain in divrem-element4-n12-two-boot-20261206.json.",
+  "per_sample_raw_ratio_range": {
+    "sample001": [
+      0.102086,
+      0.536829
+    ],
+    "sample002": [
+      0.102084,
+      0.536813
+    ]
+  },
+  "samples": [
+    {
+      "archive_sha256": "910486321622aa6b552ae81897db50b1d9ad1fdb5cbd9df5c474583f4c456b54",
+      "bundle_tar_sha256": "a8b33f05d3e153dfab8d99882af22074821580eed6b72915725d10794d82573c",
+      "correctness": {
+        "checksums": {
+          "full-width": "0000000603f01998",
+          "small": "00000003d8808035"
+        },
+        "counter_scale": {
+          "element4": {
+            "cycles": [
+              114785,
+              229414
+            ],
+            "iterations": [
+              16384,
+              32768
+            ],
+            "status": "pass"
+          },
+          "parent": {
+            "cycles": [
+              114780,
+              229417
+            ],
+            "iterations": [
+              16384,
+              32768
+            ],
+            "status": "pass"
+          }
+        },
+        "full_array_pre_and_post_oracles": true,
+        "rows_per_role": {
+          "element4": 80,
+          "parent": 80
+        },
+        "status": "pass"
+      },
+      "execution_order": [
+        "parent",
+        "element4"
+      ],
+      "groups": {
+        "full-width/u32_div_chain": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 301076,
+              "median": 278029,
+              "min": 278007
+            },
+            "control_cycles": {
+              "max": 3127,
+              "median": 3124,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 304203,
+              "median": 281136,
+              "min": 281131
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.341432,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 830333,
+              "median": 820287,
+              "min": 820274
+            },
+            "control_cycles": {
+              "max": 3137,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 833444,
+              "median": 823403,
+              "min": 823385
+            }
+          },
+          "raw_cycle_reduction_percent": 65.86
+        },
+        "full-width/u32_div_pair_independent": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 86082,
+              "median": 86028,
+              "min": 85998
+            },
+            "control_cycles": {
+              "max": 3173,
+              "median": 3128,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 89255,
+              "median": 89138,
+              "min": 89126
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.107446,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 835413,
+              "median": 826480,
+              "min": 826429
+            },
+            "control_cycles": {
+              "max": 3138,
+              "median": 3116,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 838527,
+              "median": 829610,
+              "min": 829558
+            }
+          },
+          "raw_cycle_reduction_percent": 89.26
+        },
+        "full-width/u32_div_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 43570,
+              "median": 43532,
+              "min": 43511
+            },
+            "control_cycles": {
+              "max": 3142,
+              "median": 3124,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 46697,
+              "median": 46639,
+              "min": 46635
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.113266,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 408676,
+              "median": 408658,
+              "min": 408628
+            },
+            "control_cycles": {
+              "max": 3126,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 411791,
+              "median": 411765,
+              "min": 411754
+            }
+          },
+          "raw_cycle_reduction_percent": 88.67
+        },
+        "full-width/u32_rem_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 43561,
+              "median": 43532,
+              "min": 43510
+            },
+            "control_cycles": {
+              "max": 3125,
+              "median": 3107,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 46668,
+              "median": 46639,
+              "min": 46635
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.113271,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 445949,
+              "median": 408638,
+              "min": 408623
+            },
+            "control_cycles": {
+              "max": 3155,
+              "median": 3110,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 449104,
+              "median": 411747,
+              "min": 411733
+            }
+          },
+          "raw_cycle_reduction_percent": 88.67
+        },
+        "full-width/u64_div_chain": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 81518,
+              "median": 81421,
+              "min": 81397
+            },
+            "control_cycles": {
+              "max": 3126,
+              "median": 3110,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 84628,
+              "median": 84528,
+              "min": 84523
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.102086,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 854968,
+              "median": 824895,
+              "min": 824895
+            },
+            "control_cycles": {
+              "max": 3113,
+              "median": 3111,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 858081,
+              "median": 828006,
+              "min": 828005
+            }
+          },
+          "raw_cycle_reduction_percent": 89.79
+        },
+        "full-width/u64_div_pair_independent": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 86164,
+              "median": 86028,
+              "min": 85997
+            },
+            "control_cycles": {
+              "max": 3130,
+              "median": 3111,
+              "min": 3111
+            },
+            "raw_cycles": {
+              "max": 89275,
+              "median": 89139,
+              "min": 89127
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.108042,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 831325,
+              "median": 821933,
+              "min": 821899
+            },
+            "control_cycles": {
+              "max": 3114,
+              "median": 3111,
+              "min": 3111
+            },
+            "raw_cycles": {
+              "max": 834439,
+              "median": 825044,
+              "min": 825010
+            }
+          },
+          "raw_cycle_reduction_percent": 89.2
+        },
+        "full-width/u64_div_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 43705,
+              "median": 43541,
+              "min": 43508
+            },
+            "control_cycles": {
+              "max": 3152,
+              "median": 3126,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 46821,
+              "median": 46667,
+              "min": 46635
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.111532,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 415367,
+              "median": 415312,
+              "min": 415291
+            },
+            "control_cycles": {
+              "max": 3127,
+              "median": 3110,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 418477,
+              "median": 418419,
+              "min": 418402
+            }
+          },
+          "raw_cycle_reduction_percent": 88.85
+        },
+        "full-width/u64_rem_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 43568,
+              "median": 43533,
+              "min": 43508
+            },
+            "control_cycles": {
+              "max": 3127,
+              "median": 3107,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 46675,
+              "median": 46640,
+              "min": 46635
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.111878,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 517518,
+              "median": 413776,
+              "min": 413771
+            },
+            "control_cycles": {
+              "max": 3112,
+              "median": 3110,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 520630,
+              "median": 416883,
+              "min": 416882
+            }
+          },
+          "raw_cycle_reduction_percent": 88.81
+        },
+        "small/u32_div_chain": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 264876,
+              "median": 214029,
+              "min": 214006
+            },
+            "control_cycles": {
+              "max": 3125,
+              "median": 3113,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 267989,
+              "median": 217136,
+              "min": 217131
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.263706,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 853552,
+              "median": 820296,
+              "min": 820271
+            },
+            "control_cycles": {
+              "max": 3111,
+              "median": 3110,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 856663,
+              "median": 823403,
+              "min": 823382
+            }
+          },
+          "raw_cycle_reduction_percent": 73.63
+        },
+        "small/u32_div_pair_independent": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 320045,
+              "median": 320020,
+              "min": 320009
+            },
+            "control_cycles": {
+              "max": 3131,
+              "median": 3113,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 323155,
+              "median": 323151,
+              "min": 323122
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.389532,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 835753,
+              "median": 826474,
+              "min": 826471
+            },
+            "control_cycles": {
+              "max": 3114,
+              "median": 3113,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 838863,
+              "median": 829588,
+              "min": 829581
+            }
+          },
+          "raw_cycle_reduction_percent": 61.05
+        },
+        "small/u32_div_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 122455,
+              "median": 122395,
+              "min": 122359
+            },
+            "control_cycles": {
+              "max": 3127,
+              "median": 3113,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 125562,
+              "median": 125508,
+              "min": 125483
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.3048,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 408676,
+              "median": 408660,
+              "min": 408641
+            },
+            "control_cycles": {
+              "max": 3111,
+              "median": 3110,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 411783,
+              "median": 411771,
+              "min": 411751
+            }
+          },
+          "raw_cycle_reduction_percent": 69.52
+        },
+        "small/u32_rem_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 122427,
+              "median": 122375,
+              "min": 122356
+            },
+            "control_cycles": {
+              "max": 3127,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 125534,
+              "median": 125486,
+              "min": 125483
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.304775,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 459785,
+              "median": 408623,
+              "min": 408622
+            },
+            "control_cycles": {
+              "max": 3113,
+              "median": 3111,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 462896,
+              "median": 411733,
+              "min": 411733
+            }
+          },
+          "raw_cycle_reduction_percent": 69.52
+        },
+        "small/u64_div_chain": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 298768,
+              "median": 254989,
+              "min": 254965
+            },
+            "control_cycles": {
+              "max": 3129,
+              "median": 3126,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 301897,
+              "median": 258096,
+              "min": 258091
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.311701,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 868338,
+              "median": 824911,
+              "min": 824898
+            },
+            "control_cycles": {
+              "max": 3114,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 871449,
+              "median": 828023,
+              "min": 828009
+            }
+          },
+          "raw_cycle_reduction_percent": 68.83
+        },
+        "small/u64_div_pair_independent": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 407593,
+              "median": 407575,
+              "min": 407530
+            },
+            "control_cycles": {
+              "max": 3133,
+              "median": 3130,
+              "min": 3111
+            },
+            "raw_cycles": {
+              "max": 410721,
+              "median": 410692,
+              "min": 410663
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.497787,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 832906,
+              "median": 821921,
+              "min": 821885
+            },
+            "control_cycles": {
+              "max": 3144,
+              "median": 3114,
+              "min": 3111
+            },
+            "raw_cycles": {
+              "max": 836020,
+              "median": 825036,
+              "min": 824999
+            }
+          },
+          "raw_cycle_reduction_percent": 50.22
+        },
+        "small/u64_div_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 254889,
+              "median": 220688,
+              "min": 220675
+            },
+            "control_cycles": {
+              "max": 3129,
+              "median": 3116,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 258005,
+              "median": 223807,
+              "min": 223795
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.534858,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 424785,
+              "median": 415331,
+              "min": 415313
+            },
+            "control_cycles": {
+              "max": 3113,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 427898,
+              "median": 418442,
+              "min": 418424
+            }
+          },
+          "raw_cycle_reduction_percent": 46.51
+        },
+        "small/u64_rem_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 220718,
+              "median": 220703,
+              "min": 220658
+            },
+            "control_cycles": {
+              "max": 3129,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 223829,
+              "median": 223810,
+              "min": 223787
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.536829,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 413805,
+              "median": 413800,
+              "min": 413781
+            },
+            "control_cycles": {
+              "max": 3111,
+              "median": 3111,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 416915,
+              "median": 416911,
+              "min": 416892
+            }
+          },
+          "raw_cycle_reduction_percent": 46.32
+        }
+      },
+      "image_id": "3817dd1ec5158c3016317d419994157922aa67da725077eeeaf824748a89dc97",
+      "manifest_sha256": "ac6fb61b03cef4d43adcfde159d5ee536095cc06b0bd444f997117df031389fa",
+      "plan_sha256": "ade205932854c6684256bf4efa1fa22560ce7578f0f05991b37be98a95a6d523",
+      "rootfs_sha256": "725f1fdfaf71e14880d6315ed5aeae041aeb1d8194b995c54e5b20f86297fa2f",
+      "sample_id": "sample001",
+      "uart_sha256": "5e635ec4c629c6ea2abe44d62816ff4605121245c4d2f2edf98ad131959b382e",
+      "whole_boot_cycles_context_only": 4123801607,
+      "worker_label": "worker1"
+    },
+    {
+      "archive_sha256": "b4e85cecbd2b7f05407ba48274b2066a3207e3162196a4302fa440c8d9976947",
+      "bundle_tar_sha256": "a8b33f05d3e153dfab8d99882af22074821580eed6b72915725d10794d82573c",
+      "correctness": {
+        "checksums": {
+          "full-width": "0000000603f01998",
+          "small": "00000003d8808035"
+        },
+        "counter_scale": {
+          "element4": {
+            "cycles": [
+              114791,
+              229414
+            ],
+            "iterations": [
+              16384,
+              32768
+            ],
+            "status": "pass"
+          },
+          "parent": {
+            "cycles": [
+              114806,
+              229417
+            ],
+            "iterations": [
+              16384,
+              32768
+            ],
+            "status": "pass"
+          }
+        },
+        "full_array_pre_and_post_oracles": true,
+        "rows_per_role": {
+          "element4": 80,
+          "parent": 80
+        },
+        "status": "pass"
+      },
+      "execution_order": [
+        "element4",
+        "parent"
+      ],
+      "groups": {
+        "full-width/u32_div_chain": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 278061,
+              "median": 278029,
+              "min": 278007
+            },
+            "control_cycles": {
+              "max": 3127,
+              "median": 3124,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 281168,
+              "median": 281136,
+              "min": 281131
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.341436,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 829525,
+              "median": 820275,
+              "min": 820257
+            },
+            "control_cycles": {
+              "max": 3137,
+              "median": 3111,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 832635,
+              "median": 823394,
+              "min": 823382
+            }
+          },
+          "raw_cycle_reduction_percent": 65.86
+        },
+        "full-width/u32_div_pair_independent": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 86139,
+              "median": 86028,
+              "min": 85998
+            },
+            "control_cycles": {
+              "max": 3140,
+              "median": 3128,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 89268,
+              "median": 89138,
+              "min": 89126
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.10745,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 841568,
+              "median": 826465,
+              "min": 826414
+            },
+            "control_cycles": {
+              "max": 3141,
+              "median": 3114,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 844706,
+              "median": 829575,
+              "min": 829555
+            }
+          },
+          "raw_cycle_reduction_percent": 89.25
+        },
+        "full-width/u32_div_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 43580,
+              "median": 43549,
+              "min": 43511
+            },
+            "control_cycles": {
+              "max": 3171,
+              "median": 3124,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 46692,
+              "median": 46683,
+              "min": 46635
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.113371,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 418889,
+              "median": 408661,
+              "min": 408625
+            },
+            "control_cycles": {
+              "max": 3126,
+              "median": 3111,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 422015,
+              "median": 411771,
+              "min": 411736
+            }
+          },
+          "raw_cycle_reduction_percent": 88.66
+        },
+        "full-width/u32_rem_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 43546,
+              "median": 43535,
+              "min": 43510
+            },
+            "control_cycles": {
+              "max": 3125,
+              "median": 3107,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 46664,
+              "median": 46642,
+              "min": 46635
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.11328,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 418921,
+              "median": 408629,
+              "min": 408570
+            },
+            "control_cycles": {
+              "max": 3185,
+              "median": 3109,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 422028,
+              "median": 411741,
+              "min": 411733
+            }
+          },
+          "raw_cycle_reduction_percent": 88.67
+        },
+        "full-width/u64_div_chain": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 81443,
+              "median": 81421,
+              "min": 81397
+            },
+            "control_cycles": {
+              "max": 3126,
+              "median": 3107,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 84569,
+              "median": 84528,
+              "min": 84523
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.102084,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 835140,
+              "median": 824909,
+              "min": 824895
+            },
+            "control_cycles": {
+              "max": 3114,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 838253,
+              "median": 828023,
+              "min": 828005
+            }
+          },
+          "raw_cycle_reduction_percent": 89.79
+        },
+        "full-width/u64_div_pair_independent": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 104114,
+              "median": 86102,
+              "min": 85997
+            },
+            "control_cycles": {
+              "max": 3130,
+              "median": 3111,
+              "min": 3111
+            },
+            "raw_cycles": {
+              "max": 107244,
+              "median": 89213,
+              "min": 89127
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.108134,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 830811,
+              "median": 821909,
+              "min": 821891
+            },
+            "control_cycles": {
+              "max": 3114,
+              "median": 3111,
+              "min": 3111
+            },
+            "raw_cycles": {
+              "max": 833922,
+              "median": 825023,
+              "min": 825002
+            }
+          },
+          "raw_cycle_reduction_percent": 89.19
+        },
+        "full-width/u64_div_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 43728,
+              "median": 43533,
+              "min": 43508
+            },
+            "control_cycles": {
+              "max": 3152,
+              "median": 3126,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 46841,
+              "median": 46640,
+              "min": 46635
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.11147,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 415382,
+              "median": 415296,
+              "min": 415281
+            },
+            "control_cycles": {
+              "max": 3130,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 418489,
+              "median": 418408,
+              "min": 418402
+            }
+          },
+          "raw_cycle_reduction_percent": 88.85
+        },
+        "full-width/u64_rem_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 43551,
+              "median": 43533,
+              "min": 43508
+            },
+            "control_cycles": {
+              "max": 3127,
+              "median": 3107,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 46658,
+              "median": 46640,
+              "min": 46635
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.111874,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 413842,
+              "median": 413784,
+              "min": 413771
+            },
+            "control_cycles": {
+              "max": 3112,
+              "median": 3110,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 416949,
+              "median": 416896,
+              "min": 416882
+            }
+          },
+          "raw_cycle_reduction_percent": 88.81
+        },
+        "small/u32_div_chain": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 214082,
+              "median": 214051,
+              "min": 214007
+            },
+            "control_cycles": {
+              "max": 3124,
+              "median": 3110,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 217189,
+              "median": 217161,
+              "min": 217131
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.26374,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 830499,
+              "median": 820284,
+              "min": 820280
+            },
+            "control_cycles": {
+              "max": 3111,
+              "median": 3107,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 833610,
+              "median": 823391,
+              "min": 823388
+            }
+          },
+          "raw_cycle_reduction_percent": 73.63
+        },
+        "small/u32_div_pair_independent": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 365040,
+              "median": 320012,
+              "min": 319982
+            },
+            "control_cycles": {
+              "max": 3135,
+              "median": 3128,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 368175,
+              "median": 323122,
+              "min": 323110
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.389502,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 826507,
+              "median": 826468,
+              "min": 826444
+            },
+            "control_cycles": {
+              "max": 3114,
+              "median": 3113,
+              "min": 3110
+            },
+            "raw_cycles": {
+              "max": 829620,
+              "median": 829578,
+              "min": 829558
+            }
+          },
+          "raw_cycle_reduction_percent": 61.05
+        },
+        "small/u32_div_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 122446,
+              "median": 122403,
+              "min": 122359
+            },
+            "control_cycles": {
+              "max": 3124,
+              "median": 3107,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 125553,
+              "median": 125520,
+              "min": 125483
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.304836,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 408660,
+              "median": 408646,
+              "min": 408623
+            },
+            "control_cycles": {
+              "max": 3125,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 411771,
+              "median": 411762,
+              "min": 411739
+            }
+          },
+          "raw_cycle_reduction_percent": 69.52
+        },
+        "small/u32_rem_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 122406,
+              "median": 122375,
+              "min": 122366
+            },
+            "control_cycles": {
+              "max": 3124,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 125513,
+              "median": 125490,
+              "min": 125486
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.304779,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 408634,
+              "median": 408623,
+              "min": 408601
+            },
+            "control_cycles": {
+              "max": 3140,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 411745,
+              "median": 411741,
+              "min": 411733
+            }
+          },
+          "raw_cycle_reduction_percent": 69.52
+        },
+        "small/u64_div_chain": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 255018,
+              "median": 254982,
+              "min": 254977
+            },
+            "control_cycles": {
+              "max": 3129,
+              "median": 3126,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 258125,
+              "median": 258106,
+              "min": 258096
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.311709,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 859097,
+              "median": 824925,
+              "min": 824898
+            },
+            "control_cycles": {
+              "max": 3116,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 862213,
+              "median": 828036,
+              "min": 828005
+            }
+          },
+          "raw_cycle_reduction_percent": 68.83
+        },
+        "small/u64_div_pair_independent": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 441325,
+              "median": 407564,
+              "min": 407553
+            },
+            "control_cycles": {
+              "max": 3152,
+              "median": 3130,
+              "min": 3111
+            },
+            "raw_cycles": {
+              "max": 444455,
+              "median": 410705,
+              "min": 410675
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.497795,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 834798,
+              "median": 821922,
+              "min": 821905
+            },
+            "control_cycles": {
+              "max": 3134,
+              "median": 3114,
+              "min": 3111
+            },
+            "raw_cycles": {
+              "max": 837912,
+              "median": 825049,
+              "min": 825019
+            }
+          },
+          "raw_cycle_reduction_percent": 50.22
+        },
+        "small/u64_div_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 271881,
+              "median": 220688,
+              "min": 220664
+            },
+            "control_cycles": {
+              "max": 3126,
+              "median": 3116,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 274997,
+              "median": 223804,
+              "min": 223790
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.53488,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 459516,
+              "median": 415309,
+              "min": 415300
+            },
+            "control_cycles": {
+              "max": 3111,
+              "median": 3110,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 462627,
+              "median": 418419,
+              "min": 418411
+            }
+          },
+          "raw_cycle_reduction_percent": 46.51
+        },
+        "small/u64_rem_single": {
+          "element4": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 220723,
+              "median": 220679,
+              "min": 220664
+            },
+            "control_cycles": {
+              "max": 3132,
+              "median": 3126,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 223830,
+              "median": 223805,
+              "min": 223790
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.536813,
+          "parent": {
+            "adjusted_cycles_diagnostic_only": {
+              "max": 463425,
+              "median": 413807,
+              "min": 413769
+            },
+            "control_cycles": {
+              "max": 3113,
+              "median": 3111,
+              "min": 3107
+            },
+            "raw_cycles": {
+              "max": 466536,
+              "median": 416914,
+              "min": 416882
+            }
+          },
+          "raw_cycle_reduction_percent": 46.32
+        }
+      },
+      "image_id": "36f42ec01f3d221a532cf5c53850dd208cd699206596945a03aa2ab6c83fb3a4",
+      "manifest_sha256": "ac6fb61b03cef4d43adcfde159d5ee536095cc06b0bd444f997117df031389fa",
+      "plan_sha256": "4a2344eb2a0be9b684ee142152c332f681946ccf767bd10f489923bfb595bbb2",
+      "rootfs_sha256": "a0cbf40adbf0d22597309042d4ab8275a5fac6157213d6db50dc8394a66c9250",
+      "sample_id": "sample002",
+      "uart_sha256": "98b318862a8398dc0d5673d66307d9381b5e793a8b02539dd2e34840c52573ac",
+      "whole_boot_cycles_context_only": 4123801607,
+      "worker_label": "worker2"
+    }
+  ],
+  "schema": "saturn-divrem-element-cost-two-boot-exploratory-v1",
+  "status": "exploratory-correctness-and-scale-passing",
+  "trip_count": 12,
+  "variant_elf_sha256": {
+    "element4": "8049536657a32e9eb030d0c7fd1a2e6bb4d35fec431c9ec632a974f69629aa3c",
+    "parent": "0c25d0ad4b0048f4bd533b3231236eba235fb642a6b6e2bc87626b00d96e331f"
+  },
+  "workload_id": "integer-divrem-element4-n12-v1"
+}

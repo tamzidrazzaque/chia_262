@@ -1,0 +1,2742 @@
+{
+  "schema": "saturn-divrem-element-cost-two-boot-exploratory-v1",
+  "experiment_id": "divrem-element4-n12-two-boot-20261206",
+  "status": "exploratory-correctness-and-scale-passing",
+  "candidate": "Saturn-parent DIV element cost 0 vs CHIA-selected element cost 4",
+  "workload_id": "integer-divrem-element4-n12-v1",
+  "trip_count": 12,
+  "calls_per_sample": 512,
+  "manifest_sha256": "ac6fb61b03cef4d43adcfde159d5ee536095cc06b0bd444f997117df031389fa",
+  "variant_elf_sha256": {
+    "parent": "0c25d0ad4b0048f4bd533b3231236eba235fb642a6b6e2bc87626b00d96e331f",
+    "element4": "8049536657a32e9eb030d0c7fd1a2e6bb4d35fec431c9ec632a974f69629aa3c"
+  },
+  "samples": [
+    {
+      "sample_id": "sample001",
+      "worker_label": "worker1",
+      "execution_order": [
+        "parent",
+        "element4"
+      ],
+      "manifest_sha256": "ac6fb61b03cef4d43adcfde159d5ee536095cc06b0bd444f997117df031389fa",
+      "bundle_tar_sha256": "a8b33f05d3e153dfab8d99882af22074821580eed6b72915725d10794d82573c",
+      "plan_sha256": "ade205932854c6684256bf4efa1fa22560ce7578f0f05991b37be98a95a6d523",
+      "image_id": "3817dd1ec5158c3016317d419994157922aa67da725077eeeaf824748a89dc97",
+      "rootfs_sha256": "725f1fdfaf71e14880d6315ed5aeae041aeb1d8194b995c54e5b20f86297fa2f",
+      "uart_sha256": "5e635ec4c629c6ea2abe44d62816ff4605121245c4d2f2edf98ad131959b382e",
+      "archive_sha256": "910486321622aa6b552ae81897db50b1d9ad1fdb5cbd9df5c474583f4c456b54",
+      "correctness": {
+        "status": "pass",
+        "full_array_pre_and_post_oracles": true,
+        "checksums": {
+          "full-width": "0000000603f01998",
+          "small": "00000003d8808035"
+        },
+        "counter_scale": {
+          "parent": {
+            "cycles": [
+              114780,
+              229417
+            ],
+            "iterations": [
+              16384,
+              32768
+            ],
+            "status": "pass"
+          },
+          "element4": {
+            "cycles": [
+              114785,
+              229414
+            ],
+            "iterations": [
+              16384,
+              32768
+            ],
+            "status": "pass"
+          }
+        },
+        "rows_per_role": {
+          "parent": 80,
+          "element4": 80
+        }
+      },
+      "whole_boot_cycles_context_only": 4123801607,
+      "target_metric": "per-invocation rdcycle; raw cycles primary; control-subtracted diagnostic only",
+      "groups": {
+        "small/u32_div_chain": {
+          "parent": {
+            "raw_cycles": {
+              "median": 823403,
+              "min": 823382,
+              "max": 856663,
+              "trials": [
+                823403,
+                856663,
+                839004,
+                823382,
+                823385
+              ]
+            },
+            "control_cycles": {
+              "median": 3110,
+              "min": 3107,
+              "max": 3111,
+              "trials": [
+                3107,
+                3111,
+                3107,
+                3111,
+                3110
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 820296,
+              "min": 820271,
+              "max": 853552,
+              "trials": [
+                820296,
+                853552,
+                835897,
+                820271,
+                820275
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 217136,
+              "min": 217131,
+              "max": 267989,
+              "trials": [
+                267989,
+                217131,
+                217136,
+                217161,
+                217136
+              ]
+            },
+            "control_cycles": {
+              "median": 3113,
+              "min": 3107,
+              "max": 3125,
+              "trials": [
+                3113,
+                3125,
+                3110,
+                3124,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 214029,
+              "min": 214006,
+              "max": 264876,
+              "trials": [
+                264876,
+                214006,
+                214026,
+                214037,
+                214029
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.263706,
+          "raw_cycle_reduction_percent": 73.63,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.260917
+        },
+        "small/u32_div_pair_independent": {
+          "parent": {
+            "raw_cycles": {
+              "median": 829588,
+              "min": 829581,
+              "max": 838863,
+              "trials": [
+                829593,
+                829588,
+                829581,
+                829588,
+                838863
+              ]
+            },
+            "control_cycles": {
+              "median": 3113,
+              "min": 3110,
+              "max": 3114,
+              "trials": [
+                3113,
+                3114,
+                3110,
+                3114,
+                3110
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 826474,
+              "min": 826471,
+              "max": 835753,
+              "trials": [
+                826480,
+                826474,
+                826471,
+                826474,
+                835753
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 323151,
+              "min": 323122,
+              "max": 323155,
+              "trials": [
+                323155,
+                323151,
+                323122,
+                323151,
+                323122
+              ]
+            },
+            "control_cycles": {
+              "median": 3113,
+              "min": 3110,
+              "max": 3131,
+              "trials": [
+                3110,
+                3131,
+                3113,
+                3128,
+                3110
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 320020,
+              "min": 320009,
+              "max": 320045,
+              "trials": [
+                320045,
+                320020,
+                320009,
+                320023,
+                320012
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.389532,
+          "raw_cycle_reduction_percent": 61.05,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.387211
+        },
+        "small/u32_div_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 411771,
+              "min": 411751,
+              "max": 411783,
+              "trials": [
+                411751,
+                411771,
+                411753,
+                411771,
+                411783
+              ]
+            },
+            "control_cycles": {
+              "median": 3110,
+              "min": 3107,
+              "max": 3111,
+              "trials": [
+                3110,
+                3111,
+                3110,
+                3111,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 408660,
+              "min": 408641,
+              "max": 408676,
+              "trials": [
+                408641,
+                408660,
+                408643,
+                408660,
+                408676
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 125508,
+              "min": 125483,
+              "max": 125562,
+              "trials": [
+                125562,
+                125533,
+                125508,
+                125483,
+                125487
+              ]
+            },
+            "control_cycles": {
+              "median": 3113,
+              "min": 3107,
+              "max": 3127,
+              "trials": [
+                3107,
+                3127,
+                3113,
+                3124,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 122395,
+              "min": 122359,
+              "max": 122455,
+              "trials": [
+                122455,
+                122406,
+                122395,
+                122359,
+                122380
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.3048,
+          "raw_cycle_reduction_percent": 69.52,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.299503
+        },
+        "small/u32_rem_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 411733,
+              "min": 411733,
+              "max": 462896,
+              "trials": [
+                462896,
+                411773,
+                411733,
+                411733,
+                411733
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3110,
+              "max": 3113,
+              "trials": [
+                3111,
+                3113,
+                3111,
+                3110,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 408623,
+              "min": 408622,
+              "max": 459785,
+              "trials": [
+                459785,
+                408660,
+                408622,
+                408623,
+                408622
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 125486,
+              "min": 125483,
+              "max": 125534,
+              "trials": [
+                125486,
+                125534,
+                125483,
+                125487,
+                125483
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3127,
+              "trials": [
+                3111,
+                3107,
+                3127,
+                3107,
+                3124
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 122375,
+              "min": 122356,
+              "max": 122427,
+              "trials": [
+                122375,
+                122427,
+                122356,
+                122380,
+                122359
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.304775,
+          "raw_cycle_reduction_percent": 69.52,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.299481
+        },
+        "small/u64_div_chain": {
+          "parent": {
+            "raw_cycles": {
+              "median": 828023,
+              "min": 828009,
+              "max": 871449,
+              "trials": [
+                871449,
+                828052,
+                828023,
+                828018,
+                828009
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3114,
+              "trials": [
+                3111,
+                3107,
+                3114,
+                3107,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 824911,
+              "min": 824898,
+              "max": 868338,
+              "trials": [
+                868338,
+                824945,
+                824909,
+                824911,
+                824898
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 258096,
+              "min": 258091,
+              "max": 301897,
+              "trials": [
+                258143,
+                258096,
+                301897,
+                258096,
+                258091
+              ]
+            },
+            "control_cycles": {
+              "median": 3126,
+              "min": 3107,
+              "max": 3129,
+              "trials": [
+                3126,
+                3110,
+                3129,
+                3107,
+                3126
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 254989,
+              "min": 254965,
+              "max": 298768,
+              "trials": [
+                255017,
+                254986,
+                298768,
+                254989,
+                254965
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.311701,
+          "raw_cycle_reduction_percent": 68.83,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.309111
+        },
+        "small/u64_div_pair_independent": {
+          "parent": {
+            "raw_cycles": {
+              "median": 825036,
+              "min": 824999,
+              "max": 836020,
+              "trials": [
+                825036,
+                825032,
+                825040,
+                836020,
+                824999
+              ]
+            },
+            "control_cycles": {
+              "median": 3114,
+              "min": 3111,
+              "max": 3144,
+              "trials": [
+                3144,
+                3111,
+                3114,
+                3114,
+                3114
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 821921,
+              "min": 821885,
+              "max": 832906,
+              "trials": [
+                821892,
+                821921,
+                821926,
+                832906,
+                821885
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 410692,
+              "min": 410663,
+              "max": 410721,
+              "trials": [
+                410721,
+                410692,
+                410663,
+                410704,
+                410687
+              ]
+            },
+            "control_cycles": {
+              "median": 3130,
+              "min": 3111,
+              "max": 3133,
+              "trials": [
+                3131,
+                3117,
+                3133,
+                3111,
+                3130
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 407575,
+              "min": 407530,
+              "max": 407593,
+              "trials": [
+                407590,
+                407575,
+                407530,
+                407593,
+                407557
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.497787,
+          "raw_cycle_reduction_percent": 50.22,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.495881
+        },
+        "small/u64_div_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 418442,
+              "min": 418424,
+              "max": 427898,
+              "trials": [
+                418436,
+                418442,
+                418447,
+                418424,
+                427898
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3113,
+              "trials": [
+                3107,
+                3111,
+                3110,
+                3111,
+                3113
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 415331,
+              "min": 415313,
+              "max": 424785,
+              "trials": [
+                415329,
+                415331,
+                415337,
+                415313,
+                424785
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 223807,
+              "min": 223795,
+              "max": 258005,
+              "trials": [
+                223875,
+                223804,
+                223795,
+                223807,
+                258005
+              ]
+            },
+            "control_cycles": {
+              "median": 3116,
+              "min": 3107,
+              "max": 3129,
+              "trials": [
+                3107,
+                3129,
+                3107,
+                3126,
+                3116
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 220688,
+              "min": 220675,
+              "max": 254889,
+              "trials": [
+                220768,
+                220675,
+                220688,
+                220681,
+                254889
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.534858,
+          "raw_cycle_reduction_percent": 46.51,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.531355
+        },
+        "small/u64_rem_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 416911,
+              "min": 416892,
+              "max": 416915,
+              "trials": [
+                416911,
+                416915,
+                416907,
+                416911,
+                416892
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3110,
+              "max": 3111,
+              "trials": [
+                3111,
+                3110,
+                3111,
+                3110,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 413800,
+              "min": 413781,
+              "max": 413805,
+              "trials": [
+                413800,
+                413805,
+                413796,
+                413801,
+                413781
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 223810,
+              "min": 223787,
+              "max": 223829,
+              "trials": [
+                223829,
+                223813,
+                223787,
+                223810,
+                223805
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3129,
+              "trials": [
+                3111,
+                3110,
+                3129,
+                3107,
+                3129
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 220703,
+              "min": 220658,
+              "max": 220718,
+              "trials": [
+                220718,
+                220703,
+                220658,
+                220703,
+                220676
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.536829,
+          "raw_cycle_reduction_percent": 46.32,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.533357
+        },
+        "full-width/u32_div_chain": {
+          "parent": {
+            "raw_cycles": {
+              "median": 823403,
+              "min": 823385,
+              "max": 833444,
+              "trials": [
+                833444,
+                823397,
+                823385,
+                823403,
+                823414
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3137,
+              "trials": [
+                3111,
+                3110,
+                3111,
+                3107,
+                3137
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 820287,
+              "min": 820274,
+              "max": 830333,
+              "trials": [
+                830333,
+                820287,
+                820274,
+                820296,
+                820277
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 281136,
+              "min": 281131,
+              "max": 304203,
+              "trials": [
+                281131,
+                281136,
+                281131,
+                281136,
+                304203
+              ]
+            },
+            "control_cycles": {
+              "median": 3124,
+              "min": 3107,
+              "max": 3127,
+              "trials": [
+                3124,
+                3107,
+                3124,
+                3107,
+                3127
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 278029,
+              "min": 278007,
+              "max": 301076,
+              "trials": [
+                278007,
+                278029,
+                278007,
+                278029,
+                301076
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.341432,
+          "raw_cycle_reduction_percent": 65.86,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.338941
+        },
+        "full-width/u32_div_pair_independent": {
+          "parent": {
+            "raw_cycles": {
+              "median": 829610,
+              "min": 829558,
+              "max": 838527,
+              "trials": [
+                829558,
+                829563,
+                838527,
+                829610,
+                829618
+              ]
+            },
+            "control_cycles": {
+              "median": 3116,
+              "min": 3110,
+              "max": 3138,
+              "trials": [
+                3129,
+                3110,
+                3114,
+                3116,
+                3138
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 826480,
+              "min": 826429,
+              "max": 835413,
+              "trials": [
+                826429,
+                826453,
+                835413,
+                826494,
+                826480
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 89138,
+              "min": 89126,
+              "max": 89255,
+              "trials": [
+                89175,
+                89138,
+                89126,
+                89138,
+                89255
+              ]
+            },
+            "control_cycles": {
+              "median": 3128,
+              "min": 3110,
+              "max": 3173,
+              "trials": [
+                3140,
+                3110,
+                3128,
+                3110,
+                3173
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 86028,
+              "min": 85998,
+              "max": 86082,
+              "trials": [
+                86035,
+                86028,
+                85998,
+                86028,
+                86082
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.107446,
+          "raw_cycle_reduction_percent": 89.26,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.10409
+        },
+        "full-width/u32_div_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 411765,
+              "min": 411754,
+              "max": 411791,
+              "trials": [
+                411754,
+                411783,
+                411754,
+                411765,
+                411791
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3126,
+              "trials": [
+                3126,
+                3107,
+                3111,
+                3107,
+                3124
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 408658,
+              "min": 408628,
+              "max": 408676,
+              "trials": [
+                408628,
+                408676,
+                408643,
+                408658,
+                408667
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 46639,
+              "min": 46635,
+              "max": 46697,
+              "trials": [
+                46685,
+                46639,
+                46635,
+                46639,
+                46697
+              ]
+            },
+            "control_cycles": {
+              "median": 3124,
+              "min": 3107,
+              "max": 3142,
+              "trials": [
+                3142,
+                3107,
+                3124,
+                3107,
+                3127
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 43532,
+              "min": 43511,
+              "max": 43570,
+              "trials": [
+                43543,
+                43532,
+                43511,
+                43532,
+                43570
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.113266,
+          "raw_cycle_reduction_percent": 88.67,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.106524
+        },
+        "full-width/u32_rem_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 411747,
+              "min": 411733,
+              "max": 449104,
+              "trials": [
+                411733,
+                411747,
+                411745,
+                449104,
+                411750
+              ]
+            },
+            "control_cycles": {
+              "median": 3110,
+              "min": 3107,
+              "max": 3155,
+              "trials": [
+                3110,
+                3112,
+                3107,
+                3155,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 408638,
+              "min": 408623,
+              "max": 445949,
+              "trials": [
+                408623,
+                408635,
+                408638,
+                445949,
+                408643
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 46639,
+              "min": 46635,
+              "max": 46668,
+              "trials": [
+                46639,
+                46635,
+                46639,
+                46635,
+                46668
+              ]
+            },
+            "control_cycles": {
+              "median": 3107,
+              "min": 3107,
+              "max": 3125,
+              "trials": [
+                3107,
+                3125,
+                3107,
+                3124,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 43532,
+              "min": 43510,
+              "max": 43561,
+              "trials": [
+                43532,
+                43510,
+                43532,
+                43511,
+                43561
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.113271,
+          "raw_cycle_reduction_percent": 88.67,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.106529
+        },
+        "full-width/u64_div_chain": {
+          "parent": {
+            "raw_cycles": {
+              "median": 828006,
+              "min": 828005,
+              "max": 858081,
+              "trials": [
+                828005,
+                828006,
+                828005,
+                828026,
+                858081
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3110,
+              "max": 3113,
+              "trials": [
+                3110,
+                3111,
+                3110,
+                3111,
+                3113
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 824895,
+              "min": 824895,
+              "max": 854968,
+              "trials": [
+                824895,
+                824895,
+                824895,
+                824915,
+                854968
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 84528,
+              "min": 84523,
+              "max": 84628,
+              "trials": [
+                84542,
+                84523,
+                84528,
+                84523,
+                84628
+              ]
+            },
+            "control_cycles": {
+              "median": 3110,
+              "min": 3107,
+              "max": 3126,
+              "trials": [
+                3107,
+                3126,
+                3107,
+                3126,
+                3110
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 81421,
+              "min": 81397,
+              "max": 81518,
+              "trials": [
+                81435,
+                81397,
+                81421,
+                81397,
+                81518
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.102086,
+          "raw_cycle_reduction_percent": 89.79,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.098705
+        },
+        "full-width/u64_div_pair_independent": {
+          "parent": {
+            "raw_cycles": {
+              "median": 825044,
+              "min": 825010,
+              "max": 834439,
+              "trials": [
+                825019,
+                834439,
+                825010,
+                825062,
+                825044
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3111,
+              "max": 3114,
+              "trials": [
+                3111,
+                3114,
+                3111,
+                3114,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 821933,
+              "min": 821899,
+              "max": 831325,
+              "trials": [
+                821908,
+                831325,
+                821899,
+                821948,
+                821933
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 89139,
+              "min": 89127,
+              "max": 89275,
+              "trials": [
+                89226,
+                89127,
+                89139,
+                89127,
+                89275
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3111,
+              "max": 3130,
+              "trials": [
+                3111,
+                3130,
+                3111,
+                3130,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 86028,
+              "min": 85997,
+              "max": 86164,
+              "trials": [
+                86115,
+                85997,
+                86028,
+                85997,
+                86164
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.108042,
+          "raw_cycle_reduction_percent": 89.2,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.104665
+        },
+        "full-width/u64_div_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 418419,
+              "min": 418402,
+              "max": 418477,
+              "trials": [
+                418418,
+                418419,
+                418402,
+                418477,
+                418429
+              ]
+            },
+            "control_cycles": {
+              "median": 3110,
+              "min": 3107,
+              "max": 3127,
+              "trials": [
+                3127,
+                3107,
+                3109,
+                3110,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 415312,
+              "min": 415291,
+              "max": 415367,
+              "trials": [
+                415291,
+                415312,
+                415293,
+                415367,
+                415318
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 46667,
+              "min": 46635,
+              "max": 46821,
+              "trials": [
+                46737,
+                46640,
+                46635,
+                46821,
+                46667
+              ]
+            },
+            "control_cycles": {
+              "median": 3126,
+              "min": 3107,
+              "max": 3152,
+              "trials": [
+                3152,
+                3107,
+                3127,
+                3116,
+                3126
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 43541,
+              "min": 43508,
+              "max": 43705,
+              "trials": [
+                43585,
+                43533,
+                43508,
+                43705,
+                43541
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.111532,
+          "raw_cycle_reduction_percent": 88.85,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.104839
+        },
+        "full-width/u64_rem_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 416883,
+              "min": 416882,
+              "max": 520630,
+              "trials": [
+                416883,
+                416882,
+                416883,
+                520630,
+                416946
+              ]
+            },
+            "control_cycles": {
+              "median": 3110,
+              "min": 3107,
+              "max": 3112,
+              "trials": [
+                3110,
+                3111,
+                3107,
+                3112,
+                3110
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 413776,
+              "min": 413771,
+              "max": 517518,
+              "trials": [
+                413773,
+                413771,
+                413776,
+                517518,
+                413836
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 46640,
+              "min": 46635,
+              "max": 46675,
+              "trials": [
+                46640,
+                46635,
+                46640,
+                46635,
+                46675
+              ]
+            },
+            "control_cycles": {
+              "median": 3107,
+              "min": 3107,
+              "max": 3127,
+              "trials": [
+                3107,
+                3126,
+                3107,
+                3127,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 43533,
+              "min": 43508,
+              "max": 43568,
+              "trials": [
+                43533,
+                43509,
+                43533,
+                43508,
+                43568
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.111878,
+          "raw_cycle_reduction_percent": 88.81,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.105209
+        }
+      }
+    },
+    {
+      "sample_id": "sample002",
+      "worker_label": "worker2",
+      "execution_order": [
+        "element4",
+        "parent"
+      ],
+      "manifest_sha256": "ac6fb61b03cef4d43adcfde159d5ee536095cc06b0bd444f997117df031389fa",
+      "bundle_tar_sha256": "a8b33f05d3e153dfab8d99882af22074821580eed6b72915725d10794d82573c",
+      "plan_sha256": "4a2344eb2a0be9b684ee142152c332f681946ccf767bd10f489923bfb595bbb2",
+      "image_id": "36f42ec01f3d221a532cf5c53850dd208cd699206596945a03aa2ab6c83fb3a4",
+      "rootfs_sha256": "a0cbf40adbf0d22597309042d4ab8275a5fac6157213d6db50dc8394a66c9250",
+      "uart_sha256": "98b318862a8398dc0d5673d66307d9381b5e793a8b02539dd2e34840c52573ac",
+      "archive_sha256": "b4e85cecbd2b7f05407ba48274b2066a3207e3162196a4302fa440c8d9976947",
+      "correctness": {
+        "status": "pass",
+        "full_array_pre_and_post_oracles": true,
+        "checksums": {
+          "small": "00000003d8808035",
+          "full-width": "0000000603f01998"
+        },
+        "counter_scale": {
+          "parent": {
+            "iterations": [
+              16384,
+              32768
+            ],
+            "cycles": [
+              114806,
+              229417
+            ],
+            "status": "pass"
+          },
+          "element4": {
+            "iterations": [
+              16384,
+              32768
+            ],
+            "cycles": [
+              114791,
+              229414
+            ],
+            "status": "pass"
+          }
+        },
+        "rows_per_role": {
+          "parent": 80,
+          "element4": 80
+        }
+      },
+      "whole_boot_cycles_context_only": 4123801607,
+      "target_metric": "per-invocation rdcycle; raw cycles primary; control-subtracted diagnostic only",
+      "groups": {
+        "small/u32_div_chain": {
+          "parent": {
+            "raw_cycles": {
+              "median": 823391,
+              "min": 823388,
+              "max": 833610,
+              "trials": [
+                823391,
+                823391,
+                823397,
+                833610,
+                823388
+              ]
+            },
+            "control_cycles": {
+              "median": 3107,
+              "min": 3107,
+              "max": 3111,
+              "trials": [
+                3107,
+                3111,
+                3107,
+                3111,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 820284,
+              "min": 820280,
+              "max": 830499,
+              "trials": [
+                820284,
+                820280,
+                820290,
+                830499,
+                820281
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 217161,
+              "min": 217131,
+              "max": 217189,
+              "trials": [
+                217170,
+                217134,
+                217189,
+                217131,
+                217161
+              ]
+            },
+            "control_cycles": {
+              "median": 3110,
+              "min": 3107,
+              "max": 3124,
+              "trials": [
+                3107,
+                3124,
+                3107,
+                3124,
+                3110
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 214051,
+              "min": 214007,
+              "max": 214082,
+              "trials": [
+                214063,
+                214010,
+                214082,
+                214007,
+                214051
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.26374,
+          "raw_cycle_reduction_percent": 73.63,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.260947
+        },
+        "small/u32_div_pair_independent": {
+          "parent": {
+            "raw_cycles": {
+              "median": 829578,
+              "min": 829558,
+              "max": 829620,
+              "trials": [
+                829620,
+                829576,
+                829581,
+                829558,
+                829578
+              ]
+            },
+            "control_cycles": {
+              "median": 3113,
+              "min": 3110,
+              "max": 3114,
+              "trials": [
+                3113,
+                3114,
+                3110,
+                3114,
+                3110
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 826468,
+              "min": 826444,
+              "max": 826507,
+              "trials": [
+                826507,
+                826462,
+                826471,
+                826444,
+                826468
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 323122,
+              "min": 323110,
+              "max": 368175,
+              "trials": [
+                323215,
+                323113,
+                368175,
+                323110,
+                323122
+              ]
+            },
+            "control_cycles": {
+              "median": 3128,
+              "min": 3110,
+              "max": 3135,
+              "trials": [
+                3110,
+                3128,
+                3135,
+                3128,
+                3110
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 320012,
+              "min": 319982,
+              "max": 365040,
+              "trials": [
+                320105,
+                319985,
+                365040,
+                319982,
+                320012
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.389502,
+          "raw_cycle_reduction_percent": 61.05,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.387204
+        },
+        "small/u32_div_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 411762,
+              "min": 411739,
+              "max": 411771,
+              "trials": [
+                411739,
+                411771,
+                411762,
+                411771,
+                411753
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3125,
+              "trials": [
+                3116,
+                3125,
+                3107,
+                3111,
+                3110
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 408646,
+              "min": 408623,
+              "max": 408660,
+              "trials": [
+                408623,
+                408646,
+                408655,
+                408660,
+                408643
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 125520,
+              "min": 125483,
+              "max": 125553,
+              "trials": [
+                125553,
+                125520,
+                125510,
+                125483,
+                125527
+              ]
+            },
+            "control_cycles": {
+              "median": 3107,
+              "min": 3107,
+              "max": 3124,
+              "trials": [
+                3107,
+                3124,
+                3107,
+                3124,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 122403,
+              "min": 122359,
+              "max": 122446,
+              "trials": [
+                122446,
+                122396,
+                122403,
+                122359,
+                122420
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.304836,
+          "raw_cycle_reduction_percent": 69.52,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.299533
+        },
+        "small/u32_rem_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 411741,
+              "min": 411733,
+              "max": 411745,
+              "trials": [
+                411745,
+                411741,
+                411741,
+                411733,
+                411733
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3140,
+              "trials": [
+                3111,
+                3107,
+                3140,
+                3110,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 408623,
+              "min": 408601,
+              "max": 408634,
+              "trials": [
+                408634,
+                408634,
+                408601,
+                408623,
+                408622
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 125490,
+              "min": 125486,
+              "max": 125513,
+              "trials": [
+                125486,
+                125513,
+                125490,
+                125487,
+                125490
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3124,
+              "trials": [
+                3111,
+                3107,
+                3124,
+                3107,
+                3124
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 122375,
+              "min": 122366,
+              "max": 122406,
+              "trials": [
+                122375,
+                122406,
+                122366,
+                122380,
+                122366
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.304779,
+          "raw_cycle_reduction_percent": 69.52,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.299481
+        },
+        "small/u64_div_chain": {
+          "parent": {
+            "raw_cycles": {
+              "median": 828036,
+              "min": 828005,
+              "max": 862213,
+              "trials": [
+                828036,
+                862213,
+                845151,
+                828005,
+                828023
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3116,
+              "trials": [
+                3111,
+                3116,
+                3111,
+                3107,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 824925,
+              "min": 824898,
+              "max": 859097,
+              "trials": [
+                824925,
+                859097,
+                842040,
+                824898,
+                824912
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 258106,
+              "min": 258096,
+              "max": 258125,
+              "trials": [
+                258108,
+                258125,
+                258106,
+                258096,
+                258106
+              ]
+            },
+            "control_cycles": {
+              "median": 3126,
+              "min": 3107,
+              "max": 3129,
+              "trials": [
+                3126,
+                3107,
+                3126,
+                3107,
+                3129
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 254982,
+              "min": 254977,
+              "max": 255018,
+              "trials": [
+                254982,
+                255018,
+                254980,
+                254989,
+                254977
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.311709,
+          "raw_cycle_reduction_percent": 68.83,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.309097
+        },
+        "small/u64_div_pair_independent": {
+          "parent": {
+            "raw_cycles": {
+              "median": 825049,
+              "min": 825019,
+              "max": 837912,
+              "trials": [
+                825056,
+                825049,
+                825019,
+                825027,
+                837912
+              ]
+            },
+            "control_cycles": {
+              "median": 3114,
+              "min": 3111,
+              "max": 3134,
+              "trials": [
+                3134,
+                3111,
+                3114,
+                3111,
+                3114
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 821922,
+              "min": 821905,
+              "max": 834798,
+              "trials": [
+                821922,
+                821938,
+                821905,
+                821916,
+                834798
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 410705,
+              "min": 410675,
+              "max": 444455,
+              "trials": [
+                410705,
+                410678,
+                410707,
+                410675,
+                444455
+              ]
+            },
+            "control_cycles": {
+              "median": 3130,
+              "min": 3111,
+              "max": 3152,
+              "trials": [
+                3152,
+                3114,
+                3133,
+                3111,
+                3130
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 407564,
+              "min": 407553,
+              "max": 441325,
+              "trials": [
+                407553,
+                407564,
+                407574,
+                407564,
+                441325
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.497795,
+          "raw_cycle_reduction_percent": 50.22,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.495867
+        },
+        "small/u64_div_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 418419,
+              "min": 418411,
+              "max": 462627,
+              "trials": [
+                418416,
+                462627,
+                418460,
+                418411,
+                418419
+              ]
+            },
+            "control_cycles": {
+              "median": 3110,
+              "min": 3107,
+              "max": 3111,
+              "trials": [
+                3107,
+                3111,
+                3107,
+                3111,
+                3110
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 415309,
+              "min": 415300,
+              "max": 459516,
+              "trials": [
+                415309,
+                459516,
+                415353,
+                415300,
+                415309
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 223804,
+              "min": 223790,
+              "max": 274997,
+              "trials": [
+                274997,
+                223790,
+                223795,
+                223804,
+                223809
+              ]
+            },
+            "control_cycles": {
+              "median": 3116,
+              "min": 3107,
+              "max": 3126,
+              "trials": [
+                3116,
+                3126,
+                3107,
+                3126,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 220688,
+              "min": 220664,
+              "max": 271881,
+              "trials": [
+                271881,
+                220664,
+                220688,
+                220678,
+                220702
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.53488,
+          "raw_cycle_reduction_percent": 46.51,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.531383
+        },
+        "small/u64_rem_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 416914,
+              "min": 416882,
+              "max": 466536,
+              "trials": [
+                466536,
+                416914,
+                416925,
+                416882,
+                416895
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3113,
+              "trials": [
+                3111,
+                3107,
+                3111,
+                3113,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 413807,
+              "min": 413769,
+              "max": 463425,
+              "trials": [
+                463425,
+                413807,
+                413814,
+                413769,
+                413784
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 223805,
+              "min": 223790,
+              "max": 223830,
+              "trials": [
+                223805,
+                223813,
+                223790,
+                223830,
+                223805
+              ]
+            },
+            "control_cycles": {
+              "median": 3126,
+              "min": 3107,
+              "max": 3132,
+              "trials": [
+                3132,
+                3107,
+                3126,
+                3107,
+                3126
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 220679,
+              "min": 220664,
+              "max": 220723,
+              "trials": [
+                220673,
+                220706,
+                220664,
+                220723,
+                220679
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.536813,
+          "raw_cycle_reduction_percent": 46.32,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.53329
+        },
+        "full-width/u32_div_chain": {
+          "parent": {
+            "raw_cycles": {
+              "median": 823394,
+              "min": 823382,
+              "max": 832635,
+              "trials": [
+                823394,
+                832635,
+                823382,
+                823385,
+                823403
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3110,
+              "max": 3137,
+              "trials": [
+                3137,
+                3110,
+                3111,
+                3110,
+                3114
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 820275,
+              "min": 820257,
+              "max": 829525,
+              "trials": [
+                820257,
+                829525,
+                820271,
+                820275,
+                820289
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 281136,
+              "min": 281131,
+              "max": 281168,
+              "trials": [
+                281131,
+                281136,
+                281131,
+                281168,
+                281159
+              ]
+            },
+            "control_cycles": {
+              "median": 3124,
+              "min": 3107,
+              "max": 3127,
+              "trials": [
+                3124,
+                3107,
+                3124,
+                3107,
+                3127
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 278029,
+              "min": 278007,
+              "max": 278061,
+              "trials": [
+                278007,
+                278029,
+                278007,
+                278061,
+                278032
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.341436,
+          "raw_cycle_reduction_percent": 65.86,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.338946
+        },
+        "full-width/u32_div_pair_independent": {
+          "parent": {
+            "raw_cycles": {
+              "median": 829575,
+              "min": 829555,
+              "max": 844706,
+              "trials": [
+                829555,
+                829575,
+                829558,
+                838284,
+                844706
+              ]
+            },
+            "control_cycles": {
+              "median": 3114,
+              "min": 3110,
+              "max": 3141,
+              "trials": [
+                3141,
+                3110,
+                3114,
+                3110,
+                3138
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 826465,
+              "min": 826414,
+              "max": 841568,
+              "trials": [
+                826414,
+                826465,
+                826444,
+                835174,
+                841568
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 89138,
+              "min": 89126,
+              "max": 89268,
+              "trials": [
+                89145,
+                89138,
+                89126,
+                89138,
+                89268
+              ]
+            },
+            "control_cycles": {
+              "median": 3128,
+              "min": 3110,
+              "max": 3140,
+              "trials": [
+                3140,
+                3110,
+                3128,
+                3110,
+                3129
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 86028,
+              "min": 85998,
+              "max": 86139,
+              "trials": [
+                86005,
+                86028,
+                85998,
+                86028,
+                86139
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.10745,
+          "raw_cycle_reduction_percent": 89.25,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.104092
+        },
+        "full-width/u32_div_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 411771,
+              "min": 411736,
+              "max": 422015,
+              "trials": [
+                422015,
+                411771,
+                411736,
+                411753,
+                411782
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3110,
+              "max": 3126,
+              "trials": [
+                3126,
+                3110,
+                3111,
+                3110,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 408661,
+              "min": 408625,
+              "max": 418889,
+              "trials": [
+                418889,
+                408661,
+                408625,
+                408643,
+                408671
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 46683,
+              "min": 46635,
+              "max": 46692,
+              "trials": [
+                46692,
+                46656,
+                46635,
+                46687,
+                46683
+              ]
+            },
+            "control_cycles": {
+              "median": 3124,
+              "min": 3107,
+              "max": 3171,
+              "trials": [
+                3171,
+                3107,
+                3124,
+                3107,
+                3124
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 43549,
+              "min": 43511,
+              "max": 43580,
+              "trials": [
+                43521,
+                43549,
+                43511,
+                43580,
+                43559
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.113371,
+          "raw_cycle_reduction_percent": 88.66,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.106565
+        },
+        "full-width/u32_rem_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 411741,
+              "min": 411733,
+              "max": 422028,
+              "trials": [
+                411733,
+                411738,
+                411741,
+                411755,
+                422028
+              ]
+            },
+            "control_cycles": {
+              "median": 3109,
+              "min": 3107,
+              "max": 3185,
+              "trials": [
+                3107,
+                3109,
+                3110,
+                3185,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 408629,
+              "min": 408570,
+              "max": 418921,
+              "trials": [
+                408626,
+                408629,
+                408631,
+                408570,
+                418921
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 46642,
+              "min": 46635,
+              "max": 46664,
+              "trials": [
+                46642,
+                46635,
+                46639,
+                46664,
+                46653
+              ]
+            },
+            "control_cycles": {
+              "median": 3107,
+              "min": 3107,
+              "max": 3125,
+              "trials": [
+                3107,
+                3125,
+                3107,
+                3124,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 43535,
+              "min": 43510,
+              "max": 43546,
+              "trials": [
+                43535,
+                43510,
+                43532,
+                43540,
+                43546
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.11328,
+          "raw_cycle_reduction_percent": 88.67,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.106539
+        },
+        "full-width/u64_div_chain": {
+          "parent": {
+            "raw_cycles": {
+              "median": 828023,
+              "min": 828005,
+              "max": 838253,
+              "trials": [
+                838253,
+                828023,
+                828005,
+                828009,
+                828039
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3114,
+              "trials": [
+                3113,
+                3114,
+                3110,
+                3111,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 824909,
+              "min": 824895,
+              "max": 835140,
+              "trials": [
+                835140,
+                824909,
+                824895,
+                824898,
+                824932
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 84528,
+              "min": 84523,
+              "max": 84569,
+              "trials": [
+                84528,
+                84523,
+                84528,
+                84569,
+                84542
+              ]
+            },
+            "control_cycles": {
+              "median": 3107,
+              "min": 3107,
+              "max": 3126,
+              "trials": [
+                3107,
+                3126,
+                3107,
+                3126,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 81421,
+              "min": 81397,
+              "max": 81443,
+              "trials": [
+                81421,
+                81397,
+                81421,
+                81443,
+                81435
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.102084,
+          "raw_cycle_reduction_percent": 89.79,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.098703
+        },
+        "full-width/u64_div_pair_independent": {
+          "parent": {
+            "raw_cycles": {
+              "median": 825023,
+              "min": 825002,
+              "max": 833922,
+              "trials": [
+                825002,
+                825023,
+                833922,
+                825007,
+                825057
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3111,
+              "max": 3114,
+              "trials": [
+                3111,
+                3114,
+                3111,
+                3114,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 821909,
+              "min": 821891,
+              "max": 830811,
+              "trials": [
+                821891,
+                821909,
+                830811,
+                821893,
+                821946
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 89213,
+              "min": 89127,
+              "max": 107244,
+              "trials": [
+                89213,
+                89127,
+                89139,
+                107244,
+                89295
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3111,
+              "max": 3130,
+              "trials": [
+                3111,
+                3130,
+                3111,
+                3130,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 86102,
+              "min": 85997,
+              "max": 104114,
+              "trials": [
+                86102,
+                85997,
+                86028,
+                104114,
+                86184
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.108134,
+          "raw_cycle_reduction_percent": 89.19,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.104759
+        },
+        "full-width/u64_div_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 418408,
+              "min": 418402,
+              "max": 418489,
+              "trials": [
+                418411,
+                418406,
+                418408,
+                418489,
+                418402
+              ]
+            },
+            "control_cycles": {
+              "median": 3111,
+              "min": 3107,
+              "max": 3130,
+              "trials": [
+                3130,
+                3110,
+                3112,
+                3107,
+                3111
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 415296,
+              "min": 415281,
+              "max": 415382,
+              "trials": [
+                415281,
+                415296,
+                415296,
+                415382,
+                415291
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 46640,
+              "min": 46635,
+              "max": 46841,
+              "trials": [
+                46691,
+                46640,
+                46635,
+                46841,
+                46635
+              ]
+            },
+            "control_cycles": {
+              "median": 3126,
+              "min": 3107,
+              "max": 3152,
+              "trials": [
+                3152,
+                3107,
+                3127,
+                3113,
+                3126
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 43533,
+              "min": 43508,
+              "max": 43728,
+              "trials": [
+                43539,
+                43533,
+                43508,
+                43728,
+                43509
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.11147,
+          "raw_cycle_reduction_percent": 88.85,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.104824
+        },
+        "full-width/u64_rem_single": {
+          "parent": {
+            "raw_cycles": {
+              "median": 416896,
+              "min": 416882,
+              "max": 416949,
+              "trials": [
+                416896,
+                416882,
+                416883,
+                416896,
+                416949
+              ]
+            },
+            "control_cycles": {
+              "median": 3110,
+              "min": 3107,
+              "max": 3112,
+              "trials": [
+                3107,
+                3111,
+                3110,
+                3112,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 413784,
+              "min": 413771,
+              "max": 413842,
+              "trials": [
+                413789,
+                413771,
+                413773,
+                413784,
+                413842
+              ]
+            }
+          },
+          "element4": {
+            "raw_cycles": {
+              "median": 46640,
+              "min": 46635,
+              "max": 46658,
+              "trials": [
+                46640,
+                46635,
+                46640,
+                46635,
+                46658
+              ]
+            },
+            "control_cycles": {
+              "median": 3107,
+              "min": 3107,
+              "max": 3127,
+              "trials": [
+                3107,
+                3126,
+                3107,
+                3127,
+                3107
+              ]
+            },
+            "adjusted_cycles_diagnostic_only": {
+              "median": 43533,
+              "min": 43508,
+              "max": 43551,
+              "trials": [
+                43533,
+                43509,
+                43533,
+                43508,
+                43551
+              ]
+            }
+          },
+          "element4_over_parent_raw_median_ratio": 0.111874,
+          "raw_cycle_reduction_percent": 88.81,
+          "element4_over_parent_adjusted_median_ratio_diagnostic_only": 0.105207
+        }
+      }
+    }
+  ],
+  "combined_by_group": {},
+  "interpretation": {
+    "observed_codegen_change": "element4 changes the N=12 vector DIV/REM candidate to scalar code; source/assembly identity is recorded in local codegen grid",
+    "result": "both independent boots/workers passed the exact functional oracle and 1x/2x target-cycle scale gate. All 16 per-sample groups favored element4 in raw median cycles, with ratio ranges and order reversed across workers.",
+    "limitations": [
+      "Only two boots; one per worker.",
+      "Different worker and execution order coincide, so worker and order effects cannot be separated.",
+      "Target rdcycle semantics and completion boundary are not fully certified; scale gate is necessary but insufficient.",
+      "Comparison is Saturn parent vs element4 only; no separate stock-GCC binary in this exact pair.",
+      "Control subtraction is diagnostic only; raw cycles are primary.",
+      "Do not promote coefficient globally; validate held-out trip counts, signedness/distributions and additional kernel forms.",
+      "Raw manager/UART files are retained privately; public rows preserve the per-trial cycles."
+    ]
+  },
+  "per_sample_raw_ratio_range": {
+    "sample001": [
+      0.102086,
+      0.536829
+    ],
+    "sample002": [
+      0.102084,
+      0.536813
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t154733z-e3339c96.json",
+      "sha256": "cebfcaa9ffd5464348c678eb02ae0e3c3aceaeea3c3d8fd5991f875970c3f0d2",
+      "kind": "prior-proposal",
+      "observation": "Round7 proposed balanced scalar/vector recurring loop control; it duplicates earlier rounds 16-20.",
+      "uncertainty": "No build or experiment followed this draft."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t154733z-e3339c96.json",
+      "sha256": "8069cb5b15e2ed72325a83173c1b520d463bd20eefdd245872c336d9f8eb5af7",
+      "kind": "prior-proposal",
+      "observation": "Coordinator rejected round7 as a duplicate and recorded that the evidence packet omitted rounds 16-20.",
+      "uncertainty": "Review is an analysis record, not hardware evidence."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round20.json",
+      "sha256": "0562b71933784ad893f6cdd69a3a4ff8bda8420237b0ce3ee2e1b9c1faecf629",
+      "kind": "prior-proposal",
+      "observation": "The prior loop-control chain already includes a reviewed default-off candidate and requires target validation.",
+      "uncertainty": "The exact model is still experimental and hardware evidence is limited."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+      "sha256": "d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+      "kind": "hardware-result",
+      "observation": "The scalar-IV candidate was slower than stock/parent in six rows from one fixed-order boot.",
+      "uncertainty": "One boot cannot establish a repeatable regression."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "kind": "hardware-result",
+      "observation": "The N12 DIV/REM candidate repeated across two boots and reversed role order; the result remains exploratory.",
+      "uncertainty": "Worker and order covary; cycle semantics are not fully certified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json",
+      "sha256": "9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176",
+      "kind": "correctness",
+      "observation": "Entry12 crosses an additional stride-176 compiler boundary and passes the full-array QEMU oracle.",
+      "uncertainty": "No target timing was collected and this family is not a hardware priority."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Short reductions and multi-stream reductions show different vector/scalar outcomes.",
+      "uncertainty": "These kernels combine mechanisms and do not determine a universal reduction coefficient."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "kind": "compiler-dump",
+      "observation": "A scalar-control adjustment changed emitted code only for s2102 among 158 top-level TSVC functions.",
+      "uncertainty": "Compile-only reachability does not establish performance or a general rule."
+    }
+  ]
+}

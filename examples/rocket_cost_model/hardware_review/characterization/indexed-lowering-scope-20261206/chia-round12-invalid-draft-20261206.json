@@ -1,0 +1,67 @@
+{
+  "date_utc": "2026-12-06",
+  "draft": {
+    "claim": "Raise the Saturn integer DIV/REM element charge in the vectorizer profitability model. The existing element-4 screen changed N=12 DIV/REM code from vector to scalar, and two exploratory target boots favored that scalar candidate across the reported kernel groups [3].",
+    "evidence_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "falsification_conditions": [
+      "At N=12, matched parent and candidate builds show no change in the reached integer DIV/REM vector_stmt cost record.",
+      "The candidate fails to reproduce the reported N=12 vector-to-scalar assembly change.",
+      "Reduction N=8, segmented s127, or memory cost records change under this arithmetic-only edit."
+    ],
+    "intervention": {
+      "controls": [
+        "Compare matched parent and candidate cost traces and assembly for the recorded N=12 DIV/REM kernels; inspect previously untested trip counts separately before any broader adoption.",
+        "Check the N=8 reduction and s127 segmented kernels as independent negative controls.",
+        "Check direct-strided and indexed memory records separately; neither supplies evidence for this arithmetic cost."
+      ],
+      "description": "In gcc/config/riscv/riscv-vector-costs.cc, set the existing integer DIV/REM per-element coefficient used by riscv_vector_costs::add_stmt_cost for reached vector_stmt profitability records. Keep the cost formula and scalar comparator unchanged; this changes one existing coefficient.",
+      "kind": "numeric",
+      "parameters": {
+        "divrem_element_cost": {
+          "baseline": 0,
+          "candidate": 4,
+          "justification": "This is the exact screened contrast that crossed the N=12 compiler decision [3], not a conversion from target cycles.",
+          "units": "GCC cost units per modeled element"
+        }
+      },
+      "scope": [
+        "Fixed Saturn tune, GCC revision, ISA, flags, target, and workloads.",
+        "Integer DIV/REM profitability records only."
+      ]
+    },
+    "known_limits": [
+      "The DIV/REM comparison covers N=12; two boots confound worker and execution order, and rdcycle completion semantics are not fully certified [3].",
+      "The independent N=8 reduction result has an unattributed scalar-statement cost record and does not establish a DIV/REM coefficient or a reduction cost change [4].",
+      "Held-out trip counts and operand distributions are unvalidated. Compile-time lane counts do not establish runtime active VL."
+    ],
+    "mechanism": "integer-arithmetic",
+    "outcome_reasoning": "Round11 duplicated the already built direct-strided request=2 rule for known trips of at most 16 [1,2]. The segmented NF2 screen changed a reached cost trace but left full-TSVC and s127 N=1..64 assembly unchanged [0]. Those results narrow this proposal to the separate, decision-changing integer DIV/REM consumer.",
+    "prediction": {
+      "code_generation": "The N=12 candidate should reproduce the observed scalar DIV/REM assembly in place of the parent's vector form [3]; identical assembly falsifies this compiler-boundary prediction. Held-out trip decisions remain open.",
+      "cost_records": [
+        "Reached integer DIV/REM vector_stmt element-charge record in riscv_vector_costs::add_stmt_cost at N=12."
+      ],
+      "performance_direction": "unknown",
+      "vectorizer_decision": "At N=12, predict scalar rather than the parent's vector DIV/REM loop; no boundary at another trip count is claimed."
+    },
+    "prior_prediction_assessment": "refuted",
+    "rationale": "DIV/REM supplies a reached decision and a repeatable exploratory target-result contrast [3]. Reduction supplies an independent short-trip signal, but its attribution and measurement limits support keeping it as a control rather than combining coefficients [4]. The new proposal learns whether the arithmetic coefficient alone reproduces the N=12 boundary while leaving the other mechanisms untouched."
+  },
+  "parent_proposal_id": "saturn-proposal-20261206t164412z-6dff027d",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "raw_draft_sha256": "9ad329d8f7f8791683c2128108421d6566d995b73e7adb626f1bb70ca451769c",
+  "review": "The content proposes riscv-saturn-int-div-element-cost 0->4 to reproduce the N12 vector-to-scalar change. This is the exact previously built and evaluated element4 candidate, so it duplicates existing work even if normalized to schema. Do not rebuild or rerun.",
+  "schema": "saturn-chia-invalid-draft-v1",
+  "schema_failure": "CHIA returned intervention.parameters as an object; the existing proposal validator requires a nonempty array of {name, baseline, candidate, justification}. No proposal record was created.",
+  "status": "rejected-duplicate-existing-divrem-element4-candidate-and-schema-invalid"
+}

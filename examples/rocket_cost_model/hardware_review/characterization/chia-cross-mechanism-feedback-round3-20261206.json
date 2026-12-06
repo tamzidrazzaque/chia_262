@@ -1,0 +1,61 @@
+{
+  "evidence": [
+    {
+      "kind": "prior-proposal",
+      "observation": "The previous CHIA proposal selected existing DIV/REM element-cost=4 for a bounded N=12 comparison.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t141213z-1467522c.json",
+      "sha256": "03deec77e22002bb85c08f8cfd93ef46a3dab733c9056bafe0e63a116fb314ba",
+      "uncertainty": "It predicted code-generation sensitivity but marked target performance unknown."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Independent review limited element-cost=4 to bounded evaluation and prohibited global promotion.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t141213z-1467522c.json",
+      "sha256": "818fdc180a0f268228182f84b3e5ae44c668278c38fa45d8f2bcf341b07e0676",
+      "uncertainty": "The review preceded target measurements."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "At N=12 the existing element-cost knob crosses four distinct vectorization decisions for division/remainder loops.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "uncertainty": "Operand width and data distribution are not fully independently varied."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Two correctness- and scale-passing boots with reversed role order show element4 lower raw medians in each of 16 kernel/mode groups on both boots.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "uncertainty": "Only two boots; worker and order are confounded; rdcycle semantics remain exploratory."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "The s2102 store-request intervention has two-boot evidence and an updated profitability analysis.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "uncertainty": "Do not generalize a zero store-request coefficient beyond validated conditions."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "The entry-cost sweep provides held-out trip-count behavior and counterexamples to a single global short-trip threshold.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+      "sha256": "213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+      "uncertainty": "Hot microbenchmarks; target cycle semantics remain exploratory."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Two successful boots reproduce the short reduction/scalar-transfer ordering.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "uncertainty": "The probe combines loads, arithmetic, reduction and extraction."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "The standalone extraction does not reproduce the full-TU s31111 bypass codegen change.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json",
+      "sha256": "b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f",
+      "uncertainty": "This is a reachability limitation, not hardware-performance evidence."
+    }
+  ],
+  "schema_version": 1
+}

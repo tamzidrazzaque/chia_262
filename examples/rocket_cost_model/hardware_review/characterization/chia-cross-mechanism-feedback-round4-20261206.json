@@ -1,0 +1,61 @@
+{
+  "evidence": [
+    {
+      "kind": "prior-proposal",
+      "observation": "The CHIA follow-up reported the N=12 prediction was confirmed but repeated the same element-cost=4 candidate as its next action.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t152148z-6de91437.json",
+      "sha256": "1ffdccc32a788a20482072f65a75f38f6389c46ad1907a516fd520a9d0740899",
+      "uncertainty": "Review retained it as history but rejected another N=12 run; its performance-direction label should be unknown, not improve."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "The review requires a distinct cost-model mechanism or coefficient experiment and forbids repeating the completed N=12 pair.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t152148z-6de91437.json",
+      "sha256": "b82bd3c56066de5585367c42f52f7868073efecf30e428a4dccb1ffc3278351c",
+      "uncertainty": "This is a coordinator review constraint, not hardware evidence."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Two boots with reversed role order show lower element4 raw medians in all per-kernel/input-mode groups; full-array correctness and 1x/2x scale gates pass.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "uncertainty": "Worker and order are confounded, and target rdcycle completion semantics remain uncertified."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Element-cost=4 crosses distinct N=12 DIV/REM vectorization boundaries for single, independent, dependent, and u64 remainder cases.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "uncertainty": "Existing numeric parameter sensitivity does not establish a general element-cost model."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "On two worker1 boots, request0 gives an exploratory large raw cycle contrast for s2102 with correct output; the candidate also failed once on worker2.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "uncertainty": "The bundle is timing-invalid under current criteria and store-request0 is not generally validated."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Entry cost changes vectorization at stride-176 N24/N32/N48; the N48 scalar case can outperform the vector candidate while N24 and N32 boundaries differ.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-two-worker-results-20261204.json",
+      "sha256": "213c1fb57da4b4118dbbae44c249aea300239d3e1fd96f29d904e4d4b42e4a0e",
+      "uncertainty": "Hot microbenchmarks, timing exploratory, and a single trip-count threshold does not explain the full pattern."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Two successful boots reproduce short reduction/scalar-transfer ordering with a measured vectorization cost trace.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "uncertainty": "The kernel mixes memory, arithmetic, reduction and extraction; no isolated reduction cost follows."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Full-TU reduction lowering changes under bypass but the standalone extraction is byte-identical to normal code.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json",
+      "sha256": "b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f",
+      "uncertainty": "This is a context/reachability constraint and has no performance measurement."
+    }
+  ],
+  "schema_version": 1
+}

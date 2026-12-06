@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "kind": "prior-proposal",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t153208z-d35441da.json",
+      "sha256": "e53ad43342b6e8920dfd7583217ffbd1c0f6ea8d1f8092c99dbd69c3553ebc56",
+      "observation": "Entry=12 was CHIA-generated and is now screened: N24/N32 RMW are scalar, N48 remains vector, store-only remains scalar. Do not repeat this same coefficient family; propose an independent architectural mechanism or reject changes if evidence is insufficient.",
+      "uncertainty": "The local result has no FireSim timing and applies to only one stride/kernel form."
+    },
+    {
+      "kind": "prior-proposal",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t153208z-d35441da.json",
+      "sha256": "174d510b58b413a69e3f77aa8ee79d4c7bd40244561d191ee3979b9408e6d158",
+      "observation": "Coordinator review closes the entry=12 local screen without promoting its coefficient or scheduling a same-family hardware run.",
+      "uncertainty": "This is review guidance, not hardware evidence."
+    },
+    {
+      "kind": "correctness",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json",
+      "sha256": "9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176",
+      "observation": "Entry 0/8/12/16 all pass full-array freestanding QEMU correctness; entry12 has a distinct N32 codegen boundary.",
+      "uncertainty": "QEMU validates function only, not Saturn timing."
+    },
+    {
+      "kind": "hardware-result",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "observation": "Two boots with reversed role order show the same exploratory element4-vs-parent raw-median direction across per-mode/kernel groups.",
+      "uncertainty": "Only two workers/boots; worker and order co-vary, rdcycle semantics not fully certified."
+    },
+    {
+      "kind": "compiler-dump",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "observation": "GCC element-cost sensitivity changes several scalar/vector DIV/REM profitability decisions at N12.",
+      "uncertainty": "Custom microkernels; does not identify one universal arithmetic coefficient."
+    },
+    {
+      "kind": "hardware-result",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "observation": "Two successful boots reproduce short reduction/scalar-transfer ordering, with compiler threshold and assembly evidence.",
+      "uncertainty": "Probe mixes memory/arithmetic/reduction/extraction; not an isolated reduction coefficient."
+    },
+    {
+      "kind": "compiler-dump",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "observation": "A scalar loop-control adjustment reaches eight source sites but changes emitted code only in s2102 among 158 functions; the other seven site changes are codegen-inert in this build.",
+      "uncertainty": "Full-TU compile-only evidence; not runtime correctness/performance."
+    }
+  ]
+}

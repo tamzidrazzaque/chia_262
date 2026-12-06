@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "kind": "prior-proposal",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t154531z-2408a0ef.json",
+      "sha256": "dd3f405e189a416a502331ef24ca0ab2dd0cfdbd5c86a2fa56e968166d3f201d",
+      "observation": "CHIA round6 repeated the already-completed N12 element-cost=4 pair and labeled the exploratory result improve; review requires a distinct held-out case or another mechanism.",
+      "uncertainty": "No new experiment is authorized by the prior proposal."
+    },
+    {
+      "kind": "prior-proposal",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t154531z-2408a0ef.json",
+      "sha256": "5a812bd9085e111524d345f92d228a82cbb52fb01c488207479bd876731e3e0e",
+      "observation": "Round6 is rejected as written: N12 is complete; any new performance direction must remain unknown until measurement semantics are resolved.",
+      "uncertainty": "This is a coordinator review, not new hardware evidence."
+    },
+    {
+      "kind": "correctness",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json",
+      "sha256": "9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176",
+      "observation": "Entry=12 passed a full-array QEMU oracle and moved the stride-176 N32 RMW decision relative to entry=8, while N48 stayed vector.",
+      "uncertainty": "Local correctness only; no hardware timing."
+    },
+    {
+      "kind": "hardware-result",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+      "sha256": "2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+      "observation": "The existing N12 comparison already has two boots, reversed role order, correctness, and 1x/2x scale checks.",
+      "uncertainty": "Two workers/orders co-vary and cycle completion semantics remain uncertified."
+    },
+    {
+      "kind": "compiler-dump",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+      "sha256": "12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+      "observation": "A scalar loop-control adjustment changed s2102 code only among 158 functions; seven other analyzed sites were codegen-inert.",
+      "uncertainty": "Full-TU compile-only finding; no target timing for that candidate."
+    },
+    {
+      "kind": "hardware-result",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "observation": "The N8 reduction/scalar-transfer ordering repeated across two successful boots and has a concrete vectorizer trace.",
+      "uncertainty": "The kernel combines several mechanisms and cannot set an isolated reduction cost."
+    },
+    {
+      "kind": "compiler-dump",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "observation": "The N12 element-cost change crosses several DIV/REM vectorization decisions at distinct widths/dependency forms.",
+      "uncertainty": "Custom kernel screen; the next held-out case needs an exact new shape, not N12 repetition."
+    }
+  ]
+}

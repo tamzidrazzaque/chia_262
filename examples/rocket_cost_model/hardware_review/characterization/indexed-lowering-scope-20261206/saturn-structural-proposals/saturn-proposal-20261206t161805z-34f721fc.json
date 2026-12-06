@@ -1,0 +1,118 @@
+{
+  "created_at": "2026-12-06T16:18:05.110788Z",
+  "hypothesis": {
+    "claim": "For a complete aligned NF2 store group, charge ordinary vector memory cost for each field and charge the shared segment adjustment once for the group at the RISC-V add_stmt_cost consumer. The reached s127 trace makes this a compiler-local, falsifiable cost-model candidate [1,2].",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/portable-tsvc-full-tu-reach-screen.json",
+        "observation": "The full original portable TSVC TU has zero generic vector_gather_load/vector_scatter_store cost records, but reaches explicit native indexed and direct-strided records; thus round9\u2019s generic classification premise is absent in this corpus.",
+        "revision": "sha256:73d50a653d76b4024df5812074688cb363150d66f45641d6e5bdd5d468f74d2b",
+        "uncertainty": "This is one compiler/configuration and dump record reachability, not a dynamic execution count or proof for all GCC clients."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/tsvc-s127-segmented-store-trace.json",
+        "observation": "TSVC s127 reaches a segmented NF2 store: GCC reports two vector_store records at total cost 4 while assembly emits one vsseg2e32.v instruction for two interleaved output fields.",
+        "revision": "sha256:0f40e783f8cca7973bc0e92be550d015193e2bcce54c7305416138658217a338",
+        "uncertainty": "The existing p2 surcharge is folded into the generic record; this trace alone does not establish incorrectness or runtime impact."
+      },
+      {
+        "kind": "rtl",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-cost-source-summary.json",
+        "observation": "The pinned Saturn segmenter has distinct transpose buffering/service demand; prior source analysis recommends a residual aggregate model that preserves base memory cost and avoids adding raw handshakes as GCC units.",
+        "revision": "sha256:c88a7ada22c454538fbf952627c8e4c7a2c84017852f5f4ff7cddc4b35974c63",
+        "uncertainty": "No calibrated cycle-to-GCC-unit mapping; service overlap, direction, and exact EEW/VL must be tested."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t160101z-dd5a9f5c.json",
+        "observation": "The indexed generic-remapping proposal was plausible but not demonstrated; this full-TU screen now shows no generic gather/scatter record in the chosen TSVC compile.",
+        "revision": "sha256:0dced5bbb86a199cb9abdcd6f98de90c703214a78931ac0d31c83482720c72fd",
+        "uncertainty": "The GCC hook may still be reachable from other clients or passes."
+      }
+    ],
+    "falsification_conditions": [
+      "The add_stmt_cost path cannot identify the complete NF2 group reliably enough to charge it once.",
+      "The candidate changes either ordinary field memory base cost or an unrelated store record.",
+      "The candidate fails to change the s127 group total from 4 to 3 GCC cost units, or charges the segment adjustment more than once.",
+      "The fixed-source sensitivity check finds no vectorizer decision or emitted-code boundary attributable to this group cost."
+    ],
+    "known_limits": [
+      "The s127 trace establishes reach and emitted lowering, not that the current surcharge is inaccurate or that the candidate improves runtime [1].",
+      "The proposed single group charge is exploratory: segment service may still scale with field demand, and the Saturn evidence does not calibrate GCC units from hardware handshakes [2].",
+      "Dump record counts are optimization records, not dynamic operation counts; compile-time lane counts do not establish runtime active VL [0]."
+    ]
+  },
+  "intervention": {
+    "controls": [
+      "Compile the same original s127 source with identical flags, ISA, target, and inputs under the current and candidate cost representations.",
+      "Check the two vector_store records, the vectorizer profitability decision, and final assembly. A single compiler-local sensitivity check on that same loop should establish whether the group charge crosses a code-generation boundary.",
+      "Verify contiguous stores, scalar stores, native indexed records, and direct-strided records retain their existing costs."
+    ],
+    "description": "In riscv-vector-costs.cc, use segment_loadstore_group_size in add_stmt_cost to attribute the existing segment_permute_2 adjustment once to the complete aligned NF2 store group rather than once to each field record. Retain the ordinary vector_store base cost on both records. Require exact group identity; leave records without it on the existing path.",
+    "kind": "structural",
+    "patch_sha256": null,
+    "scope": [
+      "Fixed Saturn tune and GCC revision",
+      "Complete aligned NF2 segmented stores, including the reached s127 store"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "codegen": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "correctness": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "hardware": {
+        "evidence": [],
+        "status": "not-run"
+      }
+    }
+  },
+  "mechanism": "segmented-memory",
+  "parent_proposal_id": "saturn-proposal-20261206t160101z-dd5a9f5c",
+  "prediction": {
+    "code_generation": "The existing vsseg2e32.v lowering remains the expected vector form. Assembly changes only if the revised group cost changes a reached vectorizer decision.",
+    "cost_records": [
+      "The s127 NF2 group retains two ordinary vector_store base charges and receives one segment adjustment: total cost 3 instead of 4.",
+      "Unrelated memory records retain their existing costs."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The lower s127 store-group cost may move a profitability boundary toward vectorization; whether this fixed loop crosses one is the compiler-local test."
+  },
+  "proposal_id": "saturn-proposal-20261206t161805z-34f721fc",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "reasoning_history": [
+    {
+      "action": "drafted a structural cost-model proposal",
+      "agent_id": "chia-codex-cost-model",
+      "feedback": "Prior evaluation sha256: d80c0a8f88d5580e591efb58a227b0547fc466d7a28892735c588e94777aa860; prediction assessed refuted: The full original portable TSVC compile contains no generic gather or scatter cost records, so the proposed generic classification change has no demonstrated effect in this corpus. Explicit native indexed and direct-strided records are reached separately; their presence does not establish a shared cost or lowering path [0,3].",
+      "rationale": "s127 supplies a reachable NF2 cost consumer and a one-instruction, two-field emitted store [1]. The segmenter evidence supports testing a group-level residual while preserving both ordinary memory charges, but does not determine a cycle-calibrated coefficient [2].",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV semantics",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "vlen_bits": 256
+  }
+}

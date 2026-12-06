@@ -1,0 +1,19 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "date_utc": "2026-12-06",
+  "proposal_id": "saturn-proposal-20261206t153208z-d35441da",
+  "proposal_sha256": "e53ad43342b6e8920dfd7583217ffbd1c0f6ea8d1f8092c99dbd69c3553ebc56",
+  "reviewer": "coordinator",
+  "disposition": "completed-local-screen-only",
+  "evidence": "direct-strided-entry12-local-correctness-20261206.json",
+  "findings": [
+    "Pinned GCC emits one 12-unit prologue record for each supported direct-strided load/store. The RMW loop therefore has two records, not one grouped record.",
+    "Local output confirms entry12 changes rw176 N32 to scalar relative to entry8, while N48 remains vector. N24 remains scalar. Direct-store controls remain scalar.",
+    "Freestanding QEMU checks pass at VLEN256 for parent, entry8, entry12, and entry16. The oracle checks all touched and untouched elements and return values."
+  ],
+  "decision": "The proposal's code-generation prediction is supported and local correctness passes. This is a numeric sensitivity result only; no target timing was performed. Keep the coefficient unpromoted. Do not schedule a dedicated hardware run for this same stride-176 family while higher-information cross-mechanism and held-out TSVC cases are available.",
+  "open_questions": [
+    "Whether the entry charge models actual setup work or double-counts per-stream setup remains unresolved across distinct strides and access forms.",
+    "Whether entry12 generalizes beyond this fixed kernel family has not been tested."
+  ]
+}

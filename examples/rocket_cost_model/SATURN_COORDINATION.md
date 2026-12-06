@@ -1,4 +1,115 @@
-# Current checkpoint: original portable TSVC s122 target result (2026-12-06 13:45 UTC)
+# Current checkpoint: segmented-store sensitivity and CHIA feedback audit (2026-12-06 16:54 UTC)
+
+- CHIA round10 proposed aggregate NF2 segment-store accounting. The exact private GCC candidate was rebuilt cleanly after removing temporary debug logging. In the full original portable TSVC compile, 568 vector-store cost records were compared: only the two records at `tsvc.c:540` changed, from 2 units each to 1 each (aggregate 4 to 3), while both ordinary store bases remained charged. The complete assembly stayed byte-identical. A source-line debug trace established that s127 reaches this through an SLP node (`count=2`, `group_size=2`); the first non-SLP-only implementation missed it. The final test removed that gate and retains all other memory records.
+- The final private candidate added GCC’s aligned-access predicate to satisfy the reviewed scope. The clean aligned-gate result is [`v2 local screen`](hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-v2-20261206.json), SHA-256 `e6c13c5b…f9bbb6f5`; final review is [`round10 final review`](hardware_review/characterization/indexed-lowering-scope-20261206/proposal-review-20261206t161805z-34f721fc-final.json).
+
+- A standalone ordinary-C wrapper for the original s127 inner assignments was screened at N=1,2,3,4,8,12,16,24,32,48,64. Candidate and parent assembly hashes match at every N; both vectorize at N=3..64, but only N=3 emits `vsseg2e32.v`; N=4..64 use other vector-store lowering. Neither vectorizes at N=1,2. No distinct executable exists, so no QEMU/hardware run is warranted. This falsifies the proposed s127 codegen-boundary prediction in the tested range, not the accuracy of every segment-service cost.
+- Machine-readable result: [`segmented-group-cost-v1 local screen`](hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-20261206.json), SHA-256 `12e2b740…d7fd27c`. Follow-up round10 review: [`review`](hardware_review/characterization/indexed-lowering-scope-20261206/proposal-review-20261206t161805z-34f721fc-followup.json), SHA-256 `7b2293a4…f61011`.
+- CHIA round11 then repeated the already implemented direct-strided request=2 for known trip<=16 candidate (proposal `saturn-proposal-20261205t231845z-0b6f835a`), despite the supplied exact implementation and target feedback. It was rejected as duplicate; no build/run. Round12 drafted the already tested DIV/REM element coefficient 0→4 at N=12 and returned `parameters` in a noncanonical object form; its draft was preserved and rejected, not coerced. See [`round11 proposal/review`](hardware_review/characterization/indexed-lowering-scope-20261206/) and [`round12 rejected draft/review`](hardware_review/characterization/indexed-lowering-scope-20261206/). The next CHIA context must bind these exact rejected outcomes and forbid repeating shorttrip request=2, DIV/REM 0→4 at N12, and the s127 aggregate surcharge. We need substantive work on a genuinely untested mechanism (e.g. width/LMUL or reduction recurrence) with a specific codegen boundary.
+- Canonical GCC baseline is `xgcc` SHA `f30b4f…e761c`, `cc1` SHA `08fc3e…cf88`; private final aligned-gate NF2 candidate `cc1` SHA `b336e46e…1534`. Its source/build remain scratch-only; shared GCC source/build and accepted hardware artifacts were untouched.
+- Storage check: the approved scratch archive for 210 completed child rollouts passes `zstd -t`; its tar listing exactly matches the expected 210-member list (archive SHA `ead7e5d6…654c5a`). Those exact original paths are already absent, so this cleanup recovered no additional space. Home still has about 209 MiB free; 85 remaining rollout JSONLs occupy about 14 GiB. They were not modified because they are outside the previously approved exact deletion list. Scratch has about 22 GiB free. Do not let further session growth fill Home; keep research outputs on scratch and seek approval before removing additional histories.
+- Hardware state remains unrefreshed/stale for dispatch; no worker preflight, image operation, or task was run during this checkpoint. Refresh formal read-only preflight before any new hardware task. No available candidate from this NF2 screen merits dispatch.
+- Independent agents could not inspect code because the configured code-mode host is missing. They made no file or hardware changes. Continue direct local work; do not repeatedly retry unavailable agents.
+
+## Prior checkpoint: CHIA entry=12 sensitivity screen and DIV/REM N=12 feedback (2026-12-06)
+
+- CHIA round5 proposed an intermediate direct-strided entry coefficient of 12
+  as a local sensitivity experiment, based on the two-boot N=12 DIV/REM result,
+  the existing entry=8/16 compiler boundaries, and the GCC record audit. The
+  proposal is preserved at
+  [`saturn-proposal-20261206t153208z-d35441da.json`](hardware_review/characterization/saturn-proposal-20261206t153208z-d35441da.json)
+  with hash-bound inputs in
+  [`round5 evidence manifest`](hardware_review/characterization/chia-broader-mechanism-proposal-round5-20261206.json).
+- Entry=12 compiler screening completed using the existing GCC build. The
+  cost dump records one 12-unit prologue charge per direct-strided stream; an
+  RMW loop retains separate load and store records. N=24 and N=32 RMW loops
+  are scalar at entry=12; N=48 remains VLA vector code. Direct-store controls
+  remain scalar. Entry=12 therefore moves the N=32 decision from entry=8
+  while leaving N=48 vectorized. A freestanding full-array oracle passed under
+  QEMU at VLEN256 for entry=0/8/12/16; it checks touched and untouched words
+  and return values for all six kernels. This establishes compiler sensitivity
+  and local correctness only, not target performance. The record is
+  [`entry=12 local correctness`](hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json)
+  and review is
+  [`round5 review`](hardware_review/characterization/proposal-review-20261206t153208z-d35441da.json).
+- Do not spend a dedicated hardware run on this same stride-176 family. Keep
+  entry=12 unpromoted, and route the new evidence back into a cross-mechanism
+  CHIA proposal covering arithmetic, reduction, width, or loop-control
+  opportunities and held-out TSVC cases.
+- Current worker state remains from the last read-only receipts: both idle,
+  accepted AGFI/driver unchanged; worker1 about 33.2 GB free and worker2 about
+  4.1 GB. Receipts are stale for dispatch and worker2 has inadequate margin
+  for a large sync. No hardware task has been started in this checkpoint.
+- Current home availability was last measured at about 1.1 GB free; scratch
+  has about 31 GB. Avoid large home artifacts and monitor both filesystems.
+
+## Prior checkpoint: DIV/REM N=12 two-boot result and generic-C order parser fix (2026-12-06 15:14 UTC)
+
+- Completed the CHIA-selected element-cost=4 versus Saturn-parent N=12 DIV/REM
+  comparison on two independent boots: worker1 ran parent-first; worker2 ran
+  element4-first. Both runs used the same fixed manifest, bundle, and exact ten
+  ELFs. All 80 rows per role passed the full-array correctness oracle and 1x/2x
+  target counter-scale gate; both guests shut down cleanly and both workers
+  passed idle postflight. The accepted AGFI, driver, bootbinary, and base rootfs
+  stayed unchanged. Exact per-trial raw/control/diagnostic cycles, ELF/manifest
+  hashes, image identities, boot order, and limitations are recorded in
+  [`DIV/REM element4 N=12 two-boot result`](hardware_review/characterization/divrem-element4-n12-two-boot-20261206.json).
+- In all 16 mode/kernel groups on both boots, element4's raw median was lower
+  than the parent's. The per-group element4/parent ratio ranges are 0.102–0.537
+  on each boot. This is exploratory evidence only: it is one boot per worker,
+  worker and role order co-vary, target `rdcycle` completion semantics are not
+  fully certified, and the exact pair contains no original-stock-GCC ELF. Do
+  not promote the coefficient globally or claim a certified performance gain.
+- Fixed a generic-C progress validator defect exposed by the successful second
+  boot: it honored `role_order_by_sample` only for the direct-strided family,
+  so it rejected the valid element4-first DIV/REM UART despite a clean guest
+  completion. The parser now applies any manifest-declared sample order as an
+  exact permutation, retaining the mandatory N24 order check. A focused test
+  accepts both declared orders and rejects an inverted order. The 118-test
+  generic-C lane suite passed before this checkpoint.
+- Fresh formal receipts at 15:10 UTC showed both worker leases idle and the
+  accepted AGFI/driver unchanged. Read-only manager process inspection at 15:14
+  found no active FireSim task. Worker1 had about 33.2 GB free; worker2 about
+  4.1 GB. Refresh formal preflight before any dispatch; avoid a large sync to
+  worker2 while its storage margin is low. No new task is active.
+- CHIA round2 proposed the existing numeric DIV/REM element-cost=4 profile
+  only as a bounded N=12 test; the two-boot result now supplies the feedback.
+  CHIA's first follow-up (round3) accurately acknowledged the measured result
+  but repeated the same coefficient and described the next action as another
+  N=12 evaluation. That is preserved as an intermediate proposal and reviewed
+  out as a duplicate; its `performance_direction=improve` also overstates the
+  evidence, which remains exploratory. The reviewed record is
+  [`round3`](hardware_review/characterization/saturn-proposal-20261206t152148z-6de91437.json)
+  and [`round3 review`](hardware_review/characterization/proposal-review-20261206t152148z-6de91437.json).
+- With the rejection supplied back to CHIA alongside the N=12, entry16,
+  s2102, reduction, and s31111 evidence, CHIA produced round4: a distinct
+  structural direct-strided loop-context proposal. It is not implementation
+  ready. Pinned GCC records each supported direct-strided load and store as a
+  separate `vect_prologue` entry; an RMW loop therefore receives two entry
+  records, while a store-only loop gets one. The current entry hook maps both
+  records to the same parameter. Existing store-only controls are already
+  scalar at parent/entry8/entry16, so routing them to parent cannot validate
+  the claimed distinction. The review requires a precise shared classification,
+  explicit per-stream versus per-loop accounting, and load-only/store-only/RMW
+  cost traces before any patch, build, or hardware test. See
+  [`round4 proposal`](hardware_review/characterization/saturn-proposal-20261206t152444z-ab435fcc.json)
+  and [`round4 review`](hardware_review/characterization/proposal-review-20261206t152444z-ab435fcc.json).
+- Current next work: keep DIV/REM N=12 closed; continue local GCC screening on
+  arithmetic, FP/vector width, reduction, loop-control and memory, but do not
+  let direct-strided entry tuning dominate. Use worker1 (last formal receipt:
+  idle, about 33.2 GB free) for a short, correctness-ready batch if its fresh
+  admission passes. Worker2 was idle at its latest receipt but had about 4.1 GB
+  free; avoid a large full-tree sync there. Both formal preflights were created
+  at 15:10 UTC and must be refreshed before any task. The manager read at 15:14
+  found no active FireSim task.
+- The full two-boot N=12 report is 72 KB, so a separate 39 KB, per-group CHIA
+  summary was generated for the proposer size limit. Both are sanitized; raw
+  UART, manager receipts, and complete archives remain on scratch. The
+  hash-bound round3 and round4 evidence manifests are
+  [`round3 manifest`](hardware_review/characterization/chia-cross-mechanism-feedback-round3-20261206.json)
+  and [`round4 manifest`](hardware_review/characterization/chia-cross-mechanism-feedback-round4-20261206.json).
+
+## Prior checkpoint: original portable TSVC s122 target result (2026-12-06 13:45 UTC)
 
 ## Follow-up checkpoint: DIV/REM element-cost N=12 target sample001 (2026-12-06 14:48 UTC)
 

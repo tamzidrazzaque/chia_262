@@ -1,0 +1,31 @@
+{
+  "date_utc": "2026-12-06",
+  "decision": "Do not run this candidate again. Continue CHIA with the exact existing element4 proposal, codegen boundary, two-boot limits, and round12 rejection bound into context; constrain the next proposal to genuinely untested reduction, vector-width/LMUL, FP, or loop-control evidence.",
+  "disposition": "rejected-duplicate-and-schema-invalid",
+  "draft_id": "chia-round12-invalid-draft-20261206",
+  "draft_sha256": "e8b1ae0c095c037ec427895478cdcb9bab4f0ba0f2985407b45f684ef936b9f0",
+  "evidence": [
+    {
+      "finding": "Round12 draft proposed integer DIV/REM element coefficient 0->4; its parameters were not in canonical schema.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/chia-round12-invalid-draft-20261206.json",
+      "sha256": "e8b1ae0c095c037ec427895478cdcb9bab4f0ba0f2985407b45f684ef936b9f0"
+    },
+    {
+      "finding": "The element4 N12 candidate and its compiler/codegen validation already exist.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-local-validation-20261206.json",
+      "sha256": "18e00c2d95d6875fb2d81d53380f35e23701c8772089f91c36da760666cfbcca"
+    },
+    {
+      "finding": "A two-boot exploratory evaluation of the same element4 N12 candidate already exists.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-two-boot-20261206.json",
+      "sha256": "045703dd3795b54d9373509b3d270fd2509663f527143f7660a94b47e92379a9"
+    }
+  ],
+  "findings": [
+    "The draft selects the exact 0->4 integer DIV/REM element-cost contrast already locally implemented and screened at N12, with a separate two-boot exploratory record. This is a duplicate experiment, not a new CHIA iteration.",
+    "The response also violates the existing proposal schema by representing intervention.parameters as a mapping rather than the required array. It was preserved as a rejected draft and was not coerced into a proposal.",
+    "No compiler build or hardware run was started from this draft."
+  ],
+  "reviewer": "coordinator",
+  "schema": "saturn-proposal-review-v1"
+}

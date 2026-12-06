@@ -1,0 +1,31 @@
+{
+  "schema": "saturn-segmented-cost-model-source-summary-v1",
+  "status": "source analysis only; no numeric cycle calibration",
+  "fixed_target": {
+    "saturn_commit": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_commit": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "config": "FireSimREFV256D128RocketConfig"
+  },
+  "gcc_cost_path": {
+    "parameter": "segment_permute_2",
+    "default": 1,
+    "unit": "additive GCC cost per charged vector field record",
+    "source": "pinned GCC 1b306039; riscv-vector-costs.cc segment_loadstore_group_size / add_stmt_cost and tree-vect-stmts.cc store/load lanes paths",
+    "normalization": "For conventional complete aligned NF2 groups one copy, current total is 2*(ordinary vector memory base + p2); p2 is not a cycle measurement or instruction count."
+  },
+  "hardware_summary": {
+    "source_report": {
+      "path": "examples/rocket_cost_model/hardware_review/memory-segmented-cost-research-20261202.md",
+      "sha256": "7c64c1c50db05c69c5128468ebe0b07aa4a4b7265a0c46e9022f15716eb6b9d5"
+    },
+    "parameter_report": {
+      "path": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_2.md",
+      "sha256": "d986bb028ebc35121cc3b03a380b99e23dde55ccbac62554daa185f3332ac737"
+    },
+    "mechanism": "REF has a dedicated segmenter and double-buffered segment buffers. For aligned unit-segment NF2, AddrGen can treat fields as a contiguous payload, but segment input/fill/drain still has its own rate; load/store directions and EEW/VL affect the bottleneck. Those are stage-demand bounds and do not convert to cycles or GCC units."
+  },
+  "new_reach_evidence": "Original portable TSVC s127 is a concrete aligned NF2 segmented-store site: two interleaved outputs are emitted as one vsseg2e32.v; GCC cost output reports two vector_store records with total cost 4. This creates a reachable trace for local sensitivity but does not show p2=1 is inaccurate.",
+  "candidate_question": "Can an aggregate, direction/EEW/VL-aware residual replace the fixed per-field segment surcharge without double-counting ordinary memory base cost, and can the existing GCC hook obtain enough exact group metadata to do that locally? First falsifier is whether neutral-weight replacement preserves the current trace; next test whether a short/long VL or EEW boundary changes codegen on s127-like legal kernels while SoA and scalar controls remain unchanged."
+}
