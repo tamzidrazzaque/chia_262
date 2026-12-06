@@ -1,3 +1,38 @@
+## Current checkpoint: evidence-informed CHIA follow-up and worker recheck (2026-12-06 02:49 UTC)
+
+- Fed CHIA (`gpt-6-sol`, high reasoning) a SHA-bound packet containing both
+  N=24 cross-worker samples, the s2102 profitability algebra audit, and the
+  review of CHIA's prior common-demand proposal. CHIA generated
+  [`saturn-proposal-20261206t024432z-11fcf23f.json`](hardware_review/characterization/chia-n24-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t024432z-11fcf23f.json).
+  It correctly recognized that equal common-demand additions cancel at the
+  s2102 `1*8-8=0` boundary, then proposed a narrow tie-policy experiment for
+  native direct-strided stores. This is a real evidence-informed proposal,
+  not an implemented or validated cost model.
+- Review is recorded in
+  [`proposal-review.md`](hardware_review/characterization/chia-n24-feedback-20261206/proposal-review.md)
+  and its JSON companion. The tie policy is deferred from hardware evaluation:
+  the N=24 samples admit no matched parent/request2 timing, and earlier s2102
+  store-request0 evidence includes a worker2 full-array failure. GCC's
+  `saving_per_viter<=0` early exit means a tie candidate needs an explicit,
+  default-off policy; changing `<=` to `<` alone would not establish
+  profitability. A local feasibility/codegen screen can test it, but any
+  one-unit credit must be labeled as an experimental policy, not an
+  RTL-derived cost.
+- The generic-C adapter now validates the fixed N=24 sample-specific role
+  order. All 113 tests pass. The worker1 sample001 raw archive is integrity
+  checked at SHA-256
+  `682deac76919396f9737476a797de97f33a89cba56838e9f0a441d91516d1489`;
+  the CHIA proposal SHA is
+  `9f86224d5a835267f9c5ae02534a6d77b21309a37db9091449cb0c435a1271d1` and
+  its evidence-manifest SHA is
+  `503afbd33ab995e6e0fce2dd7633959f90916e9200e8e8fa6924dfc384bc816b`.
+- Fresh read-only preflights at 02:48 UTC found both workers idle, with the
+  accepted image/driver and their expected platform hashes. Worker1 had
+  42.0 GB free; worker2 had 8.54 GB free. No task is running. Do not dispatch
+  another N=24 copy of the same candidate; next choose a distinct mechanism or
+  proceed with the bounded local tie-policy screen, then return to validated
+  s2102 or another held-out kernel.
+
 ## Current checkpoint: N=24 reversed-order repeat completed; scale protocol blocks comparison (2026-12-06 02:31 UTC)
 
 - Completed worker1 sample001 using the same fixed manifest/ELFs as worker2

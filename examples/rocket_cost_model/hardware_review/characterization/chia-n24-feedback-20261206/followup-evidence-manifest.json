@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+      "sha256": "a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+      "kind": "hardware-result",
+      "observation": "Independent worker2 sample000: full-array correctness and clean shutdown passed; parent scale gate failed on stride64-one, while request2/scalar gates passed. No admitted parent/request2 comparison; cycle semantics remain unverified.",
+      "uncertainty": "Single boot, role order parent/request2/scalar, no independent-role repeat yet; request2 has a large stride512-two timing outlier."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json",
+      "sha256": "68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28",
+      "kind": "hardware-result",
+      "observation": "Independent worker1 sample001 repeated the exact ELFs in reverse order; correctness and clean shutdown passed. Parent failed the same stride64-one scale gate; request2 failed only stride512-two at a 4x ratio of 4.9298; scalar passed.",
+      "uncertainty": "No candidate/parent timing rows were admitted. Whole-boot cycles are not application performance; rdcycle semantics remain unverified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+      "sha256": "4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+      "kind": "compiler-dump",
+      "observation": "GCC profitability uses scalar_iteration_cost*assumed_VF - vector_body_cost. For s2102 the parent is 1*8-8=0; subtracting the same eight units of common store demand from both sides gives 0-0 and cannot change vector profitability.",
+      "uncertainty": "The specific s2102 trace does not establish scalar/vector memory service equivalence or a general rule."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/proposal-review.json",
+      "sha256": "00f09bf474db23eb5e2540fdcc9c7cef8235d9d01a6837b6a558b5ec5834b585",
+      "kind": "prior-proposal",
+      "observation": "CHIA proposed common per-element store demand after the store-request0 pilot. Review allows a local prototype only and requires a distinct residual supported by hardware/source evidence, with no double-counting.",
+      "uncertainty": "Original s2102 timing was a small number of exploratory boots; a worker2 oracle failure remains unresolved and cycle semantics are not certified."
+    }
+  ]
+}

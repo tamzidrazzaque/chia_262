@@ -1,0 +1,32 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t024432z-11fcf23f",
+  "proposal_sha256": "9f86224d5a835267f9c5ae02534a6d77b21309a37db9091449cb0c435a1271d1",
+  "evidence_manifest_sha256": "503afbd33ab995e6e0fce2dd7633959f90916e9200e8e8fa6924dfc384bc816b",
+  "review_status": "defer-target-evaluation-pending-measurement-validity",
+  "assessment": "CHIA correctly moved beyond the common-demand proposal: equal additions cancel in GCC's savings equation, and an explicit exact-tie policy is a distinct, falsifiable code-generation intervention. The current hardware evidence does not support the claim that a vector advantage is hidden at equality. Both N24 boots lack admitted parent/request2 rows, and the earlier s2102 store-request0 evidence has an unresolved cross-worker correctness failure and remains exploratory.",
+  "source_grounding": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "profitability": "gcc/tree-vect-loop.cc:5109-5124 computes saving_per_viter = scalar_single_iter_cost * assumed_vf - vec_inside_cost and rejects saving <= 0 before minimum-profitable-iteration calculation.",
+    "target_cost_consumer": "The Saturn RISC-V costs::add_stmt_cost sees vector_strided_request_store records; costs::finish_cost runs before generic profitability consumes body_cost. A scoped experimental credit appears locally implementable, but must record that store class and default off.",
+    "limitation": "Changing <= to < alone is insufficient: the zero-saving branch currently exits before division/threshold calculations. A valid prototype must define an explicit target tie policy or cost adjustment, not only alter the comparison operator."
+  },
+  "review_decision": {
+    "allow_local_patch_and_codegen_screen": true,
+    "allow_hardware_dispatch": false,
+    "allow_default_promotion": false,
+    "reason": "Treat the one-unit tie credit as an experimental policy, not as an RTL-derived cost. Require a fresh exact GCC trace, default-off parent parity, a reachable direct-strided-store gate, correctness, direct-strided-load/indexed negative controls, and an admitted target timing comparison before interpreting it as beneficial."
+  },
+  "required_local_tests": [
+    "Verify the exact s2102 saving calculation and direct-strided-store record count from the compiler build used for the candidate; the prior snapshot is not cryptographically tied to the runtime AGFI.",
+    "With the experiment disabled, preserve parent cost trace, vectorizer decision, assembly, and ELF identity.",
+    "With the tie policy enabled, change only loops with a native vector_strided_request_store record and exact zero savings; test s2102 plus another trip count or stride.",
+    "Verify direct-strided loads, indexed memory, contiguous stores, unknown-trip loops, and non-tied direct-strided stores remain unchanged.",
+    "Run correctness with the full-array oracle and report VF, scalar iteration cost, body cost, outside costs, profitability threshold, and generated instruction sequence."
+  ],
+  "hardware_gate": {
+    "required_before_claim": "Repeat the exact parent/candidate pair with correctness and independent per-kernel scale/completion gates, opposite role order, and independent boots. Current N24 sample000/sample001 do not admit a matched parent/request2 timing comparison.",
+    "cycle_semantics_verified": false,
+    "performance_claim_allowed": false
+  }
+}
