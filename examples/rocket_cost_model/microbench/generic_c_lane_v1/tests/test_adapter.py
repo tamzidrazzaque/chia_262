@@ -359,6 +359,8 @@ class GenericCLaneTests(unittest.TestCase):
         completed = "saturn-generic-c-b9264b47f13dd6f61a9f8f00"
         panic = "saturn-generic-c-8683e46b79d8082b76edc1a6"
         divrem_v2 = "saturn-generic-c-807dc455f3013da5f0877579"
+        element4_n12_completed = "saturn-generic-c-3817dd1ec5158c3016317d41"
+        element3_n12_worker2_panic = "saturn-generic-c-332087bc2647b9585a30125f"
         tracerv_smoke = "saturn-generic-c-2b6e21c4a28fc84a30102c2d"
         s114_timeout = "saturn-generic-c-8ae1b947693c86065abfa095"
         s2102_timeout = "saturn-generic-c-cbac8d4ce38bf3c276b99b37"
@@ -381,6 +383,8 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(divrem_v2, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(element4_n12_completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(element3_n12_worker2_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(tracerv_smoke, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(s114_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(s2102_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -400,6 +404,8 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(completed, admitted)
         self.assertIn(panic, admitted)
         self.assertIn(divrem_v2, admitted)
+        self.assertIn(element4_n12_completed, admitted)
+        self.assertIn(element3_n12_worker2_panic, admitted)
         self.assertIn(tracerv_smoke, admitted)
         self.assertIn(s114_timeout, admitted)
         self.assertIn(s2102_timeout, admitted)

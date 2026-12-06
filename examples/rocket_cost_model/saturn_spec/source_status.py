@@ -226,6 +226,15 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Retain only this exact descriptor/README for source-status checks; never
     # reuse or retry the consumed stage.
     "saturn-generic-c-3cca39e4e3c89616af55504b",
+    # Completed DIV/REM element4 N=12 worker1 sample001; the full-array oracle,
+    # target scale gate, clean shutdown, and idle postflight passed. Retain
+    # only this exact descriptor/README for source-status checks; the stage is
+    # consumed and must not be reused or retried.
+    "saturn-generic-c-3817dd1ec5158c3016317d41",
+    # DIV/REM element3 N=12 worker2 sample002 completed FireSim dispatch but
+    # panicked in S10mdev before workload launch. Retain this exact descriptor
+    # for source-status checks only; it is consumed and cannot be retried.
+    "saturn-generic-c-332087bc2647b9585a30125f",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

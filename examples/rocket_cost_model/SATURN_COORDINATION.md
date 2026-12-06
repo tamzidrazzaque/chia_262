@@ -1,5 +1,49 @@
 # Current checkpoint: original portable TSVC s122 target result (2026-12-06 13:45 UTC)
 
+## Follow-up checkpoint: DIV/REM element-cost N=12 target sample001 (2026-12-06 14:48 UTC)
+
+- The CHIA-selected element-cost=4 candidate completed one matched parent
+  (element=0) versus element4 sample on worker1. Both full-array oracles,
+  pre/post checksums, and target counter-scale gates passed; all 80 timing rows
+  per role validated, UART showed clean shutdown, and worker1 postflight was
+  idle. The accepted AGFI/driver/bootbinary and base rootfs were unchanged.
+  The only image build was the reviewed leaf-only locked-rootfs overlay: the
+  plan-only graph had one `makeImage` target, no task dependencies, and base
+  rootfs as input-only. The complete sanitized row record is
+  [`DIV/REM element4 N=12 worker1 sample001`](hardware_review/characterization/divrem-element4-n12-worker1-sample001-20261206.json).
+- In this single boot, raw median target cycles per 512-call sample favored
+  element4 in all 16 mode/kernel groups: candidate/parent ratios ranged
+  0.102–0.537 (46–90% lower raw cycles). The role changed from vector DIV/REM
+  to scalar DIV/REM under element cost=4. The largest within-role trial ranges
+  include outliers; raw values and control-subtracted diagnostics are retained
+  individually. Treat this strictly as exploratory evidence: the role order
+  was fixed parent-first, only one boot was measured, and target `rdcycle`
+  semantics are not fully certified. This pair has no separate stock-GCC ELF
+  and does not justify promoting a global coefficient.
+- Raw manager/UART/guest evidence is private under
+  `/scratch/trazzaque/Corey/divrem-element4-n12-worker1-sample001-20261206/`
+  with archive SHA-256
+  `910486321622aa6b552ae81897db50b1d9ad1fdb5cbd9df5c474583f4c456b54`.
+  Sanitized result JSON SHA-256 is
+  `02b716f05ae6d1d02048a477e36b9b58bec5902e77856aa047ac4862e5157011`.
+- The generic-C source-status check on worker2 exposed one exact unretained
+  descriptor, `saturn-generic-c-332087bc2647b9585a30125f`. Its stage plan and
+  receipts bind it to DIV/REM element3 N=12 worker2 sample002; the captured
+  UART shows an S10mdev illegal-instruction kernel panic at guest uptime
+  1.033294 s, before runner entry, despite FireSim's simulation process
+  exiting with status 0. No benchmark ran. The exact consumed ID and the
+  successful current sample001 descriptor are now added to source-status
+  retention with tests; this permits audit only, not stage reuse. Worker2 had
+  no FireSim process/screen and about 6.34 GB free during read-only inspection.
+- A fresh worker1 postflight passed with about 33.24 GB free. Worker2's
+  attempted read-only formal preflight was stopped by the exact stale source
+  status above; no worker operation or task was started there.
+- Next: checkpoint/push the hardware result and exact source-status fixes,
+  refresh worker preflight, then run one reversed-order N=12 sample (element4
+  first) on a safely admitted worker. Continue independent GCC/TSVC screening
+  and send CHIA the actual N=12 target outcome with the one-boot/order limits;
+  request a falsifiable follow-up rather than coefficient promotion.
+
 ## Follow-up checkpoint: CHIA DIV/REM boundary candidate prepared (2026-12-06 14:15 UTC)
 
 - A hash-bound CHIA cross-mechanism call first repeated the existing short-trip
