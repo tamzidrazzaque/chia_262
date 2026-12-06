@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "kind": "compiler-dump",
+      "observation": "At N=12 the existing integer DIV element-cost knob crosses distinct u32/u64, dependent/independent profitability boundaries; all local QEMU oracles pass.",
+      "uncertainty": "Local GCC/QEMU only; no target timing for these exact generated loops, and full-width cases change operand distributions together."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Two successful boots reproduce raw N=8 reduction and transfer cycle ordering, but the probe combines memory, arithmetic, reduction, extraction and wrapper work.",
+      "uncertainty": "rdcycle boundary semantics are not certified; this cannot isolate a reduction coefficient or map cycles directly to GCC units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json",
+      "sha256": "4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9",
+      "kind": "hardware-result",
+      "observation": "One exploratory boot shows a short-trip request candidate changing compiler output and lower raw cycles at short trip counts while N32 returns to parent.",
+      "uncertainty": "Single boot, fixed role order, no scale gate, and uncertified rdcycle semantics; the candidate is not a general coefficient."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json",
+      "sha256": "b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f",
+      "kind": "compiler-dump",
+      "observation": "Full-TU bypass changes the s31111 helper lowering, but both tested standalone bypass builds are byte-identical to standalone stock.",
+      "uncertainty": "No new standalone code or measurement; preserve the full-TU versus extraction reachability distinction."
+    }
+  ]
+}

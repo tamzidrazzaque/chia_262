@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t141037z-05d4a9ba.json",
+      "sha256": "ad324da8ad6460b41045b0ef5d9294e3a70803c4f33566f35eb3ac5dff7fceaf",
+      "kind": "prior-proposal",
+      "observation": "The new CHIA response repeats the already screened trip-count<=16 request-cost branch and was rejected as duplicate.",
+      "uncertainty": "No patch was applied; it did not incorporate the DIV/REM/reduction/reachability feedback."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t141037z-05d4a9ba.json",
+      "sha256": "a2dd08bbe97e364d6de2d7e8acfc0a456c79ab12e0f3c1a46281a02aab324bf7",
+      "kind": "prior-proposal",
+      "observation": "Review explicitly requires the next response to address DIV/REM and reduction evidence and not repeat the shorttrip branch.",
+      "uncertainty": "This is a coordinator review criterion, not hardware or compiler evidence."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+      "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+      "kind": "compiler-dump",
+      "observation": "At N=12 the existing DIV/REM element-cost knob moves distinct dependent/independent and width cases across vector profitability boundaries, with QEMU correctness passing.",
+      "uncertainty": "No target timing for these exact compiler-generated loops; operand widths/distributions vary together in some cases."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+      "sha256": "00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+      "kind": "hardware-result",
+      "observation": "Two successful boots reproduce raw N=8 reduction and scalar-transfer ordering, but the kernel combines memory, arithmetic, reduction and extraction.",
+      "uncertainty": "Cycle semantics remain uncertified; this does not isolate reduction cost or set GCC units."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json",
+      "sha256": "b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f",
+      "kind": "compiler-dump",
+      "observation": "The full-TU s31111 bypass lowering does not reproduce as a distinct standalone executable under either tested bypass flag set.",
+      "uncertainty": "No hardware run or performance result; preserve the different compiler context."
+    }
+  ]
+}

@@ -156,6 +156,7 @@ class GenericCLaneTests(unittest.TestCase):
 
     def test_locked_rootfs_overlay_allowlist_is_exact(self):
         self.assertIn("direct-strided-shorttrip-request-v1", adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        self.assertIn("integer-divrem-element4-n12-v1", adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
         self.assertNotIn("memory-stride176-cycle-v1", adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
 
     def test_shorttrip_request_locked_rootfs_stage_binds_builder_and_base(self):
@@ -2145,6 +2146,43 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "initial correctness"):
             adapter.validate_cycle_stdout(passing.replace("N=12", "N=8", 1),
                                           manifest, selector)
+
+    def test_divrem_n12_element4_contract_validates_exact_pair_and_balanced_order(self):
+        manifest = adapter.fixed_manifest("integer-divrem-element4-n12-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {"parent", "element4"})
+        for sample, first in ((1, "parent"), (2, "element4")):
+            runner = adapter._runner({
+                "workload_id": "integer-divrem-element4-n12-v1",
+                "sample": sample, "nonce": f"element4-sample-{sample}",
+                "progress_interval_seconds": 0,
+            })
+            second = "element4" if first == "parent" else "parent"
+            self.assertLess(runner.index(f"SATURN_ROLE_BEGIN|{first}|"),
+                            runner.index(f"SATURN_ROLE_BEGIN|{second}|"))
+            self.assertEqual(runner.count("./program"), 2)
+
+        for selector in manifest["variants"]:
+            with self.subTest(selector=selector):
+                parsed = adapter.validate_cycle_stdout(
+                    self.valid_integer_divrem_v2_stdout(manifest, selector),
+                    manifest, selector)
+                self.assertTrue(parsed["timing_valid"])
+                self.assertEqual(parsed["trip_count"], 12)
+                self.assertEqual(parsed["row_count"], 80)
+
+        initial = manifest["correctness"]["initial_stdout_by_trip_count"]["12"]
+        failed = "\n".join([
+            initial,
+            "COUNTER_SCALE|iterations=16384,32768|cycles=100000,100000"
+            "|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+            "MODE_PRECHECK|small|pass", "MODE_PRECHECK|full-width|pass",
+            "COUNTER_GATE|fail|timing=not-run", "POST_ORACLE|pass",
+        ]) + "\n"
+        parsed = adapter.validate_cycle_stdout(failed, manifest, "element4")
+        self.assertTrue(parsed["post_oracle"])
+        self.assertFalse(parsed["timing_valid"])
+        self.assertEqual(parsed["row_count"], 0)
 
     def test_tsvc_fixed_contract_and_runner_are_narrow(self):
         manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")

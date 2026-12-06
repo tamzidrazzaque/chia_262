@@ -1,0 +1,17 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t141213z-1467522c",
+  "status": "accepted-for-bounded-evaluation-only",
+  "review_date": "2026-12-06",
+  "proposal_sha256": "03deec77e22002bb85c08f8cfd93ef46a3dab733c9056bafe0e63a116fb314ba",
+  "assessment": {
+    "classification": "numeric coefficient evaluation, not structural",
+    "decision": "Retain element-cost=4 only as a bounded N=12 comparison against the parent. Do not promote the coefficient or count it as a new model mechanism: value 4 is an existing profile and was already exercised at N=8.",
+    "local_validation": "The exact parent ELF and newly built element4 timed ELF pass the N=12 full-array functional oracle under QEMU. QEMU counter scaling fails and emits zero timing rows, as expected; QEMU cycle values are excluded. The candidate source/ELF hashes and assembly identities are recorded in the matching contract and private build receipt.",
+    "code_generation": "The local cost grid shows parent vector DIV/REM bodies and element4 scalarizes the four N=12 loops. The timed wrapper pair uses the same source, compiler, flags, and oracle; its distinct ELF identities are recorded in the fixed manifest.",
+    "measurement_gate": "Only dispatch after a fresh formal worker preflight and the reviewed generic-C stage/image guards pass. Require target counter scale gate, correctness, result readback, clean shutdown and idle postflight. A failed scale gate retains correctness only with no timing rows.",
+    "interpretation_limit": "This extends an existing coefficient to an N=12 timed loop family. It is not a held-out result, generalization proof, or evidence that element4 is a globally better value. Analyze each of the four kernels and operand modes separately."
+  },
+  "hardware_dispatch": "not yet dispatched",
+  "compiler_patch": "none; existing numeric parameter only"
+}

@@ -1,5 +1,87 @@
 # Current checkpoint: original portable TSVC s122 target result (2026-12-06 13:45 UTC)
 
+## Follow-up checkpoint: CHIA DIV/REM boundary candidate prepared (2026-12-06 14:15 UTC)
+
+- A hash-bound CHIA cross-mechanism call first repeated the existing short-trip
+  `request-cost=2 through N=16` branch. That proposal was rejected as a
+  duplicate, with its failure to use the new arithmetic/reduction feedback
+  recorded. The second CHIA response did incorporate the rejection and those
+  results; it selected the existing DIV/REM element-cost=4 profile for a
+  bounded N=12 evaluation, with performance direction correctly marked
+  unknown. Proposal and review records are
+  [`round 1`](hardware_review/characterization/saturn-proposal-20261206t141037z-05d4a9ba.json),
+  [`round 1 review`](hardware_review/characterization/proposal-review-20261206t141037z-05d4a9ba.json),
+  [`round 2`](hardware_review/characterization/saturn-proposal-20261206t141213z-1467522c.json),
+  and [`round 2 review`](hardware_review/characterization/proposal-review-20261206t141213z-1467522c.json).
+- Built only the missing timed element4 executable with the existing GCC/cc1
+  and timed wrapper; no compiler rebuild occurred. The exact parent and
+  candidate passed all N=12 functional checks under QEMU. QEMU scale counters
+  decreased with doubled work in both roles, so each emitted zero timing rows;
+  those numbers are not performance evidence. The parent/candidate ELFs are
+  `0c25d0ad…d96e331f` and `80495366…69629aa3c`. The bundle verifies against the
+  fixed adapter contract; source and output hashes are recorded in
+  [`element4 N12 local validation`](hardware_review/characterization/divrem-element4-n12-local-validation-20261206.json).
+- Added exact workload ID `integer-divrem-element4-n12-v1`, balanced
+  parent-first/candidate-first sample order, and the existing strict N12
+  correctness/result-readback/counter-scale parser. Only this ID was added to
+  the leaf-only locked-rootfs overlay set so guest construction cannot inherit
+  base trigger/compiler work. Focused validation and the full generic-C lane
+  passed **118 tests**; exact tar bundle SHA-256 is
+  `a8b33f05…d82573c` and manifest SHA-256 is
+  `ac6fb61b…031389fa`.
+- No manager intake, stage generation, guest/image construction, or task
+  dispatch has occurred for this candidate. The last worker preflights from
+  13:59 UTC are expired; both workers were idle then, with worker1 about
+  35.4 GB and worker2 about 6.34 GB free. Obtain a new formal preflight after
+  this code is pushed. Prefer worker1 for the bounded experiment; do not use
+  worker2's tighter storage for a large sync unless needed.
+- The standalone s31111 bypass check remains a negative reachability result:
+  both tested bypass ELFs equal the stock ELF, so no hardware run was made.
+  See [`standalone bypass reach`](hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json).
+- The existing code-mode subagent host is still missing. A focused resumed
+  GCC loop-cost review returned the already established finding that
+  selected-VL/rgroup control is charged while steady-state backedges are
+  omitted symmetrically; it does not justify a blanket vector-backedge cost.
+  New subagent creation failed to persist, so no new hardware ownership was
+  delegated. Root remains the sole worker coordinator.
+- Next: commit/push the exact candidate contract and proposer records; refresh
+  worker1 admission and stage only through the leaf-only locked-rootfs path.
+  Dispatch one balanced pair only if formal preflight, source pins, image,
+  bootbinary, and no-op/protected-artifact gates pass. Then send actual per-mode
+  N12 rows or a correctness-only counter-gate result back to CHIA. In parallel,
+  continue local original-portable TSVC codegen screening across arithmetic,
+  reductions, memory, VLS/VLA, and vector width; retain s122 correctness and
+  the separate boot-panic/TraceRV investigation without treating either as a
+  prerequisite for all cost-model work.
+
+## Follow-up checkpoint: standalone reduction-bypass reachability (2026-12-06)
+
+- The full-TU screen shows the profitability bypass changes the s31111 `test`
+  helper's vector lowering from the stock/Saturn e32,mf2/VL2 sequence to an
+  e32,m1/VL4 reduction sequence. I tested whether that result carries into
+  the existing standalone s31111 extraction, first with
+  `-fvect-cost-model=unlimited`, then with the full-TU bypass flags including
+  `--param=vect-max-version-for-alias-checks=1000`.
+- Both standalone bypass ELFs are byte-identical to the already validated
+  standalone stock ELF (`5c5ddaa0…e687f40a`); the object, vectorizer report,
+  and assembly are also identical. No redundant QEMU or hardware run was made.
+  This is a compiler-context/reachability limitation of the extraction, not
+  evidence against the full-TU lowering or its performance. Any follow-up must
+  preserve the original helper and call context and produce distinct code
+  before correctness or hardware admission.
+- The hash-bound result and exact flags are in
+  [`s31111 standalone bypass reachability`](hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json).
+- The completed isolated GCC loop-cost follow-up confirms existing review:
+  fully-with-length vector costing already includes selected-VL/rgroup
+  controls, whereas steady-state scalar/vector loop backedges are omitted
+  symmetrically. The prior s2102 scalar-IV result does not justify adding a
+  blanket vector-backedge cost. Treat a path-specific fixed entry term as a
+  hypothesis to test against N24/N48, not as a coefficient recommendation.
+- Worker state was read-only checked this session: both were idle at the last
+  formal preflight, but those 300-second receipts are expired. Worker1 had
+  about 35.4 GB free and worker2 about 6.34 GB. No worker task/image operation
+  was started. Refresh admission before any future dispatch.
+
 - The full fixed s122 standalone batch completed on worker1 using the accepted
   Saturn image/driver and the locked-rootfs overlay builder. The plan-only
   FireMarshal graph had a single named workload image target, no task

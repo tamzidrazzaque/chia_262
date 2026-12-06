@@ -58,6 +58,7 @@ MANIFEST_PATHS = {
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
     "integer-divrem-element3-n12-v1": HERE / "integer-divrem-element3-n12-v1.json",
+    "integer-divrem-element4-n12-v1": HERE / "integer-divrem-element4-n12-v1.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
     "tsvc-original-s000-v1": HERE / "tsvc-original-s000-v1.json",
     "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
@@ -105,6 +106,9 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     # overlay-only image contract. Keep the exception exact and manifest-bound.
     "direct-strided-shorttrip-request-v1",
     "direct-strided-request-n24-v1",
+    # This fixed DIV/REM N=12 pair uses the same leaf-only rootfs overlay
+    # path; it must never inherit a base trigger/compiler build.
+    "integer-divrem-element4-n12-v1",
 })
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
@@ -125,7 +129,8 @@ S114_TAIL_SWEEP_WORKLOADS = {
     "s114-tail-sweep-v1", "s114-tail-sweep-v2", "s114-tail-sweep-v3"}
 SHORTTRIP_DIRECT_STRIDED_WORKLOADS = {"direct-strided-shorttrip-request-v1"}
 N24_DIRECT_STRIDED_WORKLOADS = {"direct-strided-request-n24-v1"}
-DIVREM_N12_WORKLOADS = {"integer-divrem-element3-n12-v1"}
+DIVREM_N12_WORKLOADS = {
+    "integer-divrem-element3-n12-v1", "integer-divrem-element4-n12-v1"}
 
 
 def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:

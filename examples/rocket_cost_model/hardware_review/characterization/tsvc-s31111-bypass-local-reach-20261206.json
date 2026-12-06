@@ -1,0 +1,34 @@
+{
+  "schema": "saturn-tsvc-local-cost-model-reachability-v1",
+  "date": "2026-12-06",
+  "kernel": "original-portable-tsvc-s31111",
+  "question": "Does the full-TU profitability-bypass change for the four-element reduction helper reproduce in the standalone s31111 harness?",
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s31111_v1/kernel_s31111.c",
+    "sha256": "7c485c42c66ed4d487eb4b1b51bd3deed881f8d265b2312fd0b11006ec2d3b7",
+    "upstream": "portable TSVC s31111/test semantics; standalone extraction, no suite selector or explicit RVV reference"
+  },
+  "compiler": {
+    "version": "GCC 15.1.0 custom Saturn build",
+    "xgcc_sha256": "db7a73f2d023831dd5d6f3661a2a3104aaa2be473266e90df59d0ad72334b9a8",
+    "cc1_sha256": "89211d35b499bf2f43af609b7ad75c4b6135690579a8244572ef27c4e72879b0",
+    "common_flags": ["-static", "-O3", "-ffast-math", "-march=rv64gcv_zvbb", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-mtune=saturn-refv256d128"],
+    "treatments": {
+      "unlimited": ["-fvect-cost-model=unlimited"],
+      "unlimited_alias_version_1000": ["-fvect-cost-model=unlimited", "--param=vect-max-version-for-alias-checks=1000"]
+    }
+  },
+  "results": {
+    "unlimited_elf_sha256": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a",
+    "unlimited_alias_version_1000_elf_sha256": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a",
+    "stock_elf_sha256": "5c5ddaa07710d387157e605aa519d200f65f0f811fbc35e8b56fff26e687f40a",
+    "object_sha256": "270a4704c2d65f558ea52c03d485d7a3609181fd28cc4e543833846a59f5184d",
+    "vectorizer_reports_identical": true,
+    "assembly_identical": true,
+    "qemu_oracle_run": false,
+    "hardware_run": false
+  },
+  "interpretation": "The exact full-suite bypass code-generation change does not reproduce in this standalone extraction under either tested bypass configuration. The bypass ELF is byte-identical to the already validated stock s31111 ELF, so no redundant correctness or hardware run was performed. This is a reachability/context limitation of the current extraction and does not refute the full-TU codegen change or establish its performance.",
+  "next_step": "If evaluating the bypass effect, construct a bounded workload from the original full-TU helper/call context that preserves the relevant compiler context, then verify a distinct ELF and independent full-array oracle before hardware admission.",
+  "private_artifacts": "/scratch/trazzaque/Corey/tsvc-s31111-bypass-reduction-20261206"
+}

@@ -11,13 +11,17 @@ and [the local compiler/QEMU screen](../../hardware_review/characterization/s114
 This lane admits only exact static ELF files from fixed contracts: `reduction-cycle-v1` and `reduction-cycle-v2`, `memory-stride176-cycle-v1`, the single-role `memory-stride176-smoke-v1`, `direct-strided-boundary-v1`, arithmetic boundary v2, integer DIV/REM timing v1/v2 and the N12 element-cost candidate, bounded s114 C, isolated original portable-C TSVC s000, supplemental TSVC-2 s000, TSVC-RVV `s114`, `s116`, `s2102`, and `s31111` diagnostic pilots, the TraceRV retired-PC transport smoke, and the held-out direct-strided entry-cost comparison at N=24/48. The smoke contract reuses only the historical scalar stride-176 ELF to validate guest execution, target-cycle collection, and clean shutdown before comparative runs; it is not a performance comparison. The direct-strided boundary contract contains five unique binaries; its issue=1/request=1 screening profile is byte-identical to stock and is recorded as an alias rather than run twice. The reduction and stride probes bind three unique ELFs; stride's issue-only/Rocket and x2/scalar binaries are exact aliases. The TSVC `s116` and `s31111` contracts each bind five role invocations to four unique ELFs, with the intrinsic selector aliasing the Saturn ELF. Every bundle must contain only `manifest.json` and its manifest-listed program files; every ELF is SHA-256 checked before staging.
 
 The fixed `integer-divrem-element3-n12-v1` contract binds only the exact N=12
-parent and CHIA element-cost=3 timed ELFs. It uses the existing DIV/REM v2
-correctness, ordered-cycle, result-readback and counter-scale protocol, with
-sample 1 parent-first and sample 2 candidate-first. A failed target scale gate
-is retained as correctness-only with zero timing rows. The local QEMU run
-passed both role oracles but failed the cycle gate, as expected; it supplies no
-performance evidence. This contract is exploratory candidate evaluation, not
-a held-out set or coefficient promotion.
+parent and CHIA element-cost=3 timed ELFs. The sibling
+`integer-divrem-element4-n12-v1` contract binds parent and element-cost=4 ELFs
+for the same four kernels. Both use the DIV/REM v2 correctness, ordered-cycle,
+result-readback and counter-scale protocol, with sample 1 parent-first and
+sample 2 candidate-first. A failed target scale gate is retained as
+correctness-only with zero timing rows. QEMU passes the functional oracles but
+fails the target-cycle scale gate, as expected; its counter values are not
+performance evidence. Element-cost=4 was previously evaluated on N=8, so the
+N=12 experiment extends an existing coefficient to new compiler-generated
+loop shapes; it is not a new coefficient proposal, held-out result, or
+coefficient promotion.
 
 The fixed `tsvc-original-s000-v1`, `tsvc-original-s111-v1`, and
 `tsvc-original-s112-v1` diagnostics

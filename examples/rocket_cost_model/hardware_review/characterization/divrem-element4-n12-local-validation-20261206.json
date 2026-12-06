@@ -1,0 +1,93 @@
+{
+  "schema": "saturn-divrem-element4-n12-local-validation-v1",
+  "experiment_id": "divrem-element4-n12-timed-candidate-20261206",
+  "status": "candidate-built-qemu-correctness-pass-counter-gate-fails-no-hardware-dispatch",
+  "source": {
+    "harness": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c",
+    "harness_sha256": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a",
+    "kernel_source": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+    "kernel_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+    "trip_count": 12
+  },
+  "compiler": {
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "source_tree_base": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "source_tree_dirty": true,
+    "same_compiler_as_parent_element3": true,
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d",
+      "-march=rv64gcv",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-DN=12",
+      "-DTIMING_ITERS=512",
+      "-DTIMING_REPEATS=5",
+      "-DCOUNTER_WORK_ITERS=16384"
+    ],
+    "parent_parameters": [
+      "--param=riscv-saturn-int-div-issue-cost=1",
+      "--param=riscv-saturn-int-div-element-cost=0"
+    ],
+    "candidate_parameters": [
+      "--param=riscv-saturn-int-div-issue-cost=1",
+      "--param=riscv-saturn-int-div-element-cost=4"
+    ]
+  },
+  "roles": {
+    "parent": {
+      "elf_sha256": "0c25d0ad4b0048f4bd533b3231236eba235fb642a6b6e2bc87626b00d96e331f",
+      "qemu_stdout_sha256": "00db09cd4718315ae150e8941b3487ce5a46caaf311c3230807ca4f6937b4ce6",
+      "qemu_status": 0,
+      "functional_oracle": "pass; integer-divrem-cost N=12 checksum=00000003d8808035",
+      "scale_gate": "failed under QEMU; timing rows suppressed",
+      "scale_cycles": [
+        307565,
+        267581
+      ],
+      "timing_rows": 0,
+      "disassembly_sha256": "2c0b8bbcca3c5e0260ae29b2cba26117a92323316e0401296a46489595a93152"
+    },
+    "element4": {
+      "elf_sha256": "8049536657a32e9eb030d0c7fd1a2e6bb4d35fec431c9ec632a974f69629aa3c",
+      "qemu_stdout_sha256": "bc4440efb6edc1299be9447e266d81dd72ebab17702b5fa0482da6e7070f0f2c",
+      "qemu_status": 0,
+      "functional_oracle": "pass; integer-divrem-cost N=12 checksum=00000003d8808035",
+      "scale_gate": "failed under QEMU; timing rows suppressed",
+      "scale_cycles": [
+        388223,
+        296815
+      ],
+      "timing_rows": 0,
+      "disassembly_sha256": "24332f4581e7385b6d6a2eb04b2d48b235005303940e8b3e87be8f254f45a93d"
+    }
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "performance_data": false
+  },
+  "codegen": {
+    "parent": "N12 loops retain vector DIV/REM lowering under element cost 0",
+    "element4": "N12 loops scalarize under element cost 4, matching the previously recorded local cost-grid boundary",
+    "parent_and_candidate_elfs_distinct": true,
+    "candidate_vs_grid_element4_code_shape": "matches local decision record; timed wrapper changes whole ELF identity"
+  },
+  "bundle": {
+    "contract": "examples/rocket_cost_model/microbench/generic_c_lane_v1/integer-divrem-element4-n12-v1.json",
+    "manifest_sha256": "ac6fb61b03cef4d43adcfde159d5ee536095cc06b0bd444f997117df031389fa",
+    "parent_elf_sha256": "0c25d0ad4b0048f4bd533b3231236eba235fb642a6b6e2bc87626b00d96e331f",
+    "candidate_elf_sha256": "8049536657a32e9eb030d0c7fd1a2e6bb4d35fec431c9ec632a974f69629aa3c",
+    "verified_with_existing_generic_c_adapter": true,
+    "bundle_tar_sha256": "a8b33f05d3e153dfab8d99882af22074821580eed6b72915725d10794d82573c"
+  },
+  "limits": [
+    "QEMU is correctness only; both counter gates failed and produced zero timing rows.",
+    "The exact coefficient value 4 is not new; this is an N=12 extension, not coefficient promotion.",
+    "No manager intake, worker preflight, stage, image construction, or hardware task has occurred."
+  ]
+}

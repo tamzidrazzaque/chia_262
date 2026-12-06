@@ -1,0 +1,16 @@
+{
+  "schema": "saturn-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261206t141037z-05d4a9ba",
+  "status": "rejected-duplicate-no-new-intervention",
+  "review_date": "2026-12-06",
+  "proposal_sha256": "ad324da8ad6460b41045b0ef5d9294e3a70803c4f33566f35eb3ac5dff7fceaf",
+  "assessment": {
+    "classification": "structural proposal",
+    "decision": "Do not implement or count as a new optimization iteration. The <=16 request-cost gate is the same mechanism as the existing shorttrip candidate and was already implemented and screened.",
+    "evidence": "shorttrip-request-v1-chia-feedback-20261206.json already records parent, global request2, and shorttrip treatment across trip counts 8, 16, 24, and 32. It reports codegen and exploratory hardware cycles, with no scale gate, independent boot, or certified rdcycle semantics.",
+    "missing_learning": "The proposal did not use the N=12 DIV/REM profitability grid, reduction repeat, or s31111 extraction reachability result to change its hypothesis. It cited only the shorttrip hardware observation.",
+    "next_requirement": "A follow-up must explicitly address why the new DIV/REM and reduction evidence does or does not support a distinct mechanism. It must not restate the <=16 branch. If evidence does not support a new cost change, name a concrete discriminator and smallest test rather than repeating the completed candidate."
+  },
+  "hardware_dispatch": "none",
+  "compiler_patch": "none"
+}
