@@ -1,0 +1,594 @@
+{
+  "schema_version": 1,
+  "registry_id": "saturn-cost-model-research-v13",
+  "entries": [
+    {
+      "id": "direct-strided-global-request-x2",
+      "mechanism_key": "memory.direct_strided.global_request_cost",
+      "status": "exploratory-mixed-boundary-evidence",
+      "summary": "Global request cost 1-to-2 changes profitability and codegen on selected kernels, but trip-count results are mixed; a global setting is not established.",
+      "aliases": [
+        "global direct strided request cost two",
+        "direct strided request coefficient two"
+      ],
+      "parameters": [
+        {
+          "name": "direct_strided_request_cost",
+          "baseline": 1,
+          "candidate": 2
+        }
+      ],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-generalization-v1-two-boot-chia-summary-20261205.json",
+          "sha256": "77af5d65cec18c2d95cd95bae4fe99225ad93adc35a489cda07d2c4baebb67b4"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-results-20261203.json",
+          "sha256": "6ecc1262d56c63bb9c58a896d5c35132e1429d2c2f1523ab499b63512aac44f7"
+        }
+      ]
+    },
+    {
+      "id": "direct-strided-conditional-shorttrip-request-x2",
+      "mechanism_key": "memory.direct_strided.short_trip_request_override",
+      "status": "local-structural-candidate-not-target-validated",
+      "summary": "A compile-time-known trip predicate selects request cost 2 at N<=16 while preserving parent request cost 1 elsewhere; target benefit is unmeasured.",
+      "aliases": [
+        "short trip direct strided request surcharge",
+        "conditional direct strided request override"
+      ],
+      "parameters": [
+        {
+          "name": "short_trip_direct_strided_request_cost",
+          "baseline": 0,
+          "candidate": 2
+        }
+      ],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-integrated-local-validation-20261205.json",
+          "sha256": "236242180a0cae3e6fdf9cbc387517d382dce16934d350361c61ce662b3823d7"
+        },
+        {
+          "path": "examples/rocket_cost_model/candidates/saturn-direct-strided-shorttrip-request-v1/structural-model.json",
+          "sha256": "aebd1674c6a6fc4fb9d653e38d1be9ccf1ec00ee6d681619acce3d259e787da8"
+        }
+      ]
+    },
+    {
+      "id": "direct-strided-store-request-zero",
+      "mechanism_key": "memory.direct_strided.store_request_cost",
+      "status": "exploratory-target-feedback-not-global",
+      "summary": "Store-request zero improved one s2102 N256 case, but scalar-IV follow-up regressed N23/N24; do not globalize the coefficient.",
+      "aliases": [
+        "direct strided store request zero",
+        "s2102 store request coefficient zero"
+      ],
+      "parameters": [
+        {
+          "name": "direct_strided_store_request_cost",
+          "baseline": 1,
+          "candidate": 0
+        }
+      ],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+          "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-20261206.json",
+          "sha256": "6d98219331a23fd7a94bc7f75cc356a2a60029bed63813fe01a27ee3e01583e4"
+        }
+      ]
+    },
+    {
+      "id": "direct-strided-entry-cost-boundary",
+      "mechanism_key": "memory.direct_strided.entry_cost",
+      "status": "local-sensitivity-and-limited-target-results",
+      "summary": "Entry-cost values alter profitability boundaries, but N24/N48 and longer-loop behavior rule out treating one global threshold as established.",
+      "aliases": [
+        "direct strided entry cost",
+        "strided prologue entry charge"
+      ],
+      "parameters": [
+        {
+          "name": "direct_strided_entry_cost",
+          "baseline": 0,
+          "candidate": 12
+        }
+      ],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry12-local-correctness-20261206.json",
+          "sha256": "9afc02ac33c08e7122e82bf16d98421bf41a00de0f66194c30deae549ee60176"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-generalization-local-20261205.json",
+          "sha256": "e8f8b626bfb6f61c0ed0cccb0aa736f2a810e872956c548acc17feb0c99868cb"
+        }
+      ]
+    },
+    {
+      "id": "scalar-iv-profitability-surcharge",
+      "mechanism_key": "loop_control.scalar_iv_cost",
+      "status": "negative-n23-n24-regression",
+      "summary": "A scalar-IV surcharge attempted to correct scalar/vector loop-cost asymmetry but incorrectly encouraged vectorization in short s2102 cases.",
+      "aliases": [
+        "scalar induction variable surcharge",
+        "scalar iv cost surcharge"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-20261206.json",
+          "sha256": "6d98219331a23fd7a94bc7f75cc356a2a60029bed63813fe01a27ee3e01583e4"
+        }
+      ]
+    },
+    {
+      "id": "integer-divrem-element-cost-n12",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "two-boot-n12-plus-local-trip-codegen-not-general",
+      "summary": "Element-cost 0-to-4 has exploratory N12 target feedback; the new N64-N4096 local screen shows the coefficient continues to scalarize both widths even at long trips, while cost=3 splits u32/u64. No long-trip hardware timing or global coefficient is established.",
+      "aliases": [
+        "integer divrem element cost four",
+        "vector divide per element surcharge"
+      ],
+      "parameters": [
+        {
+          "name": "int_div_element_cost",
+          "baseline": 0,
+          "candidate": 4
+        }
+      ],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-two-boot-20261206.json",
+          "sha256": "045703dd3795b54d9373509b3d270fd2509663f527143f7660a94b47e92379a9"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-normalized-gap-source-followup-20261206.json",
+          "sha256": "84a16d6c9d4f81386f9e8e27ae29933cad36e16b2700c3e273328b08d753465e"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/measurement-and-divide-source-audit-20261207.md",
+          "sha256": "92dcf9409f0adda9ee38ebbdc00f2901a30a6043fa4ec72d085a9254b7ff4359"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-tripcount-cost-sensitivity-local-20261207.json",
+          "sha256": "506728617ea9b86861d54c86b724030fec80eab1f13dc0cd7032e1d7a8fee7e7"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-tripcount-cost-sensitivity-local-20261207.md",
+          "sha256": "9cc6329003ca6f5000b0c7b294fd3537ce45a0df611b6adb6f12116bd9259d8a"
+        }
+      ]
+    },
+    {
+      "id": "segmented-nf2-group-cost",
+      "mechanism_key": "memory.segmented.nf2_store_group_cost",
+      "status": "negative-no-assembly-change",
+      "summary": "NF2 segmented-store group-cost sensitivity changed trace arithmetic but not standalone s127 code generation.",
+      "aliases": [
+        "nf2 segmented store group surcharge",
+        "segment permute group cost"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-v2-20261206.json",
+          "sha256": "e6c13c5bc40027c4801cff9ce83d9cfef521f7e033da6e92e75a6f49f9bbb6f5"
+        }
+      ]
+    },
+    {
+      "id": "reduction-scalar-extract-transfer",
+      "mechanism_key": "reduction.scalar_extraction_transfer_cost",
+      "status": "negative-codegen-insensitive-adjustment",
+      "summary": "Changing the scalar extraction transfer estimate did not alter final assembly in the tested reduction candidates; the active decision consumer needs identification.",
+      "aliases": [
+        "reduction scalar extraction transfer cost",
+        "vec to scalar reduction surcharge"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+          "sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/followup-proposal-review.json",
+          "sha256": "1ae30c8821731210946ed86490d2d933b35b1eae325c47bf9d9894d5bece505d"
+        }
+      ]
+    },
+    {
+      "id": "main-loop-combined-vector-epilogue-profitability",
+      "mechanism_key": "vectorizer.main_and_epilogue_combined_profitability",
+      "status": "source-grounded-revise-before-implementation",
+      "summary": "GCC checks main-loop profitability before optional vector-epilogue selection; a combined strategy gap is plausible but not yet shown to change a real candidate.",
+      "aliases": [
+        "combined main vector epilogue profitability",
+        "main loop epilogue scalar tail combined cost"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/round25-combined-epilogue-source-followup-20261207.md",
+          "sha256": "018e1bd96debe7d6f2870aa518f37824c2172cd0c35febe46a000a89d0c37a7d"
+        }
+      ]
+    },
+    {
+      "id": "chia-round26-shorttrip-entry-charge",
+      "mechanism_key": "memory.direct_strided.short_trip_entry_charge",
+      "status": "revise-before-implementation-cutoff-not-hardware-derived",
+      "summary": "CHIA proposed applying entry cost 16 only at compile-time-known N<=16. The local sensitivity makes a codegen hypothesis plausible, but setup is a fixed per-stream cost and no evidence shows it vanishes for N>16; no implementation or hardware result exists.",
+      "aliases": [
+        "short trip direct strided entry charge",
+        "direct strided entry cost cutoff sixteen",
+        "known trip count entry surcharge"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-registry-followup-round26/proposal.json",
+          "sha256": "95a170c045b8f2c7af0d2146129024d9e9c1a6fc2495d9cd5cc5b85dac3ee581"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-registry-followup-round26/review.json",
+          "sha256": "3cff0c7ffa6ea34f1626ae83c1b21d932b81f7e9b60c57e055743de2ee70db63"
+        }
+      ]
+    },
+    {
+      "id": "balanced-loop-control-n17-local-codegen",
+      "mechanism_key": "loop_control.balanced_scalar_vector_control",
+      "status": "local-codegen-boundary-reproduced-target-unvalidated",
+      "summary": "The existing three-term scalar-IV/scalar-backedge/vector-backedge treatment changes standalone s2102 from scalar to VLA strided-store code at N17; parent remains scalar through N48. This is compiler sensitivity, not hardware profitability evidence.",
+      "aliases": [
+        "balanced scalar vector loop control",
+        "scalar and vector loop backedge accounting"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-balanced-loop-control-tripcount-screen-20261207.json",
+          "sha256": "55ddcdf197b8f28a0c3dcec582ee9ed97a7776e95fce2c447452da1f92065227"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-cost-round28/proposal.json",
+          "sha256": "33bfdb6c5ba1baec1caca8dadae95ba23a034b08dad2f22dac6b01f97eaf0aaa"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-cost-round28/review.json",
+          "sha256": "b74c7aa3d8f0edd77d8524e05f245b0274eb021104a22907e2c4a6e767dac864"
+        }
+      ]
+    },
+    {
+      "id": "reduction-n8-extract-threshold-equality",
+      "mechanism_key": "reduction.scalar_extraction_transfer_cost",
+      "status": "negative-n8-candidate-still-vector-at-equal-threshold",
+      "summary": "The existing normal-flags N8 +4 extraction candidate has a reported minimum profitable iteration count of 8 and N=8; GCC accepts equality and emits the same RVV reduction ELF. Do not repeat the same trace or coefficient sensitivity.",
+      "aliases": [
+        "n8 extraction cost equality threshold",
+        "reduction extraction +4 n8"
+      ],
+      "parameters": [
+        {
+          "name": "reduction_extract_extra_cost",
+          "baseline": 0,
+          "candidate": 4
+        }
+      ],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/reduction-n8-threshold-disposition-20261207.json",
+          "sha256": "7d00a0f8e7605bf74c83d33a9ff10921ebe3d5cf958e9ed30c508a9617955cee"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+          "sha256": "3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-fp-reduction-round30/proposal.json",
+          "sha256": "b74fa2e0752c1e51f6c7f4ea8f12ab70401e2c95ee33369f40b29cdb57f7bf1a"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-fp-reduction-round30/review.json",
+          "sha256": "d6b9cf500a5652d4c7c17e9d5c3495250d1f77bd4d5f5de09465a7994dabf798"
+        }
+      ]
+    },
+    {
+      "id": "expected-width-estimate-spill-heuristic-coupling",
+      "mechanism_key": "vectorizer.expected_width_likely_estimate",
+      "status": "source-grounded-coupling-risk-not-codegen-validated",
+      "summary": "The Saturn POLY_VALUE_LIKELY width estimate reaches both vectorizer profitability/lane consumers and the dynamic-LMUL spill heuristic; whether that double represents the VLEN256 target correctly is unresolved.",
+      "aliases": [
+        "likely width estimate spill heuristic",
+        "expected width lmul spill pressure"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/expected-width-consumer-map-20261207.json",
+          "sha256": "6ae142233c797ac3e74bc2dcb393d7d071933f991375a7552b32aa614aeae9ac"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json",
+          "sha256": "2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8"
+        }
+      ]
+    },
+    {
+      "id": "divrem-scalar-earlyout-vs-vector-fixed-iteration",
+      "mechanism_key": "integer.divrem.scalar_vector_earlyout_asymmetry",
+      "status": "source-backed-two-boot-exploratory-not-coefficient-certified",
+      "summary": "Pinned config gives scalar Rocket divEarlyOut=true while Saturn vector DIV/REM uses a 64-bit iterative MulDiv with divEarlyOut=false and one element at a time. N12 target data varies quotient classes as well as operand width; scalar/vector timing differences are repeatable but remain exploratory.",
+      "aliases": [
+        "scalar divider early out versus vector divider",
+        "vector div no early out",
+        "operand quotient class divrem"
+      ],
+      "parameters": [
+        {
+          "name": "riscv-saturn-int-div-element-cost",
+          "baseline": 0,
+          "candidate": 4
+        }
+      ],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json",
+          "sha256": "f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-architecture-20261207.md",
+          "sha256": "1d55d2c67c78530442784ba78ad253d6f77c16eaeaba5c2fcec6a6924e8ade02"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-two-boot-20261206.json",
+          "sha256": "045703dd3795b54d9373509b3d270fd2509663f527143f7660a94b47e92379a9"
+        },
+        {
+          "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/integer-divrem-element4-n12-v1.json",
+          "sha256": "ac6fb61b03cef4d43adcfde159d5ee536095cc06b0bd444f997117df031389fa"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json",
+          "sha256": "14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb"
+        }
+      ]
+    },
+    {
+      "id": "expected-width-dynamic-lmul-high-live-spill-stress",
+      "mechanism_key": "vectorizer.expected_width_likely_estimate",
+      "status": "dynamic-lmul-spills-observed-cause-unisolated-fixed-m1-unreachable",
+      "summary": "Under project flags max LMUL is m1, so the unexpected-spill heuristic is not called. A synthetic high-live loop under explicit dynamic max LMUL selects e32,m8 and spills 30 vector groups to stack. The likely-width hook has not been shown to cause that selection or those spills.",
+      "aliases": [
+        "dynamic lmul high live vector spills",
+        "likely width dynamic lm ul spill counterfactual"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/expected-width-lmul-local-probe-20261207.json",
+          "sha256": "e5a75f4e7701108e8b801d6ed3c8659c9d0159031351957c2bfc425e1987c8eb"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-width-lmul-round31/proposal.json",
+          "sha256": "fd5e7096bedcc6e57538a3dda2a1e317e28e4dddd67a04469eb13996119d0556"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-width-lmul-round31/review.json",
+          "sha256": "7191af5cba7f9cb17c2da9d291dc185582fca877974986d187e49d550f8b459f"
+        }
+      ]
+    },
+    {
+      "id": "divrem-n12-per-kernel-scaling-retest-round32",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "measurement-retest-proposed-not-run; no-coefficient-promotion",
+      "summary": "CHIA round32 revisits the existing N12 element-cost 0-to-4 candidate and asks for per-kernel scaling plus balanced role order. Review retains this as a measurement-only follow-up; it is not a new model revision. N12 operands confound width with quotient class, and the earlier scaling gate did not execute each kernel.",
+      "aliases": [
+        "divrem round32 per kernel scaling retest",
+        "n12 quotient class scaling retest"
+      ],
+      "parameters": [
+        {
+          "name": "riscv-saturn-int-div-element-cost",
+          "baseline": 0,
+          "candidate": 4
+        }
+      ],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-architecture-round32/proposal.json",
+          "sha256": "1d3c6cdb2b6965a1f89be780ef07367b1541954e559525875fb6f4e22ed9cf78"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-architecture-round32/review.json",
+          "sha256": "2b58f0f91c5f93591467114fc7a5793d5d0d78ef38d176fd539bdfc5e23ce23f"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json",
+          "sha256": "f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223"
+        }
+      ]
+    },
+    {
+      "id": "divrem-gcc-consumer-round33-retest",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "duplicate-retest-proposal-reviewed-no-model-change",
+      "summary": "Round33 cites the exact reachable vector DIV/REM consumer and divider asymmetry but again proposes element-cost 0-to-4 plus measurement controls; retained as a retest plan only, not a new model revision.",
+      "aliases": [
+        "round33 divrem element-cost retest",
+        "gcc divrem cost-consumer repeat"
+      ],
+      "parameters": [
+        {
+          "name": "riscv-saturn-int-div-element-cost",
+          "baseline": 0,
+          "candidate": 4
+        }
+      ],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-cost-consumer-round33/proposal.json",
+          "sha256": "ee6d5eaec918e3f9d3ad1176c1c015e8ec60bbacdcc83ace976fd14413472604"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-cost-consumer-round33/review.json",
+          "sha256": "e37006f728cdd871ded2beaceb9c8cbafa77766e4ec38264e9a256d0a203b541"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json",
+          "sha256": "14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb"
+        }
+      ]
+    },
+    {
+      "id": "divrem-quotient-class-local-codegen-screen",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "local-qemu-correct-codegen-generalization-no-target-data",
+      "summary": "A fixed-width runtime quotient-class probe shows that element-cost 0-to-4 changes all four u32/u64 DIV/REM loops from vector to scalar at N=12 and N=128. The same runtime-independent kernel body is used for all quotient classes; QEMU full-array oracles pass. No target timing was collected.",
+      "aliases": [
+        "divrem quotient class local codegen screen",
+        "element4 n128 local qemu generalization"
+      ],
+      "parameters": [
+        {
+          "name": "riscv-saturn-int-div-element-cost",
+          "baseline": 0,
+          "candidate": 4
+        }
+      ],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-quotient-class-local-screen-20261206.json",
+          "sha256": "ea59085c72978e2f6dfc73b1f0f4393cfe66ae189037a84da64dd333f0bdcb00"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json",
+          "sha256": "14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb"
+        }
+      ]
+    },
+    {
+      "id": "divrem-rtl-earlyout-asymmetry-audit",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "source-grounded-hypothesis-hardware-identity-and-model-pending",
+      "summary": "Pinned source configures scalar Rocket DIV with operand-sensitive early-out, while Saturn vector DIV/REM uses one elementwise iterative 64-bit MulDiv with default early-out disabled. This predicts distribution-sensitive relative costs but does not justify a global coefficient or certify the accepted bitstream.",
+      "aliases": [
+        "scalar vector divider early-out asymmetry",
+        "Saturn vector divide fixed 64-bit iteration",
+        "Rocket scalar divide operand-sensitive early-out"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-rtl-architecture-audit-20261206.md",
+          "sha256": "6df6b78d2e0dc2576ee7b725cee00cadd93ff1542dfcf3a3c5e5e6106263f9a9"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-two-boot-20261206.json",
+          "sha256": "045703dd3795b54d9373509b3d270fd2509663f527143f7660a94b47e92379a9"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-quotient-class-local-screen-20261206.json",
+          "sha256": "ea59085c72978e2f6dfc73b1f0f4393cfe66ae189037a84da64dd333f0bdcb00"
+        }
+      ]
+    },
+    {
+      "id": "divrem-cost-likely-lanes-vs-emitted-vl-crosswalk",
+      "mechanism_key": "arithmetic.integer_divrem.active_elements_vs_estimated_lanes",
+      "status": "local-evidence-identifies-accounting-question-not-yet-a-model-defect",
+      "summary": "At N12 u32 DIV, GCC cost hook records eight likely elements while the selected VLS assembly uses VL4 and reports VF4; element cost 4 adds 32 abstract units. This makes active VL versus likely lane estimate an explicit crosswalk question, not proof of overcharging.",
+      "aliases": [
+        "DIV estimated lanes versus emitted active VL",
+        "likely vector lanes versus runtime VL for iterative division",
+        "active elements versus estimated elements cost accounting"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-estimated-lanes-versus-emitted-vl-20261206.md",
+          "sha256": "f05c963be861f3e17512a6912667647960c356d94af2f65b540602695a72e4f3"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+          "sha256": "3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/expected-width-consumer-map-20261207.json",
+          "sha256": "6ae142233c797ac3e74bc2dcb393d7d071933f991375a7552b32aa614aeae9ac"
+        }
+      ]
+    },
+    {
+      "id": "fp-pipelined-vs-iterative-cost-class-crosswalk",
+      "mechanism_key": "arithmetic.fp_pipelined_vs_iterative_cost_class",
+      "status": "source-grounded-structural-gap; timing-exploratory-and-incomplete",
+      "summary": "Reviewed Saturn source puts add/multiply/FMA on the shared pipelined tandem FMA datapath but FP divide/sqrt on a distinct elementwise iterative FU; reached GCC fp_stmt records classify by FP result type rather than opcode/resource. Existing vector multiply timing is one-boot exploratory; add/FMA target correctness failed. No coefficient or patch is justified yet.",
+      "aliases": [
+        "FP pipelined versus iterative resource costing",
+        "FP divider versus ordinary arithmetic cost class",
+        "opcode-aware FP vector statement costing"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/fp-resource-cost-crosswalk-20261207.md",
+          "sha256": "301bf4c4e9b3d05ed6d974bd698abd3ee238f7fbc8848f9d54d7abfe85dcdeed"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/parameters/fp_stmt.md",
+          "sha256": "70730799c8adb18b5919ce71e09c625aa097aa0b809f1b49ce1fd7dc07fbaf46"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/fp-v6/fp-multiply-subset-for-chia-20261207.json",
+          "sha256": "9bf3a06d3c5110e95f47f7a7b1fea5407ec43fa32e28893bfdd11ab50a20c041"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-rtl-architecture-audit-20261206.md",
+          "sha256": "6df6b78d2e0dc2576ee7b725cee00cadd93ff1542dfcf3a3c5e5e6106263f9a9"
+        }
+      ]
+    },
+    {
+      "id": "fp-cost-precombine-operation-pricing-vs-final-fusion",
+      "mechanism_key": "arithmetic.fp_cost.precombine_vs_fused_instruction",
+      "status": "compiler-local-sensitivity-confirmed; profitability-and-hardware-effect-unproven",
+      "summary": "In a matched ordinary-C probe, GCC records separate vector_stmt cost 1 for FP multiply and add in one multiply-add expression under both -ffp-contract settings. Final code emits one vfmadd.vv with contraction fast and vfmul.vv plus vfadd.vv with contraction off; vectorizer info is byte-identical. This identifies a potential pre-combine cost versus final-code mismatch, not a proven profitability bug or performance gain.",
+      "aliases": [
+        "FP multiply-add contraction costing",
+        "pre-combine vector FMA cost records",
+        "vector fused multiply add cost accounting"
+      ],
+      "parameters": [],
+      "evidence": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/fp-opcode-cost-reach-local-20261206.json",
+          "sha256": "9047d46aaf75edc15184818d7291a34052936043ef861bc415be5e6e73ee3500"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/fp-resource-cost-crosswalk-20261207.md",
+          "sha256": "301bf4c4e9b3d05ed6d974bd698abd3ee238f7fbc8848f9d54d7abfe85dcdeed"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/parameters/fp_stmt.md",
+          "sha256": "70730799c8adb18b5919ce71e09c625aa097aa0b809f1b49ce1fd7dc07fbaf46"
+        },
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/fp-v6/fp-multiply-subset-for-chia-20261207.json",
+          "sha256": "9bf3a06d3c5110e95f47f7a7b1fea5407ec43fa32e28893bfdd11ab50a20c041"
+        }
+      ]
+    }
+  ]
+}

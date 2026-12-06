@@ -1,3 +1,36 @@
+# Checkpoint: FP opcode-cost sensitivity screen (2026-12-06 23:42 UTC)
+
+- After the prior `ef067e226` checkpoint, ran compiler-local diagnostics with the
+  existing `g1b306039a-saturn-divrem-clean` GCC build; no GCC rebuild or
+  hardware task. The source is a small ordinary-C float32 probe with separate
+  add, multiply, multiply-add, divide, and reduction loops. Both contraction
+  variants vectorize all five loops.
+- Under `-ffp-contract=fast`, final `fp_fma` assembly has one `vfmadd.vv`;
+  with `-ffp-contract=off` it has `vfmul.vv` plus `vfadd.vv`. The vectorizer
+  info is byte-identical. In both dumps, each multiply and add expression in
+  `fp_fma` is recorded as a separate `vector_stmt` of cost1 in each of six
+  candidate-mode trials. `fp_div` is also one FP `vector_stmt` cost1 but maps
+  in the reviewed Saturn source to an elementwise iterative unit. This is a
+  concrete pre-combine cost/final-opcode question and resource-class gap; it
+  does not prove a bad profitability choice or performance effect. Scalar
+  contraction can also change the comparator, so any next test must match it.
+- Machine-readable detail: `hardware_review/characterization/
+  fp-opcode-cost-reach-local-20261206.json`; private compiler source/dump/
+  assembly artifacts are under `/scratch/trazzaque/Corey/
+  fp-cost-reach-local-20261206/`. Registry v13 adds this as an unproven
+  mechanism, preserving v12 unchanged. No QEMU correctness or target timing
+  was run; do not submit these kernels for hardware until an independent
+  correctness oracle and a decision-sensitive comparison are prepared.
+- The change is committed and pushed at `ef067e226`; current uncommitted
+  work is only this new local compiler screen, its registry snapshot, and the
+  coordination checkpoint. Next: check if the FMA precombine cost is decision
+  sensitive under exact scalar/vector contraction semantics, and inspect the
+  same target cost records on short/long trip counts. In parallel, use the
+  existing width map to identify a saved non-DIV case where likely-width
+  changes the actual profitability threshold; do not infer active VL from the
+  likely-lane estimate. Keep hardware idle absent a validated, nonduplicate
+  candidate and fresh preflight.
+
 # Checkpoint: FP resource-class and vector-width accounting crosswalk (2026-12-06 23:27 UTC)
 
 - Continued from pushed checkpoint `fcd305de2`; no worker task, image, stage,
