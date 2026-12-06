@@ -205,6 +205,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # store-request0 exited with SIGSEGV (139); job/collection status is 1.
     # Retain only this exact descriptor/README for source audit, never retry.
     "saturn-generic-c-725d620c5b5da38728d69e0f",
+    # Completed short-trip direct-strided request pilot on worker2 sample001.
+    # Correctness passed, but timing is exploratory (no counter-scale gate);
+    # retain only this descriptor/README for source status, never reuse it.
+    "saturn-generic-c-192445009803306214fd17c0",
     # N=24 direct-strided request-cost sample000 completed correctness and
     # shutdown, but the parent counter-scale gate failed and admitted no
     # parent timing rows. Retain this exact descriptor/README for source audit

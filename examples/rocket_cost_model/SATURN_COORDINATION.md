@@ -1,4 +1,45 @@
-## Current checkpoint: N=12 DIV/REM codegen boundary and reduction harness QEMU check (2026-12-06 06:50 UTC)
+## Current checkpoint: short-trip source-status repair and TSVC screen audit (2026-12-06)
+
+- The worker2 source-status mismatch was narrowed to one completed short-trip
+  stage, `saturn-generic-c-192445009803306214fd17c0`. Its exact descriptor hash
+  is `38b36a78193ee42d8b0196dbca05f2883efe7ff24eda310567924e9eba9f32d1`; the
+  committed pilot record binds the 5-role bundle, all 45 rows per role, full
+  array correctness, clean shutdown and idle postflight. The pilot is consumed
+  and must not be rerun. A bounded remote status check found only its descriptor
+  and README among the currently unretained generic-C paths. Replaying those
+  exact status paths through the current strict validator rejects them without
+  the ID and passes with the exact ID. The failure occurred in local
+  source-status validation before SSH reached either worker; it was not a
+  worker or accepted-platform mismatch. Added this exact consumed ID to the
+  source-status-only list and the existing bounded retention test. This permits
+  only its JSON/README paths and does not authorize stage reuse or dispatch.
+- Current worker availability is not established by the old preflight receipts.
+  No new image or task was created. Before future hardware use, refresh the
+  isolated manager verifier from canonical, run fresh per-worker preflight with
+  the exact stage allowlist, and independently confirm each lease is idle.
+- A source-level audit of the full portable-TSVC scalar-control screen found
+  the candidate adjustment is recorded at eight functions, but only `s2102`
+  changes function code; `s111`, `s1111`, `s128`, `s171`, `s1232`, `s257`, and
+  `s2101` are object-level negative controls. The earlier summary's different
+  s116 hashes were not caused by the scalar-control treatment: direct
+  disassembly of its matched parent/treatment objects shows identical s116
+  instruction bytes, with differences only in annotation/relocation context.
+  Treat the cost trace as candidate reach, not eight realized changes.
+- The existing short-trip target pilot remains exploratory: five roles, nine
+  kernels, correctness and clean shutdown passed, but there was no
+  counter-scale gate, independent boot, or balanced role order; no performance
+  claim is admitted. Its complete receipt and limitation record are in
+  [`shorttrip-request-v1-worker2-sample001-20261206.json`](hardware_review/characterization/shorttrip-request-v1-worker2-sample001-20261206.json).
+- The generic-C lane regression suite passes **113 tests** after the exact
+  descriptor-retention addition. This is local adapter/source-status evidence,
+  not fresh manager preflight. No hardware state changed.
+- Continue local work while worker status is refreshed: design a per-kernel
+  warm-up and 1x/2x/4x completion gate for target timing; do not reuse any
+  consumed short-trip, s2102, or N=24 stage. Broaden TSVC codegen screens
+  across arithmetic, reduction and width/LMUL mechanisms, and keep exploratory
+  results separate from certified performance evidence.
+
+## Previous checkpoint: N=12 DIV/REM codegen boundary and reduction harness QEMU check (2026-12-06 06:50 UTC)
 
 - Rechecked the prior reduction-extraction correction. Round ten is recorded as
   a **direct Codex CLI response**, not a run of `saturn_structural_proposer.py`.

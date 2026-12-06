@@ -368,6 +368,7 @@ class GenericCLaneTests(unittest.TestCase):
         reduction_completed = "saturn-generic-c-fa4f492a78432a418de70fbb"
         direct_strided_worker1 = "saturn-generic-c-cbc7f977ff2ccc75dbc92a13"
         direct_strided_worker2 = "saturn-generic-c-85dae049f225a52b9dcecee5"
+        shorttrip_completed = "saturn-generic-c-192445009803306214fd17c0"
         portable_s111_panic = "saturn-generic-c-50f57e52e6c356ef50169011"
         portable_s000_panic = "saturn-generic-c-328bd805f400015874d70df9"
         portable_s000_superseded = "saturn-generic-c-fb999621d8aa9d2274091116"
@@ -389,6 +390,7 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(reduction_completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(direct_strided_worker1, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(direct_strided_worker2, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(shorttrip_completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(portable_s111_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(portable_s000_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(portable_s000_superseded, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -433,6 +435,7 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-ff55ae150604d05b44131a90",  # completed s114 tail v2
             "saturn-generic-c-aa53f0081401062ec37b07bd",  # direct-entry boot panic
             "saturn-generic-c-22b649a939e797a150548900",  # s114 oracle failure
+            "saturn-generic-c-192445009803306214fd17c0",  # completed short-trip request pilot
             "saturn-generic-c-cc26638b9c5e3cadf01ed4ad",  # s114 explicit correctness diagnostic
             "saturn-generic-c-10af739a1d5cf74fe2bdc868",  # DIV/REM v2 worker2 sample002
             "saturn-generic-c-938d98e82ad7b6d4016a3ffd",  # superseded s114 direct-strided stage
