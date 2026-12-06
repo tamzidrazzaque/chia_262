@@ -1,0 +1,75 @@
+{
+  "schema": "saturn-generic-c-boot-outcome-v1",
+  "status": "two-preworkload-kernel-panics-no-performance-data",
+  "workload_id": "integer-divrem-element3-n12-v1",
+  "manifest_sha256": "bee17558d8321d9901596a7275401e3e333b86c674b247e64fcaff82aad7992c",
+  "bundle_sha256": "4677a0bac96ece6be9d42ae3a393737e3428d08002b17a45a06d95a11a07a38d",
+  "binary_sha256": {
+    "parent": "0c25d0ad4b0048f4bd533b3231236eba235fb642a6b6e2bc87626b00d96e331f",
+    "element3": "7950de280c7582e28dd646be028ee06a80537f1af5adbe80ce106ebdcfbe404d"
+  },
+  "hardware": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "vlen_bits": 256,
+    "dlen_bits": 128
+  },
+  "samples": [
+    {
+      "sample": 1,
+      "worker": "worker1",
+      "role_order": "parent-first",
+      "image_id": "e9e912623834046ec4f0f6d2942439c64082a00c8bf01c4c93dcd5c0a6bcae7f",
+      "plan_sha256": "55f4ee7464b8372c9ada98b5e14d7795ea6342e482eeb2015cf61b54e72e8816",
+      "rootfs_sha256": "aad9700ce995b1420226bdfd351b87488e9f515e2d444dcd6e2f60d0b68580cd",
+      "completion_sha256": "ac96db20d9fd33c7a63350234f549c0ef008052d280f224a43d6713cd342ec83",
+      "failure_receipt_sha256": "c476c6486110ab4f1db1ee0875d3887ed06cc7c8e8affea4d27a7e1ea27eea17",
+      "uart_sha256": "1c9eeedbdbf746f615acab614351f99532c54a29aa6d5cc117622446f92a20e4",
+      "outcome": "Linux illegal-instruction panic during S10mdev before S99run"
+    },
+    {
+      "sample": 2,
+      "worker": "worker2",
+      "role_order": "candidate-first",
+      "image_id": "332087bc2647b9585a30125f80853cf0aaf755e149232b08daa43b132497a80b",
+      "plan_sha256": "4f0755f58089d47e557512a6fa8f17bddd0cd0bd6855117fb58543168f9892cb",
+      "rootfs_sha256": "e22e53a6eddd571ed243f706629772f2ee940128531eb819138a0261b12ffbd2",
+      "completion_sha256": "c9a8dcfc6abbc70cddd570e22d3aa09232e2f69a23acd88295875d186112e8f6",
+      "failure_receipt_sha256": "9c093ed6051264e7970f8422e9aa3b0c68e9ad4503d8a35dd1388be4678d5a80",
+      "uart_sha256": "8ba87618468f6efc6ce0aeb1e0b18fa119b21fb37e59bce2091d8a7ad8610f88",
+      "outcome": "Linux illegal-instruction panic during S10mdev before S99run"
+    }
+  ],
+  "common_panic_signature": {
+    "guest_uptime_seconds": 1.033294,
+    "process": "mdev",
+    "init_stage": "S10mdev",
+    "epc": "0xffffffff80060004",
+    "symbol": "do_raw_spin_unlock+0x88/0x11e",
+    "cause": "2 (illegal instruction)",
+    "stval_or_badaddr": "0x00000000000f0007",
+    "sstatus": "0x0000000200000120",
+    "saved_a4": "0x0000000000000000",
+    "guest_dispatch_marker_seen": false,
+    "full_uart_equal_after_normalizing_only_outer_script_start_banner": true
+  },
+  "rootfs_comparison": {
+    "common_file_hashes_equal": true,
+    "files": {
+      "/etc/inittab": "ad46146b6dd32b47213e5327f1bb2f962ef838a4b707ef7445fa2dbc9019b44f",
+      "/etc/init.d/rcS": "1b8fd9159bda96d3355fa9a3aa4dbc160725184c88ee78bbfed30a15ebb9e466",
+      "/etc/init.d/S10mdev": "f9253a25567b80579c278a65c8cb447e326bf53d285ba47daaa55297194df599",
+      "/etc/init.d/S99run": "4ebce06409a204b18a77aea22a91a5f8c1ab3e9273275f1ce352a36197f4c098",
+      "/bin/busybox": "ebd61bbbbaf8b4b0db25c6714d775bccf8538a403bd82291921e69689ba8ea52",
+      "/firemarshal.sh": "c13bfb1d98b6aa3fed4e333a5954454e84887633fe87dde1c21608cb9e4e32eb"
+    },
+    "expected_sample_differences": [
+      "run.sh role order",
+      "stage identity"
+    ]
+  },
+  "interpretation": "The matched startup artifacts and byte-identical panic output across distinct workers/images make a benchmark-payload or worker-specific explanation unlikely for these two attempts. This is a repeated common early-boot failure, not an identified RTL cause. No benchmark process launched, no correctness result was collected, and no target-cycle sample exists.",
+  "measurement_valid": false,
+  "raw_evidence": "Private UART and task receipts are preserved in the manager's private Saturn lane, separately bound by the per-sample hashes above."
+}

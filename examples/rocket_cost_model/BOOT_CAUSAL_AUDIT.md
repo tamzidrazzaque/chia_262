@@ -148,3 +148,32 @@ identities, hashes and caveats are in
 [`SATURN_GUEST_PANIC_INVESTIGATION.md`](SATURN_GUEST_PANIC_INVESTIGATION.md)
 and the sanitized
 [`vls-v2-boot-panic-20261202.json`](characterization/vls-v2-boot-panic-20261202.json).
+
+## Cross-worker repeat with the same DIV/REM N=12 bundle (2026-12-06)
+
+The parent/element3 N=12 pilot was staged separately on both workers with
+opposite role order. Both guests reproduced the same fatal instruction
+exception in `S10mdev` at guest uptime 1.033294 s, before the `S99run`
+dispatch marker. The saved register state and trap fields match: EPC
+`0xffffffff80060004` (`do_raw_spin_unlock+0x88/0x11e`), cause 2,
+`stval/badaddr=0x00000000000f0007`, `sstatus=0x0000000200000120`, and
+`a4=0`. The two 16,646-byte UART captures are identical after normalizing the
+outer FireSim script-start line. The accepted bootbinary, AGFI, and driver
+hashes match across both runs.
+
+The ext4 rootfs hashes differ because each is a distinct staged image, but
+read-only `debugfs` extraction found identical bytes for `/etc/inittab`,
+`rcS`, `S10mdev`, `S99run`, BusyBox, and `/firemarshal.sh`. The expected
+sample-specific `run.sh` role order and stage identity differ; neither ran.
+Both workers passed fresh read-only postflight and are idle. The guarded
+fatal-evidence helper archived the worker-2 UART and terminated only its
+matched driver after confirming the exact job and accepted driver hash.
+
+This materially weakens worker-specific, ELF-payload, and init-script-content
+explanations for these two attempts. It supports a common early-boot trigger
+under the accepted image/driver configuration, but does not explain why older
+guests sometimes booted successfully or identify an RTL, CPU, Linux, FireSim,
+or storage cause. No workload started, so these are failures, not DIV/REM
+correctness or performance results. Exact sanitized identities and hashes are
+in [`divrem-element3-n12-boot-outcome-20261206.json`](hardware_review/characterization/divrem-element3-n12-boot-outcome-20261206.json);
+raw UART and manager receipts remain private.

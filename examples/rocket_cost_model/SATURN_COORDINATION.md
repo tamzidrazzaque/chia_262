@@ -6931,3 +6931,32 @@ guard or substitute artifacts.
   role-order sample, while separately progressing the shared scalar/vector
   memory-demand proposal and TSVC candidate coverage. Refresh worker admission
   before any new task; the run has already passed idle postflight.
+
+### Checkpoint: N=12 DIV/REM pilot blocked by identical early-boot panic (2026-12-06)
+
+- Completed the pre-authorized, order-balanced N=12 DIV/REM element-cost pilot:
+  worker 1 ran parent-first (sample 001), worker 2 candidate-first (sample
+  002). Both images used the accepted AGFI, driver, and bootbinary; the two
+  frozen ELF hashes and workload manifest are recorded in
+  [`divrem-element3-n12-boot-outcome-20261206.json`](hardware_review/characterization/divrem-element3-n12-boot-outcome-20261206.json).
+- **Neither guest reached the benchmark.** Both panicked in Linux `S10mdev`
+  at 1.033294 s with the same EPC, trap word, saved `a4`, and byte-identical
+  UART after normalizing the outer FireSim start banner. The S99run dispatch
+  marker is absent, so there is no correctness result or DIV/REM target-cycle
+  data. The manager's FireSim completion return code 0 is not a guest pass.
+- Read-only extraction showed identical `/etc/inittab`, `rcS`, `S10mdev`,
+  `S99run`, BusyBox, and `/firemarshal.sh` in the distinct rootfs images. Only
+  expected run-role order and stage identity files differed, and execution
+  failed before either could run. This weakens worker-specific and workload
+  payload explanations for these attempts; it does not identify an RTL cause
+  or explain earlier successful boots.
+- Both workers passed fresh postflight after the exact fatal-driver cleanup:
+  worker 1 idle with 39.81 GB free; worker 2 idle with 6.35 GB free. Accepted
+  hardware artifacts remain unchanged. Raw UART and manager receipts remain
+  private and hash-bound; no new task is active.
+- The element-cost coefficient remains unvalidated on target. Do not update
+  it or infer a performance effect from this failed pilot. Continue local
+  TSVC/GCC screening and CHIA analysis using prior valid measurements, while
+  keeping boot reliability as a parallel investigation. Any next hardware
+  attempt needs a concrete discriminator or a known-good guest path, not a
+  duplicate N=12 run.
