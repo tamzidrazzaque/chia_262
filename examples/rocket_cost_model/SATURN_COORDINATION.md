@@ -8973,3 +8973,41 @@ guard or substitute artifacts.
   whole-model iteration. Keep Integrated V1 frozen; do not promote it from this
   N12 result alone. Continue expanding the fixed stock-vs-integrated suite and
   report per-category coverage and regressions.
+## Checkpoint: stock versus Integrated V1 DIV/REM target pilot (2026-12-07)
+
+- A fresh three-role N=12 DIV/REM pilot completed on worker2 using one frozen
+  guest image and the exact stock Rocket, Saturn parent, and Integrated CHIA V1
+  ELFs. All roles passed the full-array pre/post oracle and target known-work
+  scale gate; each produced 80 timing rows. The guest exited cleanly, FireSim
+  reported `*** PASSED ***`, and worker2 postflight confirmed idle. The accepted
+  AGFI, driver, bootbinary and base rootfs remained unchanged. No compiler,
+  driver, trigger, FPGA or base-image build was performed.
+- Sanitized per-kernel medians/ranges, ELF/compiler hashes, correctness and
+  scale status are recorded in
+  [`integrated V1 N12 target sample`](hardware_review/characterization/integrated-v1-n12-stock-target-sample001-20261207.json).
+  Raw UART, CSV and manager receipts remain in the verified private scratch
+  archive at `/scratch/trazzaque/Corey/integrated-v1-n12-stock-firedata-20261207`.
+- The same-boot raw-cycle geometric mean for Integrated V1 over external stock
+  was 2.639x (small operands) and 7.916x (full-width operands), with all eight
+  kernel forms faster in each class; minimum/maximum case speedups were
+  1.863x/3.792x and 2.929x/9.796x. Stock and Saturn parent were effectively
+  tied in both classes. This comparison shows DIV/REM mechanism behavior, not
+  an overall integrated-suite gain: V1 scalarizes these loops while stock and
+  parent vectorize them. It is one boot, and the operands vary quotient class
+  as well as width. Keep the result exploratory; do not promote the DIV
+  element coefficient or generalize to other workloads from this run alone.
+- The global known-work scale gate passed for every role, but this does not
+  validate scaling of each timed kernel, independently certify `rdcycle`, or
+  prove vector completion for every benchmark. Preserve outliers in the raw
+  records; medians are primary and control-subtracted values are diagnostic.
+- Worker2 postflight had 6.21 GB free. Refresh exact admission and storage
+  checks before another task; keep worker1 untouched until separately admitted.
+- New user direction: freeze Integrated V1 and develop a comprehensive,
+  executable, modular experimental V2. Inventory every existing mechanism;
+  expose independently switchable components; integrate compatible,
+  source-grounded mechanisms even if they remain experimental; retain parent
+  defaults for unsupported hypotheses. Priority additions are operation-class
+  FP costing and explicit physical-width/execution-group costing, alongside
+  the existing memory and DIV/REM interfaces. Keep speculative, uncalibrated
+  units clearly marked. Then compile and run correctness/codegen validation
+  before proposing V2 to CHIA as a whole-model optimization baseline.

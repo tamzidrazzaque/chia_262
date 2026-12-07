@@ -1,0 +1,1401 @@
+{
+  "schema": "saturn-integrated-model-target-comparison-v1",
+  "experiment_id": "integrated-v1-divrem-n12-stock-target-sample001-20261207",
+  "status": "exploratory-valid-target-rows-one-boot",
+  "model": {
+    "id": "saturn-integrated-chia-v1",
+    "promotion": "not promoted",
+    "settings": {
+      "direct_strided_entry_cost": 8,
+      "int_div_issue_cost": 1,
+      "int_div_element_cost": 4
+    }
+  },
+  "contract": {
+    "workload_id": "integer-divrem-stock-integrated-n12-v1",
+    "manifest_sha256": "3a7be4565d0704396d1b76e7d3350512dcb72f191489ed48387ca7e1ea0fae2f",
+    "source_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+    "timed_harness_sha256": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a",
+    "trip_count": 12,
+    "calls_per_sample": 512,
+    "trials_per_case": 5,
+    "roles": [
+      "stock",
+      "parent",
+      "integrated_v1"
+    ],
+    "role_order_by_sample": {
+      "1": [
+        "stock",
+        "parent",
+        "integrated_v1"
+      ],
+      "2": [
+        "integrated_v1",
+        "parent",
+        "stock"
+      ]
+    }
+  },
+  "target": {
+    "worker_label": "worker2",
+    "worker_instance_id": "i-004583aa06559da95",
+    "agfi": "agfi-012e92467d7d2149a",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "image_id": "4abc1958135733625a8da552c8f66ed158cee7be53f82cdd41abbb476bd8a3e9",
+    "rootfs_sha256": "d0d8df4536787ec5515d520f19cae273fd0bb5a32a51d836082a44d61feb14d1",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8"
+  },
+  "compiler_roles": {
+    "parent": {
+      "elf_sha256": "0c25d0ad4b0048f4bd533b3231236eba235fb642a6b6e2bc87626b00d96e331f",
+      "compiler_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+      "profile": "Saturn parent: issue=1, element=0"
+    },
+    "stock": {
+      "elf_sha256": "6f62358349269612123865777e9a9b34515f97ddb4b5d9eda88043b768d77581",
+      "compiler_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+      "profile": "immutable external stock GCC, -mtune=rocket"
+    },
+    "integrated_v1": {
+      "elf_sha256": "8049536657a32e9eb030d0c7fd1a2e6bb4d35fec431c9ec632a974f69629aa3c",
+      "compiler_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+      "profile": "Integrated CHIA V1: entry=8, int DIV/REM element=4"
+    }
+  },
+  "correctness": {
+    "parent": {
+      "pre_oracle": "pass",
+      "post_oracle": "pass",
+      "timing_gate": "pass",
+      "timing_rows": 80
+    },
+    "stock": {
+      "pre_oracle": "pass",
+      "post_oracle": "pass",
+      "timing_gate": "pass",
+      "timing_rows": 80
+    },
+    "integrated_v1": {
+      "pre_oracle": "pass",
+      "post_oracle": "pass",
+      "timing_gate": "pass",
+      "timing_rows": 80
+    }
+  },
+  "counter_scale": {
+    "parent": {
+      "iterations": [
+        16384,
+        32768
+      ],
+      "cycles": [
+        114812,
+        229417
+      ],
+      "ratio": 1.9981970525729018,
+      "status": "pass"
+    },
+    "stock": {
+      "iterations": [
+        16384,
+        32768
+      ],
+      "cycles": [
+        114810,
+        229417
+      ],
+      "ratio": 1.9982318613361205,
+      "status": "pass"
+    },
+    "integrated_v1": {
+      "iterations": [
+        16384,
+        32768
+      ],
+      "cycles": [
+        114776,
+        229414
+      ],
+      "ratio": 1.9987976580469784,
+      "status": "pass"
+    }
+  },
+  "per_case": {
+    "small/u32_div_single": {
+      "stock": {
+        "raw_cycles": {
+          "median": 411768,
+          "min": 411739,
+          "max": 411783,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3110,
+          "max": 3127,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 408643,
+          "min": 408629,
+          "max": 408672,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 804.234375,
+        "raw_cycles_per_element": 67.01953125,
+        "adjusted_cycles_per_call_diagnostic": 798.130859375,
+        "adjusted_cycles_per_element_diagnostic": 66.51090494791667
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 411783,
+          "min": 411754,
+          "max": 444273,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3107,
+          "max": 3120,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 408663,
+          "min": 408643,
+          "max": 441162,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 804.263671875,
+        "raw_cycles_per_element": 67.02197265625,
+        "adjusted_cycles_per_call_diagnostic": 798.169921875,
+        "adjusted_cycles_per_element_diagnostic": 66.51416015625
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 125518,
+          "min": 125487,
+          "max": 125576,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3107,
+          "max": 3127,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 122391,
+          "min": 122377,
+          "max": 122469,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 245.15234375,
+        "raw_cycles_per_element": 20.429361979166668,
+        "adjusted_cycles_per_call_diagnostic": 239.044921875,
+        "adjusted_cycles_per_element_diagnostic": 19.92041015625
+      },
+      "speedup_integrated_v1_over_stock_raw": 3.2805494032728375,
+      "speedup_integrated_v1_over_parent_raw": 3.2806689080450613,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 3.3388321036677535
+    },
+    "small/u32_rem_single": {
+      "stock": {
+        "raw_cycles": {
+          "median": 411733,
+          "min": 411733,
+          "max": 453612,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3110,
+          "max": 3111,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 408623,
+          "min": 408622,
+          "max": 450502,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 804.166015625,
+        "raw_cycles_per_element": 67.01383463541667,
+        "adjusted_cycles_per_call_diagnostic": 798.091796875,
+        "adjusted_cycles_per_element_diagnostic": 66.50764973958333
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 411745,
+          "min": 411733,
+          "max": 411770,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3107,
+          "max": 3114,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 408634,
+          "min": 408622,
+          "max": 408663,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 804.189453125,
+        "raw_cycles_per_element": 67.01578776041667,
+        "adjusted_cycles_per_call_diagnostic": 798.11328125,
+        "adjusted_cycles_per_element_diagnostic": 66.50944010416667
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 125489,
+          "min": 125483,
+          "max": 125515,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3124,
+          "min": 3107,
+          "max": 3127,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 122365,
+          "min": 122356,
+          "max": 122408,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 245.095703125,
+        "raw_cycles_per_element": 20.424641927083332,
+        "adjusted_cycles_per_call_diagnostic": 238.994140625,
+        "adjusted_cycles_per_element_diagnostic": 19.916178385416668
+      },
+      "speedup_integrated_v1_over_stock_raw": 3.2810286160539968,
+      "speedup_integrated_v1_over_parent_raw": 3.2811242419654314,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 3.3393780901401544
+    },
+    "small/u64_div_single": {
+      "stock": {
+        "raw_cycles": {
+          "median": 418406,
+          "min": 418400,
+          "max": 418463,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3107,
+          "max": 3152,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 415294,
+          "min": 415284,
+          "max": 415356,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 817.19921875,
+        "raw_cycles_per_element": 68.09993489583333,
+        "adjusted_cycles_per_call_diagnostic": 811.12109375,
+        "adjusted_cycles_per_element_diagnostic": 67.59342447916667
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 418424,
+          "min": 418411,
+          "max": 418459,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3107,
+          "max": 3113,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 415314,
+          "min": 415300,
+          "max": 415346,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 817.234375,
+        "raw_cycles_per_element": 68.10286458333333,
+        "adjusted_cycles_per_call_diagnostic": 811.16015625,
+        "adjusted_cycles_per_element_diagnostic": 67.5966796875
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 223807,
+          "min": 223790,
+          "max": 223839,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3107,
+          "max": 3129,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 220682,
+          "min": 220661,
+          "max": 220732,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 437.123046875,
+        "raw_cycles_per_element": 36.426920572916664,
+        "adjusted_cycles_per_call_diagnostic": 431.01953125,
+        "adjusted_cycles_per_element_diagnostic": 35.918294270833336
+      },
+      "speedup_integrated_v1_over_stock_raw": 1.8694946985572392,
+      "speedup_integrated_v1_over_parent_raw": 1.8695751249960904,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 1.8818662147343237
+    },
+    "small/u64_rem_single": {
+      "stock": {
+        "raw_cycles": {
+          "median": 416907,
+          "min": 416895,
+          "max": 467422,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3107,
+          "max": 3111,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 413800,
+          "min": 413784,
+          "max": 464311,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 814.271484375,
+        "raw_cycles_per_element": 67.85595703125,
+        "adjusted_cycles_per_call_diagnostic": 808.203125,
+        "adjusted_cycles_per_element_diagnostic": 67.35026041666667
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 416912,
+          "min": 416882,
+          "max": 460904,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3110,
+          "max": 3111,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 413801,
+          "min": 413771,
+          "max": 457794,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 814.28125,
+        "raw_cycles_per_element": 67.85677083333333,
+        "adjusted_cycles_per_call_diagnostic": 808.205078125,
+        "adjusted_cycles_per_element_diagnostic": 67.35042317708333
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 223790,
+          "min": 223787,
+          "max": 270727,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3126,
+          "min": 3107,
+          "max": 3129,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 220664,
+          "min": 220658,
+          "max": 267614,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 437.08984375,
+        "raw_cycles_per_element": 36.424153645833336,
+        "adjusted_cycles_per_call_diagnostic": 430.984375,
+        "adjusted_cycles_per_element_diagnostic": 35.915364583333336
+      },
+      "speedup_integrated_v1_over_stock_raw": 1.862938469100496,
+      "speedup_integrated_v1_over_parent_raw": 1.8629608114750436,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 1.875249247725048
+    },
+    "small/u32_div_pair_independent": {
+      "stock": {
+        "raw_cycles": {
+          "median": 829588,
+          "min": 829566,
+          "max": 829640,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3110,
+          "max": 3114,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 826474,
+          "min": 826456,
+          "max": 826530,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1620.2890625,
+        "raw_cycles_per_element": 135.02408854166666,
+        "adjusted_cycles_per_call_diagnostic": 1614.20703125,
+        "adjusted_cycles_per_element_diagnostic": 134.51725260416666
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 829584,
+          "min": 829555,
+          "max": 876408,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3113,
+          "min": 3110,
+          "max": 3141,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 826471,
+          "min": 826414,
+          "max": 873295,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1620.28125,
+        "raw_cycles_per_element": 135.0234375,
+        "adjusted_cycles_per_call_diagnostic": 1614.201171875,
+        "adjusted_cycles_per_element_diagnostic": 134.51676432291666
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 323145,
+          "min": 323122,
+          "max": 371761,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3110,
+          "max": 3193,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 320015,
+          "min": 319952,
+          "max": 368633,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 631.142578125,
+        "raw_cycles_per_element": 52.59521484375,
+        "adjusted_cycles_per_call_diagnostic": 625.029296875,
+        "adjusted_cycles_per_element_diagnostic": 52.085774739583336
+      },
+      "speedup_integrated_v1_over_stock_raw": 2.567231428615637,
+      "speedup_integrated_v1_over_parent_raw": 2.5672190502715497,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 2.582610190147337
+    },
+    "small/u64_div_pair_independent": {
+      "stock": {
+        "raw_cycles": {
+          "median": 825057,
+          "min": 825010,
+          "max": 834273,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3114,
+          "min": 3111,
+          "max": 3134,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 821925,
+          "min": 821896,
+          "max": 831159,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1611.439453125,
+        "raw_cycles_per_element": 134.28662109375,
+        "adjusted_cycles_per_call_diagnostic": 1605.322265625,
+        "adjusted_cycles_per_element_diagnostic": 133.77685546875
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 825010,
+          "min": 825002,
+          "max": 825058,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3114,
+          "min": 3111,
+          "max": 3177,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 821896,
+          "min": 821830,
+          "max": 821944,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1611.34765625,
+        "raw_cycles_per_element": 134.27897135416666,
+        "adjusted_cycles_per_call_diagnostic": 1605.265625,
+        "adjusted_cycles_per_element_diagnostic": 133.77213541666666
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 410701,
+          "min": 410663,
+          "max": 410755,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3133,
+          "min": 3111,
+          "max": 3143,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 407558,
+          "min": 407530,
+          "max": 407619,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 802.150390625,
+        "raw_cycles_per_element": 66.84586588541667,
+        "adjusted_cycles_per_call_diagnostic": 796.01171875,
+        "adjusted_cycles_per_element_diagnostic": 66.33430989583333
+      },
+      "speedup_integrated_v1_over_stock_raw": 2.0088994183116182,
+      "speedup_integrated_v1_over_parent_raw": 2.0087849798271735,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 2.016706824550125
+    },
+    "small/u32_div_chain": {
+      "stock": {
+        "raw_cycles": {
+          "median": 823397,
+          "min": 823391,
+          "max": 839439,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3107,
+          "max": 3116,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 820290,
+          "min": 820280,
+          "max": 836332,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1608.197265625,
+        "raw_cycles_per_element": 134.01643880208334,
+        "adjusted_cycles_per_call_diagnostic": 1602.12890625,
+        "adjusted_cycles_per_element_diagnostic": 133.5107421875
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 823391,
+          "min": 823385,
+          "max": 833909,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3107,
+          "max": 3111,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 820280,
+          "min": 820275,
+          "max": 830798,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1608.185546875,
+        "raw_cycles_per_element": 134.01546223958334,
+        "adjusted_cycles_per_call_diagnostic": 1602.109375,
+        "adjusted_cycles_per_element_diagnostic": 133.50911458333334
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 217139,
+          "min": 217136,
+          "max": 217159,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3107,
+          "max": 3127,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 214029,
+          "min": 214013,
+          "max": 214035,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 424.099609375,
+        "raw_cycles_per_element": 35.341634114583336,
+        "adjusted_cycles_per_call_diagnostic": 418.025390625,
+        "adjusted_cycles_per_element_diagnostic": 34.83544921875
+      },
+      "speedup_integrated_v1_over_stock_raw": 3.7920272267994233,
+      "speedup_integrated_v1_over_parent_raw": 3.7919995947296434,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 3.83261146853931
+    },
+    "small/u64_div_chain": {
+      "stock": {
+        "raw_cycles": {
+          "median": 828009,
+          "min": 828005,
+          "max": 861213,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3110,
+          "max": 3113,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 824898,
+          "min": 824895,
+          "max": 858100,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1617.205078125,
+        "raw_cycles_per_element": 134.76708984375,
+        "adjusted_cycles_per_call_diagnostic": 1611.12890625,
+        "adjusted_cycles_per_element_diagnostic": 134.2607421875
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 828035,
+          "min": 828003,
+          "max": 845440,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3104,
+          "max": 3111,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 824924,
+          "min": 824892,
+          "max": 842329,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1617.255859375,
+        "raw_cycles_per_element": 134.77132161458334,
+        "adjusted_cycles_per_call_diagnostic": 1611.1796875,
+        "adjusted_cycles_per_element_diagnostic": 134.26497395833334
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 258109,
+          "min": 258091,
+          "max": 258111,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3126,
+          "min": 3107,
+          "max": 3129,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 254983,
+          "min": 254962,
+          "max": 255004,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 504.119140625,
+        "raw_cycles_per_element": 42.009928385416664,
+        "adjusted_cycles_per_call_diagnostic": 498.013671875,
+        "adjusted_cycles_per_element_diagnostic": 41.501139322916664
+      },
+      "speedup_integrated_v1_over_stock_raw": 3.207981899120139,
+      "speedup_integrated_v1_over_parent_raw": 3.208082631756351,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 3.235109791633168
+    },
+    "full-width/u32_div_single": {
+      "stock": {
+        "raw_cycles": {
+          "median": 411771,
+          "min": 411753,
+          "max": 421864,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3107,
+          "max": 3138,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 408661,
+          "min": 408642,
+          "max": 418726,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 804.240234375,
+        "raw_cycles_per_element": 67.02001953125,
+        "adjusted_cycles_per_call_diagnostic": 798.166015625,
+        "adjusted_cycles_per_element_diagnostic": 66.51383463541667
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 411736,
+          "min": 411736,
+          "max": 411768,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3110,
+          "max": 3126,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 408626,
+          "min": 408610,
+          "max": 408657,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 804.171875,
+        "raw_cycles_per_element": 67.01432291666667,
+        "adjusted_cycles_per_call_diagnostic": 798.09765625,
+        "adjusted_cycles_per_element_diagnostic": 66.50813802083333
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 46655,
+          "min": 46635,
+          "max": 46687,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3124,
+          "min": 3107,
+          "max": 3161,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 43531,
+          "min": 43511,
+          "max": 43580,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 91.123046875,
+        "raw_cycles_per_element": 7.593587239583333,
+        "adjusted_cycles_per_call_diagnostic": 85.021484375,
+        "adjusted_cycles_per_element_diagnostic": 7.085123697916667
+      },
+      "speedup_integrated_v1_over_stock_raw": 8.825870753402636,
+      "speedup_integrated_v1_over_parent_raw": 8.82512056585575,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 9.387815579701822
+    },
+    "full-width/u32_rem_single": {
+      "stock": {
+        "raw_cycles": {
+          "median": 411741,
+          "min": 411738,
+          "max": 441162,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3107,
+          "max": 3135,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 408631,
+          "min": 408603,
+          "max": 438052,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 804.181640625,
+        "raw_cycles_per_element": 67.01513671875,
+        "adjusted_cycles_per_call_diagnostic": 798.107421875,
+        "adjusted_cycles_per_element_diagnostic": 66.50895182291667
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 411750,
+          "min": 411738,
+          "max": 422324,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3109,
+          "min": 3105,
+          "max": 3173,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 408641,
+          "min": 408565,
+          "max": 419219,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 804.19921875,
+        "raw_cycles_per_element": 67.0166015625,
+        "adjusted_cycles_per_call_diagnostic": 798.126953125,
+        "adjusted_cycles_per_element_diagnostic": 66.51057942708333
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 46642,
+          "min": 46635,
+          "max": 46681,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3107,
+          "min": 3107,
+          "max": 3125,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 43535,
+          "min": 43511,
+          "max": 43556,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 91.09765625,
+        "raw_cycles_per_element": 7.591471354166667,
+        "adjusted_cycles_per_call_diagnostic": 85.029296875,
+        "adjusted_cycles_per_element_diagnostic": 7.085774739583333
+      },
+      "speedup_integrated_v1_over_stock_raw": 8.827687491960036,
+      "speedup_integrated_v1_over_parent_raw": 8.827880451095579,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 9.386263925577122
+    },
+    "full-width/u64_div_single": {
+      "stock": {
+        "raw_cycles": {
+          "median": 418415,
+          "min": 418406,
+          "max": 457265,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3113,
+          "min": 3110,
+          "max": 3127,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 415300,
+          "min": 415284,
+          "max": 454152,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 817.216796875,
+        "raw_cycles_per_element": 68.10139973958333,
+        "adjusted_cycles_per_call_diagnostic": 811.1328125,
+        "adjusted_cycles_per_element_diagnostic": 67.59440104166667
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 418419,
+          "min": 418409,
+          "max": 418442,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3107,
+          "max": 3140,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 415304,
+          "min": 415288,
+          "max": 415335,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 817.224609375,
+        "raw_cycles_per_element": 68.10205078125,
+        "adjusted_cycles_per_call_diagnostic": 811.140625,
+        "adjusted_cycles_per_element_diagnostic": 67.59505208333333
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 46669,
+          "min": 46635,
+          "max": 46783,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3126,
+          "min": 3107,
+          "max": 3152,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 43562,
+          "min": 43508,
+          "max": 43670,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 91.150390625,
+        "raw_cycles_per_element": 7.595865885416667,
+        "adjusted_cycles_per_call_diagnostic": 85.08203125,
+        "adjusted_cycles_per_element_diagnostic": 7.090169270833333
+      },
+      "speedup_integrated_v1_over_stock_raw": 8.965587434913969,
+      "speedup_integrated_v1_over_parent_raw": 8.965673144914183,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 9.533538405031909
+    },
+    "full-width/u64_rem_single": {
+      "stock": {
+        "raw_cycles": {
+          "median": 416892,
+          "min": 416883,
+          "max": 416911,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3107,
+          "max": 3112,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 413780,
+          "min": 413773,
+          "max": 413804,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 814.2421875,
+        "raw_cycles_per_element": 67.853515625,
+        "adjusted_cycles_per_call_diagnostic": 808.1640625,
+        "adjusted_cycles_per_element_diagnostic": 67.34700520833333
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 416883,
+          "min": 416879,
+          "max": 427536,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3107,
+          "max": 3112,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 413773,
+          "min": 413767,
+          "max": 424429,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 814.224609375,
+        "raw_cycles_per_element": 67.85205078125,
+        "adjusted_cycles_per_call_diagnostic": 808.150390625,
+        "adjusted_cycles_per_element_diagnostic": 67.34586588541667
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 46640,
+          "min": 46635,
+          "max": 46682,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3107,
+          "min": 3107,
+          "max": 3127,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 43533,
+          "min": 43508,
+          "max": 43569,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 91.09375,
+        "raw_cycles_per_element": 7.591145833333333,
+        "adjusted_cycles_per_call_diagnostic": 85.025390625,
+        "adjusted_cycles_per_element_diagnostic": 7.08544921875
+      },
+      "speedup_integrated_v1_over_stock_raw": 8.938507718696398,
+      "speedup_integrated_v1_over_parent_raw": 8.93831475128645,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 9.504973238692486
+    },
+    "full-width/u32_div_pair_independent": {
+      "stock": {
+        "raw_cycles": {
+          "median": 829576,
+          "min": 829558,
+          "max": 932382,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3119,
+          "min": 3110,
+          "max": 3158,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 826447,
+          "min": 826444,
+          "max": 929263,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1620.265625,
+        "raw_cycles_per_element": 135.02213541666666,
+        "adjusted_cycles_per_call_diagnostic": 1614.154296875,
+        "adjusted_cycles_per_element_diagnostic": 134.51285807291666
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 829575,
+          "min": 829558,
+          "max": 845505,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3114,
+          "min": 3110,
+          "max": 3129,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 826465,
+          "min": 826429,
+          "max": 842378,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1620.263671875,
+        "raw_cycles_per_element": 135.02197265625,
+        "adjusted_cycles_per_call_diagnostic": 1614.189453125,
+        "adjusted_cycles_per_element_diagnostic": 134.51578776041666
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 89157,
+          "min": 89126,
+          "max": 89202,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3128,
+          "min": 3110,
+          "max": 3171,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 86017,
+          "min": 85986,
+          "max": 86092,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 174.134765625,
+        "raw_cycles_per_element": 14.51123046875,
+        "adjusted_cycles_per_call_diagnostic": 168.001953125,
+        "adjusted_cycles_per_element_diagnostic": 14.000162760416666
+      },
+      "speedup_integrated_v1_over_stock_raw": 9.304664804782574,
+      "speedup_integrated_v1_over_parent_raw": 9.304653588613345,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 9.607949591359848
+    },
+    "full-width/u64_div_pair_independent": {
+      "stock": {
+        "raw_cycles": {
+          "median": 825024,
+          "min": 825014,
+          "max": 834244,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3111,
+          "max": 3130,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 821905,
+          "min": 821894,
+          "max": 831133,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1611.375,
+        "raw_cycles_per_element": 134.28125,
+        "adjusted_cycles_per_call_diagnostic": 1605.283203125,
+        "adjusted_cycles_per_element_diagnostic": 133.77360026041666
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 825027,
+          "min": 825002,
+          "max": 833859,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3114,
+          "min": 3111,
+          "max": 3114,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 821916,
+          "min": 821888,
+          "max": 830745,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1611.380859375,
+        "raw_cycles_per_element": 134.28173828125,
+        "adjusted_cycles_per_call_diagnostic": 1605.3046875,
+        "adjusted_cycles_per_element_diagnostic": 133.775390625
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 89158,
+          "min": 89127,
+          "max": 89304,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3111,
+          "max": 3130,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 86028,
+          "min": 85997,
+          "max": 86193,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 174.13671875,
+        "raw_cycles_per_element": 14.511393229166666,
+        "adjusted_cycles_per_call_diagnostic": 168.0234375,
+        "adjusted_cycles_per_element_diagnostic": 14.001953125
+      },
+      "speedup_integrated_v1_over_stock_raw": 9.253505013571413,
+      "speedup_integrated_v1_over_parent_raw": 9.253538661701699,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 9.55392430371507
+    },
+    "full-width/u32_div_chain": {
+      "stock": {
+        "raw_cycles": {
+          "median": 823391,
+          "min": 823382,
+          "max": 832628,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3110,
+          "max": 3137,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 820281,
+          "min": 820245,
+          "max": 829517,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1608.185546875,
+        "raw_cycles_per_element": 134.01546223958334,
+        "adjusted_cycles_per_call_diagnostic": 1602.111328125,
+        "adjusted_cycles_per_element_diagnostic": 133.50927734375
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 823388,
+          "min": 823385,
+          "max": 832256,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3111,
+          "min": 3107,
+          "max": 3114,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 820278,
+          "min": 820274,
+          "max": 829145,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1608.1796875,
+        "raw_cycles_per_element": 134.01497395833334,
+        "adjusted_cycles_per_call_diagnostic": 1602.10546875,
+        "adjusted_cycles_per_element_diagnostic": 133.5087890625
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 281136,
+          "min": 281131,
+          "max": 316438,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3124,
+          "min": 3107,
+          "max": 3127,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 278029,
+          "min": 278007,
+          "max": 313314,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 549.09375,
+        "raw_cycles_per_element": 45.7578125,
+        "adjusted_cycles_per_call_diagnostic": 543.025390625,
+        "adjusted_cycles_per_element_diagnostic": 45.252115885416664
+      },
+      "speedup_integrated_v1_over_stock_raw": 2.9287995845427126,
+      "speedup_integrated_v1_over_parent_raw": 2.9287889135507372,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 2.9503433095108784
+    },
+    "full-width/u64_div_chain": {
+      "stock": {
+        "raw_cycles": {
+          "median": 828006,
+          "min": 828005,
+          "max": 828026,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3107,
+          "max": 3114,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 824895,
+          "min": 824892,
+          "max": 824919,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1617.19921875,
+        "raw_cycles_per_element": 134.7666015625,
+        "adjusted_cycles_per_call_diagnostic": 1611.123046875,
+        "adjusted_cycles_per_element_diagnostic": 134.26025390625
+      },
+      "parent": {
+        "raw_cycles": {
+          "median": 828026,
+          "min": 828008,
+          "max": 837269,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3110,
+          "min": 3107,
+          "max": 3111,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 824919,
+          "min": 824898,
+          "max": 834159,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 1617.23828125,
+        "raw_cycles_per_element": 134.76985677083334,
+        "adjusted_cycles_per_call_diagnostic": 1611.169921875,
+        "adjusted_cycles_per_element_diagnostic": 134.26416015625
+      },
+      "integrated_v1": {
+        "raw_cycles": {
+          "median": 84528,
+          "min": 84523,
+          "max": 84612,
+          "samples": 5
+        },
+        "control_cycles": {
+          "median": 3116,
+          "min": 3107,
+          "max": 3126,
+          "samples": 5
+        },
+        "adjusted_cycles": {
+          "median": 81421,
+          "min": 81397,
+          "max": 81496,
+          "samples": 5
+        },
+        "raw_cycles_per_call": 165.09375,
+        "raw_cycles_per_element": 13.7578125,
+        "adjusted_cycles_per_call_diagnostic": 159.025390625,
+        "adjusted_cycles_per_element_diagnostic": 13.252115885416666
+      },
+      "speedup_integrated_v1_over_stock_raw": 9.795641680863145,
+      "speedup_integrated_v1_over_parent_raw": 9.795878288851032,
+      "speedup_integrated_v1_over_stock_adjusted_diagnostic": 10.13123150047285
+    }
+  },
+  "aggregates": {
+    "small": {
+      "cases": 8,
+      "geomean_speedup_integrated_v1_over_stock_raw": 2.6389170548676755,
+      "geomean_speedup_integrated_v1_over_parent_raw": 2.6389444037387806,
+      "geomean_stock_over_parent_raw": 0.9999896364352858,
+      "improved_over_stock": 8,
+      "within_1pct_of_stock": 0,
+      "regressed_over_stock": 0,
+      "worst_speedup_over_stock": 1.862938469100496,
+      "best_speedup_over_stock": 3.7920272267994233
+    },
+    "full-width": {
+      "cases": 8,
+      "geomean_speedup_integrated_v1_over_stock_raw": 7.916299709905492,
+      "geomean_speedup_integrated_v1_over_parent_raw": 7.916248025141141,
+      "geomean_stock_over_parent_raw": 1.0000065289470703,
+      "improved_over_stock": 8,
+      "within_1pct_of_stock": 0,
+      "regressed_over_stock": 0,
+      "worst_speedup_over_stock": 2.9287995845427126,
+      "best_speedup_over_stock": 9.795641680863145
+    }
+  },
+  "measurement": {
+    "valid_timing_rows": true,
+    "hardware_cycle_semantics_independently_certified": false,
+    "raw_cycles_primary": true,
+    "adjusted_cycles_diagnostic_only": true,
+    "cold_cache_characterization": false,
+    "independent_boot_replication": false,
+    "whole_boot_cycles_context_only": 4322273342,
+    "row_count_per_role": 80,
+    "raw_artifact_manifest_sha256": "fbc6d304b75522085397d033722f643b941111c3377ddc779684a3b338de06eb",
+    "raw_artifact_manifest_local_path": "private scratch archive"
+  },
+  "limitations": [
+    "One successful hardware boot only; no independent-boot repeat yet.",
+    "Global known-work counter scale gate passed for every role, but does not prove per-kernel scaling or independently certify rdcycle/vector completion semantics.",
+    "Only one N=12 DIV/REM kernel family; do not treat this mechanism-only geometric mean as the overall integrated-suite result.",
+    "Raw UART, per-trial CSV, and manager logs remain private in the verified scratch archive."
+  ]
+}
