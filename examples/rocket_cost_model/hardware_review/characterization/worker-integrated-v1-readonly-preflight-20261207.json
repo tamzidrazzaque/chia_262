@@ -1,0 +1,81 @@
+{
+  "schema": "saturn-integrated-v1-fresh-readonly-worker-preflight-v1",
+  "date_utc": "2026-12-07",
+  "status": "passed-read-only-for-both-workers-no-stage-or-dispatch",
+  "accepted_platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "base_rootfs_sha256": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c",
+    "base_rootfs_size_bytes": 306843648,
+    "base_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "hardware_configuration_changed": false
+  },
+  "artifact_recovery": {
+    "source_role": "worker1 sim_slot_0 retained copy for completed generic-C stage saturn-generic-c-8bebdfa8a26d4a169c4bbf9a0",
+    "source_size_bytes": 20962080,
+    "source_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "manager_destination": "/tmp/saturn-accepted-bootbinary-recovered-20261207/br-base-bin",
+    "local_scratch_backup": "/scratch/trazzaque/Corey/accepted-linux-bootbinary-dbdf30ca-20261207.bin was not retained because the SSH shell startup banner contaminated a raw-stream transfer; the failed new file was removed after hash rejection.",
+    "protected_manager_artifact_overwritten": false,
+    "worker_file_modified": false,
+    "read_under_worker_runtime_lock": true
+  },
+  "temporary_platform_bindings": [
+    {
+      "worker": "worker1",
+      "source_lock": "/scratch/trazzaque/Corey/preflight-integrated-v1-20261207-r2/worker1-platform.json",
+      "only_changed_field": "artifacts.base_bootbinary.path",
+      "temporary_sha256": "ebc2ef414aefac1f5842bebe2d012fcc2424d05b5639b7736ff8b86084c7de79"
+    },
+    {
+      "worker": "worker2",
+      "source_lock": "/scratch/trazzaque/Corey/preflight-integrated-v1-20261207-r2/worker2-platform.json",
+      "only_changed_field": "artifacts.base_bootbinary.path",
+      "temporary_sha256": "6b47e6b817d43d255488f5093152a0ed539e3dd06d6fc05c555ba4c096153444"
+    }
+  ],
+  "verifier_source": {
+    "canonical_commit": "4516f8bfb",
+    "platform_py_sha256": "1ae3584626b4e7e1923b43c5d3f9710a1bb247e13fe6afded7d391b5d3c667b1",
+    "bundle_py_sha256": "c3da9abdf5948f3d791da86d9676e4ccea827131c877a8646469358b9c9328f2",
+    "source_status_py_sha256": "39c6a406ed86cf9b35c4e9971fb2ce9bcb2498a98e5756f84f718e4966de0ee0",
+    "accepted_receipt_hash_checks": "passed",
+    "source_status": "all pinned roots matched; worker1 had one unretained exact descriptor, now retained by commit 4516f8bfb only for source-status checks"
+  },
+  "worker_preflights": [
+    {
+      "worker": "worker1",
+      "instance_id": "i-06397d31ea48ce801",
+      "checked_at_utc": "2026-12-07T08:03:07.632706Z",
+      "idle": true,
+      "agfi": "agfi-012e92467d7d2149a",
+      "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+      "free_bytes": 28854366208,
+      "platform_sha256": "ebc2ef414aefac1f5842bebe2d012fcc2424d05b5639b7736ff8b86084c7de79",
+      "receipt_sha256": "107392a5deda0632ab15ba66d7dae82677232d7db0945c312ae091b5b07b652b"
+    },
+    {
+      "worker": "worker2",
+      "instance_id": "i-004583aa06559da95",
+      "checked_at_utc": "2026-12-07T08:03:09.786545Z",
+      "idle": true,
+      "agfi": "agfi-012e92467d7d2149a",
+      "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+      "free_bytes": 8402698240,
+      "platform_sha256": "6b47e6b817d43d255488f5093152a0ed539e3dd06d6fc05c555ba4c096153444",
+      "receipt_sha256": "4a17a8a854ca5fc299257372a828e0826c9a975ee2661baec0937c67eb3384e8"
+    }
+  ],
+  "mutations": {
+    "worker_task": false,
+    "worker_image_or_driver": false,
+    "FireMarshal_stage": false,
+    "dispatch": false,
+    "allowlist_beyond_exact_historical_descriptor": false
+  },
+  "limitations": [
+    "Preflight is time-bound to 300 seconds and must be refreshed before each manager task.",
+    "Worker2 has about 7.8 GiB free; the generic-C image-specific storage gate must be evaluated before any infrasetup.",
+    "No target workload ran; this is admission evidence only."
+  ]
+}

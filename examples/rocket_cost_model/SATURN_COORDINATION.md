@@ -1,5 +1,37 @@
 # Resumption checkpoint: integrated-model evaluation and admission status (2026-12-06)
 
+## Latest update: fresh admission recovered (2026-12-07 08:04 UTC)
+
+- The accepted bootbinary is available again without rebuilding or replacing
+  platform artifacts. A retained worker1 workload image contained the exact
+  accepted `br-base-bin` digest (`dbdf30ca…9673eb8`, 20,962,080 bytes). It was
+  read under the worker runtime lock into a new temporary manager path and
+  verified. Existing manager paths and worker files were not overwritten.
+- Fresh temporary platform-lock copies changed only
+  `artifacts.base_bootbinary.path` to that exact-hash copy. The accepted digest,
+  rootfs, AGFI, driver and all other platform fields remained fixed.
+- Strict read-only preflight passed for both workers at 08:03 UTC: expected
+  instance IDs, accepted AGFI/shell, driver digest, SDK revision, pinned source
+  revisions/status, and idle check all passed. Worker1 had 28.85 GB free;
+  worker2 had 8.40 GB free. Worker2's free-space gate must be checked against
+  the exact next image before any setup. No image stage or task was started.
+- The source-status gate found one unretained worker1 descriptor,
+  `saturn-generic-c-d974489a0185ba24de0be1a6`, matching the recorded worker1
+  DIV/REM N64 round35 pre-workload panic. Commit `4516f8bfb` adds only this exact
+  consumed descriptor/README to source-status retention and tests that its
+  adjacent ID remains rejected. It does not permit stage reuse or retry.
+- Sanitized platform/receipt hashes and the exact gate outcome are recorded in
+  [`fresh worker preflight`](hardware_review/characterization/worker-integrated-v1-readonly-preflight-20261207.json).
+  The manager-side exact-hash artifact copy is temporary; the identical base
+  bootbinary remains present in retained worker image files. No private raw
+  guest artifacts were added to Git.
+- Integrated CHIA V1 is still experimental and has no target performance
+  result. The existing seven-ELF TSVC batch is scalar/stock/Saturn-parent, not
+  a complete stock-versus-Integrated-V1 suite. The next hardware stage must use
+  a distinct, correctness-ready stock-versus-integrated comparison with exact
+  compiler provenance; retain the parent and per-mechanism ablations for
+  attribution. Do not count admission or CHIA round6 as performance work.
+
 ## Current live checkpoint
 
 - The final campaign question is a fixed mixed-suite comparison of Rocket-tuned
@@ -21,29 +53,23 @@
   Registry-v24 and the live inventory-v4 record the duplicate to discourage
   rediscovery. Frozen V1 model, suite, inventory-v3 and historical registry
   snapshots remain unchanged.
-- A bounded read-only recheck of the prior accepted bootbinary path found the
-  previously verified alternate file now hashes to `83f55a08…0f4e66`, not the
-  accepted `dbdf30ca…9673eb8`; the worker1-pinned copy is absent. The bounded
-  known-path lookup found no matching accepted copy. The formal verifier must
-  stop before its worker probe. A separate status-only probe passed the early
-  process/screen checks on both endpoints but failed at the SDK gate because
-  `/home/ubuntu/aws-fpga` was absent; instance identity, loaded AGFI, driver, and
-  free space were not confirmed, so both workers remain unverified. The manager
-  had no active screen or relevant task process. No stage or dispatch occurred. Do not rebind
-  to the mismatching file, alter accepted locks/artifacts, or rely on expired
-  idle receipts. Evidence:
+- The 2026-12-06 bootbinary path audit is historical: those two manager paths
+  contained the wrong digest, and the earlier status-only attempt did not
+  establish worker identity. The fresh 2026-12-07 exact-copy and preflight
+  outcome is recorded above. Never substitute the mismatching `83f55a08…0f4e66`
+  file, alter the accepted image/driver, or rely on expired idle receipts.
+  Historical evidence:
   [`accepted bootbinary copy audit`](hardware_review/characterization/worker-accepted-bootbinary-copy-audit-20261206.json)
-  and the prior formal gate
-  [`round5 preflight`](hardware_review/characterization/worker-readonly-preflight-round5-20261207.json).
+  and [`round5 preflight`](hardware_review/characterization/worker-readonly-preflight-round5-20261207.json).
 - Storage at this checkpoint: Home has about 19 GiB available; scratch has about
   77 GiB available (97% used). Keep raw results and builds on scratch, avoid
   copying build trees or images, and do not start large new builds until scratch
   has safe headroom. The local agent command host remains unavailable to the
   two completed review agents; no new agent process was started.
-- Next actions: (1) recover the accepted bootbinary only through the existing
-  exact-hash reviewed path, then run fresh formal preflight before considering
-  hardware; (2) prioritize a distinct stock-versus-Integrated-V1 batched suite,
-  not another byte-identical DIV retest; (3) use the existing portable TSVC full-
+- Next actions: (1) prepare a distinct stock-versus-Integrated-V1 batch from
+  exact compiler/source identities and pass its image-specific space gate;
+  (2) prioritize that batched suite, not another byte-identical DIV retest;
+  (3) use existing portable TSVC full-
   TU screens to select correctness-ready, compiler-sensitive kernels and keep
   calibration and reserved-generalization sets explicit; (4) feed the stock
   comparison and round6 duplicate outcome into CHIA, requiring it to propose a
