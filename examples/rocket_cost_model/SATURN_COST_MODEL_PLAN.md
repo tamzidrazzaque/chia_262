@@ -5,6 +5,51 @@ remain evidence, not instructions to restart old campaigns. The current
 hash-bound research registry is version 17; prior snapshots remain immutable
 because historical CHIA proposals cite their digests.
 
+### Integrated model stage: frozen Integrated CHIA V1 (2026-12-07)
+
+- The project now evaluates whole profiles as well as isolated mechanisms.
+  `candidates/saturn-integrated-chia-v1/` freezes a modular first profile,
+  the model inventory, parent/stock reference hierarchy, factorial ablations,
+  benchmark split, and validation tool. The legacy `saturn-integrated-profile-v2`
+  name is preserved; it supplies direct-strided entry=8 plus integer DIV/REM
+  element cost=4, with its separate entry-only and DIV-only ablations.
+- This is a coordinator-composed experimental model built from earlier
+  independent CHIA proposals, not a CHIA-authored integrated proposal. The
+  original Saturn parent remains the rolling baseline. Neither the composite
+  nor its coefficients are promoted.
+- Existing factorial evidence passes local QEMU correctness and attributes
+  entry and DIV/REM main effects on separate kernels. The reduction sentinel
+  stays byte-identical. This does not test mixed-loop interaction. The recent
+  N64 tasks failed in Linux before benchmark entry and add no performance
+  result. The exact results and hashes are in
+  `hardware_review/characterization/integrated-chia-v1-initial-evaluation-20261207.json`.
+- External stock GCC has now been compiled against the direct-strided and
+  DIV/REM probes with Rocket tuning; exact driver/cc1 identities and local
+  correctness/codegen outcomes are recorded in the V1 evaluation JSON. Its
+  source-tree cleanliness is still unverified, and the prior full-TSVC
+  Rocket-tune screen used the custom Saturn xgcc. Keep those as distinct
+  provenance classes; there is no stock target timing.
+- The 28-parameter numerical-only model remains a required reference role.
+  Its historical SPEC candidate is preserved, but its exact coefficient
+  vector and matched TSVC build profile have not yet been reconstructed. Do
+  not claim a numerical-only TSVC comparison until that is hash-bound.
+- Calibration kernels have already influenced coefficient choices. The
+  reserved generalization set is therefore marked "screened, not unseen" and
+  must be frozen before integrated-profile compilation/selection. Keep all
+  results visible, aggregate only correctness-passing and measurement-valid
+  matched rows, and report parent-relative and stock-relative results
+  separately.
+- Next: use this profile as a frozen end-to-end compiler configuration; resolve
+  the pre-workload Linux mid-instruction-PC fault independently; do not dispatch
+  until fresh admission and a justified guest path exist. Recover and hash-bind
+  the exact historical 28-parameter numerical-only profile, then compile it on
+  a matched portable-TSVC subset. Extend CHIA's evidence context to consume the
+  current integrated configuration, broad results and prior accepted/rejected
+  mechanisms rather than only a single mechanism seed. Add subsequent
+  candidates as new model versions and preserve ablations/rollback. Do not
+  change model defaults until preregistered correctness, target validity,
+  repeatability, and held-out criteria pass.
+
 ### Current resume checkpoint: round35 proposal and multi-track continuation (2026-12-07)
 
 - CHIA round35 completed after supported Codex device reauthentication. The

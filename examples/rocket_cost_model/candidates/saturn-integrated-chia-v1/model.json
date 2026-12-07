@@ -1,0 +1,137 @@
+{
+  "schema": "saturn-integrated-cost-model-v1",
+  "model_id": "saturn-integrated-chia-v1",
+  "status": "frozen-experimental-not-promoted",
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "tune": "saturn-refv256d128",
+    "isa": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "scalable_vector_semantics": true,
+    "accepted_agfi": "agfi-012e92467d7d2149a"
+  },
+  "reference_hierarchy": {
+    "stock_gcc": {
+      "role": "immutable external reference; Rocket tuning",
+      "source_revision": "toolchain reports g1b306039a; exact source-tree cleanliness remains unverified",
+      "driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+      "cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+      "provenance_manifest": {
+        "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/tsvc-original-s2102-scalar-iv-boundary-v1.json",
+        "sha256": "cd4560ccea6db0143e9c8881a349464136d328124dfc24ba8a2fa7beb941f4cb"
+      },
+      "limitation": "Binary identity is frozen and -Q --help=params reports no Saturn-specific parameters; source-tree cleanliness is not fully recovered. Do not substitute the patched Saturn xgcc with -mtune=rocket and call it unmodified stock."
+    },
+    "saturn_parent": {
+      "role": "immutable in-tree comparison point before integrated-profile coefficients",
+      "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+      "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+      "profile_source": "GCC's declared default values for the supported Saturn parameter interface"
+    },
+    "numerical_only_28_parameter": {
+      "role": "historical conventional numerical-tuning control; required in integrated-model comparisons",
+      "status": "not yet reconstructed as a matched portable-TSVC compiler profile in V1",
+      "historical_record": {
+        "path": "examples/rocket_cost_model/SPEC_APPLICATION_EVALUATION_20261204.md",
+        "sha256": "94564f8680bf3e91f1534f349d2dda6f9757c737db39093c02ae6c774771093f"
+      },
+      "limitation": "Do not substitute an old SPEC ELF or infer its behavior on TSVC. Recover its exact coefficient vector, compiler provenance, and runnable profile before claiming a matched numerical-only comparison."
+    },
+    "integrated_chia_v1": {
+      "role": "reproducible experimental profile; not an accepted rolling baseline",
+      "compiler_relation": "same frozen Saturn parent compiler binaries as above; only the explicit cost parameters below differ",
+      "composition_provenance": "Coordinator-composed profile from prior independently proposed CHIA parameter interventions; CHIA did not propose or hardware-test this composite as one model.",
+      "profile_path": "examples/rocket_cost_model/candidates/saturn-integrated-profile-v2/profile.json",
+      "profile_sha256": "9cb1a0d9b49bbcc1ab64dafc2dcbba84a03a95267475b2babc4bf0ca683c6c14",
+      "configuration": "integrated-chia-v1"
+    },
+    "current_rolling_baseline": "saturn_parent",
+    "current_integrated_baseline": null,
+    "integrated_baseline_status": "none promoted yet; Integrated CHIA V1 is the frozen experimental starting point",
+    "promotion_policy": "Integrated CHIA V1 is frozen for evaluation. It becomes the rolling baseline only after correctness, target validity, reproducibility, held-out generalization, and preregistered regression criteria pass. Until then no candidate is promoted."
+  },
+  "profiles": {
+    "saturn_parent_control": {
+      "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+      "riscv-saturn-direct-strided-issue-cost": 0,
+      "riscv-saturn-direct-strided-request-cost": 1,
+      "riscv-saturn-direct-strided-entry-cost": 0,
+      "riscv-saturn-int-div-issue-cost": 1,
+      "riscv-saturn-int-div-element-cost": 0
+    },
+    "integrated-chia-v1": {
+      "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+      "riscv-saturn-direct-strided-issue-cost": 0,
+      "riscv-saturn-direct-strided-request-cost": 1,
+      "riscv-saturn-direct-strided-entry-cost": 8,
+      "riscv-saturn-int-div-issue-cost": 1,
+      "riscv-saturn-int-div-element-cost": 4
+    },
+    "entry8_ablation": {
+      "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+      "riscv-saturn-direct-strided-issue-cost": 0,
+      "riscv-saturn-direct-strided-request-cost": 1,
+      "riscv-saturn-direct-strided-entry-cost": 8,
+      "riscv-saturn-int-div-issue-cost": 1,
+      "riscv-saturn-int-div-element-cost": 0
+    },
+    "div_element4_ablation": {
+      "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+      "riscv-saturn-direct-strided-issue-cost": 0,
+      "riscv-saturn-direct-strided-request-cost": 1,
+      "riscv-saturn-direct-strided-entry-cost": 0,
+      "riscv-saturn-int-div-issue-cost": 1,
+      "riscv-saturn-int-div-element-cost": 4
+    }
+  },
+  "component_policy": {
+    "included_experimental_components": [
+      "memory.direct_strided.entry_cost",
+      "arithmetic.integer_divrem.element_service_cost"
+    ],
+    "inherited_parent_components": [
+      "memory.indexed.setup_and_request",
+      "memory.direct_strided.issue_and_request",
+      "memory.direct_strided.load_store_split",
+      "memory.contiguous",
+      "memory.segmented",
+      "arithmetic.integer_non_divide",
+      "arithmetic.fp_add_multiply_fma_div_sqrt",
+      "vector.width_dlen_lmul_execution_groups",
+      "vector.active_vl_and_vls_vla_selection",
+      "vector.register_pressure_and_spills",
+      "loop_control.scalar_and_vector",
+      "reduction.recurrence_finalization_extraction",
+      "vector.tail_and_epilogue"
+    ],
+    "unimplemented_or_unpromoted_hypotheses": [
+      "memory.segmented NF group-cost correction",
+      "shared scalar/vector memory request-demand correction",
+      "scalar-IV and backedge surcharges",
+      "active-VL-specific arithmetic costing",
+      "FP pipeline-class split",
+      "reduction recurrence/extraction structural correction",
+      "spill-aware expected-width interaction"
+    ],
+    "double_counting_rule": "Every added component must name the existing GCC record(s) it replaces or augments. Shared work is not charged twice without evidence; parameter profiles may change only listed consumers."
+  },
+  "evaluation_record": {
+    "local_matrix": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-v2-local-validation-20261204.json",
+      "sha256": "d6c1eb893b1e252c5f5376d3c5f62bfb25d0aa7f9aa44a59156d831f8d69467b"
+    },
+    "stock_vs_saturn_compile_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json",
+      "sha256": "3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a"
+    },
+    "integrated_v1_initial_evaluation": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-initial-evaluation-20261207.json",
+      "sha256": "81d548eed5d692c7eacc34828b3ac746178a285fc26f1c12d33b6538c7f3bc02"
+    },
+    "hardware_cycle_claim": false,
+    "correctness_scope": "Existing V2 factorial matrix passed local QEMU correctness for direct-strided and DIV/REM probes. QEMU cycles are discarded. This does not validate Integrated CHIA V1 on target or held-out kernels."
+  }
+}

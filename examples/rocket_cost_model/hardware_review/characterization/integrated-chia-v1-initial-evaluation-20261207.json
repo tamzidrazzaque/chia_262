@@ -1,0 +1,106 @@
+{
+  "schema": "saturn-integrated-model-initial-evaluation-v1",
+  "model_id": "saturn-integrated-chia-v1",
+  "status": "local-matched-profile-matrix-passed; target-promotion-blocked",
+  "references": {
+    "local_factorial_matrix": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-v2-local-validation-20261204.json",
+      "sha256": "d6c1eb893b1e252c5f5376d3c5f62bfb25d0aa7f9aa44a59156d831f8d69467b"
+    },
+    "stock_vs_saturn_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json",
+      "sha256": "3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a"
+    },
+    "recent_hardware_failure": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-n64-round35-boot-failure-20261207.json",
+      "sha256": "7d499c1fed471f5fc19ff1e6bd0c048612d22760604fe15434aa8eeb27f01c10"
+    }
+  },
+  "compiler_identity": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65"
+  },
+  "local_factorial_findings": {
+    "direct_strided_boundary": {
+      "parent_elf_sha256": "83a0dfc2dbc9cc47e917db2c5d9301cf7f2684c8f27cc7eec83be30034f5e87a",
+      "entry8_elf_sha256": "8526cdb5f6a810daddc6c2745f728b4b554b3915312cca94fc9eaec2782b1541",
+      "div_element4_elf_equals_parent": true,
+      "integrated_elf_equals_entry8": true,
+      "qemu_full_oracle": "pass for six tested N=8/16/32 functions; QEMU cycles excluded"
+    },
+    "divrem_n8": {
+      "parent_elf_sha256": "b1e8133d8232f582f2c69183ee6765e76a60c88e4a2dde0035af3e6cc252a7bf",
+      "div_element4_elf_sha256": "201303118ea63fabd310b7572cb3f408a830ec8b4ae7e8b5a84f51efb9ec79f9",
+      "entry8_elf_equals_parent": true,
+      "integrated_elf_equals_div_element4": true,
+      "qemu_full_oracle": "pass; QEMU cycles excluded"
+    },
+    "reduction_sentinel": {
+      "all_four_profiles_byte_identical": true,
+      "elf_sha256": "c17774759c7ef0a5631733b68714c6583ee7f4e615c1bb8690e20c1ae7f3e90e",
+      "interpretation": "unchanged negative control; no reduction-cost effect tested"
+    },
+    "factorial_limit": "The two mechanisms were applied to separate translation units. These results attribute local main effects and lack of cross-TU leakage, not a mixed-loop interaction.",
+    "stock_comparison": {
+      "correctness": "Stock GCC QEMU passed direct-strided and the DIV/REM full post-oracle; DIV/REM counter-scale gate failed so timing was suppressed.",
+      "codegen": "The integrated profile changes actual machine-code decisions beyond the Saturn parent: direct-strided rw176 N=8 and N=16 become scalar, and N=8 DIV/REM loops become scalar. Against stock, the N=8 direct-strided choice agrees, N=16 differs (stock vector, Integrated V1 scalar), while the tested DIV/REM independent loops differ (stock vector, Integrated V1 scalar).",
+      "interpretation": "These are code-generation/correctness comparisons only. They identify hardware candidates for later evaluation but do not establish which choice is faster."
+    }
+  },
+  "stock_parent_context": {
+    "portable_tsvc_screen": "Rocket-tuned and Saturn-tuned compilations under the same custom Saturn xgcc both vectorized 112/158 functions; RVV count/config differed in s1112, s112 and s122. This is not an Integrated V1 comparison or a comparison to an unmodified external GCC binary.",
+    "stock_binary_identity": "The immutable external stock driver and cc1 are hash-bound in model.json using the fixed s2102 contract; source revision is not recovered."
+  },
+  "target_evaluation": {
+    "status": "not-validly-evaluated-as-integrated-v1",
+    "n64_attempts": 2,
+    "worker1_and_worker2": "both failed in Linux before guest workload entry; zero benchmark rows",
+    "interpretation": "No cycle values or DIV/REM performance are available from N64 round35. This boot failure is a platform result, not a candidate regression or success."
+  },
+  "promotion": {
+    "decision": "retain experimental profile; rolling baseline remains Saturn parent",
+    "unresolved": [
+      "target evaluation of the integrated composite under per-kernel scaling and correctness gates",
+      "held-out portable TSVC results frozen before additional model tuning",
+      "exact stock GCC source revision recovery",
+      "measurement-method validity and cross-boot reproducibility",
+      "mixed-mechanism interaction evaluation"
+    ]
+  },
+  "stock_gcc_local_screen": {
+    "compiler": {
+      "reported_version": "riscv64-unknown-linux-gnu-gcc (g1b306039a) 15.1.0",
+      "source_revision_status": "version tag is bound; exact source-tree cleanliness was not independently recovered, so the binary is the immutable external reference and no stronger source claim is made",
+      "driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+      "cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+      "saturn_specific_params_reported": "none under -Q --help=params",
+      "target_flags": "-O3 -static -fno-lto -mabi=lp64d -march=rv64gcv_zvbb -mtune=rocket -mrvv-vector-bits=scalable",
+      "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65"
+    },
+    "direct_strided": {
+      "source": "same direct_strided_boundary_v1 bench.c and kernels.c as the Saturn factorial matrix",
+      "elf_sha256": "8bea55ad14b5649eb1278f66cb7b82927428f12a3e01e4b51d515135a722cece",
+      "kernel_object_sha256": "130d09517808c8ad2fcfd17f21242f7e7dfdc6bcf0aba4a5df5f3be5e897f6cd",
+      "qemu_correctness": "passed all six correctness cases; output had 33 lines and no stderr",
+      "disassembly_sha256": "5e4379e43f236db7eede995d35e273f6c467b0f9702902f5f9e7ba56e878e",
+      "comparison": {
+        "direct_store_n8_n16_n32": "all three roles are scalar in the inspected functions",
+        "rw176_n8": "stock scalar; Saturn parent vector e32,m1; Integrated V1 scalar",
+        "rw176_n16": "stock and Saturn parent vector e32,m1; Integrated V1 scalar",
+        "rw176_n32": "stock, parent, Integrated V1 vector e32,m1"
+      },
+      "qemu_cycles": "discarded; not performance evidence"
+    },
+    "divrem_n8": {
+      "source": "same timed_bench_v2.c and N=8/512-call/5-sample configuration as the Saturn factorial matrix",
+      "elf_sha256": "9a21f7caf6a8693b9e2ec7a4d2ed32318e6f3814f7eefafdc0f64ea963159fe0",
+      "disassembly_sha256": "5474ecdda2f69146256384fd65fe35ccd27d50aecc75181d0888a0d890da3d7e",
+      "qemu_correctness": "post-oracle passed; all mode prechecks passed",
+      "qemu_counter_gate": "failed; timing not run and no QEMU cycle values used",
+      "codegen_comparison": "Stock and Saturn parent emit vector u32/u64 DIV/REM for the independent/single kernels; Integrated V1 scalarizes those loops. Recurrence controls are scalar in all three."
+    },
+    "scope": "New exact-stock-vs-parent-vs-Integrated-V1 compiler/correctness screen. No target task, target cycle, or Integrated V1 performance claim."
+  }
+}

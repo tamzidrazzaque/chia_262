@@ -1,4 +1,79 @@
-# Checkpoint: CHIA round35 recovered; parallel research frontier (2026-12-07)
+# Checkpoint: Integrated CHIA V1 and N64 boot-fault comparison (2026-12-07)
+
+- The project now has a frozen, modular Integrated CHIA V1 evaluation profile
+  at `candidates/saturn-integrated-chia-v1/`. It composes the existing
+  direct-strided entry=8 and integer DIV/REM element=4 hypotheses with
+  parent-compatible values for every other component. Entry-only and DIV-only
+  ablations are explicit. The model inventory snapshots all 26 entries in
+  registry v17 plus the broader architectural categories; the suite separates
+  calibration, validation, and reserved generalization.
+- V1 is coordinator-composed from earlier CHIA component proposals; the
+  composite was not itself proposed or hardware-tested by CHIA. It remains
+  experimental. The rolling baseline is still the exact Saturn parent.
+- Reused factorial results: parent, entry-only, DIV-only and integrated local
+  profiles passed their QEMU correctness checks on the tested direct-strided
+  and DIV/REM kernels. The unrelated coefficient leaves each kernel ELF
+  unchanged; the composite aliases the appropriate individual treatment on
+  those separate kernels. The reduction sentinel is byte-identical. This
+  validates local main-effect attribution only, not mixed-loop interaction,
+  target performance or generalization. Details and hashes are in
+  [`Integrated V1 initial evaluation`](hardware_review/characterization/integrated-chia-v1-initial-evaluation-20261207.json).
+- External stock GCC was now compiled locally on the exact direct-strided and
+  DIV/REM sources with `-mtune=rocket`; driver/cc1 hashes are fixed in the V1
+  model and the compiler reports `g1b306039a`. QEMU full-array correctness
+  passed for direct-strided and for DIV/REM's post-oracle, but DIV/REM's QEMU
+  counter gate failed, so no timing was used. The source tree's complete
+  cleanliness remains unverified. This is a real binary-level stock codegen
+  comparison, not target performance. Older full-suite TSVC Rocket/Saturn
+  screen used the custom Saturn compiler under two tune flags and is not an
+  original-stock comparison.
+- The original 28-parameter numerical-only control is now explicit in the
+  hierarchy and benchmark roles, but its exact historical coefficient vector
+  and build provenance are not yet reconstructed as a matched portable-TSVC
+  profile. Old SPEC binaries are not a substitute; no matched numerical-only
+  TSVC result is claimed.
+- The inventory now covers every entry in registry v17, the broader
+  architectural mechanisms, and all 28 legacy GCC cost parameters with their
+  source-audit links. The validator binds the audit index and checks all 28
+  report files. V1 leaves those legacy values at parent defaults unless one
+  of its two explicit new-profile parameters applies.
+- Local V1 validation passed: two focused tests, model/profile parity,
+  registry/legacy-audit coverage, evaluation/reference hashes, JSON parsing,
+  and `git diff --check`. The emitted GCC parameters reproduce the frozen
+  `integrated-chia-v1` profile exactly. The initial local screen confirms
+  distinct generated code versus stock and parent on the N=8/N=16 stride-176
+  boundary and DIV/REM kernels; correctness passed as detailed in the bound
+  result record, while DIV/REM QEMU timing remains suppressed by its counter
+  gate. No target result is available.
+- N64 round35 ran once on each worker. Both guest images panicked in Linux
+  before benchmark entry. The immediate fault is EPC at the second halfword of
+  a 32-bit instruction in the accepted bootbinary; the initiating redirect or
+  replay event is unresolved. These runs have zero usable DIV/REM rows. Both
+  workers were safely stopped with the reviewed exact-task procedure, and
+  read-only postflight passed: worker1 receipt SHA
+  `539a2f909ed6db4639e8ece88579ef1cf0625674ac19f0cea6a921701ef1293a`, worker2
+  receipt SHA `8bce9f7e52fcd9d2b957bd63a4aceaa9bb5211c1a4a4c176180c798412cea940`.
+  These postflights show idle but do not admit new work; formal preflight must
+  be refreshed before any dispatch.
+- Research resumes on parallel tracks: integrated profile development and
+  ablations; DIV/REM architecture and quotient classes; per-kernel cycle
+  validation; FP/reduction/width/LMUL; loop control and memory; portable TSVC
+  coverage; s122 correctness; and the kernel boot fault. The code-mode host is
+  still unavailable, so do not repeatedly retry subagent creation.
+- One subagent audit request failed because the shared thread-store could not
+  parse an old session metadata file. Do not repeatedly invoke the same
+  failing spawn path; continue locally until a safe host recovery is available.
+- Next: recover the exact 28-parameter numerical-only vector and compile that
+  profile on a matched portable-TSVC subset; extend CHIA's structured evidence
+  context to consume Integrated V1 and its outcome without misrepresenting
+  the coordinator-composed model as CHIA-authored. Prepare a mixed-mechanism
+  local kernel to test interaction, then use fresh worker admission only for
+  correctness-ready candidates with a valid guest path. The parent remains
+  the rolling baseline; V1 is not promoted.
+
+---
+
+# Historical checkpoint: CHIA round35 recovered; parallel research frontier (2026-12-07)
 
 - Refreshed worker admission after the prior receipts expired. The formal
   verifier found that `br-base-bin` at the platform lock's recorded path had
