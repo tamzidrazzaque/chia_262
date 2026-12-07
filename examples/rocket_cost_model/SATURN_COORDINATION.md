@@ -1,3 +1,53 @@
+# Execution checkpoint: V2 experiment readiness and dual-worker admission (2026-12-07 18:45 UTC)
+
+- Canonical branch `codex/saturn-cost-model-implementation` was clean at
+  `e9ca916f2`; the comprehensive V2 compiler/profile work and CHIA round14
+  review remain preserved. A narrowly scoped source-status fix was needed
+  because worker2's pinned FireSim tree retained the consumed descriptor for
+  the completed Integrated V1 N12 comparison. Its exact identity is
+  `saturn-generic-c-4abc1958135733625a8da552`; the matching target record
+  documents correctness, passing per-role counter gates, and 80 timing rows
+  per role. Commit `a1599630b` adds only this descriptor/README to source-status
+  retention and its focused test. It does not authorize stage reuse.
+- Focused generic-C lane tests passed 122/122 before that commit. Both workers
+  then passed fresh read-only formal preflight from a hash-verified temporary
+  verifier package matching commit `a1599630b`; no image, task, reservation, or
+  worker filesystem state was changed. Receipt hashes:
+  worker1 `89ea4a80656bca9c542e310154d6ed51a3b993c28082346813d54982f7eac20f`,
+  worker2 `70ee2f355db031587334df258123f65c812a008838786e11c9ae202cc35b5c52`.
+  Full read-only receipts are privately preserved at
+  `/scratch/trazzaque/Corey/worker-preflight-a1599630b-20261207/`. Each expires
+  300 seconds after its check and must be refreshed immediately before any
+  later task. Both worker IDs, accepted AGFI/driver and pinned sources matched.
+  Worker1 had 28.84 GB free; worker2 had 5.78 GiB free, so require a strict
+  image-specific capacity check and do not start an overlapping large sync.
+- The failed first worker2 preflight identified only the above completed N12
+  descriptor as unretained; the current exact-ID fix resolved it. No general
+  allowlist or pin was weakened. The temporary manager verifier package is
+  `/tmp/saturn-hw-preflight-a1599630b-20261207` and is not a canonical source
+  checkout.
+- Hardware evaluation is now the leading activity, but no new V2 target pair
+  is staged yet. Existing FP-DIV parent and `fp_div_element=8` ELFs only have
+  QEMU correctness evidence and lack the final timed harness; the contiguous
+  store-extra-beat=4 evidence is compiler-local/QEMU, and V2 full-TSVC screens
+  have not been target-correctness checked. Do not dispatch these as if ready.
+  Next prepare one fixed, multi-kernel ordinary-C contract comparing external
+  stock, V2 primary, diagnostic profile, and distinct store/FP ablations; bind
+  all ELF/source hashes, add a per-kernel scale/completion gate and QEMU
+  full-array oracle, then stage only after image-size and fresh per-worker
+  preflight gates. Reuse the existing generic-C adapter and batch roles in one
+  workload image where feasible. Keep the current two workers exclusive and
+  avoid duplicate N12 runs.
+- V2 remains experimental/unpromoted: 34 configurable controls; Integrated V1
+  and Saturn parent remain frozen. CHIA round14 repeated the FP-DIV measurement
+  request but made no coefficient choice; do not spend another proposal round
+  on the same request until target feedback exists. The s114/s122 and kernel
+  panic/TraceRV investigations remain parallel and are not prerequisites.
+- A request to spawn a local audit agent failed because the Codex thread store
+  could not read an old session file whose first record lacks session metadata.
+  No new agent was created; continue directly rather than retrying the same
+  broken spawn path.
+
 # Execution checkpoint: comprehensive V2 build and segmented-load consumer screen (2026-12-07 17:36 UTC)
 
 - The modular comprehensive V2 compiler has now rebuilt successfully with 34 explicit profile controls. GCC `xgcc` SHA-256 is `6a9c9a3ca93130979f1260f05a57a3eb91dcfc43fc9e4b10f1dbe955277731c7`; clean `cc1` SHA-256 is `497b9fd853eb681a3e6ac6ed0cf8332ce2fe6094a212e3b8ad611c146ec6def7`. Scratch source identity and changed-file hashes are in `candidates/saturn-comprehensive-v2/source-manifest.json`.
