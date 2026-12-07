@@ -1,0 +1,48 @@
+{
+  "schema": "saturn-gcc-comprehensive-ablation-set-v1",
+  "base_profile": "profile.json",
+  "ablations": {
+    "parent-cost-behavior": {
+      "direct_strided_entry": 0,
+      "int_div_element": 0,
+      "cost_vlen_bits": 256,
+      "fp_add_issue": 1,
+      "fp_add_group": 0,
+      "fp_mul_issue": 1,
+      "fp_mul_group": 0,
+      "int_alu_issue": 1,
+      "int_alu_group": 0,
+      "int_mul_issue": 1,
+      "int_mul_group": 0
+    },
+    "without-strided-entry": {
+      "direct_strided_entry": 0
+    },
+    "without-divrem-service": {
+      "int_div_element": 0
+    },
+    "without-expected-vlen": {
+      "cost_vlen_bits": 0
+    },
+    "without-fp-add-groups": {
+      "fp_add_issue": 1,
+      "fp_add_group": 0
+    },
+    "without-fp-mul-groups": {
+      "fp_mul_issue": 1,
+      "fp_mul_group": 0
+    },
+    "without-fp-grouping": {
+      "fp_add_issue": 1,
+      "fp_add_group": 0,
+      "fp_mul_issue": 1,
+      "fp_mul_group": 0
+    },
+    "without-integer-alu-mul-groups": {
+      "int_alu_issue": 1,
+      "int_alu_group": 0,
+      "int_mul_issue": 1,
+      "int_mul_group": 0
+    }
+  }
+}

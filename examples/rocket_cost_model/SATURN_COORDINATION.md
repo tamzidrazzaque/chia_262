@@ -9011,3 +9011,45 @@ guard or substitute artifacts.
   the existing memory and DIV/REM interfaces. Keep speculative, uncalibrated
   units clearly marked. Then compile and run correctness/codegen validation
   before proposing V2 to CHIA as a whole-model optimization baseline.
+
+
+## Checkpoint: Comprehensive experimental cost model V2 local build (2026-12-07)
+
+- Integrated CHIA V1 remains frozen. The new `saturn-comprehensive-v2` profile
+  is one executable, modular experimental compiler profile with 27 explicit
+  controls and independent ablations. It carries the inherited indexed and
+  direct-strided memory controls plus DIV/REM, exposes configurable VLEN/DLEN,
+  FP operation classes, and integer ALU/multiply issue/group replacements.
+  Unsupported mechanisms remain parent behavior with explicit blockers in
+  `model.json`; V2 is not promoted and makes no performance claim.
+- The exact source patch is bound to GCC revision
+  `1b306039ac49f8ad91ca71d3de3150a3c9fa792a` and per-file before/after hashes
+  in `candidates/saturn-comprehensive-v2/source-manifest.json`. The reused
+  scratch GCC 15.1 `all-gcc` build passed. The patch dry-run succeeded against
+  the preserved pre-V2 source tree. Profile validation and all seven unit tests
+  pass; GCC exposes all 27 controls via `--help=params`.
+- The arithmetic-boundary full-array QEMU oracle passed for parent and V2 at
+  N=8, 16, and 64. A diagnostic-only nonzero integer ALU/multiply group profile
+  reached the intended vector cost records. QEMU timing was discarded. Full
+  portable-C TSVC compiler screen covered 158 functions: V2 and parent assembly
+  are byte-identical, with zero changed instruction sequences; cost dumps
+  differ, but vector loop counts are unchanged. The tested FMA-specific
+  parameter was not shown to reach profitability because the probe charged
+  separate multiply/add records before final contraction.
+- Evidence is recorded in `hardware_review/characterization/` and bound into
+  research-registry v25 and inventory v5. Raw build/QEMU/TSVC outputs remain
+  under `/scratch/trazzaque/Corey/comprehensive-v2-final-validation-20261207`;
+  no private licensed TSVC source or binaries were added to Git.
+- No hardware task was dispatched. The last worker receipts expired; both
+  worker states are currently unknown until a fresh formal read-only preflight.
+  Delegation attempts remain unavailable because the local session metadata
+  error prevents agent startup. No credentials or active session files were
+  changed.
+- Next: use an immutable V2 evidence snapshot and registry v25 in the existing
+  CHIA proposer workflow; require a whole-model structural/numerical proposal
+  with explicit predictions and falsification criteria. Then identify a
+  fixed-suite candidate where V2 changes final code, bind exact roles and
+  correctness oracles, and request fresh admission before hardware evaluation.
+  Do not run the entire V2 TSVC image for byte-identical outputs, and do not
+  promote V2 without target correctness, valid measurements, and held-out
+  comparison against stock GCC and frozen Saturn parent.

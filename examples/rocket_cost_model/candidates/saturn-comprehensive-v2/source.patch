@@ -1,0 +1,303 @@
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -11860,10 +11860,13 @@
+ riscv_vectorize_estimated_poly_value_for_cost
+   (poly_int64 val, poly_value_estimate_kind kind)
+ {
++  unsigned int target_vlen = param_riscv_saturn_cost_vlen_bits;
+   if (kind == POLY_VALUE_LIKELY && TARGET_VECTOR && riscv_saturn_tune
+-      && rvv_vector_bits == RVV_VECTOR_BITS_SCALABLE
+-      && TARGET_MIN_VLEN == 128)
+-    return val.coeffs[0] + val.coeffs[1];
++      && target_vlen >= TARGET_MIN_VLEN
++      && target_vlen % TARGET_MIN_VLEN == 0
++      && rvv_vector_bits == RVV_VECTOR_BITS_SCALABLE)
++    return val.coeffs[0]
++      + val.coeffs[1] * (target_vlen - TARGET_MIN_VLEN) / TARGET_MIN_VLEN;
+ 
+   return estimated_poly_value (val, kind);
+ }
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -1130,12 +1130,192 @@
+    top of riscv_builtin_vectorization_cost handling which doesn't have any
+    information on statement operation codes etc.  */
+ 
++/* Return true for scalar or vector tree types with floating elements.  */
++static bool
++saturn_float_tree_type_p (tree type)
++{
++  if (!type)
++    return false;
++  if (TREE_CODE (type) == VECTOR_TYPE)
++    type = TREE_TYPE (type);
++  return FLOAT_TYPE_P (type);
++}
++
+ unsigned
+ costs::adjust_stmt_cost (enum vect_cost_for_stmt kind, loop_vec_info loop,
+ 			 stmt_vec_info stmt_info,
+ 			 slp_tree, tree vectype, int stmt_cost)
+ {
+   const cpu_vector_cost *costs = get_vector_costs ();
++
++  /* Optional operation-class replacements for Saturn FP vector statements.
++     Streaming operations use ceil(estimated vector-register width / DLEN)
++     service groups; iterative divide and square root use estimated elements.
++     Each class replaces the generic vector_stmt record, so the original charge
++     is not counted again.  Coefficients are compiler cost units, never a
++     conversion from target cycles.  Reductions retain their separate parent
++     recurrence/finalization path.  */
++  if (kind == vector_stmt && ::riscv_use_native_gather_scatter_cost ()
++      && stmt_info && stmt_info->stmt && vectype
++      && !vect_is_reduction (stmt_info))
++    {
++      gimple *stmt = stmt_info->stmt;
++      tree_code code = ERROR_MARK;
++      internal_fn fn = IFN_LAST;
++      bool fp_operation_p = FLOAT_TYPE_P (TREE_TYPE (vectype));
++      if (is_gimple_assign (stmt))
++        {
++          code = gimple_assign_rhs_code (stmt);
++          fp_operation_p |= saturn_float_tree_type_p
++            (TREE_TYPE (gimple_assign_rhs1 (stmt)));
++        }
++      else if (is_gimple_call (stmt) && gimple_call_internal_p (stmt))
++        {
++          fn = gimple_call_internal_fn (stmt);
++          fp_operation_p |= saturn_float_tree_type_p
++            (TREE_TYPE (gimple_call_lhs (stmt)));
++        }
++
++      if (fp_operation_p)
++        {
++          unsigned int issue = 1;
++          unsigned int service = 0;
++          bool per_element = false;
++          bool matched = true;
++          switch (code)
++            {
++            case PLUS_EXPR:
++            case MINUS_EXPR:
++              issue = param_riscv_saturn_fp_add_issue_cost;
++              service = param_riscv_saturn_fp_add_group_cost;
++              break;
++            case MULT_EXPR:
++              issue = param_riscv_saturn_fp_mul_issue_cost;
++              service = param_riscv_saturn_fp_mul_group_cost;
++              break;
++            case RDIV_EXPR:
++              issue = param_riscv_saturn_fp_div_issue_cost;
++              service = param_riscv_saturn_fp_div_element_cost;
++              per_element = true;
++              break;
++            case EQ_EXPR:
++            case NE_EXPR:
++            case LT_EXPR:
++            case LE_EXPR:
++            case GT_EXPR:
++            case GE_EXPR:
++            case LTGT_EXPR:
++            case UNLT_EXPR:
++            case UNLE_EXPR:
++            case UNGT_EXPR:
++            case UNGE_EXPR:
++            case UNEQ_EXPR:
++            case UNORDERED_EXPR:
++            case ORDERED_EXPR:
++              issue = param_riscv_saturn_fp_compare_issue_cost;
++              service = param_riscv_saturn_fp_compare_group_cost;
++              break;
++            case FLOAT_EXPR:
++            case FIX_TRUNC_EXPR:
++            case CONVERT_EXPR:
++              issue = param_riscv_saturn_fp_convert_issue_cost;
++              service = param_riscv_saturn_fp_convert_group_cost;
++              break;
++            default:
++              if (fn == IFN_FMA)
++                {
++                  issue = param_riscv_saturn_fp_fma_issue_cost;
++                  service = param_riscv_saturn_fp_fma_group_cost;
++                }
++              else if (fn == IFN_COND_RDIV)
++                {
++                  issue = param_riscv_saturn_fp_div_issue_cost;
++                  service = param_riscv_saturn_fp_div_element_cost;
++                  per_element = true;
++                }
++              else if (fn == IFN_SQRT)
++                {
++                  issue = param_riscv_saturn_fp_sqrt_issue_cost;
++                  service = param_riscv_saturn_fp_sqrt_element_cost;
++                  per_element = true;
++                }
++              else
++                matched = false;
++              break;
++            }
++
++          /* The neutral profile leaves the target's existing operation
++             record untouched, even if that record is not one cost unit.  */
++          if (matched && (issue != 1 || service != 0))
++            {
++              HOST_WIDE_INT work = 0;
++              if (service != 0 && per_element)
++                work = vect_nunits_for_cost (vectype);
++              else if (service != 0)
++                {
++                  unsigned int dlen = param_riscv_saturn_cost_dlen_bits;
++                  HOST_WIDE_INT bits
++                    = targetm.vectorize.estimated_poly_value_for_cost
++                        (GET_MODE_BITSIZE (TYPE_MODE (vectype)),
++                         POLY_VALUE_LIKELY);
++                  gcc_assert (dlen > 0 && bits > 0);
++                  work = (bits + dlen - 1) / dlen;
++                }
++              stmt_cost = issue + service * work;
++            }
++        }
++    }
++
++  /* Optional integer ALU and multiply replacements.  Defaults are neutral,
++     preserving the Saturn parent's generic vector_stmt charge.  Non-neutral
++     values separate the operation's issue term from physical-group service;
++     they remain experimental until target results establish useful GCC costs.  */
++  if (kind == vector_stmt && ::riscv_use_native_gather_scatter_cost ()
++      && stmt_info && stmt_info->stmt && vectype
++      && is_gimple_assign (stmt_info->stmt)
++      && !FLOAT_TYPE_P (TREE_TYPE (vectype)))
++    {
++      tree_code code = gimple_assign_rhs_code (stmt_info->stmt);
++      unsigned int issue = 1;
++      unsigned int service = 0;
++      bool matched = false;
++      switch (code)
++	{
++	case PLUS_EXPR:
++	case MINUS_EXPR:
++	case BIT_AND_EXPR:
++	case BIT_IOR_EXPR:
++	case BIT_XOR_EXPR:
++	case LSHIFT_EXPR:
++	case RSHIFT_EXPR:
++	case LROTATE_EXPR:
++	case RROTATE_EXPR:
++	case NEGATE_EXPR:
++	case BIT_NOT_EXPR:
++	  issue = param_riscv_saturn_int_alu_issue_cost;
++	  service = param_riscv_saturn_int_alu_group_cost;
++	  matched = true;
++	  break;
++	case MULT_EXPR:
++	  issue = param_riscv_saturn_int_mul_issue_cost;
++	  service = param_riscv_saturn_int_mul_group_cost;
++	  matched = true;
++	  break;
++	default:
++	  break;
++	}
++
++      if (matched && (issue != 1 || service != 0))
++	{
++	  unsigned int dlen = param_riscv_saturn_cost_dlen_bits;
++	  HOST_WIDE_INT bits
++	    = targetm.vectorize.estimated_poly_value_for_cost
++	        (GET_MODE_BITSIZE (TYPE_MODE (vectype)), POLY_VALUE_LIKELY);
++	  gcc_assert (dlen > 0 && bits > 0);
++	  HOST_WIDE_INT groups = (bits + dlen - 1) / dlen;
++	  stmt_cost = issue + service * groups;
++	}
++    }
+ 
+   /* Saturn routes vector integer DIV/REM through an iterative element unit.
+      Replace the generic vector_stmt charge with an independently tunable
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1273,6 +1273,86 @@
+ Common Joined UInteger Var(param_riscv_saturn_int_div_element_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ Additional replacement cost per estimated element serviced by Saturn vector integer DIV/REM, in GCC cost units.
+ 
++-param=riscv-saturn-int-alu-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_int_alu_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for integer add, subtract, bitwise, shift, and unary ALU statements, in GCC cost units.
++
++-param=riscv-saturn-int-alu-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_int_alu_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per physical execution group service cost for integer ALU statements, in GCC cost units.
++
++-param=riscv-saturn-int-mul-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_int_mul_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for integer multiplication statements, in GCC cost units.
++
++-param=riscv-saturn-int-mul-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_int_mul_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per physical execution group service cost for integer multiplication, in GCC cost units.
++
++-param=riscv-saturn-cost-vlen-bits=
++Common Joined UInteger Var(param_riscv_saturn_cost_vlen_bits) Init(0) IntegerRange(0, 4096) Param Optimization
++Optional likely-width estimate used only by Saturn vectorizer cost consumers; zero preserves GCC's estimate.
++
++-param=riscv-saturn-cost-dlen-bits=
++Common Joined UInteger Var(param_riscv_saturn_cost_dlen_bits) Init(128) IntegerRange(64, 1024) Param Optimization
++Physical vector execution width used by experimental Saturn execution-group formulas, in bits.
++
++-param=riscv-saturn-fp-add-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_add_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP add, in GCC cost units.
++
++-param=riscv-saturn-fp-add-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_add_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-group service cost for FP add, in GCC cost units.
++
++-param=riscv-saturn-fp-mul-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_mul_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP mul, in GCC cost units.
++
++-param=riscv-saturn-fp-mul-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_mul_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-group service cost for FP mul, in GCC cost units.
++
++-param=riscv-saturn-fp-fma-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_fma_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP fma, in GCC cost units.
++
++-param=riscv-saturn-fp-fma-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_fma_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-group service cost for FP fma, in GCC cost units.
++
++-param=riscv-saturn-fp-div-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_div_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP div, in GCC cost units.
++
++-param=riscv-saturn-fp-div-element-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_div_element_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-element service cost for FP div, in GCC cost units.
++
++-param=riscv-saturn-fp-sqrt-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_sqrt_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP sqrt, in GCC cost units.
++
++-param=riscv-saturn-fp-sqrt-element-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_sqrt_element_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-element service cost for FP sqrt, in GCC cost units.
++
++-param=riscv-saturn-fp-compare-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_compare_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP compare, in GCC cost units.
++
++-param=riscv-saturn-fp-compare-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_compare_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-group service cost for FP compare, in GCC cost units.
++
++-param=riscv-saturn-fp-convert-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_convert_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP convert, in GCC cost units.
++
++-param=riscv-saturn-fp-convert-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_convert_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-group service cost for FP convert, in GCC cost units.
++
+ -param=vect-partial-vector-usage=
+ Common Joined UInteger Var(param_vect_partial_vector_usage) Init(2) IntegerRange(0, 2) Param Optimization
+ Controls how loop vectorizer uses partial vectors.  0 means never, 1 means only for loops whose need to iterate can be removed, 2 means for all loops.  The default value is 2.

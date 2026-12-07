@@ -1,0 +1,65 @@
+{
+  "schema": "saturn-comprehensive-v2-portable-tsvc-compiler-screen-v1",
+  "status": "compiler-local-cost-trace-and-assembly-screen-only-no-correctness-or-target-performance-claim",
+  "source": {
+    "description": "original portable TSVC translation unit; source remains outside Git",
+    "sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
+    "defined_function_count": 158
+  },
+  "compiler": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "xgcc_sha256": "78d3266d04d0cd26533931382b41cad26fea8259abcf2773a5237646dad28d06",
+    "cc1_sha256": "8309dcd19a7af82d42c39a27c15cb14d2743d9a4d1dce9a05edc2bf52431541c",
+    "flags": [
+      "-std=c99",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128",
+      "-fdump-tree-vect-details",
+      "-fopt-info-vec-all",
+      "-S"
+    ]
+  },
+  "profiles": {
+    "parent": {
+      "profile_sha256": "8fde1463b08a8e8be1aaed6147f6ae96a355835139702acfee39112125eabf80",
+      "assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+      "vector_dump_sha256": "f4af3c20d7289301083e7b15594462c59950ce91bed4524e3b279e0e27d0b624",
+      "function_symbols": 158,
+      "optimized_loop_mentions": 116,
+      "missed_loop_mentions": 479,
+      "params": 27
+    },
+    "comprehensive_v2": {
+      "profile_sha256": "546e9c2b0575fa3d75c8d6a788aeaa89e004cb13f9bfcf589972f83c2e4bfd59",
+      "assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+      "vector_dump_sha256": "5327d1fbb9ab3b02aba696ef9f21e091f0aad02c1d259ed28c3a934c9635a90c",
+      "function_symbols": 158,
+      "optimized_loop_mentions": 116,
+      "missed_loop_mentions": 479,
+      "params": 27
+    }
+  },
+  "comparison": {
+    "functions_in_instruction_compare": 158,
+    "changed_instruction_sequences": 0,
+    "changed_functions": [],
+    "optimized_loop_mentions_equal": true,
+    "optimized_loop_mentions": 116,
+    "missed_loop_mentions_equal": true,
+    "missed_loop_mentions": 479,
+    "assembly_byte_identical": true,
+    "parent_assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+    "v2_assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+    "parent_vect_dump_sha256": "f4af3c20d7289301083e7b15594462c59950ce91bed4524e3b279e0e27d0b624",
+    "v2_vect_dump_sha256": "5327d1fbb9ab3b02aba696ef9f21e091f0aad02c1d259ed28c3a934c9635a90c",
+    "interpretation": "V2 changes estimated FP operation-class costs and preserves inherited V1 controls, but generated full-TU instructions and vectorizer summary counts match parent at this profile. No target timing or runtime correctness follows."
+  },
+  "raw_artifacts": "/scratch/trazzaque/Corey/comprehensive-v2-final-validation-20261207/portable-tsvc"
+}

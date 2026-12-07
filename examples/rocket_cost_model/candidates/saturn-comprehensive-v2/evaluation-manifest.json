@@ -1,0 +1,43 @@
+{
+  "schema": "saturn-comprehensive-cost-model-evaluation-v1",
+  "suite_id": "saturn-integrated-benchmark-suite-v2",
+  "suite_manifest": "../saturn-integrated-chia-v1/benchmark-suite-v2.json",
+  "model_under_test": "comprehensive-v2-experimental",
+  "comparison_roles": [
+    "stock_gcc_rocket",
+    "saturn_parent",
+    "numerical_only_28_parameter",
+    "integrated_chia_v1",
+    "comprehensive_v2",
+    "scalar_control_when_valid"
+  ],
+  "frozen_suite_policy": {
+    "source_flags_inputs_iterations_target": "identical within each matched workload",
+    "calibration_validation_holdout": "inherit suite v2; do not relabel prior TSVC full-TU exposure as unseen",
+    "byte_identical_elfs": "no duplicate hardware run; record equivalence and provenance",
+    "correctness": "independent full-array oracle before and after target timing",
+    "measurement": "record raw rdcycle samples, control values, per-kernel work-scaling result and task/boot identity; invalid runs visible but excluded from aggregates"
+  },
+  "aggregate_policy": {
+    "unit": "per-workload median raw target cycles from valid matched trials",
+    "within_category": "geometric mean of model/reference ratios for matched passing workloads",
+    "overall": "equal-weight geometric mean of category geometric means; do not flatten similar DIV/REM cases into extra category weight",
+    "categories": [
+      "portable_tsvc",
+      "integer_arithmetic_divrem",
+      "floating_point_arithmetic_reduction",
+      "memory_contiguous_irregular_segmented",
+      "vector_width_lmul_tail",
+      "mixed_operation"
+    ],
+    "coverage_report": ["eligible", "executed", "correctness_pass", "valid_measurement", "excluded_with_reason"],
+    "promotion": "thresholds remain unset until repeated-boot and per-workload uncertainty estimates are available; no candidate promotion from a single mechanism family"
+  },
+  "reference_map": {
+    "stock_gcc_rocket": "external frozen stock compiler; never alias patched Saturn tune",
+    "saturn_parent": "V2 compiler with all V2-only controls neutral and parent memory/DIV values",
+    "numerical_only_28_parameter": "exact recovered historical candidate/profile; source/provenance as bound in suite v2",
+    "integrated_chia_v1": "V1 frozen compiler/profile record; entry=8, integer DIV/REM element=4",
+    "comprehensive_v2": "profile.json plus source.patch and source-manifest.json"
+  }
+}

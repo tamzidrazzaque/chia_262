@@ -1,0 +1,40 @@
+{
+  "schema": "saturn-gcc-comprehensive-cost-profile-v2",
+  "profile_id": "comprehensive-v2-experimental",
+  "target_tune": "saturn-refv256d128",
+  "status": "experimental-not-promoted",
+  "coefficients": {
+    "indexed_setup_per_vector_op": 1,
+    "direct_strided_issue": 0,
+    "direct_strided_load_request": 1,
+    "direct_strided_store_request": 1,
+    "direct_strided_entry": 8,
+    "int_div_issue": 1,
+    "int_div_element": 4,
+    "cost_vlen_bits": 256,
+    "cost_dlen_bits": 128,
+    "fp_add_issue": 0,
+    "fp_add_group": 1,
+    "fp_mul_issue": 0,
+    "fp_mul_group": 1,
+    "fp_fma_issue": 0,
+    "fp_fma_group": 1,
+    "fp_div_issue": 1,
+    "fp_div_element": 0,
+    "fp_sqrt_issue": 1,
+    "fp_sqrt_element": 0,
+    "fp_compare_issue": 1,
+    "fp_compare_group": 0,
+    "fp_convert_issue": 1,
+    "fp_convert_group": 0,
+    "int_alu_issue": 1,
+    "int_alu_group": 0,
+    "int_mul_issue": 1,
+    "int_mul_group": 0
+  },
+  "profile_rationale": {
+    "enablement": "Carries Integrated V1 memory and DIV/REM settings and enables the physical-group formula for FP add/subtract, multiply and FMA. Add/multiply reuse the reviewed V4 group hypothesis; FMA is a source-grounded extension but not yet hardware-validated. Other operation classes remain neutral pending compiler-reach and evidence review.",
+    "units": "All numeric values are GCC cost units or architectural bit widths. No measured cycle-to-cost conversion is asserted.",
+    "known_risk": "The direct-strided entry and DIV/REM element settings remain exploratory and may interact with FP grouping. This profile is a comprehensive experimental executable, not accepted or generalized."
+  }
+}

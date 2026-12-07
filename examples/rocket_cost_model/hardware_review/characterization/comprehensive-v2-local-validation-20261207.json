@@ -1,0 +1,100 @@
+{
+  "schema": "saturn-comprehensive-v2-local-validation-v1",
+  "status": "compiler-build-and-QEMU-correctness-passed; target-performance-not-yet-validated",
+  "source": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "patch_sha256": "db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416",
+    "manifest_sha256": "b29f10123b3f7a59415120c0808bfad48bde2ff59c9f148173e8bb512f3b2c9b",
+    "profile_sha256": "546e9c2b0575fa3d75c8d6a788aeaa89e004cb13f9bfcf589972f83c2e4bfd59",
+    "model_sha256": "f89c1a6877f1a3cc46c85e5891aef9e2d93092cd9e284d008f3217de562bcca1",
+    "driver_sha256": "78d3266d04d0cd26533931382b41cad26fea8259abcf2773a5237646dad28d06",
+    "cc1_sha256": "8309dcd19a7af82d42c39a27c15cb14d2743d9a4d1dce9a05edc2bf52431541c",
+    "source_container_commit": "5b023ff21179a8ea5e6bd639cc58653fddd513f3"
+  },
+  "build": {
+    "command": "make -C /scratch/trazzaque/Corey/saturn-store-request-split-v1-build-20261205/build-fullsource -j12 all-gcc",
+    "exit_code": 0,
+    "build_tree_reused": true,
+    "parameter_count": 27
+  },
+  "correctness": {
+    "qemu": "qemu-riscv64-static 8.2.2; functional correctness only",
+    "source": "examples/rocket_cost_model/microbench/arithmetic_autovec_boundary_v1/bench.c",
+    "source_sha256": "22e2eca775739536ef2ec855a3ba9607272d28f111dce2d2d4631612764b789f",
+    "flags": [
+      "-O3",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128",
+      "-static"
+    ],
+    "runs": [
+      {
+        "role": "parent",
+        "N": 8,
+        "elf_sha256": "ff0bd59a9614cee127d653142a36c41750ee3f70096e7af4e4812a4ead692370",
+        "qemu_result": "pass",
+        "oracle": "bench.c full-array integer/FP checks",
+        "stdout": "arithmetic-boundary: pass N=8",
+        "vectorizer_log_sha256": "476a1260cca4196d9416f4dedf5f80e9a5ca9f88c3aa7ea43f22ba6967a68758"
+      },
+      {
+        "role": "parent",
+        "N": 16,
+        "elf_sha256": "2e7e6b10718f809cdc0044569ef26977cdb50ae26c4ab3763f5f21ad7fe2f7aa",
+        "qemu_result": "pass",
+        "oracle": "bench.c full-array integer/FP checks",
+        "stdout": "arithmetic-boundary: pass N=16",
+        "vectorizer_log_sha256": "d430e4fdfd9af033bcbed9cfb0f22faebc29ffcbbdfb681ed1a47263250acfbe"
+      },
+      {
+        "role": "parent",
+        "N": 64,
+        "elf_sha256": "cb8b8c064a25468c8594365ac288729bea1986bf3890877c1bd73a56774cd2a2",
+        "qemu_result": "pass",
+        "oracle": "bench.c full-array integer/FP checks",
+        "stdout": "arithmetic-boundary: pass N=64",
+        "vectorizer_log_sha256": "604f8b7a4d1c399928970c0365da24354b5ca6f19c816d538857590a50e3be6a"
+      },
+      {
+        "role": "v2",
+        "N": 8,
+        "elf_sha256": "c3fb2e65fa1dda2de2d0bf632dfca8cd599ff41d7357b9fc8afd558c15053882",
+        "qemu_result": "pass",
+        "oracle": "bench.c full-array integer/FP checks",
+        "stdout": "arithmetic-boundary: pass N=8",
+        "vectorizer_log_sha256": "bf91c0d44aae39902224177cf75d00c9e8f6dfdbe506b0f574e41cc05bdde7c3"
+      },
+      {
+        "role": "v2",
+        "N": 16,
+        "elf_sha256": "98f81aa45c2c446413221c4b5c1384742aff00979c5e3c5686d257c5b1e70418",
+        "qemu_result": "pass",
+        "oracle": "bench.c full-array integer/FP checks",
+        "stdout": "arithmetic-boundary: pass N=16",
+        "vectorizer_log_sha256": "87898abcf870663e0ed3352733f6301dc8480da5b8b0f1600e7d1099a1c32548"
+      },
+      {
+        "role": "v2",
+        "N": 64,
+        "elf_sha256": "4f369eee3ba2018b2594d16e3ce46200667e3e4d345a809bde47c4a6f1911cad",
+        "qemu_result": "pass",
+        "oracle": "bench.c full-array integer/FP checks",
+        "stdout": "arithmetic-boundary: pass N=64",
+        "vectorizer_log_sha256": "64f766d43bd62da95534f66ec57e162ac2530f5e128d178d28c679526b18ffcb"
+      }
+    ],
+    "qemu_rdcycle_discarded": true
+  },
+  "cost_reach_diagnostic": {
+    "profile": "experimental profile with int_alu_group=1 and int_mul_group=1, all other settings V2",
+    "profile_sha256": "a5875f302d7a79715ab308979b035fb68fd229638874f51e505cd7f50792550d",
+    "N": 8,
+    "vect_dump_sha256": "213ea497a7c0e4551ec4ac46b9d7fb86ae4b7d73585dcf18c41fd71c6d246f82",
+    "observation": "int_add and int_mul vector_stmt replacements reach trace: vector costs 3 and 2 across the two estimated vector alternatives, consistent with issue=1 + ceil(estimated bits/DLEN)=2 service groups. This is a local cost-unit reachability test, not hardware calibration.",
+    "interpretation_note": "The tested multiply-add probe charged separate multiply/add vectorizer records before final contraction; the FMA-specific parameter was not shown to reach that profitability decision."
+  },
+  "portable_tsvc_screen": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+  "raw_artifacts": "/scratch/trazzaque/Corey/comprehensive-v2-final-validation-20261207"
+}

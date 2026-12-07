@@ -1,0 +1,25 @@
+{
+  "schema": "saturn-v2-reference-binaries-v1",
+  "stock_gcc_rocket": {
+    "kind": "external-immutable",
+    "driver_sha256": "e46d71073c10417353a0718b8ff6bfadb818757b887da2622d353926a26700b0c",
+    "cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce"
+  },
+  "saturn_parent": {
+    "kind": "frozen-historical-binary",
+    "driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88"
+  },
+  "numerical_only_28": {
+    "kind": "frozen-historical-profile",
+    "candidate_id": "88a22f77095e368cb4e292665799f621f8023dcbb35d0825e4b79a32a617e2b0",
+    "profile_sha256": "b7074ce545ed9d080715e918e1f1d4156d94ddb99a8563d53dd203baa215fb0a",
+    "driver_sha256": "f2a0ad93872f29db08bf17472f2d9009880641fea9f5d4195ddb917679267537",
+    "cc1_sha256": "0aff84990be8813141510d2a9f842c22ccdd8242e90973aa48a5f3b7e1d56987"
+  },
+  "integrated_v1": {
+    "kind": "frozen-experimental-profile",
+    "profile": "../saturn-integrated-chia-v1/model.json",
+    "same_historical_parent_compiler": true
+  }
+}

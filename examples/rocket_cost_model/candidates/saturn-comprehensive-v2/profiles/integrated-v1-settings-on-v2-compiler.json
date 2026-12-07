@@ -1,0 +1,40 @@
+{
+  "schema": "saturn-gcc-comprehensive-cost-profile-v2",
+  "profile_id": "integrated-v1-settings-on-v2-compiler",
+  "target_tune": "saturn-refv256d128",
+  "status": "reference-replay-only",
+  "coefficients": {
+    "indexed_setup_per_vector_op": 1,
+    "direct_strided_issue": 0,
+    "direct_strided_load_request": 1,
+    "direct_strided_store_request": 1,
+    "direct_strided_entry": 8,
+    "int_div_issue": 1,
+    "int_div_element": 4,
+    "cost_vlen_bits": 256,
+    "cost_dlen_bits": 128,
+    "fp_add_issue": 1,
+    "fp_add_group": 0,
+    "fp_mul_issue": 1,
+    "fp_mul_group": 0,
+    "fp_fma_issue": 1,
+    "fp_fma_group": 0,
+    "fp_div_issue": 1,
+    "fp_div_element": 0,
+    "fp_sqrt_issue": 1,
+    "fp_sqrt_element": 0,
+    "fp_compare_issue": 1,
+    "fp_compare_group": 0,
+    "fp_convert_issue": 1,
+    "fp_convert_group": 0,
+    "int_alu_issue": 1,
+    "int_alu_group": 0,
+    "int_mul_issue": 1,
+    "int_mul_group": 0
+  },
+  "profile_rationale": {
+    "enablement": "V1 parameter values on the V2-capable compiler; experimental FP settings neutral. Not the frozen V1 compiler identity.",
+    "units": "All numeric values are GCC cost units or architectural bit widths. No measured cycle-to-cost conversion is asserted.",
+    "known_risk": "Compare against frozen V1 binaries; do not conflate profile equivalence with compiler artifact identity."
+  }
+}

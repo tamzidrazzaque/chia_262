@@ -1,0 +1,134 @@
+{
+  "schema": "saturn-integrated-cost-model-v2",
+  "model_id": "saturn-comprehensive-v2-experimental",
+  "status": "executable-experimental-profile-built-and-locally-validated-not-promoted",
+  "target": {
+    "gcc_parent_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "tune": "saturn-refv256d128",
+    "isa": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "hardware_identity": "accepted AGFI agfi-012e92467d7d2149a; source-to-bitstream identity not implied",
+    "source_container_repository_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3"
+  },
+  "reference_hierarchy": {
+    "stock_gcc": "immutable external Rocket-tuned binary; compare separately",
+    "saturn_parent": "same V2-capable compiler with all V2-only formula controls neutral and pre-existing Saturn likely-width estimate set to VLEN256; historical parent binary remains immutable",
+    "numerical_only_28": "historical independent reference profile; use exact frozen compiler/profile artifacts",
+    "integrated_chia_v1": "frozen profile: direct-strided entry=8 and integer DIV/REM element=4",
+    "comprehensive_v2": "this profile; experimental, with individually switchable controls"
+  },
+  "components": {
+    "integer.divrem": {
+      "status": "implemented-existing-parameterized",
+      "consumer": "vector_stmt adjustment in riscv-vector-costs.cc",
+      "formula": "issue_cost + estimated_elements * element_service_cost replaces the generic vector DIV/REM statement charge",
+      "parameters": [
+        "int_div_issue",
+        "int_div_element"
+      ],
+      "evidence": "two exploratory N12 boots; scalar early-out versus vector serial divider is source-grounded; broad quotient-class and trip generalization remains open"
+    },
+    "memory.indexed": {
+      "status": "implemented-existing-parameterized",
+      "consumer": "GCC indexed setup and request cost records",
+      "formula": "existing gather/scatter issue plus separately parameterized per-vector-op setup; existing request multiplicity retained",
+      "parameters": [
+        "indexed_setup_per_vector_op"
+      ],
+      "evidence": "compiler and targeted kernel evidence; target calibration incomplete"
+    },
+    "memory.direct_strided": {
+      "status": "implemented-existing-parameterized",
+      "consumer": "GCC direct-strided entry, issue and request cost records",
+      "formula": "entry + issue per modeled body op + request coefficient times estimated service demand; stores have a separate request coefficient",
+      "parameters": [
+        "direct_strided_entry",
+        "direct_strided_issue",
+        "direct_strided_load_request",
+        "direct_strided_store_request"
+      ],
+      "evidence": "entry=8 exploratory short-trip results with mixed N24/N48 boundary; store-request0 N256 result is not global; scalar-IV correction regressed N23/N24"
+    },
+    "vector.expected_width": {
+      "status": "implemented-configurable-existing-hook",
+      "consumer": "RISC-V vectorizer likely-poly cost estimates, including VF and related vectorizer consumers",
+      "formula": "evaluate a+b*N at configured likely VLEN relative to ISA minimum; zero leaves GCC estimate unchanged",
+      "parameters": [
+        "cost_vlen_bits"
+      ],
+      "evidence": "V5 width hook exists; expected width also affects spill heuristic reach; VLEN and runtime active VL remain distinct"
+    },
+    "vector.physical_groups": {
+      "status": "implemented-experimental",
+      "consumer": "vector_stmt FP operation-class cost replacement",
+      "formula": "ceil(estimated vector register width / DLEN) service groups for pipelined classes",
+      "parameters": [
+        "cost_dlen_bits",
+        "fp_*_group_cost"
+      ],
+      "evidence": "reuses reviewed V4 FP grouping concept; GCC cost units are tunable and not hardware cycles"
+    },
+    "arithmetic.fp_operation_classes": {
+      "status": "implemented-experimental-per-class-controls",
+      "consumer": "vector_stmt cost adjustment for recognized GIMPLE arithmetic, internal FMA/SQRT and compares/conversions",
+      "formula": "pipelined classes use issue + group_count*service; iterative DIV/SQRT use issue + estimated_elements*service; each replaces the generic charge",
+      "parameters": [
+        "fp_add_*",
+        "fp_mul_*",
+        "fp_fma_*",
+        "fp_div_*",
+        "fp_sqrt_*",
+        "fp_compare_*",
+        "fp_convert_*"
+      ],
+      "evidence": "ADD/MUL group hypothesis reuses reviewed V4 treatment. The multiply-add probe did not show the FMA-specific parameter reaching profitability because GCC charged separate multiply/add records before final contraction. Class-specific DIV/SQRT and compare/convert terms are implemented but remain unvalidated and neutral in the selected profile."
+    },
+    "memory.contiguous": {
+      "status": "parent-inherited",
+      "blocker": "byte/beat/alignment representation is not implemented in vectorizer records"
+    },
+    "memory.segmented": {
+      "status": "parent-inherited",
+      "blocker": "NF2 group-cost trial did not alter tested final assembly; further reachable consumer analysis needed"
+    },
+    "arithmetic.integer_alu_mul": {
+      "status": "implemented-configurable-parent-neutral-defaults",
+      "consumer": "vector_stmt adjustment in riscv-vector-costs.cc for integer GIMPLE add/sub/bitwise/shift/unary ALU and multiply operations",
+      "formula": "issue_cost + ceil(estimated vector-register bits / configured DLEN) * group_service_cost; a non-neutral setting replaces generic vector_stmt cost",
+      "parameters": [
+        "int_alu_issue",
+        "int_alu_group",
+        "int_mul_issue",
+        "int_mul_group"
+      ],
+      "evidence": "structural controls are implemented, but no distinct integer ALU-versus-multiply coefficient is selected; targeted compiler reach and Saturn timing are required before enablement"
+    },
+    "vector.register_pressure_spills": {
+      "status": "parent-inherited",
+      "blocker": "dynamic LMUL stress evidence does not show project flags reach relevant spill heuristic"
+    },
+    "loop.scalar_vector_control": {
+      "status": "parent-inherited",
+      "blocker": "scalar-IV surcharge regressed N23/N24; balanced control candidate remains target-unvalidated"
+    },
+    "reduction.recurrence_extraction": {
+      "status": "parent-inherited",
+      "blocker": "extraction-cost perturbation did not change assembly; recurrence/finalization consumer not yet corrected"
+    },
+    "vector.permutation_transfer": {
+      "status": "parent-inherited",
+      "blocker": "no evidence-backed replacement formula integrated"
+    },
+    "vector.tail_epilogue": {
+      "status": "parent-inherited-with-configurable-width-input",
+      "blocker": "combined main/epilogue profitability change not justified yet"
+    },
+    "resource_overlap": {
+      "status": "parent-inherited",
+      "blocker": "additive per-statement model lacks validated scheduling/resource-balance consumer"
+    }
+  },
+  "double_counting_policy": "FP class replacements substitute for vector_stmt only when explicitly non-neutral; they do not add atop the parent statement charge. FP reductions are excluded. Integer DIV/REM retains its distinct consumer. Entry, issue, and request terms refer to distinct GCC records. Integer ALU and multiply replacements are neutral by default and replace, rather than add to, generic vector_stmt charges; DIV/REM remains a separate element-service mechanism."
+}
