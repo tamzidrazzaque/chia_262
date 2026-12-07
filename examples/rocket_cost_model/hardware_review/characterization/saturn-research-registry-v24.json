@@ -870,7 +870,7 @@
         },
         {
           "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round6-resume/manual-review.json",
-          "sha256": "08d35e0716940f00533ab92b3f98d81c6a6fae716ae5045da93ba25327527464"
+          "sha256": "4a79d3b246cdd2294450729942a31a58a36929581c970d672048db9f898065ba"
         },
         {
           "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round3-20261207/review.json",

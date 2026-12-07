@@ -25,8 +25,11 @@
   previously verified alternate file now hashes to `83f55a08…0f4e66`, not the
   accepted `dbdf30ca…9673eb8`; the worker1-pinned copy is absent. The bounded
   known-path lookup found no matching accepted copy. The formal verifier must
-  stop before worker probes; both workers' current task states are therefore
-  unknown. No worker was probed, reserved, staged, or dispatched. Do not rebind
+  stop before its worker probe. A separate status-only probe passed the early
+  process/screen checks on both endpoints but failed at the SDK gate because
+  `/home/ubuntu/aws-fpga` was absent; instance identity, loaded AGFI, driver, and
+  free space were not confirmed, so both workers remain unverified. The manager
+  had no active screen or relevant task process. No stage or dispatch occurred. Do not rebind
   to the mismatching file, alter accepted locks/artifacts, or rely on expired
   idle receipts. Evidence:
   [`accepted bootbinary copy audit`](hardware_review/characterization/worker-accepted-bootbinary-copy-audit-20261206.json)

@@ -3,7 +3,7 @@
   "inventory_id": "saturn-integrated-cost-model-inventory-v4-20261206",
   "registry_binding": {
     "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v24.json",
-    "sha256": "a5a79a29c8480a9bee4b1129404d7dbf607c1ad7bd872db24ee5863181cd66da",
+    "sha256": "2890f2e28c2838a8a86090401a4f79bbcac51522f649964841ffa036dc8e841b",
     "registry_id": "saturn-cost-model-research-v24",
     "entry_count": 30
   },

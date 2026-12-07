@@ -21,7 +21,41 @@
     }
   ],
   "search_scope": "Only files named br-base-bin below /home/ubuntu/cs262_compiler to max depth 7 were hashed; no broader home scan.",
-  "conclusion": "The previously verified exact-hash alternate copy is not present in the checked paths. The formal platform verifier would stop before probing workers. Do not rebind to the 83f55... file or use stale idle receipts.",
-  "worker_state": "unknown; no worker probe was run",
-  "mutations": false
+  "conclusion": "No accepted-hash bootbinary copy was found in the bounded manager-home search. Formal admission remains blocked. A separate status-only probe failed on missing worker SDK before identity/image verification; do not treat the workers as admitted or idle.",
+  "worker_state": "unknown; partial read-only probes reached both endpoints but stopped at the missing SDK path before identity, loaded image, driver, or capacity checks",
+  "mutations": false,
+  "additional_bounded_manager_home_lookup": {
+    "search": "Read-only filename search for br-base-bin under the manager account home to depth 9, with a 30-second timeout.",
+    "matching_accepted_sha256_found": false,
+    "candidate_digests_by_role": [
+      {
+        "role": "legacy megaboom stage copies (two files)",
+        "sha256": "495d0a113b7e3fa19f4dfb99b2c8b13eb8e9b809a228b75a3cf627f28043ff89"
+      },
+      {
+        "role": "manager default Chipyard FireMarshal base image",
+        "sha256": "31be5f19b645c8803b02ba9823a4208d19c87051ace55673c85663752fae6993"
+      },
+      {
+        "role": "shared Saturn spec-lane base image",
+        "sha256": "83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66"
+      },
+      {
+        "role": "pinned Saturn Chipyard base image",
+        "sha256": "83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66"
+      }
+    ],
+    "conclusion": "No file with the accepted digest dbdf30ca...9673eb8 was found among bounded named-file lookup results; none is an admissible substitute."
+  },
+  "live_status_recheck": {
+    "manager_read_only_observation": {
+      "screens": "no active screen sockets",
+      "relevant_processes": "no FireSim-f2, runworkload, infrasetup, or marshal process observed aside from the status command"
+    },
+    "worker_probe": "the existing read-only worker guard probe was invoked separately under each worker lock; both probes passed the early FireSim process/screen checks, then stopped at the SDK gate because /home/ubuntu/aws-fpga was absent.",
+    "worker_identity_and_platform": "not verified: probe did not reach instance ID, loaded AGFI/shell, deployed driver, or free-space reporting.",
+    "worker_task_state": "unknown; the failed partial probe is insufficient to assert idle or admit a stage.",
+    "operations_started": false,
+    "hardware_mutations": false
+  }
 }

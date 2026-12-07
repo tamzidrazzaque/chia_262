@@ -24,8 +24,9 @@
     "status": "blocked-before-worker-probe",
     "evidence": {
       "path": "examples/rocket_cost_model/hardware_review/characterization/worker-accepted-bootbinary-copy-audit-20261206.json",
-      "sha256": "f9cc4f9479fa697ca19575959d258e668c9902bcc7162112c4f7b4e77d7155f7"
-    }
+      "sha256": "fa196ee5bc6e5deab1c1f971b6b0677690d9205cdeeb9838b671bd34f93fa826"
+    },
+    "conclusion": "The accepted bootbinary is unavailable at checked paths; formal preflight is blocked. A later read-only status probe stopped at the missing SDK path before identity/image checks. Worker task state is unknown, and no stage or dispatch occurred."
   },
   "next_action": "Do not rerun round6. If the comparison is revived after exact accepted bootbinary admission, retain its per-kernel scaling and alternate-order controls in the fixed runner; otherwise prioritize a distinct correctness-ready stock-versus-integrated suite."
 }
