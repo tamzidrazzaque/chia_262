@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -208,6 +209,60 @@ def load_v3_seed(path: Path) -> tuple[dict, dict, dict]:
         'local_validation_sha256': local_hash,
         'patch_sha256': patch_hash,
     }
+
+
+def load_integrated_model(path: Path) -> tuple[dict, dict]:
+    """Load the frozen Integrated CHIA V1 profile as the proposal parent context."""
+    expected = (_REPO_ROOT / 'examples/rocket_cost_model/candidates/'
+                'saturn-integrated-chia-v1/model.json').resolve()
+    resolved = path.resolve(strict=True)
+    if resolved != expected or resolved.is_symlink() or not resolved.is_file():
+        raise ValueError('integrated-model mode accepts only the checked-in frozen V1 model')
+    validator_path = resolved.parent / 'validate_model.py'
+    spec = importlib.util.spec_from_file_location('_saturn_integrated_model_validator', validator_path)
+    if spec is None or spec.loader is None:
+        raise ValueError('integrated model validator cannot be loaded')
+    validator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(validator)
+    model, inventory, suite = validator.validate(_REPO_ROOT)
+    if model.get('status') != 'frozen-experimental-not-promoted':
+        raise ValueError('CHIA proposal parent must be a frozen, non-promoted integrated model')
+    return model, {
+        'model_sha256': _sha256(resolved),
+        'inventory_sha256': _sha256(resolved.parent / 'inventory.json'),
+        'benchmark_suite_sha256': _sha256(resolved.parent / 'benchmark-suite.json'),
+    }
+
+
+def verify_integrated_context_snapshot(packet_artifacts: list[dict], model: dict) -> str:
+    """Require supplemental evidence to contain the exact, immutable V1 context snapshot."""
+    expected_path = (
+        'examples/rocket_cost_model/hardware_review/characterization/'
+        'saturn-integrated-chia-v1-context-20261207.json')
+    matches = [item for item in packet_artifacts if item.get('path') == expected_path]
+    if len(matches) != 1:
+        raise ValueError('integrated-model proposal requires the unique V1 context snapshot')
+    artifact = matches[0]['data']
+    if artifact.get('snapshot_id') != 'saturn-integrated-chia-v1-context-20261207' \
+            or artifact.get('contents', {}).get('model') != model:
+        raise ValueError('integrated-model context snapshot does not match the current V1 model')
+    for binding in artifact.get('source_bindings', {}).values():
+        relative = binding.get('path') if isinstance(binding, dict) else None
+        digest = binding.get('sha256') if isinstance(binding, dict) else None
+        if not isinstance(relative, str) or not isinstance(digest, str):
+            raise ValueError('integrated context snapshot has a malformed source binding')
+        requested = Path(relative)
+        if requested.is_absolute() or '..' in requested.parts:
+            raise ValueError('integrated context snapshot contains an unsafe source path')
+        source_path = _REPO_ROOT / requested
+        cursor = _REPO_ROOT
+        for part in requested.parts:
+            cursor /= part
+            if cursor.is_symlink():
+                raise ValueError('integrated context source path traverses a symlink')
+        if not source_path.is_file() or _sha256(source_path) != digest:
+            raise ValueError(f'integrated context source changed: {relative}')
+    return matches[0]['sha256']
 
 
 def _validate_draft(draft: Any, evidence_count: int,
@@ -728,7 +783,8 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
                 model: str, created_at: datetime | None = None,
                 evidence_catalog: list[dict] | None = None,
                 outcome: dict | None = None,
-                minimum_evidence_index: int = 0) -> dict:
+                minimum_evidence_index: int = 0,
+                parent_model_id: str | None = None) -> dict:
     evidence_catalog = evidence_catalog or seed['hypothesis']['evidence']
     if outcome is not None:
         if not isinstance(draft, dict) or set(draft) != {
@@ -759,7 +815,8 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
     record = {
         'schema_version': 1,
         'proposal_id': safe_id,
-        'parent_proposal_id': seed['proposal_id'],
+        'parent_proposal_id': None if parent_model_id else seed['proposal_id'],
+        **({'parent_model_id': parent_model_id} if parent_model_id else {}),
         'created_at': created_text,
         'proposer': {'agent_id': 'chia-codex-cost-model', 'model': model,
                      'reasoning_effort': 'high'},
@@ -795,7 +852,8 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
             'action': 'drafted a ' + draft['intervention']['kind'] + ' cost-model proposal',
             'rationale': rationale,
             'feedback': (('Seed evidence hashes: ' + json.dumps(reasoning_bindings, sort_keys=True)
-                          + '; prior V3 status: ' + local['status']) if outcome is None else
+                          + ('; integrated parent model: ' + parent_model_id
+                             if parent_model_id else '; seed status: ' + local['status'])) if outcome is None else
                          ('Prior evaluation sha256: ' + outcome['packet_sha256']
                           + '; prediction assessed ' + outcome['assessment'] + ': '
                           + outcome['reasoning'])),
@@ -882,11 +940,21 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             model: str | None = None,
             supplemental_evidence_manifest: Path | None = None,
             prior_evaluation_path: Path | None = None,
-            research_registry_path: Path | None = None) -> Path:
+            research_registry_path: Path | None = None,
+            integrated_model_path: Path | None = None) -> Path:
     outcome = None
+    integrated_model = None
+    integrated_model_bindings = None
     if prior_evaluation_path is None:
         seed, local, bindings = load_v3_seed(seed_path)
+        if integrated_model_path is not None:
+            if research_registry_path is None or supplemental_evidence_manifest is None:
+                raise ValueError('integrated-model proposals require registry and hash-bound model evidence')
+            integrated_model, integrated_model_bindings = load_integrated_model(integrated_model_path)
+            bindings['integrated_model'] = integrated_model_bindings
     else:
+        if integrated_model_path is not None:
+            raise ValueError('integrated-model context cannot be combined with a proposal follow-up evaluation')
         seed_path = seed_path.resolve()
         seed = load_record(seed_path)
         prior_intervention = seed.get('intervention', {})
@@ -913,13 +981,19 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             supplemental_evidence_manifest)
         evidence_catalog.extend(supplemental)
         bindings['supplemental_evidence'] = supplemental_bindings
+    if integrated_model is not None:
+        bindings['integrated_context_snapshot_sha256'] = verify_integrated_context_snapshot(
+            packet_artifacts, integrated_model)
     selected_model = model or json.loads(
         Path(__file__).with_name('saturn_proposer_model.json').read_text())['model']
     packet = {
         'goal': 'Propose the next evidence-grounded Saturn cost-model action and classify whether it changes model structure, tunes existing values, or only collects measurements.',
         'fixed_target': seed['target'],
-        'prior_proposal': seed,
-        'v3_local_validation': local,
+        **({'historical_seed_proposal': seed,
+            'context_note': ('The historical seed is background provenance only. The active proposal parent '
+                             'is the integrated model below; do not treat the seed as the rolling baseline.')}
+           if integrated_model is not None else {'prior_proposal': seed,
+                                                 'v3_local_validation': local}),
         'evidence_bindings': bindings,
         'allowed_mechanisms': [
             'expected-width', 'active-vl', 'fp-arithmetic', 'integer-arithmetic',
@@ -946,6 +1020,18 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             },
         },
     }
+    if integrated_model is not None:
+        packet['current_integrated_model'] = {
+            'model_id': integrated_model['model_id'],
+            'status': integrated_model['status'],
+            'reference_hierarchy': integrated_model['reference_hierarchy'],
+            'profiles': integrated_model['profiles'],
+            'component_policy': integrated_model['component_policy'],
+            'evaluation_record': integrated_model['evaluation_record'],
+            'exact_file_bindings': integrated_model_bindings,
+        }
+        packet['goal'] += (' Optimize the complete frozen integrated model as the active parent context. '
+                           'Treat its coordinator-composed provenance and missing target timing explicitly.')
     registry = None
     if research_registry_path is not None:
         if supplemental_evidence_manifest is None:
@@ -961,7 +1047,11 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             'reason': 'explain why the work is new or how new evidence justifies revisiting prior work',
             'rule': ('A wording change does not create a new mechanism. Exact canonical mechanism keys, '
                      'curated aliases, and exact numeric parameter signatures are checked before the '
-                     'proposal is saved. Revisit/generalization must cite the prior IDs and new evidence.'),
+                     'proposal is saved. Include every registry ID whose curated alias appears in the '
+                     'claim, rationale, intervention description/scope, or predicted cost records, even '
+                     'when that mechanism is held constant as a control. Avoid unnecessary mechanism '
+                     'aliases in prose when the proposal does not concern them. Revisit/generalization '
+                     'must cite the prior IDs and new evidence.'),
         }
     if outcome is not None:
         packet['prior_evaluation'] = outcome['packet']
@@ -1015,6 +1105,8 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
                              evidence_catalog=evidence_catalog,
                              minimum_evidence_index=(supplemental_start
                                                      if supplemental_evidence_manifest is not None else 0),
+                             parent_model_id=(integrated_model['model_id']
+                                              if integrated_model is not None else None),
                              outcome=({**outcome, 'assessment': draft.get('prior_prediction_assessment'),
                                        'reasoning': draft.get('outcome_reasoning')} if outcome else None))
     except (TypeError, ValueError) as error:
@@ -1062,11 +1154,14 @@ def main() -> None:
                         help='Hash-bound evaluation packet for a reviewed prior proposal')
     parser.add_argument('--research-registry', type=Path,
                         help='Hash-checked mechanism registry; requires supplemental evidence')
+    parser.add_argument('--integrated-model', type=Path,
+                        help='Use the frozen Integrated CHIA V1 profile as the explicit parent context')
     args = parser.parse_args()
     result = propose(args.seed_record, args.out_dir, model=args.model,
                      supplemental_evidence_manifest=args.supplemental_evidence_manifest,
                      prior_evaluation_path=args.prior_evaluation,
-                     research_registry_path=args.research_registry)
+                     research_registry_path=args.research_registry,
+                     integrated_model_path=args.integrated_model)
     print(result)
 
 

@@ -2,7 +2,7 @@
 
 Status: active research roadmap. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns. The current
-hash-bound research registry is version 17; prior snapshots remain immutable
+hash-bound research registry is version 18; prior snapshots remain immutable
 because historical CHIA proposals cite their digests.
 
 ### Integrated model stage: frozen Integrated CHIA V1 (2026-12-07)
@@ -19,7 +19,16 @@ because historical CHIA proposals cite their digests.
   nor its coefficients are promoted.
 - Existing factorial evidence passes local QEMU correctness and attributes
   entry and DIV/REM main effects on separate kernels. The reduction sentinel
-  stays byte-identical. This does not test mixed-loop interaction. The recent
+  stays byte-identical. A new N64 mixed strided-load plus DIV/REM kernel passes
+  an independent full-array scalar oracle in parent, entry8, DIV4, and
+  integrated roles. The oracle is a separate RV64GC object compiled with
+  external stock GCC and loop/SLP vectorization disabled.
+  Parent/entry8 generate the same vector ELF; DIV4/integrated generate the
+  same scalar ELF. The traces show a separate 1→17 vector-prologue increase
+  from entry8 and a 27→91 vector-body increase from DIV4 against scalar cost
+  9, with DIV4 alone crossing the profitability decision. This tests one
+  interaction and shows no additive codegen benefit; target performance is
+  unmeasured. The recent
   N64 tasks failed in Linux before benchmark entry and add no performance
   result. The exact results and hashes are in
   `hardware_review/characterization/integrated-chia-v1-initial-evaluation-20261207.json`.
@@ -49,6 +58,35 @@ because historical CHIA proposals cite their digests.
   candidates as new model versions and preserve ablations/rollback. Do not
   change model defaults until preregistered correctness, target validity,
   repeatability, and held-out criteria pass.
+
+- Integrated-model CHIA follow-up: the proposer now accepts the frozen V1 model
+  as an explicit parent and requires a hash-bound snapshot of its configuration,
+  full mechanism inventory, evaluation suite, and local results. CHIA proposed
+  DIV/REM element cost 4→3 against V1, with the N64 u32-vector/u64-scalar codegen
+  prediction. The local candidate exactly reproduces existing N64 element3 and
+  element4 binaries and passes QEMU correctness, but the QEMU scale gate fails
+  and there is no hardware timing. Registry v18 records the candidate as
+  proposed. This is not an accepted integrated baseline update. See the latest
+  checkpoint in `SATURN_COORDINATION.md` and the proposal/local-validation
+  record under `hardware_review/characterization/chia-integrated-v1-round1/`.
+- Follow-up interaction screen: a six-profile factorial (parent, entry8,
+  DIV3-only, DIV4-only, integrated V1, integrated V1-div3) ran locally on an
+  N64 loop combining two 176-byte-strided loads with unsigned DIV/REM. All six
+  pass the independent full-array QEMU oracle. Only two distinct ELFs result:
+  parent/entry8 retain vector code; all four DIV profiles emit the same scalar
+  code. Thus entry8 changes the recorded vector prologue estimate but not this
+  decision, while DIV3 and DIV4 both cross the boundary; lowering DIV cost from
+  4 to 3 has no incremental effect in this mixed loop. This is a compiler and
+  correctness interaction result, not timing or evidence of additive gains.
+  The machine-readable record is
+  `hardware_review/characterization/chia-integrated-v1-round1/mixed-kernel-validation.json`.
+- The latest source-bound read-only manager preflight is blocked before worker
+  checks: the platform lock's `base_bootbinary` resolves to SHA-256
+  `83f55a08…0f4e66`, while the accepted artifact digest is
+  `dbdf30ca…9673eb8`. No worker task or image operation was started. Do not
+  rebind to the mismatched file or dispatch until the exact accepted binary is
+  restored through the reviewed path and fresh admission passes. Continue
+  local model, TSVC, and architectural work meanwhile.
 
 ### Current resume checkpoint: round35 proposal and multi-track continuation (2026-12-07)
 

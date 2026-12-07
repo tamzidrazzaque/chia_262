@@ -263,196 +263,224 @@
         "existing_default": 1,
         "audit_conclusion": "Split by opcode and element-group demand; distinguish iterative division, multiply, ALU, masks and conversions.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/int_stmt.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "0fc7e18f09bed6b3dc1ba3c3ae357f2d9d903ef29ab88bec3bee23ba62141eca"
       },
       {
         "name": "fp_stmt",
         "existing_default": 1,
         "audit_conclusion": "Split SIMD arithmetic, conversions, comparisons and iterative division; model dependency chains separately.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/fp_stmt.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "70730799c8adb18b5919ce71e09c625aa097aa0b809f1b49ce1fd7dc07fbaf46"
       },
       {
         "name": "align_load",
         "existing_default": 1,
         "audit_conclusion": "Use useful bytes, 16-byte beat offset, request demand and vector memory path.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/align_load.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "cf4e33b400cf242ed37e21a955f92313775ae82eeb3552fddfedcd5298020348"
       },
       {
         "name": "align_store",
         "existing_default": 1,
         "audit_conclusion": "Use byte/request demand and data readiness; account for shared request egress and acknowledgments.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/align_store.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "3e2c8dbdabeab7dc6c532b7313d3239dbc445a522b802ccca90bdd8a05e5daaa"
       },
       {
         "name": "unalign_load",
         "existing_default": 2,
         "audit_conclusion": "Audit legality and reached category; beat misalignment often belongs to align_load.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/unalign_load.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "9a86433acf19c52a1550d4821f28dd439258c538e42e55d0ce29959ec86bbf40"
       },
       {
         "name": "unalign_store",
         "existing_default": 2,
         "audit_conclusion": "Audit legality and reached category; beat misalignment often belongs to align_store.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/unalign_store.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "33a23cb5a8c58a98a11cb92cae3cff0b89f7ff4574cd1c56b567a8512485594b"
       },
       {
         "name": "gather_load",
         "existing_default": 1,
         "audit_conclusion": "Native RVV IFN bypasses this field; separate indexed-load cost from scalar_load surrogate.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/gather_load.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "9a6f9ea80da131ccd5251e958222bb42b8e3771ea5e1104f98b905862d80841b"
       },
       {
         "name": "scatter_store",
         "existing_default": 1,
         "audit_conclusion": "Native RVV IFN bypasses this field; separate indexed-store cost from scalar_store surrogate.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/scatter_store.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "00976148ee629eb4ead7c859bef40e891f7c73711d105372c417f3ebcb875088"
       },
       {
         "name": "segment_permute_2",
         "existing_default": 1,
         "audit_conclusion": "NF2: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_2.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "d986bb028ebc35121cc3b03a380b99e23dde55ccbac62554daa185f3332ac737"
       },
       {
         "name": "segment_permute_3",
         "existing_default": 1,
         "audit_conclusion": "NF3: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_3.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "dae486e5f553a39108446a4d3ec51a1cc90ed258db8eda3bc3aeb23b70c2fecb"
       },
       {
         "name": "segment_permute_4",
         "existing_default": 1,
         "audit_conclusion": "NF4: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_4.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "8bc7c45ee1c643e411656f7a47aa0864e6f439db7298577a6c8a2966693300a2"
       },
       {
         "name": "segment_permute_5",
         "existing_default": 1,
         "audit_conclusion": "NF5: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_5.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "c22aca03eecc14181a00f71a7dc9f9b8851e2c7312b0144bb80db8f977c0bc8e"
       },
       {
         "name": "segment_permute_6",
         "existing_default": 1,
         "audit_conclusion": "NF6: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_6.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "f3e937316759cfefde6e0f6b32ff4c2e07cc7bcab57fd9a26e5fcb7f399b39c7"
       },
       {
         "name": "segment_permute_7",
         "existing_default": 1,
         "audit_conclusion": "NF7: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_7.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "21c03d6dde540b8fa7866eb4e9fe4aaf541c0b4b19c3d9753c25312a462a05e6"
       },
       {
         "name": "segment_permute_8",
         "existing_default": 1,
         "audit_conclusion": "NF8: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_8.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "c4ea26ddc7c0acdf31401ecd24efad8c1dfa9dba4f36603cb12eafdb8b4d6276"
       },
       {
         "name": "permute",
         "existing_default": 1,
         "audit_conclusion": "Distinguish group-streaming slides from elementwise register gather/compress and selected lowering.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/permute.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "186a0868016ab4dc44f539d5abbdf86e5bff301dca5ebba7e217f11bb1a563be"
       },
       {
         "name": "scalar_to_vec",
         "existing_default": 1,
         "audit_conclusion": "Distinguish absorbed scalar/immediate operands, real splats, insertion and heterogeneous construction; not vset cost.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/scalar_to_vec.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "cca68713c9fec21a19a4615328688ddb495fcc5ea2cd2547bc43699d9bf4be77"
       },
       {
         "name": "vec_to_scalar",
         "existing_default": 1,
         "audit_conclusion": "Separate simple extraction, whole ordered reductions and epilogue work; preserve additive accounting.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/vec_to_scalar.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "13998e6ee65d5354a1e4c819b4587bd01fdadf075022afe393fc2bc8c9dd53f1"
       },
       {
         "name": "gr_to_vr",
         "existing_default": 2,
         "audit_conclusion": "Separate materialized integer broadcasts/construction from absorbed .vx/.vi operands; qualify allocator reachability.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/gr_to_vr.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "b29c1819a15456e286a6c9de98839071fa6389f43b6a38eb37c5afbad7c467ec"
       },
       {
         "name": "fr_to_vr",
         "existing_default": 2,
         "audit_conclusion": "Separate materialized FP broadcasts/insertion from absorbed .vf operands; qualify allocator reachability.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/fr_to_vr.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "2966dca2704ef6ce14ec2ecf4ec30937816350931a5016df8933cb6734ab7d6c"
       },
       {
         "name": "vr_to_gr",
         "existing_default": 2,
         "audit_conclusion": "Cost forced-one-element extraction and result synchronization; qualify allocator reachability.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/vr_to_gr.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "e6c0f188a5c20d67c00cdbdcaf2a80af740ba59c4de72bb3143f165d23915a38"
       },
       {
         "name": "vr_to_fr",
         "existing_default": 2,
         "audit_conclusion": "Separate FP extraction from reduction recurrence; null-typed records may bypass this field.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/vr_to_fr.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "aa5957d71ae2a9a65db0db9b024d1568b87e8d9871d1983c17bd289d5e996700"
       },
       {
         "name": "scalar_int_stmt",
         "existing_default": 1,
         "audit_conclusion": "Anchor simple ALU units; distinguish iterative MulDiv and vector-side helper work.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/scalar_int_stmt.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "c7de9a5500666d5c1a6d7e20545aa7d04c9dcd0524dbb6cf5340cca22eb88c58"
       },
       {
         "name": "scalar_fp_stmt",
         "existing_default": 1,
         "audit_conclusion": "Distinguish scalar FP operation classes and dependencies; result-type category can misclassify FP operations.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/scalar_fp_stmt.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "02acd3b1f5f8107933bd491a9e4db141bd8abc790d04346c0f179d45710e6ce8"
       },
       {
         "name": "scalar_load",
         "existing_default": 1,
         "audit_conclusion": "Separate actual scalar-L1 work from native vector gather estimated-lane surrogate.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/scalar_load.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "ba751237d6681d8cd510b5cc6e0d5ef3be0181b8025d71081035216e5db0ce6e"
       },
       {
         "name": "scalar_store",
         "existing_default": 1,
         "audit_conclusion": "Separate actual scalar-L1 work from native vector scatter estimated-lane surrogate.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/scalar_store.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "76d101aef000432e9871f8f7433c10a0fed90a4440974d29a15af3f114446103"
       },
       {
         "name": "cond_taken_branch",
         "existing_default": 3,
         "audit_conclusion": "Actual consumers are guards/peeling/outside-loop costs, not general body branch penalties.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/cond_taken_branch.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "b60a7a7de0dd68072da592ff40834d60578b50eb697fcbfe5f03b8551b2c7b82"
       },
       {
         "name": "cond_not_taken_branch",
         "existing_default": 1,
         "audit_conclusion": "Model outside-loop guard paths; runtime/static thresholds respond differently; inspect both.",
         "report": "examples/rocket_cost_model/hardware_review/parameters/cond_not_taken_branch.md",
-        "v1_treatment": "leave parent/default behavior; no V1 override"
+        "v1_treatment": "leave parent/default behavior; no V1 override",
+        "report_sha256": "e4ff86c1c78da4ace7222690d3b8cbb70c7c222a5cc4ce60ef4536a44fcd0287"
       }
     ]
   }

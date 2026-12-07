@@ -60,6 +60,7 @@ def validate(repo: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]
             model["evaluation_record"]["local_matrix"],
                 model["evaluation_record"]["stock_vs_saturn_compile_screen"],
             model["evaluation_record"]["integrated_v1_initial_evaluation"],
+            model["evaluation_record"]["mixed_kernel_interaction"],
             inventory["registry_binding"]]
     for ref in refs:
         rel = ref["path"]
@@ -74,7 +75,8 @@ def validate(repo: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]
         raise ValueError("legacy 28-parameter source index is missing or changed")
     for item in legacy_audit["parameters"]:
         report = repo / item["report"]
-        if not report.is_file() or item["v1_treatment"] != "leave parent/default behavior; no V1 override":
+        if (not report.is_file() or sha256(report) != item.get("report_sha256")
+                or item["v1_treatment"] != "leave parent/default behavior; no V1 override"):
             raise ValueError(f"legacy parameter audit coverage or V1 treatment invalid: {item['name']}")
     profile = load_json(repo / model["reference_hierarchy"]["integrated_chia_v1"]["profile_path"])
     coefficient_map = {

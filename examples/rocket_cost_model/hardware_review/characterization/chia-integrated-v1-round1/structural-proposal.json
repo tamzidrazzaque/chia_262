@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t055212z-84e3fa2b",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "created_at": "2026-12-07T05:52:12.526720Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "A bounded reduction in the existing vector DIV/REM element cost may preserve the integrated model\u2019s short-loop caution while allowing useful u32 vectorization at N=64.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json",
+        "revision": "sha256:459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6",
+        "observation": "Frozen integrated CHIA V1 profile, mechanism inventory, benchmark split, and local codegen/correctness evaluation are hash-bound in this context snapshot.",
+        "uncertainty": "The model is coordinator-composed and has no validated target performance; the N64 target batch panicked before workload entry."
+      }
+    ],
+    "falsification_conditions": [
+      "With the frozen integrated profile as the baseline, the candidate does not change the predicted N64 u32 vectorizer decision.",
+      "Matched, correctness-passing target runs show the candidate is slower than the integrated profile on the affected N64 kernels."
+    ],
+    "known_limits": [
+      "The integrated profile is coordinator-composed and has no valid target timing; the N64 target batch failed before workload entry.",
+      "Local N64 code generation and QEMU correctness do not establish which version is faster.",
+      "The effect in a loop combining DIV/REM with strided loads is unresolved."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Change one existing vector DIV/REM coefficient in the frozen integrated profile. Its existing cost record remains the sole element-service charge; the issue charge and all memory records remain at their integrated values.",
+    "scope": [
+      "Existing Saturn vector DIV/REM statement cost consumer",
+      "N64 u32 and u64 DIV/REM kernels, followed by the existing mixed strided-load and DIV/REM kernel"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare the frozen integrated profile with the single-coefficient candidate using identical compiler binaries, source, flags, inputs, and target.",
+      "For the mixed loop, compare the four combinations of strided entry values 0 and 8 with DIV/REM element values 3 and 4 to separate each main effect and their interaction.",
+      "Use independent correctness checks and valid per-kernel target measurements before drawing a performance conclusion."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 4,
+        "candidate": 3,
+        "justification": "The supplied local N64 screen distinguishes cost 3, which selects VLA u32 and scalar u64, from cost 4, which scalarizes both. This is a GCC decision sensitivity, not a conversion from target cycles."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "For standalone N64 kernels, u32 should change from scalar to VLA vector code while u64 should remain scalar. The mixed-loop result is uncertain because its unchanged strided entry charge also affects profitability.",
+    "cost_records": [
+      "The existing vector DIV/REM element-service term falls from 4 to 3 abstract units per estimated element; no new component is added.",
+      "The integrated strided-entry, indexed-memory, and DIV/REM issue records retain their current values."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Test whether the smaller DIV/REM charge restores the observed u32 vector choice without restoring u64 vectorization under the integrated profile."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+    "novelty": "refinement",
+    "reason": "Prior local work tested the same consumer against the Saturn parent. This refinement uses the frozen integrated profile\u2019s value 4 as its baseline and tests the distinct N64 choice at value 3, including interaction with its existing memory charge.",
+    "related_registry_ids": [
+      "integer-divrem-element-cost-n12",
+      "divrem-tripcount-fixed-vl-vla-scalar-mode-crosswalk",
+      "divrem-n64-mode-crosswalk-qemu-correctness",
+      "divrem-element-cost3-tripcount-refinement-proposed"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new integrated context establishes a repeatable, reachable code-generation contrast and identifies the active composite as the comparison point. It also states that target performance is unresolved. This proposal tests whether cost 4 makes the integrated model\u2019s scalar choice too broad; the target comparison must decide whether the recovered u32 vector choice helps.",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6\", \"integrated_model\": {\"benchmark_suite_sha256\": \"b0dc858197d2b33bc988299df462ad8d0ccce36c42e7ea8e87b8228e40f89416\", \"inventory_sha256\": \"73b0b80d492d1fc8dc1c1a6075b7f4e2b04f336f5c29e2f54a826280bc5fa2fa\", \"model_sha256\": \"00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v17.json\", \"sha256\": \"1f0d911c1d05b57d68aa16de70d5b7a024773c91cf9e3cb779dcdb3a7867eaa3\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json\", \"sha256\": \"459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-manifest-20261207.json\", \"manifest_sha256\": \"fb6f9ec8074aa37f024c76ea9b7343c5a054965b80120e33641ea97e01455f0f\"}}; integrated parent model: saturn-integrated-chia-v1",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -63,6 +63,29 @@ N=8 direct-strided and DIV/REM functions show stock/parent/V1 codegen
 differences; all QEMU cycles were discarded. The artifact hashes and results
 are in the initial evaluation record. There is no stock target timing.
 
+A mixed N=64 ordinary-C diagnostic combines two 176-byte-stride input loads,
+unsigned DIV/REM, and interleaved output. The parent and entry=8 ablation
+produce identical VLA e32,m1 RVV loops; DIV/REM element=4 and integrated V1
+produce the same scalar ELF. The integrated trace still charges the entry
+startup term (prologue 1→17), while DIV/REM raises vector body cost 27→91
+against scalar iteration cost 9 and independently crosses GCC's profitability
+test. Thus DIV/REM dominates the emitted-code choice in this test; the two
+components are not demonstrated to yield additive gains. All four roles pass
+the full-array scalar oracle; the reference is a separate object built with
+external stock GCC for RV64GC and loop/SLP vectorization disabled, and its
+disassembly has no RVV. Target cycles were not collected. The exact trace,
+ELF and disassembly hashes are in
+`../../hardware_review/characterization/integrated-chia-v1-mixed-interaction-20261207.json`.
+
+The local build/oracle pipeline is reproducible with
+`microbench/compiler_kernels_c/mixed_divrem_strided_load_v1/run-local-screen.sh`.
+Set `XGCC`, `STOCK_GCC`, `OBJDUMP`, `QEMU`, and a new private `OUT_DIR`; the
+script builds a scalar RV64GC reference object, the four parameter profiles,
+verifies that the reference contains no RVV, runs all four QEMU full-array
+oracles, and writes private hashes and compiler dumps. It refuses to overwrite
+an existing output directory. This is correctness and codegen validation,
+not a target timing harness.
+
 The original 28-parameter numerical-only candidate remains a required
 comparison role, but its exact coefficient vector and matched portable-TSVC
 build have not been reconstructed. Existing SPEC candidates do not supply a

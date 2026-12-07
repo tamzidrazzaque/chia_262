@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json",
+      "sha256": "459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6",
+      "kind": "cost-model",
+      "observation": "Frozen integrated CHIA V1 profile, mechanism inventory, benchmark split, and local codegen/correctness evaluation are hash-bound in this context snapshot.",
+      "uncertainty": "The model is coordinator-composed and has no validated target performance; the N64 target batch panicked before workload entry."
+    }
+  ]
+}

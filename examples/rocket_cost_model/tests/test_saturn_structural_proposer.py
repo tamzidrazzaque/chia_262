@@ -135,6 +135,62 @@ def stride176_packet(prior_path, result_path):
 
 
 class StructuralProposerTests(unittest.TestCase):
+    def test_integrated_model_is_explicit_parent_and_context_is_hash_bound(self):
+        base = Path('examples/rocket_cost_model')
+        context_manifest = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-integrated-chia-v1-context-manifest-20261207.json')
+        model_path = base / 'candidates/saturn-integrated-chia-v1/model.json'
+        registry_path = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-research-registry-v17.json')
+        with TemporaryDirectory() as temporary:
+            observed = {}
+
+            def generate(packet, _model):
+                observed.update(packet)
+                return {
+                    'mechanism': 'direct-strided-memory',
+                    'claim': 'Existing direct-strided entry charge does not yet model loop-body demand.',
+                    'evidence_indices': [0],
+                    'falsification_conditions': ['Matched body-demand controls show no codegen boundary change.'],
+                    'known_limits': ['The mixed-loop interaction has QEMU correctness only and no target timing.'],
+                    'intervention': {
+                        'kind': 'structural',
+                        'description': 'Separate startup from recurring strided memory service cost.',
+                        'scope': ['Fixed Saturn VLEN256/DLEN128 tune'],
+                        'controls': ['Keep the integrated V1 profile frozen as parent'],
+                    },
+                    'prediction': {
+                        'cost_records': ['Direct-strided vectorizer body and startup records'],
+                        'vectorizer_decision': 'May alter a profitability boundary when body demand is high.',
+                        'code_generation': 'Only affected loops near the profitability boundary should change.',
+                        'performance_direction': 'unknown',
+                    },
+                    'rationale': 'This is a falsifiable refinement of V1, not a measured performance claim.',
+                    'research_classification': {
+                        'novelty': 'refinement',
+                        'mechanism_key': 'memory.direct_strided.entry_cost',
+                        'related_registry_ids': ['direct-strided-entry-cost-boundary'],
+                        'reason': 'Refines a registered entry-cost mechanism using a new mixed-kernel interaction trace.',
+                    },
+                }
+
+            output = structural.propose(
+                SEED, Path(temporary) / 'saturn-structural-proposals', generate=generate,
+                supplemental_evidence_manifest=context_manifest,
+                research_registry_path=registry_path,
+                integrated_model_path=model_path)
+            record = structural.load_record(output)
+            self.assertIsNone(record['parent_proposal_id'])
+            self.assertEqual(record['parent_model_id'], 'saturn-integrated-chia-v1')
+            self.assertEqual(observed['current_integrated_model']['model_id'],
+                             'saturn-integrated-chia-v1')
+            self.assertIn('integrated_context_snapshot_sha256', observed['evidence_bindings'])
+            self.assertEqual(record['hypothesis']['evidence'][0]['locator'],
+                             'examples/rocket_cost_model/hardware_review/characterization/'
+                             'saturn-integrated-chia-v1-context-20261207.json')
+
     def test_followup_accepts_stride176_selected_trip_and_distinct_roles(self):
         with TemporaryDirectory() as temp:
             prior_path = Path(temp) / 'prior.json'

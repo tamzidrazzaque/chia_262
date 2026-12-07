@@ -27,6 +27,10 @@
     "parent_proposal_id": {
       "type": ["string", "null"]
     },
+    "parent_model_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+    },
     "created_at": {
       "type": "string",
       "format": "date-time"

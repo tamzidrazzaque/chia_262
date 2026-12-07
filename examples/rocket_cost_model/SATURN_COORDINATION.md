@@ -1,5 +1,75 @@
 # Checkpoint: Integrated CHIA V1 and N64 boot-fault comparison (2026-12-07)
 
+## Latest integrated-model iteration (2026-12-07)
+
+- Added a hash-bound CHIA context snapshot for Integrated CHIA V1, including
+  the frozen model, mechanism inventory, benchmark split, and initial plus
+  mixed-kernel local evaluation. Snapshot SHA-256:
+  `459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6`.
+- Extended the structural proposer so V1 can be the explicit parent model,
+  recorded separately as `parent_model_id`. The historical V3 proposal is
+  background provenance only. The tests verify exact model/snapshot binding.
+- CHIA generated proposal
+  `saturn-proposal-20261207t055212z-84e3fa2b`, a numeric refinement against
+  V1: DIV/REM element cost 4→3. It predicts N64 u32 returns to VLA vector code
+  while u64 remains scalar. Performance direction is unknown. Schema,
+  registry v17 classification, duplicate/signature checks, and evidence
+  binding passed. Proposal SHA-256:
+  `e0cea88e75857e64fe665725e472bc32e0ff2aac3626f4dca06564649bc7b497`.
+  Registry v18 records it as proposed, not accepted.
+- CHIA's first draft omitted the registry entry matched by a curated
+  direct-strided alias. It was preserved as rejected output; the prompt now
+  requires every matched alias ID. Registry validation was not relaxed.
+- Recompiled N64 parent/candidate with the existing parent GCC/cc1 build and
+  exact integrated profile delta. Parent ELF SHA:
+  `c4c4a499d7960d165c918842f488e040af3b15cff28f8e55a11f85b5e6dc3128`;
+  candidate SHA:
+  `238596b0b4bd8164db2b3b46d670a07a469d368ab9d60348ae0e07c3a44f9827`.
+  Both are byte-identical to the previously built element4/element3 ELFs.
+  Both pass QEMU pre/post full-array oracles, but both fail the QEMU
+  counter-scaling gate. QEMU emits no timing rows; no target run occurred.
+  The direct-strided entry component is not exercised by this DIV-only source.
+  See `candidates/saturn-integrated-chia-v1-div3/profile.json` and
+  `hardware_review/characterization/chia-integrated-v1-round1/`.
+- Completed the mixed-kernel factorial with six profiles. Parent and entry8
+  produce the same VLA vector ELF; div3-only, div4-only, integrated V1, and
+  integrated V1-div3 all produce the same scalar ELF. All six pass the
+  separate scalar full-array oracle in QEMU. Entry8 changes selected GCC
+  strided-load prologue terms from 0 to 8 but leaves parent codegen unchanged.
+  DIV3 lowers the integrated model's abstract vector cost (91→75 at the
+  estimated VF8 attempt), yet remains unprofitable and has no emitted-code
+  effect versus V1 in this combined loop. This is compiler sensitivity and
+  correctness evidence only. See
+  `hardware_review/characterization/chia-integrated-v1-round1/mixed-kernel-validation.json`;
+  raw dumps, ELFs, and disassemblies remain on scratch.
+- Tests passed: 55 structural proposer/schema tests and 2 integrated-model
+  validation tests. Read-only manager check confirmed the accepted FireSim
+  driver hash, but fresh formal preflight stopped before probing either worker:
+  both current platform locks resolve `base_bootbinary` to a file with SHA
+  `83f55a08…0f4e66`, not the accepted `dbdf30ca…9673eb8`. Two known existing
+  copies were also 83f55a; a third expected path was absent. No accepted file,
+  worker, task, or hardware state was changed. Do not rebind to a mismatched
+  binary or dispatch; locate a byte-identical accepted copy through the
+  reviewed provenance path or stop at this gate. The isolated preflight package
+  is preserved under `/tmp/preflight-integrated-v1-20261207-r2` on the manager,
+  with its input hashes recorded privately on scratch.
+- Next: keep the exact V1/div3 candidate profile and QEMU result frozen; refresh
+  formal admission only after the accepted bootbinary path is restored by the
+  reviewed exact-hash mechanism. Continue TSVC screening, measurement analysis,
+  and model research meanwhile. Historical worker receipts remain expired.
+
+### Independent review notes
+
+- The measurement fence review reports that the pinned Rocket FENCE interlock
+  waits for vector-backend busy, and Saturn integration includes vector
+  execution and memory busy signals. This supports source-level ordering, not
+  exact accepted-FPGA source identity or proof that every external transaction
+  is covered. Keep that qualification on all cycle claims.
+- The s122 reviewer could not inspect the archived mismatch because the code
+  execution host is missing; no s122 artifacts or worker state were touched.
+  A fresh subagent request also failed on malformed Dec 2 session metadata.
+  Do not retry the broken host repeatedly; resume independent local tracks.
+
 - The project now has a frozen, modular Integrated CHIA V1 evaluation profile
   at `candidates/saturn-integrated-chia-v1/`. It composes the existing
   direct-strided entry=8 and integer DIV/REM element=4 hypotheses with
@@ -15,9 +85,20 @@
   and DIV/REM kernels. The unrelated coefficient leaves each kernel ELF
   unchanged; the composite aliases the appropriate individual treatment on
   those separate kernels. The reduction sentinel is byte-identical. This
-  validates local main-effect attribution only, not mixed-loop interaction,
-  target performance or generalization. Details and hashes are in
+  validates local main effects on separate mechanisms but not by itself their
+  interaction. A new mixed N64 loop now combines 176-byte-strided loads with
+  unsigned DIV/REM: parent and entry8 retain VLA e32,m1 vector code; DIV-cost4
+  and integrated V1 emit the same scalar ELF. The entry term still raises the
+  vector prologue estimate 1→17, but DIV-cost4 independently raises body cost
+  27→91 against scalar cost 9 and rejects vectorization. All four variants
+  pass a full-array scalar oracle compiled separately with external stock GCC
+  for RV64GC with loop/SLP vectorization disabled; no target timing was
+  collected. This is one
+  interaction case, not evidence of additive performance or generalization.
+  Details and hashes are in
   [`Integrated V1 initial evaluation`](hardware_review/characterization/integrated-chia-v1-initial-evaluation-20261207.json).
+  The mixed-loop record is
+  [`here`](hardware_review/characterization/integrated-chia-v1-mixed-interaction-20261207.json).
 - External stock GCC was now compiled locally on the exact direct-strided and
   DIV/REM sources with `-mtune=rocket`; driver/cc1 hashes are fixed in the V1
   model and the compiler reports `g1b306039a`. QEMU full-array correctness

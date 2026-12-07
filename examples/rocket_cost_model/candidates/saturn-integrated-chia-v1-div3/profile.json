@@ -1,0 +1,47 @@
+{
+  "schema": "saturn-integrated-candidate-profile-v1",
+  "candidate_id": "saturn-integrated-chia-v1-div3",
+  "status": "proposed-local-and-mixed-qemu-correctness-pass-target-pending",
+  "provenance": {
+    "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round1/structural-proposal.json",
+    "proposal_sha256": "e0cea88e75857e64fe665725e472bc32e0ff2aac3626f4dca06564649bc7b497",
+    "proposer": "CHIA Codex; manually reviewed/recorded, not yet implemented as a promoted model"
+  },
+  "parent": {
+    "model_id": "saturn-integrated-chia-v1",
+    "path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/model.json",
+    "sha256": "00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed"
+  },
+  "profile": {
+    "riscv-saturn-indexed-setup-per-vector-op-cost": 1,
+    "riscv-saturn-direct-strided-issue-cost": 0,
+    "riscv-saturn-direct-strided-request-cost": 1,
+    "riscv-saturn-direct-strided-entry-cost": 8,
+    "riscv-saturn-int-div-issue-cost": 1,
+    "riscv-saturn-int-div-element-cost": 3
+  },
+  "only_delta": {
+    "riscv-saturn-int-div-element-cost": {
+      "parent": 4,
+      "candidate": 3
+    }
+  },
+  "prediction": {
+    "n64_u32": "VLA vector DIV/REM",
+    "n64_u64": "scalar DIV/REM",
+    "mixed_strided_divrem": "unknown"
+  },
+  "gates": {
+    "compiler_build": "passed using existing exact parent compiler build",
+    "qemu_correctness": "passed full harness oracles",
+    "target_correctness": "not-run",
+    "target_performance": "not-run; N64 hardware attempt previously panicked before workload entry",
+    "mixed_kernel_codegen_correctness": "passed: six-role factorial full-array oracle; cost3 does not change mixed-loop code versus V1",
+    "mixed_kernel_target_performance": "not-run: hardware preflight blocked by accepted bootbinary hash mismatch"
+  },
+  "promotion": "not eligible; target measurements, repeats, mixed-kernel evaluation, and held-out validation are required",
+  "mixed_kernel_validation": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round1/mixed-kernel-validation.json",
+    "sha256": "b31688b31d581f5f8756680249613107954828fd78d8f86b42dfb3ea89e053d3"
+  }
+}

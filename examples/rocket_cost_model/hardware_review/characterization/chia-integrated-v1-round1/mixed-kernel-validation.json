@@ -1,0 +1,447 @@
+{
+  "schema": "saturn-integrated-model-divrem-strided-interaction-v1",
+  "status": "compiler-and-qemu-correctness-only-no-hardware-timing",
+  "candidate_id": "saturn-integrated-chia-v1-div3",
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "proposal_id": "saturn-proposal-20261207t055212z-84e3fa2b",
+  "proposal_kind": "numeric",
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "hardware_image_unchanged": true
+  },
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/mixed_divrem_strided_load_v1/kernel.c",
+    "sha256": "a2ecc812c472594b46b3d196e3a15d46b6eeb90c0be1a13a798ecd6fde19dace",
+    "reference_path": "examples/rocket_cost_model/microbench/compiler_kernels_c/mixed_divrem_strided_load_v1/reference.c",
+    "reference_sha256": "dde2908caa88e07b950beb1848ad2d6f07c7683cfe51bf6ba510f92e8d7a15b9",
+    "trip_count": 64,
+    "stride_bytes": 176,
+    "operations": "two strided uint32 loads, contiguous divisor load, unsigned quotient and remainder, sum, interleaved 3-stream output"
+  },
+  "reference": {
+    "compiler_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "flags": [
+      "-O2",
+      "-march=rv64gc",
+      "-mtune=rocket",
+      "-fno-tree-loop-vectorize",
+      "-fno-tree-slp-vectorize",
+      "-fno-tree-loop-distribute-patterns"
+    ],
+    "object_sha256": "5cd8e1dc996b390c086024227af495dbd5ff6607710a7e79a9aadd89bdb592b5",
+    "disassembly_sha256": "c463cecfa8e3997084053ebf69fec6c49e765da6eec140d689cb8c89a9672f0d",
+    "verified_no_rvv": true,
+    "oracle_scope": "all 192 output elements checked outside timing"
+  },
+  "compiler": {
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d",
+      "-march=rv64gcv_zvbb",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-fdump-tree-vect-details",
+      "-fopt-info-vec-all",
+      "--param=riscv-saturn-indexed-setup-per-vector-op-cost=1",
+      "--param=riscv-saturn-direct-strided-issue-cost=0",
+      "--param=riscv-saturn-direct-strided-request-cost=1",
+      "--param=riscv-saturn-int-div-issue-cost=1"
+    ]
+  },
+  "qemu": {
+    "version": "8.2.2",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "use": "functional correctness only; no cycles used"
+  },
+  "roles": {
+    "parent": {
+      "profile": {
+        "entry": 0,
+        "div": 0
+      },
+      "elf_sha256": "a513caa6316b62f35f4a51a78a049c4a2e15f385d2a8957537b41bfb3ee879ac",
+      "qemu_stdout_sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b",
+      "qemu_exit_status": 0,
+      "correctness_stdout": "PASS mixed-strided-divrem full-array",
+      "kernel_disassembly_sha256": "0bfa3fe2d7e9e8ae04251976e8e997743bb50b5a0b06a2dcb55c55cbbf168806",
+      "vector_kernel": true,
+      "key_kernel_instructions": [
+        "vdivu.vv",
+        "vle32.v",
+        "vlse32.v",
+        "vremu.vv",
+        "vsetvli",
+        "vsseg3e32.v"
+      ],
+      "vect_dump_sha256": "0972c0289c239914af766eebe49f5356abf8ab02f8f13765318d97646da4a0ca",
+      "cost_decision_records": [
+        {
+          "vector_iteration_cost": 45,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 27,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 45,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 27,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        }
+      ]
+    },
+    "entry8": {
+      "profile": {
+        "entry": 8,
+        "div": 0
+      },
+      "elf_sha256": "a513caa6316b62f35f4a51a78a049c4a2e15f385d2a8957537b41bfb3ee879ac",
+      "qemu_stdout_sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b",
+      "qemu_exit_status": 0,
+      "correctness_stdout": "PASS mixed-strided-divrem full-array",
+      "kernel_disassembly_sha256": "e1f7f18b6a7f5a3f4c7f004fe91289943c5ec6f7b7477bddc6951d509a15dfbd",
+      "vector_kernel": true,
+      "key_kernel_instructions": [
+        "vdivu.vv",
+        "vle32.v",
+        "vlse32.v",
+        "vremu.vv",
+        "vsetvli",
+        "vsseg3e32.v"
+      ],
+      "vect_dump_sha256": "7244f505063a3441d278a8795e0bad2a8b32c7b4580f89e22d679e135d03c474",
+      "cost_decision_records": [
+        {
+          "vector_iteration_cost": 45,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 27,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 45,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 27,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        }
+      ]
+    },
+    "div3_only": {
+      "profile": {
+        "entry": 0,
+        "div": 3
+      },
+      "elf_sha256": "704081b99d47593a4a095b771510daf840a2df6e9ad832455c0990ac6a3b4245",
+      "qemu_stdout_sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b",
+      "qemu_exit_status": 0,
+      "correctness_stdout": "PASS mixed-strided-divrem full-array",
+      "kernel_disassembly_sha256": "fbe45658baf116ed376d8924d59cb1b3863340dd0c14b55f436f76fbef018bde",
+      "vector_kernel": false,
+      "key_kernel_instructions": [
+        "divuw",
+        "remuw"
+      ],
+      "vect_dump_sha256": "6535ef5ae4530a745dc0d1ce9ee126de1efaf7f0cbdd92f849bff0ebbb221564",
+      "cost_decision_records": [
+        {
+          "vector_iteration_cost": 75,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 75,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 75,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 43,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 69,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 39,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 69,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 39,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        }
+      ]
+    },
+    "div4": {
+      "profile": {
+        "entry": 0,
+        "div": 4
+      },
+      "elf_sha256": "704081b99d47593a4a095b771510daf840a2df6e9ad832455c0990ac6a3b4245",
+      "qemu_stdout_sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b",
+      "qemu_exit_status": 0,
+      "correctness_stdout": "PASS mixed-strided-divrem full-array",
+      "kernel_disassembly_sha256": "63eb863c405dff7ecee1278bf198ee7eb0ebe16033e5c308e0654954c58732fa",
+      "vector_kernel": false,
+      "key_kernel_instructions": [
+        "divuw",
+        "remuw"
+      ],
+      "vect_dump_sha256": "9aa799d557647d46aad2964ffa7b75c7a09518566282276186259b59cecf0fa6",
+      "cost_decision_records": [
+        {
+          "vector_iteration_cost": 91,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 91,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 91,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 51,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 77,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 43,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 77,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 43,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        }
+      ]
+    },
+    "integrated_v1": {
+      "profile": {
+        "entry": 8,
+        "div": 4
+      },
+      "elf_sha256": "704081b99d47593a4a095b771510daf840a2df6e9ad832455c0990ac6a3b4245",
+      "qemu_stdout_sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b",
+      "qemu_exit_status": 0,
+      "correctness_stdout": "PASS mixed-strided-divrem full-array",
+      "kernel_disassembly_sha256": "c68ccf78d67db266325383e20f2ddcafc7afa1fd3a9794eeb6e25dfd36ba1491",
+      "vector_kernel": false,
+      "key_kernel_instructions": [
+        "divuw",
+        "remuw"
+      ],
+      "vect_dump_sha256": "277eb5b702a9202ee2e0a08954e9402ec3ebafa92d926cc16e79457b14de0013",
+      "cost_decision_records": [
+        {
+          "vector_iteration_cost": 91,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 91,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 91,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 51,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 77,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 43,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 77,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 43,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        }
+      ]
+    },
+    "integrated_v1_div3": {
+      "profile": {
+        "entry": 8,
+        "div": 3
+      },
+      "elf_sha256": "704081b99d47593a4a095b771510daf840a2df6e9ad832455c0990ac6a3b4245",
+      "qemu_stdout_sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b",
+      "qemu_exit_status": 0,
+      "correctness_stdout": "PASS mixed-strided-divrem full-array",
+      "kernel_disassembly_sha256": "6c88a26833cbf46007bc43ebb581f2a91f0af07a9c0d3b1ed8f7f812f3d8e387",
+      "vector_kernel": false,
+      "key_kernel_instructions": [
+        "divuw",
+        "remuw"
+      ],
+      "vect_dump_sha256": "2b4e3aa54f40e0dbb5c19dcbd977579e75af29d0a3246a0c5c41374e4dea5481",
+      "cost_decision_records": [
+        {
+          "vector_iteration_cost": 75,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 75,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 75,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 8,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 43,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 69,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 39,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 69,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 4,
+          "result": "rejected_as_not_profitable"
+        },
+        {
+          "vector_iteration_cost": 39,
+          "scalar_iteration_cost": 9,
+          "estimated_vectorization_factor": 2,
+          "result": "rejected_as_not_profitable"
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "parent_vs_entry8": "byte-identical vector ELF; entry=8 appears in load prologue-cost entries (8 vs 0) but did not change the chosen code",
+    "div3_only_vs_div4": "byte-identical scalar ELF; reducing DIV element cost 4 to 3 does not make this combined strided+DIV loop profitable",
+    "integrated_v1_vs_integrated_v1_div3": "byte-identical scalar ELF; proposed cost reduction lowers abstract vector cost estimates but remains above all recorded profitability boundaries",
+    "parent_vs_integrated_v1": "different code: VLA vector loop under parent, scalar loop under integrated V1 and div3 candidate",
+    "interpretation": "The DIV-only N64 kernel has a cost3 codegen boundary, but this mixed kernel does not cross it. The memory-entry charge is observable in prologue terms but not enough to alter parent/entry8 code here. These are GCC abstract costs and codegen, not hardware latency or performance."
+  },
+  "measurement": {
+    "target_timing": "none",
+    "QEMU_counter_scale": "not applicable to this untimed correctness kernel",
+    "hardware_run": "not attempted; fresh preflight blocked by accepted bootbinary hash mismatch"
+  },
+  "raw_artifacts": {
+    "private_bundle_id": "integrated-v1-mixed-div3-factorial-20261207-r2",
+    "preserved_outside_git": true,
+    "run_recipe_sha256": "8f03e209e25117096c06aae7f5e4b0d06a6d8ae5b2236299dc9c5a239434d676",
+    "role_files": "program, kernel disassembly, vectorizer dump, QEMU stdout/stderr and SHA256SUMS per role"
+  }
+}

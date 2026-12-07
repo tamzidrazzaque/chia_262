@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "status": "rejected-by-proposal-validator",
+  "rejected_at": "2026-12-07T05:50:33.860889Z",
+  "model": "gpt-6-sol",
+  "draft_sha256": "a51e9d3a92fbdf00eee009b27dc4e59b8c920d78c21354ba9717e2eedeff4a3c",
+  "validation_error": "ValueError: proposal must cite all registry entries matching its mechanism aliases",
+  "evidence_bindings": {
+    "proposal_record_sha256": "c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a",
+    "local_validation_sha256": "9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7",
+    "patch_sha256": "f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd",
+    "integrated_model": {
+      "model_sha256": "00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed",
+      "inventory_sha256": "73b0b80d492d1fc8dc1c1a6075b7f4e2b04f336f5c29e2f54a826280bc5fa2fa",
+      "benchmark_suite_sha256": "b0dc858197d2b33bc988299df462ad8d0ccce36c42e7ea8e87b8228e40f89416"
+    },
+    "supplemental_evidence": {
+      "manifest_path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-manifest-20261207.json",
+      "manifest_sha256": "fb6f9ec8074aa37f024c76ea9b7343c5a054965b80120e33641ea97e01455f0f",
+      "artifacts": [
+        {
+          "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json",
+          "sha256": "459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6"
+        }
+      ]
+    },
+    "integrated_context_snapshot_sha256": "459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6",
+    "research_registry": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v17.json",
+      "sha256": "1f0d911c1d05b57d68aa16de70d5b7a024773c91cf9e3cb779dcdb3a7867eaa3"
+    }
+  },
+  "draft": {
+    "mechanism": "integer-arithmetic",
+    "claim": "Reducing the integrated profile\u2019s vector DIV/REM element-service cost from 4 to 3 may retain the N64 u32 vector loop while keeping the N64 u64 loop scalar. This is a falsifiable compiler-decision candidate, not an established performance improvement.",
+    "evidence_indices": [
+      0
+    ],
+    "falsification_conditions": [
+      "The matched N64 u32 candidate does not select the predicted VLA vector loop.",
+      "Valid target results show that the candidate loses to integrated V1 on the affected kernels or fails the preregistered regression criteria.",
+      "Correctness fails for any changed loop."
+    ],
+    "known_limits": [
+      "Integrated CHIA V1 is coordinator-composed, experimental, and lacks valid target timing; the N64 target attempt failed before workload entry.",
+      "Existing QEMU results establish correctness only. Counter-scale failures provide no timing evidence.",
+      "The mixed N64 loop scalarizes under integrated V1, and its behavior at cost 3 is untested."
+    ],
+    "intervention": {
+      "kind": "numeric",
+      "description": "Change only the existing vector DIV/REM element-service coefficient in a candidate profile derived from frozen Integrated CHIA V1. Retain its direct-strided entry cost and all other costs.",
+      "parameters": [
+        {
+          "name": "riscv-saturn-int-div-element-cost",
+          "baseline": 4,
+          "candidate": 3,
+          "justification": "The supplied N64 local screen places cost 3 at a u32 vector/u64 scalar decision boundary, while cost 4 scalarizes both widths. Target benefit remains unmeasured."
+        }
+      ],
+      "scope": [
+        "Pinned Saturn GCC and fixed target, flags, sources, inputs, and runtime.",
+        "Vector DIV/REM cost records only; no added scalar or memory charge."
+      ],
+      "controls": [
+        "Compare integrated V1 against the candidate on each distinct, correctness-passing N64 DIV/REM kernel; exclude byte-identical ELFs from timing.",
+        "For a mixed direct-strided plus DIV/REM loop, compile the four combinations of direct-strided entry 0/8 and DIV/REM element cost 3/4 to separate both main effects and their interaction.",
+        "Use valid per-kernel target measurements across admitted boots and retain invalid runs in the record."
+      ]
+    },
+    "prediction": {
+      "code_generation": "For the independent N64 probe, predict VLA vector u32 DIV/REM and scalar u64 DIV/REM at cost 3, versus scalar loops for both widths in integrated V1. The mixed-loop result is unknown.",
+      "cost_records": [
+        "The reached vector DIV/REM element-service record decreases by one abstract cost unit per estimated element; its issue term and unrelated records remain at integrated V1 values."
+      ],
+      "performance_direction": "unknown",
+      "vectorizer_decision": "The lower charge may admit the N64 u32 vector candidate. Verify the actual decision and emitted mode; estimated lanes do not establish runtime active VL."
+    },
+    "rationale": "The new integrated context establishes a frozen 4-unit parent, a repeatable local 3-versus-4 code-generation contrast, and a mixed-loop check where DIV/REM costing dominates at cost 4. It also states that target timing is absent and counter semantics are incomplete, so the next result can test whether the narrower compiler choice helps without treating cycles as GCC cost units. [0]",
+    "research_classification": {
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "novelty": "refinement",
+      "reason": "This revisits the registered DIV/REM coefficient work with the frozen integrated profile\u2019s value 4 as the actual baseline. Earlier cost-3 work compared against 0; the supplied integrated evidence adds the composite-profile and mixed-loop uncertainty. [0]",
+      "related_registry_ids": [
+        "integer-divrem-element-cost-n12",
+        "divrem-element-cost3-tripcount-refinement-proposed",
+        "divrem-tripcount-fixed-vl-vla-scalar-mode-crosswalk",
+        "divrem-n64-mode-crosswalk-qemu-correctness"
+      ]
+    }
+  }
+}

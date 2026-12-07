@@ -1,0 +1,142 @@
+{
+  "schema": "saturn-integrated-mixed-kernel-evaluation-v1",
+  "evaluation_id": "integrated-chia-v1-mixed-divrem-strided-load-n64",
+  "status": "local-build-and-independent-scalar-oracle-passed; no-target-timing",
+  "model_id": "saturn-integrated-chia-v1",
+  "source": {
+    "kernel_path": "examples/rocket_cost_model/microbench/compiler_kernels_c/mixed_divrem_strided_load_v1/kernel.c",
+    "kernel_sha256": "a2ecc812c472594b46b3d196e3a15d46b6eeb90c0be1a13a798ecd6fde19dace",
+    "reference_path": "examples/rocket_cost_model/microbench/compiler_kernels_c/mixed_divrem_strided_load_v1/reference.c",
+    "reference_sha256": "dde2908caa88e07b950beb1848ad2d6f07c7683cfe51bf6ba510f92e8d7a15b9",
+    "semantics": "N=64 unsigned-32 loop; two 176-byte-stride input streams, contiguous divisor stream, quotient and remainder, and three interleaved contiguous output values per iteration; independent full-array reference executes outside the measured region."
+  },
+  "compiler": {
+    "saturn_gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "flags_shared_by_profiles": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d",
+      "-march=rv64gcv_zvbb",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "diagnostic_outputs": [
+      "-fdump-tree-vect-details",
+      "-fopt-info-vec-all"
+    ]
+  },
+  "scalar_reference": {
+    "compiler_driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "flags": [
+      "-O2",
+      "-mabi=lp64d",
+      "-march=rv64gc",
+      "-mtune=rocket",
+      "-fno-tree-loop-vectorize",
+      "-fno-tree-slp-vectorize",
+      "-fno-tree-loop-distribute-patterns"
+    ],
+    "reference_object_sha256": "5cd8e1dc996b390c086024227af495dbd5ff6607710a7e79a9aadd89bdb592b5",
+    "disassembly_sha256": "21566b1f5c0b993dc15215e4bd7650ab8bf0f79b741fb9fd5a9fee11387a36d8",
+    "contains_rvv": false
+  },
+  "platform_for_correctness_only": {
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+    "qemu_cycles_used": false
+  },
+  "roles": {
+    "parent": {
+      "direct_strided_entry": 0,
+      "divrem_element": 0,
+      "elf_sha256": "a513caa6316b62f35f4a51a78a049c4a2e15f385d2a8957537b41bfb3ee879ac",
+      "vectorizer_dump_sha256": "ed27f5506fba9fe245932a2916bc047eb8a247a7c0c64f4a4bdab11badbd7024",
+      "kernel_disassembly_sha256": "a308a15d9f81e2ebe49d808e5adacf47094bebb62837d687806c9f281ac7bed9",
+      "qemu_exit": 0,
+      "qemu_oracle": "PASS mixed-strided-divrem full-array",
+      "kernel_codegen": "VLA e32,m1 loop; two vlse32.v input loads, vle32.v divisor, vdivu.vv, vremu.vv, vadd.vv and vsseg3e32.v output."
+    },
+    "entry8": {
+      "direct_strided_entry": 8,
+      "divrem_element": 0,
+      "elf_sha256": "a513caa6316b62f35f4a51a78a049c4a2e15f385d2a8957537b41bfb3ee879ac",
+      "vectorizer_dump_sha256": "1fc866f238d5405688beef50ab0868f092ae84639144f1638a5760bb649804a5",
+      "kernel_disassembly_sha256": "e4f29454365a045f21ac080f15cf2f98060516af684cdb84b42eb688b7ed583f",
+      "qemu_exit": 0,
+      "qemu_oracle": "PASS mixed-strided-divrem full-array",
+      "kernel_codegen": "Byte-identical to parent; VLA e32,m1 RVV loop retained."
+    },
+    "div4": {
+      "direct_strided_entry": 0,
+      "divrem_element": 4,
+      "elf_sha256": "704081b99d47593a4a095b771510daf840a2df6e9ad832455c0990ac6a3b4245",
+      "vectorizer_dump_sha256": "6759f5370d117c001232533e1d8a71d4fd35ce2aef7fbd37228af73ad71cca01",
+      "kernel_disassembly_sha256": "65469dad8e4dff36d6eba9c54bf20fae303e9547ad75d4e6d10e6845fecdfbea",
+      "qemu_exit": 0,
+      "qemu_oracle": "PASS mixed-strided-divrem full-array",
+      "kernel_codegen": "Scalar loop with scalar loads, divuw, remuw, addw, and stores; kernel contains no RVV."
+    },
+    "integrated_v1": {
+      "direct_strided_entry": 8,
+      "divrem_element": 4,
+      "elf_sha256": "704081b99d47593a4a095b771510daf840a2df6e9ad832455c0990ac6a3b4245",
+      "vectorizer_dump_sha256": "86ceb92ddcaffe77fe3c1746c886ac9c5322b83eb864aaf84e4c5f47cd4e49eb",
+      "kernel_disassembly_sha256": "9628611ad4b33f31941e489a4d0c34997bae67517554aef7cfac485ad7296275",
+      "qemu_exit": 0,
+      "qemu_oracle": "PASS mixed-strided-divrem full-array",
+      "kernel_codegen": "Byte-identical to DIV/REM element-cost=4 ablation; scalar loop."
+    }
+  },
+  "profitability_trace": {
+    "source_loop": "kernel.c:11",
+    "parent_and_entry8": {
+      "vector_mode": "RVVM1SI; generated code is VLA e32,m1",
+      "compiler_reported_scalable_vf": "[4,4]",
+      "vector_iteration_cost": 27,
+      "vector_prologue_cost_parent": 1,
+      "vector_prologue_cost_entry8": 17,
+      "scalar_iteration_cost": 9,
+      "entry8_effect": "adds 16 to the estimated vector prologue for the two direct-strided loads; generated loop remains vectorized at N=64."
+    },
+    "div_element4_and_integrated_v1": {
+      "vector_iteration_cost": 91,
+      "scalar_iteration_cost": 9,
+      "vector_prologue_cost_div_element4": 1,
+      "vector_prologue_cost_integrated_v1": 17,
+      "compiler_rejection": "cost model reports vector iteration cost 91 / scalar iteration cost 9 >= vectorization factor 8; vector candidate is rejected.",
+      "interpretation": "DIV/REM element-cost=4 alone rejects vectorization. Integrated V1 adds the separate 16-unit strided-entry prologue charge, but does not cause an additional machine-code change because the DIV/REM ablation already scalarizes this loop. The dump reports scalable VF [4,4] for RVVM1SI candidates, while this profitability rejection reports factor 8; keep estimated width distinct from runtime AVL/VL."
+    }
+  },
+  "conclusion": {
+    "supported": "For this one mixed loop, the two profile values affect distinct trace terms, but DIV/REM costing dominates the emitted-code choice: integrated V1 is byte-identical to the DIV-only ablation. All roles pass the independent scalar full-array oracle.",
+    "not_established": [
+      "Whether scalar or vector code is faster on Saturn",
+      "Whether either component is generally calibrated",
+      "Generalization across trip counts, quotient classes, strides, element widths, working sets, or other mixed loops"
+    ],
+    "next_discriminating_work": "Predeclare a trip-count and quotient-class sweep to find mixed-loop cases where entry costing and DIV/REM costing independently or jointly change decisions; compare only distinct correctness-passing ELFs on target after fresh worker admission."
+  },
+  "measurement": {
+    "target_cycles_collected": false,
+    "reason": "QEMU correctness screen only; N64 FireSim round35 guests failed before workload launch.",
+    "performance_claim_allowed": false
+  },
+  "private_raw_artifacts": {
+    "stored_outside_git": true,
+    "contents": [
+      "ELFs",
+      "vectorizer dumps",
+      "disassembly",
+      "QEMU stdout/stderr",
+      "build command receipts"
+    ]
+  },
+  "reproduction": {
+    "script_path": "examples/rocket_cost_model/microbench/compiler_kernels_c/mixed_divrem_strided_load_v1/run-local-screen.sh",
+    "script_sha256": "84b503cf0b805b763f8dda631cf798c78d55fda79260570d76959b8e35b1d20f",
+    "status": "rerun passed; generated ELF hashes match the first independent-oracle build byte-for-byte",
+    "output_location": "private scratch; the script requires a new caller-selected OUT_DIR and does not overwrite"
+  }
+}

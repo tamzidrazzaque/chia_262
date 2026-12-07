@@ -1,0 +1,83 @@
+{
+  "schema": "saturn-integrated-model-candidate-local-validation-v1",
+  "status": "build-and-qemu-correctness-passed-counter-scale-failed",
+  "candidate_id": "saturn-integrated-chia-v1-div3",
+  "parent_model": {
+    "path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/model.json",
+    "sha256": "00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed"
+  },
+  "proposal": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round1/structural-proposal.json",
+    "sha256": "e0cea88e75857e64fe665725e472bc32e0ff2aac3626f4dca06564649bc7b497"
+  },
+  "profile": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1-div3/profile.json",
+  "profile_sha256": "4aaef2d70e93d540c18eea7725333a6f6b41e8386944db97a68d0c40f36bd5ef",
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c",
+    "sha256": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a",
+    "included_kernel_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85"
+  },
+  "compiler": {
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-DN=64",
+      "-DTIMING_ITERS=512",
+      "-DTIMING_REPEATS=5",
+      "-DCOUNTER_WORK_ITERS=16384",
+      "-march=rv64gcv",
+      "-mtune=saturn-refv256d128",
+      "--param=riscv-saturn-direct-strided-entry-cost=8",
+      "--param=riscv-saturn-int-div-issue-cost=1"
+    ],
+    "parent_div_element_cost": 4,
+    "candidate_div_element_cost": 3
+  },
+  "artifacts": {
+    "integrated_v1_parent_elf_sha256": "c4c4a499d7960d165c918842f488e040af3b15cff28f8e55a11f85b5e6dc3128",
+    "div3_candidate_elf_sha256": "238596b0b4bd8164db2b3b46d670a07a469d368ab9d60348ae0e07c3a44f9827",
+    "parent_identical_to_existing_element4_elf": true,
+    "candidate_identical_to_existing_element3_elf": true,
+    "parent_vect_dump_sha256": "9f1e937dced8ca634bcbede8807f5375e6da46b340529ff5f4d17ee5e66a52ea",
+    "candidate_vect_dump_sha256": "aa07e190859ba5de76ae4af3f1f7605afb229ff3ba8be718fbe8527add72e62c",
+    "parent_assembly_sha256": "11f3ea5e3412516e42a8c54de72bd7f30c96b663e77a7f2a4328e7847a74b037",
+    "candidate_assembly_sha256": "4aa804f612b103bf48d7ac9129a8df5a5d2da23ba501c7e1e2121c20cb9f0685",
+    "parent_qemu_stdout_sha256": "4fb8a6cbd53aa91bb6c6a0953f1fbbf9275b14e87c471f35b65457c4c7f0ac97",
+    "candidate_qemu_stdout_sha256": "09f8599c35cbca7011be8de7d4569028b57b1b03025b2effd57c3451ad57136a",
+    "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65"
+  },
+  "observations": {
+    "parent_qemu_exit_status": 0,
+    "candidate_qemu_exit_status": 0,
+    "correctness_oracles": "prechecks and post-oracle pass for small and full-width data",
+    "counter_gate": "fails in QEMU for both; target timing was skipped",
+    "counter_scale_cycles_parent": [
+      494757,
+      300242
+    ],
+    "counter_scale_cycles_candidate": [
+      470916,
+      329353
+    ],
+    "codegen": "The exact integrated parent (entry=8, DIV element=4) is byte-identical to the old DIV element=4 N64 ELF; candidate is byte-identical to the old DIV element=3 ELF. Existing analysis shows cost=3 selects VLA vector u32 and scalar u64 while cost=4 scalarizes both. The direct-strided entry component is not reached in this DIV-only source.",
+    "interpretation": "Local compiler sensitivity plus correctness only. The QEMU counter gate failure is not performance evidence."
+  },
+  "private_artifact_locator": "See local scratch run directory recorded by the execution operator; raw large vect dumps/disassemblies and binaries remain outside Git.",
+  "build_recipe": {
+    "compiler": "Existing GCC xgcc/cc1 matching the frozen Saturn parent hashes; no rebuild",
+    "profile_delta": "both use direct-strided-entry=8 and div-issue=1; parent div-element=4, candidate div-element=3",
+    "qemu": "QEMU 8.2.2 rv64,v=true,vlen=256,elen=64; used only for correctness/protocol smoke"
+  },
+  "mixed_kernel_validation": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round1/mixed-kernel-validation.json",
+    "sha256": "b31688b31d581f5f8756680249613107954828fd78d8f86b42dfb3ea89e053d3"
+  },
+  "interpretation_update": "In the DIV-only N64 case cost3 preserves u32 vector code; in the N64 mixed 176-byte-strided + DIV/REM case, cost3 and cost4 both generate the same scalar ELF. The V1 entry=8 setting raises GCC prologue estimates for strided loads but does not change parent/entry8 codegen in this loop."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "status": "proposal-generated-validated-registry-accepted-target-not-evaluated",
+  "proposal_id": "saturn-proposal-20261207t055212z-84e3fa2b",
+  "proposal_sha256": "e0cea88e75857e64fe665725e472bc32e0ff2aac3626f4dca06564649bc7b497",
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "integrated_model_path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/model.json",
+  "integrated_model_sha256": "00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed",
+  "context_snapshot_path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json",
+  "context_snapshot_sha256": "459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6",
+  "context_manifest_path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-manifest-20261207.json",
+  "context_manifest_sha256": "fb6f9ec8074aa37f024c76ea9b7343c5a054965b80120e33641ea97e01455f0f",
+  "input_registry_path": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v17.json",
+  "input_registry_sha256": "1f0d911c1d05b57d68aa16de70d5b7a024773c91cf9e3cb779dcdb3a7867eaa3",
+  "result_registry_path": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v18.json",
+  "result_registry_sha256": "8679e3cad96157fa5e0aa11583f462c6b88dc88cd7f68579e01b1d0ac3b7f4cc",
+  "rejected_first_draft": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round1/rejected-draft-registry-alias-coverage.json",
+    "sha256": "dda0002ac21628b511c69b8566f2de58167a757ea6e2d786da31530adc9716a1",
+    "reason": "The first structured draft omitted one registry entry matched by a curated alias; it was preserved as rejected and not accepted."
+  },
+  "backend": {
+    "provider": "Codex CLI via CHIA CodexLLM",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high",
+    "authentication": "supported ChatGPT login; status checked before request"
+  },
+  "validation": {
+    "structured_output": "passed",
+    "proposal_schema": "passed",
+    "registry_novelty_and_duplicate_validation": "passed against v17",
+    "evidence_binding": "passed",
+    "integrated_parent_binding": "passed",
+    "target_correctness": "not-run",
+    "hardware_performance": "not-run",
+    "local_compiler_sensitivity": "passed: compiler outputs reproduce exact existing element3/element4 ELF identities",
+    "qemu_correctness": "passed: full pre/post oracles; counter-scale check failed and timing suppressed",
+    "mixed_kernel_interaction": "passed local six-role compile/QEMU correctness; proposal has no codegen effect in this combined loop"
+  },
+  "candidate_summary": "Numerical refinement: riscv-saturn-int-div-element-cost 4 to 3. CHIA predicts N64 u32 remains VLA-vectorized while u64 remains scalar; no performance direction is claimed.",
+  "limitations": [
+    "This is a proposal only; no patch, compiler, or target run was produced.",
+    "N64 prior hardware attempts panicked before workload entry; no target timing is available.",
+    "The mixed interaction kernel has local QEMU correctness/codegen evidence only."
+  ],
+  "local_validation_path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round1/local-validation.json",
+  "local_validation_sha256": "382db146a47ad0533b9476caf9c24aa326ea2f0f1e7273cb07bcddca51588a82",
+  "candidate_profile_path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1-div3/profile.json",
+  "candidate_profile_sha256": "d446b287bd3bd6e9fce6b582f19dcc5623a38b52e6a2e3c52d40617c69e42101",
+  "mixed_kernel_validation_path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round1/mixed-kernel-validation.json",
+  "mixed_kernel_validation_sha256": "b31688b31d581f5f8756680249613107954828fd78d8f86b42dfb3ea89e053d3"
+}
