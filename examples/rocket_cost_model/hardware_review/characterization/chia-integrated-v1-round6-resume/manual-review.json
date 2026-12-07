@@ -1,0 +1,31 @@
+{
+  "schema": "saturn-integrated-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261207t073213z-397169f5",
+  "proposal_sha256": "c57a2dd7f071c292964781f31b360ca381244c4898f066df864db47c64c78878",
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "decision": "duplicate-target-comparison-deferred-no-new-model-iteration",
+  "provenance": "CHIA CodexLLM structured proposal. Evidence manifest, Integrated V1 binding, registry-v23 and proposal schema validation succeeded.",
+  "findings": [
+    "The proposal asks to compare the DIV element-cost=2 vector ELF against the Integrated V1 scalar ELF on mixed N64.",
+    "The DIV2 vector ELF is byte-identical to the previously existing entry8-ablation vector ELF. Round3 already proposed the same vector-versus-Integrated-V1 scalar target contrast; no distinct pair is introduced.",
+    "The proposed per-kernel scaling gate and alternating order are useful protocol refinements for that existing comparison, but do not constitute a new model intervention or a new experiment until the accepted platform gate passes.",
+    "Round6 cites the stock-vs-Integrated-V1 codegen record in its prompt-bound evidence, but CHIA does not use it to change mechanism priority; it again chooses the blocked mixed-kernel DIV boundary."
+  ],
+  "accepted_protocol_refinements": [
+    "per-kernel scaling gate",
+    "alternate role order"
+  ],
+  "deferred_target_comparison": {
+    "existing_proposal": "saturn-proposal-20261207t062611z-4d3eae1b",
+    "same_unique_vector_elf_sha256": "a513caa6316b62f35f4a51a78a049c4a2e15f385d2a8957537b41bfb3ee879ac",
+    "integrated_v1_scalar_elf_sha256": "704081b99d47593a4a095b771510daf840a2df6e9ad832455c0990ac6a3b4245"
+  },
+  "admission": {
+    "status": "blocked-before-worker-probe",
+    "evidence": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/worker-accepted-bootbinary-copy-audit-20261206.json",
+      "sha256": "f9cc4f9479fa697ca19575959d258e668c9902bcc7162112c4f7b4e77d7155f7"
+    }
+  },
+  "next_action": "Do not rerun round6. If the comparison is revived after exact accepted bootbinary admission, retain its per-kernel scaling and alternate-order controls in the fixed runner; otherwise prioritize a distinct correctness-ready stock-versus-integrated suite."
+}

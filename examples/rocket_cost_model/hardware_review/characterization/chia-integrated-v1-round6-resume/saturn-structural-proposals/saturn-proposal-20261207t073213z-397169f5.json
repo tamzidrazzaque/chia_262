@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t073213z-397169f5",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "created_at": "2026-12-07T07:32:13.104797Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "The existing DIV/REM cost-2 candidate changes the mixed N64 loop from scalar to vector code. Target timing of the two distinct, correctness-passing ELFs will determine which choice is faster for this case.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json",
+        "revision": "sha256:459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6",
+        "observation": "The frozen integrated profile contains entry cost 8 and DIV element cost 4; it remains experimental with no validated integrated target performance.",
+        "uncertainty": "No mechanism outside these two parameters is enabled; the snapshot is coordinator-composed."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round5-20261207/local-validation.json",
+        "revision": "sha256:85bcebd3d55f82b40975842c45ec4d4bb82c950dbfdf4379b26ea4a70f60dc8e",
+        "observation": "DIV element cost 4-to-2 predicts the trace change and vector decision on mixed N64; the exact vector ELF passes the independent full-array QEMU oracle.",
+        "uncertainty": "That ELF is identical to existing stock/parent vector code; target performance and direction are unknown."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round5-20261207/manual-review.json",
+        "revision": "sha256:e96e79e00d1f0896f31e217edcee14481d87cdf869533755b79620344f8494df",
+        "observation": "Review established that DIV2 equals an already existing vector ELF and that stock and integrated V1 make a real scalar/vector choice contrast.",
+        "uncertainty": "Target admission is blocked by accepted base bootbinary hash mismatch; no worker state was queried in that preflight."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-mixed-interaction-20261207.json",
+        "revision": "sha256:c2ceebe030dd2183a7ef6793d85904b2a1f0fdb11c9f9adffb7fca31fabeaf5e",
+        "observation": "In the mixed strided-load/DIV loop, parent and entry8 vectorize while DIV4 and integrated V1 scalarize; all compared roles pass QEMU full-array correctness.",
+        "uncertainty": "One custom kernel only; no target timing or stock-vs-integrated performance result."
+      }
+    ],
+    "falsification_conditions": [
+      "A valid matched target comparison shows no repeatable performance difference between the two ELFs.",
+      "The vector ELF is slower, falsifying a performance benefit from restoring vectorization for this case."
+    ],
+    "known_limits": [
+      "Integrated CHIA V1 is a coordinator-composed experimental profile with no valid target timing.",
+      "The contrast covers one mixed kernel; the cost-2 vector ELF duplicates existing vector output.",
+      "Target admission is currently blocked by an accepted bootbinary hash mismatch."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "After fresh target admission, time the two existing distinct mixed N64 ELFs with the direct-strided entry value fixed at 8 and DIV/REM element values 4 and 2. Check per-kernel counter scaling and alternate execution order. Change no model values.",
+    "scope": [
+      "The fixed Saturn target and mixed N64 kernel only.",
+      "The unresolved discriminator is whether the existing vector or scalar choice is faster on target."
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, compiler binary, flags, inputs, iterations, link objects, and direct-strided entry value fixed.",
+      "Compare the existing vector and scalar ELFs once each per balanced repeat; retain invalid samples and boot failures.",
+      "Attribute this pair only to the DIV/REM main effect at entry value 8. Any claim about the entry-cost main effect or its interaction requires independent entry-value controls at both DIV/REM values."
+    ]
+  },
+  "prediction": {
+    "code_generation": "No new code generation; the existing cost-2 vector ELF and Integrated V1 scalar ELF are the comparison.",
+    "cost_records": [
+      "No cost records change in this measurement."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The existing cost-2 profile vectorizes this loop; Integrated V1 leaves it scalar."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+    "novelty": "revisit",
+    "reason": "The cost-2 model proposal already exists. Its newly confirmed code-generation contrast justifies the smallest target comparison to resolve performance direction, subject to fresh admission.",
+    "related_registry_ids": [
+      "integrated-v1-div-element2-mixed-n64-boundary",
+      "direct-strided-entry-cost-boundary"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The new local result confirms a reachable profitability boundary and full-array QEMU correctness, while its uncertainty leaves target performance unknown [3]. Review confirms the vector ELF already exists and target admission is blocked [5]. This evaluates the pending candidate without repeating its numeric proposal or treating QEMU cycles as target evidence.",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6\", \"integrated_model\": {\"benchmark_suite_sha256\": \"b0dc858197d2b33bc988299df462ad8d0ccce36c42e7ea8e87b8228e40f89416\", \"inventory_sha256\": \"73b0b80d492d1fc8dc1c1a6075b7f4e2b04f336f5c29e2f54a826280bc5fa2fa\", \"model_sha256\": \"00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v23.json\", \"sha256\": \"4b95dde95493843251bd56be560de11a323bfeea501f8eef6af6dcaf3ef8121d\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json\", \"sha256\": \"459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-v1-stock-vs-codegen-comparison-20261207.json\", \"sha256\": \"039387eafd147bdef4613deba720b2d32a1c96e5844340ede811e93eb695d322\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json\", \"sha256\": \"25d4394cf02b06a514b7a9f6eb1b2e467b8fe0a1a30c2156d94122373cbafb95\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round5-20261207/local-validation.json\", \"sha256\": \"85bcebd3d55f82b40975842c45ec4d4bb82c950dbfdf4379b26ea4a70f60dc8e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round5-20261207/generated-proposal.json\", \"sha256\": \"020d068990ec4d9056165a19d3e3c1da1517b4ebabd4034232e91a11ca8dcf58\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round5-20261207/manual-review.json\", \"sha256\": \"e96e79e00d1f0896f31e217edcee14481d87cdf869533755b79620344f8494df\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-mixed-interaction-20261207.json\", \"sha256\": \"c2ceebe030dd2183a7ef6793d85904b2a1f0fdb11c9f9adffb7fca31fabeaf5e\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-v1-round6-evidence-manifest.json\", \"manifest_sha256\": \"b50483df681606e8ba23c71a95054b3bf1c3f512b26b5732e2c68503a131ede4\"}}; integrated parent model: saturn-integrated-chia-v1",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

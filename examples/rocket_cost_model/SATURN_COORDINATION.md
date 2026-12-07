@@ -1,3 +1,53 @@
+# Resumption checkpoint: integrated-model evaluation and admission status (2026-12-06)
+
+## Current live checkpoint
+
+- The final campaign question is a fixed mixed-suite comparison of Rocket-tuned
+  stock GCC against one integrated, frozen Saturn CHIA configuration. The
+  original Saturn parent and numerical-only-28 profile remain separate controls.
+  Integrated CHIA V1 (`entry=8`, integer DIV/REM element cost `4`) is reproducible
+  and modular, but remains experimental; no integrated target speedup is
+  established. Its two coefficients are the only supported overrides. Do not
+  enable speculative FP, reduction, width, segmented-memory, loop-control or
+  spill changes merely to make the profile look comprehensive.
+- CHIA round6 completed structured proposal generation, integrated-model and
+  registry-v23 binding, and schema validation. It repeated the pending round3
+  vector-versus-scalar comparison: DIV2's vector ELF is byte-identical to the
+  existing entry8-ablation ELF, so it creates no distinct hardware pair or model
+  revision. Its per-kernel scaling and alternating-order details are retained
+  as protocol improvements, but this is not counted as an optimization
+  iteration. The generated proposal, evidence manifest and review are under
+  [`round6 resume`](hardware_review/characterization/chia-integrated-v1-round6-resume/).
+  Registry-v24 and the live inventory-v4 record the duplicate to discourage
+  rediscovery. Frozen V1 model, suite, inventory-v3 and historical registry
+  snapshots remain unchanged.
+- A bounded read-only recheck of the prior accepted bootbinary path found the
+  previously verified alternate file now hashes to `83f55a08…0f4e66`, not the
+  accepted `dbdf30ca…9673eb8`; the worker1-pinned copy is absent. The bounded
+  known-path lookup found no matching accepted copy. The formal verifier must
+  stop before worker probes; both workers' current task states are therefore
+  unknown. No worker was probed, reserved, staged, or dispatched. Do not rebind
+  to the mismatching file, alter accepted locks/artifacts, or rely on expired
+  idle receipts. Evidence:
+  [`accepted bootbinary copy audit`](hardware_review/characterization/worker-accepted-bootbinary-copy-audit-20261206.json)
+  and the prior formal gate
+  [`round5 preflight`](hardware_review/characterization/worker-readonly-preflight-round5-20261207.json).
+- Storage at this checkpoint: Home has about 19 GiB available; scratch has about
+  77 GiB available (97% used). Keep raw results and builds on scratch, avoid
+  copying build trees or images, and do not start large new builds until scratch
+  has safe headroom. The local agent command host remains unavailable to the
+  two completed review agents; no new agent process was started.
+- Next actions: (1) recover the accepted bootbinary only through the existing
+  exact-hash reviewed path, then run fresh formal preflight before considering
+  hardware; (2) prioritize a distinct stock-versus-Integrated-V1 batched suite,
+  not another byte-identical DIV retest; (3) use the existing portable TSVC full-
+  TU screens to select correctness-ready, compiler-sensitive kernels and keep
+  calibration and reserved-generalization sets explicit; (4) feed the stock
+  comparison and round6 duplicate outcome into CHIA, requiring it to propose a
+  locally testable whole-model improvement or identify the exact missing
+  evidence; (5) preserve s122, measurement, and boot-fault work as parallel
+  diagnostics rather than gates on unrelated kernels.
+
 # Checkpoint: Integrated CHIA V1 and N64 boot-fault comparison (2026-12-07)
 
 ## Current execution checkpoint: integrated stock comparison and CHIA round4 review

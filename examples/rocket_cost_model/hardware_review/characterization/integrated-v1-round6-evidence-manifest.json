@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json",
+      "sha256": "459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6",
+      "kind": "cost-model",
+      "observation": "The frozen integrated profile contains entry cost 8 and DIV element cost 4; it remains experimental with no validated integrated target performance.",
+      "uncertainty": "No mechanism outside these two parameters is enabled; the snapshot is coordinator-composed."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-stock-vs-codegen-comparison-20261207.json",
+      "sha256": "039387eafd147bdef4613deba720b2d32a1c96e5844340ede811e93eb695d322",
+      "kind": "compiler-dump",
+      "observation": "Stock Rocket GCC and Integrated V1 differ in six portable TSVC function bodies; V1 matches Saturn parent on all 158 compared bodies.",
+      "uncertainty": "This is static code generation only; no full-TU correctness or timing is established."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json",
+      "sha256": "25d4394cf02b06a514b7a9f6eb1b2e467b8fe0a1a30c2156d94122373cbafb95",
+      "kind": "compiler-dump",
+      "observation": "Integrated V1 parameter changes affected compiler cost traces but produced no assembly changes versus Saturn parent in the screened full TU.",
+      "uncertainty": "The DIV component has no reach in these TU cost records; full TSVC has prior compile exposure."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round5-20261207/local-validation.json",
+      "sha256": "85bcebd3d55f82b40975842c45ec4d4bb82c950dbfdf4379b26ea4a70f60dc8e",
+      "kind": "correctness",
+      "observation": "DIV element cost 4-to-2 predicts the trace change and vector decision on mixed N64; the exact vector ELF passes the independent full-array QEMU oracle.",
+      "uncertainty": "That ELF is identical to existing stock/parent vector code; target performance and direction are unknown."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round5-20261207/generated-proposal.json",
+      "sha256": "020d068990ec4d9056165a19d3e3c1da1517b4ebabd4034232e91a11ca8dcf58",
+      "kind": "prior-proposal",
+      "observation": "CHIA round5 selected DIV element cost 2 after round4 duplicate feedback and correctly predicted the local N64 vectorization boundary.",
+      "uncertainty": "This is a numerical proposal applied to a coordinator-composed model; no hardware outcome exists."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round5-20261207/manual-review.json",
+      "sha256": "e96e79e00d1f0896f31e217edcee14481d87cdf869533755b79620344f8494df",
+      "kind": "correctness",
+      "observation": "Review established that DIV2 equals an already existing vector ELF and that stock and integrated V1 make a real scalar/vector choice contrast.",
+      "uncertainty": "Target admission is blocked by accepted base bootbinary hash mismatch; no worker state was queried in that preflight."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-mixed-interaction-20261207.json",
+      "sha256": "c2ceebe030dd2183a7ef6793d85904b2a1f0fdb11c9f9adffb7fca31fabeaf5e",
+      "kind": "correctness",
+      "observation": "In the mixed strided-load/DIV loop, parent and entry8 vectorize while DIV4 and integrated V1 scalarize; all compared roles pass QEMU full-array correctness.",
+      "uncertainty": "One custom kernel only; no target timing or stock-vs-integrated performance result."
+    }
+  ]
+}

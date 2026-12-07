@@ -1,0 +1,27 @@
+{
+  "schema": "saturn-accepted-bootbinary-location-recheck-v1",
+  "scope": "Read-only lookup of the previously reviewed alternate accepted bootbinary path and bounded known platform paths; no worker task or source state was queried.",
+  "accepted_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+  "observations": [
+    {
+      "path_role": "previously reviewed worker2-pinned FireMarshal base bootbinary path",
+      "result": "file exists but SHA does not match accepted artifact",
+      "observed_sha256": "83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66",
+      "size_bytes": 20962080
+    },
+    {
+      "path_role": "worker1-pinned isolated FireMarshal base bootbinary path",
+      "result": "path not found"
+    },
+    {
+      "path_role": "pinned Chipyard FireMarshal base bootbinary under known source checkout",
+      "result": "present in bounded find; SHA does not match accepted artifact",
+      "observed_sha256": "83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66",
+      "size_bytes": 20962080
+    }
+  ],
+  "search_scope": "Only files named br-base-bin below /home/ubuntu/cs262_compiler to max depth 7 were hashed; no broader home scan.",
+  "conclusion": "The previously verified exact-hash alternate copy is not present in the checked paths. The formal platform verifier would stop before probing workers. Do not rebind to the 83f55... file or use stale idle receipts.",
+  "worker_state": "unknown; no worker probe was run",
+  "mutations": false
+}
