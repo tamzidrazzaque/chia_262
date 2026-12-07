@@ -1,0 +1,104 @@
+{
+  "codegen_result": {
+    "changed_functions": [
+      "s000",
+      "s1119",
+      "s113",
+      "s114",
+      "s122",
+      "s176",
+      "s2244",
+      "s235",
+      "s273",
+      "s319",
+      "s3251",
+      "s471",
+      "vag"
+    ],
+    "changed_instruction_streams": 13,
+    "changed_opcode_sequences": 4,
+    "full_tsvc_functions_compared": 158,
+    "interpretation": "The store coefficient changes code in 13/158 function bodies; only four have changed opcode sequences. s2102 is unchanged in this full-TU comparison. This does not show dynamic execution or performance.",
+    "key_functions": {
+      "s000": {
+        "baseline_instruction_count": 86,
+        "candidate_instruction_count": 86,
+        "instruction_stream_equal": false
+      },
+      "s114": {
+        "baseline_instruction_count": 127,
+        "candidate_instruction_count": 130,
+        "instruction_stream_equal": false
+      },
+      "s122": {
+        "baseline_instruction_count": 205,
+        "candidate_instruction_count": 169,
+        "instruction_stream_equal": false
+      },
+      "s2102": {
+        "baseline_instruction_count": 84,
+        "candidate_instruction_count": 84,
+        "instruction_stream_equal": true
+      }
+    }
+  },
+  "compiler": {
+    "cc1_sha256": "75fe00df2d4df327acdc7d34a6385f458fcc8e1288e32efb13ec9ce35398e631",
+    "flags": [
+      "-std=c99",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128"
+    ],
+    "source_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
+    "xgcc_sha256": "5b798cbf9e7c385729c5d96173aef7bbcd6aa1c532e96c0034275fe17283dc09"
+  },
+  "correctness": {
+    "passing_configurations": 16,
+    "scope": "The 16 full-array QEMU checks are the prior N8/N16/N32/N64 contiguous probe factorial configurations; full-TU TSVC execution was not run.",
+    "status": "passed",
+    "total_configurations": 16
+  },
+  "evaluation_id": "chia-comprehensive-v2-round7-local-evaluation-20261207",
+  "evaluation_scope": "compiler-local-decision-and-QEMU-correctness-only",
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json",
+      "sha256": "8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json",
+      "sha256": "e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2"
+    }
+  ],
+  "limitations": [
+    "QEMU correctness covers the contiguous probe matrix, not all TSVC functions.",
+    "No target measurement or dynamic hotness evidence exists.",
+    "Changed instruction streams do not establish changed runtime execution or speedup.",
+    "The candidate coefficient remains exploratory and is not promoted."
+  ],
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "parent_model_sha256": "6d7d5f54bccffc211a126db2dc356da79ac03093d08897b77a7d1ca70044a49b",
+  "performance": {
+    "conclusion": "unknown",
+    "status": "not-measured",
+    "target_cycles": null
+  },
+  "prediction_assessment": "inconclusive",
+  "prior_proposal_id": "saturn-proposal-20261207t162606z-570b14fd",
+  "prior_proposal_sha256": "1be6c6e06c015bec929f013711ae8e74c89116a14e4dc21719f66103f0252e32",
+  "schema": "saturn-comprehensive-local-evaluation-v1",
+  "tested_parameter_grid": {
+    "other_parameters": "fixed to complete V2 baseline; load extra-beat remains 0",
+    "target_parameter": "contiguous_store_extra_beat",
+    "values": [
+      0,
+      4
+    ]
+  }
+}

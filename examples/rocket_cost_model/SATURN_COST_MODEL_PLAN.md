@@ -1,4 +1,68 @@
+# Execution update: round9 whole-model feedback and V2 validation (2026-12-07)
+
+Comprehensive V2 remains the active experimental integrated model; Integrated
+CHIA V1 is frozen. The latest matched local interaction check compared the
+selected V2 profile and the all-implemented diagnostic profile on one mixed
+strided-load plus integer-DIV kernel. The vectorizer estimated 7 vector versus
+2 scalar, rejected vectorization in both profiles, and emitted byte-identical
+assembly. This is a negative result for this kernel and a reminder that active
+formulas do not necessarily produce independent gains when combined.
+
+Round9 CHIA feedback requests a target comparison of the already-built N32
+V2 baseline (`e5bb1a6f…98a9b`) and the store-only extra-beat=4 candidate
+(`7fb3fd82…2ca8ee`), both QEMU full-array correct. This is a candidate-versus-V2
+discriminator; it is not stock GCC and has no target measurement. Store-only
+extra-beat changes 13/158 normalized TSVC function streams, but only four
+opcode sequences, and `s2102` is unchanged. Do not infer dynamic importance or
+performance from this compile-time screen.
+
+Current local validation passes: comprehensive V2 profile tests 12/12,
+structural proposer tests 44/44, model/profile/registry validation, and
+`git diff --check`. No compiler rebuild, worker preflight, image build, or
+hardware dispatch occurred in this checkpoint. All previous worker receipts
+are stale. Next: preserve the coherent V2/registry/evidence commit, obtain a
+fresh read-only admission before preparing the round9 N32 pair, then feed its
+outcome into the next immutable CHIA context. Continue compiler-local and QEMU
+work across mechanisms while workers are unavailable. Keep V2 experimental and
+preserve stock GCC as the primary final baseline.
+
 # Hardware-aware GCC cost-model plan for the fixed Saturn target
+
+## Execution update: integrated V2 and segmented-load reachability (2026-12-07)
+
+Comprehensive V2 now has a successful local GCC rebuild with 34 configurable cost controls, operation-specific FP and integer formulas, VLEN/DLEN-aware service terms, and separate contiguous/indexed/direct-strided components. This is an executable experimental model, not a validated or promoted model. Preserve V1 and parent profiles for exact replay and ablation.
+
+A segmented NF2 residual-service prototype was integrated as an independently configurable, default-neutral component. A source-exact AoS kernel emits `vlseg2e32.v`, but the profitability consumer currently sees its input fields as ordinary contiguous load records with `group_size=0`; the new grouped lane-load hook is not reached. Values 0, 1, 2, and 64 produced identical normalized cost diagnostics, assembly, and linked ELF, and QEMU correctness passed. This result narrows the blocker: the next implementation must connect the grouped access representation to the profitability cost records before lowering, and define replacement of per-field base costs separately from beat and segment-input work. Keep the current component experimental; do not infer target cycles or validate its coefficient.
+
+
+## Execution update: integrated V2 calibration after CHIA round8 (2026-12-07)
+
+The executable comprehensive V2 from commit `687e42c5c` is the active
+experimental model for whole-model CHIA proposals; Integrated CHIA V1 remains
+frozen. V2 keeps independent controls for indexed/direct-strided and DIV/REM
+mechanisms, expected VLEN and physical DLEN inputs, integer ALU/multiply group
+replacements, per-operation FP replacements, direct-strided control terms, and
+an optional contiguous extra-physical-beat term. Its primary profile stays
+conservative; the separate all-implemented diagnostic profile is for interaction
+and ablation experiments. Segmented operations, register-pressure spill cost,
+reduction recurrence/extraction, permutation/transfer synchronization, and
+resource overlap remain parent behavior because a reachable, source-grounded
+formula has not yet been integrated for those consumers.
+
+CHIA round7's store-only contiguous candidate changed 13/158 normalized
+function instruction streams in the matched full-TU TSVC screen, with four
+opcode-sequence differences and no `s2102` change. Prior probe QEMU results are
+16/16; there is no full-suite correctness or target timing. CHIA round8 therefore
+recommended measuring the existing candidate rather than proposing another
+coefficient. Its proposal is classified as a revisit and is not a completed
+optimization iteration. Keep the store coefficient experimental and do not
+promote it from static codegen.
+
+Next V2 work uses matched whole-model controls: same source, flags, and compiler
+binary for stock, parent, V1, V2, plus one ablation or candidate at a time. Fresh
+worker admission and disk availability are required before staging. Feedback
+must report correctness and measurement validity separately from codegen counts
+and performance; invalid samples stay visible and are excluded from aggregates.
 
 Status: active research roadmap. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns. The current
@@ -2180,3 +2244,63 @@ exploratory comparison to obtain feedback for this integrated compiler build.
 No target stage or execution has been created in this checkpoint. A new
 formal worker preflight is required because the last successful read-only
 receipts expired at 00:03 UTC on 2026-12-06.
+
+## V2 experimental integration update (2026-12-07)
+
+The comprehensive V2 executable now exposes a separately ablatable scalar-IV,
+scalar-backedge, and vector-backedge accounting mechanism for fully-with-length
+direct-strided-store loops. These controls are default-off in the conservative
+V2 profile; a named balanced candidate turns them on. The change was proposed
+by CHIA round3 and compiled into the same V2-capable GCC build. It demonstrates
+why a structural term can be implemented without being promoted: the corrected
+local trip sweep reproduced the N17 decision but also reproduced N23/N24
+vectorization, while vector-backedge-only had no codegen effect. This candidate
+is not validated for correctness or target performance and is not promoted.
+
+The current V2 context has a new immutable evidence snapshot, registry v28,
+and inventory v8. Preserve the earlier V2 context and round1-round3 snapshots.
+Use the corrected loop-control screen as negative feedback for CHIA and for
+future integrated-model reasoning; do not treat the invalid first trip sweep as
+evidence. Target hardware remains subject to fresh admission, exact correctness,
+and per-kernel measurement gates.
+
+## Comprehensive V2 execution update (2026-12-07)
+
+The executable V2 profile now includes independently parameterized integer
+ALU/multiply and FP operation classes, configurable VLEN/DLEN group costing,
+indexed setup, separate direct-strided load/store request terms, integer
+DIV/REM element service, and default-off scoped scalar/vector loop-control
+terms. These are component-level representations in one GCC source/build, not
+validated hardware-cycle equations. Contiguous transfer-byte costing,
+segmented transposition, register-pressure spill prices, reduction recurrence,
+permutation/transfer synchronization, and overlap remain parent behavior until
+source and workload evidence identifies non-overlapping cost consumers.
+
+CHIA round4's indexed setup 1→2 proposal produced a compiler-local codegen
+boundary on an ordinary C kernel (N32/N64 vector to scalar); QEMU correctness
+passed and s2102 controls were unchanged. CHIA round5 therefore requested a
+single target comparison before coefficient acceptance. This proposal does not
+establish that scalarization improves Saturn performance. See
+`SATURN_COORDINATION.md` and registry v30 for bound evidence.
+
+### Comprehensive V2 feedback checkpoint (2026-12-07)
+
+The comprehensive experimental V2 model now includes the CHIA round12 NF2
+segmented-load group-cost consumer using raw pre-lowering data-reference group
+metadata. That implementation reaches GCC's hook on the ordinary-C AoS probe
+and changes the vector estimate 4→8 at residual-service=1, but does not change
+assembly. Its default remains zero. The earlier reachability screen remains in
+the immutable history as the result that motivated the representation change.
+
+The FP32 vector-divide cost consumer is also compiler-reachable: coefficient
+0/1 retains vector division, while 8/64 crosses one unknown-trip loop to
+scalar division. Exact parent and element-cost-8 outputs pass a new N=257
+full-array QEMU oracle. This establishes correctness for those outputs, not
+Saturn performance or a globally appropriate coefficient. CHIA round13
+proposes a balanced target discriminator only; it does not select a value.
+
+The next integrated-model revision remains experimental. Do not promote either
+segmented residual service or FP divide element cost without a target result,
+per-kernel measurement validation, and fixed-suite/held-out evaluation. Registry
+v43 and inventory v23 preserve this status and the immutable round14 proposal
+context.

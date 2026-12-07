@@ -1,0 +1,63 @@
+{
+  "classification": "QEMU functional correctness only; not target timing or model promotion",
+  "compiler": {
+    "cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "flags": [
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-fno-lto",
+      "-ffreestanding",
+      "-nostdlib",
+      "-static"
+    ],
+    "profile": "comprehensive V2 primary profile; candidate differs only fp_div_element=8",
+    "xgcc_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4"
+  },
+  "limitations": [
+    "QEMU establishes compiler output functional correctness, not Saturn instruction behavior or cycle performance.",
+    "Single runtime size and one input distribution; no trip-count, f64, dependent/independent, or target generalization.",
+    "The fp_div_element=8 coefficient is a reachability boundary candidate only, not recommended for global use."
+  ],
+  "oracle": {
+    "checks": "all outputs against scalar float division; abs error <= 2e-6 * max(1,abs(expected))",
+    "elements": 257,
+    "path": "private scratch v2-fpdiv-qemu-validation-20261207/selfcheck.c",
+    "sha256": "47001cefc74281627e7ed52ce945a731059b952af34013a02818cdda544108d0"
+  },
+  "qemu": {
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "vector_version": "QEMU default v1.0"
+  },
+  "record_id": "comprehensive-v2-fp-div-boundary-qemu-correctness-20261207",
+  "schema": "saturn-v2-qemu-correctness-record-v1",
+  "source": {
+    "path": "private scratch v2-fpdiv-screen-20261207/kernel.c",
+    "semantics": "ordinary C float array division out[i]=a[i]/b[i], runtime trip count, no intrinsics",
+    "sha256": "f3ec7a76b07f6a78d2b29049055a0067fcc71eedd8af4dd478ed1257525c1779"
+  },
+  "variants": [
+    {
+      "assembly_sha256": "cf5f091af1b0fa167b24cb5f056376edb5aa83f715cb3b70e316eaebd6182d8d",
+      "correctness": "PASS",
+      "elf_sha256": "063c3e920aec92cb58c4604c2985eec3f28adbc72cdcd32bd7d22affb872dc32",
+      "expected_decision": "vectorized vfdiv.vv",
+      "fp_div_element": 0,
+      "qemu_exit": 0,
+      "role": "V2-parent-fp-div-element-0"
+    },
+    {
+      "assembly_sha256": "53f384056e57ac8abdb1f0190968c1da0141683ab8ec5990b761b1cb8d7a5ed5",
+      "correctness": "PASS",
+      "elf_sha256": "a4c274a93aabd9b6efab97fe722673db8ec760db4f557419e6182da98fd2f940",
+      "expected_decision": "scalar fdiv.s; no vfdiv.vv",
+      "fp_div_element": 8,
+      "qemu_exit": 0,
+      "role": "V2-fp-div-element-8"
+    }
+  ]
+}

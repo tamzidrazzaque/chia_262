@@ -1,0 +1,124 @@
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -1125,6 +1125,28 @@
+   return 0;
+ }
+ 
++/* Return the interleave-group size for a contiguous-class load record.  GCC
++   can lower an AoS field group to vlseg while retaining VMAT_CONTIGUOUS on
++   the per-field records; the profitability hook must preserve the DR group
++   identity before lowering loses it.  This helper is used only by the
++   opt-in Saturn NF2 residual-cost candidate.  */
++static int
++saturn_segmented_contiguous_load_group_size (stmt_vec_info stmt_info)
++{
++  if (!stmt_info || !STMT_VINFO_DATA_REF (stmt_info))
++    return 0;
++
++  /* At profitability time GCC has recognized the DR interleave group, but
++     has not necessarily assigned VMAT_LOAD_STORE_LANES or even finalized the
++     memory-access type.  DR_GROUP_SIZE is the stable pre-lowering identity.  */
++  stmt_vec_info first = DR_GROUP_FIRST_ELEMENT (stmt_info);
++  if (!first || !STMT_VINFO_DATA_REF (first))
++    return 0;
++
++  int group_size = DR_GROUP_SIZE (first);
++  return group_size == 2 ? group_size : 0;
++}
++
+ /* Adjust vectorization cost after calling riscv_builtin_vectorization_cost.
+    For some statement, we would like to further fine-grain tweak the cost on
+    top of riscv_builtin_vectorization_cost handling which doesn't have any
+@@ -1144,7 +1166,7 @@
+ unsigned
+ costs::adjust_stmt_cost (enum vect_cost_for_stmt kind, loop_vec_info loop,
+ 			 stmt_vec_info stmt_info,
+-			 slp_tree, tree vectype, int stmt_cost, int misalign)
++			 slp_tree slp_node, tree vectype, int stmt_cost, int misalign)
+ {
+   const cpu_vector_cost *costs = get_vector_costs ();
+ 
+@@ -1159,12 +1181,16 @@
+       && STMT_VINFO_MEMORY_ACCESS_TYPE (stmt_info) == VMAT_CONTIGUOUS
+       && vectype && misalign >= 0)
+     {
++      bool residual_segment_group
++	= (kind == vector_load
++	   && param_riscv_saturn_segmented_load_residual_service_cost != 0
++	   && saturn_segmented_contiguous_load_group_size (stmt_info) == 2);
+       unsigned int extra_beat_cost
+         = kind == vector_load
+           ? param_riscv_saturn_contiguous_load_extra_beat_cost
+           : param_riscv_saturn_contiguous_store_extra_beat_cost;
+       unsigned int beat_bits = param_riscv_saturn_contiguous_beat_bits;
+-      if (extra_beat_cost != 0)
++      if (extra_beat_cost != 0 && !residual_segment_group)
+         {
+           HOST_WIDE_INT payload_bits
+             = targetm.vectorize.estimated_poly_value_for_cost
+@@ -1394,8 +1420,43 @@
+ 		 costs for each.  */
+ 	      /* TODO: Indexed and ordered/unordered cost.  */
+ 	      int group_size = segment_loadstore_group_size (kind, stmt_info);
++	      if (group_size == 0 && kind == vector_load
++		  && param_riscv_saturn_segmented_load_residual_service_cost != 0)
++		group_size = saturn_segmented_contiguous_load_group_size (stmt_info);
+ 	      if (group_size > 1)
+ 		{
++		  /* For aligned non-SLP NF2 lane loads, optionally replace the
++		     per-field segment-permute records with the residual segment-input
++		     demand beyond the already charged contiguous memory beats.  The
++		     stage counts are not cycles; the coefficient remains abstract GCC
++		     cost.  Other paths retain the target's existing table.  */
++		  unsigned int residual_cost
++		    = param_riscv_saturn_segmented_load_residual_service_cost;
++		  if (kind == vector_load && misalign == 0
++		      && group_size == 2 && residual_cost != 0 && vectype)
++		    {
++		      HOST_WIDE_INT estimated_elements = vect_nunits_for_cost (vectype);
++		      HOST_WIDE_INT vector_bits
++			= targetm.vectorize.estimated_poly_value_for_cost
++			    (GET_MODE_BITSIZE (TYPE_MODE (vectype)), POLY_VALUE_LIKELY);
++		      unsigned int beat_bits = param_riscv_saturn_contiguous_beat_bits;
++		      gcc_assert (estimated_elements > 0 && vector_bits > 0
++			  && beat_bits > 0);
++		      HOST_WIDE_INT element_bits = vector_bits / estimated_elements;
++		      HOST_WIDE_INT payload_bits
++			= group_size * estimated_elements * element_bits;
++		      HOST_WIDE_INT memory_beats
++			= (payload_bits + beat_bits - 1) / beat_bits;
++		      HOST_WIDE_INT residual_demand
++			= MAX (HOST_WIDE_INT (0), estimated_elements - memory_beats);
++		      /* The hook is called once per field.  Charge this group-level
++			 residual once, on the first field, preserving all ordinary
++			 vector-load base records.  */
++		      if (stmt_info == DR_GROUP_FIRST_ELEMENT (stmt_info))
++			stmt_cost += residual_cost * residual_demand;
++		    }
++		  else
++		    {
+ 		  switch (group_size)
+ 		    {
+ 		    case 2:
+@@ -1443,6 +1504,7 @@
+ 		    default:
+ 		      break;
+ 		    }
++		    }
+ 		}
+ 	      else
+ 		{
+
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1257,6 +1257,10 @@
+ Common Joined UInteger Var(param_riscv_saturn_contiguous_store_extra_beat_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ Additional GCC cost units per physical beat beyond the first for a contiguous vector store.
+ 
++-param=riscv-saturn-segmented-load-residual-service-cost=
++Common Joined UInteger Var(param_riscv_saturn_segmented_load_residual_service_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Experimental GCC cost units per residual segment-input handshake for aligned NF2 interleave groups; uses pre-lowering DR group identity, is default-off, and is not a cycle conversion.
++
+ -param=riscv-saturn-indexed-setup-per-vector-op-cost=
+ Common Joined UInteger Var(param_riscv_saturn_indexed_setup_per_vector_op_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Cost multiplier for one Saturn indexed-memory setup record per vector-body operation, in GCC cost units.

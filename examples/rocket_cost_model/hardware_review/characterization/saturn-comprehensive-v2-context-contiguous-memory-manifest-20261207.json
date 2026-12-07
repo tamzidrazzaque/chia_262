@@ -1,0 +1,61 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete V2 definition, profiles, ablations and source/build manifest, hash-bound in the context snapshot.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-contiguous-memory-20261207.json",
+      "sha256": "878dad03f67891a085f3dfb86c6e3143c90a8d4c1e34296fd636101b9866ef37",
+      "uncertainty": "Compiler-local only unless explicitly stated; no result here establishes target performance."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Contiguous extra-beat local screen at N=8/16/32/64 and coefficient 0/1/2/4; all QEMU full-array checks passed; no target cycles.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-local-screen-20261207.json",
+      "sha256": "9939dbb4fce819f51a33735e0944d7e62f108926f855c288f97d4f61d92b3925",
+      "uncertainty": "Compiler-local only unless explicitly stated; no result here establishes target performance."
+    },
+    {
+      "kind": "gcc-source",
+      "observation": "Source-grounded extra physical beat hypothesis with GCC consumer and explicit non-cycle units.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/contiguous-extra-beat-cost-hypothesis-context-v2-20261207.json",
+      "sha256": "a221ce50080611af8c39d47ebddcad6fab36b7f1f1b57097fc7aea49d5f6705c",
+      "uncertainty": "Compiler-local only unless explicitly stated; no result here establishes target performance."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Indexed setup 1/2 local boundary at N32/N64; QEMU passed; target performance unknown.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json",
+      "sha256": "425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655",
+      "uncertainty": "Compiler-local only unless explicitly stated; no result here establishes target performance."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Balanced direct-strided loop-control local screen including the N23/N24 regressions; QEMU/target validation pending.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Compiler-local only unless explicitly stated; no result here establishes target performance."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP-add group sensitivity changes an estimate but not the threshold or emitted instructions.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "Compiler-local only; no target performance or promotion."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP-multiply group sensitivity changes an estimate but not the threshold or emitted instructions.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "Compiler-local only; no target performance or promotion."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round3 proposed balanced scalar/vector loop-control costing; its matched local screen reproduced N17 but also the N23/N24 regression boundary.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "This is a proposal and the local screen remains without QEMU or target validation."
+    }
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,120 @@
+{
+  "source_sha256": "22e2eca775739536ef2ec855a3ba9607272d28f111dce2d2d4631612764b789f",
+  "compiler_xgcc_sha256": "78d3266d04d0cd26533931382b41cad26fea8259abcf2773a5237646dad28d06",
+  "compiler_cc1_sha256": "8309dcd19a7af82d42c39a27c15cb14d2743d9a4d1dce9a05edc2bf52431541c",
+  "v2_profile_sha256": "546e9c2b0575fa3d75c8d6a788aeaa89e004cb13f9bfcf589972f83c2e4bfd59",
+  "ablation": "without-fp-add-groups",
+  "runs": [
+    {
+      "N": 8,
+      "role": "v2",
+      "assembly_sha256": "8b1686fd8f3ce6946dc8be372d719b7cfd478808e53718a9cc59bfcf53cced9a",
+      "vect_dump_sha256": "0ac54dd84fbfb6e77155fa953566b7b53c8d52066249a7e387fb3cfbd77da6a6",
+      "vectorizer_log_sha256": "a299cafafed38f05f7385ce5d02d2aaac4646e9c81505d67a36f2f3b141ed8e7",
+      "assembly_bytes": 27757,
+      "vect_bytes": 4657789
+    },
+    {
+      "N": 8,
+      "role": "v2_without_fp_add_groups",
+      "assembly_sha256": "8b1686fd8f3ce6946dc8be372d719b7cfd478808e53718a9cc59bfcf53cced9a",
+      "vect_dump_sha256": "bad9b146457addc581ae5328c2199d9c0d8e89424d9bc45b71ec329b2c55163a",
+      "vectorizer_log_sha256": "3ee9d3023dceb0f396e669af5cb8910b901f3be1eb3503a02ae4a95727bb965f",
+      "assembly_bytes": 27757,
+      "vect_bytes": 4657789
+    },
+    {
+      "N": 16,
+      "role": "v2",
+      "assembly_sha256": "963e16e34bff3a7a4c7062b669b9af7e9cb170b7a420f27798506a2e82a3cd60",
+      "vect_dump_sha256": "a0f296a467f8e34814a4894fe2ec66484483c850337bfaaa03adcd4ba9bb0e3f",
+      "vectorizer_log_sha256": "860fc0f0c4368b6d74bd862dbdd4aedf3d6aefe8b835c4b8c778e3150e7f523a",
+      "assembly_bytes": 37305,
+      "vect_bytes": 4424070
+    },
+    {
+      "N": 16,
+      "role": "v2_without_fp_add_groups",
+      "assembly_sha256": "963e16e34bff3a7a4c7062b669b9af7e9cb170b7a420f27798506a2e82a3cd60",
+      "vect_dump_sha256": "09b7c1f88b72d736f00bc461f95202797940ad15190e59fd909f7f3f600a5f9b",
+      "vectorizer_log_sha256": "84688b0c863410e89e0d6c995ed9d0d5737ad31649b724ed823687c2b296a08f",
+      "assembly_bytes": 37305,
+      "vect_bytes": 4418544
+    },
+    {
+      "N": 64,
+      "role": "v2",
+      "assembly_sha256": "67a12bb10c83dcacbae6324be3c1dafd1e6db58d58033a63a8e989a6e349f61e",
+      "vect_dump_sha256": "8d0f248e3ea43f04a593bbb4225d6441f94fa694189402af64782e7c12933a07",
+      "vectorizer_log_sha256": "64f766d43bd62da95534f66ec57e162ac2530f5e128d178d28c679526b18ffcb",
+      "assembly_bytes": 19939,
+      "vect_bytes": 3476513
+    },
+    {
+      "N": 64,
+      "role": "v2_without_fp_add_groups",
+      "assembly_sha256": "67a12bb10c83dcacbae6324be3c1dafd1e6db58d58033a63a8e989a6e349f61e",
+      "vect_dump_sha256": "664e25349c2ebb1a444e68ed22c5d11bf7c034b19e75d16b162e49450a013207",
+      "vectorizer_log_sha256": "64f766d43bd62da95534f66ec57e162ac2530f5e128d178d28c679526b18ffcb",
+      "assembly_bytes": 19939,
+      "vect_bytes": 3481001
+    }
+  ],
+  "experiment_status": "compiler-local ablation completed; no target timing attempted",
+  "proposal_id": "saturn-proposal-20261207t101624z-9b66d97e",
+  "proposal_sha256": "b46c6df361d230e16a8ad2a11975cca75ee0001f6c6e403b4e90ad565009b694",
+  "proposal_claim": "Determine whether selected V2 FP add group cost changes vectorization profitability/codegen at N=8,16,64.",
+  "counter_attempt": {
+    "command_class": "static full-array link of ablation executables",
+    "status": "failed before binary creation",
+    "reason": "the existing external RISC-V link sysroot lacks crtbeginT.o, static libgcc, and libgcc_eh",
+    "impact": "No ablation QEMU correctness run; compile-only assembly and GCC cost traces remain usable. Existing V2 and parent ELFs pass QEMU independently."
+  },
+  "per_kernel_profitability": [
+    {
+      "kernel": "fp_add",
+      "source_line": 17,
+      "N": 8,
+      "v2_vector_body_cost": 6,
+      "without_fp_add_groups_vector_body_cost": 5,
+      "vector_prologue_cost": 1,
+      "vector_epilogue_cost": 0,
+      "scalar_iteration_cost": 4,
+      "vector_outside_cost": 1,
+      "minimum_vector_iterations": 1,
+      "calculated_minimum_profitable_iterations": 2,
+      "decision": "same"
+    },
+    {
+      "kernel": "fp_add",
+      "source_line": 17,
+      "N": 16,
+      "v2_vector_body_cost": 6,
+      "without_fp_add_groups_vector_body_cost": 5,
+      "vector_prologue_cost": 1,
+      "vector_epilogue_cost": 0,
+      "scalar_iteration_cost": 4,
+      "vector_outside_cost": 1,
+      "minimum_vector_iterations": 1,
+      "calculated_minimum_profitable_iterations": 2,
+      "decision": "same"
+    },
+    {
+      "kernel": "fp_add",
+      "source_line": 17,
+      "N": 64,
+      "v2_vector_body_cost": 6,
+      "without_fp_add_groups_vector_body_cost": 5,
+      "vector_prologue_cost": 1,
+      "vector_epilogue_cost": 0,
+      "scalar_iteration_cost": 4,
+      "vector_outside_cost": 1,
+      "minimum_vector_iterations": 1,
+      "calculated_minimum_profitable_iterations": 2,
+      "decision": "same"
+    }
+  ],
+  "codegen_result": "Assembly is byte-identical between V2 and without-fp-add-groups for N=8,16,64. The group term changes a GCC vector_stmt cost record by +1 but does not change the selected profitability threshold or final instructions in this probe.",
+  "performance_claim": false,
+  "target_run": false
+}

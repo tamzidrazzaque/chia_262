@@ -1,0 +1,61 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete modular V2 snapshot and exact source/profile/registry/inventory bindings.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round12-fp-div-20261207.json",
+      "sha256": "9d8363f46ea9ac35b8bc9465aba704e4a98bb4e58c67e3ef20777dbe39503882",
+      "uncertainty": "Experimental; not performance-promoted."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP vector divide cost hook is reached; abstract cost=8 crosses this unknown-trip loop from vector vfdiv to scalar fdiv.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json",
+      "sha256": "4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b",
+      "uncertainty": "Compiler-local only; no QEMU correctness or target cycles."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Segmented NF2 AoS load hook reachability failure: separate contiguous cost records; 0/1/2/64 codegen invariant.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-load-hook-screen-20261207.json",
+      "sha256": "f0d1205f3bae375b27d91d844cf6aa614edbc28ac4adce01fdc66268d122752f",
+      "uncertainty": "Local codegen and QEMU correctness only; no target timing."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Most recent CHIA V2 proposal requested a store-only target discriminator and has no target result.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json",
+      "sha256": "a78a00cce3d7b709f1804ad9235d4d208df39e17dff3c972d8328d7ec98e88e4",
+      "uncertainty": "Proposal only; target comparison unrun."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP add ablation changed modeled cost but not profitability or code.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "Local cost/codegen evidence; no target timing."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP multiply ablation changed modeled cost but not profitability or code.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "Local cost/codegen evidence; no target timing."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round3 balanced loop-control hypothesis with N17 and N23/N24 falsification cases.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "Proposal only; local outcomes are separately supplied."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Balanced loop-control local screen: N17 decision change and N23/N24 boundary regression risk; one ablation change affected decisions.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Compiler-local only; no QEMU or target timing."
+    }
+  ],
+  "schema_version": 1
+}

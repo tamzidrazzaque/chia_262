@@ -1,0 +1,279 @@
+{
+  "compiler": {
+    "cc1_sha256": "75fe00df2d4df327acdc7d34a6385f458fcc8e1288e32efb13ec9ce35398e631",
+    "flags": [
+      "-march=rv64gcv_zvbb_zvl256b",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-O3",
+      "-ftree-vectorize"
+    ],
+    "qemu": "QEMU 8.2.2 RVV CPU, VLEN=256, ELEN=64",
+    "xgcc_sha256": "5b798cbf9e7c385729c5d96173aef7bbcd6aa1c532e96c0034275fe17283dc09"
+  },
+  "id": "contiguous-extra-beat-load-store-factorial-20261207",
+  "limitation": "Aligned contiguous add only; no target timing, misalignment, cache-size, memory-pressure, or other workload validation.",
+  "raw_artifacts_private": "/scratch/trazzaque/Corey/v2-contiguous-factorial-screen-20261207",
+  "result_summary": {
+    "configurations": 16,
+    "correct": 16,
+    "interpretation": "Compiler-local sensitivity and QEMU correctness only. Does not show that mf2 or cost=4 is faster on Saturn; 4 is an abstract GCC cost unit, not cycles.",
+    "joint_four_differs_from_store_only_four": false,
+    "load_only_four_changed_codegen": false,
+    "observed_boundary": "At all tested trip counts 8/16/32/64, store_extra_beat=4 selects e32,mf2 with AVL4; load_extra_beat=4 alone is byte-identical to baseline. Joint (4,4) is byte-identical to store-only (0,4).",
+    "store_only_four_changed_codegen": true
+  },
+  "results": [
+    {
+      "assembly_sha256": "04c224b78f9a80213a40580be1100377bdb5bfe016c929b7812b113fa1392895",
+      "elf_sha256": "bf2637eaf3ca2c77baf15b89e0bf536394aaacc0ecd2bcf9964097487f535412",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 1,
+        "vle32.v": 10,
+        "vse32.v": 7,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 0,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 0,
+      "trip_count": 8
+    },
+    {
+      "assembly_sha256": "04c224b78f9a80213a40580be1100377bdb5bfe016c929b7812b113fa1392895",
+      "elf_sha256": "bf2637eaf3ca2c77baf15b89e0bf536394aaacc0ecd2bcf9964097487f535412",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 1,
+        "vle32.v": 10,
+        "vse32.v": 7,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 4,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 0,
+      "trip_count": 8
+    },
+    {
+      "assembly_sha256": "e00579c38246d4d051df872d910aae2788a0408005433bad9556bd46eeac7548",
+      "elf_sha256": "9f8065a81a4b8d75b595a3655d21a5e2b22f179a10812b5f97d95cf60bc1cb80",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 2,
+        "vle32.v": 12,
+        "vse32.v": 8,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 0,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 4,
+      "trip_count": 8
+    },
+    {
+      "assembly_sha256": "e00579c38246d4d051df872d910aae2788a0408005433bad9556bd46eeac7548",
+      "elf_sha256": "9f8065a81a4b8d75b595a3655d21a5e2b22f179a10812b5f97d95cf60bc1cb80",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 2,
+        "vle32.v": 12,
+        "vse32.v": 8,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 4,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 4,
+      "trip_count": 8
+    },
+    {
+      "assembly_sha256": "9d9700883ff8c626d02d35f5e052284af1ecba9130c798c881afe9df961344f6",
+      "elf_sha256": "b5757bb5ea910e17365c312132b7728c8661ac4f16d9f9de44d2b472d3cfd830",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 2,
+        "vle32.v": 20,
+        "vse32.v": 14,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 0,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 0,
+      "trip_count": 16
+    },
+    {
+      "assembly_sha256": "9d9700883ff8c626d02d35f5e052284af1ecba9130c798c881afe9df961344f6",
+      "elf_sha256": "b5757bb5ea910e17365c312132b7728c8661ac4f16d9f9de44d2b472d3cfd830",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 2,
+        "vle32.v": 20,
+        "vse32.v": 14,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 4,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 0,
+      "trip_count": 16
+    },
+    {
+      "assembly_sha256": "a04efb8a9a343635e2985bb2bccd460aa5d93433260d2f65b889d8407901e906",
+      "elf_sha256": "1ed2c97c16a745c455d213189b9b257f3d8be802017ea03f172e21ad1cf081d6",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 4,
+        "vle32.v": 24,
+        "vse32.v": 16,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 0,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 4,
+      "trip_count": 16
+    },
+    {
+      "assembly_sha256": "a04efb8a9a343635e2985bb2bccd460aa5d93433260d2f65b889d8407901e906",
+      "elf_sha256": "1ed2c97c16a745c455d213189b9b257f3d8be802017ea03f172e21ad1cf081d6",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 4,
+        "vle32.v": 24,
+        "vse32.v": 16,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 4,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 4,
+      "trip_count": 16
+    },
+    {
+      "assembly_sha256": "df351a0e045efd6c2eba6f082ebb89c3a93378a1fd5b26df770b633d5635ca2e",
+      "elf_sha256": "e5bb1a6fb48e09ae860c1ec5d75319d0556579760c14fc1d36ef4d5695b98a9b",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 4,
+        "vle32.v": 40,
+        "vse32.v": 28,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 0,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 0,
+      "trip_count": 32
+    },
+    {
+      "assembly_sha256": "df351a0e045efd6c2eba6f082ebb89c3a93378a1fd5b26df770b633d5635ca2e",
+      "elf_sha256": "e5bb1a6fb48e09ae860c1ec5d75319d0556579760c14fc1d36ef4d5695b98a9b",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 4,
+        "vle32.v": 40,
+        "vse32.v": 28,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 4,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 0,
+      "trip_count": 32
+    },
+    {
+      "assembly_sha256": "9829ca7143efbcc0e246bafd21cf5bb780156ee66be816f21721f1340b82332d",
+      "elf_sha256": "7fb3fd82b09dd61e9cd130515c55c9dd42a359c767189b8e11abd5d5942ca8ee",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 8,
+        "vle32.v": 48,
+        "vse32.v": 32,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 0,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 4,
+      "trip_count": 32
+    },
+    {
+      "assembly_sha256": "9829ca7143efbcc0e246bafd21cf5bb780156ee66be816f21721f1340b82332d",
+      "elf_sha256": "7fb3fd82b09dd61e9cd130515c55c9dd42a359c767189b8e11abd5d5942ca8ee",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 8,
+        "vle32.v": 48,
+        "vse32.v": 32,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 4,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 4,
+      "trip_count": 32
+    },
+    {
+      "assembly_sha256": "6178c74439cab3de3ae41fd4be2ac200e6e8507202edbb4198ed87a76e3526bb",
+      "elf_sha256": "31e4ec79861e7ba003b54ffc3eaa5248fa244720298135b5f6928a546091b92b",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 8,
+        "vle32.v": 80,
+        "vse32.v": 56,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 0,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 0,
+      "trip_count": 64
+    },
+    {
+      "assembly_sha256": "6178c74439cab3de3ae41fd4be2ac200e6e8507202edbb4198ed87a76e3526bb",
+      "elf_sha256": "31e4ec79861e7ba003b54ffc3eaa5248fa244720298135b5f6928a546091b92b",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 8,
+        "vle32.v": 80,
+        "vse32.v": 56,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 4,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 0,
+      "trip_count": 64
+    },
+    {
+      "assembly_sha256": "d8d17ca4c688ceaf1a7460c4f2f98f31fa106e78c5beed3eb2bf2e3afb341ea3",
+      "elf_sha256": "e2454448c3cc947a1f566ae0915494048654e084d04686d2688bb86311e1e0e2",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 16,
+        "vle32.v": 96,
+        "vse32.v": 64,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 0,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 4,
+      "trip_count": 64
+    },
+    {
+      "assembly_sha256": "d8d17ca4c688ceaf1a7460c4f2f98f31fa106e78c5beed3eb2bf2e3afb341ea3",
+      "elf_sha256": "e2454448c3cc947a1f566ae0915494048654e084d04686d2688bb86311e1e0e2",
+      "first_vset": "vsetivli",
+      "instruction_counts": {
+        "vfadd.vv": 16,
+        "vle32.v": 96,
+        "vse32.v": 64,
+        "vsetivli": 3
+      },
+      "load_extra_beat": 4,
+      "qemu_full_array_correct": true,
+      "store_extra_beat": 4,
+      "trip_count": 64
+    }
+  ],
+  "runner": {
+    "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/contiguous_beat_sensitivity_v1/run-factorial-local.sh",
+    "sha256": "277e370980b506abe1c423c9018282709343bbc7e6739d0e665f8a21b4f25789"
+  },
+  "schema": "saturn-comprehensive-v2-contiguous-beat-factorial-local-screen-v1",
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/contiguous_beat_sensitivity_v1/kernel.c",
+    "sha256": "6dc4bc3642a896e47b6121b50a2df39746c06210525106cf31cad426b9218c4c"
+  },
+  "status": "compiler-local-codegen-and-qemu-correctness-passed-target-performance-not-measured"
+}

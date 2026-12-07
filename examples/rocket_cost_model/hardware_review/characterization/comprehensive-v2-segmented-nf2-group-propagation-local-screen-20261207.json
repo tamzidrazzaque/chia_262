@@ -1,0 +1,67 @@
+{
+  "compiler": {
+    "build": "incremental make -j8 all-gcc passed after the V2 patch change and parameter description update.",
+    "cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "source_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4"
+  },
+  "correctness": {
+    "detail": "The unchanged assembly hash matches the prior QEMU-checked AoS probe assembly, but the new cc1 was not linked/run under QEMU. Do not upgrade this to correctness validation.",
+    "status": "not-run-on-rebuilt-compiler"
+  },
+  "hardware": {
+    "status": "not-run",
+    "target_timing": false
+  },
+  "hypothesis": "The initial segmented residual-service cost hook misses AoS NF2 loads because GCC retains a raw DR interleave group before finalizing its access type and passes a non-null slp_node to the cost hook.",
+  "implementation": {
+    "implementation": "Use DR_GROUP_FIRST_ELEMENT/DR_GROUP_SIZE for an aligned, two-member vector-load group before requiring the later VMAT_LOAD_STORE_LANES type. Apply the residual term once on group head. Suppress the separate contiguous extra-beat term for those fields only while the residual candidate is enabled. Default profile remains zero.",
+    "patch": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/segmented-memory.patch",
+    "patch_sha256": "27e0c67d99701b93b29bc62a1f16a79296dd9cd6abaf0127cecd6d5f255a1ea9"
+  },
+  "interpretation": "CHIA proposal implemented and its intended GCC cost consumer is now reached. The measured output is compiler cost only, not target cycles. The coefficient remains experimental and the profile stays neutral. Next test another interleave factor, active VF/SEW combination, and nonsegmented grouped negative control before requesting hardware timing.",
+  "matrix": [
+    {
+      "assembly_sha256": "01918752dcccc1d9efb6661bbf6cefb5275e8c5064da944e1286dd5a2a4841ea",
+      "contiguous_load_extra_beat": 0,
+      "residual_service": 0,
+      "role": "V2 baseline",
+      "scalar_iteration_cost": 4,
+      "vector_inside_cost": 4
+    },
+    {
+      "assembly_sha256": "01918752dcccc1d9efb6661bbf6cefb5275e8c5064da944e1286dd5a2a4841ea",
+      "contiguous_load_extra_beat": 0,
+      "residual_service": 1,
+      "role": "residual service candidate",
+      "scalar_iteration_cost": 4,
+      "vector_inside_cost": 8
+    },
+    {
+      "assembly_sha256": "01918752dcccc1d9efb6661bbf6cefb5275e8c5064da944e1286dd5a2a4841ea",
+      "contiguous_load_extra_beat": 4,
+      "residual_service": 1,
+      "role": "residual plus contiguous-beat diagnostic",
+      "scalar_iteration_cost": 4,
+      "vector_inside_cost": 8
+    }
+  ],
+  "observations": {
+    "codegen": "Assembly hashes match across all three roles; no decision or machine-code change in this probe.",
+    "cost_effect": "Residual=1 raises the field_sum vector-loop body estimate by 4 abstract GCC cost units (4 -> 8); scalar cost remains 4. The decision remains vectorized and final assembly is unchanged. Residual+beat4 remains 8, demonstrating that the candidate skips overlapping contiguous extra-beat charging for the grouped fields.",
+    "raw_hook_metadata": "vector_load cost hook receives raw DR group size=2; access enum is VMAT_INVARIANT (0) during profitability; slp_node is non-null even with -fno-tree-slp-vectorize. Final assembly contains vlseg2e32.v."
+  },
+  "proposal": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round12-segmented-group-propagation-proposal-20261207.json",
+    "proposal_id": "saturn-proposal-20261207t175717z-a8327d28",
+    "sha256": "5b0306abefa7f692b0a62bbc6be4e7d6a821663adfef76a930d72c29114307a1",
+    "source": "CHIA Codex proposer, gpt-6-sol; V2 whole-model parent context; structural proposal."
+  },
+  "record_id": "comprehensive-v2-segmented-nf2-group-propagation-local-screen-20261207",
+  "schema": "saturn-v2-structural-proposal-local-evaluation-v1",
+  "source": {
+    "description": "Original C AoS pair32 field_sum plus initialization and full-array scalar oracle; no intrinsics.",
+    "path": "/scratch/trazzaque/Corey/v2-segmented-nf2-load-20261207/kernel.c",
+    "sha256": "a14d8d5fdf269a068e28494077eadba78d85526fcac28e3692b811a933e00b63"
+  }
+}

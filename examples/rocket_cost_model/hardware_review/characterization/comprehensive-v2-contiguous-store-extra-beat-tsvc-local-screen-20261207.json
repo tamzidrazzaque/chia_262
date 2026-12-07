@@ -1,0 +1,110 @@
+{
+  "code_generation": {
+    "changed_function_instruction_streams": 13,
+    "changed_functions": [
+      "s000",
+      "s1119",
+      "s113",
+      "s114",
+      "s122",
+      "s176",
+      "s2244",
+      "s235",
+      "s273",
+      "s319",
+      "s3251",
+      "s471",
+      "vag"
+    ],
+    "changed_opcode_sequences": 4,
+    "compile_report": "GCC diagnostic counts are retained in the raw logs; aggregate pass counts are not treated as unique dynamic loop decisions.",
+    "functions_compared": 158,
+    "opcode_sequence_changed_functions": [
+      "s1119",
+      "s114",
+      "s122",
+      "vag"
+    ],
+    "other_changed_streams": "The remaining changed functions retain opcode sequence but differ in operands/register allocation; local label renumbering was normalized before comparison.",
+    "selected_diagnostic_functions": {
+      "s000": {
+        "baseline_instruction_count": 86,
+        "candidate_instruction_count": 86,
+        "instruction_stream_equal": false
+      },
+      "s114": {
+        "baseline_instruction_count": 127,
+        "candidate_instruction_count": 130,
+        "instruction_stream_equal": false
+      },
+      "s122": {
+        "baseline_instruction_count": 205,
+        "candidate_instruction_count": 169,
+        "instruction_stream_equal": false
+      },
+      "s2102": {
+        "baseline_instruction_count": 84,
+        "candidate_instruction_count": 84,
+        "instruction_stream_equal": true
+      }
+    }
+  },
+  "comparison": "complete V2 profile with contiguous_store_extra_beat=0 versus the same complete profile with contiguous_store_extra_beat=4; all other V2 settings held fixed",
+  "compiler": {
+    "cc1_sha256": "75fe00df2d4df327acdc7d34a6385f458fcc8e1288e32efb13ec9ce35398e631",
+    "optimization_flags": [
+      "-std=c99",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128"
+    ],
+    "xgcc_sha256": "5b798cbf9e7c385729c5d96173aef7bbcd6aa1c532e96c0034275fe17283dc09"
+  },
+  "correctness": {
+    "full_tu_qemu": "not-run",
+    "related_contiguous_probe_qemu": "16/16 factorial configurations passed full-array QEMU correctness; these are the kernel probe configurations, not the full TSVC TU.",
+    "target": "not-run"
+  },
+  "measurement": {
+    "performance_claim": "none",
+    "target_cycles": "not-measured"
+  },
+  "outputs": {
+    "baseline_assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+    "baseline_build_log_sha256": "acd43dfe75e29fdac1e8d78d41de5cb21fa883bd12af8de7fa50e6629b334bfd",
+    "baseline_vector_dump_sha256": "310f66479b1acbf7eaf6b49555750c5d8e2d18ae83190041e37eb92cf19b05e4",
+    "candidate_assembly_sha256": "8b677648e4febc43fc278775821f21da7570f07764339f94b2025458ee811d1c",
+    "candidate_build_log_sha256": "ce8a28a09faaad2888661b58c5a5cf5e8872ef86fdbd1b49a90849066350cd10",
+    "candidate_vector_dump_sha256": "adde29eef86b3c8014e6e45cbb84791231e2bb194c6b4524d22821e470553f2b"
+  },
+  "profiles": {
+    "baseline": {
+      "contiguous_load_extra_beat": 0,
+      "contiguous_store_extra_beat": 0,
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json",
+      "sha256": "459811611cc7c754adbf818173fc6ef17eb06210534b61127ec9f950f8c0eb1a"
+    },
+    "candidate": {
+      "contiguous_load_extra_beat": 0,
+      "contiguous_store_extra_beat": 4,
+      "only_parameter_delta": "contiguous_store_extra_beat 0 -> 4",
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/contiguous-store-extra-beat-4.json",
+      "sha256": "69bc388b035c85f9132aca3a49005f3603126dbd81a550243103e91aadbc083f"
+    },
+    "target_build_parameter": "--param=riscv-saturn-contiguous-store-extra-beat-cost=4"
+  },
+  "raw_artifacts_private": true,
+  "schema": "saturn-comprehensive-v2-portable-tsvc-local-codegen-screen-v1",
+  "scope": "compiler-local full-translation-unit code-generation screen only; no target timing and no full-suite correctness claim",
+  "screen_id": "comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207",
+  "source": {
+    "externally_visible_functions": 158,
+    "path": "TSVC_2-portable-20261204/src/tsvc.c",
+    "sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af"
+  }
+}

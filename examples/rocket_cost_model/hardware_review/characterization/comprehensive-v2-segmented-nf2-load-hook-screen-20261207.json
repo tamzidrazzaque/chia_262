@@ -1,0 +1,51 @@
+{
+  "compiler": {
+    "build_command": "make -C /scratch/trazzaque/Corey/saturn-store-request-split-v1-build-20261205/build-fullsource -j8 all-gcc",
+    "build_exit": 0,
+    "cc1_sha256": "797ce022fc2a9d385b265c623947e28909190b3c27b0eac7fbad7ec0df8ee9f1",
+    "flags": "-march=rv64gcv_zvbb_zvl256b -mabi=lp64d -mtune=saturn-refv256d128 -mrvv-vector-bits=scalable -O3 -fno-math-errno -fno-tree-slp-vectorize",
+    "parameter": "--param=riscv-saturn-segmented-load-residual-service-cost=<0,1,2,64>",
+    "source_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "xgcc_sha256": "6a9c9a3ca93130979f1260f05a57a3eb91dcfc43fc9e4b10f1dbe955277731c7"
+  },
+  "hypothesis": "The NF2 segmented-load residual term would replace the generic segment-permute group charge for an aligned AoS vlseg2e32.v load.",
+  "id": "comprehensive-v2-segmented-nf2-load-cost-hook-reach-screen-20261207",
+  "interpretation": "This is a compiler cost-consumer reachability failure for the tested AoS load, not evidence against the hardware-side segment-input mechanism. Current code cannot claim the targeted load is structurally costed. A future fix must connect GCC group metadata to its cost record and reconcile per-field base-load and contiguous-extra-beat terms before another profile is enabled.",
+  "limitations": [
+    "No Saturn timing or hardware dispatch.",
+    "The 512-bit handshake count is not GCC cost units or cycles.",
+    "QEMU validates correctness only.",
+    "Source-to-accepted-bitstream identity is not implied."
+  ],
+  "observations": {
+    "assembly_contains": "vlseg2e32.v in field_sum",
+    "assembly_sha256": "01918752dcccc1d9efb6661bbf6cefb5275e8c5064da944e1286dd5a2a4841ea",
+    "coefficients_tested": [
+      0,
+      1,
+      2,
+      64
+    ],
+    "cost_hook_debug": "The input field vector_load records are reported as VMAT_CONTIGUOUS with group_size=0. The grouped VMAT_LOAD_STORE_LANES hook event is a vector_store from a separate loop. The aligned NF2 vector_load residual branch is therefore not reached for field_sum.",
+    "linked_elf_sha256": "2f32c2fba9abd89c4ca2f1b2ed13db62b52b24fa70b2e975f53b16bc9835aefe",
+    "qemu": "Both final V2 executables exited 0 under qemu-riscv64-static 8.2.2, rv64 V=true VLEN=256 ELEN=64 ZVBB=true; the 0 and 64 binaries are byte-identical.",
+    "trace_normalization": "After replacing nondeterministic pointer addresses, vectorizer dumps are identical for coefficients 0,1,2,64.",
+    "trace_sha256": {
+      "coefficient_0": "a306d30989224cd583d42985b41fed8b6ce2a02d74ea43726fc65827b28182b9",
+      "coefficient_64": "2f7ad3fa038815fb24bf9e18cc81d846750cc9aad468133ebff080c30f5ee861"
+    },
+    "vectorizer_detected": "interleaving load size 2; loop vectorized"
+  },
+  "private_artifacts": {
+    "directory": "/scratch/trazzaque/Corey/segmented-model-v2-build-20261207",
+    "instrumented_hook_log": "segdbg3.log (instrumentation-only, temporary; not part of delivered compiler)",
+    "raw_cost_trace": "gated-v0.c.183t.vect; gated-v64.c.183t.vect"
+  },
+  "schema": "saturn-comprehensive-v2-segmented-cost-hook-screen-v1",
+  "source": {
+    "description": "AoS pair32 field sum; full-array oracle outside the kernel; no explicit RVV.",
+    "path": "/scratch/trazzaque/Corey/v2-segmented-nf2-load-20261207/kernel.c",
+    "sha256": "a14d8d5fdf269a068e28494077eadba78d85526fcac28e3692b811a933e00b63"
+  },
+  "status": "local-cost-hook-reachability-negative-qemu-correctness-passed-no-target-timing"
+}

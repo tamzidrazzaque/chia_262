@@ -1,0 +1,84 @@
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -1144,10 +1144,39 @@
+ unsigned
+ costs::adjust_stmt_cost (enum vect_cost_for_stmt kind, loop_vec_info loop,
+ 			 stmt_vec_info stmt_info,
+-			 slp_tree, tree vectype, int stmt_cost)
++			 slp_tree, tree vectype, int stmt_cost, int misalign)
+ {
+   const cpu_vector_cost *costs = get_vector_costs ();
+ 
++  /* Optional contiguous request-demand adjustment.  Preserve the normal
++     vector_load/vector_store record as the instruction and first-beat charge;
++     add only the configured cost of extra physical beats.  This is a GCC cost
++     model coefficient, not a target-cycle conversion.  Restrict the rule to
++     ordinary contiguous accesses: segmented, reverse, permuted, indexed, and
++     direct-strided paths have separate or parent-inherited accounting.  */
++  if ((kind == vector_load || kind == vector_store)
++      && stmt_info && STMT_VINFO_DATA_REF (stmt_info)
++      && STMT_VINFO_MEMORY_ACCESS_TYPE (stmt_info) == VMAT_CONTIGUOUS
++      && vectype && misalign >= 0)
++    {
++      unsigned int extra_beat_cost
++        = kind == vector_load
++          ? param_riscv_saturn_contiguous_load_extra_beat_cost
++          : param_riscv_saturn_contiguous_store_extra_beat_cost;
++      unsigned int beat_bits = param_riscv_saturn_contiguous_beat_bits;
++      if (extra_beat_cost != 0)
++        {
++          HOST_WIDE_INT payload_bits
++            = targetm.vectorize.estimated_poly_value_for_cost
++                (GET_MODE_BITSIZE (TYPE_MODE (vectype)), POLY_VALUE_LIKELY);
++          gcc_assert (beat_bits > 0 && payload_bits > 0);
++          HOST_WIDE_INT transfer_bits = payload_bits + 8 * misalign;
++          HOST_WIDE_INT beats = (transfer_bits + beat_bits - 1) / beat_bits;
++          HOST_WIDE_INT extra_beats = MAX (HOST_WIDE_INT (0), beats - 1);
++          stmt_cost += extra_beat_cost * extra_beats;
++        }
++    }
++
+   /* Optional operation-class replacements for Saturn FP vector statements.
+      Streaming operations use ceil(estimated vector-register width / DLEN)
+      service groups; iterative divide and square root use estimated elements.
+@@ -1515,7 +1544,7 @@
+ 
+   if (vectype)
+     stmt_cost = adjust_stmt_cost (kind, loop_vinfo, stmt_info, node, vectype,
+-				  stmt_cost);
++				  stmt_cost, misalign);
+ 
+   return record_stmt_cost (stmt_info, where, count * stmt_cost);
+ }
+--- a/gcc/config/riscv/riscv-vector-costs.h
++++ b/gcc/config/riscv/riscv-vector-costs.h
+@@ -112,7 +112,7 @@
+   unsigned adjust_stmt_cost (enum vect_cost_for_stmt kind,
+ 			     loop_vec_info,
+ 			     stmt_vec_info stmt_info, slp_tree,
+-			     tree vectype, int stmt_cost);
++			     tree vectype, int stmt_cost, int misalign);
+ };
+ 
+ } // namespace riscv_vector
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1245,6 +1245,18 @@
+ Common Joined UInteger Var(param_vect_max_version_for_alignment_checks) Init(6) Param Optimization
+ Bound on number of runtime checks inserted by the vectorizer's loop versioning for alignment check.
+ 
++-param=riscv-saturn-contiguous-beat-bits=
++Common Joined UInteger Var(param_riscv_saturn_contiguous_beat_bits) Init(128) IntegerRange(64, 1024) Param Optimization
++Physical byte width used by the optional Saturn contiguous vector memory request model, in bits.
++
++-param=riscv-saturn-contiguous-load-extra-beat-cost=
++Common Joined UInteger Var(param_riscv_saturn_contiguous_load_extra_beat_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Additional GCC cost units per physical beat beyond the first for a contiguous vector load.
++
++-param=riscv-saturn-contiguous-store-extra-beat-cost=
++Common Joined UInteger Var(param_riscv_saturn_contiguous_store_extra_beat_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Additional GCC cost units per physical beat beyond the first for a contiguous vector store.
++
+ -param=riscv-saturn-indexed-setup-per-vector-op-cost=
+ Common Joined UInteger Var(param_riscv_saturn_indexed_setup_per_vector_op_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Cost multiplier for one Saturn indexed-memory setup record per vector-body operation, in GCC cost units.

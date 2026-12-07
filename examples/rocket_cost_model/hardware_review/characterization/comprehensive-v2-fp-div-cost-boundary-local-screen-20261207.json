@@ -1,0 +1,83 @@
+{
+  "artifacts": {
+    "assembly_and_dump_directory": "/scratch/trazzaque/Corey/v2-fpdiv-screen-20261207",
+    "cc1_sha256": "797ce022fc2a9d385b265c623947e28909190b3c27b0eac7fbad7ec0df8ee9f1",
+    "source_sha256": "f3ec7a76b07f6a78d2b29049055a0067fcc71eedd8af4dd478ed1257525c1779",
+    "xgcc_sha256": "6a9c9a3ca93130979f1260f05a57a3eb91dcfc43fc9e4b10f1dbe955277731c7"
+  },
+  "classification": "compiler-local sensitivity and code-generation result; no correctness or target-performance claim",
+  "compiler": {
+    "cc1_sha256": "797ce022fc2a9d385b265c623947e28909190b3c27b0eac7fbad7ec0df8ee9f1",
+    "parent_model": "Comprehensive V2 profile with fp_div_element=0; all other profile values unchanged",
+    "target_flags": [
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128"
+    ],
+    "xgcc_sha256": "6a9c9a3ca93130979f1260f05a57a3eb91dcfc43fc9e4b10f1dbe955277731c7"
+  },
+  "correctness": {
+    "reason": "No target/QEMU execution tool was available in this shell; compiler output and codegen only.",
+    "status": "not-run"
+  },
+  "hypothesis": "The V2 FP divide element-service control is connected to GCC profitability and can alter generated code for ordinary-C vectorizable division loops.",
+  "interpretation": "The FP-div element-cost consumer is reachable and can cross a vectorization boundary in this C loop. This supports implementation reachability, not the value 8 or 64 and not a global FP-div model. Next discriminate trip count, precision, dependent/independent work, division operands, and exact FP hardware execution behavior; retain default-zero until evaluated.",
+  "matrix": [
+    {
+      "assembly_sha256": "cf5f091af1b0fa167b24cb5f056376edb5aa83f715cb3b70e316eaebd6182d8d",
+      "decision": "vectorized RVV loop; assembly contains vfdiv.vv",
+      "fp_div_element": 0,
+      "role": "v2-parent"
+    },
+    {
+      "assembly_sha256": "cf5f091af1b0fa167b24cb5f056376edb5aa83f715cb3b70e316eaebd6182d8d",
+      "decision": "vectorized; byte-identical assembly to V2 parent",
+      "fp_div_element": 1,
+      "role": "element-cost-1"
+    },
+    {
+      "assembly_sha256": "53f384056e57ac8abdb1f0190968c1da0141683ab8ec5990b761b1cb8d7a5ed5",
+      "decision": "scalar loop; contains scalar fdiv.s, no RVV vfdiv.vv",
+      "fp_div_element": 8,
+      "role": "element-cost-8"
+    },
+    {
+      "assembly_sha256": "53f384056e57ac8abdb1f0190968c1da0141683ab8ec5990b761b1cb8d7a5ed5",
+      "decision": "scalar loop; byte-identical assembly to element-cost-8",
+      "fp_div_element": 64,
+      "role": "element-cost-64"
+    }
+  ],
+  "record_id": "comprehensive-v2-fp-div-cost-boundary-local-screen-20261207",
+  "schema": "saturn-v2-local-cost-consumer-screen-v1",
+  "source": {
+    "description": "One ordinary C float array loop, out[i]=a[i]/b[i], runtime trip count; no intrinsics.",
+    "path": "/scratch/trazzaque/Corey/v2-fpdiv-screen-20261207/kernel.c",
+    "sha256": "f3ec7a76b07f6a78d2b29049055a0067fcc71eedd8af4dd478ed1257525c1779"
+  },
+  "target_timing": {
+    "reason": "No target dispatch; no fresh worker admission used.",
+    "status": "not-run"
+  },
+  "trace": {
+    "caveat": "GCC abstract costs only; not target cycles. Run uses unknown runtime trip count, so this screens profitability/codegen reach, not an N-specific boundary.",
+    "cost0_reach": "V2 parent vectorizes using RVVM1SF/VF8; Vector inside loop cost=4, scalar iteration cost=4 in selected cost record; other candidate modes are evaluated.",
+    "cost1_reach": "cost estimates change (e.g. RVVM1SF vector inside cost 6), but selected output remains byte-identical to parent.",
+    "cost8_vector_candidates": [
+      {
+        "rejected": "vector cost / scalar cost >= VF",
+        "scalar_iteration_cost": 4,
+        "vector_iteration_cost": 36,
+        "vf": 4
+      },
+      {
+        "rejected": "vector cost / scalar cost >= VF",
+        "scalar_iteration_cost": 4,
+        "vector_iteration_cost": 20,
+        "vf": 2
+      }
+    ]
+  }
+}

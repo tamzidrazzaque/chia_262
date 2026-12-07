@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t102201z-c56f251d",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T10:22:01.868692Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "fp-arithmetic",
+  "hypothesis": {
+    "claim": "The FP multiply group charge in the integrated V2 profile may affect vectorization profitability even though the isolated FP add charge did not change decisions at N=8, 16, or 64.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json",
+        "revision": "sha256:2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be",
+        "observation": "Complete V2 parent context, profiles, architecture, fixed evaluation contract, and source file bindings.",
+        "uncertainty": "V2 has local build and correctness only; no target performance validation."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+        "revision": "sha256:758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8",
+        "observation": "The V2 profile and parent produce byte-identical assembly over 158 original portable TSVC functions.",
+        "uncertainty": "This is a full-TU compiler screen, not target performance or runtime coverage."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+        "revision": "sha256:ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+        "observation": "The ablation changed FP-add vector-body cost 5 to 6 but kept profitability thresholds and final assembly identical for all tested trip counts.",
+        "uncertainty": "No ablation target binary was linked because the available static sysroot lacks runtime objects; no target cycles are present."
+      }
+    ],
+    "falsification_conditions": [
+      "The isolated FP multiply ablation does not change the multiply cost record.",
+      "The cost record changes, but the vectorizer decision and final instructions remain identical in the tested kernel."
+    ],
+    "known_limits": [
+      "The FP add result does not establish the FP multiply result.",
+      "The integrated V2 profile has no target performance validation; the FP add ablation could not be linked for a target run."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Compile the existing N=8 FP multiply arithmetic-boundary kernel once with integrated V2 and once with its existing without-fp-mul-groups ablation. Compare the multiply cost record, profitability decision, and final instructions. This selects no new model value.",
+    "scope": [
+      "Existing N=8 arithmetic-boundary FP multiply kernel",
+      "Fixed Saturn target and V2-capable compiler"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep source, flags, tune, width, and all non-multiply profile settings identical between compilations."
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "The ablation changes only the FP multiply vector_stmt replacement charge."
+    ],
+    "vectorizer_decision": "A changed profitability decision would identify a reachable evaluation site; an unchanged decision would limit this candidate's relevance at N=8.",
+    "code_generation": "Compare final instructions; a cost-record difference alone does not predict an assembly change.",
+    "performance_direction": "unknown"
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "arithmetic.fp_operation_class_vector_stmt_replacement",
+    "novelty": "refinement",
+    "reason": "The completed FP add ablation narrows the next check to the separately configurable FP multiply charge; it does not justify repeating the FP add experiment.",
+    "related_registry_ids": [
+      "comprehensive-v2-fp-operation-class-group-replacement",
+      "comprehensive-v2-modular-integrated-profile",
+      "chia-v2-round1-fp-add-ablation-no-codegen"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The new FP add ablation changed body cost from 5 to 6 without changing thresholds or assembly, and the full portable TSVC screen also showed identical assembly [2, 4]. A single paired compile tests the distinct FP multiply discriminator before choosing any coefficient or target timing comparison. These compiler results cannot establish target performance [0, 4].",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"4f00aa041ec968c734fe08afecc9b9017a9a1fd9373c81abcbcfb5850d1d5425\", \"model_sha256\": \"f89c1a6877f1a3cc46c85e5891aef9e2d93092cd9e284d008f3217de562bcca1\", \"source_manifest_sha256\": \"b29f10123b3f7a59415120c0808bfad48bde2ff59c9f148173e8bb512f3b2c9b\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"546e9c2b0575fa3d75c8d6a788aeaa89e004cb13f9bfcf589972f83c2e4bfd59\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v26.json\", \"sha256\": \"114e1681be3d96045ae97fd0a41eb958fbaf5009e437af5eef87b69efd02e17c\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json\", \"sha256\": \"2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json\", \"sha256\": \"ef226ea5409abc6c12dc93980e136d515d7ce6b0a3860c1a0ced3967c78401fc\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json\", \"sha256\": \"758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round1-structural-proposal-20261207.json\", \"sha256\": \"b46c6df361d230e16a8ad2a11975cca75ee0001f6c6e403b4e90ad565009b694\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-round2-context-manifest-20261207.json\", \"manifest_sha256\": \"a18c03f184c7d0c1559bb793c4e65cdfa4acc4e389b750012830611d0b12970c\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

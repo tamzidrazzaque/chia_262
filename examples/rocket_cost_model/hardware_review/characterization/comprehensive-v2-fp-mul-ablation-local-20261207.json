@@ -1,0 +1,63 @@
+{
+  "schema": "comprehensive-v2-fp-mul-ablation-local-v1",
+  "status": "compiler-local-cost-sensitive-no-codegen-change",
+  "proposal_id": "saturn-proposal-20261207t102201z-c56f251d",
+  "proposal_sha256": "202647891ad1c41430334d8f696f508a9883e474a228e835c8a29d1b3c841f3d",
+  "source_sha256": "22e2eca775739536ef2ec855a3ba9607272d28f111dce2d2d4631612764b789f",
+  "compiler_xgcc_sha256": "78d3266d04d0cd26533931382b41cad26fea8259abcf2773a5237646dad28d06",
+  "compiler_cc1_sha256": "8309dcd19a7af82d42c39a27c15cb14d2743d9a4d1dce9a05edc2bf52431541c",
+  "profile_sha256": "546e9c2b0575fa3d75c8d6a788aeaa89e004cb13f9bfcf589972f83c2e4bfd59",
+  "ablation": "without-fp-mul-groups",
+  "N": 8,
+  "runs": [
+    {
+      "role": "v2",
+      "assembly_sha256": "8b1686fd8f3ce6946dc8be372d719b7cfd478808e53718a9cc59bfcf53cced9a",
+      "vect_dump_sha256": "65200b1e43f8d7d9b1f7a402b2a9bb0ff66108d4f8f1dc817c176afed530d44e",
+      "vectorizer_log_sha256": "fa0b0e87e4625e5281069964f48e96eb7a6df89f1af93e4233f9e7e411745209",
+      "fp_mul_cost_model_blocks": [
+        {
+          "vector_body_cost": 6,
+          "vector_prologue_cost": 1,
+          "scalar_iteration_cost": 4,
+          "vector_outside_cost": 1,
+          "profitability_threshold": 2
+        },
+        {
+          "vector_body_cost": 4,
+          "vector_prologue_cost": 0,
+          "scalar_iteration_cost": 4,
+          "vector_outside_cost": 0,
+          "profitability_threshold": 0
+        }
+      ]
+    },
+    {
+      "role": "v2_without_fp_mul_groups",
+      "assembly_sha256": "8b1686fd8f3ce6946dc8be372d719b7cfd478808e53718a9cc59bfcf53cced9a",
+      "vect_dump_sha256": "a3d9845a3af856c4157009952a4dff07f9990f74dd7128a088d3efdc65e96381",
+      "vectorizer_log_sha256": "9f50e9883c7f593b88dc2dd70b672fed9cb0745a25106b463dae0ee95bec50c5",
+      "fp_mul_cost_model_blocks": [
+        {
+          "vector_body_cost": 5,
+          "vector_prologue_cost": 1,
+          "scalar_iteration_cost": 4,
+          "vector_outside_cost": 1,
+          "profitability_threshold": 2
+        },
+        {
+          "vector_body_cost": 4,
+          "vector_prologue_cost": 0,
+          "scalar_iteration_cost": 4,
+          "vector_outside_cost": 0,
+          "profitability_threshold": 0
+        }
+      ]
+    }
+  ],
+  "interpretation": "The FP multiply replacement changes the primary vector body estimate from 5 to 6 GCC cost units, but both profiles retain the calculated minimum profitable iteration count of 2 and produce identical assembly. A secondary vector-mode analysis gives the same threshold in both profiles. The isolated coefficient is therefore compiler-cost-sensitive but not decision/codegen-sensitive for this kernel.",
+  "correctness": "No ablation ELF was linked or run; existing V2 and parent QEMU results do not transfer as a standalone binary correctness result. The changed profile generated assembly identical to V2.",
+  "link_attempt": "A prior full static link attempt for the FP add ablation failed before ELF creation due missing crtbeginT.o, libgcc.a, and libgcc_eh in the configured external link sysroot; no retry was made.",
+  "target_performance": false,
+  "hardware_dispatch": false
+}

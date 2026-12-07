@@ -1,0 +1,203 @@
+{
+  "schema": "saturn-comprehensive-v2-indexed-setup-screen-v1",
+  "date": "2026-12-07",
+  "status": "local-codegen-and-qemu-correctness-only-no-performance-claim",
+  "proposal": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round4-indexed-setup-proposal-20261207.json",
+    "sha256": "f4fdefde0ca8aad384270d307bccc4e6e1ea227cc4164b1451eb1a64277088ce",
+    "proposal_id": "saturn-proposal-20261207t105612z-67b5d0e0",
+    "parent_model_id": "saturn-comprehensive-v2-experimental",
+    "baseline_parameter": 1,
+    "candidate_parameter": 2
+  },
+  "compiler": {
+    "gcc_parent_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "6f842cd06cc8aea2e31080201aa81b06f1bd975ce98dfe226ceac72b63b23af6",
+    "cc1_sha256": "4ed45b8e7687525b0f7b0bff3a244bbdfced491d8a3c688a9590a01fbb7b7fe3",
+    "build": "existing V2-capable all-gcc build; no rebuild in this screen",
+    "tune": "saturn-refv256d128",
+    "flags": [
+      "-O3",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "source": "examples/rocket_cost_model/microbench/compiler_kernels_c/indexed_setup_sensitivity_v1/kernel.c",
+    "source_sha256": "b5434960b22583862f39bd8ca0703c50a26039bc422e3fea535408088bd249c4",
+    "build_script": "examples/rocket_cost_model/microbench/compiler_kernels_c/indexed_setup_sensitivity_v1/run-local.sh",
+    "build_script_sha256": "4732d69fe250c23ab785229d3d98d09e39f6fe2315cd67bbee900b151b79c664"
+  },
+  "experiment": {
+    "kernel": "two indexed loads plus FP add: out[i] = in[idx[i]] + in[idx[i]+1]",
+    "trip_counts": [
+      8,
+      16,
+      32,
+      64
+    ],
+    "profiles": {
+      "8": {
+        "roles": {
+          "1": {
+            "indexed_setup_cost": 1,
+            "kernel_codegen": "scalar",
+            "indexed_instructions": [
+              "scalar indexed loads",
+              "fadd.s",
+              "fsw"
+            ],
+            "vectorizer_report_sha256": "cb265e1c52e7279911a589d9716d35a9ad9ede9c27c92feb7842a128587cea0c",
+            "vect_dump_sha256": "db78092838d55447bb451364ff331d4187b21f1f07378845492fa6ef3f4c24b2",
+            "qemu_elf_sha256": "6655d467132a47d4b2e27e6fae8ab575ccc53e30cd011adf8a0f0c464e05ab6c",
+            "qemu_full_array_oracle": "pass"
+          },
+          "2": {
+            "indexed_setup_cost": 2,
+            "kernel_codegen": "scalar",
+            "indexed_instructions": [
+              "scalar indexed loads",
+              "fadd.s",
+              "fsw"
+            ],
+            "vectorizer_report_sha256": "79051b3437b56146fde330b400fa447aafa698401b80f11afb8b0c9fd2237f18",
+            "vect_dump_sha256": "5136f84ae14081a921a2cc35799ba5edb372274800b0d577c8d00e13b2931054",
+            "qemu_elf_sha256": "6655d467132a47d4b2e27e6fae8ab575ccc53e30cd011adf8a0f0c464e05ab6c",
+            "qemu_full_array_oracle": "pass"
+          }
+        },
+        "assembly_selection_equal": true,
+        "elf_equal": true
+      },
+      "16": {
+        "roles": {
+          "1": {
+            "indexed_setup_cost": 1,
+            "kernel_codegen": "scalar",
+            "indexed_instructions": [
+              "scalar indexed loads",
+              "fadd.s",
+              "fsw"
+            ],
+            "vectorizer_report_sha256": "117cc54d22422c93cb4dca1f2a9650f13e1676de72d8b0de3185140e9585fff6",
+            "vect_dump_sha256": "df2906966ff0cd4c465f8624429a06982b10c7d4d609fb313ae085e5146aaf14",
+            "qemu_elf_sha256": "730993283b0e6ef04174576c0569f7e3b57b99047492ade1825d3eed64010700",
+            "qemu_full_array_oracle": "pass"
+          },
+          "2": {
+            "indexed_setup_cost": 2,
+            "kernel_codegen": "scalar",
+            "indexed_instructions": [
+              "scalar indexed loads",
+              "fadd.s",
+              "fsw"
+            ],
+            "vectorizer_report_sha256": "63f57bdfba0a80b3004dd2da25fd21551f72b5815001d8e87375def196707f33",
+            "vect_dump_sha256": "9519ac1be7a16bf222338b24033f0894711e55973812321c5c4295988395acdf",
+            "qemu_elf_sha256": "730993283b0e6ef04174576c0569f7e3b57b99047492ade1825d3eed64010700",
+            "qemu_full_array_oracle": "pass"
+          }
+        },
+        "assembly_selection_equal": true,
+        "elf_equal": true
+      },
+      "32": {
+        "roles": {
+          "1": {
+            "indexed_setup_cost": 1,
+            "kernel_codegen": "vla-vector",
+            "indexed_instructions": [
+              "vluxei64.v x2",
+              "vfadd.vv",
+              "vse32.v"
+            ],
+            "vectorizer_report_sha256": "233a15d361556e69ea458abf2fc9410a094ce6603237ca25c8de368b738c3bb9",
+            "vect_dump_sha256": "8e2fb12f056d1dfe555d95b6ec8ce4ac444dee9d0426b1e696093feae4d8bc5a",
+            "qemu_elf_sha256": "7fac807275a88b9ad2262d612829791695bde9f782a245114dfffc38c616f18e",
+            "qemu_full_array_oracle": "pass"
+          },
+          "2": {
+            "indexed_setup_cost": 2,
+            "kernel_codegen": "scalar",
+            "indexed_instructions": [
+              "scalar indexed loads",
+              "fadd.s",
+              "fsw"
+            ],
+            "vectorizer_report_sha256": "93c3b90d73d499fb3e216d6ce0d1340f08017a01d926722a1a5d61a803755006",
+            "vect_dump_sha256": "8d9c1786c723435396e1f68256de9a453486609bf936cff7a0c2663258743e84",
+            "qemu_elf_sha256": "4d389d95971c755ac2aa4c5993b59ba353f7ebadf6cc44b654f6ecdc91ae7af4",
+            "qemu_full_array_oracle": "pass"
+          }
+        },
+        "assembly_selection_equal": false,
+        "elf_equal": false
+      },
+      "64": {
+        "roles": {
+          "1": {
+            "indexed_setup_cost": 1,
+            "kernel_codegen": "vla-vector",
+            "indexed_instructions": [
+              "vluxei64.v x2",
+              "vfadd.vv",
+              "vse32.v"
+            ],
+            "vectorizer_report_sha256": "87aa72968a31fa0636d185aa79eda10fc82fd7c2665ba4308ef7946fb206b4e3",
+            "vect_dump_sha256": "866c1e83cf5c2c0884da7c462e444d0d1448c28ccd19b1ef0ee32f36a8c7cccb",
+            "qemu_elf_sha256": "60c01d9f82942165147447547b39bd3a5485558705c024f5ee0e41efc14a14b7",
+            "qemu_full_array_oracle": "pass"
+          },
+          "2": {
+            "indexed_setup_cost": 2,
+            "kernel_codegen": "scalar",
+            "indexed_instructions": [
+              "scalar indexed loads",
+              "fadd.s",
+              "fsw"
+            ],
+            "vectorizer_report_sha256": "f3bdb03c8cd15417cea7a99d3528b21b8f518d1c5af964195ad4f308a70309e3",
+            "vect_dump_sha256": "e8aa7de013375025e16ed3b9e954478db8fbc7524cc19b613900fc4a4e46acfd",
+            "qemu_elf_sha256": "34a4b9264e7af0c9b5fdfb8ab30a0542d604cb8ca0ec2049e81b4984cfd889ed",
+            "qemu_full_array_oracle": "pass"
+          }
+        },
+        "assembly_selection_equal": false,
+        "elf_equal": false
+      }
+    },
+    "control": "original portable TSVC s2102 N=17,23,24; indexed coefficient alone changed",
+    "direct_strided_control": {
+      "17": {
+        "assembly_identical": true,
+        "assembly_sha256": "a821514d8d00e826391690f9e2e37a36eab268e4c9166c018c9f781e38a9dd8a"
+      },
+      "23": {
+        "assembly_identical": true,
+        "assembly_sha256": "7770e869875b18612997d1519f2543bb1d4426f62edce5353c70ab1afd13d5b5"
+      },
+      "24": {
+        "assembly_identical": true,
+        "assembly_sha256": "73d5341853f46856411c104f53c60a0e5365270609b834a5ff0b679a67195efb"
+      }
+    },
+    "qemu": {
+      "binary": "qemu-riscv64-static 8.2.2",
+      "sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+      "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0,zvbb=true",
+      "correctness": "all 8 indexed ELF variants passed; independent full-array oracle in each executable"
+    },
+    "initial_single_index_probe": "At setup=1 vs 2 indexed_load cost changes from 12 to 13 with scalar iteration cost 3 (VF4); this loop remains scalar for N=8..64, demonstrating no finite-trip crossover for that body under this vectorizer comparison.",
+    "correctness_reproduction": {
+      "source_hash": "b5434960b22583862f39bd8ca0703c50a26039bc422e3fea535408088bd249c4",
+      "script_hash": "4732d69fe250c23ab785229d3d98d09e39f6fe2315cd67bbee900b151b79c664",
+      "scratch_artifact_directory": "/scratch/trazzaque/Corey/chia-round4-indexed-screen-20261207/repro",
+      "qemu_full_array_oracles": "8 of 8 pass"
+    }
+  },
+  "interpretation": {
+    "supported": "V2 indexed setup records increase by exactly one GCC unit per vector indexed op; request multiplicity is unchanged. In the two-gather-plus-add fixed-trip kernel, setup=1 is scalar at N8/N16 and VLA vector at N32/N64, while setup=2 is scalar at all four sizes. Both settings pass QEMU full-array correctness. The existing probe also shows the one-gather-only body remains scalar and its VF4 vector/scalar ratio worsens from 12/3 to 13/3.",
+    "not_established": "No target performance; no evidence that scalarizing N32/N64 is beneficial. The diagnostic is a calibrated sensitivity case, not a held-out benchmark. QEMU is correctness-only.",
+    "next": "Keep V2 setup=1 as baseline and setup=2 as an ablation. Target evaluation should include N32/N64 only if fresh formal admission and cycle-validity gates pass; compare stock GCC separately or establish exact executable equivalence."
+  }
+}

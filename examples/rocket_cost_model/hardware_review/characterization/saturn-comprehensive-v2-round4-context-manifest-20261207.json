@@ -1,0 +1,47 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete V2 model, profiles, source hashes and fixed suite after control-cost implementation.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-loop-control-20261207.json",
+      "sha256": "3ad28249c7a4e3cc4d56c3422be532bf2f9a54c59facc7b7c4602108811e762d",
+      "uncertainty": "Candidate has only compiler-local evidence; no QEMU or target timing for the new patch."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round3 structural proposal for balanced scalar/vector control accounting.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "Proposal predictions require local and target validation."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Corrected compiler screen over seven trip counts and six profiles, with exact assembly hashes.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Compiler-local only; no runtime correctness or hardware timing."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Portable TSVC 158-function parent/V2 assembly screen.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+      "sha256": "758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8",
+      "uncertainty": "No target performance."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP-add group ablation changed cost only, not threshold or assembly.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "No target performance."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP-multiply group ablation changed cost only, not threshold or assembly.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "No target performance."
+    }
+  ],
+  "schema_version": 1
+}

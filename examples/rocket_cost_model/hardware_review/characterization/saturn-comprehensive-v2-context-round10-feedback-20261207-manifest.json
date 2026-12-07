@@ -1,0 +1,75 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete V2 model, profiles, ablations, current source/build and registry bindings.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round10-feedback-20261207.json",
+      "sha256": "2e62010044c10b0d99547ebe94c03668a61601c9ddfae11d9dc547c27f3e8aaf",
+      "uncertainty": "Experimental, not performance-promoted."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Round9 requests the existing N32 parent/store-only pair to discriminate the vector-mode runtime effect.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json",
+      "sha256": "a78a00cce3d7b709f1804ad9235d4d208df39e17dff3c972d8328d7ec98e88e4",
+      "uncertainty": "No hardware execution or performance direction yet."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "All-mechanisms profile did not change the mixed loop: same assembly and vector/scalar cost 7/2.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-all-components-mixed-divrem-strided-screen-20261207.json",
+      "sha256": "bb66edd4333d748f5e0d1eeda89605427f03fb1377101420fbb89b9fb5f95726",
+      "uncertainty": "Single local kernel only; no QEMU/target measurement."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Store-only 4 changes normalized streams in 13/158 TSVC functions; four opcode sequences, s2102 unchanged.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json",
+      "sha256": "e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2",
+      "uncertainty": "No full-TU execution or dynamic hotness."
+    },
+    {
+      "kind": "correctness",
+      "observation": "The corresponding contiguous probe factorial passed 16/16 QEMU full-array checks.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-local-evaluation-20261207.json",
+      "sha256": "5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c",
+      "uncertainty": "Does not establish whole-TU correctness."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "At N32, store-only 4 changes mode and differs from baseline ELF; load-only does not.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json",
+      "sha256": "8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818",
+      "uncertainty": "No target timing."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Balanced loop-control remains a negative short-trip boundary case.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Compiler-local only."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP add group changes cost only, not decision or assembly.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "No target measurement."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP multiply group changes cost only, not decision or assembly.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "No target measurement."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round3 balanced scalar/vector control hypothesis was later screened and retained N23/N24 vectorization as a regression risk.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "Compiler-local only; no target validation."
+    }
+  ],
+  "schema_version": 1
+}

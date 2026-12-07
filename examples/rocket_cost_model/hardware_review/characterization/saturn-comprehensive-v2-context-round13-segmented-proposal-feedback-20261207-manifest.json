@@ -1,0 +1,75 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete V2 model snapshot with ten profiles, active registry v42, current compiler/source identity and evaluation history.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round13-segmented-proposal-feedback-20261207.json",
+      "sha256": "3616e7bf500ca567a60007fd0dace5f69d07839fd797a5ac68b3480196df06ed",
+      "uncertainty": "Experimental; no V2 performance promotion."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA structural round12 proposed carrying pre-lowering DR group identity into the NF2 load consumer.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round12-segmented-group-propagation-proposal-20261207.json",
+      "sha256": "5b0306abefa7f692b0a62bbc6be4e7d6a821663adfef76a930d72c29114307a1",
+      "uncertainty": "Proposal implemented locally; target timing absent."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Round12 implementation changes AoS vector-loop estimate 4->8; assembly unchanged; residual+beat case stays 8.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-group-propagation-local-screen-20261207.json",
+      "sha256": "f8f3f57766ed8872b55d33d1db2b3894e0d94cd8d2c66032a50d515409d1eb2b",
+      "uncertainty": "Compiler-local only; no new target correctness or cycle measurement."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Prior reachability failure occurred because access type/SLP labels hid available raw DR group.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-load-hook-screen-20261207.json",
+      "sha256": "f0d1205f3bae375b27d91d844cf6aa614edbc28ac4adce01fdc66268d122752f",
+      "uncertainty": "Superseded by round12 local implementation for this exact path; still historical result."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP DIV element cost reaches GCC decision path; 1 keeps code, 8 crosses one loop to scalar; not hardware validated.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json",
+      "sha256": "4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b",
+      "uncertainty": "One unknown-trip float loop, no QEMU or target cycles."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Round9 store-only contiguous proposal remains unmeasured and does not justify coefficient promotion.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json",
+      "sha256": "a78a00cce3d7b709f1804ad9235d4d208df39e17dff3c972d8328d7ec98e88e4",
+      "uncertainty": "Target comparison has no fresh admission."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP add component ablation changes cost but not code.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "No target performance."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP multiply component ablation changes cost but not code.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "No target performance."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Round3 balanced loop control had N23/N24 regression boundary and is not globally justified.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "Proposal and local evidence only."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Balanced loop control screen has N17 decision change and N23/N24 regression risk.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Compiler local only; no hardware timing."
+    }
+  ],
+  "schema_version": 1
+}

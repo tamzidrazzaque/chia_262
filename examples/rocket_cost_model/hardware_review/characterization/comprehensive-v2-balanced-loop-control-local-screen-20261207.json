@@ -1,0 +1,347 @@
+{
+  "schema": "saturn-comprehensive-v2-balanced-loop-control-local-screen-v1",
+  "status": "compiler-local-codegen-only-candidate-boundary-observed-regression-boundaries-retained",
+  "proposal_id": "saturn-proposal-20261207t102514z-647ff883",
+  "proposal_sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+  "compiler": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "6f842cd06cc8aea2e31080201aa81b06f1bd975ce98dfe226ceac72b63b23af6",
+    "cc1_sha256": "4ed45b8e7687525b0f7b0bff3a244bbdfced491d8a3c688a9590a01fbb7b7fe3",
+    "build_path": "scratch: saturn-store-request-split-v1-build-20261205/build-fullsource",
+    "source_patch_sha256": "db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416",
+    "extension_patch_sha256": "e9d0fb2001f0e551caed41e2d7da292df6602234c2dbbb718c5e446ebf35d025"
+  },
+  "input": {
+    "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/kernel_s2102.c",
+    "sha256": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+    "semantics": "Original portable TSVC s2102 kernel; LEN2 override enabled in isolated source copy by making the header default conditional."
+  },
+  "flags": [
+    "-O3",
+    "-ffast-math",
+    "-march=rv64gcv_zvbb",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-mtune=saturn-refv256d128"
+  ],
+  "profiles": {
+    "parent": "V2-capable compiler with V2 mechanisms neutral and likely VLEN=256",
+    "integrated": "V2 profile with three loop-control controls 0",
+    "iv-only": "Integrated profile + direct_strided_scalar_control=1",
+    "vector-backedge-only": "Integrated profile + direct_strided_vector_control=1",
+    "scalar-backedge-only": "Integrated profile + direct_strided_scalar_backedge_control=1",
+    "balanced": "all three loop-control controls=1"
+  },
+  "trip_counts": [
+    8,
+    16,
+    17,
+    23,
+    24,
+    32,
+    48
+  ],
+  "results": [
+    {
+      "trip_count": 8,
+      "role": "parent",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "a74adb667ed3198574a04969e221607399eeff9597ca031d8706dff1fd299999"
+    },
+    {
+      "trip_count": 8,
+      "role": "integrated",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "a74adb667ed3198574a04969e221607399eeff9597ca031d8706dff1fd299999"
+    },
+    {
+      "trip_count": 8,
+      "role": "iv-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "a74adb667ed3198574a04969e221607399eeff9597ca031d8706dff1fd299999"
+    },
+    {
+      "trip_count": 8,
+      "role": "vector-backedge-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "a74adb667ed3198574a04969e221607399eeff9597ca031d8706dff1fd299999"
+    },
+    {
+      "trip_count": 8,
+      "role": "scalar-backedge-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "a74adb667ed3198574a04969e221607399eeff9597ca031d8706dff1fd299999"
+    },
+    {
+      "trip_count": 8,
+      "role": "balanced",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "a74adb667ed3198574a04969e221607399eeff9597ca031d8706dff1fd299999"
+    },
+    {
+      "trip_count": 16,
+      "role": "parent",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "c3ab20c11b64b6f57619d951d72a55586632c86d2bb9382eaa79b7a758d81eae"
+    },
+    {
+      "trip_count": 16,
+      "role": "integrated",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "c3ab20c11b64b6f57619d951d72a55586632c86d2bb9382eaa79b7a758d81eae"
+    },
+    {
+      "trip_count": 16,
+      "role": "iv-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "c3ab20c11b64b6f57619d951d72a55586632c86d2bb9382eaa79b7a758d81eae"
+    },
+    {
+      "trip_count": 16,
+      "role": "vector-backedge-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "c3ab20c11b64b6f57619d951d72a55586632c86d2bb9382eaa79b7a758d81eae"
+    },
+    {
+      "trip_count": 16,
+      "role": "scalar-backedge-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "c3ab20c11b64b6f57619d951d72a55586632c86d2bb9382eaa79b7a758d81eae"
+    },
+    {
+      "trip_count": 16,
+      "role": "balanced",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "c3ab20c11b64b6f57619d951d72a55586632c86d2bb9382eaa79b7a758d81eae"
+    },
+    {
+      "trip_count": 17,
+      "role": "parent",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "2520bc3c1e44e97c744697b450658b08f7e9d01c20dd4e39174204eeafafeeed"
+    },
+    {
+      "trip_count": 17,
+      "role": "integrated",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "2520bc3c1e44e97c744697b450658b08f7e9d01c20dd4e39174204eeafafeeed"
+    },
+    {
+      "trip_count": 17,
+      "role": "iv-only",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "f5f4836d171027f783ab72a6eb3076dbe7a9b100f3f0afc521e6b7d16338aa91"
+    },
+    {
+      "trip_count": 17,
+      "role": "vector-backedge-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "2520bc3c1e44e97c744697b450658b08f7e9d01c20dd4e39174204eeafafeeed"
+    },
+    {
+      "trip_count": 17,
+      "role": "scalar-backedge-only",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "f5f4836d171027f783ab72a6eb3076dbe7a9b100f3f0afc521e6b7d16338aa91"
+    },
+    {
+      "trip_count": 17,
+      "role": "balanced",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "f5f4836d171027f783ab72a6eb3076dbe7a9b100f3f0afc521e6b7d16338aa91"
+    },
+    {
+      "trip_count": 23,
+      "role": "parent",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "3f9d5d29f5e97fa40152c28942c69ed65e573958678350215f4d84e35191ca05"
+    },
+    {
+      "trip_count": 23,
+      "role": "integrated",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "3f9d5d29f5e97fa40152c28942c69ed65e573958678350215f4d84e35191ca05"
+    },
+    {
+      "trip_count": 23,
+      "role": "iv-only",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "8fea6f7fc7488f70dde2bd4e15ac451298ab0a8ed7b71411f48c5f94c7b5c0c2"
+    },
+    {
+      "trip_count": 23,
+      "role": "vector-backedge-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "3f9d5d29f5e97fa40152c28942c69ed65e573958678350215f4d84e35191ca05"
+    },
+    {
+      "trip_count": 23,
+      "role": "scalar-backedge-only",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "8fea6f7fc7488f70dde2bd4e15ac451298ab0a8ed7b71411f48c5f94c7b5c0c2"
+    },
+    {
+      "trip_count": 23,
+      "role": "balanced",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "8fea6f7fc7488f70dde2bd4e15ac451298ab0a8ed7b71411f48c5f94c7b5c0c2"
+    },
+    {
+      "trip_count": 24,
+      "role": "parent",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "bfb872e23526c040133eb0ac7f19055a625f3517636e2dc78dbccce6b69fa50d"
+    },
+    {
+      "trip_count": 24,
+      "role": "integrated",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "bfb872e23526c040133eb0ac7f19055a625f3517636e2dc78dbccce6b69fa50d"
+    },
+    {
+      "trip_count": 24,
+      "role": "iv-only",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "86d94620bbec31e6c5c55f0fb19f40804fdffcd0abdafd42611abdb6f3f75ea7"
+    },
+    {
+      "trip_count": 24,
+      "role": "vector-backedge-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "bfb872e23526c040133eb0ac7f19055a625f3517636e2dc78dbccce6b69fa50d"
+    },
+    {
+      "trip_count": 24,
+      "role": "scalar-backedge-only",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "86d94620bbec31e6c5c55f0fb19f40804fdffcd0abdafd42611abdb6f3f75ea7"
+    },
+    {
+      "trip_count": 24,
+      "role": "balanced",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "86d94620bbec31e6c5c55f0fb19f40804fdffcd0abdafd42611abdb6f3f75ea7"
+    },
+    {
+      "trip_count": 32,
+      "role": "parent",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "0d8452c231cfc6cab77eda500b9a1e352a6de8d699b308aa2c40ef1b45ead237"
+    },
+    {
+      "trip_count": 32,
+      "role": "integrated",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "0d8452c231cfc6cab77eda500b9a1e352a6de8d699b308aa2c40ef1b45ead237"
+    },
+    {
+      "trip_count": 32,
+      "role": "iv-only",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "ca09620734ee43b38e6384b1562d972ed284469cade7efeb08154d2afb54ec00"
+    },
+    {
+      "trip_count": 32,
+      "role": "vector-backedge-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "0d8452c231cfc6cab77eda500b9a1e352a6de8d699b308aa2c40ef1b45ead237"
+    },
+    {
+      "trip_count": 32,
+      "role": "scalar-backedge-only",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "ca09620734ee43b38e6384b1562d972ed284469cade7efeb08154d2afb54ec00"
+    },
+    {
+      "trip_count": 32,
+      "role": "balanced",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "ca09620734ee43b38e6384b1562d972ed284469cade7efeb08154d2afb54ec00"
+    },
+    {
+      "trip_count": 48,
+      "role": "parent",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "58e87ec6b3f91cae5ff4e26278bb1003614d21f29fa549b5144eddbefaaa57e6"
+    },
+    {
+      "trip_count": 48,
+      "role": "integrated",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "58e87ec6b3f91cae5ff4e26278bb1003614d21f29fa549b5144eddbefaaa57e6"
+    },
+    {
+      "trip_count": 48,
+      "role": "iv-only",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "cdf7763e20f3eab077f50fa22133cfd0d8bfde472964a411e7eaea648ef2fc95"
+    },
+    {
+      "trip_count": 48,
+      "role": "vector-backedge-only",
+      "vectorized_loop": false,
+      "contains_vsse32": false,
+      "assembly_sha256": "58e87ec6b3f91cae5ff4e26278bb1003614d21f29fa549b5144eddbefaaa57e6"
+    },
+    {
+      "trip_count": 48,
+      "role": "scalar-backedge-only",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "cdf7763e20f3eab077f50fa22133cfd0d8bfde472964a411e7eaea648ef2fc95"
+    },
+    {
+      "trip_count": 48,
+      "role": "balanced",
+      "vectorized_loop": true,
+      "contains_vsse32": true,
+      "assembly_sha256": "cdf7763e20f3eab077f50fa22133cfd0d8bfde472964a411e7eaea648ef2fc95"
+    }
+  ],
+  "interpretation": {
+    "baseline": "Parent and integrated V2 produced identical assembly and no direct-strided vector store for all tested trip counts.",
+    "candidate": "The scalar-IV-only, scalar-backedge-only, and balanced profiles all changed final code at N=17,23,24,32,48; none changed N=8 or 16. The vector-backedge-only profile changed no decisions or assembly. At every changed N, balanced assembly equals scalar-IV-only assembly.",
+    "proposal": "CHIA prediction of an N17 transition is locally supported, but the explicit N23/N24 rejection boundary also reappears. The vector backedge term has no separately observable codegen effect in this sweep. Therefore the balanced hypothesis is not a solution to the observed short-trip regression and is rejected as a performance candidate pending a materially different relative-cost formula.",
+    "correctness": "No QEMU runtime oracle was available in PATH for these exact outputs; only compiler dump and assembly were validated. No target timing or correctness claim."
+  },
+  "invalid_initial_screen": "The first screen did not make LEN2 overridable because common.h defines LEN2 unconditionally. It is excluded; the corrected screen uses a private source copy with the original default wrapped in #ifndef LEN2."
+}

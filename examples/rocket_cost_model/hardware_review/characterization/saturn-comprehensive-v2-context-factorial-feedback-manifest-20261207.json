@@ -1,0 +1,89 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete V2 model, seven selectable profiles, component inventory and exact source/build bindings.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-factorial-feedback-20261207.json",
+      "sha256": "2a55c44caffb3ed46ef78506f811aa0a726b686d5accb8fe116151e36fa73e50",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Load/store factorial local screen: load-only=4 is unchanged; store-only=4 drives the e32,mf2 boundary; 16 QEMU checks pass.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json",
+      "sha256": "8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "correctness",
+      "observation": "Hash-bound round6 local outcome assesses only compiler codegen and QEMU correctness; target performance is unknown.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round6-contiguous-beat-local-evaluation-20261207.json",
+      "sha256": "c331d82c12b62c2867d5c0e4744640cf5922f11560d266c472a6db868e9ff7a2",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round6 proposal for independent contiguous load/store extra-beat effects against full V2.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round6-contiguous-beat-proposal-20261207.json",
+      "sha256": "954f3dfedf3ad708742ba5d4b7e3d61f1fd8e551e0e2e70b747e7b6d34c9ade7",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "gcc-source",
+      "observation": "Exact GCC consumer and formula for aligned VMAT_CONTIGUOUS extra physical beat cost.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/contiguous-extra-beat-cost-hypothesis-context-v2-20261207.json",
+      "sha256": "a221ce50080611af8c39d47ebddcad6fab36b7f1f1b57097fc7aea49d5f6705c",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Indexed setup boundary and QEMU results remain target-unmeasured.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json",
+      "sha256": "425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Balanced loop-control screen preserves the N23/N24 regression risk and no target claim.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round3 proposed balanced loop-control accounting based on prior integrated evidence.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP add group ablation changed cost but not threshold or emitted instructions.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP multiply group ablation changed cost but not threshold or emitted instructions.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "158-function portable TSVC screen emitted identical final instructions under the previous V2 profile.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+      "sha256": "758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "V2 local build/profile validation; it does not certify target performance.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json",
+      "sha256": "ef226ea5409abc6c12dc93980e136d515d7ce6b0a3860c1a0ced3967c78401fc",
+      "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+    }
+  ],
+  "schema_version": 1
+}

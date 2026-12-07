@@ -1,0 +1,75 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete comprehensive V2 model with eight profiles, independent ablations, source/build and registry bindings.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round8-feedback-20261207.json",
+      "sha256": "fe65d5034b781915b97420a895cc1ae7fa8d6b3cfcecb6d730dfbdb9e6fe8338",
+      "uncertainty": "Experimental model only; target improvement not established."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round8 asks for target evidence on the existing store-only coefficient=4 candidate before further calibration.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round8-contiguous-store-measurement-proposal-20261207.json",
+      "sha256": "c8b18660fd05360f4f6d2a03d7f29b187f4eb6b77dc02f7a62b3117f3706f773",
+      "uncertainty": "No target evaluation has yet been executed."
+    },
+    {
+      "kind": "correctness",
+      "observation": "Round7 local evaluation: prior probe matrix QEMU 16/16; no full-TU correctness or target cycles.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-local-evaluation-20261207.json",
+      "sha256": "5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c",
+      "uncertainty": "Correctness is restricted to the probe."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Matched full portable TSVC screen changes 13/158 normalized function instruction streams; 4 opcode sequences; s2102 unchanged.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json",
+      "sha256": "e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2",
+      "uncertainty": "Static compiler output only; no runtime hotness or cycles."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Load-only=4 had no codegen effect; store-only=4 selected narrower LMUL; all 16 probe QEMU cases passed.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json",
+      "sha256": "8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818",
+      "uncertainty": "One ordinary-C probe family; no target result."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Indexed setup has separate compiler-local decision evidence.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json",
+      "sha256": "425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655",
+      "uncertainty": "Hardware calibration incomplete."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Balanced scalar/vector control terms reproduce N23/N24 vectorization risk.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Candidate remains disabled in main V2; no target validation."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP add group parameter changes body cost but not threshold or final assembly.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "No target FP measurement."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP multiply group parameter changes body cost but not threshold or final assembly.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "No target FP measurement."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "The earlier loop-control hypothesis was later falsified for avoiding N23/N24; retain as negative evidence.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "Compiler-local only; no target validation."
+    }
+  ],
+  "schema_version": 1
+}

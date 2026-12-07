@@ -1,0 +1,54 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete modular V2 snapshot bound to model, profiles, source, registry and inventory.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round11-segmented-integration-20261207.json",
+      "sha256": "1f469cf096d06263dd853193171ea80e1c3087ffc8184a0fe51f61bea4f976ab",
+      "uncertainty": "Experimental, not performance-promoted."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "AoS segmented NF2 load reaches vector codegen but bypasses grouped load cost hook.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-load-hook-screen-20261207.json",
+      "sha256": "f0d1205f3bae375b27d91d844cf6aa614edbc28ac4adce01fdc66268d122752f",
+      "uncertainty": "Local cost-consumer screen; QEMU correctness only; no target timing."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Previous CHIA round9 model proposal and discriminator request.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json",
+      "sha256": "a78a00cce3d7b709f1804ad9235d4d208df39e17dff3c972d8328d7ec98e88e4",
+      "uncertainty": "Proposal only; no target result."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP add component ablation record used to suppress duplicate proposals.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "Local cost/codegen evidence; no target performance validation."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP multiply component ablation record used to suppress duplicate proposals.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "Local cost/codegen evidence; no target performance validation."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Round3 balanced loop-control hypothesis and falsifiable short-trip checks.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "Proposal only; result recorded separately."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Balanced control local screen includes N17 and N23/N24 code-generation boundaries.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Compiler-local only; no target timing."
+    }
+  ],
+  "schema_version": 1
+}

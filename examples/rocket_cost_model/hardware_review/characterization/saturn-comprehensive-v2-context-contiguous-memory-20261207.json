@@ -1,0 +1,713 @@
+{
+  "contents": {
+    "model": {
+      "component_policy": {
+        "arithmetic.fp_operation_classes": {
+          "consumer": "vector_stmt cost adjustment for recognized GIMPLE arithmetic, internal FMA/SQRT and compares/conversions",
+          "evidence": "ADD/MUL group hypothesis reuses reviewed V4 treatment. The multiply-add probe did not show the FMA-specific parameter reaching profitability because GCC charged separate multiply/add records before final contraction. Class-specific DIV/SQRT and compare/convert terms are implemented but remain unvalidated and neutral in the selected profile.",
+          "formula": "pipelined classes use issue + group_count*service; iterative DIV/SQRT use issue + estimated_elements*service; each replaces the generic charge",
+          "parameters": [
+            "fp_add_*",
+            "fp_mul_*",
+            "fp_fma_*",
+            "fp_div_*",
+            "fp_sqrt_*",
+            "fp_compare_*",
+            "fp_convert_*"
+          ],
+          "status": "implemented-experimental-per-class-controls"
+        },
+        "arithmetic.integer_alu_mul": {
+          "consumer": "vector_stmt adjustment in riscv-vector-costs.cc for integer GIMPLE add/sub/bitwise/shift/unary ALU and multiply operations",
+          "evidence": "structural controls are implemented, but no distinct integer ALU-versus-multiply coefficient is selected; targeted compiler reach and Saturn timing are required before enablement",
+          "formula": "issue_cost + ceil(estimated vector-register bits / configured DLEN) * group_service_cost; a non-neutral setting replaces generic vector_stmt cost",
+          "parameters": [
+            "int_alu_issue",
+            "int_alu_group",
+            "int_mul_issue",
+            "int_mul_group"
+          ],
+          "status": "implemented-configurable-parent-neutral-defaults"
+        },
+        "integer.divrem": {
+          "consumer": "vector_stmt adjustment in riscv-vector-costs.cc",
+          "evidence": "two exploratory N12 boots; scalar early-out versus vector serial divider is source-grounded; broad quotient-class and trip generalization remains open",
+          "formula": "issue_cost + estimated_elements * element_service_cost replaces the generic vector DIV/REM statement charge",
+          "parameters": [
+            "int_div_issue",
+            "int_div_element"
+          ],
+          "status": "implemented-existing-parameterized"
+        },
+        "loop.scalar_vector_control": {
+          "consumer": "GCC scalar_single_iter_cost in tree-vect-loop.cc plus VLA vector body costs in RISC-V costs hook; restricted to loops with detected native direct-strided stores",
+          "double_count_guard": "Scalar IV charges skip artificial IVs, relevant vectorized update statements, and records already present in scalar_cost_vec. Control terms are candidate-scoped and default-off.",
+          "evidence": "CHIA round3 proposed balanced treatment after two FP group ablations changed costs but neither decisions nor assembly. Prior scalar-IV-only target candidate regressed N23/N24; balanced treatment has local screening evidence only and no target validation. Corrected integrated-V2 compiler-local screen: controls reproduce N17 vectorization but also N23/N24; scalar-IV-only and scalar-backedge-only assembly match, vector-backedge-only does not change codegen. No QEMU/target validation.",
+          "formula": "scalar_iteration_cost = scalar_body_records + scalar_IV_updates_if_relevant_and_missing + scalar_backedge; vector_body_cost += one vector backedge. Three default-off controls permit each term to be ablated independently.",
+          "parameters": [
+            "direct_strided_scalar_control",
+            "direct_strided_scalar_backedge_control",
+            "direct_strided_vector_control"
+          ],
+          "status": "implemented-experimental-independent-controls"
+        },
+        "memory.contiguous": {
+          "consumer": "vector_load/vector_store adjustment for VMAT_CONTIGUOUS only in riscv-vector-costs.cc",
+          "double_count_guard": "Only ordinary VMAT_CONTIGUOUS vector memory statements with known nonnegative byte misalignment are charged. The existing generic vector memory record remains the base issue/first-beat term; segmented, reverse, permuted, indexed, and direct-strided paths are excluded.",
+          "evidence": "Saturn AddrGen source permits up-to-16-byte contiguous requests; earlier aligned e32 VL8 accounting is two 16-byte requests. Compiler-local profile sensitivity is implemented; target calibration and misalignment-path validation remain pending.",
+          "formula": "preserve GCC/RISC-V vector_load or vector_store base as instruction/first-beat charge; add extra_beat_cost * max(ceil((estimated_vector_payload_bits + 8*known_misalignment_bytes)/configured_beat_bits)-1, 0)",
+          "parameters": [
+            "contiguous_beat_bits",
+            "contiguous_load_extra_beat",
+            "contiguous_store_extra_beat"
+          ],
+          "status": "implemented-experimental-neutral-default"
+        },
+        "memory.direct_strided": {
+          "consumer": "GCC direct-strided entry, issue and request cost records",
+          "evidence": "entry=8 exploratory short-trip results with mixed N24/N48 boundary; store-request0 N256 result is not global; scalar-IV correction regressed N23/N24",
+          "formula": "entry + issue per modeled body op + request coefficient times estimated service demand; stores have a separate request coefficient",
+          "parameters": [
+            "direct_strided_entry",
+            "direct_strided_issue",
+            "direct_strided_load_request",
+            "direct_strided_store_request"
+          ],
+          "status": "implemented-existing-parameterized"
+        },
+        "memory.indexed": {
+          "consumer": "GCC indexed setup and request cost records",
+          "evidence": "compiler and targeted kernel evidence; target calibration incomplete",
+          "formula": "existing gather/scatter issue plus separately parameterized per-vector-op setup; existing request multiplicity retained",
+          "parameters": [
+            "indexed_setup_per_vector_op"
+          ],
+          "status": "implemented-existing-parameterized"
+        },
+        "memory.segmented": {
+          "blocker": "NF2 group-cost trial did not alter tested final assembly; further reachable consumer analysis needed",
+          "status": "parent-inherited"
+        },
+        "reduction.recurrence_extraction": {
+          "blocker": "extraction-cost perturbation did not change assembly; recurrence/finalization consumer not yet corrected",
+          "status": "parent-inherited"
+        },
+        "resource_overlap": {
+          "blocker": "additive per-statement model lacks validated scheduling/resource-balance consumer",
+          "status": "parent-inherited"
+        },
+        "vector.expected_width": {
+          "consumer": "RISC-V vectorizer likely-poly cost estimates, including VF and related vectorizer consumers",
+          "evidence": "V5 width hook exists; expected width also affects spill heuristic reach; VLEN and runtime active VL remain distinct",
+          "formula": "evaluate a+b*N at configured likely VLEN relative to ISA minimum; zero leaves GCC estimate unchanged",
+          "parameters": [
+            "cost_vlen_bits"
+          ],
+          "status": "implemented-configurable-existing-hook"
+        },
+        "vector.permutation_transfer": {
+          "blocker": "no evidence-backed replacement formula integrated",
+          "status": "parent-inherited"
+        },
+        "vector.physical_groups": {
+          "consumer": "vector_stmt FP operation-class cost replacement",
+          "evidence": "reuses reviewed V4 FP grouping concept; GCC cost units are tunable and not hardware cycles",
+          "formula": "ceil(estimated vector register width / DLEN) service groups for pipelined classes",
+          "parameters": [
+            "cost_dlen_bits",
+            "fp_*_group_cost"
+          ],
+          "status": "implemented-experimental"
+        },
+        "vector.register_pressure_spills": {
+          "blocker": "dynamic LMUL stress evidence does not show project flags reach relevant spill heuristic",
+          "status": "parent-inherited"
+        },
+        "vector.tail_epilogue": {
+          "blocker": "combined main/epilogue profitability change not justified yet",
+          "status": "parent-inherited-with-configurable-width-input"
+        }
+      },
+      "components": {
+        "arithmetic.fp_operation_classes": {
+          "consumer": "vector_stmt cost adjustment for recognized GIMPLE arithmetic, internal FMA/SQRT and compares/conversions",
+          "evidence": "ADD/MUL group hypothesis reuses reviewed V4 treatment. The multiply-add probe did not show the FMA-specific parameter reaching profitability because GCC charged separate multiply/add records before final contraction. Class-specific DIV/SQRT and compare/convert terms are implemented but remain unvalidated and neutral in the selected profile.",
+          "formula": "pipelined classes use issue + group_count*service; iterative DIV/SQRT use issue + estimated_elements*service; each replaces the generic charge",
+          "parameters": [
+            "fp_add_*",
+            "fp_mul_*",
+            "fp_fma_*",
+            "fp_div_*",
+            "fp_sqrt_*",
+            "fp_compare_*",
+            "fp_convert_*"
+          ],
+          "status": "implemented-experimental-per-class-controls"
+        },
+        "arithmetic.integer_alu_mul": {
+          "consumer": "vector_stmt adjustment in riscv-vector-costs.cc for integer GIMPLE add/sub/bitwise/shift/unary ALU and multiply operations",
+          "evidence": "structural controls are implemented, but no distinct integer ALU-versus-multiply coefficient is selected; targeted compiler reach and Saturn timing are required before enablement",
+          "formula": "issue_cost + ceil(estimated vector-register bits / configured DLEN) * group_service_cost; a non-neutral setting replaces generic vector_stmt cost",
+          "parameters": [
+            "int_alu_issue",
+            "int_alu_group",
+            "int_mul_issue",
+            "int_mul_group"
+          ],
+          "status": "implemented-configurable-parent-neutral-defaults"
+        },
+        "integer.divrem": {
+          "consumer": "vector_stmt adjustment in riscv-vector-costs.cc",
+          "evidence": "two exploratory N12 boots; scalar early-out versus vector serial divider is source-grounded; broad quotient-class and trip generalization remains open",
+          "formula": "issue_cost + estimated_elements * element_service_cost replaces the generic vector DIV/REM statement charge",
+          "parameters": [
+            "int_div_issue",
+            "int_div_element"
+          ],
+          "status": "implemented-existing-parameterized"
+        },
+        "loop.scalar_vector_control": {
+          "consumer": "GCC scalar_single_iter_cost in tree-vect-loop.cc plus VLA vector body costs in RISC-V costs hook; restricted to loops with detected native direct-strided stores",
+          "double_count_guard": "Scalar IV charges skip artificial IVs, relevant vectorized update statements, and records already present in scalar_cost_vec. Control terms are candidate-scoped and default-off.",
+          "evidence": "CHIA round3 proposed balanced treatment after two FP group ablations changed costs but neither decisions nor assembly. Prior scalar-IV-only target candidate regressed N23/N24; balanced treatment has local screening evidence only and no target validation. Corrected integrated-V2 compiler-local screen: controls reproduce N17 vectorization but also N23/N24; scalar-IV-only and scalar-backedge-only assembly match, vector-backedge-only does not change codegen. No QEMU/target validation.",
+          "formula": "scalar_iteration_cost = scalar_body_records + scalar_IV_updates_if_relevant_and_missing + scalar_backedge; vector_body_cost += one vector backedge. Three default-off controls permit each term to be ablated independently.",
+          "parameters": [
+            "direct_strided_scalar_control",
+            "direct_strided_scalar_backedge_control",
+            "direct_strided_vector_control"
+          ],
+          "status": "implemented-experimental-independent-controls"
+        },
+        "memory.contiguous": {
+          "consumer": "vector_load/vector_store adjustment for VMAT_CONTIGUOUS only in riscv-vector-costs.cc",
+          "double_count_guard": "Only ordinary VMAT_CONTIGUOUS vector memory statements with known nonnegative byte misalignment are charged. The existing generic vector memory record remains the base issue/first-beat term; segmented, reverse, permuted, indexed, and direct-strided paths are excluded.",
+          "evidence": "Saturn AddrGen source permits up-to-16-byte contiguous requests; earlier aligned e32 VL8 accounting is two 16-byte requests. Compiler-local profile sensitivity is implemented; target calibration and misalignment-path validation remain pending.",
+          "formula": "preserve GCC/RISC-V vector_load or vector_store base as instruction/first-beat charge; add extra_beat_cost * max(ceil((estimated_vector_payload_bits + 8*known_misalignment_bytes)/configured_beat_bits)-1, 0)",
+          "parameters": [
+            "contiguous_beat_bits",
+            "contiguous_load_extra_beat",
+            "contiguous_store_extra_beat"
+          ],
+          "status": "implemented-experimental-neutral-default"
+        },
+        "memory.direct_strided": {
+          "consumer": "GCC direct-strided entry, issue and request cost records",
+          "evidence": "entry=8 exploratory short-trip results with mixed N24/N48 boundary; store-request0 N256 result is not global; scalar-IV correction regressed N23/N24",
+          "formula": "entry + issue per modeled body op + request coefficient times estimated service demand; stores have a separate request coefficient",
+          "parameters": [
+            "direct_strided_entry",
+            "direct_strided_issue",
+            "direct_strided_load_request",
+            "direct_strided_store_request"
+          ],
+          "status": "implemented-existing-parameterized"
+        },
+        "memory.indexed": {
+          "consumer": "GCC indexed setup and request cost records",
+          "evidence": "compiler and targeted kernel evidence; target calibration incomplete",
+          "formula": "existing gather/scatter issue plus separately parameterized per-vector-op setup; existing request multiplicity retained",
+          "parameters": [
+            "indexed_setup_per_vector_op"
+          ],
+          "status": "implemented-existing-parameterized"
+        },
+        "memory.segmented": {
+          "blocker": "NF2 group-cost trial did not alter tested final assembly; further reachable consumer analysis needed",
+          "status": "parent-inherited"
+        },
+        "reduction.recurrence_extraction": {
+          "blocker": "extraction-cost perturbation did not change assembly; recurrence/finalization consumer not yet corrected",
+          "status": "parent-inherited"
+        },
+        "resource_overlap": {
+          "blocker": "additive per-statement model lacks validated scheduling/resource-balance consumer",
+          "status": "parent-inherited"
+        },
+        "vector.expected_width": {
+          "consumer": "RISC-V vectorizer likely-poly cost estimates, including VF and related vectorizer consumers",
+          "evidence": "V5 width hook exists; expected width also affects spill heuristic reach; VLEN and runtime active VL remain distinct",
+          "formula": "evaluate a+b*N at configured likely VLEN relative to ISA minimum; zero leaves GCC estimate unchanged",
+          "parameters": [
+            "cost_vlen_bits"
+          ],
+          "status": "implemented-configurable-existing-hook"
+        },
+        "vector.permutation_transfer": {
+          "blocker": "no evidence-backed replacement formula integrated",
+          "status": "parent-inherited"
+        },
+        "vector.physical_groups": {
+          "consumer": "vector_stmt FP operation-class cost replacement",
+          "evidence": "reuses reviewed V4 FP grouping concept; GCC cost units are tunable and not hardware cycles",
+          "formula": "ceil(estimated vector register width / DLEN) service groups for pipelined classes",
+          "parameters": [
+            "cost_dlen_bits",
+            "fp_*_group_cost"
+          ],
+          "status": "implemented-experimental"
+        },
+        "vector.register_pressure_spills": {
+          "blocker": "dynamic LMUL stress evidence does not show project flags reach relevant spill heuristic",
+          "status": "parent-inherited"
+        },
+        "vector.tail_epilogue": {
+          "blocker": "combined main/epilogue profitability change not justified yet",
+          "status": "parent-inherited-with-configurable-width-input"
+        }
+      },
+      "context_snapshot_id": "saturn-comprehensive-v2-context-contiguous-memory-20261207",
+      "double_counting_policy": "FP class replacements substitute for vector_stmt only when explicitly non-neutral; they do not add atop the parent statement charge. FP reductions are excluded. Integer DIV/REM retains its distinct consumer. Entry, issue, and request terms refer to distinct GCC records. Integer ALU and multiply replacements are neutral by default and replace, rather than add to, generic vector_stmt charges; DIV/REM remains a separate element-service mechanism. The optional contiguous memory term only adds configured extra beats beyond the first and does not replace or duplicate the generic vector load/store base record.",
+      "evaluation_record": {
+        "balanced_loop_control_screen": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+        "chia_round3_proposal": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+        "contiguous_beat_hypothesis": "examples/rocket_cost_model/hardware_review/characterization/contiguous-extra-beat-cost-hypothesis-20261207.json",
+        "contiguous_beat_local_screen": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-local-screen-20261207.json",
+        "evaluation_manifest": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/evaluation-manifest.json",
+        "indexed_setup_local_screen": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json",
+        "local_validation": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json",
+        "portable_tsvc_screen": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+        "prior_chia_proposals": [
+          "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round1-structural-proposal-20261207.json",
+          "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round2-structural-proposal-20261207.json",
+          "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+          "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round4-indexed-setup-proposal-20261207.json",
+          "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round5-indexed-setup-measurement-proposal-20261207.json"
+        ]
+      },
+      "model_id": "saturn-comprehensive-v2-experimental",
+      "profile_count_controls": 33,
+      "profiles": {
+        "ablation_profiles": {
+          "ablations": {
+            "balanced-direct-strided-loop-control": {
+              "direct_strided_scalar_backedge_control": 1,
+              "direct_strided_scalar_control": 1,
+              "direct_strided_vector_control": 1
+            },
+            "contiguous-extra-beat-off": {
+              "contiguous_load_extra_beat": 0,
+              "contiguous_store_extra_beat": 0
+            },
+            "contiguous-load-extra-beat-1": {
+              "contiguous_load_extra_beat": 1,
+              "contiguous_store_extra_beat": 0
+            },
+            "contiguous-store-extra-beat-1": {
+              "contiguous_load_extra_beat": 0,
+              "contiguous_store_extra_beat": 1
+            },
+            "parent-cost-behavior": {
+              "cost_vlen_bits": 256,
+              "direct_strided_entry": 0,
+              "direct_strided_scalar_backedge_control": 0,
+              "direct_strided_scalar_control": 0,
+              "direct_strided_vector_control": 0,
+              "fp_add_group": 0,
+              "fp_add_issue": 1,
+              "fp_mul_group": 0,
+              "fp_mul_issue": 1,
+              "int_alu_group": 0,
+              "int_alu_issue": 1,
+              "int_div_element": 0,
+              "int_mul_group": 0,
+              "int_mul_issue": 1
+            },
+            "without-divrem-service": {
+              "int_div_element": 0
+            },
+            "without-expected-vlen": {
+              "cost_vlen_bits": 0
+            },
+            "without-fp-add-groups": {
+              "fp_add_group": 0,
+              "fp_add_issue": 1
+            },
+            "without-fp-grouping": {
+              "fp_add_group": 0,
+              "fp_add_issue": 1,
+              "fp_mul_group": 0,
+              "fp_mul_issue": 1
+            },
+            "without-fp-mul-groups": {
+              "fp_mul_group": 0,
+              "fp_mul_issue": 1
+            },
+            "without-integer-alu-mul-groups": {
+              "int_alu_group": 0,
+              "int_alu_issue": 1,
+              "int_mul_group": 0,
+              "int_mul_issue": 1
+            },
+            "without-strided-entry": {
+              "direct_strided_entry": 0
+            }
+          },
+          "base_profile": "profile.json",
+          "schema": "saturn-gcc-comprehensive-ablation-set-v1"
+        },
+        "balanced_direct_strided_loop_control_candidate": {
+          "coefficients": {
+            "contiguous_beat_bits": 128,
+            "contiguous_load_extra_beat": 0,
+            "contiguous_store_extra_beat": 0,
+            "cost_dlen_bits": 128,
+            "cost_vlen_bits": 256,
+            "direct_strided_entry": 8,
+            "direct_strided_issue": 0,
+            "direct_strided_load_request": 1,
+            "direct_strided_scalar_backedge_control": 1,
+            "direct_strided_scalar_control": 1,
+            "direct_strided_store_request": 1,
+            "direct_strided_vector_control": 1,
+            "fp_add_group": 1,
+            "fp_add_issue": 0,
+            "fp_compare_group": 0,
+            "fp_compare_issue": 1,
+            "fp_convert_group": 0,
+            "fp_convert_issue": 1,
+            "fp_div_element": 0,
+            "fp_div_issue": 1,
+            "fp_fma_group": 1,
+            "fp_fma_issue": 0,
+            "fp_mul_group": 1,
+            "fp_mul_issue": 0,
+            "fp_sqrt_element": 0,
+            "fp_sqrt_issue": 1,
+            "indexed_setup_per_vector_op": 1,
+            "int_alu_group": 0,
+            "int_alu_issue": 1,
+            "int_div_element": 4,
+            "int_div_issue": 1,
+            "int_mul_group": 0,
+            "int_mul_issue": 1
+          },
+          "profile_id": "comprehensive-v2-balanced-loop-control-candidate",
+          "profile_rationale": {
+            "enablement": "CHIA round3 proposed a balanced scalar/vector control accounting refinement for direct-strided VLA candidates. This profile enables omitted relevant scalar-IV updates, scalar backedges, and vector backedges independently represented by three controls.",
+            "known_risk": "Earlier scalar-IV-only settings regressed N23/N24. This balanced profile is a compiler-local candidate until correctness and hardware evaluation establish behavior.",
+            "units": "The terms use GCC vectorization cost units. They are not cycle conversions. Scalar-IV updates are charged only when relevant to loop work and absent from scalar records."
+          },
+          "schema": "saturn-gcc-comprehensive-cost-profile-v2",
+          "status": "experimental-loop-control-candidate-not-performance-validated",
+          "target_tune": "saturn-refv256d128"
+        },
+        "comprehensive_v2_experimental": {
+          "coefficients": {
+            "contiguous_beat_bits": 128,
+            "contiguous_load_extra_beat": 0,
+            "contiguous_store_extra_beat": 0,
+            "cost_dlen_bits": 128,
+            "cost_vlen_bits": 256,
+            "direct_strided_entry": 8,
+            "direct_strided_issue": 0,
+            "direct_strided_load_request": 1,
+            "direct_strided_scalar_backedge_control": 0,
+            "direct_strided_scalar_control": 0,
+            "direct_strided_store_request": 1,
+            "direct_strided_vector_control": 0,
+            "fp_add_group": 1,
+            "fp_add_issue": 0,
+            "fp_compare_group": 0,
+            "fp_compare_issue": 1,
+            "fp_convert_group": 0,
+            "fp_convert_issue": 1,
+            "fp_div_element": 0,
+            "fp_div_issue": 1,
+            "fp_fma_group": 1,
+            "fp_fma_issue": 0,
+            "fp_mul_group": 1,
+            "fp_mul_issue": 0,
+            "fp_sqrt_element": 0,
+            "fp_sqrt_issue": 1,
+            "indexed_setup_per_vector_op": 1,
+            "int_alu_group": 0,
+            "int_alu_issue": 1,
+            "int_div_element": 4,
+            "int_div_issue": 1,
+            "int_mul_group": 0,
+            "int_mul_issue": 1
+          },
+          "profile_id": "comprehensive-v2-experimental",
+          "profile_rationale": {
+            "enablement": "Carries Integrated V1 memory and DIV/REM settings and enables the physical-group formula for FP add/subtract, multiply and FMA. Add/multiply reuse the reviewed V4 group hypothesis; FMA is a source-grounded extension but not yet hardware-validated. Other operation classes remain neutral pending compiler-reach and evidence review.",
+            "known_risk": "The direct-strided entry and DIV/REM element settings remain exploratory and may interact with FP grouping. This profile is a comprehensive experimental executable, not accepted or generalized.",
+            "units": "All numeric values are GCC cost units or architectural bit widths. No measured cycle-to-cost conversion is asserted."
+          },
+          "schema": "saturn-gcc-comprehensive-cost-profile-v2",
+          "status": "experimental-not-promoted",
+          "target_tune": "saturn-refv256d128"
+        },
+        "contiguous_extra_beat_sensitivity": {
+          "coefficients": {
+            "contiguous_beat_bits": 128,
+            "contiguous_load_extra_beat": 1,
+            "contiguous_store_extra_beat": 1,
+            "cost_dlen_bits": 128,
+            "cost_vlen_bits": 256,
+            "direct_strided_entry": 8,
+            "direct_strided_issue": 0,
+            "direct_strided_load_request": 1,
+            "direct_strided_scalar_backedge_control": 0,
+            "direct_strided_scalar_control": 0,
+            "direct_strided_store_request": 1,
+            "direct_strided_vector_control": 0,
+            "fp_add_group": 1,
+            "fp_add_issue": 0,
+            "fp_compare_group": 0,
+            "fp_compare_issue": 1,
+            "fp_convert_group": 0,
+            "fp_convert_issue": 1,
+            "fp_div_element": 0,
+            "fp_div_issue": 1,
+            "fp_fma_group": 1,
+            "fp_fma_issue": 0,
+            "fp_mul_group": 1,
+            "fp_mul_issue": 0,
+            "fp_sqrt_element": 0,
+            "fp_sqrt_issue": 1,
+            "indexed_setup_per_vector_op": 1,
+            "int_alu_group": 0,
+            "int_alu_issue": 1,
+            "int_div_element": 4,
+            "int_div_issue": 1,
+            "int_mul_group": 0,
+            "int_mul_issue": 1
+          },
+          "profile_id": "contiguous-extra-beat-sensitivity",
+          "profile_rationale": {
+            "enablement": "Carries Integrated V1 memory and DIV/REM settings and enables the physical-group formula for FP add/subtract, multiply and FMA. Add/multiply reuse the reviewed V4 group hypothesis; FMA is a source-grounded extension but not yet hardware-validated. Other operation classes remain neutral pending compiler-reach and evidence review.",
+            "known_risk": "The direct-strided entry and DIV/REM element settings remain exploratory and may interact with FP grouping. This profile is a comprehensive experimental executable, not accepted or generalized. Contiguous request sensitivity charges one abstract GCC cost unit per additional estimated 128-bit request beat for ordinary VMAT_CONTIGUOUS loads and stores; it is a hypothesis for decision-boundary screening, not a cycle conversion or accepted setting.",
+            "units": "All numeric values are GCC cost units or architectural bit widths. No measured cycle-to-cost conversion is asserted."
+          },
+          "schema": "saturn-gcc-comprehensive-cost-profile-v2",
+          "status": "experimental-ablation-not-hardware-calibrated",
+          "target_tune": "saturn-refv256d128"
+        },
+        "integrated_v1_settings_on_v2_compiler": {
+          "coefficients": {
+            "contiguous_beat_bits": 128,
+            "contiguous_load_extra_beat": 0,
+            "contiguous_store_extra_beat": 0,
+            "cost_dlen_bits": 128,
+            "cost_vlen_bits": 256,
+            "direct_strided_entry": 8,
+            "direct_strided_issue": 0,
+            "direct_strided_load_request": 1,
+            "direct_strided_scalar_backedge_control": 0,
+            "direct_strided_scalar_control": 0,
+            "direct_strided_store_request": 1,
+            "direct_strided_vector_control": 0,
+            "fp_add_group": 0,
+            "fp_add_issue": 1,
+            "fp_compare_group": 0,
+            "fp_compare_issue": 1,
+            "fp_convert_group": 0,
+            "fp_convert_issue": 1,
+            "fp_div_element": 0,
+            "fp_div_issue": 1,
+            "fp_fma_group": 0,
+            "fp_fma_issue": 1,
+            "fp_mul_group": 0,
+            "fp_mul_issue": 1,
+            "fp_sqrt_element": 0,
+            "fp_sqrt_issue": 1,
+            "indexed_setup_per_vector_op": 1,
+            "int_alu_group": 0,
+            "int_alu_issue": 1,
+            "int_div_element": 4,
+            "int_div_issue": 1,
+            "int_mul_group": 0,
+            "int_mul_issue": 1
+          },
+          "profile_id": "integrated-v1-settings-on-v2-compiler",
+          "profile_rationale": {
+            "enablement": "V1 parameter values on the V2-capable compiler; experimental FP settings neutral. Not the frozen V1 compiler identity.",
+            "known_risk": "Compare against frozen V1 binaries; do not conflate profile equivalence with compiler artifact identity.",
+            "units": "All numeric values are GCC cost units or architectural bit widths. No measured cycle-to-cost conversion is asserted."
+          },
+          "schema": "saturn-gcc-comprehensive-cost-profile-v2",
+          "status": "reference-replay-only",
+          "target_tune": "saturn-refv256d128"
+        },
+        "saturn_parent_on_v2_compiler": {
+          "coefficients": {
+            "contiguous_beat_bits": 128,
+            "contiguous_load_extra_beat": 0,
+            "contiguous_store_extra_beat": 0,
+            "cost_dlen_bits": 128,
+            "cost_vlen_bits": 256,
+            "direct_strided_entry": 0,
+            "direct_strided_issue": 0,
+            "direct_strided_load_request": 1,
+            "direct_strided_scalar_backedge_control": 0,
+            "direct_strided_scalar_control": 0,
+            "direct_strided_store_request": 1,
+            "direct_strided_vector_control": 0,
+            "fp_add_group": 0,
+            "fp_add_issue": 1,
+            "fp_compare_group": 0,
+            "fp_compare_issue": 1,
+            "fp_convert_group": 0,
+            "fp_convert_issue": 1,
+            "fp_div_element": 0,
+            "fp_div_issue": 1,
+            "fp_fma_group": 0,
+            "fp_fma_issue": 1,
+            "fp_mul_group": 0,
+            "fp_mul_issue": 1,
+            "fp_sqrt_element": 0,
+            "fp_sqrt_issue": 1,
+            "indexed_setup_per_vector_op": 1,
+            "int_alu_group": 0,
+            "int_alu_issue": 1,
+            "int_div_element": 0,
+            "int_div_issue": 1,
+            "int_mul_group": 0,
+            "int_mul_issue": 1
+          },
+          "profile_id": "saturn-parent-on-v2-compiler",
+          "profile_rationale": {
+            "enablement": "V2-only cost changes are neutral while the pre-existing Saturn likely-width behavior remains at the VLEN256 target setting. This does not replace the frozen historical parent binary.",
+            "known_risk": "Validate exact codegen equivalence against the frozen Saturn parent compiler before using as a substitute.",
+            "units": "All numeric values are GCC cost units or architectural bit widths. No measured cycle-to-cost conversion is asserted."
+          },
+          "schema": "saturn-gcc-comprehensive-cost-profile-v2",
+          "status": "reference-only-parent-cost-controls",
+          "target_tune": "saturn-refv256d128"
+        }
+      },
+      "reference_hierarchy": {
+        "comprehensive_v2": "this profile; experimental, with individually switchable controls",
+        "integrated_chia_v1": "frozen profile: direct-strided entry=8 and integer DIV/REM element=4",
+        "numerical_only_28": "historical independent reference profile; use exact frozen compiler/profile artifacts",
+        "saturn_parent": "same V2-capable compiler with all V2-only formula controls neutral and pre-existing Saturn likely-width estimate set to VLEN256; historical parent binary remains immutable",
+        "stock_gcc": "immutable external Rocket-tuned binary; compare separately"
+      },
+      "schema": "saturn-integrated-cost-model-v2",
+      "status": "executable-experimental-profile-built-and-locally-validated-not-promoted",
+      "target": {
+        "abi": "lp64d",
+        "dlen_bits": 128,
+        "gcc_parent_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+        "hardware_identity": "accepted AGFI agfi-012e92467d7d2149a; source-to-bitstream identity not implied",
+        "isa": "rv64gcv_zvbb",
+        "source_container_repository_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+        "tune": "saturn-refv256d128",
+        "vlen_bits": 256
+      }
+    }
+  },
+  "purpose": "Immutable CHIA parent context for comprehensive experimental V2, refreshed after contiguous beat-cost implementation and compiler-local screen; experimental and not target-validated.",
+  "schema_version": 1,
+  "snapshot_id": "saturn-comprehensive-v2-context-contiguous-memory-20261207",
+  "source_bindings": {
+    "ablations": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/ablation-profiles.json",
+      "sha256": "616b6f703944151b2765aca6f4eefe3d849c2785e0d71d0d0066b39b370cb008"
+    },
+    "balanced_loop_control_profile": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/direct-strided-balanced-loop-control-candidate.json",
+      "sha256": "64ea75e1a15cf8189d38f48304eedfdd3f2eb0a216ca46bb77b0f6b570b16b29"
+    },
+    "balanced_loop_control_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d"
+    },
+    "chia_round1_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round1-structural-proposal-20261207.json",
+      "sha256": "b46c6df361d230e16a8ad2a11975cca75ee0001f6c6e403b4e90ad565009b694"
+    },
+    "chia_round2_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round2-structural-proposal-20261207.json",
+      "sha256": "202647891ad1c41430334d8f696f508a9883e474a228e835c8a29d1b3c841f3d"
+    },
+    "chia_round3_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e"
+    },
+    "chia_round4_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round4-indexed-setup-proposal-20261207.json",
+      "sha256": "f4fdefde0ca8aad384270d307bccc4e6e1ea227cc4164b1451eb1a64277088ce"
+    },
+    "chia_round5_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round5-indexed-setup-measurement-proposal-20261207.json",
+      "sha256": "f7694279c45f0dd31e3ed975a5d123974fe755b8869db4fbe5a2a86fd467e1b5"
+    },
+    "contiguous_beat_hypothesis": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/contiguous-extra-beat-cost-hypothesis-context-v2-20261207.json",
+      "sha256": "a221ce50080611af8c39d47ebddcad6fab36b7f1f1b57097fc7aea49d5f6705c"
+    },
+    "contiguous_beat_local_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-local-screen-20261207.json",
+      "sha256": "9939dbb4fce819f51a33735e0944d7e62f108926f855c288f97d4f61d92b3925"
+    },
+    "contiguous_extra_beat_sensitivity": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/contiguous-extra-beat-sensitivity.json",
+      "sha256": "017810e4e4764a2080fac2bd189e3d98f920ee633d9b75eeacbc9cc3d386714e"
+    },
+    "contiguous_memory_patch": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/contiguous-memory.patch",
+      "sha256": "416c6ae76ad75925ba23ee95dc82086f195a1085aefbcec757f030b1e0ec3993"
+    },
+    "evaluation_manifest": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/evaluation-manifest.json",
+      "sha256": "9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158"
+    },
+    "evaluation_suite": {
+      "path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/benchmark-suite-v2.json",
+      "sha256": "14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6"
+    },
+    "indexed_setup_local_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json",
+      "sha256": "425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655"
+    },
+    "inventory": {
+      "path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/inventory-v13.json",
+      "sha256": "feed7eaf19b5380953c12ce170c271db831a3521dd31f74fd357558c8c318a7c"
+    },
+    "local_validation": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json",
+      "sha256": "ef226ea5409abc6c12dc93980e136d515d7ce6b0a3860c1a0ced3967c78401fc"
+    },
+    "loop_control_patch": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/loop-control.patch",
+      "sha256": "e9d0fb2001f0e551caed41e2d7da292df6602234c2dbbb718c5e446ebf35d025"
+    },
+    "model": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/model.json",
+      "sha256": "90ad5d2a22fc6abf731bf8f75039a2e7e0c84a3f71eec101f7e6f29b1fc55b8c"
+    },
+    "parent_profile": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/saturn-parent-on-v2-compiler.json",
+      "sha256": "91eae5fc795b6eebaefbba312b4c8a4d4e54a6cb733acfb26dc052605e104201"
+    },
+    "portable_tsvc_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+      "sha256": "758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8"
+    },
+    "profile": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json",
+      "sha256": "459811611cc7c754adbf818173fc6ef17eb06210534b61127ec9f950f8c0eb1a"
+    },
+    "profile_validator": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.py",
+      "sha256": "36c2172bdd76d29c053849817d1c1bfbd2251458d53bdfceb25e875ee4c3262c"
+    },
+    "research_registry": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v33.json",
+      "sha256": "9e5a22dc9af0f736ef6e3ce7ba2684911128b046d19f060d7f20a3b14cfe05d9"
+    },
+    "source_manifest": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/source-manifest.json",
+      "sha256": "abcf41083df523f07fdc57c2c9809397ec46537e8a4cea66774ba5ef69918447"
+    },
+    "source_patch": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/source.patch",
+      "sha256": "db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416"
+    },
+    "v1_profile": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/integrated-v1-settings-on-v2-compiler.json",
+      "sha256": "a47df89f75928af9092684312c6440294d68ba8bc519194dd40ba6ae322fe416"
+    }
+  }
+}

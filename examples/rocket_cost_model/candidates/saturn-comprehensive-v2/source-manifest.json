@@ -1,36 +1,127 @@
 {
-  "schema": "saturn-comprehensive-v2-source-manifest-v1",
-  "source_patch": "source.patch",
-  "source_patch_sha256": "db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416",
-  "source_files": [
+  "build_status": "all-gcc passed; GCC 15.1 xgcc and cc1 produced with 34 independently rendered profile controls",
+  "compiler_artifacts": {
+    "build_status": "Incremental make -j8 all-gcc passed after the round12 DR-group consumer implementation and parameter description update. AoS NF2 cost changes 4->8 with residual=1; assembly unchanged.",
+    "cc1_path": "/scratch/trazzaque/Corey/saturn-store-request-split-v1-build-20261205/build-fullsource/gcc/cc1",
+    "cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "xgcc_path": "/scratch/trazzaque/Corey/saturn-store-request-split-v1-build-20261205/build-fullsource/gcc/xgcc",
+    "xgcc_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4"
+  },
+  "compiler_build": "/scratch/trazzaque/Corey/saturn-store-request-split-v1-build-20261205/build-fullsource",
+  "extension_source_files": [
     {
-      "path": "gcc/config/riscv/riscv.cc",
-      "before_sha256": "af5c3a1a9a6235587f428b3a8d03c4e6cdcbd1bad2db4af7b0816f6153a0a265",
-      "after_sha256": "e2d28554ab57dbd7a48c97c46e8413210ef41c29af7abc7a4277085d941f3060"
+      "after_sha256": "2064beb11676d5c57f3ad3139da484adff52bd25af5ee73c0633fa2af0170c1e",
+      "before_sha256": "84ef2588c5564dbe085ce9058993926acbd34c8215aec240d8f5c7d36d4781ba",
+      "path": "gcc/tree-vectorizer.h"
     },
     {
-      "path": "gcc/config/riscv/riscv-vector-costs.cc",
-      "before_sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
-      "after_sha256": "c5eb799d85d668675c30f6ad4bfee65d71937588b6ea3eb6955175f46252c277"
+      "after_sha256": "d01e01bced458acbfc93b243677bbc83140912fd7b9f0bdff72a29d23884ac36",
+      "before_sha256": "ae3a7cc9fbed23ae1adb39dc92409cd9b49d777cfc9a2964a1a59e40f1f7c86c",
+      "path": "gcc/tree-vect-loop.cc"
     },
     {
-      "path": "gcc/params.opt",
-      "before_sha256": "94c18af2a5a4f3b12e3480a2859098a2162c931f49a4c9793f369ffbed1a7e9e",
-      "after_sha256": "813a27c9f75f47e3f570d00de31de067da876cbc7b6b91794e34f58aa48131ea"
+      "after_sha256": "63b2733fdd7b251a44a8173e62d26ca925592e94c607cf436438d659c389f21f",
+      "before_sha256": "7efb2c99c23a613114b61891e5f5abf9cbd106cde4d2c04aebd427319e7ba492",
+      "path": "gcc/config/riscv/riscv-vector-costs.h"
+    },
+    {
+      "after_sha256": "6724193cd4780c8f93d53af59199435370c7b3841fab86caf3661269343f310d",
+      "before_sha256": "c5eb799d85d668675c30f6ad4bfee65d71937588b6ea3eb6955175f46252c277",
+      "path": "gcc/config/riscv/riscv-vector-costs.cc"
+    },
+    {
+      "after_sha256": "7d61b550018b54dd7d7dc7815aa4d22afd4f97299525f75d539bf3abb4c48cc7",
+      "before_sha256": "813a27c9f75f47e3f570d00de31de067da876cbc7b6b91794e34f58aa48131ea",
+      "path": "gcc/params.opt"
+    },
+    {
+      "after_sha256": "f491225270b385cf74bc8b7daddd5a28296638455529f0e9047d91df31354fbe",
+      "before_sha256": "6724193cd4780c8f93d53af59199435370c7b3841fab86caf3661269343f310d",
+      "path": "gcc/config/riscv/riscv-vector-costs.cc"
+    },
+    {
+      "after_sha256": "d95dd8038381c54643951e7d9ccc7bac2354caeaba0b5217d633cf292b1e7b36",
+      "before_sha256": "63b2733fdd7b251a44a8173e62d26ca925592e94c607cf436438d659c389f21f",
+      "path": "gcc/config/riscv/riscv-vector-costs.h"
+    },
+    {
+      "after_sha256": "2959ba5d96c35b286c34fda6af36cc4bd370852842d7c3c1349488fd4aa76f56",
+      "before_sha256": "7d61b550018b54dd7d7dc7815aa4d22afd4f97299525f75d539bf3abb4c48cc7",
+      "path": "gcc/params.opt"
+    },
+    {
+      "after_sha256": "61ede963ac70342ed1aa42415bd1efe1156afa065514e033231e0403bab1c521",
+      "before_sha256": "f491225270b385cf74bc8b7daddd5a28296638455529f0e9047d91df31354fbe",
+      "path": "gcc/config/riscv/riscv-vector-costs.cc"
+    },
+    {
+      "after_sha256": "c2045ec30b9c2b09931c3867ad3801db60716478612e97dee04f9f398d5f533b",
+      "before_sha256": "2959ba5d96c35b286c34fda6af36cc4bd370852842d7c3c1349488fd4aa76f56",
+      "path": "gcc/params.opt"
+    },
+    {
+      "after_sha256": "d73da91f0f9ff850c44c8fe3f5e38938ef5795546f96b1f54c666d800f66a893",
+      "before_sha256": "c2045ec30b9c2b09931c3867ad3801db60716478612e97dee04f9f398d5f533b",
+      "path": "gcc/params.opt"
     }
   ],
-  "compiler_build": "/scratch/trazzaque/Corey/saturn-store-request-split-v1-build-20261205/build-fullsource",
-  "build_status": "all-gcc passed; GCC 15.1 xgcc and cc1 produced with 27 independently rendered profile controls",
-  "parameters_added": 20,
+  "extensions": [
+    {
+      "applies_after": "source.patch",
+      "name": "direct-strided-balanced-loop-control",
+      "patch": "loop-control.patch",
+      "patch_sha256": "e9d0fb2001f0e551caed41e2d7da292df6602234c2dbbb718c5e446ebf35d025",
+      "status": "built-codegen-screened-correctness-and-target-pending"
+    },
+    {
+      "applies_after": "direct-strided-balanced-loop-control",
+      "name": "contiguous-extra-physical-beat-cost",
+      "patch": "contiguous-memory.patch",
+      "patch_sha256": "416c6ae76ad75925ba23ee95dc82086f195a1085aefbcec757f030b1e0ec3993",
+      "status": "built-locally-codegen-screen-pending-target-calibration"
+    },
+    {
+      "applies_after": "contiguous-extra-physical-beat-cost",
+      "name": "aligned-nf2-segmented-load-residual-service",
+      "patch": "segmented-memory.patch",
+      "patch_sha256": "27e0c67d99701b93b29bc62a1f16a79296dd9cd6abaf0127cecd6d5f255a1ea9",
+      "status": "built-cost-hook-reached-trace-cost-changes-4-to-8-assembly-unchanged-QEMU-and-target-pending"
+    }
+  ],
   "gcc_base_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
-  "source_container_repository_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
-  "source_base_identity_note": "The scratch source is an existing integrated Saturn compiler source tree, not a clean Git checkout. Exact file-level before hashes bind the three modified files; source parent revision is the GCC revision recorded by the V1 compiler artifacts.",
-  "compiler_artifacts": {
-    "xgcc_path": "/scratch/trazzaque/Corey/saturn-store-request-split-v1-build-20261205/build-fullsource/gcc/xgcc",
-    "xgcc_sha256": "78d3266d04d0cd26533931382b41cad26fea8259abcf2773a5237646dad28d06",
-    "cc1_path": "/scratch/trazzaque/Corey/saturn-store-request-split-v1-build-20261205/build-fullsource/gcc/cc1",
-    "cc1_sha256": "8309dcd19a7af82d42c39a27c15cb14d2743d9a4d1dce9a05edc2bf52431541c",
-    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0"
+  "parameters_added": 26,
+  "parameters_rendered": 34,
+  "research_state_bindings": {
+    "mechanism_inventory": {
+      "path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/inventory-v23.json",
+      "sha256": "8a3324256eff36d168bd8247a8b9956cfe4433e1a0e9d90c241c723e11f8b0d3"
+    },
+    "research_registry": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v43.json",
+      "sha256": "aae7d1b8579d285f0f322d13cc12eb08ef94bc73fbecf893be4a5d3c9d522e15"
+    }
   },
-  "parameters_rendered": 27
+  "schema": "saturn-comprehensive-v2-source-manifest-v1",
+  "source_base_identity_note": "The scratch source is an existing integrated Saturn compiler source tree, not a clean Git checkout. Exact file-level before hashes bind the three modified files; source parent revision is the GCC revision recorded by the V1 compiler artifacts.",
+  "source_container_repository_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+  "source_files": [
+    {
+      "after_sha256": "e2d28554ab57dbd7a48c97c46e8413210ef41c29af7abc7a4277085d941f3060",
+      "before_sha256": "af5c3a1a9a6235587f428b3a8d03c4e6cdcbd1bad2db4af7b0816f6153a0a265",
+      "path": "gcc/config/riscv/riscv.cc"
+    },
+    {
+      "after_sha256": "c5eb799d85d668675c30f6ad4bfee65d71937588b6ea3eb6955175f46252c277",
+      "before_sha256": "085e2964d7c83f3a4b8932b145a8ee8f0884c0ea2c961da8eaf08d2527660d6f",
+      "path": "gcc/config/riscv/riscv-vector-costs.cc"
+    },
+    {
+      "after_sha256": "813a27c9f75f47e3f570d00de31de067da876cbc7b6b91794e34f58aa48131ea",
+      "before_sha256": "94c18af2a5a4f3b12e3480a2859098a2162c931f49a4c9793f369ffbed1a7e9e",
+      "path": "gcc/params.opt"
+    }
+  ],
+  "source_patch": "source.patch",
+  "source_patch_sha256": "db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416"
 }

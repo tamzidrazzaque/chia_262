@@ -1,0 +1,42 @@
+{
+  "schema": "saturn-contiguous-memory-cost-hypothesis-v1",
+  "id": "contiguous-extra-physical-beat-cost-20261207",
+  "status": "implemented-in-experimental-v2-default-off-built-local-screen-and-qemu-correct-target-performance-pending",
+  "hypothesis": "GCC assigns a generic per-vector-load/store statement cost even when one logical contiguous vector transfer crosses multiple Saturn memory request beats. Keeping that generic charge as instruction/first-beat cost and adding a configurable extra-beat term may improve profitability estimates for wide accesses.",
+  "hardware_evidence": {
+    "claim": "Saturn contiguous AddrGen requests carry at most 16 bytes; earlier aligned e32 VL8 accounting implies two request beats for 32 bytes. A request count is not a cycle estimate.",
+    "source_reference": "Existing registered memory characterization and memory.md; target validation of this exact compiler cost remains pending."
+  },
+  "gcc_consumer": {
+    "source": "gcc/config/riscv/riscv.cc:riscv_builtin_vectorization_cost",
+    "source_reference": "Returns generic align_load_cost/align_store_cost for vector_load/vector_store; misalign argument is currently unused there.",
+    "adjustment_source": "gcc/config/riscv/riscv-vector-costs.cc:costs::add_stmt_cost -> costs::adjust_stmt_cost",
+    "record_reference": "gcc/tree-vect-stmts.cc:vect_get_load_cost and vect_get_store_cost create vector_load/store records for dr_aligned paths; unaligned accesses use separate kinds."
+  },
+  "formula": "base_builtin_cost + extra_beat_cost * max(ceil((estimated_vector_payload_bits + 8*known_byte_misalignment)/beat_bits)-1,0)",
+  "parameters": [
+    "contiguous_beat_bits",
+    "contiguous_load_extra_beat",
+    "contiguous_store_extra_beat"
+  ],
+  "scope_guard": "Only VMAT_CONTIGUOUS vector_load/vector_store records with known nonnegative offset; segmented, reverse, permute, indexed, direct-strided, scalar, and unknown/un-aligned record kinds are excluded.",
+  "double_counting": "The target generic load/store record is retained and is explicitly treated as base instruction/first beat; only additional beat count receives a new term.",
+  "falsification": "If the charge fails to alter a relevant compiler profitability trace, changes unrelated memory classes, or worsens held-out target results under matched valid measurement, reject or redesign the term.",
+  "validation": "Incremental all-gcc build passed. The 16 matched N8/N16/N32/N64 by coefficient 0/1/2/4 cases passed full-array QEMU correctness. GCC cost traces show the new charge is reachable; coefficient 4 changes selected e32 VL/LMUL from m1 to mf2 for this ordinary aligned contiguous loop. No target performance claim. The selected V2 profile remains neutral.",
+  "limitations": [
+    "Beat width is derived from existing Saturn request payload evidence, but one GCC cost unit per extra beat is a tunable hypothesis, not a cycle conversion.",
+    "The rule uses GCC likely estimated vector payload width and does not claim that this equals runtime active VL.",
+    "Misalignment splitting and cache/DRAM behavior are not modeled."
+  ],
+  "artifacts": {
+    "model": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/model.json",
+    "model_sha256": "b0f57cd967429dc1fc5cc1a7797ac39d6e23b1dfdafd41f65aca23f77b268476",
+    "source_manifest": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/source-manifest.json",
+    "source_patch": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/contiguous-memory.patch",
+    "source_patch_sha256": "416c6ae76ad75925ba23ee95dc82086f195a1085aefbcec757f030b1e0ec3993",
+    "profile": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json",
+    "profile_sha256": "459811611cc7c754adbf818173fc6ef17eb06210534b61127ec9f950f8c0eb1a",
+    "local_screen": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-local-screen-20261207.json",
+    "local_screen_sha256": "9939dbb4fce819f51a33735e0944d7e62f108926f855c288f97d4f61d92b3925"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete V2 profile, eight explicit profiles, ablations, mechanisms, registry and source/build bindings.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round7-feedback-20261207.json",
+      "sha256": "f6cf5f8ee78c499545b25371f81feda5dd3eba5489ddfabc034a31294099ea2e",
+      "uncertainty": "Experimental model; no integrated target-performance claim."
+    },
+    {
+      "kind": "correctness",
+      "observation": "Round7 local follow-up: 16/16 targeted probe QEMU checks pass; full-TU TSVC execution and target cycles absent.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-local-evaluation-20261207.json",
+      "sha256": "5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c",
+      "uncertainty": "Probe correctness does not imply TSVC correctness or performance."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Matched whole-TU TSVC compiler screen changes 13/158 normalized function streams, four opcode sequences; s2102 unchanged.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json",
+      "sha256": "e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2",
+      "uncertainty": "Compiler-local static codegen only; no hotness, runtime correctness or cycles."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round7 refined the joint beat proposal to store-only after factorial feedback.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-proposal-20261207.json",
+      "sha256": "1be6c6e06c015bec929f013711ae8e74c89116a14e4dc21719f66103f0252e32",
+      "uncertainty": "Numeric proposal only; coefficient is not validated on target."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Factorial probe: store-only cost 4 changes selected LMUL; load-only is byte-identical to baseline; 16 QEMU configurations pass.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json",
+      "sha256": "8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818",
+      "uncertainty": "Single probe family and QEMU only."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Indexed setup remains an independent mechanism and decision boundary.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json",
+      "sha256": "425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655",
+      "uncertainty": "Target calibration remains incomplete."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Balanced loop-control retains N23/N24 vectorization regression risk.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Local screen only; loop-control costs remain disabled in main V2."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP add grouping changes cost without changing threshold or assembly in screened kernel.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "No target FP timing."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP multiply grouping changes cost without changing threshold or assembly in screened kernel.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "No target FP timing."
+    },
+    {
+      "kind": "correctness",
+      "observation": "Current V2 compiler build and prior local checks are recorded.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json",
+      "sha256": "ef226ea5409abc6c12dc93980e136d515d7ce6b0a3860c1a0ced3967c78401fc",
+      "uncertainty": "Does not certify target correctness or performance."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round3 proposed balanced scalar/vector loop-control accounting; later compiler-local screening showed N23/N24 also vectorize and retained the short-trip regression risk.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "Compiler-local boundary only; no target validation."
+    }
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,54 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete V2 model/profile source and fixed evaluation context.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json",
+      "sha256": "2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be",
+      "uncertainty": "No target performance validation."
+    },
+    {
+      "kind": "correctness",
+      "observation": "Parent and V2 QEMU checks pass N8/16/64.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json",
+      "sha256": "ef226ea5409abc6c12dc93980e136d515d7ce6b0a3860c1a0ced3967c78401fc",
+      "uncertainty": "QEMU is correctness only."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "V2 and parent assembly are identical across 158 TSVC functions.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+      "sha256": "758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8",
+      "uncertainty": "No runtime performance result."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round1 proposed FP-add group ablation.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round1-structural-proposal-20261207.json",
+      "sha256": "b46c6df361d230e16a8ad2a11975cca75ee0001f6c6e403b4e90ad565009b694",
+      "uncertainty": "Measurement-only; no implementation."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP-add term changed body cost 5 to 6 while threshold and assembly were unchanged at N8/16/64.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "No target timing and ablation ELF not linked."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round2 proposed a separate FP-multiply group ablation.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round2-structural-proposal-20261207.json",
+      "sha256": "202647891ad1c41430334d8f696f508a9883e474a228e835c8a29d1b3c841f3d",
+      "uncertainty": "Measurement-only; no implementation."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP-multiply term changed body cost 5 to 6 while threshold and final assembly were unchanged at N8.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "No target timing or linked ablation ELF."
+    }
+  ],
+  "schema_version": 1
+}

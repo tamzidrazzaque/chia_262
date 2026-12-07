@@ -1,0 +1,82 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete V2 configuration with eight profiles, mechanism policies, source/build bindings and current research registry.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round9-feedback-20261207.json",
+      "sha256": "63a2b836df79cf9a39ea05b3d077c5fc8d285294d02eeb23e06378aa57a3bdb5",
+      "uncertainty": "Experimental; performance promotion is pending."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Baseline and all-implemented diagnostic profile have identical assembly and identical 7-versus-2 vector/scalar costs for the mixed strided-load/DIVREM loop.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-all-components-mixed-divrem-strided-screen-20261207.json",
+      "sha256": "bb66edd4333d748f5e0d1eeda89605427f03fb1377101420fbb89b9fb5f95726",
+      "uncertainty": "One compiler-local kernel; no QEMU, dynamic relevance or target cycles."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Store-only beat=4 changes 13/158 normalized full-TU TSVC instruction streams, four opcode sequences; s2102 unchanged.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json",
+      "sha256": "e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2",
+      "uncertainty": "No full-TU correctness or target timing."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round8 recommends measuring the already screened store-only candidate before tuning further.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round8-contiguous-store-measurement-proposal-20261207.json",
+      "sha256": "c8b18660fd05360f4f6d2a03d7f29b187f4eb6b77dc02f7a62b3117f3706f773",
+      "uncertainty": "No performance prediction; measurement has not run."
+    },
+    {
+      "kind": "correctness",
+      "observation": "Prior contiguous probe factorial has 16/16 QEMU full-array checks; full TSVC remains unexecuted.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-local-evaluation-20261207.json",
+      "sha256": "5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c",
+      "uncertainty": "Correctness only applies to the probe matrix."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Load-only=4 is unchanged; store-only=4 changes probe LMUL; 16 QEMU checks pass.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json",
+      "sha256": "8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818",
+      "uncertainty": "One aligned probe family; no target measurement."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Indexed setup has its own measured compiler decision boundary.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json",
+      "sha256": "425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655",
+      "uncertainty": "Target validation incomplete."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Balanced scalar/vector loop-control candidate also vectorizes N23/N24, retaining regression risk.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Local codegen only; candidate not promoted."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP add group changes body estimate without changing threshold or assembly.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "No target FP measurement."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP multiply group changes body estimate without changing threshold or assembly.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "No target FP measurement."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Prior scalar/vector control proposal is retained as a known negative case for the short-trip boundary.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "No target validation."
+    }
+  ],
+  "schema_version": 1
+}

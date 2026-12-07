@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Hash-bound complete V2 model, profiles, component inventory, source, fixed-suite evaluation policy, and all referenced artifacts.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json",
+      "sha256": "2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be",
+      "uncertainty": "Experimental local compiler build only; target performance is not validated."
+    },
+    {
+      "kind": "correctness",
+      "observation": "Parent and V2 arithmetic-boundary binaries pass QEMU full-array checks for N=8,16,64.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json",
+      "sha256": "ef226ea5409abc6c12dc93980e136d515d7ce6b0a3860c1a0ced3967c78401fc",
+      "uncertainty": "QEMU is correctness-only; no hardware timing or general model gain is implied."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "V2 and parent produce identical assembly across 158 original portable TSVC functions at the selected profile.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+      "sha256": "758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8",
+      "uncertainty": "Cost dumps differ, but no final instruction sequence changes and no target performance follows."
+    }
+  ],
+  "schema_version": 1
+}

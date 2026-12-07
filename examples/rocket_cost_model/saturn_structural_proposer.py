@@ -35,7 +35,7 @@ from examples.rocket_cost_model.saturn_research_registry import (
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _CHARACTERIZATION_ROOT = 'examples/rocket_cost_model/hardware_review/characterization'
-_MAX_SUPPLEMENTAL_ARTIFACTS = 8
+_MAX_SUPPLEMENTAL_ARTIFACTS = 12
 _MAX_SUPPLEMENTAL_ARTIFACT_BYTES = 64 * 1024
 _MAX_SUPPLEMENTAL_TOTAL_BYTES = 128 * 1024
 _MAX_SUPPLEMENTAL_MANIFEST_BYTES = 16 * 1024
@@ -98,7 +98,7 @@ def load_supplemental_evidence(manifest_path: Path) -> tuple[list[dict], list[di
         raise ValueError('supplemental evidence manifest has an unsupported schema')
     entries = document['evidence']
     if not isinstance(entries, list) or not 1 <= len(entries) <= _MAX_SUPPLEMENTAL_ARTIFACTS:
-        raise ValueError('supplemental evidence manifest requires 1 to 8 artifacts')
+        raise ValueError('supplemental evidence manifest requires 1 to 12 artifacts')
 
     proposal_evidence = []
     packet_artifacts = []
@@ -212,40 +212,178 @@ def load_v3_seed(path: Path) -> tuple[dict, dict, dict]:
 
 
 def load_integrated_model(path: Path) -> tuple[dict, dict]:
-    """Load the frozen Integrated CHIA V1 profile as the proposal parent context."""
-    expected = (_REPO_ROOT / 'examples/rocket_cost_model/candidates/'
-                'saturn-integrated-chia-v1/model.json').resolve()
+    """Load one exact frozen or experimental integrated model as CHIA context."""
+    v1_path = (_REPO_ROOT / 'examples/rocket_cost_model/candidates/'
+               'saturn-integrated-chia-v1/model.json').resolve()
+    v2_path = (_REPO_ROOT / 'examples/rocket_cost_model/candidates/'
+               'saturn-comprehensive-v2/model.json').resolve()
     resolved = path.resolve(strict=True)
-    if resolved != expected or resolved.is_symlink() or not resolved.is_file():
-        raise ValueError('integrated-model mode accepts only the checked-in frozen V1 model')
+    if resolved not in (v1_path, v2_path) or resolved.is_symlink() or not resolved.is_file():
+        raise ValueError('integrated-model mode accepts only checked-in V1 or comprehensive V2 models')
     validator_path = resolved.parent / 'validate_model.py'
-    spec = importlib.util.spec_from_file_location('_saturn_integrated_model_validator', validator_path)
+    spec = importlib.util.spec_from_file_location(
+        '_saturn_integrated_model_validator', validator_path)
     if spec is None or spec.loader is None:
         raise ValueError('integrated model validator cannot be loaded')
     validator = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(validator)
     model, inventory, suite = validator.validate(_REPO_ROOT)
-    if model.get('status') != 'frozen-experimental-not-promoted':
-        raise ValueError('CHIA proposal parent must be a frozen, non-promoted integrated model')
-    return model, {
+    if resolved == v1_path:
+        if model.get('status') != 'frozen-experimental-not-promoted':
+            raise ValueError('V1 proposal parent must remain frozen and unpromoted')
+        return model, {
+            'model_sha256': _sha256(resolved),
+            'inventory_sha256': _sha256(resolved.parent / 'inventory.json'),
+            'benchmark_suite_sha256': _sha256(resolved.parent / 'benchmark-suite.json'),
+            'context_snapshot_path': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'saturn-integrated-chia-v1-context-20261207.json'),
+        }
+
+    profile_paths = {
+        'comprehensive_v2_experimental': resolved.parent / 'profile.json',
+        'saturn_parent_on_v2_compiler': resolved.parent / 'profiles/saturn-parent-on-v2-compiler.json',
+        'integrated_v1_settings_on_v2_compiler': (
+            resolved.parent / 'profiles/integrated-v1-settings-on-v2-compiler.json'),
+        'balanced_direct_strided_loop_control_candidate': (
+            resolved.parent / 'profiles/direct-strided-balanced-loop-control-candidate.json'),
+        'contiguous_extra_beat_sensitivity': (
+            resolved.parent / 'profiles/contiguous-extra-beat-sensitivity.json'),
+        'contiguous_store_extra_beat_4': (
+            resolved.parent / 'profiles/contiguous-store-extra-beat-4.json'),
+        'all_implemented_mechanisms_diagnostic': (
+            resolved.parent / 'profiles/all-implemented-mechanisms-diagnostic.json'),
+        'segmented_nf2_load_residual_1': (
+            resolved.parent / 'profiles/segmented-nf2-load-residual-1.json'),
+        'fp_div_element_8_boundary': (
+            resolved.parent / 'profiles/fp-div-element-8-boundary.json'),
+        'ablation_profiles': resolved.parent / 'ablation-profiles.json',
+    }
+    profiles = {name: json.loads(profile_path.read_text())
+                for name, profile_path in profile_paths.items()}
+    context_model = {
+        **model,
+        'profiles': profiles,
+        'component_policy': model['components'],
+        'evaluation_record': {
+            'evaluation_manifest': (
+                'examples/rocket_cost_model/candidates/saturn-comprehensive-v2/'
+                'evaluation-manifest.json'),
+            'local_validation': inventory['comprehensive_v2_evidence']['local_validation'],
+            'portable_tsvc_screen': inventory['comprehensive_v2_evidence']['portable_tsvc_screen'],
+            'balanced_loop_control_screen': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-balanced-loop-control-local-screen-20261207.json'),
+            'contiguous_beat_local_screen': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-contiguous-beat-local-screen-20261207.json'),
+            'contiguous_beat_hypothesis': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'contiguous-extra-beat-cost-hypothesis-context-v2-20261207.json'),
+            'contiguous_factorial_local_screen': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json'),
+            'contiguous_store_extra_beat_local_tsvc_screen': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json'),
+            'round7_store_only_proposal': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round7-contiguous-store-proposal-20261207.json'),
+            'round6_contiguous_proposal': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round6-contiguous-beat-proposal-20261207.json'),
+            'round6_local_evaluation': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round6-contiguous-beat-local-evaluation-20261207.json'),
+            'round7_local_evaluation': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round7-contiguous-store-local-evaluation-20261207.json'),
+            'round8_measurement_proposal': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round8-contiguous-store-measurement-proposal-20261207.json'),
+            'all_components_mixed_divrem_strided_screen': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-all-components-mixed-divrem-strided-screen-20261207.json'),
+            'round9_n32_target_proposal': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json'),
+            'segmented_nf2_load_hook_screen': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-segmented-nf2-load-hook-screen-20261207.json'),
+            'fp_div_cost_boundary_screen': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json'),
+            'round12_segmented_group_propagation_proposal': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round12-segmented-group-propagation-proposal-20261207.json'),
+            'segmented_nf2_group_propagation_screen': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-segmented-nf2-group-propagation-local-screen-20261207.json'),
+            'fp_div_boundary_qemu_correctness': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-fp-div-boundary-qemu-correctness-20261207.json'),
+            'indexed_setup_local_screen': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-indexed-setup-local-screen-20261207.json'),
+            'prior_chia_proposals': [
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                f'chia-comprehensive-v2-round{round_number}-'
+                f'{"indexed-setup-proposal" if round_number == 4 else "indexed-setup-measurement-proposal" if round_number == 5 else "structural-proposal"}-20261207.json'
+                for round_number in range(1, 6)] + [
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round6-contiguous-beat-proposal-20261207.json',
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round7-contiguous-store-proposal-20261207.json',
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round8-contiguous-store-measurement-proposal-20261207.json',
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json',
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round12-segmented-group-propagation-proposal-20261207.json',
+                'chia-comprehensive-v2-round13-fp-div-measurement-proposal-20261207.json'],
+            'chia_round3_proposal': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round3-structural-proposal-20261207.json'),
+        },
+    }
+    source_manifest = json.loads((resolved.parent / 'source-manifest.json').read_text())
+    inventory_path = (_REPO_ROOT / source_manifest['research_state_bindings']
+                      ['mechanism_inventory']['path']).resolve(strict=True)
+    registry_path = (_REPO_ROOT / source_manifest['research_state_bindings']
+                     ['research_registry']['path']).resolve(strict=True)
+    evaluation_path = resolved.parent / 'evaluation-manifest.json'
+    suite_path = (evaluation_path.parent / json.loads(evaluation_path.read_text())
+                  ['suite_manifest']).resolve()
+    return context_model, {
         'model_sha256': _sha256(resolved),
-        'inventory_sha256': _sha256(resolved.parent / 'inventory.json'),
-        'benchmark_suite_sha256': _sha256(resolved.parent / 'benchmark-suite.json'),
+        'v2_profile_sha256': _sha256(profile_paths['comprehensive_v2_experimental']),
+        'source_patch_sha256': _sha256(resolved.parent / 'source.patch'),
+        'source_manifest_sha256': _sha256(resolved.parent / 'source-manifest.json'),
+        'evaluation_manifest_sha256': _sha256(resolved.parent / 'evaluation-manifest.json'),
+        'inventory_sha256': _sha256(inventory_path),
+        'research_registry_sha256': _sha256(registry_path),
+        'benchmark_suite_sha256': _sha256(suite_path),
+        'proposal_engine_sha256': _sha256(Path(__file__).resolve()),
+        'context_snapshot_path': (
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            f"{model['context_snapshot_id']}.json"),
     }
 
 
-def verify_integrated_context_snapshot(packet_artifacts: list[dict], model: dict) -> str:
-    """Require supplemental evidence to contain the exact, immutable V1 context snapshot."""
-    expected_path = (
-        'examples/rocket_cost_model/hardware_review/characterization/'
-        'saturn-integrated-chia-v1-context-20261207.json')
+def verify_integrated_context_snapshot(packet_artifacts: list[dict], model: dict,
+                                       expected_path: str) -> str:
+    """Require supplemental evidence to contain the exact model context snapshot."""
     matches = [item for item in packet_artifacts if item.get('path') == expected_path]
     if len(matches) != 1:
-        raise ValueError('integrated-model proposal requires the unique V1 context snapshot')
+        raise ValueError('integrated-model proposal requires its unique bound context snapshot')
     artifact = matches[0]['data']
-    if artifact.get('snapshot_id') != 'saturn-integrated-chia-v1-context-20261207' \
+    expected_id = model.get('context_snapshot_id') or (
+        'saturn-integrated-chia-v1-context-20261207'
+        if model.get('model_id') == 'saturn-integrated-chia-v1'
+        else 'saturn-comprehensive-v2-context-20261207')
+    if artifact.get('snapshot_id') != expected_id \
             or artifact.get('contents', {}).get('model') != model:
-        raise ValueError('integrated-model context snapshot does not match the current V1 model')
+        raise ValueError('integrated-model context snapshot does not match the selected model')
     for binding in artifact.get('source_bindings', {}).values():
         relative = binding.get('path') if isinstance(binding, dict) else None
         digest = binding.get('sha256') if isinstance(binding, dict) else None
@@ -741,6 +879,66 @@ def load_prior_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[di
     return packet, hashlib.sha256(packet_bytes).hexdigest()
 
 
+def load_prior_local_evaluation(path: Path, prior: dict, prior_path: Path) -> tuple[dict, str]:
+    """Load a hash-bound compiler-local outcome without inventing target cycles."""
+    if not isinstance(path, Path):
+        raise ValueError('prior local evaluation must be a repository-relative Path')
+    evaluation_path, _ = _repo_characterization_file(
+        path.as_posix(), 'prior local evaluation')
+    try:
+        packet_bytes = evaluation_path.read_bytes()
+        packet = json.loads(packet_bytes)
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError('prior local evaluation must be valid JSON') from error
+    required = {
+        'schema', 'evaluation_id', 'prior_proposal_id', 'prior_proposal_sha256',
+        'parent_model_id', 'parent_model_sha256', 'evaluation_scope',
+        'prediction_assessment', 'compiler', 'tested_parameter_grid',
+        'codegen_result', 'correctness', 'performance', 'evidence', 'limitations',
+    }
+    if not isinstance(packet, dict) or set(packet) != required \
+            or packet.get('schema') != 'saturn-comprehensive-local-evaluation-v1':
+        raise ValueError('prior local evaluation has an unsupported schema')
+    if packet.get('prior_proposal_id') != prior.get('proposal_id') \
+            or packet.get('prior_proposal_sha256') != _sha256(prior_path):
+        raise ValueError('prior local evaluation does not bind the supplied proposal')
+    for key in ('parent_model_id',):
+        if not isinstance(packet.get(key), str) or not packet[key]:
+            raise ValueError('prior local evaluation lacks its integrated model identity')
+    if prior.get('parent_model_id') != packet['parent_model_id']:
+        raise ValueError('prior local evaluation model identity differs from its proposal parent')
+    for key in ('prior_proposal_sha256', 'parent_model_sha256'):
+        if not isinstance(packet.get(key), str) or re.fullmatch(r'[a-f0-9]{64}', packet[key]) is None:
+            raise ValueError('prior local evaluation contains an invalid identity digest')
+    if packet.get('evaluation_scope') != 'compiler-local-decision-and-QEMU-correctness-only':
+        raise ValueError('prior local evaluation must state its non-performance scope')
+    if packet.get('performance') != {
+            'status': 'not-measured', 'target_cycles': None,
+            'conclusion': 'unknown'}:
+        raise ValueError('compiler-local evaluation cannot claim hardware performance')
+    correctness = packet.get('correctness')
+    if not isinstance(correctness, dict) or correctness.get('status') != 'passed' \
+            or type(correctness.get('passing_configurations')) is not int \
+            or type(correctness.get('total_configurations')) is not int \
+            or correctness['passing_configurations'] != correctness['total_configurations'] \
+            or correctness['total_configurations'] <= 0:
+        raise ValueError('prior local evaluation requires a complete correctness-passing matrix')
+    if not isinstance(packet.get('evidence'), list) or not packet['evidence']:
+        raise ValueError('prior local evaluation requires evidence references')
+    for item in packet['evidence']:
+        if not isinstance(item, dict) or set(item) != {'path', 'sha256'} \
+                or not isinstance(item['sha256'], str) \
+                or re.fullmatch(r'[a-f0-9]{64}', item['sha256']) is None:
+            raise ValueError('prior local evaluation evidence binding is malformed')
+        evidence_path, _ = _repo_characterization_file(item['path'], 'local result evidence')
+        if _sha256(evidence_path) != item['sha256']:
+            raise ValueError('prior local evaluation evidence digest mismatch')
+    if not isinstance(packet.get('limitations'), list) or not packet['limitations'] \
+            or any(not isinstance(item, str) or not item.strip() for item in packet['limitations']):
+        raise ValueError('prior local evaluation must preserve its limitations')
+    return packet, hashlib.sha256(packet_bytes).hexdigest()
+
+
 def codex_structural_draft(packet: dict, model: str | None = None) -> dict:
     """Ask CHIA Codex for a bounded intervention-classified draft, without tools."""
     from examples.rocket_cost_model.saturn_feedback_proposer import read
@@ -829,6 +1027,15 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
     evidence = [evidence_catalog[index]
                 for index in dict.fromkeys(draft['evidence_indices'])]
     rationale = draft['rationale']
+    if outcome is None:
+        feedback = ('Seed evidence hashes: ' + json.dumps(reasoning_bindings, sort_keys=True)
+                    + ('; integrated parent model: ' + parent_model_id
+                       if parent_model_id else '; seed status: ' + local['status']))
+    else:
+        feedback = ('Prior evaluation sha256: ' + outcome['packet_sha256']
+                    + '; prediction assessed ' + outcome['assessment'] + ': '
+                    + outcome['reasoning'] + '; current evidence hashes: '
+                    + json.dumps(reasoning_bindings, sort_keys=True))
     record = {
         'schema_version': 1,
         'proposal_id': safe_id,
@@ -868,12 +1075,7 @@ def make_record(seed: dict, local: dict, bindings: dict, draft: dict,
             'agent_id': 'chia-codex-cost-model',
             'action': 'drafted a ' + draft['intervention']['kind'] + ' cost-model proposal',
             'rationale': rationale,
-            'feedback': (('Seed evidence hashes: ' + json.dumps(reasoning_bindings, sort_keys=True)
-                          + ('; integrated parent model: ' + parent_model_id
-                             if parent_model_id else '; seed status: ' + local['status'])) if outcome is None else
-                         ('Prior evaluation sha256: ' + outcome['packet_sha256']
-                          + '; prediction assessed ' + outcome['assessment'] + ': '
-                          + outcome['reasoning'])),
+            'feedback': feedback,
             'revision': 'No patch was generated; proposal awaits source review.',
         }],
     }
@@ -957,12 +1159,15 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             model: str | None = None,
             supplemental_evidence_manifest: Path | None = None,
             prior_evaluation_path: Path | None = None,
+            prior_local_evaluation_path: Path | None = None,
             research_registry_path: Path | None = None,
             integrated_model_path: Path | None = None) -> Path:
     outcome = None
     integrated_model = None
     integrated_model_bindings = None
-    if prior_evaluation_path is None:
+    if prior_evaluation_path is not None and prior_local_evaluation_path is not None:
+        raise ValueError('target and compiler-local evaluations are mutually exclusive')
+    if prior_evaluation_path is None and prior_local_evaluation_path is None:
         seed, local, bindings = load_v3_seed(seed_path)
         if integrated_model_path is not None:
             if research_registry_path is None or supplemental_evidence_manifest is None:
@@ -970,8 +1175,6 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             integrated_model, integrated_model_bindings = load_integrated_model(integrated_model_path)
             bindings['integrated_model'] = integrated_model_bindings
     else:
-        if integrated_model_path is not None:
-            raise ValueError('integrated-model context cannot be combined with a proposal follow-up evaluation')
         seed_path = seed_path.resolve()
         seed = load_record(seed_path)
         prior_intervention = seed.get('intervention', {})
@@ -985,11 +1188,27 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             raise ValueError('measurement-only prior proposal must not claim an implementation patch')
         if kind == 'numeric' and not parameters:
             raise ValueError('numeric follow-up requires exact parameter bindings')
-        evaluation, evaluation_hash = load_prior_evaluation(prior_evaluation_path, seed, seed_path)
+        if prior_evaluation_path is not None:
+            evaluation, evaluation_hash = load_prior_evaluation(prior_evaluation_path, seed, seed_path)
+            evaluation_kind = 'target'
+        else:
+            evaluation, evaluation_hash = load_prior_local_evaluation(
+                prior_local_evaluation_path, seed, seed_path)
+            evaluation_kind = 'compiler-local'
         local = {'status': seed['lifecycle']['stage']}
         bindings = {'prior_proposal_sha256': _sha256(seed_path),
-                    'evaluation_sha256': evaluation_hash}
-        outcome = {'packet': evaluation, 'packet_sha256': evaluation_hash}
+                    'evaluation_sha256': evaluation_hash,
+                    'evaluation_kind': evaluation_kind}
+        outcome = {'packet': evaluation, 'packet_sha256': evaluation_hash,
+                   'kind': evaluation_kind,
+                   'scope': evaluation.get('evaluation_scope', 'target-cycle measurement'),
+                   'assessment': 'inconclusive',
+                   'reasoning': 'Previous proposal outcome requires explicit assessment.'}
+        if integrated_model_path is not None:
+            if research_registry_path is None or supplemental_evidence_manifest is None:
+                raise ValueError('integrated-model follow-up requires registry and hash-bound model evidence')
+            integrated_model, integrated_model_bindings = load_integrated_model(integrated_model_path)
+            bindings['integrated_model'] = integrated_model_bindings
     out_dir = validate_output_dir(out_dir)
     evidence_catalog = list(seed['hypothesis']['evidence'])
     packet_artifacts = []
@@ -1000,7 +1219,8 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
         bindings['supplemental_evidence'] = supplemental_bindings
     if integrated_model is not None:
         bindings['integrated_context_snapshot_sha256'] = verify_integrated_context_snapshot(
-            packet_artifacts, integrated_model)
+            packet_artifacts, integrated_model,
+            integrated_model_bindings['context_snapshot_path'])
     selected_model = model or json.loads(
         Path(__file__).with_name('saturn_proposer_model.json').read_text())['model']
     packet = {
@@ -1045,15 +1265,69 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             'profiles': integrated_model['profiles'],
             'component_policy': integrated_model['component_policy'],
             'evaluation_record': integrated_model['evaluation_record'],
+            'complete_model_definition': integrated_model,
             'exact_file_bindings': integrated_model_bindings,
         }
         packet['goal'] += (' Optimize the complete frozen integrated model as the active parent context. '
                            'Treat its coordinator-composed provenance and missing target timing explicitly.')
+        packet['optimization_objective'] = (
+            'Improve the same complete model across the fixed mixed benchmark suite, with stock Rocket-tuned '
+            'GCC as the primary reference and Saturn parent, numerical-only-28, Integrated V1, scalar, and '
+            'ablations as secondary controls. Do not tune a separate profile per kernel.')
+        packet['iteration_learning_policy'] = (
+            'Use every newly supplied proposal outcome, cost trace, assembly comparison, correctness result, '
+            'and target measurement to revise or reject earlier hypotheses. Prefer a substantive structural '
+            'or numerical intervention when evidence supports one. A measurement-only step is acceptable only '
+            'when a named missing observation blocks a falsifiable model change; explain why the proposed '
+            'measurement can cross a compiler decision boundary and how its result changes the model.')
+        if outcome is not None and outcome['packet'].get('evaluation_id') == \
+                'round6-contiguous-extra-beat-factorial-local-20261207':
+            packet['iteration_learning_policy'] += (
+                ' The round6 local factorial partially confirmed the predicted codegen boundary but '
+                'showed that load_extra_beat=4 alone is byte-identical to baseline at N8/16/32/64, '
+                'while store_extra_beat=4 alone produces the same e32,mf2 code as the joint setting. '
+                'All variants pass QEMU, but there are no target cycles. Explicitly assess the load-term '
+                'prediction as unsupported for this kernel, do not claim the store-driven LMUL change is '
+                'a performance improvement, and use the complete V2 memory formula and other workload '
+                'evidence to propose a principled next step rather than repeating the joint coefficient.')
+        supplied_paths = {item.get('path') for item in packet_artifacts}
+        if {
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-fp-add-ablation-local-20261207.json',
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-fp-mul-ablation-local-20261207.json',
+        }.issubset(supplied_paths):
+            packet['iteration_learning_policy'] += (
+                ' Two distinct FP add and multiply group ablations changed estimated body costs but '
+                'changed neither profitability thresholds nor final instructions. Do not propose a third '
+                'same-format FP operation-class toggle. Prefer a substantive structural or numerical '
+                'revision in another well-supported component, with the replaced GCC records, formula, '
+                'double-counting guard, predicted compiler effects across the fixed suite, and explicit '
+                'regression tests. If no such change is justified, explain the architectural uncertainty '
+                'that prevents one rather than repeating these local sensitivity checks.')
+        if {
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round3-structural-proposal-20261207.json',
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-balanced-loop-control-local-screen-20261207.json',
+        }.issubset(supplied_paths):
+            packet['iteration_learning_policy'] += (
+                ' The round3 balanced scalar/vector control proposal produced the N17 codegen change, '
+                'but also reproduced the N23/N24 vectorization boundary previously identified as a '
+                'regression risk. In the same screen, scalar-IV-only and scalar-backedge-only produced '
+                'the same changed assembly, while vector-backedge-only changed no decision. Treat the '
+                'structural proposal as locally falsified for avoiding the short-trip regression. Do not '
+                'repeat a scalar-control surcharge; derive a different relative-cost formulation or choose '
+                'another mechanism and predict both boundaries before testing.')
     registry = None
     if research_registry_path is not None:
         if supplemental_evidence_manifest is None:
             raise ValueError('research registry requires a hash-bound supplemental evidence manifest')
         registry, registry_binding = load_registry(research_registry_path)
+        expected_registry_hash = (integrated_model_bindings.get('research_registry_sha256')
+                                  if integrated_model_bindings is not None else None)
+        if expected_registry_hash is not None and registry_binding['sha256'] != expected_registry_hash:
+            raise ValueError('proposal registry differs from the integrated model snapshot binding')
         bindings['research_registry'] = registry_binding
         packet['research_registry'] = registry
         packet['open_parameter_candidates'] = open_parameter_candidates(registry)
@@ -1077,6 +1351,9 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
         }
     if outcome is not None:
         packet['prior_evaluation'] = outcome['packet']
+        packet['prior_evaluation_scope'] = outcome.get('scope',
+            'target-cycle measurement' if outcome.get('kind') == 'target' else
+            'compiler-local decision and QEMU correctness only')
         packet['prior_prediction'] = seed['prediction']
         packet['prior_hypothesis'] = seed['hypothesis']
         packet['output_contract']['fields'] = [
@@ -1084,7 +1361,8 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
             *packet['output_contract']['fields']]
         packet['output_contract']['prior_prediction_assessment'] = ['confirmed', 'refuted', 'inconclusive']
         packet['output_contract']['outcome_reasoning'] = (
-            'Explain how the evaluation supports the assessment and why the next hypothesis follows.')
+            'Explain the prior prediction result at the stated evaluation scope, do not infer target '
+            'performance from compiler-local/QEMU evidence, and state how new evidence changes the next hypothesis.')
     if supplemental_evidence_manifest is not None:
         packet['supplemental_evidence'] = {
             'artifacts': packet_artifacts,
@@ -1174,6 +1452,8 @@ def main() -> None:
         help='Optional repo-relative, SHA-256-bound characterization evidence manifest')
     parser.add_argument('--prior-evaluation', type=Path,
                         help='Hash-bound evaluation packet for a reviewed prior proposal')
+    parser.add_argument('--prior-local-evaluation', type=Path,
+                        help='Hash-bound compiler-local/QEMU outcome; makes no target performance claim')
     parser.add_argument('--research-registry', type=Path,
                         help='Hash-checked mechanism registry; requires supplemental evidence')
     parser.add_argument('--integrated-model', type=Path,
@@ -1182,6 +1462,7 @@ def main() -> None:
     result = propose(args.seed_record, args.out_dir, model=args.model,
                      supplemental_evidence_manifest=args.supplemental_evidence_manifest,
                      prior_evaluation_path=args.prior_evaluation,
+                     prior_local_evaluation_path=args.prior_local_evaluation,
                      research_registry_path=args.research_registry,
                      integrated_model_path=args.integrated_model)
     print(result)

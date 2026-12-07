@@ -10,11 +10,18 @@ from pathlib import Path
 SCHEMA = "saturn-gcc-comprehensive-cost-profile-v2"
 TUNE = "saturn-refv256d128"
 PARAMS = {
+    "contiguous_beat_bits": "riscv-saturn-contiguous-beat-bits",
+    "contiguous_load_extra_beat": "riscv-saturn-contiguous-load-extra-beat-cost",
+    "contiguous_store_extra_beat": "riscv-saturn-contiguous-store-extra-beat-cost",
+    "segmented_load_residual_service": "riscv-saturn-segmented-load-residual-service-cost",
     "indexed_setup_per_vector_op": "riscv-saturn-indexed-setup-per-vector-op-cost",
     "direct_strided_issue": "riscv-saturn-direct-strided-issue-cost",
     "direct_strided_load_request": "riscv-saturn-direct-strided-request-cost",
     "direct_strided_store_request": "riscv-saturn-direct-strided-store-request-cost",
     "direct_strided_entry": "riscv-saturn-direct-strided-entry-cost",
+    "direct_strided_scalar_control": "riscv-saturn-direct-strided-scalar-control",
+    "direct_strided_vector_control": "riscv-saturn-direct-strided-vector-control",
+    "direct_strided_scalar_backedge_control": "riscv-saturn-direct-strided-scalar-backedge-control",
     "int_div_issue": "riscv-saturn-int-div-issue-cost",
     "int_div_element": "riscv-saturn-int-div-element-cost",
     "int_alu_issue": "riscv-saturn-int-alu-issue-cost",
@@ -48,9 +55,9 @@ def validate(value: object) -> dict:
         if name == "cost_vlen_bits":
             if not 0 <= coefficient <= 4096:
                 raise ValueError("cost_vlen_bits must be zero or 1..4096")
-        elif name == "cost_dlen_bits":
+        elif name in ("cost_dlen_bits", "contiguous_beat_bits"):
             if not 64 <= coefficient <= 1024:
-                raise ValueError("cost_dlen_bits must be 64..1024")
+                raise ValueError(f"{name} must be 64..1024")
         elif not 0 <= coefficient <= 64:
             raise ValueError(f"{name} must be 0..64 GCC cost units")
     return copy.deepcopy(value)

@@ -1,0 +1,63 @@
+{
+  "comparison": "selected comprehensive V2 profile versus all-implemented-mechanisms-diagnostic profile; same compiler, source, ISA, ABI, and optimization flags",
+  "compiler": {
+    "cc1_sha256": "75fe00df2d4df327acdc7d34a6385f458fcc8e1288e32efb13ec9ce35398e631",
+    "optimization_flags": [
+      "-march=rv64gcv_zvbb_zvl256b",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-O3",
+      "-fno-math-errno"
+    ],
+    "xgcc_sha256": "5b798cbf9e7c385729c5d96173aef7bbcd6aa1c532e96c0034275fe17283dc09"
+  },
+  "correctness": {
+    "qemu": "not-run",
+    "target": "not-run"
+  },
+  "observations": {
+    "assembly_identical": true,
+    "interpretation": "Activating all implemented controls together does not alter this mixed strided-load plus DIV/REM kernel. This is a negative codegen result for this workload, not evidence that the controls are irrelevant elsewhere.",
+    "other_loops": "The compile reports several vectorized initialization/oracle loops, but the target kernel decision remains unchanged.",
+    "selected_loop": {
+      "baseline_scalar_cost": 2,
+      "baseline_vector_cost": 7,
+      "decision_both": "not vectorized as unprofitable",
+      "diagnostic_scalar_cost": 2,
+      "diagnostic_vector_cost": 7,
+      "source_line": 16
+    }
+  },
+  "outputs": {
+    "all-implemented-mechanisms-diagnostic": {
+      "assembly_sha256": "68caad5d1f8bb520aff70f51a42c5d4b00983c4d1bf74e73cbb0f57d658c8215",
+      "cost_log_sha256": "fb1c5ff5c03f94f08d6a3739355adca767e8023f38a056c34978400da130a183",
+      "vector_dump_sha256": "386549df94c42eb5c9ff82528270e56c0e769c55fd78d32cbeae8cc25029279f"
+    },
+    "profile": {
+      "assembly_sha256": "68caad5d1f8bb520aff70f51a42c5d4b00983c4d1bf74e73cbb0f57d658c8215",
+      "cost_log_sha256": "98f820ed129b85317958623be74d53a0244cb18a82c1fc6c2e02d45ebb827732",
+      "vector_dump_sha256": "875ec3561875edc7b6a0f155ef05d9f59c618049042ffac9439f5dee77494dff"
+    }
+  },
+  "profiles": {
+    "baseline": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json",
+      "sha256": "459811611cc7c754adbf818173fc6ef17eb06210534b61127ec9f950f8c0eb1a"
+    },
+    "diagnostic": {
+      "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/all-implemented-mechanisms-diagnostic.json",
+      "sha256": "00db0fade89cc0d7bae1a6aafc53228ccbc06a1cde6092bba1ffee9122554c39"
+    }
+  },
+  "raw_artifacts_private": true,
+  "schema": "saturn-comprehensive-v2-profile-interaction-screen-v1",
+  "scope": "compiler-local codegen and profitability trace only; no QEMU, target correctness, or performance claim",
+  "screen_id": "comprehensive-v2-all-components-mixed-divrem-strided-screen-20261207",
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/mixed_divrem_strided_load_v1/kernel.c",
+    "sha256": "a2ecc812c472594b46b3d196e3a15d46b6eeb90c0be1a13a798ecd6fde19dace"
+  },
+  "target_cycles": "not-measured"
+}

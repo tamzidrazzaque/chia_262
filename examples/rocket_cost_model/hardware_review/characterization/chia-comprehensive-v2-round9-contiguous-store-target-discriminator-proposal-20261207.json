@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t165000z-fecc08ab",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T16:50:00.181623Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "contiguous-memory",
+  "hypothesis": {
+    "claim": "The existing store-only candidate changes GCC's vector-mode choice, but the supplied evidence does not establish whether its narrower mode is faster on Saturn [2,5].",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round9-feedback-20261207.json",
+        "revision": "sha256:63a2b836df79cf9a39ea05b3d077c5fc8d285294d02eeb23e06378aa57a3bdb5",
+        "observation": "Complete V2 configuration with eight profiles, mechanism policies, source/build bindings and current research registry.",
+        "uncertainty": "Experimental; performance promotion is pending."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-all-components-mixed-divrem-strided-screen-20261207.json",
+        "revision": "sha256:bb66edd4333d748f5e0d1eeda89605427f03fb1377101420fbb89b9fb5f95726",
+        "observation": "Baseline and all-implemented diagnostic profile have identical assembly and identical 7-versus-2 vector/scalar costs for the mixed strided-load/DIVREM loop.",
+        "uncertainty": "One compiler-local kernel; no QEMU, dynamic relevance or target cycles."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json",
+        "revision": "sha256:e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2",
+        "observation": "Store-only beat=4 changes 13/158 normalized full-TU TSVC instruction streams, four opcode sequences; s2102 unchanged.",
+        "uncertainty": "No full-TU correctness or target timing."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round8-contiguous-store-measurement-proposal-20261207.json",
+        "revision": "sha256:c8b18660fd05360f4f6d2a03d7f29b187f4eb6b77dc02f7a62b3117f3706f773",
+        "observation": "CHIA round8 recommends measuring the already screened store-only candidate before tuning further.",
+        "uncertainty": "No performance prediction; measurement has not run."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-local-evaluation-20261207.json",
+        "revision": "sha256:5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c",
+        "observation": "Prior contiguous probe factorial has 16/16 QEMU full-array checks; full TSVC remains unexecuted.",
+        "uncertainty": "Correctness only applies to the probe matrix."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json",
+        "revision": "sha256:8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818",
+        "observation": "Load-only=4 is unchanged; store-only=4 changes probe LMUL; 16 QEMU checks pass.",
+        "uncertainty": "One aligned probe family; no target measurement."
+      }
+    ],
+    "falsification_conditions": [
+      "Matched builds fail to reproduce the recorded m1 versus mf2 code-generation contrast at N32.",
+      "Valid target timing shows no meaningful difference between the two modes, leaving this probe unable to discriminate their performance."
+    ],
+    "known_limits": [
+      "The 16 QEMU passes cover the contiguous probe, while full-TU TSVC correctness and target timing remain unknown [4,5].",
+      "The unchanged mixed strided-load/DIVREM result concerns one compiler-local kernel and provides no evidence about contiguous-store performance [1].",
+      "One probe cannot establish a fixed-suite improvement against stock Rocket-tuned GCC."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Run one paired Saturn target timing of the already QEMU-checked N32 aligned contiguous probe under the complete V2 profile and its existing store-only candidate. This isolates whether the observed vector-mode change helps before the broader target comparison proposed in round8 [3,5].",
+    "scope": [
+      "Existing N32 contiguous probe and fixed Saturn target",
+      "Complete V2 profile versus its existing store-only candidate"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, compiler artifact, ISA, flags, inputs, and every other V2 setting fixed.",
+      "Verify the recorded assembly contrast and full-array correctness for both outputs before timing.",
+      "Use valid counters and balanced run order; report paired results without converting cycles to GCC cost units.",
+      "Keep indexed and direct-strided consumers separate and unchanged."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The parent should retain e32,m1 with AVL8 and the existing candidate e32,mf2 with AVL4 at N32; measurement changes no code [5].",
+    "cost_records": [
+      "Both profiles retain their recorded GCC costs. The candidate charges only modeled contiguous-store beats beyond the generic first-beat store record."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The recorded mode choices should reproduce. Paired timing will show whether this reachable decision favors the candidate on the probe; it will not select a model value for the fixed suite."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.contiguous.extra_physical_beat_cost",
+    "novelty": "revisit",
+    "reason": "This narrows the pending target evaluation to one existing, code-generation-distinct probe. It collects evidence without changing the complete V2 model or repeating the completed QEMU matrix [3,4,5].",
+    "related_registry_ids": [
+      "contiguous-extra-physical-beat-cost-20261207",
+      "chia-round6-contiguous-extra-beat-four",
+      "chia-round6-contiguous-extra-beat-factorial-result",
+      "chia-v2-round7-contiguous-store-extra-beat-local-followup",
+      "chia-v2-round8-store-only-target-measurement-followup",
+      "comprehensive-v2-modular-integrated-profile"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "Round9 confirms changed TSVC instruction streams but supplies neither full-TU correctness nor target cycles [2]. The factorial result supplies a repeatable, correct code-generation contrast at N32 [5]. A new coefficient would duplicate or extrapolate an unvalidated candidate, while this single pair resolves its immediate mode-performance discriminator. The broader fixed-suite comparison remains necessary for promotion [0,3].",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"63a2b836df79cf9a39ea05b3d077c5fc8d285294d02eeb23e06378aa57a3bdb5\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round9-feedback-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"34e8cb28b283b68eda4b3d9d798d2e043789ab1a79082ee9b247d3f927fd3390\", \"model_sha256\": \"44d04cec65811b4075e6cf27f27b461641d1a5b136a45be48aed16d051acff4c\", \"proposal_engine_sha256\": \"fe004150bdf9ecda5bee3d2a868ec236ddbb05881819b3c46615e59ce266a4ec\", \"research_registry_sha256\": \"f0fd19bd9f836f6732e071656c4347754dc62e57e750956173d9c161ca15733f\", \"source_manifest_sha256\": \"bfff7e338016845db1dd10b3cfeab1955c0b4409f372ebd491d4f811af0b7ba6\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"459811611cc7c754adbf818173fc6ef17eb06210534b61127ec9f950f8c0eb1a\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v38.json\", \"sha256\": \"f0fd19bd9f836f6732e071656c4347754dc62e57e750956173d9c161ca15733f\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round9-feedback-20261207.json\", \"sha256\": \"63a2b836df79cf9a39ea05b3d077c5fc8d285294d02eeb23e06378aa57a3bdb5\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-all-components-mixed-divrem-strided-screen-20261207.json\", \"sha256\": \"bb66edd4333d748f5e0d1eeda89605427f03fb1377101420fbb89b9fb5f95726\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json\", \"sha256\": \"e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round8-contiguous-store-measurement-proposal-20261207.json\", \"sha256\": \"c8b18660fd05360f4f6d2a03d7f29b187f4eb6b77dc02f7a62b3117f3706f773\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-local-evaluation-20261207.json\", \"sha256\": \"5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json\", \"sha256\": \"8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json\", \"sha256\": \"425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json\", \"sha256\": \"8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json\", \"sha256\": \"fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json\", \"sha256\": \"5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round9-feedback-20261207-manifest.json\", \"manifest_sha256\": \"3da66ab3ae94091e60826b766a2b9f25bff168288100bbb57c1d799134859b0a\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

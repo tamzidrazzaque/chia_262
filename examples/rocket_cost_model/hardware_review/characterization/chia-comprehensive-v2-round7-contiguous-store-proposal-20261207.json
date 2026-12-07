@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t162606z-570b14fd",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T16:26:06.967223Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "contiguous-memory",
+  "hypothesis": {
+    "claim": "A store-only extra-beat charge is a bounded numeric refinement of the complete V2 parent. It tests the observed compiler decision without enabling the unsupported load charge; whether the resulting narrower LMUL improves performance is unknown.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-factorial-feedback-20261207.json",
+        "revision": "sha256:2a55c44caffb3ed46ef78506f811aa0a726b686d5accb8fe116151e36fa73e50",
+        "observation": "Complete V2 model, seven selectable profiles, component inventory and exact source/build bindings.",
+        "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json",
+        "revision": "sha256:8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818",
+        "observation": "Load/store factorial local screen: load-only=4 is unchanged; store-only=4 drives the e32,mf2 boundary; 16 QEMU checks pass.",
+        "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round6-contiguous-beat-local-evaluation-20261207.json",
+        "revision": "sha256:c331d82c12b62c2867d5c0e4744640cf5922f11560d266c472a6db868e9ff7a2",
+        "observation": "Hash-bound round6 local outcome assesses only compiler codegen and QEMU correctness; target performance is unknown.",
+        "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/contiguous-extra-beat-cost-hypothesis-context-v2-20261207.json",
+        "revision": "sha256:a221ce50080611af8c39d47ebddcad6fab36b7f1f1b57097fc7aea49d5f6705c",
+        "observation": "Exact GCC consumer and formula for aligned VMAT_CONTIGUOUS extra physical beat cost.",
+        "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json",
+        "revision": "sha256:425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655",
+        "observation": "Indexed setup boundary and QEMU results remain target-unmeasured.",
+        "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+        "revision": "sha256:8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+        "observation": "Balanced loop-control screen preserves the N23/N24 regression risk and no target claim.",
+        "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+        "revision": "sha256:ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+        "observation": "FP add group ablation changed cost but not threshold or emitted instructions.",
+        "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+        "revision": "sha256:fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+        "observation": "FP multiply group ablation changed cost but not threshold or emitted instructions.",
+        "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+        "revision": "sha256:758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8",
+        "observation": "158-function portable TSVC screen emitted identical final instructions under the previous V2 profile.",
+        "uncertainty": "Compiler-local/QEMU evidence only unless stated otherwise; no target performance is certified."
+      }
+    ],
+    "falsification_conditions": [
+      "With matched compiler settings, the store-only candidate fails to reproduce the e32,mf2 selection at any of N8, N16, N32, or N64.",
+      "The candidate changes indexed or direct-strided cost records, which have separate consumers.",
+      "Correctness fails, or valid fixed-suite target results regress against the complete V2 parent or stock Rocket-tuned GCC."
+    ],
+    "known_limits": [
+      "The decision contrast covers one aligned contiguous add kernel; misalignment and broader memory behavior remain untested.",
+      "The narrower LMUL emits more vector chunks in this kernel, and no target cycles establish whether that tradeoff helps.",
+      "Four is an abstract GCC cost coefficient, not a measured cycle count. Estimated payload width does not establish runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Enable the existing extra-beat term only for ordinary contiguous vector stores with known nonnegative misalignment. Keep the generic store record as the instruction and first-beat charge, and add the candidate coefficient only for modeled beats beyond the first.",
+    "scope": [
+      "Complete V2 profile on the fixed Saturn tune, target, flags, and benchmark suite",
+      "Ordinary contiguous vector stores eligible for the existing extra-beat formula"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold every other complete V2 setting fixed, including the load extra-beat coefficient at zero.",
+      "Compare the candidate with complete V2 and the already screened joint setting to verify the store main effect and absence of a load interaction in the probe.",
+      "Check cost traces and final assembly for the fixed suite; explicitly inspect the N23/N24 short-trip regression cases, the indexed N32/N64 boundary, and ordinary contiguous load-only cases.",
+      "Run full-array correctness checks for changed outputs and valid matched Saturn target comparisons, using stock Rocket-tuned GCC as the primary performance reference and complete V2 as the direct parent."
+    ],
+    "parameters": [
+      {
+        "name": "contiguous_store_extra_beat",
+        "baseline": 0,
+        "candidate": 4,
+        "justification": "The matched factorial shows that store-only four causes the repeatable mode change, while the prior joint setting produces identical assembly."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The aligned N8\u2013N64 probe should retain the observed e32,mf2 AVL4 output, identical to the joint setting. Changes elsewhere in the fixed suite are limited to decisions reached through eligible contiguous store records; their outcomes are unknown.",
+    "cost_records": [
+      "An eligible store with an estimated 256-bit aligned payload receives one additional modeled 128-bit beat charged four GCC cost units; an estimated 128-bit aligned payload receives no extra-beat charge.",
+      "The generic store base record remains. Load, indexed, and direct-strided records retain their separate parent costs."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The screened probe should select e32,mf2 rather than the parent e32,m1 at N8, N16, N32, and N64. The fixed-suite screen must establish whether any other decisions change."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.contiguous.extra_physical_beat_cost",
+    "novelty": "refinement",
+    "reason": "The new factorial separates the prior joint proposal into independent effects: store-only changes code generation and load-only does not. The single-parameter candidate has a distinct signature from the prior joint proposal and remains subject to target validation.",
+    "related_registry_ids": [
+      "contiguous-extra-physical-beat-cost-20261207",
+      "chia-round6-contiguous-extra-beat-four",
+      "chia-round6-contiguous-extra-beat-factorial-result",
+      "comprehensive-v2-modular-integrated-profile",
+      "chia-round4-indexed-setup-coeff2-local-codegen",
+      "chia-round3-balanced-loop-control-integrated-v2",
+      "chia-v2-round1-fp-add-ablation-no-codegen",
+      "chia-v2-round2-fp-mul-ablation-no-codegen"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": [
+      "chia-round6-contiguous-extra-beat-four"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new factorial isolates a reachable store cost consumer and a repeatable decision boundary [1]. Its missing target timing limits the performance claim, while the load-only result removes the reason to carry the prior joint candidate [2]. Separate indexed evidence shows a different memory decision boundary and supplies a regression control, not support for transferring this coefficient [5]. The balanced loop-control result reproduces N23/N24 risk, and FP add and multiply ablations alter costs without changing code generation [6,8,9].",
+      "feedback": "Prior evaluation sha256: c331d82c12b62c2867d5c0e4744640cf5922f11560d266c472a6db868e9ff7a2; prediction assessed inconclusive: The joint setting produced the predicted e32,mf2 code at N8, N16, N32, and N64, but the factorial result shows that the store charge alone caused that change. The load-only setting was byte-identical to the complete V2 parent, so a load-driven code-generation effect is unsupported for this kernel. All 16 variants passed QEMU correctness; none has Saturn target timing [1,2].; current evidence hashes: {\"evaluation_kind\": \"compiler-local\", \"evaluation_sha256\": \"c331d82c12b62c2867d5c0e4744640cf5922f11560d266c472a6db868e9ff7a2\", \"integrated_context_snapshot_sha256\": \"2a55c44caffb3ed46ef78506f811aa0a726b686d5accb8fe116151e36fa73e50\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-factorial-feedback-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"213ed2f59211313f07031333a4ff10aee06c02e56b358749826992edb258e718\", \"model_sha256\": \"83382161a45c8e197e63d5e8507af74accb71c4983ebeaa5c9cd2a1dc1999ea1\", \"proposal_engine_sha256\": \"ea7d85538fe406382e76e6e00b16adcb3ed61c3daa1389772e421cd6f6d426bd\", \"research_registry_sha256\": \"a085142bc68840a007842aab35b7f3d49090969dac2de8b1cb9769e3279c9de4\", \"source_manifest_sha256\": \"ced949d24b9be10fc46101d04ce0d4bfa120bc6a31a040e36de51019eb124529\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"459811611cc7c754adbf818173fc6ef17eb06210534b61127ec9f950f8c0eb1a\"}, \"prior_proposal_sha256\": \"954f3dfedf3ad708742ba5d4b7e3d61f1fd8e551e0e2e70b747e7b6d34c9ade7\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v35.json\", \"sha256\": \"a085142bc68840a007842aab35b7f3d49090969dac2de8b1cb9769e3279c9de4\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-factorial-feedback-20261207.json\", \"sha256\": \"2a55c44caffb3ed46ef78506f811aa0a726b686d5accb8fe116151e36fa73e50\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json\", \"sha256\": \"8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round6-contiguous-beat-local-evaluation-20261207.json\", \"sha256\": \"c331d82c12b62c2867d5c0e4744640cf5922f11560d266c472a6db868e9ff7a2\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round6-contiguous-beat-proposal-20261207.json\", \"sha256\": \"954f3dfedf3ad708742ba5d4b7e3d61f1fd8e551e0e2e70b747e7b6d34c9ade7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/contiguous-extra-beat-cost-hypothesis-context-v2-20261207.json\", \"sha256\": \"a221ce50080611af8c39d47ebddcad6fab36b7f1f1b57097fc7aea49d5f6705c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json\", \"sha256\": \"425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json\", \"sha256\": \"8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json\", \"sha256\": \"5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json\", \"sha256\": \"fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json\", \"sha256\": \"758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json\", \"sha256\": \"ef226ea5409abc6c12dc93980e136d515d7ce6b0a3860c1a0ced3967c78401fc\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-factorial-feedback-manifest-20261207.json\", \"manifest_sha256\": \"b7cf8e92d9a9b8e037689cb3d50984314db26e6f7f6553a538afd6e39228c329\"}}",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

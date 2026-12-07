@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t163946z-401ea532",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T16:39:46.322423Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "contiguous-memory",
+  "hypothesis": {
+    "claim": "Evaluate the existing store-only candidate on the fixed Saturn target before selecting any further contiguous-store cost value. Its newly observed TSVC code changes make target performance the unresolved discriminator [2].",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round7-feedback-20261207.json",
+        "revision": "sha256:f6cf5f8ee78c499545b25371f81feda5dd3eba5489ddfabc034a31294099ea2e",
+        "observation": "Complete V2 profile, eight explicit profiles, ablations, mechanisms, registry and source/build bindings.",
+        "uncertainty": "Experimental model; no integrated target-performance claim."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-local-evaluation-20261207.json",
+        "revision": "sha256:5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c",
+        "observation": "Round7 local follow-up: 16/16 targeted probe QEMU checks pass; full-TU TSVC execution and target cycles absent.",
+        "uncertainty": "Probe correctness does not imply TSVC correctness or performance."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json",
+        "revision": "sha256:e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2",
+        "observation": "Matched whole-TU TSVC compiler screen changes 13/158 normalized function streams, four opcode sequences; s2102 unchanged.",
+        "uncertainty": "Compiler-local static codegen only; no hotness, runtime correctness or cycles."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-proposal-20261207.json",
+        "revision": "sha256:1be6c6e06c015bec929f013711ae8e74c89116a14e4dc21719f66103f0252e32",
+        "observation": "CHIA round7 refined the joint beat proposal to store-only after factorial feedback.",
+        "uncertainty": "Numeric proposal only; coefficient is not validated on target."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json",
+        "revision": "sha256:8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818",
+        "observation": "Factorial probe: store-only cost 4 changes selected LMUL; load-only is byte-identical to baseline; 16 QEMU configurations pass.",
+        "uncertainty": "Single probe family and QEMU only."
+      }
+    ],
+    "falsification_conditions": [
+      "A changed TSVC output fails the full-suite correctness check.",
+      "Valid matched target results show the candidate regresses against the complete V2 parent or stock Rocket-tuned GCC on the fixed-suite objective.",
+      "The target builds fail to retain the recorded parent-versus-candidate instruction contrasts."
+    ],
+    "known_limits": [
+      "The 16 QEMU passes cover the contiguous probe, not the TSVC translation unit [1].",
+      "Static instruction differences do not establish which functions execute often or whether cycles improve [2].",
+      "The existing cost coefficient is an abstract GCC value; it is not a conversion from target cycles."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Run one matched correctness and target-performance comparison of the already registered store-only candidate against the complete V2 parent across the fixed suite; include stock Rocket-tuned GCC as the primary performance reference. Collect results without selecting or changing model values.",
+    "scope": [
+      "Fixed benchmark suite, target, compiler settings, and workloads",
+      "Existing contiguous-store candidate and complete V2 parent"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold all other V2 settings fixed, including the contiguous-load term at zero.",
+      "Check the 13 changed TSVC functions for correctness and retain their instruction comparisons before timing.",
+      "Use valid target counters and balanced run order; report per-kernel results as well as the fixed-suite aggregate.",
+      "Keep indexed and direct-strided costs fixed and analyze their separate consumers only as regression controls."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The existing candidate should retain the recorded 13 changed TSVC instruction streams and the contiguous probe\u2019s narrower LMUL; measurement alone changes no generated code [2,4].",
+    "cost_records": [
+      "All GCC cost records remain at their recorded parent or existing candidate values; no new charge or coefficient is introduced."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The recorded parent-versus-candidate decisions should reproduce under matched builds. Target timing will determine whether those decisions warrant advancing the existing candidate."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.contiguous.extra_physical_beat_cost",
+    "novelty": "revisit",
+    "reason": "New whole-translation-unit code-generation evidence identifies additional changed functions for target evaluation of the existing candidate; it does not justify a new parameter signature or promote the coefficient [2].",
+    "related_registry_ids": [
+      "contiguous-extra-physical-beat-cost-20261207",
+      "chia-round6-contiguous-extra-beat-four",
+      "chia-round6-contiguous-extra-beat-factorial-result",
+      "chia-v2-round7-contiguous-store-extra-beat-local-followup",
+      "comprehensive-v2-modular-integrated-profile"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The new TSVC screen extends the candidate\u2019s observed compiler reach beyond one probe, but supplies no runtime correctness or target performance. A new coefficient would be arbitrary, while repeating the registered candidate as a new numeric proposal would add no model hypothesis. A matched fixed-suite target comparison directly tests whether its observed code changes help the optimization objective [0,2,3].",
+      "feedback": "Prior evaluation sha256: 5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c; prediction assessed inconclusive: The store-only candidate reproduced the contiguous probe\u2019s code-generation contrast, and all 16 probe configurations passed QEMU. The new whole-translation-unit screen found changed instruction streams in 13 of 158 TSVC functions, including four changed opcode sequences; s2102 was unchanged. TSVC correctness, dynamic execution, and Saturn target cycles remain unknown, so the compiler-local result cannot establish a performance benefit [1,2,4].; current evidence hashes: {\"evaluation_kind\": \"compiler-local\", \"evaluation_sha256\": \"5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c\", \"integrated_context_snapshot_sha256\": \"f6cf5f8ee78c499545b25371f81feda5dd3eba5489ddfabc034a31294099ea2e\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round7-feedback-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"a86f32e60c1fe625e6ebf35e3a0be00137da573b120f4c725075d48dbf620637\", \"model_sha256\": \"6d7d5f54bccffc211a126db2dc356da79ac03093d08897b77a7d1ca70044a49b\", \"proposal_engine_sha256\": \"ea94282e2208ab18863c8081378de04378f6c07320977a890b4f29c33f75e2a4\", \"research_registry_sha256\": \"ac6dd8aeed4dca2be75b4c3c789431c96b6bdeb16b7120f02c099b5761d16c7d\", \"source_manifest_sha256\": \"5326036b3ea4946400e1a2dd76eca35757abeb74cc395b97ab2817e34a7c3caf\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"459811611cc7c754adbf818173fc6ef17eb06210534b61127ec9f950f8c0eb1a\"}, \"prior_proposal_sha256\": \"1be6c6e06c015bec929f013711ae8e74c89116a14e4dc21719f66103f0252e32\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v36.json\", \"sha256\": \"ac6dd8aeed4dca2be75b4c3c789431c96b6bdeb16b7120f02c099b5761d16c7d\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round7-feedback-20261207.json\", \"sha256\": \"f6cf5f8ee78c499545b25371f81feda5dd3eba5489ddfabc034a31294099ea2e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-local-evaluation-20261207.json\", \"sha256\": \"5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json\", \"sha256\": \"e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-proposal-20261207.json\", \"sha256\": \"1be6c6e06c015bec929f013711ae8e74c89116a14e4dc21719f66103f0252e32\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json\", \"sha256\": \"8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json\", \"sha256\": \"425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json\", \"sha256\": \"8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json\", \"sha256\": \"fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json\", \"sha256\": \"ef226ea5409abc6c12dc93980e136d515d7ce6b0a3860c1a0ced3967c78401fc\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json\", \"sha256\": \"5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round7-feedback-20261207-manifest.json\", \"manifest_sha256\": \"63ac40483dcaf64f73874af14459d9efb4a9de6869310f0c8290a0f91acecded\"}}",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

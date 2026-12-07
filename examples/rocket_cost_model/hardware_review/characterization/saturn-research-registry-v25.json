@@ -894,30 +894,40 @@
       ],
       "parameters": [
         {
-          "name": "fp_*_issue",
-          "candidate": "per-class parameter"
+          "name": "fp_add_issue",
+          "baseline": 1,
+          "candidate": 0
         },
         {
-          "name": "fp_*_group_or_element",
-          "candidate": "per-class parameter"
+          "name": "fp_add_group",
+          "baseline": 0,
+          "candidate": 1
+        },
+        {
+          "name": "fp_mul_issue",
+          "baseline": 1,
+          "candidate": 0
+        },
+        {
+          "name": "fp_mul_group",
+          "baseline": 0,
+          "candidate": 1
+        },
+        {
+          "name": "fp_fma_issue",
+          "baseline": 1,
+          "candidate": 0
+        },
+        {
+          "name": "fp_fma_group",
+          "baseline": 0,
+          "candidate": 1
         }
       ],
       "evidence": [
         {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/model.json",
-          "sha256": "f89c1a6877f1a3cc46c85e5891aef9e2d93092cd9e284d008f3217de562bcca1"
-        },
-        {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json",
-          "sha256": "546e9c2b0575fa3d75c8d6a788aeaa89e004cb13f9bfcf589972f83c2e4bfd59"
-        },
-        {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/source.patch",
-          "sha256": "db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416"
-        },
-        {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/source-manifest.json",
-          "sha256": "b29f10123b3f7a59415120c0808bfad48bde2ff59c9f148173e8bb512f3b2c9b"
+          "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json",
+          "sha256": "2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be"
         },
         {
           "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json",
@@ -941,33 +951,14 @@
       "parameters": [
         {
           "name": "cost_vlen_bits",
+          "baseline": 0,
           "candidate": 256
-        },
-        {
-          "name": "cost_dlen_bits",
-          "candidate": 128
-        },
-        {
-          "name": "int_alu_issue/int_alu_group/int_mul_issue/int_mul_group",
-          "candidate": "1/0 defaults in selected profile"
         }
       ],
       "evidence": [
         {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/model.json",
-          "sha256": "f89c1a6877f1a3cc46c85e5891aef9e2d93092cd9e284d008f3217de562bcca1"
-        },
-        {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json",
-          "sha256": "546e9c2b0575fa3d75c8d6a788aeaa89e004cb13f9bfcf589972f83c2e4bfd59"
-        },
-        {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/source.patch",
-          "sha256": "db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416"
-        },
-        {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/source-manifest.json",
-          "sha256": "b29f10123b3f7a59415120c0808bfad48bde2ff59c9f148173e8bb512f3b2c9b"
+          "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json",
+          "sha256": "2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be"
         },
         {
           "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json",
@@ -990,38 +981,55 @@
       ],
       "parameters": [
         {
-          "name": "independent_profile_controls",
-          "candidate": 27
-        },
-        {
-          "name": "experimental_profile_fp_add_mul_group",
-          "candidate": 1
-        },
-        {
           "name": "direct_strided_entry",
+          "baseline": 0,
           "candidate": 8
         },
         {
           "name": "int_div_element",
+          "baseline": 0,
           "candidate": 4
+        },
+        {
+          "name": "cost_vlen_bits",
+          "baseline": 0,
+          "candidate": 256
+        },
+        {
+          "name": "fp_add_issue",
+          "baseline": 1,
+          "candidate": 0
+        },
+        {
+          "name": "fp_add_group",
+          "baseline": 0,
+          "candidate": 1
+        },
+        {
+          "name": "fp_mul_issue",
+          "baseline": 1,
+          "candidate": 0
+        },
+        {
+          "name": "fp_mul_group",
+          "baseline": 0,
+          "candidate": 1
+        },
+        {
+          "name": "fp_fma_issue",
+          "baseline": 1,
+          "candidate": 0
+        },
+        {
+          "name": "fp_fma_group",
+          "baseline": 0,
+          "candidate": 1
         }
       ],
       "evidence": [
         {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/model.json",
-          "sha256": "f89c1a6877f1a3cc46c85e5891aef9e2d93092cd9e284d008f3217de562bcca1"
-        },
-        {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json",
-          "sha256": "546e9c2b0575fa3d75c8d6a788aeaa89e004cb13f9bfcf589972f83c2e4bfd59"
-        },
-        {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/source.patch",
-          "sha256": "db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416"
-        },
-        {
-          "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/source-manifest.json",
-          "sha256": "b29f10123b3f7a59415120c0808bfad48bde2ff59c9f148173e8bb512f3b2c9b"
+          "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json",
+          "sha256": "2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be"
         },
         {
           "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json",

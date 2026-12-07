@@ -1,3 +1,61 @@
+# Execution checkpoint: comprehensive V2 build and segmented-load consumer screen (2026-12-07 17:36 UTC)
+
+- The modular comprehensive V2 compiler has now rebuilt successfully with 34 explicit profile controls. GCC `xgcc` SHA-256 is `6a9c9a3ca93130979f1260f05a57a3eb91dcfc43fc9e4b10f1dbe955277731c7`; clean `cc1` SHA-256 is `497b9fd853eb681a3e6ac6ed0cf8332ce2fe6094a212e3b8ad611c146ec6def7`. Scratch source identity and changed-file hashes are in `candidates/saturn-comprehensive-v2/source-manifest.json`.
+- Added a source-grounded NF2 segmented residual-service prototype. The first ordinary-C AoS probe emits `vlseg2e32.v`, but GCC's profitability trace charges two input field loads as separate `VMAT_CONTIGUOUS` records (`group_size=0`). The gated `VMAT_LOAD_STORE_LANES` load adjustment is not reached. Coefficient sweep 0/1/2/64 leaves normalized vectorizer cost trace, assembly, and ELF identical; the identical ELF passed full-array QEMU correctness. This is a cost-consumer reachability blocker, not evidence that segment-input traffic is free or that the RTL hypothesis is wrong. See registry v40, inventory v20, and the exact local screen JSON.
+- A temporary diagnostic build also showed the only `VMAT_LOAD_STORE_LANES` group event in this probe is a separate `vector_store`; its grouped load path is not the one emitting the target `vlseg`. The temporary `SEGDBG` source edits were removed and the compiler was rebuilt cleanly. The debug-only logs and source backup remain in private scratch and are not part of the deliverable compiler.
+- QEMU runs passed for coefficient 0 and 64 with `rv64,v=true,vlen=256,elen=64,zvbb=true`. No target timing, worker preflight, image build, or dispatch occurred. Do not promote the segmented term; connect pre-lowering group metadata to the actual load cost records and reconcile base-load/beat accounting before retesting.
+- V2, registry/inventory lineage, and the new negative reachability record remain uncommitted in the working tree. V1 remains frozen. Next: rerun model/profile/proposer/generic-lane tests, validate manifests/snapshots, preserve a coherent checkpoint, then resume broader whole-model local screening and obtain fresh hardware admission separately.
+
+# Execution checkpoint: comprehensive V2 feedback and matched TSVC screen (2026-12-07 16:43 UTC)
+
+- Resume from canonical branch tip `687e42c5c` plus the current uncommitted
+  V2 integration work. Integrated CHIA V1 is unchanged and frozen. The
+  comprehensive V2 compiler remains experimental and unpromoted; its selected
+  profile has explicit per-mechanism controls, while the separate
+  `all-implemented-mechanisms-diagnostic` profile activates all currently
+  implemented formulas for interaction and ablation tests.
+- Completed CHIA round8 using the existing
+  `/scratch/trazzaque/Corey/chia-proposer-runtime-20261203` Python environment
+  and restored Codex login. The default system Python lacks `ray`; the existing
+  venv is the working runtime. Round8 proposal
+  `saturn-proposal-20261207t163946z-401ea532` is registry-validated: measure
+  the already existing store-only extra-beat=4 candidate before any further
+  numeric change. It claims no performance direction. Proposal SHA
+  `c8b18660fd05360f4f6d2a03d7f29b187f4eb6b77dc02f7a62b3117f3706f773`.
+- Round7 CHIA local feedback is retained in
+  `chia-comprehensive-v2-round7-contiguous-store-proposal-20261207.json` and
+  its hash-bound local outcome. On a matched complete-V2 portable TSVC
+  compiler screen, only `contiguous_store_extra_beat` changed (0→4): normalized
+  instruction streams differ in 13/158 functions; only 4 change opcode
+  sequences; `s2102` is unchanged. Thus raw text-hash estimates that suggested
+  dozens of differences were label noise. The full-TU screen has no QEMU or
+  target execution; do not infer hotness or speedup. The independent probe
+  factorial passed 16/16 QEMU full-array checks. Raw compiler artifacts remain
+  private at `/scratch/trazzaque/Corey/v2-store-only-tsvc-screen-20261207/`.
+- Added exact store-only profile
+  `candidates/saturn-comprehensive-v2/profiles/contiguous-store-extra-beat-4.json`.
+  Registry v37 and inventory v17 include the round7/round8 proposal chain and
+  screen, without rewriting previous snapshots. The current immutable model
+  context is `saturn-comprehensive-v2-context-round8-feedback-20261207.json`;
+  its source and supplemental evidence bindings validate.
+- Validation: comprehensive V2 profile tests 12/12; proposer tests 44/44;
+  current V2 model/registry/inventory binding passes; hash-bound context checks
+  pass; `git diff --check` passes. The reused GCC 15.1 `xgcc`/`cc1` hashes are
+  `5b798cbf…dc09` / `75fe00df…e631`; this checkpoint did not rebuild GCC.
+- Worker admission was **not refreshed this turn** and no task/image was
+  dispatched. The latest preflight in the older checkpoint is expired. Before
+  any target measurement, run the existing reviewed read-only preflight and
+  verify both workers and disk space. The proposed store-only target pair is
+  not yet staged as a batch.
+- Next: (1) finish source, documentation, and hash-binding checks, then commit
+  and push this coherent local checkpoint; (2) prepare a batch that distinguishes
+  stock, V2 baseline, and store-only V2 only for non-aliased compiler outputs,
+  with full-array oracles; (3) get fresh worker admission before staging; (4)
+  continue V2 coverage for operation-class FP and physical-width cost records,
+  while retaining unsupported segmented/reduction/spill/overlap components as
+  explicit parent behavior; (5) return target results and invalid/failed runs
+  to CHIA before choosing another coefficient.
+
 # Resumption checkpoint: integrated-model evaluation and admission status (2026-12-06)
 
 ## Latest update: fresh admission recovered (2026-12-07 08:04 UTC)
@@ -9053,3 +9111,110 @@ guard or substitute artifacts.
   Do not run the entire V2 TSVC image for byte-identical outputs, and do not
   promote V2 without target correctness, valid measurements, and held-out
   comparison against stock GCC and frozen Saturn parent.
+
+## Checkpoint: V2 loop-control integration and CHIA feedback (2026-12-07)
+
+- Extended the executable V2 compiler with three independently configurable,
+  default-off direct-strided loop-control terms: omitted relevant source-IV
+  updates in the scalar iteration estimate, a scalar loop backedge, and a VLA
+  vector-loop backedge. The hook is scoped to fully-with-length loops where a
+  native direct-strided store was costed. It avoids double-counting source IVs
+  already in scalar records, artificial IVs, and updates without relevant loop
+  uses. The extension is separately hash-bound in
+  `candidates/saturn-comprehensive-v2/loop-control.patch`; the conservative V2
+  profile keeps all three controls at zero. A named balanced ablation profile
+  enables all three.
+- Reused the existing configured GCC build; incremental `make -j8 all-gcc`
+  completed successfully. New `xgcc` SHA-256 is
+  `6f842cd06cc8aea2e31080201aa81b06f1bd975ce98dfe226ceac72b63b23af6`; `cc1`
+  SHA-256 is `4ed45b8e7687525b0f7b0bff3a244bbdfced491d8a3c688a9590a01fbb7b7fe3`.
+  GCC exposes the three new controls. V2 profile unit tests pass (8 tests),
+  registry v28 validates (36 entries), and the focused integrated-model CHIA
+  proposer test passes.
+- CHIA round3 (`saturn-proposal-20261207t102514z-647ff883`, SHA-256
+  `5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e`)
+  proposed balanced control accounting after round1/round2 FP group ablations
+  changed body estimates but not code generation. A first screen was invalid
+  because `common.h` redefined the trip count unconditionally; it is preserved
+  only as a disclosed invalid screen. The corrected screen made the header
+  overrideable in an isolated copy and tested N=8,16,17,23,24,32,48 against
+  V2 parent, V2 integrated defaults, and isolated/balanced controls.
+- Corrected compiler-local result: parent and integrated defaults are scalar
+  at all seven counts; scalar-IV-only, scalar-backedge-only, and the balanced
+  profile all change to `vsse32.v` at N=17,23,24,32,48, with identical final
+  assembly among those three treatments. N=8 and N=16 remain scalar. Vector-
+  backedge-only changes no decision or assembly. Thus the N17 part of CHIA's
+  prediction was observed, but the balanced proposal does not avoid the known
+  N23/N24 vectorization regression. Do not enable it as a promoted model
+  setting. Evidence JSON is
+  `hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json`;
+  raw compiler dumps and assembly are under
+  `/scratch/trazzaque/Corey/comprehensive-v2-loop-control-screen-r2-20261207/`.
+- This is compiler-local code-generation evidence only. The exact new outputs
+  were not run under QEMU or on target; no correctness or performance claim is
+  made. The earlier scalar-IV target regression remains relevant but is not an
+  exact validation of this newly rebuilt compiler.
+- CHIA context is versioned separately to preserve the round1-round3 snapshot:
+  V2 context snapshot id `saturn-comprehensive-v2-context-loop-control-20261207`,
+  registry v28, inventory v8, and round4 evidence manifest. CHIA round4 is
+  running with this complete context and the corrected result. The proposer
+  continues to use its reviewed V3 seed contract; prior V2 proposals and
+  outcomes are supplied as hash-bound evidence. This is a limitation of the
+  current proposer seed interface, not an experimental result.
+- No hardware task was dispatched and no worker state was checked in this
+  checkpoint. Obtain fresh formal preflight before any hardware operation.
+  Home had 19 GiB available; scratch had 70 GiB available (98% used) at the
+  start of this work. Current artifacts add only small JSON, patch and assembly
+  outputs; monitor scratch before large builds or image staging.
+- Next: receive and validate CHIA round4 structured output against registry
+  v28 and evidence bindings; record whether it learns from the failed N23/N24
+  prediction. Then use the same V2 build for a corrected local s2102 compile
+  trace and independently selected codegen-sensitive workload. Do not target
+  the balanced control profile without an executable correctness oracle and a
+  clear rationale for revisiting the known regression. Refresh both workers
+  read-only before scheduling the already prepared stock/V1 experiment or a
+  V2 workload.
+
+### Integrated V2 and CHIA indexed-setup feedback checkpoint (2026-12-07)
+
+- CHIA round4 proposed increasing the existing indexed setup cost from 1 to 2.
+  Proposal: `hardware_review/characterization/chia-comprehensive-v2-round4-indexed-setup-proposal-20261207.json`.
+- The matched local screen uses the existing V2-capable compiler/build
+  (`xgcc` SHA-256 `6f842cd06cc8aea2e31080201aa81b06f1bd975ce98dfe226ceac72b63b23af6`,
+  `cc1` SHA-256 `4ed45b8e7687525b0f7b0bff3a244bbdfced491d8a3c688a9590a01fbb7b7fe3`).
+  A two-indexed-gather-plus-add C kernel remains scalar at N=8/16 for both
+  settings. At N=32/64, setup=1 generates VLA `vluxei64.v` gathers and
+  `vfadd.vv`; setup=2 emits scalar loads and `fadd.s`. All eight ELF variants
+  pass the QEMU full-array oracle. The indexed-only coefficient change leaves
+  s2102 N17/N23/N24 assembly byte-identical. This proves a compiler decision
+  boundary, not a performance benefit.
+- Reproduction source and runner are under
+  `microbench/compiler_kernels_c/indexed_setup_sensitivity_v1/`. Raw dumps,
+  ELFs, and disassembly remain in private scratch under
+  `/scratch/trazzaque/Corey/chia-round4-indexed-screen-20261207/`.
+- Registry v29 and inventory v9 bind round4 and the local result. CHIA round5
+  consumed the exact indexed result, registry v29, and V2 context snapshot;
+  it generated a measurement-only request to time the matched N32 outputs.
+  This request is not yet a hardware result and does not change the model.
+  The output is preserved as
+  `hardware_review/characterization/chia-comprehensive-v2-round5-indexed-setup-measurement-proposal-20261207.json`.
+  Registry v30 and inventory v10 record this proposal and its provenance.
+- Validation: V2 model/profile validator passes; V2 proposer and registry tests
+  pass (53 tests); all local indexed QEMU oracles pass. No FireSim worker state
+  was inspected and no hardware task was dispatched in this checkpoint. Before
+  hardware work, obtain fresh formal worker admission and use the existing
+  reviewed generic-C lane. Do not infer a worker is idle from old receipts.
+- Next research step: complete the N32 target discriminator only if fresh
+  admission permits, while building out the integrated model beyond its current
+  memory/DIV/REM/FP/width and scoped loop-control terms. The current profile
+  remains experimental and unpromoted; setup=2 remains an ablation until target
+  and broad-suite evidence support it.
+
+# Execution checkpoint: comprehensive V2 feedback and FP DIV correctness (2026-12-07)
+
+- Resumed the uncommitted V2 work on canonical branch `codex/saturn-cost-model-implementation` at `687e42c5c`; no reset or cleanup was performed. The comprehensive compiler source has 34 independently rendered profile controls, retains frozen Integrated CHIA V1 and Saturn parent references, and remains explicitly experimental/unpromoted.
+- CHIA round12's structural proposal for `memory.segmented.load_cost_consumer_reachability` was implemented in the existing GCC cost consumer. The earlier gate incorrectly depended on later access-type/SLP labels; revised code carries pre-lowering DR group size 2. The aligned AoS probe now reaches the hook and changes vector body estimate 4→8 for residual-service=1 (scalar estimate 4), while residual+contiguous-beat=4 remains 8. Final assembly remains identical with `vlseg2e32.v`. This is cost-hook reachability, not evidence for the coefficient or target benefit. Patch SHA-256 is `27e0c67d99701b93b29bc62a1f16a79296dd9cd6abaf0127cecd6d5f255a1ea9`; GCC incremental `make -j8 all-gcc` passed. Current xgcc/cc1 hashes are `c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4` / `db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6`.
+- The existing ordinary-C FP32 divide screen proved the `fp_div_element` consumer can alter code generation: parent 0 and coefficient 1 use `vfdiv.vv`; 8 and 64 scalarize to `fdiv.s`. A fresh N=257 full-array QEMU oracle passed for the exact parent and `fp_div_element=8` outputs. ELF hashes are `063c3e920aec92cb58c4604c2985eec3f28adbc72cdcd32bd7d22affb872dc32` and `a4c274a93aabd9b6efab97fe722673db8ec760db4f557419e6182da98fd2f940`. This is correctness evidence only; no Saturn timing has been obtained and no value was promoted.
+- CHIA round13 consumed immutable V2 context round13 and registry v42, then produced a structured measurement-only revisit of FP divide. It asks for one balanced V2-parent vs `fp_div_element=8` timing, after verifying the instruction contrast and correctness. It makes no performance prediction and changes no model setting. Proposal hash: `f52be67c969af545c64941b393c6f175493a83dd4792c26c9a8ad6584bdf105d`. The new round14 context and evidence manifest bind the QEMU result, round13 proposal, registry v43, inventory v23, source manifest, profiles, and compiler patch.
+- Validation in this checkpoint: proposer tests 44/44 pass; V2 model/profile validation passes; both exact FP DIV variants pass QEMU. No hardware preflight, image construction, or task dispatch occurred. The most recent worker receipts found are from Dec 6 and are stale; hardware remains gated on fresh formal admission. Home has 18 GiB available; scratch has 69 GiB available at this checkpoint.
+- Next: (1) run the V2 profile unit tests and source-manifest/registry/round14 bindings end-to-end; (2) check fresh worker admission and, if admitted, run the CHIA-proposed paired FP DIV discriminator only after ensuring measurement correctness/scale protocol; (3) independently screen FP64 and iterative/division dependency patterns locally; (4) run QEMU on the revised segmented-cost compiler probe; (5) continue broader operation-class and width evaluation without promoting unsupported coefficients. Preserve target measurement uncertainty and keep the model profile fixed across the benchmark suite.

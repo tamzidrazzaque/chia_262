@@ -1,0 +1,164 @@
+--- a/gcc/tree-vectorizer.h
++++ b/gcc/tree-vectorizer.h
+@@ -1668,6 +1668,10 @@
+      of the corresponding scalar code, otherwise it is null.  */
+   virtual void finish_cost (const vector_costs *scalar_costs);
+ 
++  /* Target-specific work omitted from the scalar iteration records.  */
++  virtual int scalar_iteration_cost_adjustment (
++    const stmt_vector_for_cost *) const { return 0; }
++
+   /* The costs in THIS and OTHER both describe ways of vectorizing
+      a main loop.  Return true if the costs described by THIS are
+      cheaper than the costs described by OTHER.  Return false if any
+--- a/gcc/tree-vect-loop.cc
++++ b/gcc/tree-vect-loop.cc
+@@ -4713,6 +4713,15 @@
+      statements.  */
+ 
+   scalar_single_iter_cost = loop_vinfo->scalar_costs->total_cost ();
++
++  int scalar_control_adjustment
++    = loop_vinfo->vector_costs->scalar_iteration_cost_adjustment (
++      &LOOP_VINFO_SCALAR_ITERATION_COST (loop_vinfo));
++  scalar_single_iter_cost += scalar_control_adjustment;
++  if (scalar_control_adjustment && dump_enabled_p ())
++    dump_printf_loc (MSG_NOTE, vect_location,
++                     "cost model: adding %d target scalar loop-control "
++                     "units per iteration\n", scalar_control_adjustment);
+ 
+   /* Add additional cost for the peeled instructions in prologue and epilogue
+      loop.  (For fully-masked loops there will be no peeling.)
+--- a/gcc/config/riscv/riscv-vector-costs.h
++++ b/gcc/config/riscv/riscv-vector-costs.h
+@@ -50,6 +50,8 @@
+   costs (vec_info *, bool);
+ 
+   bool better_main_loop_than_p (const vector_costs *other) const override;
++  int scalar_iteration_cost_adjustment (
++    const stmt_vector_for_cost *) const override;
+ 
+ private:
+   unsigned int add_stmt_cost (int count, vect_cost_for_stmt kind,
+@@ -68,6 +70,9 @@
+      - If M_COST_TYPE = VLS_VECTOR_COST is nonzero then we're costing VLS
+        minimum length vector codes.  */
+   enum cost_type_enum m_cost_type;
++
++  /* Set when this loop uses native direct-strided store costing.  */
++  bool m_has_direct_strided_store = false;
+ 
+   /* On some CPUs, VLA and VLS provide the same theoretical vector
+      throughput, such as 4x128 VLS vs. 2x256 VLA.  In those
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -1487,6 +1487,10 @@
+   int stmt_cost
+     = targetm.vectorize.builtin_vectorization_cost (kind, vectype, misalign);
+ 
++  if (kind == vector_strided_request_store && !m_costing_for_scalar
++      && riscv_use_native_gather_scatter_cost ())
++    m_has_direct_strided_store = true;
++
+   /* Do one-time initialization based on the vinfo.  */
+   loop_vec_info loop_vinfo = dyn_cast<loop_vec_info> (m_vinfo);
+   if (!m_analyzed_vinfo)
+@@ -1567,6 +1571,77 @@
+       add_stmt_cost (body_stmts, scalar_stmt, NULL, NULL, NULL_TREE, 0,
+ 		     vect_body);
+     }
++
++  if (!m_costing_for_scalar && m_has_direct_strided_store
++      && LOOP_VINFO_FULLY_WITH_LENGTH_P (loop_vinfo)
++      && param_riscv_saturn_direct_strided_vector_control)
++    add_stmt_cost (1, cond_branch_taken, NULL, NULL, NULL_TREE, 0, vect_body);
++}
++
++int
++costs::scalar_iteration_cost_adjustment (
++  const stmt_vector_for_cost *scalar_cost_vec) const
++{
++  bool add_iv = m_has_direct_strided_store
++    && param_riscv_saturn_direct_strided_scalar_control;
++  bool add_backedge = m_has_direct_strided_store
++    && param_riscv_saturn_direct_strided_scalar_backedge_control;
++  if (!add_iv && !add_backedge)
++    return 0;
++  loop_vec_info loop_vinfo = dyn_cast<loop_vec_info> (m_vinfo);
++  if (!loop_vinfo || !LOOP_VINFO_FULLY_WITH_LENGTH_P (loop_vinfo))
++    return 0;
++
++  class loop *loop = LOOP_VINFO_LOOP (loop_vinfo);
++  int adjustment = 0;
++  edge latch = loop_latch_edge (loop);
++  for (gphi_iterator si = gsi_start_phis (loop->header);
++       add_iv && !gsi_end_p (si); gsi_next (&si))
++    {
++      gphi *phi = si.phi ();
++      stmt_vec_info phi_info = loop_vinfo->lookup_stmt (phi);
++      if (!phi_info || STMT_VINFO_DEF_TYPE (phi_info) != vect_induction_def)
++        continue;
++      tree result = gimple_phi_result (phi);
++      tree var = TREE_CODE (result) == SSA_NAME ? SSA_NAME_VAR (result) : NULL_TREE;
++      if (!var || DECL_ARTIFICIAL (var))
++        continue;
++      for (unsigned int i = 0; i < gimple_phi_num_args (phi); ++i)
++        if (gimple_phi_arg_edge (phi, i) == latch)
++          {
++            tree update = gimple_phi_arg_def (phi, i);
++            if (TREE_CODE (update) != SSA_NAME)
++              break;
++            gimple *update_stmt = SSA_NAME_DEF_STMT (update);
++            stmt_vec_info update_info = loop_vinfo->lookup_stmt (update_stmt);
++            if (update_info && STMT_VINFO_RELEVANT_P
++                (vect_stmt_to_vectorize (update_info)))
++              break;
++            bool relevant_use = false;
++            imm_use_iterator imm_iter;
++            gimple *use_stmt;
++            FOR_EACH_IMM_USE_STMT (use_stmt, imm_iter, result)
++              {
++                stmt_vec_info use_info = loop_vinfo->lookup_stmt (use_stmt);
++                if (use_info && STMT_VINFO_RELEVANT_P
++                    (vect_stmt_to_vectorize (use_info)))
++                  { relevant_use = true; break; }
++              }
++            bool already_costed = false;
++            if (scalar_cost_vec && update_info)
++              for (unsigned int n = 0; n < scalar_cost_vec->length (); ++n)
++                if ((*scalar_cost_vec)[n].stmt_info == update_info)
++                  { already_costed = true; break; }
++            if (relevant_use && !already_costed && is_gimple_assign (update_stmt))
++              adjustment += targetm.vectorize.builtin_vectorization_cost
++                (scalar_stmt, NULL_TREE, 0);
++            break;
++          }
++    }
++  if (add_backedge)
++    adjustment += targetm.vectorize.builtin_vectorization_cost
++      (cond_branch_taken, NULL_TREE, 0);
++  return adjustment;
+ }
+ 
+ void
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1261,6 +1261,18 @@
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_store_request_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Cost multiplier per estimated Saturn direct-strided store request, in GCC cost units.
+ 
++-param=riscv-saturn-direct-strided-scalar-control=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_scalar_control) Init(0) IntegerRange(0, 1) Param Optimization
++Charge omitted relevant source induction updates in direct-strided VLA comparisons.
++
++-param=riscv-saturn-direct-strided-vector-control=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_vector_control) Init(0) IntegerRange(0, 1) Param Optimization
++Charge a recurring vector backedge in direct-strided VLA comparisons.
++
++-param=riscv-saturn-direct-strided-scalar-backedge-control=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_scalar_backedge_control) Init(0) IntegerRange(0, 1) Param Optimization
++Charge a scalar backedge when comparing direct-strided VLA candidates.
++
+ -param=riscv-saturn-direct-strided-entry-cost=
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_entry_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ One-time cost per direct-strided load or store in the vector-loop prologue, in GCC cost units.

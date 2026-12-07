@@ -200,6 +200,161 @@ class StructuralProposerTests(unittest.TestCase):
                              'examples/rocket_cost_model/hardware_review/characterization/'
                              'saturn-integrated-chia-v1-context-20261207.json')
 
+    def test_comprehensive_v2_is_hash_bound_active_chia_parent(self):
+        base = Path('examples/rocket_cost_model')
+        context_manifest = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-comprehensive-v2-context-round14-fpdiv-qemu-and-round13-proposal-20261207-manifest.json')
+        model_path = base / 'candidates/saturn-comprehensive-v2/model.json'
+        registry_path = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-research-registry-v43.json')
+        with TemporaryDirectory() as temporary:
+            observed = {}
+
+            def generate(packet, _model):
+                observed.update(packet)
+                return {
+                    'mechanism': 'other',
+                    'claim': 'The broad compiler screen is cost-sensitive but emits unchanged TSVC instructions.',
+                    'evidence_indices': [0, 1],
+                    'falsification_conditions': [
+                        'Matched component ablations show no independent profitability or code-generation effect.'],
+                    'known_limits': [
+                        'The selected V2 profile has no target timing and the full TSVC assembly is unchanged.'],
+                    'intervention': {
+                        'kind': 'measurement-only',
+                        'description': 'Select a fixed-suite kernel with a final-code difference under an existing V2 ablation.',
+                        'scope': ['Use the complete V2 profile as the active parent and preserve all controls.'],
+                        'controls': ['Compare stock, Saturn parent, Integrated V1, V2, and the named ablation.'],
+                    },
+                    'prediction': {
+                        'cost_records': ['Integrated V2 operation-class and vector-width profitability records.'],
+                        'vectorizer_decision': 'The selected kernel must show a trace and final-code difference before target admission.',
+                        'code_generation': 'No difference is expected for byte-identical role binaries.',
+                        'performance_direction': 'unknown',
+                    },
+                    'rationale': 'The full portable TSVC screen found no final instruction changes, so target timing those same binaries cannot test the selected model. A bounded local ablation screen is required to identify an informative matched target candidate.',
+                    'research_classification': {
+                        'novelty': 'refinement',
+                        'mechanism_key': 'integrated.comprehensive_v2_profile',
+                        'related_registry_ids': ['comprehensive-v2-modular-integrated-profile'],
+                        'reason': 'This refines evaluation of the registered whole-model profile by screening ablations before committing hardware resources.',
+                    },
+                }
+
+            output = structural.propose(
+                SEED, Path(temporary) / 'saturn-structural-proposals', generate=generate,
+                supplemental_evidence_manifest=context_manifest,
+                research_registry_path=registry_path,
+                integrated_model_path=model_path)
+            record = structural.load_record(output)
+            self.assertEqual(record['parent_model_id'], 'saturn-comprehensive-v2-experimental')
+            self.assertEqual(observed['current_integrated_model']['model_id'],
+                             'saturn-comprehensive-v2-experimental')
+            self.assertIn('complete_model_definition', observed['current_integrated_model'])
+            self.assertEqual(len(observed['current_integrated_model']['profiles']), 10)
+            self.assertIn('contiguous_extra_beat_sensitivity',
+                          observed['current_integrated_model']['profiles'])
+            self.assertIn('contiguous_store_extra_beat_4',
+                          observed['current_integrated_model']['profiles'])
+            self.assertIn('all_implemented_mechanisms_diagnostic',
+                          observed['current_integrated_model']['profiles'])
+            self.assertIn('segmented_nf2_load_residual_1',
+                          observed['current_integrated_model']['profiles'])
+            self.assertIn('fp_div_element_8_boundary',
+                          observed['current_integrated_model']['profiles'])
+            self.assertIn('fp_div_cost_boundary_screen',
+                          observed['current_integrated_model']['evaluation_record'])
+            self.assertIn('segmented_nf2_group_propagation_screen',
+                          observed['current_integrated_model']['evaluation_record'])
+            self.assertIn('round12_segmented_group_propagation_proposal',
+                          observed['current_integrated_model']['evaluation_record'])
+            self.assertIn('fp_div_boundary_qemu_correctness',
+                          observed['current_integrated_model']['evaluation_record'])
+            self.assertIn('integrated_context_snapshot_sha256', observed['evidence_bindings'])
+            self.assertIn('fixed mixed benchmark suite', observed['optimization_objective'])
+            self.assertIn('revise or reject earlier hypotheses', observed['iteration_learning_policy'])
+            self.assertIn('Do not propose a third same-format FP operation-class toggle',
+                          observed['iteration_learning_policy'])
+            self.assertIn('reproduced the N23/N24 vectorization boundary',
+                          observed['iteration_learning_policy'])
+            self.assertEqual(record['hypothesis']['evidence'][0]['locator'],
+                             'examples/rocket_cost_model/hardware_review/characterization/'
+                             'saturn-comprehensive-v2-context-round14-fpdiv-qemu-and-round13-proposal-20261207.json')
+
+    def test_local_feedback_can_refine_a_proposal_under_the_same_integrated_parent(self):
+        base = Path('examples/rocket_cost_model')
+        proposal_path = base / 'hardware_review/characterization/' \
+            'chia-comprehensive-v2-round6-contiguous-beat-proposal-20261207.json'
+        local_evaluation = base / 'hardware_review/characterization/' \
+            'chia-comprehensive-v2-round6-contiguous-beat-local-evaluation-20261207.json'
+        context_manifest = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-comprehensive-v2-context-round14-fpdiv-qemu-and-round13-proposal-20261207-manifest.json')
+        registry = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-research-registry-v43.json')
+        model_path = base / 'candidates/saturn-comprehensive-v2/model.json'
+        evaluation, evaluation_sha = structural.load_prior_local_evaluation(
+            local_evaluation, structural.load_record(proposal_path), proposal_path.resolve())
+        self.assertEqual(evaluation['performance']['status'], 'not-measured')
+        self.assertEqual(len(evaluation_sha), 64)
+        with TemporaryDirectory() as temporary:
+            observed = {}
+
+            def generate(packet, _model):
+                observed.update(packet)
+                return {
+                    'prior_prediction_assessment': 'inconclusive',
+                    'outcome_reasoning': (
+                        'The joint codegen prediction is reproduced, but load-only did not change '
+                        'code and target performance remains unmeasured.'),
+                    'mechanism': 'contiguous-memory',
+                    'claim': 'The new factorial evidence isolates store demand as the active codegen term.',
+                    'evidence_indices': [0, 1],
+                    'falsification_conditions': [
+                        'Matched store-only target and held-out tests fail to reproduce the decision or show a regression.'],
+                    'known_limits': ['No target timing exists for this local factorial result.'],
+                    'intervention': {
+                        'kind': 'measurement-only',
+                        'description': 'Evaluate the store-only contiguous beat candidate against complete V2 on a fresh admitted target workload.',
+                        'scope': ['Keep the same V2 parent and all load costs at baseline.'],
+                        'controls': ['Use stock GCC as primary reference and V2 as the immediate parent.'],
+                    },
+                    'prediction': {
+                        'cost_records': ['VMAT_CONTIGUOUS store records only.'],
+                        'vectorizer_decision': 'The local boundary should match store-only coefficient four.',
+                        'code_generation': 'The V2 N8-N64 probe should select e32,mf2; other cases are unknown.',
+                        'performance_direction': 'unknown',
+                    },
+                    'rationale': 'The factorial result isolates the store term; target performance is the missing discriminator.',
+                    'research_classification': {
+                        'novelty': 'refinement',
+                        'mechanism_key': 'memory.contiguous.extra_physical_beat_cost',
+                        'related_registry_ids': ['contiguous-extra-physical-beat-cost-20261207'],
+                        'reason': 'Refines the prior contiguous proposal using the load/store factorial result.',
+                    },
+                }
+
+            output = structural.propose(
+                proposal_path, Path(temporary) / 'saturn-structural-proposals',
+                generate=generate, supplemental_evidence_manifest=context_manifest,
+                prior_local_evaluation_path=local_evaluation,
+                research_registry_path=registry, integrated_model_path=model_path)
+            record = structural.load_record(output)
+            self.assertIsNone(record['parent_proposal_id'])
+            self.assertEqual(record['parent_model_id'], 'saturn-comprehensive-v2-experimental')
+            self.assertEqual(record['reasoning_history'][0]['action'],
+                             'drafted a measurement-only cost-model proposal')
+            self.assertIn('current evidence hashes:', record['reasoning_history'][0]['feedback'])
+            self.assertIn('prior_evaluation', observed)
+            self.assertEqual(observed['prior_evaluation']['evaluation_scope'],
+                             'compiler-local-decision-and-QEMU-correctness-only')
+            self.assertIn('do not claim the store-driven LMUL change is',
+                          observed['iteration_learning_policy'])
+            self.assertIn('complete_model_definition', observed['current_integrated_model'])
+
     def test_followup_accepts_stride176_selected_trip_and_distinct_roles(self):
         with TemporaryDirectory() as temp:
             prior_path = Path(temp) / 'prior.json'
@@ -750,7 +905,7 @@ class StructuralProposerTests(unittest.TestCase):
                          / 'evidence-manifest-v3.json')
         evidence, artifacts, bindings = structural.load_supplemental_evidence(
             manifest_path.relative_to(structural._REPO_ROOT))
-        self.assertLessEqual(len(evidence), 8)
+        self.assertLessEqual(len(evidence), 12)
         self.assertIn('cost-model', {item['kind'] for item in evidence})
         self.assertIn('hardware-result', {item['kind'] for item in evidence})
         self.assertEqual(len(artifacts), len(evidence))
