@@ -1,5 +1,104 @@
 # Checkpoint: Integrated CHIA V1 and N64 boot-fault comparison (2026-12-07)
 
+## Current execution checkpoint: integrated stock comparison and CHIA round4 review
+
+- Follow the user's final campaign direction: the primary performance question
+  is whether one fixed integrated CHIA model beats unmodified stock GCC across
+  a diverse mixed suite. Scalar-vs-vector speedups are diagnostic only. Keep
+  Rocket-tuned external stock, Saturn parent, numerical-only-28, Integrated
+  CHIA V1, and each candidate as distinct reference roles.
+- New full-TU instruction-byte audit compared stock Rocket GCC, Saturn parent /
+  Integrated V1, and the recovered numerical-only profile on the same portable
+  TSVC source (158 externally visible functions). Stock vs Integrated V1 differs
+  in six bodies: `s1112`, `s112`, `s114`, `s122`, `s332`, and `s482`; Integrated
+  V1 is instruction-byte-identical to the Saturn parent in the prior screen.
+  Stock vs numerical-only differs in three (`s1112`, `s114`, `s122`). This is
+  codegen evidence only: no full-TU correctness or target timing is implied.
+  `s122` remains correctness-sensitive; its separate scaled QEMU oracle passed
+  for stock and numerical-only. Record:
+  [`stock-vs-integrated codegen comparison`](hardware_review/characterization/integrated-v1-stock-vs-codegen-comparison-20261207.json).
+  Objects/disassemblies are private under
+  `/scratch/trazzaque/Corey/integrated-v1-stock-assembly-crosscheck-20261207`.
+- CHIA round4 completed with valid structured output, integrated-model snapshot,
+  supplemental manifest and registry-v21 validation. The proposed DIV element
+  cost 4→0 with entry=8 is the already-built `entry8_ablation` profile and the
+  exact mixed-kernel vector ELF already recorded in the interaction evaluation.
+  Manual review therefore classifies it as a duplicate proposal/target-test
+  request, not a new codegen iteration or performance result. The registry's
+  reverse-parameter/profile duplicate gap is recorded in immutable registry
+  v22 and inventory-v2. Proposal, manifest and review are preserved under
+  [`round4`](hardware_review/characterization/chia-integrated-v1-round4-20261207/).
+- Integrated CHIA V1 remains a frozen, coordinator-composed experimental
+  profile: direct-strided entry=8 plus DIV/REM element=4, other mechanisms
+  inherit the Saturn parent. It is not performance-promoted. The fixed suite-v2
+  includes stock GCC, Saturn parent, numerical-only, V1 and scalar controls;
+  QEMU is correctness-only. Use V1 as the initial integrated comparison
+  configuration, while keeping parent as rollback and historical baseline.
+- Hardware remains gated: prior fresh admission found the base bootbinary hash
+  differed from the accepted lock, and idle receipts expired. No hardware was
+  dispatched in this checkpoint. Refresh exact formal preflight before any
+  task; do not rebind the accepted image or weaken guards. Home had about 19 GiB
+  free and scratch about 83 GiB free at checkpoint; continue placing raw data on
+  scratch and avoid compiler/build duplication.
+- Next work: (1) use the existing distinct vector/scalar mixed-kernel ELFs only
+  if fresh admission passes; (2) prioritize a batched, correctness-ready stock
+  vs Integrated V1 target suite; (3) grow portable TSVC working coverage by
+  reusing the standalone extractor and full-TU screens, not kernel-specific
+  infrastructure; (4) make the next CHIA proposal explicitly consume the
+  stock-vs-integrated record and round5 local result using registry-v23; (5) retain measurement,
+  s122, and boot-fault investigations in parallel, without letting one kernel
+  block the integrated evaluation.
+
+## Integrated CHIA V1 round5: DIV element-cost boundary and stock comparison
+
+- Round5 used the preserved CHIA proposer runtime and a fresh immutable evidence
+  manifest with the frozen Integrated V1 context and registry-v22. Structured
+  output, proposal schema, snapshot binding, manifest hashes and registry
+  classification all passed. Proposal
+  [`saturn-proposal-20261207t071400z-ffdec3ed`](hardware_review/characterization/chia-integrated-v1-round5-20261207/generated-proposal.json)
+  refines round4's missed boundary: DIV element cost 4→2 at entry=8, predicting
+  vectorization for the mixed N64 kernel. It correctly keeps performance
+  direction unknown.
+- The candidate was built with existing GCC binaries, not a compiler rebuild.
+  Its trace matches the proposal: vector-body cost 91→59, entry prologue remains
+  17, scalar iteration cost 9, reported profitability threshold 16, and the
+  N=64 loop selects vector code. V1 cost=4 remains scalar. The DIV2 full ELF
+  (`a513caa6…e879ac`) is byte-identical to the existing parent/entry8 vector
+  ELF; its kernel instruction bytes are also identical to the stock and
+  numerical-only controls. Stock GCC, numerical-only, DIV2, and the prior
+  Integrated V1 scalar binary each pass the independent full-array QEMU oracle.
+  QEMU cycles were discarded. This confirms the local profitability/codegen
+  prediction, not hardware performance. Candidate profile, validation and
+  review are under
+  [`round5`](hardware_review/characterization/chia-integrated-v1-round5-20261207/);
+  registry-v23 records the candidate and ELF alias.
+- The new stock comparison makes the central tradeoff concrete: stock Rocket
+  GCC vectorizes this loop; Integrated V1 with DIV element=4 scalarizes it;
+  the DIV2 candidate restores code identical to stock. Stock and
+  numerical-only have the same kernel instruction stream; their profitability
+  traces differ in scalar iteration cost (9 vs 18). Only target cycles can
+  determine which strategy is faster on this kernel.
+- Fresh manager verifier code and acceptance records were hash-matched, but
+  formal preflight stopped before connecting to either worker because the
+  platform lock's base bootbinary path resolves to `83f55a08…0f4e66` rather
+  than the accepted `dbdf30ca…9673eb8`. This reproduces the exact artifact gate;
+  neither worker's current task state was queried. No worker operation or
+  mutation occurred. See
+  [`round5 preflight receipt`](hardware_review/characterization/worker-readonly-preflight-round5-20261207.json).
+  Do not stage or dispatch until the exact accepted copy is located through the
+  reviewed path and a fresh read-only preflight passes.
+- CHIA round5 did use round4's duplicate feedback, but its cited evidence list
+  omitted the new stock-vs-integrated codegen record even though that record was
+  bound in the manifest. Future prompts should require each relevant artifact
+  to be cited and explain how it changes the proposal, rather than treating
+  manifest inclusion alone as evidence of model learning.
+- Next: keep Integrated V1 frozen as the first unified comparison profile;
+  compare stock, parent, numerical-only-28 and V1 on the same mixed suite.
+  The local DIV2 candidate remains unpromoted until valid target measurements,
+  per-kernel completion checks, repeated runs and broader regressions are
+  resolved. Reuse the existing vector/scalar ELF pair only once admitted; do
+  not rerun duplicate profiles.
+
 ## Resume checkpoint: numerical-only reference recovered (2026-12-07)
 
 - The exact historical 28-parameter numerical-only compiler/profile was found

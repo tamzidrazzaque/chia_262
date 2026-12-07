@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json",
+      "sha256": "459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6",
+      "kind": "prior-proposal",
+      "observation": "Frozen Integrated V1 model, suite-v1 and composition context remain immutable.",
+      "uncertainty": "No valid integrated target performance claim."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-stock-vs-codegen-comparison-20261207.json",
+      "sha256": "039387eafd147bdef4613deba720b2d32a1c96e5844340ede811e93eb695d322",
+      "kind": "compiler-dump",
+      "observation": "Integrated V1 versus stock differs in six TSVC function bodies; V1 is byte-identical to Saturn parent in this TU.",
+      "uncertainty": "Compile-only; no correctness or performance inference."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json",
+      "sha256": "25d4394cf02b06a514b7a9f6eb1b2e467b8fe0a1a30c2156d94122373cbafb95",
+      "kind": "compiler-dump",
+      "observation": "Integrated V1 profile cost changes affected no final TSVC assembly versus Saturn parent.",
+      "uncertainty": "TSVC does not reach DIV-cost consumer here; no target timing."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-mixed-interaction-20261207.json",
+      "sha256": "c2ceebe030dd2183a7ef6793d85904b2a1f0fdb11c9f9adffb7fca31fabeaf5e",
+      "kind": "correctness",
+      "observation": "Mixed N64 entry8/div0 ablation is already built, vector, and full-array QEMU-correct; integrated DIV4 is scalar.",
+      "uncertainty": "One custom loop; target cycles absent."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round4-20261207/generated-proposal.json",
+      "sha256": "2dbaf525101c235d25e2abe322df38888547c00801aaab8edf363cd35a3d4467",
+      "kind": "prior-proposal",
+      "observation": "CHIA round4 proposed DIV element 4-to-0 at entry8; exact profile duplicates existing entry8_ablation.",
+      "uncertainty": "No new codegen result or target feedback."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round4-20261207/manual-review.json",
+      "sha256": "167752db4082050748238730a6e72291e5214a913bdb32b7986e1a7558a936f7",
+      "kind": "correctness",
+      "observation": "Round4 manual review rejects novelty as duplicate and documents registry v21 reverse-parameter matching gap.",
+      "uncertainty": "The existing target comparison remains blocked pending fresh formal admission."
+    }
+  ]
+}

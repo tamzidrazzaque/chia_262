@@ -2,8 +2,65 @@
 
 Status: active research roadmap. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns. The current
-hash-bound research registry is version 21; prior snapshots remain immutable
+hash-bound research registry is version 22; prior snapshots remain immutable
 because historical CHIA proposals cite their digests.
+
+### Final evaluation direction: one integrated model against stock GCC
+
+- The primary result is stock GCC with Rocket tuning versus one frozen,
+  integrated CHIA model with Saturn tuning across a fixed mixed benchmark
+  suite. Scalar controls explain vectorization profitability; scalar speedup is
+  not the headline result. Keep Saturn parent, conventional numerical-only-28,
+  Integrated CHIA V1, candidates, and ablations as distinct attribution roles.
+- Use three complementary levels: architectural characterization, ordinary-C
+  compiler-decision kernels (including DIV/REM and memory mechanisms), and
+  original portable-C TSVC. Add realistic SPEC validation only when a model
+  yields meaningful, correct codegen differences and platform resources allow.
+  Do not compare byte-identical executables or imply performance from assembly
+  counts.
+- Integrated CHIA V1 is the initial frozen experimental configuration
+  (direct-strided entry=8, DIV/REM element=4; all other cost components retain
+  Saturn-parent behavior). It is coordinator-composed from prior CHIA proposals,
+  not hardware-validated as a complete model and not promoted. Its ablations
+  remain available. Do not enable unsupported FP, reduction, width, segmented,
+  loop-control, or spill hypotheses just for model completeness.
+- Suite v2 fixes comparison roles, calibration/validation/reserved-generalization
+  groups, correctness and timing gates, and aggregate reporting. It records
+  screened rather than blindly held-out TSVC kernels because the full TU has
+  prior compile exposure. Per-category and combined geometric means must use
+  only matched, correctness-passing, measurement-valid workloads, with coverage,
+  failures, regressions and exclusions reported alongside them.
+- A new static full-TU object audit finds six changed function bodies between
+  stock Rocket GCC and Integrated V1 (which is instruction-byte-identical to
+  the Saturn parent on this TU); the numerical-only profile differs from stock
+  in three. This is compiler-local evidence, not correctness or timing. See
+  `hardware_review/characterization/integrated-v1-stock-vs-codegen-comparison-20261207.json`.
+- CHIA round4's proposed DIV element 4→0 / entry=8 setting exactly matches the
+  already evaluated `entry8_ablation` and its mixed-kernel ELF. It is recorded
+  as a duplicate candidate, not a new optimization iteration. Registry v22
+  adds the missed reverse-parameter alias so subsequent proposals can reason
+  from this rejection and avoid repeating the same local codegen result.
+- CHIA round5 then proposed the distinct DIV element 4→2 boundary at entry=8.
+  The existing GCC build produced the predicted vector body cost 59 (from 91),
+  retained prologue cost 17 and scalar iteration cost 9, selected the N=64
+  vector loop at a reported threshold of 16, and passed the independent full-
+  array QEMU oracle. The resulting kernel instruction stream is identical to
+  stock GCC and the existing parent/entry8 vector ELF; Integrated V1 cost=4 is
+  scalar. Thus this is a successful local proposal-to-codegen/correctness
+  feedback step, but it adds no unique target executable and establishes no
+  performance result. Keep cost=2 experimental. Registry-v23 and inventory-v3
+  record the evidence and alias.
+- Fresh formal preflight now stops before either worker probe because the
+  current platform descriptor resolves the base bootbinary to SHA
+  `83f55a08…0f4e66` rather than accepted `dbdf30ca…9673eb8`. No worker state
+  was queried or changed. Do not build or dispatch until the exact accepted
+  copy is restored through the reviewed path and a fresh preflight passes.
+- Promotion remains conservative: build and independent correctness, valid and
+  repeated target measurements, improvement over stock on relevant workloads,
+  acceptable behavior across the frozen suite, held-out generalization, clear
+  attribution and no unexplained major regressions. Keep the prior integrated
+  version available for rollback. Existing target cycles remain exploratory
+  until their per-kernel scaling and completion checks pass.
 
 ### Integrated model stage: frozen Integrated CHIA V1 (2026-12-07)
 

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json",
+      "sha256": "459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6",
+      "kind": "prior-proposal",
+      "observation": "Frozen Integrated CHIA V1 context: coordinator-composed entry8 plus DIV element4, experimental and unpromoted. Context binds V1 suite-v1; supplemental suite-v2 evidence below updates the recovered numerical-only reference.",
+      "uncertainty": "No target performance claim for V1; registry and context remain versioned snapshots."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-suite-v2-update-20261207.json",
+      "sha256": "b7cc6a76f1121fc1cb697513e2031a25a8086118852d4ae6b186304b5557ee90",
+      "kind": "benchmark-contract",
+      "observation": "The versioned suite-v2 adds the recovered numerical-only reference and marks full-TU TSVC exposure as validation, not held-out.",
+      "uncertainty": "This manifest update does not itself add target correctness, timing, or blind generalization evidence."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-numerical-only-codegen-comparison-20261207.json",
+      "sha256": "3352dd6486ad0299909599ebab0576af97c2da479618fbce103cc27ab268220f",
+      "kind": "compiler-dump",
+      "observation": "Same-source same-flags stock versus historical 28-parameter profile changes s1112, s114 and s122; s122 has 8 versus 21 RVV mnemonics.",
+      "uncertainty": "Compiler-local disassembly only; no target timing or correctness from this full-TU comparison."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s122-numerical-only-qemu-correctness-20261207.json",
+      "sha256": "a327665361016ddb8cdfbc88de17b4dca2aeab92b41bd3afd7f6bd0a037ab53c",
+      "kind": "correctness",
+      "observation": "Runtime-bound s122 with n1=n3=1 passes full-array QEMU oracle under stock and numerical-only roles and reproduces the full-TU codegen split.",
+      "uncertainty": "Scaled 10 iterations and modified main; QEMU cycles are not timing; does not diagnose Saturn target mismatch."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json",
+      "sha256": "25d4394cf02b06a514b7a9f6eb1b2e467b8fe0a1a30c2156d94122373cbafb95",
+      "kind": "compiler-dump",
+      "observation": "Five Integrated V1/ablation profiles emit identical assembly to Saturn parent over the full portable TSVC TU; entry8 changes cost records only.",
+      "uncertainty": "No stock comparison or timing; complete source TU has prior exposure and is not held out."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-mixed-interaction-20261207.json",
+      "sha256": "c2ceebe030dd2183a7ef6793d85904b2a1f0fdb11c9f9adffb7fca31fabeaf5e",
+      "kind": "correctness",
+      "observation": "In mixed N64 strided-load plus unsigned DIV/REM C, entry8 ablation stays vector and Integrated V1 becomes scalar; QEMU full-array oracle passes.",
+      "uncertainty": "One custom kernel, no target timing or generalization."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-initial-evaluation-20261207.json",
+      "sha256": "81d548eed5d692c7eacc34828b3ac746178a285fc26f1c12d33b6538c7f3bc02",
+      "kind": "correctness",
+      "observation": "Initial V1 profile factorial and independent local correctness evidence for component ablations.",
+      "uncertainty": "The recent target attempts panicked before workload entry; no cycles."
+    }
+  ]
+}

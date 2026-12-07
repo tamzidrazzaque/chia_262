@@ -1,0 +1,134 @@
+{
+  "schema": "saturn-integrated-stock-codegen-comparison-v1",
+  "comparison_id": "portable-tsvc-fulltu-stock-vs-integrated-v1-20261207",
+  "status": "matched-compiler-local-codegen-only-no-correctness-or-target-timing",
+  "source": {
+    "path": "pinned original portable TSVC full translation unit",
+    "sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
+    "functions_compared": 158
+  },
+  "target": {
+    "isa": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "scalable_vector_semantics": true
+  },
+  "common_flags": [
+    "-std=c99",
+    "-O3",
+    "-fstrict-aliasing",
+    "-fivopts",
+    "-ffast-math",
+    "-march=rv64gcv_zvbb",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable"
+  ],
+  "roles": {
+    "stock_gcc_rocket": {
+      "driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+      "cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+      "tune": "rocket",
+      "assembly_sha256": "e44449a20b1ee32a21b7c7e58531fa37f36780c3774f947190ff166bd3e160e6",
+      "object_sha256": "ec7a5f60699564ee0a52882387337940c38894274091f83bf86f21b09baeec04"
+    },
+    "integrated_chia_v1": {
+      "driver_sha256": "f2a0ad93872f29db08bf17472f2d9009880641fea9f5d4195ddb917679267537",
+      "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+      "tune": "saturn-refv256d128",
+      "profile_id": "saturn-integrated-chia-v1",
+      "parameters": {
+        "direct_strided_entry": 8,
+        "int_div_element": 4
+      },
+      "assembly_sha256": "5bc3abe9659966b47f2299d055623ef0270064f49f34f2f6d36e0379ee895af3",
+      "assembled_object_sha256": "bb5e09ec3c79fc84ed46a5bd56d704c5c2e79be40f16aef72a1fcc33f4cba900"
+    },
+    "numerical_only_28_parameter": {
+      "driver_sha256": "f2a0ad93872f29db08bf17472f2d9009880641fea9f5d4195ddb917679267537",
+      "cc1_sha256": "0aff84990be8813141510d2a9f842c22ccdd8242e90973aa48a5f3b7e1d56987",
+      "tune": "rocket",
+      "profile_sha256": "b7074ce545ed9d080715e918e1f1d4156d94ddb99a8563d53dd203baa215fb0a",
+      "assembly_sha256": "542346ef60891de1b44bf9442e1dc32d5a7c56a3620efb04d1560250c252ee63",
+      "object_sha256": "129a4ec0eaf3cb8da8c612c9f7cda0cbcb1bdd17b0d26f583dad6e907c4e9edd"
+    }
+  },
+  "results": {
+    "stock_vs_integrated_v1": {
+      "changed_function_bodies": 6,
+      "total_functions": 158,
+      "changed_functions": {
+        "s1112": {
+          "stock_bytes": 692,
+          "integrated_bytes": 609,
+          "stock_rvv_mnemonics": 29,
+          "integrated_rvv_mnemonics": 24
+        },
+        "s112": {
+          "stock_bytes": 627,
+          "integrated_bytes": 601,
+          "stock_rvv_mnemonics": 27,
+          "integrated_rvv_mnemonics": 20
+        },
+        "s114": {
+          "stock_bytes": 414,
+          "integrated_bytes": 404,
+          "stock_rvv_mnemonics": 5,
+          "integrated_rvv_mnemonics": 5
+        },
+        "s122": {
+          "stock_bytes": 538,
+          "integrated_bytes": 660,
+          "stock_rvv_mnemonics": 8,
+          "integrated_rvv_mnemonics": 16
+        },
+        "s332": {
+          "stock_bytes": 411,
+          "integrated_bytes": 409,
+          "stock_rvv_mnemonics": 16,
+          "integrated_rvv_mnemonics": 16
+        },
+        "s482": {
+          "stock_bytes": 522,
+          "integrated_bytes": 522,
+          "stock_rvv_mnemonics": 26,
+          "integrated_rvv_mnemonics": 26
+        }
+      }
+    },
+    "stock_vs_numerical_only": {
+      "changed_function_bodies": 3,
+      "total_functions": 158,
+      "changed_functions": [
+        "s1112",
+        "s114",
+        "s122"
+      ]
+    },
+    "integrated_v1_vs_numerical_only": {
+      "changed_function_bodies": 5,
+      "total_functions": 158,
+      "changed_functions": [
+        "s1112",
+        "s112",
+        "s122",
+        "s332",
+        "s482"
+      ]
+    },
+    "integrated_v1_vs_saturn_parent": "instruction-byte-identical across 158 externally visible function bodies in the prior full-TU screen",
+    "performance": "not measured; no speedup claim",
+    "correctness": "not measured for this full-TU comparison; separate s122 full-array QEMU record does not cover every function"
+  },
+  "method": {
+    "raw_artifacts_private": true,
+    "raw_dir": "/scratch/trazzaque/Corey/integrated-v1-stock-assembly-crosscheck-20261207",
+    "method": "Compared instruction-byte sequences for all externally visible functions. Integrated V1 GCC assembly was assembled without recompiling source; stock and numerical-only objects were reused from exact prior compiler-screen outputs."
+  },
+  "limitations": [
+    "Compiler-local code-generation result only; code size and RVV mnemonic counts are not runtime performance.",
+    "Stock role uses Rocket tuning; model roles use Saturn tuning.",
+    "Stock executable identity is pinned but complete source-tree cleanliness remains unverified.",
+    "Full TSVC TU has prior screening exposure and is not held out."
+  ]
+}

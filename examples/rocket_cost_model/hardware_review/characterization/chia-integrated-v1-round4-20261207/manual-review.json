@@ -1,0 +1,42 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261207t065848z-29a52782",
+  "proposal_sha256": "2dbaf525101c235d25e2abe322df38888547c00801aaab8edf363cd35a3d4467",
+  "review_status": "not-accepted-as-new-candidate-equivalent-to-existing-ablation",
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "parent_model_sha256": "00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed",
+  "generation_workflow": {
+    "structured_record_validation": "passed",
+    "supplemental_manifest_hashes": "passed",
+    "integrated_context_snapshot_binding": "passed",
+    "research_registry_v21_validation": "passed",
+    "novelty_limitation": "registry did not identify reverse-parameter/profile equivalence"
+  },
+  "claim": "Set DIV/REM element cost 4 to 0 while retaining direct-strided entry 8 to restore vectorization in the mixed N64 loop.",
+  "findings": [
+    "The exact configuration is the existing Integrated V1 entry8_ablation profile (entry=8, DIV element=0).",
+    "The mixed-kernel evaluation already built this ablation, passed its independent full-array QEMU oracle, and emitted the same vector ELF as parent/entry8: a513caa6316b62f35f4a51a78a049c4a2e15f385d2a8957537b41bfb3ee879ac.",
+    "The existing trace already records vector body cost 27 and prologue cost 17 for entry8, compared with DIV element=4 cost 91 and scalar code. The predicted code-generation result is already known; no duplicate build is warranted.",
+    "A target performance comparison of the already-built unique vector and scalar ELFs could still be useful after fresh admission. No valid target cycles exist, so no coefficient promotion or speed claim is warranted.",
+    "The research registry catches forward exact parameter signatures but missed the semantically equivalent reverse 4-to-0 setting and its existing profile alias. Registry v22 adds this case for future CHIA prompts."
+  ],
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-mixed-interaction-20261207.json",
+      "sha256": "c2ceebe030dd2183a7ef6793d85904b2a1f0fdb11c9f9adffb7fca31fabeaf5e"
+    },
+    {
+      "path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/model.json",
+      "sha256": "00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed"
+    },
+    {
+      "path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/benchmark-suite-v2.json",
+      "sha256": "14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-stock-vs-codegen-comparison-20261207.json",
+      "sha256": "039387eafd147bdef4613deba720b2d32a1c96e5844340ede811e93eb695d322"
+    }
+  ],
+  "next_action": "Use the already-built distinct ELFs for target evaluation only after fresh exact admission; meanwhile expand the fixed stock-vs-integrated suite with distinct compiler decisions. Do not recompile this known ablation."
+}

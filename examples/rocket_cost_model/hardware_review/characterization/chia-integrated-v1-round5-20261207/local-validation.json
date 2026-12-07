@@ -1,0 +1,98 @@
+{
+  "schema": "saturn-integrated-model-candidate-local-validation-v1",
+  "evaluation_id": "integrated-chia-v1-div2-mixed-n64-local-20261207",
+  "proposal_id": "saturn-proposal-20261207t071400z-ffdec3ed",
+  "proposal_sha256": "020d068990ec4d9056165a19d3e3c1da1517b4ebabd4034232e91a11ca8dcf58",
+  "profile_path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1-div2/profile.json",
+  "profile_sha256": "cec0c6f70aa396a8fe6418464741ba0cec43218dbdc04fb83ed743738d6cc060",
+  "status": "build-codegen-qemu-correctness-passed-target-timing-pending",
+  "source": {
+    "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/mixed_divrem_strided_load_v1/kernel.c",
+    "sha256": "a2ecc812c472594b46b3d196e3a15d46b6eeb90c0be1a13a798ecd6fde19dace",
+    "reference_path": "examples/rocket_cost_model/microbench/compiler_kernels_c/mixed_divrem_strided_load_v1/reference.c",
+    "reference_sha256": "dde2908caa88e07b950beb1848ad2d6f07c7683cfe51bf6ba510f92e8d7a15b9",
+    "semantics": "N64 u32; two stride-176 input loads, contiguous divisors; unsigned quotient/remainder; three output streams; complete independent scalar oracle outside kernel."
+  },
+  "common_flags": [
+    "-O3",
+    "-static",
+    "-fno-lto",
+    "-mabi=lp64d",
+    "-march=rv64gcv_zvbb",
+    "-mrvv-vector-bits=scalable",
+    "-fdump-tree-vect-details",
+    "-fopt-info-vec-all"
+  ],
+  "role_flags": {
+    "stock_gcc_rocket": "-mtune=rocket",
+    "numerical_only_28_parameter": "-mtune=rocket",
+    "integrated_v1_div2": "-mtune=saturn-refv256d128 plus parameter profile"
+  },
+  "toolchain": {
+    "stock_driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "numerical_only_driver_sha256": "f2a0ad93872f29db08bf17472f2d9009880641fea9f5d4195ddb917679267537",
+    "numerical_only_cc1_sha256": "0aff84990be8813141510d2a9f842c22ccdd8242e90973aa48a5f3b7e1d56987",
+    "saturn_parent_driver_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "saturn_parent_cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "objdump_sha256": "5e73c29f00343ca94f5f68e7e5617946545a2dc8d4bf1d62647babb315a0f73b"
+  },
+  "roles": {
+    "stock_gcc_rocket": {
+      "elf_sha256": "29f92613be4bbef45c36e02d10f5af6202d7705bb32471efb3ca3fbc5c70b11d",
+      "kernel_disassembly_sha256": "72ce8a954bfff74e0fc72892139c8916f1414b45f81ba8dc9f396e4c4b74c4be",
+      "cost_trace": {
+        "vector_inside": 19,
+        "vector_prologue": 1,
+        "scalar_iteration": 9,
+        "minimum_profitability_threshold": 3
+      },
+      "codegen": "VLA RVV e32,m1 loop, vlse32.v x2, vdivu.vv, vremu.vv, vsseg3e32.v",
+      "qemu_full_array": "PASS"
+    },
+    "numerical_only_28_parameter": {
+      "elf_sha256": "524a9705245e2d16a863a9ec86cb9d4fecdd5810cc111e2ec75184d8d1fc871b",
+      "kernel_disassembly_sha256": "72ce8a954bfff74e0fc72892139c8916f1414b45f81ba8dc9f396e4c4b74c4be",
+      "cost_trace": {
+        "vector_inside": 19,
+        "vector_prologue": 1,
+        "scalar_iteration": 18,
+        "minimum_profitability_threshold": 2
+      },
+      "codegen": "same kernel instruction bytes as stock and DIV2; vectorized",
+      "qemu_full_array": "PASS"
+    },
+    "integrated_v1_div2": {
+      "elf_sha256": "a513caa6316b62f35f4a51a78a049c4a2e15f385d2a8957537b41bfb3ee879ac",
+      "kernel_disassembly_sha256": "72ce8a954bfff74e0fc72892139c8916f1414b45f81ba8dc9f396e4c4b74c4be",
+      "cost_trace": {
+        "vector_mode": "RVVM1SI",
+        "vectorization_factor": 4,
+        "vector_inside": 59,
+        "vector_prologue": 17,
+        "scalar_iteration": 9,
+        "minimum_profitability_threshold": 16,
+        "trip_count": 64
+      },
+      "codegen": "VLA vector loop; ELF is byte-identical to existing parent/entry8 vector role, not a new target binary",
+      "qemu_full_array": "PASS"
+    },
+    "integrated_v1_div4_scalar": {
+      "elf_sha256": "704081b99d47593a4a095b771510daf840a2df6e9ad832455c0990ac6a3b4245",
+      "known_kernel_codegen": "scalar; no RVV in kernel; byte-identical to existing div3/div4 scalar ELFs",
+      "qemu_full_array": "PASS; prior independent run"
+    }
+  },
+  "result": {
+    "chia_prediction": "Cost 4->2 lowers the vector body estimate 91->59 and predicts vectorization with entry cost 8 retained.",
+    "observed": "Cost 59, prologue 17, scalar iteration 9, reported threshold 16; N64 loop vectorizes and QEMU full-array oracle passes.",
+    "supported": "Local cost/codegen/correctness prediction supported.",
+    "not_established": "Target performance, target correctness, workload-level improvement, generalization, and whether scalar is actually faster."
+  },
+  "uniqueness": "The DIV2 candidate ELF equals parent/entry8 (a513\u2026879ac) and is also instruction-identical to stock/numerical-only on the kernel. Do not dispatch duplicate ELF variants; compare this existing unique vector ELF against the integrated-V1 scalar ELF once admission is current.",
+  "qemu_cycles_used": false,
+  "raw_artifacts": {
+    "private": true,
+    "location": "/scratch/trazzaque/Corey/integrated-chia-v1-round5-div2-local-20261207"
+  }
+}

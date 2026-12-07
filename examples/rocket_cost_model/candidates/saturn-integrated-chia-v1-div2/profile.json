@@ -1,0 +1,23 @@
+{
+  "schema": "saturn-gcc-integrated-cost-profile-v2",
+  "profile_id": "saturn-integrated-chia-v1-div2",
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "proposal_id": "saturn-proposal-20261207t071400z-ffdec3ed",
+  "target_tune": "saturn-refv256d128",
+  "isa": "rv64gcv_zvbb; scalable RVV semantics",
+  "coefficients": {
+    "indexed_setup_per_vector_op": 1,
+    "direct_strided_request": 1,
+    "direct_strided_issue": 0,
+    "direct_strided_entry": 8,
+    "int_div_issue": 1,
+    "int_div_element": 2
+  },
+  "status": "experimental-candidate-local-codegen-and-qemu-correctness-passed-target-pending",
+  "compiler": {
+    "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "xgcc_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+    "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88"
+  },
+  "evidence_scope": "One mixed N64 loop local trace predicts vector code and exactly emits the existing parent/entry8 vector ELF; full-array QEMU oracle passes. No target performance or coefficient promotion."
+}

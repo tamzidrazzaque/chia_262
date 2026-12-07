@@ -1,0 +1,10 @@
+{
+  "schema": "saturn-integrated-suite-update-evidence-v1",
+  "evidence_id": "integrated-chia-v1-suite-v2-update-20261207",
+  "benchmark_suite_path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/benchmark-suite-v2.json",
+  "benchmark_suite_sha256": "14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6",
+  "numerical_only_role": "historical exact profile and compiler recovered; same-source/same-flags portable-TSVC full-TU compiler-local comparison completed; three function bodies differ from stock (including s122); correctness and target performance are not yet established.",
+  "new_compile_only_record": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-numerical-only-codegen-comparison-20261207.json",
+  "historical_integrated_v1_snapshot_modified": false,
+  "hardware_performance_claim": false
+}

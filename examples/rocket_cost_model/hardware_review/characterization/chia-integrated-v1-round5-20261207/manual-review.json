@@ -1,0 +1,16 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261207t071400z-ffdec3ed",
+  "proposal_sha256": "020d068990ec4d9056165a19d3e3c1da1517b4ebabd4034232e91a11ca8dcf58",
+  "review_status": "local-prediction-confirmed-target-comparison-pending",
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "parent_model_sha256": "00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed",
+  "review_findings": [
+    "CHIA round5 uses round4 feedback correctly: it avoids repeating the known 4-to-0 configuration and selects coefficient 2 as a bounded boundary between cost 3 (scalar) and cost 0 (vector) in the mixed N64 case.",
+    "The local vector trace matches the predicted 91-to-59 body-cost decrease; prologue remains 17, scalar iteration is 9, and the profitability threshold is 16 for N=64.",
+    "The DIV2 profile builds and passes the independent full-array QEMU oracle. The resulting ELF is identical to the pre-existing parent/entry8 vector ELF, so no new executable is created.",
+    "Stock GCC and the numerical-only profile both vectorize this loop and have instruction-identical kernel code to the DIV2 ELF. Integrated V1 DIV4 is scalar. This provides the desired direct stock-vs-integrated codegen contrast, but no target measurement.",
+    "This supports a local compiler hypothesis only. It does not establish performance direction or justify promoting cost=2. The model must be evaluated across the fixed suite and hardware when admitted."
+  ],
+  "next_action": "Use only the existing distinct stock/vector and Integrated V1 scalar ELFs in the target comparison after a fresh accepted-platform preflight. If no fresh admission, continue stock-vs-integrated compiler screening and TSVC coverage without staging."
+}

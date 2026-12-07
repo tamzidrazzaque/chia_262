@@ -1,0 +1,31 @@
+{
+  "schema": "saturn-worker-readonly-preflight-failure-v1",
+  "checked_at_utc": "2026-12-07T07:24Z",
+  "scope": "Fresh read-only manager verifier attempt for workers 1 and 2. Verifier source and acceptance files were hash-matched to the current checkout. No worker connection, reservation, stage, image operation, task dispatch, or mutation occurred.",
+  "manager_access": "SSH to the known manager succeeded with the user-provided identity; credential material was not read or printed.",
+  "verifier_package": {
+    "path": "manager temporary preflight package",
+    "platform_py_sha256": "1ae3584626b4e7e1923b43c5d3f9710a1bb247e13fe6afded7d391b5d3c667b1",
+    "source_status_py_sha256": "0cb03ef7d750a94212ea9a3d14978f6e149184fac5f00894a0a5e2546247856a",
+    "bundle_py_sha256": "c3da9abdf5948f3d791da86d9676e4ccea827131c877a8646469358b9c9328f2",
+    "accepted_record_hashes_match": true
+  },
+  "results": {
+    "worker1": {
+      "preflight_status": "blocked-before-worker-probe",
+      "failed_gate": "platform artifact hash validation",
+      "mismatch_artifact": "accepted base bootbinary",
+      "expected_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+      "observed_sha256": "83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66"
+    },
+    "worker2": {
+      "preflight_status": "blocked-before-worker-probe",
+      "failed_gate": "platform artifact hash validation",
+      "mismatch_artifact": "accepted base bootbinary",
+      "expected_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+      "observed_sha256": "83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66"
+    }
+  },
+  "conclusion": "Neither worker availability nor current task state was established. Do not stage or dispatch. The previously reviewed exact-hash alternate path is not currently identified in the preserved preflight package; do not rewrite paths or locks until that precise accepted copy is re-verified.",
+  "postflight": "No worker state changed."
+}
