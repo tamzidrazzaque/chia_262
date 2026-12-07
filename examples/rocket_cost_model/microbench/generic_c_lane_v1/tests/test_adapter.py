@@ -1402,6 +1402,19 @@ class GenericCLaneTests(unittest.TestCase):
                                    "?? deploy/workloads/" + neighbor + "/README\n",
                                    "sims/firesim")
 
+    def test_divrem_round35_failed_sample_descriptor_is_retained_only_for_source_status(self):
+        from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
+
+        failed = "saturn-generic-c-d974489a0185ba24de0be1a6"
+        validate_source_status("?? deploy/workloads/" + failed + ".json\n"
+                               "?? deploy/workloads/" + failed + "/README\n",
+                               "sims/firesim")
+        neighbor = "saturn-generic-c-d974489a0185ba24de0be1a7"
+        with self.assertRaises(ValueError):
+            validate_source_status("?? deploy/workloads/" + neighbor + ".json\n"
+                                   "?? deploy/workloads/" + neighbor + "/README\n",
+                                   "sims/firesim")
+
     def test_original_s2102_scale_progress_requires_all_scales_in_order(self):
         manifest = adapter.fixed_manifest("tsvc-original-s2102-scale-v1")
         identity = {"workload_id": manifest["workload_id"], "sample": 3,

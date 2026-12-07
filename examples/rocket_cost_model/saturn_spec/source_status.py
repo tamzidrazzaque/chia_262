@@ -240,6 +240,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # panicked in S10mdev before workload launch. Retain this exact descriptor
     # for source-status checks only; it is consumed and cannot be retried.
     "saturn-generic-c-332087bc2647b9585a30125f",
+    # DIV/REM N=64 round35 worker1 sample001 panicked before workload entry.
+    # Retain only its exact descriptor/README for source-status checks; this
+    # consumed stage is never permission to retry or reuse the workload.
+    "saturn-generic-c-d974489a0185ba24de0be1a6",
     # Completed DIV/REM element4 N=12 worker2 sample002. The two-boot report
     # and private receipt bind its exact descriptor/rootfs; retain only these
     # source files for strict preflight, never as stage reuse or retry access.
