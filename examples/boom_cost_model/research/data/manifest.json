@@ -11,8 +11,11 @@
     "cross-file-moves.json": "5f4843f6cfb74c5692b9695f976e64e3bdc4b35f971f4d96e66a807fecc33993",
     "floating-opcodes.json": "b649a62caeb850906c28ee2db7f8b6f3bab4ed511d1b1da7cdd9988a838a896c",
     "provenance.json": "38749b628657d5bdbd7d688c7608eecbd6552e0120821b5dc2a2a084c6eb40a3",
-    "progress-20261103.json": "89de889e033eb7a67eacaca73865da668855b9699de6bbce6cc3bb7b16d155d9",
-    "cache-pressure.json": "467d740c72a5042b72c844056a350c8dacdf3b750f39b536266d3f26956ebc51"
+    "progress-20261103.json": "e49ae77f659ef430a43c18d72dfc64fc6ea7714c7dbc7d1b3a08b4464e3a62fd",
+    "cache-pressure.json": "467d740c72a5042b72c844056a350c8dacdf3b750f39b536266d3f26956ebc51",
+    "dual-boom-20261117.json": "7140186bda1cc261a511a9d7b01d0bc794d86db4a1d4ed8539828b72c7fdc68d",
+    "spec-expansion-20261128.json": "a6e15cbae4c4176168cb210a77d1f280506430b59fb72c49f7238182d286ccf4",
+    "benchmark-maxima-20261206.json": "df40d70af35f2f59ca94e502e6192ce8b68f9f1ad9298b3b4c0d0cc58a9f3e5c"
   },
   "excluded": [
     "SPEC source/ISO/installation",

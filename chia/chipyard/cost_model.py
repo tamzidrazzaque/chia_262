@@ -17,7 +17,7 @@ import shlex
 import shutil
 import subprocess
 
-from chia.chipyard import boom_model
+from chia.chipyard import boom_model, boom_architecture
 
 GCC_REVISION = "c891d8dc23e1a46ad9f3e757d09e57b500d40044"
 BASELINE_GCC_SHA256 = "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4"
@@ -142,11 +142,16 @@ def verify_policy_defaults(prefix: str, baseline_prefix: str, policy: dict) -> d
             ('param_max_unswitch_insns', '--param=max-unswitch-insns', '50'),
             ('param_ipa_cp_unit_growth', '--param=ipa-cp-unit-growth', '10'),
             ('param_ipa_cp_eval_threshold', '--param=ipa-cp-eval-threshold', '500'),
+            ('param_max_rtl_if_conversion_insns', '--param=max-rtl-if-conversion-insns', '13'),
+            ('str_align_loops', '-falign-loops=', '8:8'),
+            ('str_align_functions', '-falign-functions=', '8:8'),
             ('flag_ira_region', '-fira-region', 'one')]:
         if name in extras:
             extra_options[name] = (option, override)
     if extras:
         keys += [option for option, _ in extra_options.values()]
+    alignment_flags = [extra_options[n][0].rstrip('=') for n in extras if n.startswith('str_align_')]
+    keys += alignment_flags
 
     def query(directory, extra=()):
         found = {}
@@ -156,11 +161,11 @@ def verify_policy_defaults(prefix: str, baseline_prefix: str, policy: dict) -> d
                 "-x", "c", "-c", "/dev/null", "-o", "/dev/null"], text=True)
             for line in output.splitlines():
                 fields = line.split()
-                if len(fields) < 2:
+                if not fields:
                     continue
                 for key in keys:
-                    if fields[0] == key or fields[0].startswith(key + "="):
-                        found[key] = fields[-1]
+                    if fields[0] == key or (key not in alignment_flags and fields[0].startswith(key + "=")):
+                        found[key] = fields[-1] if len(fields) > 1 else ''
         if found.keys() != set(keys):
             raise RuntimeError("compiler policy options are missing from query")
         return found
@@ -186,17 +191,90 @@ def verify_policy_defaults(prefix: str, baseline_prefix: str, policy: dict) -> d
     if extras:
         for name,(option,value) in extra_options.items():
             overrides.append((option if value == '[enabled]' else option.replace('-f', '-fno-', 1))
-                             if name.startswith('flag_') and name != 'flag_ira_region' else option+'='+value)
+                             if name.startswith('flag_') and name != 'flag_ira_region' else option.rstrip('=')+'='+value)
             explicit_expected[option] = value
+    for option in alignment_flags:
+        overrides.append(option.replace('-f', '-fno-', 1))
+        explicit_expected[option] = '[disabled]'
     explicit = query(prefix, overrides)
     if actual != expected or rocket != baseline or explicit != explicit_expected:
         raise RuntimeError("effective BOOM policy, Rocket defaults, or explicit option precedence differs")
-    return {"boom": actual, "rocket": rocket, "explicit": explicit, "verified": True}
+    report = {"boom": actual, "rocket": rocket, "explicit": explicit, "verified": True}
+    if policy['growth_budget'].removeprefix('unroll_') in boom_model.BRANCH_LAYOUT_DEFAULTS:
+        report['branch_layout_effects'] = verify_branch_layout_effects(prefix, policy, baseline_prefix)
+    return report
+
+
+def verify_branch_layout_effects(prefix: str, policy: dict, baseline_prefix: str) -> dict:
+    """Exercise the real new hook or assembly alignment before SPEC is allowed."""
+    directory = Path(prefix) / 'branch-layout-verification'
+    directory.mkdir(exist_ok=True)
+    probe = directory / 'probe.c'
+    probe.write_text('''
+__attribute__((noinline)) long choose(long x, long a, long b) {
+  if (x > 3) return a + 1; else return b - 1;
+}
+__attribute__((noinline)) long predictable(long x, long a, long b) {
+  if (__builtin_expect_with_probability(x != 0, 1, 0.999)) return a + 1;
+  else return b - 1;
+}
+__attribute__((noinline,hot)) void loop(int *a) {
+  for (int i=0; i<4096; ++i) a[i] += i;
+}
+''')
+    driver = str(Path(prefix) / 'bin' / (TARGET + 'gcc'))
+    budget = boom_model.NOCE_BUDGETS.get(policy['growth_budget'])
+    extras = boom_model.EXTRA_POLICY_DEFAULTS[policy['growth_budget']]
+    result = {'verified': True}
+    if budget is not None:
+        result['hook_cases'] = {}
+        for label, flags, unpred, pred in [
+                ('boom', [], budget, 24),
+                ('rocket', ['-mtune=rocket'], BASE_COSTS['branch_cost'] * 12, 24),
+                ('boom-explicit', ['--param=max-rtl-if-conversion-unpredictable-cost=137',
+                                   '--param=max-rtl-if-conversion-predictable-cost=19'], 137, 19),
+                ('rocket-explicit', ['-mtune=rocket', '--param=max-rtl-if-conversion-unpredictable-cost=137',
+                                     '--param=max-rtl-if-conversion-predictable-cost=19'], 137, 19)]:
+            dump = directory / (label + '.ce1')
+            subprocess.run([driver, *FLAGS, *flags, '-S', str(probe), '-o', str(directory/(label+'.s')),
+                '-fdump-rtl-ce1-details='+str(dump)], check=True, capture_output=True, text=True)
+            observations = re.findall(r'CHIA_NOCE tune=(boom|other) predictable=([01]) explicit=([01]) cost=(\d+)',dump.read_text())
+            wanted = {('0', unpred), ('1', pred)}
+            observed = {(p,int(c)) for _,p,_,c in observations}
+            if not wanted <= observed:
+                raise RuntimeError('actual if-conversion hook/default/explicit behavior differs: '+label+str(observed))
+            result['hook_cases'][label] = observations
+    for name in extras:
+        if not name.startswith('str_align_'):
+            continue
+        assembly = directory / 'alignment.s'
+        subprocess.run([driver,*FLAGS,'-S',str(probe),'-o',str(assembly)],check=True,capture_output=True,text=True)
+        power = 4 if extras[name] == '16' else 5
+        if not re.search(r'^\s*\.align\s+'+str(power)+r'\s*$', assembly.read_text(), re.M):
+            raise RuntimeError('requested alignment was not emitted by actual compiler')
+        result['emitted_alignment'] = extras[name]
+        result['maximum_padding_bytes'] = (1 << power) - 1
+        option = '-f' + name.removeprefix('str_').replace('_', '-')
+        result['alignment_cases'] = {}
+        for label, executable, flags in [
+                ('baseline', str(Path(baseline_prefix)/'bin'/(TARGET+'gcc')), []),
+                ('rocket', driver, ['-mtune=rocket']),
+                ('explicit', driver, [option+'=8']),
+                ('disabled', driver, [option.replace('-f', '-fno-', 1)])]:
+            target = directory/(label+'-alignment.s')
+            subprocess.run([executable,*FLAGS,*flags,'-S',str(probe),'-o',str(target)],
+                           check=True,capture_output=True,text=True)
+            result['alignment_cases'][label] = re.findall(r'^\s*\.align\s+(\d+)\s*$', target.read_text(), re.M)
+        cases = result['alignment_cases']
+        if cases['rocket'] != cases['baseline'] or '3' not in cases['explicit'] or str(power) in cases['explicit'] or str(power) in cases['disabled']:
+            raise RuntimeError('emitted alignment violates Rocket or explicit/disabled option behavior')
+    (directory/'verification.json').write_text(json.dumps(result,indent=2)+'\n')
+    return result
 
 
 def build_compiler(root: str, baseline_prefix: str, values: dict, jobs: int = 4,
                    scheduling: dict | None = None, tuning: str = "rocket", move_profile: dict | None = None,
-                   policy: dict | None = None) -> dict:
+                   policy: dict | None = None, architecture_id: str | None = None) -> dict:
     """Rebuild pinned GCC frontends, leaving the installed baseline untouched.
 
     ``root`` must contain source/, source.json and an already configured build/.
@@ -207,6 +285,10 @@ def build_compiler(root: str, baseline_prefix: str, values: dict, jobs: int = 4,
     validate_costs(values)
     if tuning not in ("rocket", "boom"):
         raise ValueError("tuning must be rocket or boom")
+    arch = boom_architecture.descriptor(architecture_id) if architecture_id is not None else None
+    if arch and tuning != 'boom':
+        raise ValueError('architecture-specific scheduler requires BOOM tuning')
+    issue_rate = (scheduling or {}).get('issue_rate', arch['decode_width'] if arch else 4)
     if policy is not None and tuning != "boom":
         raise ValueError("pressure/growth policy is BOOM-only")
     policy = boom_model.normalize_policy(policy)
@@ -233,8 +315,10 @@ def build_compiler(root: str, baseline_prefix: str, values: dict, jobs: int = 4,
         identity.append(validate_scheduling(scheduling))
     if tuning == "boom":
         identity.append({"tuning": tuning, "model_version": boom_model.MODEL_VERSION,
-                         "scheduler_sha256": hashlib.sha256(boom_model.scheduling_description().encode()).hexdigest(),
-                         "issue_rate": (scheduling or {}).get("issue_rate", 4)})
+                         "scheduler_sha256": hashlib.sha256(boom_model.scheduling_description(architecture_id).encode()).hexdigest(),
+                         "issue_rate": issue_rate})
+    if arch:
+        identity.append({'architecture': arch})
     if move_profile is not None:
         identity.append({"move_profile": move_profile, "version": boom_model.MOVE_PROFILE_VERSION})
     if policy is not None:
@@ -259,7 +343,9 @@ def build_compiler(root: str, baseline_prefix: str, values: dict, jobs: int = 4,
             originals[name] = data.decode()
         sources = {**originals, "riscv.cc": changed}
         if tuning == "boom":
-            sources = boom_model.render_sources(originals, values, (scheduling or {}).get("issue_rate", 4), move_profile, policy)
+            tuned_backend = render_scheduling(render_costs(original, values), {"issue_rate": issue_rate})
+            sources = boom_model.render_sources(originals, values, issue_rate, move_profile, policy,
+                                                tuned_backend=tuned_backend, architecture_id=architecture_id)
         for name, text in sources.items():
             target = backend_dir / name
             if not target.exists() or target.read_text() != text:
@@ -314,6 +400,14 @@ def build_compiler(root: str, baseline_prefix: str, values: dict, jobs: int = 4,
                           boom_revision=boom_model.SOURCE_REVISION,
                           source_hashes={name: hashlib.sha256(text.encode()).hexdigest()
                                          for name, text in sources.items()})
+        if arch:
+            record['architecture'] = arch
+            record['model_assumptions'] = {**boom_model.ASSUMPTIONS,
+                'source_derived': {'decode_width':arch['decode_width'],
+                    'integer_issue_width':arch['int_issue_width'],
+                    'memory_issue_width':arch['mem_issue_width'],
+                    'fp_issue_width':arch['fp_issue_width'],
+                    'integer_multiply_latency':3, 'fp_fma_latency':4}}
         manifest.write_text(json.dumps(record, indent=2) + "\n")
         return record
 

@@ -18,6 +18,7 @@ import subprocess
 import sys
 import time
 import traceback
+import uuid
 from types import SimpleNamespace
 
 import ray
@@ -25,17 +26,25 @@ from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy
 
 from chia.base.ChiaFunction import get
 from chia.chipyard.cost_model import BASE_COSTS, BASELINE_GCC_SHA256, validate_costs, validate_scheduling
+from chia.chipyard import boom_architecture
+from chia.chipyard.storage_guard import release_for_write_failure, check_before_dispatch
 from chia.chipyard.measurements import measurement_key, validated_cache, prior_train_evidence
 from chia.chipyard.spec_validation import completion_status, real_time, relative_speedup
 from chia.cluster.loopback import driver_options, require_guard
 from chia.firesim.fs_bitstream import FSBitstream
 from chia.firesim.state_def import RunConfig
+from chia.firesim.runtime_policy import validate_fpga_status
+from chia.firesim.result_checkpoint import execution_identity
 from chia.models.claude import ClaudeCodeLLM
 from examples.boom_cost_model.tasks import (compiler_stage, validate_stage, qemu_stage, fpga_stage,
                                           build_diagnostics, workload_fingerprints, fpga_worker_identity)
 from examples.spec_build.spec_sw_build_loop import start_workload
 
 ROOT = Path(__file__).resolve().parents[2]
+SINGLE_JOB_BENCHMARKS = frozenset({
+    "600.perlbench_s", "602.gcc_s", "605.mcf_s", "623.xalancbmk_s", "625.x264_s",
+    "631.deepsjeng_s", "641.leela_s", "648.exchange2_s",
+})
 BOOM_CHARACTERIZATION = {
     "boom_revision": "5223e44cfeb26f41380057a2eb4d651197475f69",
     "decode_width": 4, "integer_issue_queue_width": 4, "default_integer_multiply_latency": 3,
@@ -53,10 +62,17 @@ class CandidateRejected(ValueError):
 
 def save(path: Path, value) -> None:
     """Atomically record metadata so interrupted runs can resume."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2) + "\n")
-    temporary.replace(path)
+    def write():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix(path.suffix + ".tmp")
+        temporary.write_text(json.dumps(value, indent=2) + "\n")
+        temporary.replace(path)
+    try:
+        write()
+    except OSError as error:
+        if not release_for_write_failure(path, error):
+            raise
+        write()
 
 
 def resumed_proposal(directory: Path, index: int, prompt: dict) -> str | None:
@@ -131,6 +147,11 @@ def hardware_preflight(config: dict, hardware: dict) -> dict:
                 "Name=fpga-image-global-id,Values=" + hardware["AGFI"])["FpgaImages"]
     if len(image) != 1 or image[0]["State"]["Code"] != "available" or image[0]["FpgaImageId"] != hardware["AFI"]:
         raise ValueError("matching FPGA image is not available")
+    if config.get('architecture_id'):
+        boom_architecture.validate_hardware(config['architecture_id'], hardware)
+        tags = dict(field.split(':', 1) for field in image[0].get('Description', '').split(',') if ':' in field)
+        if tags.get('firesim-deployquintuplet') != hardware['quintuplet'] or tags.get('firesim-commit') != hardware['FireSim_revision']:
+            raise ValueError('AWS image provenance differs from registered architecture')
     effective = subprocess.check_output(["ssh", "-G", config["ssh_alias"]], text=True, stderr=subprocess.DEVNULL)
     if f"hostname {ip}\n" not in effective:
         raise ValueError(f"F2 IP is now {ip}; update the owned SSH alias and Chia worker tunnels first")
@@ -150,7 +171,10 @@ def hardware_preflight(config: dict, hardware: dict) -> dict:
 
 def verified_workers(config: dict, hardware: dict) -> list[dict]:
     """Verify each explicitly configured instance and bind it to its Ray node."""
-    requested = config.get("fpga_workers", [{k: config[k] for k in ("instance_id", "ssh_alias")}])
+    if "fpga_workers" in config:
+        requested = config["fpga_workers"]
+    else:
+        requested = [{k: config[k] for k in ("instance_id", "ssh_alias")}]
     if not requested or len({w["instance_id"] for w in requested}) != len(requested):
         raise ValueError("FPGA workers must be nonempty and distinct")
     nodes = [n for n in ray.nodes() if n["Alive"] and n["Resources"].get("firesim_fpga")]
@@ -191,7 +215,9 @@ class Experiment:
             raise ValueError("FireMarshal worker unavailable")
         self.hardware = json.loads(Path(config["hardware_manifest"]).read_text())
         hw = self.hardware
-        if not hw["matching_source_verified"] or "MegaBoom" not in hw["quintuplet"] or \
+        if config.get('architecture_id'):
+            boom_architecture.validate_hardware(config['architecture_id'], hw)
+        elif not hw["matching_source_verified"] or "MegaBoom" not in hw["quintuplet"] or \
                 hw["AGFI"] != "agfi-0f4582f3f39b9a8a4" or hw["shell"] != "0x10212415" or \
                 hw["Chipyard_revision"] != "19a07f6b8d4d1db81f5561d9aeceb2cdc43407fe" or \
                 hw["FireSim_revision"] != "b7927ea504c501194eaec3e993c415f2270170f8":
@@ -221,10 +247,12 @@ class Experiment:
                                      small_images=self.config.get("small_images", False),
                                      benchmarks=self.config["benchmarks"],
                                      compiler_id=identity["compiler_id"],
-                                     compiler_prefix=identity["prefix"], compiler_node_id=self.compiler_node))
+                                     compiler_prefix=identity["prefix"], compiler_node_id=self.compiler_node,
+                                     whole_benchmarks=self.config.get("whole_benchmarks", False)))
         save(directory / "build.json", {"spec": "spec17-intspeed-" + inputs,
              "compiler": identity, "success": workload.success, "descriptor": workload.json_name,
              "returncode": workload.returncode, "benchmarks": self.config["benchmarks"],
+             "whole_benchmarks": self.config.get("whole_benchmarks", False),
              "cores": 1, "spec_flags": "", "FPGA_executed": False})
         (directory / "build.stdout").write_text(workload.stdout)
         (directory / "build.stderr").write_text(workload.stderr)
@@ -341,9 +369,18 @@ class Experiment:
                 benchmark = next(b for b in self.config["benchmarks"] if name.endswith(b))
                 timings.setdefault(benchmark, []).append(value)
                 return False
+            check_before_dispatch(self.directory)
             strategy = NodeAffinitySchedulingStrategy(worker["node_id"], soft=False)
+            arguments = [job, self.bitstream, self.run_config, timeout]
+            if self.config.get('architecture_id'):
+                execution_id = uuid.uuid4().hex
+                save(dest / 'submission.json', {'at': time.time(), 'key': key,
+                     'instance_id': worker['instance_id'], 'node_id': worker['node_id'],
+                     'ip': worker['current_ip'],
+                     'execution_identity': execution_identity(job, self.bitstream, self.run_config, execution_id)})
+                arguments.append(execution_id)
             ref = fpga_stage.options(scheduling_strategy=strategy).chia_remote(
-                job, self.bitstream, self.run_config, timeout)
+                *arguments)
             running[ref] = (worker, dest, key, fingerprint)
             return True
 
@@ -356,6 +393,8 @@ class Experiment:
         def next_job(worker):
             queue = queues[worker["instance_id"]]
             while queue:
+                if getattr(self, 'stop_event', None) is not None and self.stop_event.is_set():
+                    return
                 index, job = queue.pop(0)
                 if submit(index, job, worker):
                     break
@@ -377,14 +416,17 @@ class Experiment:
                 save(dest / "completion.json", {k: v for k, v in dataclasses.asdict(result).items()
                                                 if k not in ("outputs", "log", "uartlog")})
                 value = self.collect(result.outputs, dest, inputs, result.success)
+                before_run = getattr(result, 'fpga_status_before_run', '')
+                validate_fpga_status(before_run, self.hardware['AGFI'], self.hardware['shell'])
+                (dest / 'fpga-slot-before-run.log').write_text(before_run)
                 slot = subprocess.check_output(["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
                     "-o", "ConnectTimeout=15", worker["ssh_alias"],
-                    "sudo -n fpga-describe-local-image -S 0 -H"], text=True, timeout=30)
+                    "timeout 20s sudo -n fpga-describe-local-image -S 0 -H"], text=True, timeout=30)
                 (dest / "fpga-slot-after.log").write_text(slot)
-                if self.hardware["AGFI"] not in slot.split() or "loaded" not in slot.split() or self.hardware["shell"] not in slot:
-                    raise RuntimeError("loaded AGFI/shell differs from the measured target")
+                after_state = validate_fpga_status(slot, self.hardware['AGFI'], self.hardware['shell'], allow_cleared=True)
                 save(dest / "measurement.json", {"key": key, "fingerprint": fingerprint, "reused": False,
-                     "independent_measurement": True, "instance_id": worker["instance_id"]})
+                     "independent_measurement": True, "instance_id": worker["instance_id"],
+                     "hardware_provenance": {'before_run': before_run, 'after_run': after_state}})
                 save(cache / (key + ".json"), {"key": key, "source": str(dest.resolve()), "real_time": value,
                      "output_hashes": {k: hashlib.sha256(v).hexdigest() for k, v in result.outputs.items()}})
                 benchmark = next(b for b in self.config["benchmarks"] if result.benchmark_name.endswith(b))
@@ -396,6 +438,8 @@ class Experiment:
                 next_job(worker)
         if failures:
             raise RuntimeError("FPGA evaluation failed; active jobs were drained and saved: " + "; ".join(failures))
+        if getattr(self, 'stop_event', None) is not None and self.stop_event.is_set():
+            raise InterruptedError('stop requested; active FPGA jobs drained without dispatching queued work')
 
 
 def run(config: dict, directory: Path, prepare_only: bool) -> None:
@@ -530,11 +574,10 @@ def main() -> int:
     parser.add_argument("--prepare-only", action="store_true", help="Rebuild/QEMU gates without AWS, Claude or FPGA runs")
     args = parser.parse_args()
     config = json.loads(args.config.read_text())
-    allowed = {"600.perlbench_s", "602.gcc_s", "605.mcf_s", "623.xalancbmk_s", "625.x264_s",
-               "631.deepsjeng_s", "641.leela_s", "648.exchange2_s"}
+    allowed = SINGLE_JOB_BENCHMARKS | ({"657.xz_s"} if config.get("whole_benchmarks") is True else set())
     if not isinstance(config["benchmarks"], list) or not config["benchmarks"] or \
             len(set(config["benchmarks"])) != len(config["benchmarks"]) or set(config["benchmarks"]) - allowed:
-        parser.error("select distinct supported single-job SPEC2017 intspeed benchmarks; OMNeT++/multi-job XZ remain excluded")
+        parser.error("select distinct supported SPEC2017 intspeed benchmarks; XZ requires whole_benchmarks=true and OMNeT++ remains unqualified")
     if config.get("search_mode", "costs") not in ("costs", "issue-rate"):
         parser.error("search_mode must be costs or issue-rate")
     for field, default in (("train_timeout_seconds", 86400), ("ref_timeout_seconds", 259200),

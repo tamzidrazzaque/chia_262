@@ -2,10 +2,45 @@
 
 from types import SimpleNamespace
 from unittest.mock import Mock
+import sys
 
 import pytest
 
-from chia.firesim.runtime_policy import disable_optional_ec2_debug_servers, use_prepared_ec2_sdk
+from chia.firesim.runtime_policy import (disable_optional_ec2_debug_servers,
+                                        use_prepared_ec2_sdk, validate_fpga_status)
+
+
+@pytest.fixture(params=['installed-module','transported-source'],autouse=True)
+def runtime_policy_transport(request,monkeypatch):
+    if request.param == 'transported-source':
+        from chia.firesim.manager_node import _RUNTIME_POLICY_SOURCE
+        namespace={}
+        exec(compile(_RUNTIME_POLICY_SOURCE,'transported-runtime-policy','exec'),namespace)
+        for name in ['disable_optional_ec2_debug_servers','use_prepared_ec2_sdk','validate_fpga_status']:
+            monkeypatch.setattr(sys.modules[__name__],name,namespace[name])
+
+
+def slot(image='agfi-0123',state='loaded',code=0,shell='0x10212415',error='ok',error_code=0):
+    return f'AFI 0 {image} {state} {code} {error} {error_code} {shell}\n'
+
+
+def test_exact_loaded_target_is_required_before_execution():
+    assert validate_fpga_status(slot(),'agfi-0123','0x10212415')['state']=='loaded'
+    with pytest.raises(ValueError):
+        validate_fpga_status(slot('No AFI','cleared',1),'agfi-0123','0x10212415')
+
+
+def test_cleared_after_success_is_valid_cleanup_but_another_loaded_image_is_not():
+    assert validate_fpga_status(slot('No AFI','cleared',1),'agfi-0123','0x10212415',True)['state']=='cleared'
+    with pytest.raises(ValueError):
+        validate_fpga_status(slot('agfi-9999'),'agfi-0123','0x10212415',True)
+
+
+@pytest.mark.parametrize('status',[slot(shell='0xdead'),slot(error='fault'),slot(error_code=1),
+    slot(code=1),slot('No AFI','cleared',0),slot('agfi-0123','cleared',1),
+    slot()+slot(),'',slot().replace('AFI 0','AFI 1')])
+def test_cleanup_does_not_accept_malformed_or_mismatched_hardware(status):
+    with pytest.raises(ValueError):validate_fpga_status(status,'agfi-0123','0x10212415',True)
 
 
 def test_debug_policy_does_not_start_or_kill_host_services():

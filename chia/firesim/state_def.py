@@ -104,6 +104,7 @@ class SimJobResult:
     log: str = ""
     node_id: str = ""
     ip: str = ""
+    fpga_status_before_run: str = ""
 
 
 @dataclass

@@ -11,8 +11,11 @@ farm is the instance itself (FireSim's ``ExternallyProvisioned`` mode), and
 from __future__ import annotations
 
 import logging
+import inspect
 import os
+import shutil
 import socket
+import stat
 import subprocess
 import time
 from dataclasses import replace
@@ -26,6 +29,7 @@ from chia.aws.manager import Farm
 from chia.base.ChiaFunction import ChiaFunction, get
 from chia.chipyard.state_def import FireMarshalArtifact
 from chia.firesim.fs_bitstream import FSBitstream
+from chia.firesim import runtime_policy
 from chia.firesim.render import RUN_FARM_USER, render_hwdb, render_runtime_config, stage_workload
 from chia.firesim.specs import FPGA_RESOURCE
 from chia.firesim.state_def import RunConfig, SimJobResult
@@ -48,7 +52,10 @@ python - "$task"
 # over ssh: run() runs on the instance through nsenter, as $USER in a login
 # shell in its home, as over ssh; put/get/rsync_project copy in the instance's
 # home, which the container mounts at the same path.
-_MANAGER = r"""
+# Carry the exact runtime guards into the separate FireSim Python process.
+# Older worker images need not have the controller's Chia helper modules.
+_RUNTIME_POLICY_SOURCE = inspect.getsource(runtime_policy)
+_MANAGER = _RUNTIME_POLICY_SOURCE + r"""
 import os, re, runpy, shlex, sys
 import fabric.api, fabric.contrib.project
 from fabric.api import abort, env, local, settings
@@ -99,18 +106,37 @@ fabric.api.run = run_on_host
 fabric.api.put = put_in_home
 fabric.api.get = get_from_home
 fabric.contrib.project.rsync_project = rsync_in_home
+if sys.argv[1] == "describe-local-image":
+    output.stdout = False
+    print(str(run_on_host("timeout 20s sudo fpga-describe-local-image -S 0 -H")), flush=True)
+    raise SystemExit(0)
 if os.environ.get("CHIA_FIRESIM_SKIP_DEBUG_SERVERS") == "1":
     import runtools.run_farm_deploy_managers as deploy_managers
-    from chia.firesim.runtime_policy import disable_optional_ec2_debug_servers
     disable_optional_ec2_debug_servers(deploy_managers)
 if os.environ.get("CHIA_FIRESIM_PREPARED_SDK_REVISION"):
     import runtools.run_farm_deploy_managers as deploy_managers
-    from chia.firesim.runtime_policy import use_prepared_ec2_sdk
     use_prepared_ec2_sdk(deploy_managers, os.environ["CHIA_FIRESIM_PREPARED_SDK_REVISION"],
                          fabric.api.run)
 sys.argv = [os.path.abspath("firesim"), sys.argv[1]]
 runpy.run_path(sys.argv[0], run_name="__main__")
 """
+
+
+def _compact_staged_images(directory: Path) -> int:
+    """Remove allocated zero extents from newly unpacked, private rootfs files."""
+    reclaimed = 0
+    for path in directory.glob("*.img"):
+        before = path.lstat()
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            raise ValueError(f"rootfs must be a private regular file: {path}")
+        # Sparse tar can still contain large allocated zero-filled extents.
+        # Reclaim them before retaining this input or copying it into a slot.
+        if before.st_size < 1024**2 or before.st_blocks * 512 < before.st_size // 16:
+            continue
+        subprocess.run(["fallocate", "--dig-holes", str(path)], check=True)
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        reclaimed += (before.st_blocks - path.stat().st_blocks) * 512
+    return reclaimed
 
 
 class FireSimManagerNode:
@@ -183,12 +209,24 @@ class FireSimManagerNode:
     def _run(self, host: str, workload: FireMarshalArtifact, bitstream: FSBitstream,
              config: RunConfig | None) -> SimJobResult:
         t0 = time.monotonic()
+        available = shutil.disk_usage(DEPLOY_DIR).free
+        if available < 2 * 1024**3:
+            raise RuntimeError(f"FireSim staging needs at least 2 GiB free; {available} bytes available")
         name = stage_workload(DEPLOY_DIR, workload)
+        reclaimed = _compact_staged_images(Path(os.path.join(DEPLOY_DIR, "workloads", name)))
+        self.logger.info(f"Compacted staged rootfs for {name}: {reclaimed} bytes reclaimed")
         render_runtime_config(DEPLOY_DIR, name, config)
         render_hwdb(DEPLOY_DIR, bitstream)
 
         log = ""
+        fpga_status_before_run = ""
         for task in ("infrasetup", "runworkload"):
+            if task == "runworkload" and getattr(bitstream, 'agfi', None):
+                rc, status = self._firesim("describe-local-image")
+                if rc != 0:
+                    raise RuntimeError(f"could not verify FPGA before execution: {status}")
+                runtime_policy.validate_fpga_status(status, bitstream.agfi)
+                fpga_status_before_run = status
             report("FPGA", host, job=name, state=task)
             self.logger.info(f"firesim {task} for {name}")
             started_at = time.time()
@@ -208,7 +246,8 @@ class FireSimManagerNode:
         uartlog = next((v.decode(errors="replace") for k, v in outputs.items()
                         if os.path.basename(k) == "uartlog"), "")
         return SimJobResult(name, success=True, uartlog=uartlog, outputs=outputs,
-                            duration_seconds=time.monotonic() - t0, log=log)
+                            duration_seconds=time.monotonic() - t0, log=log,
+                            fpga_status_before_run=fpga_status_before_run)
 
     def _firesim(self, task: str) -> tuple[int, str]:
         """Run one manager task; rc=-1 on timeout."""

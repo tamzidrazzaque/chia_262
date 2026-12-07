@@ -3,6 +3,28 @@
 import re
 
 
+def validate_fpga_status(status: str, agfi: str, shell: str | None = None,
+                         allow_cleared: bool = False) -> dict:
+    """Verify slot zero; accept normal cleanup only after separate run evidence.
+
+    Before execution the exact requested image must be loaded. After successful
+    execution FireSim may have cleared it. A different loaded image, bad shell,
+    tool error or ambiguous/missing slot row always fails.
+    """
+    rows = re.findall(r'^AFI\s+0\s+(agfi-[0-9a-f]+|No AFI)\s+(\w+)\s+(\d+)\s+'
+                      r'(\S+)\s+(\d+)\s+(0x[0-9a-fA-F]+)\s*$', status, re.MULTILINE)
+    if len(rows) != 1:
+        raise ValueError('missing or ambiguous FPGA slot-zero status')
+    image, state, code, error, error_code, actual_shell = rows[0]
+    if error != 'ok' or int(error_code) != 0 or (shell is not None and actual_shell != shell):
+        raise ValueError('FPGA shell or tool error differs from the measured target')
+    loaded = state == 'loaded' and int(code) == 0 and image == agfi
+    cleared = allow_cleared and state == 'cleared' and int(code) == 1 and image == 'No AFI'
+    if not (loaded or cleared):
+        raise ValueError('FPGA image state differs from the measured target')
+    return {'AGFI': image, 'state': state, 'shell': actual_shell}
+
+
 def disable_optional_ec2_debug_servers(deploy_module) -> None:
     """Keep FireSim's optional debug hooks from starting or killing host services.
 

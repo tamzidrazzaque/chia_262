@@ -69,6 +69,47 @@ def test_test_inputs_include_every_pinned_xz_case():
     assert all("CHIA_CAPTURE_OUTPUTS=1" in j["command"] for j in software.jobs("spec17-intspeed-ref"))
 
 
+@pytest.mark.parametrize('size',['test','train','ref'])
+def test_whole_benchmarks_run_all_canonical_commands_once_and_keep_original_default(size):
+    before=software.jobs('spec17-intspeed-'+size)
+    jobs=software.jobs('spec17-intspeed-'+size,whole_benchmarks=True)
+    assert len(jobs)==10 and len({j['name'] for j in jobs})==10
+    xz=next(j for j in jobs if j['name']=='657.xz_s')
+    assert './intspeed.sh 657.xz_s --threads 1' in xz['command']
+    assert '--workload' not in xz['command']
+    assert 'CHIA_CAPTURE_OUTPUTS=1' in xz['command'] and 'job.status' in xz['command']
+    assert software.jobs('spec17-intspeed-'+size)==before
+    assert len([j for j in before if j['name'].startswith('657.xz_s-')])==(12 if size=='test' else 2)
+
+
+@pytest.mark.parametrize('spec',['spec06-int-test','spec17-intrate-test','spec26-intspeed-test'])
+def test_whole_benchmarks_cannot_silently_change_another_suite(spec):
+    with pytest.raises(ValueError,match='requires SPEC2017 intspeed'):
+        software.jobs(spec,whole_benchmarks=True)
+
+
+@pytest.mark.parametrize('value',[1,0,'false',None])
+def test_whole_benchmark_switch_requires_an_explicit_boolean(value):
+    with pytest.raises(ValueError,match='must be a boolean'):
+        software.jobs('spec17-intspeed-test',whole_benchmarks=value)
+
+
+def test_complete_xz_wrapper_runs_every_case_and_propagates_late_failure(tmp_path):
+    bench=tmp_path/'657.xz_s';bench.mkdir()
+    run=bench/'run.sh'
+    run.write_text('#!/bin/bash\nset -e\necho first-case\necho second-case\nexit 9\n')
+    run.chmod(0o755)
+    wrapper=tmp_path/'intspeed.sh'
+    shutil.copyfile(COLLATERAL/'run_spec2017.sh',wrapper)
+    output=tmp_path/'output'
+    p=subprocess.run(['bash',str(wrapper),bench.name,'--threads','1'],cwd=tmp_path,
+        env={'PATH':'/usr/bin:/bin','CHIA_SPEC_OUTPUT_DIR':str(output),'CHIA_CAPTURE_OUTPUTS':'1'},capture_output=True)
+    assert p.returncode==9
+    assert (output/'657.xz_s.out').read_text()=='first-case\nsecond-case\n'
+    assert (output/'657.xz_s.status').read_text().strip()=='9'
+    assert (output/'657.xz_s.run.tar').is_file()
+
+
 @pytest.mark.parametrize("suite,option", [("intspeed", "--threads"), ("intrate", "--copies")])
 @pytest.mark.parametrize("code", [0, 7])
 def test_guest_wrapper_records_exit_status_and_separate_streams(tmp_path, suite, option, code):

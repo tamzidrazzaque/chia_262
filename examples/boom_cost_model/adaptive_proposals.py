@@ -39,7 +39,8 @@ class AdaptiveProposals:
                 raise ValueError("repeated policy choice")
         self.validate(self.anchor)
         self.seeds = deepcopy(config["adaptive_seeds"])
-        if not isinstance(self.seeds, list) or not 2 <= len(self.seeds) <= 8:
+        maximum = 9 if config.get('hypothesis_family') == 'branch-layout' else 8
+        if not isinstance(self.seeds, list) or not 2 <= len(self.seeds) <= maximum:
             raise ValueError("adaptive search requires 2..8 seeds")
         for value in self.seeds:
             self.validate(value)

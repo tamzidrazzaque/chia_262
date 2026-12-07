@@ -109,6 +109,42 @@ def source(tmp_path):
     return directory
 
 
+@pytest.mark.parametrize('validate', [False, True])
+def test_completed_tranche_validates_selection_then_waits_without_planning(tmp_path, monkeypatch, validate):
+    directory = source(tmp_path)
+    cfg = autopilot.read(directory/'config.json')
+    cfg['hypothesis_family'] = 'branch-layout'
+    autopilot.write(directory/'config.json', cfg)
+    root = tmp_path/'supervisor'; root.mkdir()
+    validation_root = tmp_path/'reference'
+    if not validate:
+        report = autopilot.read(directory/'result.json')
+        report['baseline_retained'] = True
+        autopilot.write(directory/'result.json', report)
+    monkeypatch.setattr(autopilot.signal, 'signal', lambda *_:None)
+    monkeypatch.setattr(autopilot, 'plan', lambda *_:pytest.fail('no next round before review'))
+    checked, launches = [], []
+    monkeypatch.setattr(autopilot, 'dispatch_ready', lambda cfg:checked.append(cfg))
+    class Process:
+        pid = 123
+        def __init__(self, command, **kwargs):
+            launches.append(command)
+            assert 'examples.boom_cost_model.reference_check' in command
+            assert len(checked) == 1
+            validation = Path(command[command.index('--run-dir')+1])
+            autopilot.write(validation/'result.json', {'complete':True,
+                'compiler_id':'b'*64, 'benchmarks':['648.exchange2_s']})
+        def poll(self): return 0
+        def wait(self): return 0
+    monkeypatch.setattr(autopilot.subprocess, 'Popen', Process)
+    autopilot.supervise(directory, root, poll=0, settings={
+        'review_after_family':'branch-layout', 'reference_root':str(validation_root)})
+    state = autopilot.read(root/'state.json')
+    assert state['phase'] == 'awaiting-tranche-review'
+    assert state['owned_pids'] == [] and 'stop_requested' not in state
+    assert len(launches) == len(checked) == int(validate)
+
+
 def test_adaptive_axes_preserve_all_frozen_fields_and_integer_types():
     api = AdaptiveProposals(config())
     value = api.seed_profiles()[0]
@@ -490,6 +526,29 @@ def test_preflight_never_takes_over_busy_or_unreachable_driver(status,monkeypatc
         autopilot.dispatch_ready(cfg)
     assert calls[-1][-1] == 'pgrep -x FireSim-f2'
     assert 'StrictHostKeyChecking=yes' in calls[-1]
+
+
+@pytest.mark.parametrize('returncode,payload,accepted', [
+    (0, '{"loggedIn":true}', True),
+    (1, '{"loggedIn":false}', False),
+    (0, '{"loggedIn":false}', False),
+    (0, '{"loggedIn":"true"}', False),
+    (0, 'invalid JSON', False),
+])
+def test_dispatch_waits_for_claude_authentication(returncode,payload,accepted,monkeypatch):
+    cfg = {**config(), 'model':'claude-opus-5-5', 'aws_profile':'test',
+           'region':'us-east-1', 'fpga_workers':[{'instance_id':'i-owned','ssh_alias':'owned'}]}
+    def run(command,**kwargs):
+        if command[0] == 'claude':
+            assert command == ['claude','auth','status']
+            return SimpleNamespace(returncode=returncode,stdout=payload)
+        return SimpleNamespace(returncode=1 if command[0]=='ssh' else 0)
+    monkeypatch.setattr(autopilot.subprocess,'run',run)
+    if accepted:
+        autopilot.dispatch_ready(cfg)
+    else:
+        with pytest.raises(RuntimeError,match='Claude CLI authentication'):
+            autopilot.dispatch_ready(cfg)
 
 
 @pytest.mark.parametrize('resume',[False,True])

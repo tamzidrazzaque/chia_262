@@ -52,7 +52,8 @@ _FIREMARSHAL = {"resources": {"firemarshal": 1}}
 def start_workload(spec: str, cores: int = 1, spec_flags: str = "", small_images: bool = False,
                    upload_to: str = "", compiler_id: str = "",
                    benchmarks: list[str] | None = None,
-                   compiler_prefix: str = "", compiler_node_id: str = "") -> ray.ObjectRef:
+                   compiler_prefix: str = "", compiler_node_id: str = "",
+                   whole_benchmarks: bool = False) -> ray.ObjectRef:
     """Start the SPEC build, the FireMarshal base and the compose of ``spec``; return
     the ref of the workload (a FireMarshalArtifact).
 
@@ -71,6 +72,9 @@ def start_workload(spec: str, cores: int = 1, spec_flags: str = "", small_images
             Selects its bin directory and RISCV; compiler_id alone does not.
         compiler_node_id: Pin compilation to this Ray node when selecting a
             worker-local compiler prefix. Required with compiler_prefix.
+        whole_benchmarks: SPEC2017 only: run every canonical input command for
+            a benchmark in one job. In particular, XZ uses its complete run.sh
+            and comparison file instead of separately timed input cases.
     """
     year, suite, size = _parse(spec)
     if compiler_prefix and (year != "2017" or not Path(compiler_prefix).is_absolute()
@@ -82,7 +86,7 @@ def start_workload(spec: str, cores: int = 1, spec_flags: str = "", small_images
         raise ValueError("an explicit compiler_prefix requires compiler_node_id")
     files = {p.name: p.read_bytes() for p in (COLLATERAL / f"spec{year}").iterdir() if p.is_file()}
     files["reftimes.py"] = (COLLATERAL / "reftimes.py").read_bytes()
-    workload_jobs = jobs(spec, cores)
+    workload_jobs = jobs(spec, cores, whole_benchmarks=whole_benchmarks)
     if benchmarks is not None:
         if year != "2017" or not benchmarks or set(benchmarks) - {_benchmark(j) for j in workload_jobs}:
             raise ValueError("benchmarks must select existing SPEC2017 suite benchmarks")
@@ -140,14 +144,33 @@ def start_workload(spec: str, cores: int = 1, spec_flags: str = "", small_images
     return compose.chia_remote(name, spec_ref, base_ref, workload_jobs, small_images, upload_to)
 
 
-def jobs(spec: str, cores: int = 1) -> list[dict]:
+def jobs(spec: str, cores: int = 1, whole_benchmarks: bool = False) -> list[dict]:
     """The FireMarshal jobs of ``spec``, with ``cores`` threads or copies. Each job
-    also copies the reference times to /output."""
+    also copies the reference times to /output. ``whole_benchmarks`` groups
+    SPEC2017 intspeed cases into a single complete canonical run per benchmark.
+    """
+    if type(whole_benchmarks) is not bool:
+        raise ValueError("whole_benchmarks must be a boolean")
     year, suite, size = _parse(spec)
     config = COLLATERAL / f"spec{year}" / "marshal-configs" / f"{spec.rsplit('-', 1)[0]}.json"
     root = f"/root/spec/{suite}/{size}"
     entries = json.loads(config.read_text())["jobs"]
-    if year == "2017" and suite == "intspeed" and size == "test":
+    if whole_benchmarks:
+        if year != "2017" or suite != "intspeed":
+            raise ValueError("whole_benchmarks currently requires SPEC2017 intspeed")
+        # Speckle's run.sh runs ALL commands in its pinned input manifest, in
+        # order, and stops at the first failure. Keeping them together also
+        # leaves every output required by the unmodified native compare.cmd.
+        # Existing split-case images and their names remain the default.
+        grouped = {}
+        for job in entries:
+            benchmark = _benchmark(job)
+            command = re.sub(r" --workload \d+", "", job["command"])
+            if benchmark in grouped and grouped[benchmark]["command"] != command:
+                raise ValueError("cannot combine jobs with different non-case arguments")
+            grouped[benchmark] = {"name": benchmark, "command": command}
+        entries = list(grouped.values())
+    elif year == "2017" and suite == "intspeed" and size == "test":
         # The pinned 657.xz_s.test.cmd contains 12 cases, versus two ref cases.
         entries = [job for job in entries if _benchmark(job) != "657.xz_s"] + [
             {"name": f"657.xz_s-test-{i}", "command": f"./intspeed.sh 657.xz_s --workload {i} --threads 1"}
@@ -242,6 +265,7 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, help="Persist workload archive, build logs and metadata")
     parser.add_argument("--benchmarks", nargs="+", help="SPEC2017 subset for a functional check")
     parser.add_argument("--small-images", action="store_true", help="Include only each job's benchmark in its image")
+    parser.add_argument("--whole-benchmarks", action="store_true", help="SPEC2017 intspeed: keep all input cases in one timed job per benchmark")
     args = parser.parse_args()
     if args.cores < 1:
         parser.error("--cores must be positive")
@@ -251,8 +275,8 @@ def main() -> int:
                             compiler_id=args.compiler_id, benchmarks=args.benchmarks,
                             compiler_prefix=args.compiler_prefix,
                             compiler_node_id=args.compiler_node_id,
-                            small_images=args.small_images))
-    workload_jobs = jobs(args.spec, args.cores)
+                            small_images=args.small_images, whole_benchmarks=args.whole_benchmarks))
+    workload_jobs = jobs(args.spec, args.cores, whole_benchmarks=args.whole_benchmarks)
     if args.benchmarks:
         workload_jobs = [job for job in workload_jobs if _benchmark(job) in args.benchmarks]
     if args.output_dir:
@@ -263,6 +287,7 @@ def main() -> int:
             "spec": args.spec, "cores": args.cores, "spec_flags": args.spec_flags,
             "compiler_id": args.compiler_id, "success": wl.success,
             "small_images": args.small_images,
+            "whole_benchmarks": args.whole_benchmarks,
             "compiler_prefix": args.compiler_prefix,
             "returncode": wl.returncode, "descriptor": wl.json_name,
             "jobs": workload_jobs, "benchmarks": args.benchmarks, "command": sys.argv,

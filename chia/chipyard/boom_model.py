@@ -6,7 +6,10 @@ description syntax follows the pinned compiler's generic.md. No external code
 is copied here. GCC costs are heuristics, not a literal cycle-count model.
 """
 
+import hashlib
 import re
+
+from chia.chipyard import boom_architecture
 
 MODEL_VERSION = "megaboom-v3-experimental-v1"
 SOURCE_REVISION = "5223e44cfeb26f41380057a2eb4d651197475f69"
@@ -115,6 +118,54 @@ for _base in ('unroll', *STRUCTURAL_DEFAULTS):
         EXTRA_POLICY_DEFAULTS[_name] = {**EXTRA_POLICY_DEFAULTS[_base], **_options}
 
 
+# The first tranche holds the confirmed ordinary-unroll anchor fixed. Hook
+# budgets are RTX-cost units. This RISC-V backend cannot honor a max-skip
+# suffix; supported full alignments permit at most 15/31 padding bytes.
+BRANCH_LAYOUT_DEFAULTS = {
+    'ifcvt_cap5': {'param_max_rtl_if_conversion_insns': 5},
+    'ifcvt_cap20': {'param_max_rtl_if_conversion_insns': 20},
+    'ifcvt_cost72': {},
+    'ifcvt_cost192': {},
+    'loop_align16': {'str_align_loops': '16'},
+    'loop_align32': {'str_align_loops': '32'},
+    'function_align16': {'str_align_functions': '16'},
+    'function_align32': {'str_align_functions': '32'},
+}
+NOCE_BUDGETS = {'unroll_ifcvt_cost72': 72, 'unroll_ifcvt_cost192': 192}
+for _suffix, _options in BRANCH_LAYOUT_DEFAULTS.items():
+    _name = 'unroll_' + _suffix
+    GROWTH_PRESETS[_name] = GROWTH_PRESETS['unroll']
+    EXTRA_POLICY_DEFAULTS[_name] = {**UNROLL_DEFAULTS, **_options}
+
+
+def noce_hook_fragment(policy):
+    """A BOOM-only threshold, preserving explicit parameters and other tunes."""
+    budget = NOCE_BUDGETS.get(policy['growth_budget']) if policy else None
+    if budget is None:
+        return ''
+    return '''
+/* Experimental BOOM if-conversion budget; explicit options still win. */
+static unsigned int
+riscv_boom_max_noce_ifcvt_seq_cost (edge e)
+{
+  bool predictable = predictable_edge_p (e);
+  unsigned int cost = default_max_noce_ifcvt_seq_cost (e);
+  if (tune_param == &boom_tune_info && !predictable
+      && !OPTION_SET_P (param_max_rtl_if_conversion_unpredictable_cost))
+    cost = BUDGET;
+  if (dump_file)
+    fprintf (dump_file, "CHIA_NOCE tune=%s predictable=%d explicit=%d cost=%u\\n",
+             tune_param == &boom_tune_info ? "boom" : "other", predictable,
+             predictable ? OPTION_SET_P (param_max_rtl_if_conversion_predictable_cost)
+                         : OPTION_SET_P (param_max_rtl_if_conversion_unpredictable_cost), cost);
+  return cost;
+}
+#undef TARGET_MAX_NOCE_IFCVT_SEQ_COST
+#define TARGET_MAX_NOCE_IFCVT_SEQ_COST riscv_boom_max_noce_ifcvt_seq_cost
+
+'''.replace('BUDGET', str(budget))
+
+
 def validate_policy(policy):
     """Bound the BOOM-only scheduling/allocation and loop-growth experiment."""
     fields = {"pressure_algorithm", "ira_loop_pressure", "growth_budget"}
@@ -153,15 +204,24 @@ def policy_fragment(policy):
     if growth is not None:
         settings += [("param_max_completely_peeled_insns", growth[0]), ("param_unroll_jam_max_unroll", growth[1])]
     settings += list(EXTRA_POLICY_DEFAULTS.get(policy['growth_budget'], {}).items())
-    return ("\n  /* Experimental BOOM pressure/growth defaults; explicit options win.  */\n"
+    hook = noce_hook_fragment(policy)
+    hook_identity = ('\n  /* BOOM noce hook SHA256: ' + hashlib.sha256(hook.encode()).hexdigest() + ' */\n') if hook else ''
+    return (hook_identity + "\n  /* Experimental BOOM pressure/growth defaults; explicit options win.  */\n"
             "  if (tune_param == &boom_tune_info)\n    {\n"
-            + "".join(f"      SET_OPTION_IF_UNSET (&global_options, &global_options_set, {key}, {value});\n"
+            + "".join((f"      if (flag_{key.removeprefix('str_')})\n  " if key.startswith('str_align_') else '')
+                      + f"      SET_OPTION_IF_UNSET (&global_options, &global_options_set, {key}, "
+                      + (f'"{value}"' if key.startswith('str_align_') else str(value)) + ");\n"
                       for key, value in settings) + "    }\n")
 
 
 def render_policy(cc, policy):
     anchor = "  tune_param = optimize_size ? &optimize_size_tune_info : cpu->tune_param;\n"
-    return replace_once(cc, anchor, anchor + policy_fragment(policy))
+    cc = replace_once(cc, anchor, anchor + policy_fragment(policy))
+    hook = noce_hook_fragment(policy)
+    if hook:
+        target = 'struct gcc_target targetm = TARGET_INITIALIZER;'
+        cc = replace_once(cc, target, hook + target)
+    return cc
 
 
 def validate_move_profile(profile):
@@ -190,13 +250,17 @@ def render_move_profile(cc, profile):
     return replace_once(cc, start, hook + start)
 
 
-def render_sources(originals: dict, costs: dict, issue_rate: int = 4, move_profile=None, policy=None) -> dict:
+def render_sources(originals: dict, costs: dict, issue_rate: int = 4, move_profile=None, policy=None,
+                   tuned_backend=None, architecture_id=None) -> dict:
     """Add a separate tune table and scheduling automaton; keep Rocket intact."""
-    from chia.chipyard.cost_model import render_costs, render_scheduling, validate_scheduling
-    validate_scheduling({"issue_rate": issue_rate})
+    # Workers receive these modules by value and need not have them installed.
+    # The compiler stage supplies its already validated cost/scheduling text.
+    if tuned_backend is None:
+        from chia.chipyard.cost_model import render_costs, render_scheduling, validate_scheduling
+        validate_scheduling({"issue_rate": issue_rate})
+        tuned_backend = render_scheduling(render_costs(originals['riscv.cc'], costs), {"issue_rate": issue_rate})
     cc = originals["riscv.cc"]
-    tuned = render_scheduling(render_costs(cc, costs), {"issue_rate": issue_rate})
-    table = re.search(r"static const struct riscv_tune_param rocket_tune_info = \{.*?\n\};", tuned, re.S)
+    table = re.search(r"static const struct riscv_tune_param rocket_tune_info = \{.*?\n\};", tuned_backend, re.S)
     if table is None:
         raise ValueError("pinned Rocket table missing")
     boom = table[0].replace("rocket_tune_info", "boom_tune_info", 1)
@@ -213,18 +277,29 @@ def render_sources(originals: dict, costs: dict, issue_rate: int = 4, move_profi
     md = replace_once(originals["riscv.md"], '"generic,sifive_7"', '"generic,sifive_7,boom"')
     md += '\n(include "boom.md")\n'
     return {"riscv.cc": cc, "riscv-cores.def": cores, "riscv-opts.h": opts,
-            "riscv.md": md, "boom.md": scheduling_description()}
+            "riscv.md": md, "boom.md": scheduling_description(architecture_id)}
 
 
-def scheduling_description() -> str:
+def scheduling_description(architecture_id=None) -> str:
     """A bounded approximation, intentionally separate from the generic DFA."""
     result = [';; Experimental MegaBOOM V3 scheduling; see boom_model.py assumptions.',
               '(define_automaton "boom_pipe")']
-    for name in ["alu0", "alu1", "alu2", "alu3", "mem0", "mem1", "fp0", "fp1", "mul", "div", "fdiv"]:
+    units = ["alu0", "alu1", "alu2", "alu3", "mem0", "mem1", "fp0", "fp1", "mul", "div", "fdiv"]
+    if architecture_id is not None:
+        arch = boom_architecture.descriptor(architecture_id)
+        result[0] = ';; Registered ' + architecture_id + '; pooled ports and uncalibrated latency assumptions.'
+        units = ([f'alu{i}' for i in range(arch['int_issue_width'])]
+                 + [f'mem{i}' for i in range(arch['mem_issue_width'])]
+                 + [f'fp{i}' for i in range(arch['fp_issue_width'])] + ['mul', 'div', 'fdiv'])
+    for name in units:
         result.append(f'(define_cpu_unit "boom_{name}" "boom_pipe")')
     alu = "(boom_alu0|boom_alu1|boom_alu2|boom_alu3)"
     mem = "(boom_mem0|boom_mem1)"
     fp = "(boom_fp0|boom_fp1)"
+    if architecture_id is not None:
+        alu = '(' + '|'.join('boom_'+n for n in units if n.startswith('alu')) + ')'
+        mem = '(' + '|'.join('boom_'+n for n in units if n.startswith('mem')) + ')'
+        fp = '(' + '|'.join('boom_'+n for n in units if n.startswith('fp') and n != 'fdiv') + ')'
     groups = [
         ("alu", 1, "unknown,const,arith,shift,slt,multi,auipc,nop,logical,move", alu),
         ("branch", 1, "branch,jump,call", "boom_alu0"),

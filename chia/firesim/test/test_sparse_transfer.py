@@ -12,6 +12,40 @@ import pytest
 from chia.firesim import manager_node
 
 
+def test_staged_sparse_tar_zero_extents_are_reclaimed_without_changing_bytes(tmp_path):
+    image = tmp_path / 'root.img'
+    image.write_bytes(b'rootfs header' + bytes(32 * 1024**2))
+    before = image.stat()
+    original = hashlib.sha256(image.read_bytes()).digest()
+    reclaimed = manager_node._compact_staged_images(tmp_path)
+    assert hashlib.sha256(image.read_bytes()).digest() == original
+    assert image.stat().st_size == before.st_size
+    assert image.stat().st_mtime_ns == before.st_mtime_ns
+    assert reclaimed > 16 * 1024**2
+    assert image.stat().st_blocks * 512 < image.stat().st_size // 4
+    assert manager_node._compact_staged_images(tmp_path) == 0
+
+
+def test_staged_rootfs_does_not_follow_symlinks(tmp_path):
+    outside = tmp_path / 'outside'
+    outside.write_bytes(b'unchanged')
+    (tmp_path / 'root.img').symlink_to(outside)
+    with pytest.raises(ValueError, match='private regular file'):
+        manager_node._compact_staged_images(tmp_path)
+    assert outside.read_bytes() == b'unchanged'
+
+
+def test_low_space_stops_before_unpacking_or_starting_a_driver(tmp_path, monkeypatch):
+    monkeypatch.setattr(manager_node, 'DEPLOY_DIR', str(tmp_path))
+    monkeypatch.setattr(manager_node.shutil, 'disk_usage',
+                        lambda *_: SimpleNamespace(free=1024))
+    monkeypatch.setattr(manager_node, 'stage_workload',
+                        lambda *_: pytest.fail('must not unpack on a full disk'))
+    node = manager_node.FireSimManagerNode.__new__(manager_node.FireSimManagerNode)
+    with pytest.raises(RuntimeError, match='at least 2 GiB'):
+        node._run('host', None, None, None)
+
+
 def helpers(local):
     tree=ast.parse(manager_node._MANAGER)
     names={'sparse_slot_copy','put_in_home','get_from_home','rsync_in_home'}
@@ -53,6 +87,9 @@ def test_real_transfer_keeps_content_without_allocating_zero_image(method,tmp_pa
 @pytest.mark.parametrize('task,mtime,expected',[('infrasetup',101,''),
     ('runworkload',50,''),('runworkload',101,'new partial UART')])
 def test_failed_setup_never_misattributes_a_previous_uart(monkeypatch,task,mtime,expected):
+    monkeypatch.setattr(manager_node.shutil, 'disk_usage',
+                        lambda *_: SimpleNamespace(free=10 * 1024**3))
+    monkeypatch.setattr(manager_node, '_compact_staged_images', lambda *_: 0)
     for name in ['render_runtime_config','render_hwdb','report']:
         monkeypatch.setattr(manager_node,name,lambda *a,**k:None)
     monkeypatch.setattr(manager_node,'stage_workload',lambda *a:'new-job')

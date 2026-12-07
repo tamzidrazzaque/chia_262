@@ -1,0 +1,166 @@
+{
+  "snapshot_date": "2026-12-06",
+  "estimate": true,
+  "SPEC_reportable_score": false,
+  "metric": "100 * (original runtime / candidate runtime - 1)",
+  "interpretation": "Per-benchmark maxima use different compilers and cores; they cannot be combined into a single compiler or a full-suite score.",
+  "benchmarks": {
+    "602.gcc_s": {
+      "screened_train": {
+        "benchmark": "602.gcc_s",
+        "architecture": "largeboom-v3",
+        "scope": "screened_train",
+        "study": "dual-boom-20261117",
+        "compiler_id": "c2860a779b882f6ed9fcba95c44348459b761cac99a8e740460f693a2fa627cf",
+        "baseline_guest_seconds": 353.88,
+        "candidate_guest_seconds": 352.58,
+        "speedup": 1.00368710647229,
+        "speedup_percent": 0.36871064722900915,
+        "candidate_index": 0
+      },
+      "repeated_train": {
+        "benchmark": "602.gcc_s",
+        "architecture": "largeboom-v3",
+        "scope": "repeated_train",
+        "study": "dual-boom-20261117",
+        "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+        "baseline_guest_seconds": 353.88,
+        "candidate_guest_seconds": 352.75,
+        "speedup": 1.0032034018426648,
+        "speedup_percent": 0.3203401842664766,
+        "candidate_index": 2
+      },
+      "reference": {
+        "benchmark": "602.gcc_s",
+        "architecture": "largeboom-v3",
+        "scope": "reference",
+        "study": "dual-boom-20261117",
+        "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+        "baseline_guest_seconds": 5150.97,
+        "candidate_guest_seconds": 5154.57,
+        "speedup": 0.9993015906273464,
+        "speedup_percent": -0.06984093726536411,
+        "candidate_index": 2
+      }
+    },
+    "605.mcf_s": {
+      "screened_train": {
+        "benchmark": "605.mcf_s",
+        "architecture": "megaboom-v3",
+        "scope": "screened_train",
+        "study": "spec-estimates.json:scalar-1",
+        "compiler_id": "23e099a1a224a43e5e1ff238b62c2fda2f1c45b9294c7ec9f760f5d6f382fd86",
+        "baseline_guest_seconds": 312.74,
+        "candidate_guest_seconds": 312.5,
+        "speedup": 1.000768,
+        "speedup_percent": 0.0768000000000102,
+        "candidate_index": 4
+      },
+      "repeated_train": null,
+      "reference": null
+    },
+    "625.x264_s": {
+      "screened_train": {
+        "benchmark": "625.x264_s",
+        "architecture": "largeboom-v3",
+        "scope": "screened_train",
+        "study": "spec-expansion-20261128",
+        "compiler_id": "8b730e30cdd0d833c2f7222d7b384e89eda2085e026215bb96134769304897e1",
+        "baseline_guest_seconds": 202.07,
+        "candidate_guest_seconds": 177.96,
+        "speedup": 1.135479883119802,
+        "speedup_percent": 13.547988311980209,
+        "candidate_index": 1
+      },
+      "repeated_train": null,
+      "reference": null
+    },
+    "631.deepsjeng_s": {
+      "screened_train": {
+        "benchmark": "631.deepsjeng_s",
+        "architecture": "largeboom-v3",
+        "scope": "screened_train",
+        "study": "spec-expansion-20261128",
+        "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+        "baseline_guest_seconds": 393.68,
+        "candidate_guest_seconds": 387.5,
+        "speedup": 1.0159483870967743,
+        "speedup_percent": 1.5948387096774264,
+        "candidate_index": 0
+      },
+      "repeated_train": null,
+      "reference": null
+    },
+    "641.leela_s": {
+      "screened_train": {
+        "benchmark": "641.leela_s",
+        "architecture": "largeboom-v3",
+        "scope": "screened_train",
+        "study": "spec-expansion-20261128",
+        "compiler_id": "76e532fea2f5d708536a9f23538bbdee774300ead4dabe21d81d14a85c7a2371",
+        "baseline_guest_seconds": 341.35,
+        "candidate_guest_seconds": 315.04,
+        "speedup": 1.0835132046724225,
+        "speedup_percent": 8.351320467242251,
+        "candidate_index": 3
+      },
+      "repeated_train": {
+        "benchmark": "641.leela_s",
+        "architecture": "largeboom-v3",
+        "scope": "repeated_train",
+        "study": "dual-boom-20261117",
+        "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+        "baseline_guest_seconds": 341.33,
+        "candidate_guest_seconds": 315.94,
+        "speedup": 1.0803633601316704,
+        "speedup_percent": 8.036336013167045,
+        "candidate_index": 2
+      },
+      "reference": {
+        "benchmark": "641.leela_s",
+        "architecture": "megaboom-v3",
+        "scope": "reference",
+        "study": "dual-boom-20261117",
+        "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+        "baseline_guest_seconds": 1904.83,
+        "candidate_guest_seconds": 1761.42,
+        "speedup": 1.081417265615242,
+        "speedup_percent": 8.141726561524209,
+        "candidate_index": 3
+      }
+    },
+    "648.exchange2_s": {
+      "screened_train": {
+        "benchmark": "648.exchange2_s",
+        "architecture": "megaboom-v3",
+        "scope": "screened_train",
+        "study": "progress-20261103.json:followup-23",
+        "compiler_id": "7e89d6f616c95e647e42dd2f802f9212578901954113f9880913d7d7a4db19ad",
+        "baseline_guest_seconds": 82.11,
+        "candidate_guest_seconds": 76.62,
+        "speedup": 1.071652310101801,
+        "speedup_percent": 7.165231010180095,
+        "candidate_index": 3
+      },
+      "repeated_train": {
+        "benchmark": "648.exchange2_s",
+        "architecture": "megaboom-v3",
+        "scope": "repeated_train",
+        "study": "progress-20261103.json:followup-09",
+        "speedup": 1.068862275449102,
+        "speedup_percent": 6.886227544910195,
+        "compiler_id": "7ea95502b6f7d87b503791ac7d1ed22385e2a6a059dc4dbf42aba867a33e16bb"
+      },
+      "reference": {
+        "benchmark": "648.exchange2_s",
+        "architecture": "megaboom-v3",
+        "scope": "reference",
+        "study": "progress-20261103.json:heldout",
+        "compiler_id": "7ea95502b6f7d87b503791ac7d1ed22385e2a6a059dc4dbf42aba867a33e16bb",
+        "speedup": 1.0615858796910893,
+        "speedup_percent": 6.158587969108931,
+        "physical_workers": 2
+      }
+    }
+  }
+}

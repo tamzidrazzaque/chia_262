@@ -13,26 +13,48 @@ from pathlib import Path
 
 from ray import cloudpickle
 from chia.base.ChiaFunction import ChiaFunction
-from chia.chipyard import cost_model, spec_validation, measurements, boom_model
-from chia.firesim.manager_node import FireSimManagerNode
+from chia.chipyard import (cost_model, spec_validation, measurements, boom_model,
+                           riscv_build_node, firemarshal_node, state_def, boom_architecture)
+from chia.cluster import loopback
+from chia.cluster.loopback import require_guard
+from chia.firesim import render as firesim_render, fs_bitstream as firesim_bitstream
+from chia.firesim import state_def as firesim_state, runtime_policy
+from chia.firesim import result_checkpoint
+from chia.firesim.manager_node import FireSimManagerNode, _public_ip
+from chia.trace import status as trace_status
 
 cloudpickle.register_pickle_by_value(sys.modules[__name__])
 cloudpickle.register_pickle_by_value(cost_model)
 cloudpickle.register_pickle_by_value(boom_model)
+cloudpickle.register_pickle_by_value(boom_architecture)
 cloudpickle.register_pickle_by_value(spec_validation)
 cloudpickle.register_pickle_by_value(measurements)
+# Keep bound helpers and their artifact constructor together. Existing workers
+# can predate the permission-metadata format of ProgramBuildArtifact.
+cloudpickle.register_pickle_by_value(riscv_build_node)
+cloudpickle.register_pickle_by_value(firemarshal_node)
+cloudpickle.register_pickle_by_value(state_def)
+cloudpickle.register_pickle_by_value(loopback)
+cloudpickle.register_pickle_by_value(trace_status)
+# Existing FPGA images can predate the split manager helpers. Ship the helpers
+# and their argument/result classes together with the current manager.
+cloudpickle.register_pickle_by_value(firesim_render)
+cloudpickle.register_pickle_by_value(firesim_bitstream)
+cloudpickle.register_pickle_by_value(firesim_state)
+cloudpickle.register_pickle_by_value(runtime_policy)
+cloudpickle.register_pickle_by_value(result_checkpoint)
 cloudpickle.register_pickle_by_value(sys.modules["chia.firesim.manager_node"])
 
 
 @ChiaFunction(resources={"riscv_build": 1}, max_retries=0)
 def compiler_stage(root: str, prefix: str, costs: dict | None = None,
                    scheduling: dict | None = None, tuning: str = "rocket", move_profile: dict | None = None,
-                   policy: dict | None = None) -> dict:
+                   policy: dict | None = None, architecture_id: str | None = None) -> dict:
     """Inspect the baseline or build a candidate on the selected compiler node."""
     if costs is None:
         return cost_model.compiler_identity(prefix)
     record = cost_model.build_compiler(root, prefix, costs, scheduling=scheduling, tuning=tuning,
-                                       move_profile=move_profile, policy=policy)
+                                       move_profile=move_profile, policy=policy, architecture_id=architecture_id)
     if costs == cost_model.BASE_COSTS and scheduling is None and tuning == "rocket":
         record["reproducibility"] = cost_model.check_unmodified_rebuild(record["prefix"], prefix,
                                                                       record["prefix"] + "/smoke")
@@ -62,7 +84,6 @@ def build_diagnostics(descriptor: str) -> dict[str, bytes]:
 def qemu_stage(descriptor: str, timeout: int = 900, memory_mb: int = 2048) -> list[dict]:
     """Boot test images with networking disabled; collect guest results privately."""
     import json
-    from chia.cluster.loopback import require_guard
     require_guard()
     if type(memory_mb) is not int or not 2048 <= memory_mb <= 12288:
         raise ValueError("QEMU memory must be from 2048 to 12288 MiB")
@@ -116,9 +137,9 @@ def qemu_stage(descriptor: str, timeout: int = 900, memory_mb: int = 2048) -> li
 
 
 @ChiaFunction(resources={"firesim_fpga": 1}, max_retries=0)
-def fpga_stage(job, bitstream, config, timeout_seconds: int = 24 * 3600):
+def fpga_stage(job, bitstream, config, timeout_seconds: int = 24 * 3600,
+               execution_id: str | None = None):
     """Use the existing matching hardware; runtime policy refuses occupied slots."""
-    from chia.cluster.loopback import require_guard
     require_guard()
     os.environ["CHIA_FIRESIM_SKIP_DEBUG_SERVERS"] = "1"
     os.environ["CHIA_FIRESIM_PREPARED_SDK_REVISION"] = "434775d5fc098d08b100dd5494302e84ba2165a4"
@@ -126,6 +147,9 @@ def fpga_stage(job, bitstream, config, timeout_seconds: int = 24 * 3600):
         raise ValueError("FPGA timeout must be from 60 seconds to seven days")
     result = FireSimManagerNode(timeout_seconds=timeout_seconds).run_job(job, bitstream, config)
     if result.success:
+        checkpoint = result_checkpoint.write_result_checkpoint(result, job, bitstream, config,
+            '/home/ray/firesim/deploy/results-workload', execution_id or uuid.uuid4().hex)
+        print(f'Completed result checkpoint: {checkpoint}', flush=True)
         try:
             reclaimed = compact_completed_spec_image(result.benchmark_name)
             print(f"Compacted completed SPEC staging image: {reclaimed} bytes reclaimed", flush=True)
@@ -211,8 +235,6 @@ def workload_fingerprints(descriptor: str) -> dict:
 
 @ChiaFunction(resources={"firesim_fpga": 0.001}, max_retries=0)
 def fpga_worker_identity() -> dict:
-    from chia.firesim.manager_node import _public_ip
-    from chia.cluster.loopback import require_guard
     import ray
     require_guard()
     return {"ip": _public_ip(), "node_id": ray.get_runtime_context().get_node_id(),

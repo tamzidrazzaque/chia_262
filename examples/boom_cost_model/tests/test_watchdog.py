@@ -15,6 +15,8 @@ from examples.boom_cost_model import watchdog
     ({'supervisors':[1],'state':{'phase':'waiting-for-preflight'}},'supervised-preflight-blocked'),
     ({'controllers':[2]},'preserve-active-work'),
     ({'drivers':{'worker':'active'}},'preserve-active-work'),
+    ({'state':{'phase':'awaiting-tranche-review'}},'review-required'),
+    ({'state':{'phase':'awaiting-tranche-review'},'controllers':[2]},'preserve-active-work'),
     ({'complete':False},'investigate-incomplete-run'),
     ({'drivers':{'worker':'unknown'}},'connectivity-unknown'),
     ({'drivers':{}},'connectivity-unknown'),
@@ -72,6 +74,15 @@ def test_incomplete_run_never_launches_a_retry(tmp_path,monkeypatch):
     monkeypatch.setattr(watchdog,'start_supervisor',lambda *_:pytest.fail('cannot retry a failed benchmark'))
     assert watchdog.check(config)['action']=='investigate-incomplete-run'
     assert json.loads((tmp_path/'state.json').read_text())['failure']=='preserve this error'
+
+
+def test_completed_tranche_waits_for_evidence_review(tmp_path, monkeypatch):
+    config = fixture(tmp_path, monkeypatch)
+    state = watchdog.read(tmp_path/'state.json')
+    state['phase'] = 'awaiting-tranche-review'
+    watchdog.write(tmp_path/'state.json', state)
+    monkeypatch.setattr(watchdog, 'start_supervisor', lambda *_:pytest.fail('bounded tranche must not restart'))
+    assert watchdog.check(config)['action'] == 'review-required'
 
 
 def test_recovery_requires_existing_review_preflight_and_occurs_once(tmp_path,monkeypatch):

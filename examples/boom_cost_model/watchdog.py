@@ -97,6 +97,8 @@ def recovery_action(state, complete, supervisors, controllers, drivers, stopped)
         return 'supervised-preflight-blocked' if state.get('phase') in ('blocked','waiting-for-preflight') else 'supervised'
     if controllers or 'active' in drivers.values():
         return 'preserve-active-work'
+    if state.get('phase') == 'awaiting-tranche-review':
+        return 'review-required'
     if not complete:
         return 'investigate-incomplete-run'
     if not drivers or any(v != 'idle' for v in drivers.values()):

@@ -67,6 +67,13 @@ FAMILIES = {
     "cloning-frontier": {
         "cost_axes": {}, "policy_axes": {},
         "hypothesis": "Removing IPA constant-propagation cloning regressed Exchange2 train118.98 versus76.82s at this anchor. Preserve the pass; test a larger cloning growth budget, a lower profitability threshold, and their interaction. Compare actual solver clones, call sites and footprint; neither more clones nor smaller code alone establishes a benefit. Costs, prior growth/pressure defaults, baseline, ISA/ABI, libraries, DFA and hardware remain fixed. This is a compiler-policy factorial; no reference feedback enters selection."},
+    'branch-layout': {
+        'cost_axes': {}, 'policy_axes': {},
+        'hypothesis': 'Eight isolated compiler-policy treatments at the confirmed ordinary-unroll anchor: '
+            'if-conversion cap5/20, BOOM unpredictable conversion budgets72/192 RTX units, '
+            'loop or function alignment16/32 (maximum padding15/31 bytes; the pinned RISC-V backend does not honor max-skip). Verify actual pass decisions and emitted alignment; '
+            'preserve all costs, other policy fields, baseline flags, ISA/ABI, libraries and hardware. '
+            'Static footprint does not establish a cache bottleneck. No reference data enters proposals.'},
 }
 MICROARCH = {
     "BOOM_revision": "5223e44cfeb26f41380057a2eb4d651197475f69",
@@ -137,6 +144,22 @@ def cloning_seeds(anchor):
             'do not infer cache misses or a bottleneck from static size.')
         result.append(value)
     return result
+
+
+def branch_layout_seeds(anchor):
+    """Return the eight preregistered isolated treatments; no model attribution."""
+    from chia.chipyard.boom_model import BRANCH_LAYOUT_DEFAULTS
+    if anchor['policy']['growth_budget'] != 'unroll':
+        raise ValueError('first branch/layout tranche requires the confirmed unroll anchor')
+    seeds = []
+    for suffix in BRANCH_LAYOUT_DEFAULTS:
+        value = deepcopy(anchor)
+        value['policy']['growth_budget'] = 'unroll_' + suffix
+        value['rationale'] = (FAMILIES['branch-layout']['hypothesis'] + ' Treatment: ' + suffix
+            + '. Compare only this change against the exact control. Unchanged relevant decisions/placement '
+              'or slower correct FPGA execution rejects the proposed benefit. This is a deterministic seed.')
+        seeds.append(value)
+    return seeds
 
 
 def untested_knobs(api, tested, limit=32):
@@ -323,6 +346,9 @@ def plan(base, reviews, directory, settings=None):
         growth = selected['proposal']['policy']['growth_budget']
         cfg['policy_axes'] = {'growth_budget': [growth, *[growth+'_'+suffix
             for suffix in CLONING_DEFAULTS]]}
+    if family == 'branch-layout':
+        from chia.chipyard.boom_model import BRANCH_LAYOUT_DEFAULTS
+        cfg['policy_axes'] = {'growth_budget': ['unroll', *['unroll_'+s for s in BRANCH_LAYOUT_DEFAULTS]]}
     for name, choices in cfg['cost_axes'].items():
         group = 'move_profile' if name.startswith('gpr_') else 'costs'
         value = selected['proposal'][group][name]
@@ -387,17 +413,18 @@ def plan(base, reviews, directory, settings=None):
             'source patches, flags, ISA/ABI changes or RVV. Source-derived capacities are not measured occupancy. '
             'Do not invent cycle bottlenecks or register parking. Scores from other targets/policies do not transfer. '
             'A generic microkernel proxy failed validation. Propose alternatives instead of endlessly refining one idea.'}
-    if family in ('mechanistic-portfolio', 'optimization-portfolio', 'cloning-frontier'):
+    if family in ('mechanistic-portfolio', 'optimization-portfolio', 'cloning-frontier', 'branch-layout'):
         treatments = {'mechanistic-portfolio': mechanistic_seeds,
-            'optimization-portfolio': optimization_seeds, 'cloning-frontier': cloning_seeds}[family]
+            'optimization-portfolio': optimization_seeds, 'cloning-frontier': cloning_seeds,
+            'branch-layout': branch_layout_seeds}[family]
         seeds = [p for p in treatments(anchor) if api.identity(p) not in tested]
         if not seeds:
             raise ValueError('mechanistic ablations already measured at this anchor; choose a different family')
         proposal = {'hypothesis': cfg['hypothesis'], 'seeds': seeds}
         budget = len(seeds) + {'optimization-portfolio': 4, 'mechanistic-portfolio': 2,
-                              'cloning-frontier': 1}[family]
+                              'cloning-frontier': 1, 'branch-layout': 1}[family]
         cfg.update(campaign_budget=budget, iterations=budget,
-                   feedback_min_completed=len(seeds)+1)
+                   feedback_min_completed=min(8,len(seeds)+1))
     elif family in ('codegen-growth','structural-frontier'):
         seeds = []
         choices = FAMILIES[family]['policy_axes']['growth_budget']
@@ -454,7 +481,7 @@ def plan(base, reviews, directory, settings=None):
                 'model_generated': False, 'selected_knobs': available[:seed_count]})
     cfg['adaptive_seeds'] = [anchor, *proposal['seeds']]
     if deadline:
-        cfg['prepare_seed_count'] = len(cfg['adaptive_seeds'])
+        cfg['prepare_seed_count'] = min(8,len(cfg['adaptive_seeds']))
     AdaptiveProposals(cfg)
     focused_campaign.validate_config(cfg)
     if source:
@@ -527,6 +554,15 @@ def dispatch_ready(config):
             '-o','ConnectTimeout=10',worker['ssh_alias'],'pgrep -x FireSim-f2'],capture_output=True,timeout=20)
         if result.returncode != 1:
             raise RuntimeError('driver occupied or idle state unverifiable: '+worker['ssh_alias'])
+    if str(config.get('model', '')).startswith('claude-'):
+        try:
+            auth = subprocess.run(['claude', 'auth', 'status'], capture_output=True,
+                                  text=True, timeout=15)
+            authenticated = auth.returncode == 0 and json.loads(auth.stdout).get('loggedIn') is True
+        except (OSError, ValueError, AttributeError) as exc:
+            raise RuntimeError('Claude CLI authentication status unavailable; inspect before dispatch') from exc
+        if not authenticated:
+            raise RuntimeError('Claude CLI authentication required; run claude auth login before dispatch')
 
 
 def pending_cache_probe(settings):
@@ -695,6 +731,41 @@ def supervise(initial, root, poll=30, settings=None, resume_run=None):
                 publish('reviewed',last_review={'source':latest['source'],
                     'benchmarks':latest['benchmarks'], 'incumbent_retained':latest['incumbent_retained'],
                     'selected_train_times':latest['selected'].get('train_times') if latest.get('selected') else None})
+            latest = state['reviews'][-1]
+            if ((settings or {}).get('review_after_family') == latest['family']
+                    and latest['source'] == str(source.resolve())):
+                # A bounded tranche ends before another proposal is planned.
+                # Held-out validation still runs for a confirmed selection;
+                # its scores never enter train reviews or proposal feedback.
+                validation_root = Path(settings.get('reference_root', root / 'reference-validation'))
+                if reference_due(latest, validation_root, settings):
+                    cfg = read(source / 'config.json')
+                    while not stopped():
+                        try:
+                            dispatch_ready(cfg)
+                            break
+                        except (subprocess.SubprocessError, RuntimeError) as exc:
+                            publish('waiting-for-preflight', blocker=str(exc))
+                            time.sleep(poll)
+                    if stopped():
+                        break
+                    key = '-'.join(latest['benchmarks']) + '-' + latest['selected']['compiler']['compiler_id']
+                    validation = validation_root / key
+                    validation.mkdir(parents=True, exist_ok=True)
+                    execute([('reference', [sys.executable, '-u', '-m',
+                        'examples.boom_cost_model.reference_check', '--source', str(source),
+                        '--run-dir', str(validation),
+                        *[arg for p in settings.get('reference_cache_dirs', [])
+                            for arg in ('--baseline-cache', str(p))]])],
+                        source.parent, 'reference-validation', len(state['reviews']))
+                    if stopped():
+                        break
+                    if not (validation / 'result.json').exists() or reference_due(latest, validation_root, settings):
+                        raise RuntimeError('tranche reference validation did not complete; inspect before review')
+                    publish('reference-validated', reference_result=str(validation / 'result.json'))
+                publish('awaiting-tranche-review', family=latest['family'],
+                    owned_pids=[], child_pid=None, active=None)
+                return
             diagnostic = pending_cache_probe(settings)
             if diagnostic:
                 while not stopped():

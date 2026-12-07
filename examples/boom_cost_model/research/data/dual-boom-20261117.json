@@ -1,0 +1,2358 @@
+{
+  "study": "dual-boom-20261117",
+  "snapshot_date": "2026-12-06",
+  "estimate": true,
+  "SPEC_reportable_score": false,
+  "architectures": {
+    "megaboom-v3": {
+      "architecture": {
+        "config": "MegaBoomV3Config",
+        "agfi": "agfi-0f4582f3f39b9a8a4",
+        "afi": "afi-035720f4e6ea4fc4a",
+        "decode_width": 4,
+        "rob_entries": 128,
+        "int_issue_width": 4,
+        "mem_issue_width": 2,
+        "fp_issue_width": 2,
+        "int_queue_entries": 40,
+        "mem_queue_entries": 24,
+        "fp_queue_entries": 32,
+        "int_physical_registers": 128,
+        "fp_physical_registers": 128,
+        "load_queue_entries": 32,
+        "store_queue_entries": 32,
+        "data_mshrs": 8,
+        "architecture_id": "megaboom-v3",
+        "boom_revision": "5223e44cfeb26f41380057a2eb4d651197475f69",
+        "chipyard_revision": "19a07f6b8d4d1db81f5561d9aeceb2cdc43407fe",
+        "firesim_revision": "b7927ea504c501194eaec3e993c415f2270170f8",
+        "source_url": "https://github.com/riscv-boom/riscv-boom/blob/5223e44cfeb26f41380057a2eb4d651197475f69/src/main/scala/v3/common/config-mixins.scala",
+        "int_multiply_latency": 3,
+        "fp_fma_latency": 4,
+        "isa": "rv64imafdc",
+        "abi": "lp64d",
+        "assumptions": [
+          "pooled execution ports",
+          "load-use latency3",
+          "divide/conversion latencies not calibrated"
+        ],
+        "interpretation": "Pinned source facts; capacities are not measured occupancy or throughput."
+      },
+      "benchmarks": [
+        "602.gcc_s",
+        "641.leela_s",
+        "648.exchange2_s"
+      ],
+      "original_compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "screen_original_times": {
+        "602.gcc_s": 267.11,
+        "641.leela_s": 304.53,
+        "648.exchange2_s": 82.1
+      },
+      "screens": [
+        {
+          "index": 0,
+          "compiler_id": "357ac39173c0144824529bbadb703605607b3d6c30ccade5c6aa0475076fc3bd",
+          "costs": {
+            "fp_add": [
+              4,
+              4
+            ],
+            "fp_mul": [
+              4,
+              4
+            ],
+            "fp_div": [
+              20,
+              20
+            ],
+            "int_mul": [
+              3,
+              3
+            ],
+            "int_div": [
+              6,
+              6
+            ],
+            "branch_cost": 3,
+            "memory_cost": 5,
+            "fmv_cost": 8
+          },
+          "times": {
+            "602.gcc_s": 267.48,
+            "641.leela_s": 302.87,
+            "648.exchange2_s": 82.68
+          },
+          "speedup": 0.9990144782658769,
+          "native_correctness_passed": true
+        },
+        {
+          "index": 1,
+          "compiler_id": "242211143a411d05077959be98f1d3298b4509755f953cc5ff9a828cea1577cc",
+          "costs": {
+            "fp_add": [
+              4,
+              5
+            ],
+            "fp_mul": [
+              4,
+              5
+            ],
+            "fp_div": [
+              20,
+              20
+            ],
+            "int_mul": [
+              4,
+              4
+            ],
+            "int_div": [
+              24,
+              40
+            ],
+            "branch_cost": 3,
+            "memory_cost": 5,
+            "fmv_cost": 8
+          },
+          "times": {
+            "602.gcc_s": 270.2,
+            "641.leela_s": 284.09,
+            "648.exchange2_s": 82.14
+          },
+          "speedup": 1.0193479777117493,
+          "native_correctness_passed": true
+        },
+        {
+          "index": 2,
+          "compiler_id": "4c3b27f908b4001b8f35672dcc571320fa87c9677d14d375eca4696751530a42",
+          "costs": {
+            "fp_add": [
+              4,
+              5
+            ],
+            "fp_mul": [
+              4,
+              5
+            ],
+            "fp_div": [
+              20,
+              20
+            ],
+            "int_mul": [
+              4,
+              4
+            ],
+            "int_div": [
+              24,
+              6
+            ],
+            "branch_cost": 3,
+            "memory_cost": 5,
+            "fmv_cost": 8
+          },
+          "times": {
+            "602.gcc_s": 269.37,
+            "641.leela_s": 284.09,
+            "648.exchange2_s": 82.14
+          },
+          "speedup": 1.0203938641989883,
+          "native_correctness_passed": true
+        },
+        {
+          "index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "costs": {
+            "fp_add": [
+              4,
+              5
+            ],
+            "fp_mul": [
+              4,
+              5
+            ],
+            "fp_div": [
+              20,
+              20
+            ],
+            "int_mul": [
+              4,
+              4
+            ],
+            "int_div": [
+              24,
+              6
+            ],
+            "branch_cost": 4,
+            "memory_cost": 5,
+            "fmv_cost": 8
+          },
+          "times": {
+            "602.gcc_s": 267.75,
+            "641.leela_s": 286.35,
+            "648.exchange2_s": 81.87
+          },
+          "speedup": 1.0208704740812828,
+          "native_correctness_passed": true
+        },
+        {
+          "index": 4,
+          "compiler_id": "e9fd41935910638ad42901c6ba0c69b138d5a7ca83798eb01e20e242b3983e58",
+          "costs": {
+            "fp_add": [
+              4,
+              5
+            ],
+            "fp_mul": [
+              4,
+              5
+            ],
+            "fp_div": [
+              20,
+              20
+            ],
+            "int_mul": [
+              3,
+              4
+            ],
+            "int_div": [
+              24,
+              6
+            ],
+            "branch_cost": 4,
+            "memory_cost": 5,
+            "fmv_cost": 8
+          },
+          "times": {
+            "602.gcc_s": 268.7,
+            "641.leela_s": 286.35,
+            "648.exchange2_s": 81.87
+          },
+          "speedup": 1.0196659434335498,
+          "native_correctness_passed": true
+        }
+      ],
+      "samples": [
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 267.48,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "24489a6c9c41744592ece7f9cebbd695026655c8a4e4e6b403a3cc78cc3799ef",
+          "correctness_sha256": "76ed01e7ea2f62898b5748a64d4b73dbdd4fecd1d78aad78669cb4fa6238cb39",
+          "stage": "candidate-000-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 0,
+          "compiler_id": "357ac39173c0144824529bbadb703605607b3d6c30ccade5c6aa0475076fc3bd",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "c37cb0cbaddd90a465cd28f02c20888160b1b12aa7b12f5a2518493b461f2b31",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-000-f2/train/0/spec17-intspeed-train-967abd77-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 302.87,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "a86b946c307f73b8bb4e6270382ba0a0d30f4a0db3f660a36eb4434fecb2a127",
+          "correctness_sha256": "d71eaa1e6e360a1e96e63db27f3255302e0bb66467043cb6ddececbd96905e0b",
+          "stage": "candidate-000-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 0,
+          "compiler_id": "357ac39173c0144824529bbadb703605607b3d6c30ccade5c6aa0475076fc3bd",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "d7fc8b05bd52d86809e3066575122ce2b3cd2bd9912a47e784734726e394d8ed",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-000-f2/train/0/spec17-intspeed-train-967abd77-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 82.68,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "449465fb1b87f0230f61b48bc5f6ecbddf50eadeb30f1490e5c58b784d16d72d",
+          "correctness_sha256": "fa44b62ca5e538127660edaa5c6f78ead2d98cc3396bbd6b6d2656565e102c73",
+          "stage": "candidate-000-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 0,
+          "compiler_id": "357ac39173c0144824529bbadb703605607b3d6c30ccade5c6aa0475076fc3bd",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "9414b9d163a324f81daffdd34cebfc189017cf0cb4add670877264806c5a6814",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-000-f2/train/0/spec17-intspeed-train-967abd77-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 270.2,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "9218870d4d7ef60834da0d5ed282f9ee5f718c39af81fafc7324ccbac9d040ce",
+          "correctness_sha256": "89f18cfadac3de5786845c7fad909e9fb016f2546e2fead69bd1549b9f502f52",
+          "stage": "candidate-001-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 1,
+          "compiler_id": "242211143a411d05077959be98f1d3298b4509755f953cc5ff9a828cea1577cc",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "284c547901b3a7dd9be9e3b9310c3d44a835073564a9a477a45b2474740e70ea",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-001-f2/train/0/spec17-intspeed-train-5dfb1d3a-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 284.09,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "89e43cb3d022e03aba088a3b4d9457eb701384be0a94e5bbb1faf83788764ebf",
+          "correctness_sha256": "56b92598aa77cc7e84575f7d1e672c6c5638b5ebc53762af28641ea1306ddf9c",
+          "stage": "candidate-001-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 1,
+          "compiler_id": "242211143a411d05077959be98f1d3298b4509755f953cc5ff9a828cea1577cc",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "b438e9c6871b7010c2dc76170340e1ea80031cea1e2d6c353a34f725e07ca97f",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-001-f2/train/0/spec17-intspeed-train-5dfb1d3a-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 82.14,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "cacc6d94080d605a51ca9b9cad44a5459b4776eeb5f8300f662f72c65b2f4eac",
+          "correctness_sha256": "f03b65dfe9b399b8f042168b46b09f1252295e3b4054ecd6bd8a30a354f05847",
+          "stage": "candidate-001-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 1,
+          "compiler_id": "242211143a411d05077959be98f1d3298b4509755f953cc5ff9a828cea1577cc",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "61ff6d9044287adb8d82d004fa112c812c192c9005b1bd09ac206b0e5b0a88ec",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-001-f2/train/0/spec17-intspeed-train-5dfb1d3a-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 269.37,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "f4fbed98dd878e8688da859873fc10868db40060be96139df01159a82402cf3f",
+          "correctness_sha256": "702ba3dcecb0ee6a2d21bbbf8f8164416ed50a61510ff002d8912d6cdf5cbfc9",
+          "stage": "candidate-002-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "4c3b27f908b4001b8f35672dcc571320fa87c9677d14d375eca4696751530a42",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "7bf82ecd09b0004e0b4fa98a2051f35a375ba30d30c3612487b17c88f3043125",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-002-f2/train/0/spec17-intspeed-train-a14ef2ac-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 284.09,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "89e43cb3d022e03aba088a3b4d9457eb701384be0a94e5bbb1faf83788764ebf",
+          "correctness_sha256": "985131091f9603d09f5fa98f318b21ed45a192d69bfd6a38e0baf91fff1e9f58",
+          "stage": "candidate-002-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "4c3b27f908b4001b8f35672dcc571320fa87c9677d14d375eca4696751530a42",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "bbcc7625cf0e5ee095e36b816c550b9047f58a1fe58a92a9eb5d2c57ffbd6af4",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-002-f2/train/0/spec17-intspeed-train-a14ef2ac-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 82.14,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "7c525b731ff27b6d68bc90a19c2ce61224201d39f6ae04eb159774d8eda099a3",
+          "correctness_sha256": "93a1ff5cdba14b2d8a45254e0d6a59429ab5c56dbbde2a3dcb019d91480517fc",
+          "stage": "candidate-002-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "4c3b27f908b4001b8f35672dcc571320fa87c9677d14d375eca4696751530a42",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "93a3a005f765a1ca9518b490f91eb45b7f6eb08036176812de4fa96ac84a16fa",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-002-f2/train/0/spec17-intspeed-train-a14ef2ac-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 267.75,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "b071c0b8fd9553889d815615534009a8b4d6e816148287fdaa58b8e3c7fd7340",
+          "correctness_sha256": "d5318e8e1f7fa5fcedd3cb41ffd7b0d43966e9142a8d9907239b25e53250896b",
+          "stage": "candidate-003-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "03cae3b6148cced3031c85733d9defdec8d38ae66c3fbceca00bf81f4e4c92e1",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-003-f2/train/0/spec17-intspeed-train-2e449613-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 286.35,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d86394fe0caac33e1e33f27ed32cc35e8f2776bd65daa5fa2d6628c8cbb796d0",
+          "correctness_sha256": "a6f08bb4134a5bd6d9819393ea0ce3a553a68e8fdc693812e3b102c7b210e729",
+          "stage": "candidate-003-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "a4f3065ad161e7d7e074a7f3f744c350af434f4da9877edbe723398fb222c892",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-003-f2/train/0/spec17-intspeed-train-2e449613-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 81.87,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "b9e148d6ddc89d87adeb792cbc1d67eb85ae0dee05213d26cd1f9295d8d48315",
+          "correctness_sha256": "9cf6f0a0560aa352b7000c0853b89eb03cbc6816d34663ab6051d8608ac1dc57",
+          "stage": "candidate-003-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "38268592b81b159744d96d6af56b0902608f6dbde398e0aff33cd7539e6f63e6",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-003-f2/train/0/spec17-intspeed-train-2e449613-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 268.7,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "e7e8c33a646cb50ceb94270948ae0dffc61dc0b644e2de4b70dedf0a4c7d62cf",
+          "correctness_sha256": "c223a1d4955b2e7e276401053746f80349fe59318233eebab97e8296437fceaa",
+          "stage": "candidate-004-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 4,
+          "compiler_id": "e9fd41935910638ad42901c6ba0c69b138d5a7ca83798eb01e20e242b3983e58",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "d3757665b9571648c3962df2ea47f48f681f846e45cd499bc0835c78a2b77e1b",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-004-f2/train/0/spec17-intspeed-train-58540f55-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 286.35,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d86394fe0caac33e1e33f27ed32cc35e8f2776bd65daa5fa2d6628c8cbb796d0",
+          "correctness_sha256": "14aa1586c4bd6fbd4c42e9476a0611a60b333f3efc287df7fad6055f212f90a4",
+          "stage": "candidate-004-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 4,
+          "compiler_id": "e9fd41935910638ad42901c6ba0c69b138d5a7ca83798eb01e20e242b3983e58",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "a4f3065ad161e7d7e074a7f3f744c350af434f4da9877edbe723398fb222c892",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "candidate-004-f2/train/0/spec17-intspeed-train-58540f55-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 81.87,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "b9e148d6ddc89d87adeb792cbc1d67eb85ae0dee05213d26cd1f9295d8d48315",
+          "correctness_sha256": "2935380612487196ff8205b32e3c92b2209a1ae6ec56d51aec26deb8d04ecd39",
+          "stage": "candidate-004-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 4,
+          "compiler_id": "e9fd41935910638ad42901c6ba0c69b138d5a7ca83798eb01e20e242b3983e58",
+          "role": "candidate",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "38268592b81b159744d96d6af56b0902608f6dbde398e0aff33cd7539e6f63e6",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "candidate-004-f2/train/0/spec17-intspeed-train-58540f55-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 267.11,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "3fdef39ef7a1c2b38a511575f6c4f150121ee9c2d9f5db9aa1b2d5f9ec7f31f1",
+          "correctness_sha256": "b171d4e64bc4173348ff2bb353e1d94b271eb048a547a26cec54f546d91a3848",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "4c635392749ef797413befd50773dca1f4fbcd6f25a279c29d4a5d905be38d5f",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-original/train/0/spec17-intspeed-train-a032f1bf-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 304.53,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d0f09ae52493413a25e5da8b71abd275f85a0804ed2a61a64086e2a2b954b184",
+          "correctness_sha256": "8d1da70d0807d1a19fb104a31ee21f66cc574ec65f059b21e0f406fb8adbf979",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "d720d57365619ee3b4c0309b300948ba38e674429eee61110f3767bac102b2a7",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-original/train/0/spec17-intspeed-train-a032f1bf-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 82.1,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "845812cbe95fc357ddddca282873881410e986435a5f43994fe846e7843d3bff",
+          "correctness_sha256": "2110e3be32e752da18d76d89a961dc2e3999247ccec3ac0990a07bc6ac1b1cbd",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "e1176641ee1a2406aa15d6c469bc00835b0664f21d0f2b9b74aaac3ba265740b",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-original/train/0/spec17-intspeed-train-a032f1bf-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 267.11,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "3fdef39ef7a1c2b38a511575f6c4f150121ee9c2d9f5db9aa1b2d5f9ec7f31f1",
+          "correctness_sha256": "70a5d977e9187b3d2886622692b9036d19843df503babe19a86bc36b022827f9",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "6bcd369ba98409c2028557f48893bf4160e2cad7be3208713249c44e82564ca8",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/1/spec17-intspeed-train-a032f1bf-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 304.53,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d0f09ae52493413a25e5da8b71abd275f85a0804ed2a61a64086e2a2b954b184",
+          "correctness_sha256": "32f1124736ba642b9618b948a89ea4f32b2da7e21e3fa798014198cc214ac1aa",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "3c489be248828a6ea454c6bfb4ef8e54148d4ea5b014fa2c0b97dcc93c0c964a",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/1/spec17-intspeed-train-a032f1bf-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 82.1,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "845812cbe95fc357ddddca282873881410e986435a5f43994fe846e7843d3bff",
+          "correctness_sha256": "ac8266d5dd23c9ac8d24bdb9072e6711fc15f2f2d99ba1b31a4c991ac8776479",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "5144f46089a8b30181180032e4ca572700f5296cc07f1c959bb58130742f3de8",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/1/spec17-intspeed-train-a032f1bf-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 267.11,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "3fdef39ef7a1c2b38a511575f6c4f150121ee9c2d9f5db9aa1b2d5f9ec7f31f1",
+          "correctness_sha256": "7bc08ac6ea559bbdc40acdc83e3b9ffc1f22f61954000af8dea85ad2025b90de",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "0a2dfb8f9ef7d7deebf2d2964b321469382b4ae4b78ff78d1cf4628d63803a1e",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/2/spec17-intspeed-train-a032f1bf-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 304.53,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d0f09ae52493413a25e5da8b71abd275f85a0804ed2a61a64086e2a2b954b184",
+          "correctness_sha256": "9134d64da015cd892eba7a116ed8782f3edc663a77a05438fcd2820492b6262b",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "41782a61525b81565d7eb966ac8020b470c8bcad08a1aa91e0e27a8501de2e2e",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/2/spec17-intspeed-train-a032f1bf-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 82.1,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "845812cbe95fc357ddddca282873881410e986435a5f43994fe846e7843d3bff",
+          "correctness_sha256": "c657c6bd05d73739804787992cc20cd59e6ec24a9a9df6d519df1dfc5af41be2",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "5642d3df42b7bf61e566c56a4ac434af57d91d517b79c273e3beafd5ab0253cd",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/2/spec17-intspeed-train-a032f1bf-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 267.75,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "b071c0b8fd9553889d815615534009a8b4d6e816148287fdaa58b8e3c7fd7340",
+          "correctness_sha256": "99951f912ab02bffe115d86831daa2550dead63944bac6606ca78265cb78b2a9",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "03cae3b6148cced3031c85733d9defdec8d38ae66c3fbceca00bf81f4e4c92e1",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-selected/train/0/spec17-intspeed-train-2e449613-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 286.35,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d86394fe0caac33e1e33f27ed32cc35e8f2776bd65daa5fa2d6628c8cbb796d0",
+          "correctness_sha256": "fd98589db8c5d001e80b2aa81ceb4837827e718cb244dd210ee41944a8d94ff7",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "a4f3065ad161e7d7e074a7f3f744c350af434f4da9877edbe723398fb222c892",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-selected/train/0/spec17-intspeed-train-2e449613-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 81.87,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "b9e148d6ddc89d87adeb792cbc1d67eb85ae0dee05213d26cd1f9295d8d48315",
+          "correctness_sha256": "5e50d725586b2aa26ed4b160dd79ac08f833a56d18442a188d0456e5dd2c61ee",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "38268592b81b159744d96d6af56b0902608f6dbde398e0aff33cd7539e6f63e6",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-selected/train/0/spec17-intspeed-train-2e449613-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 267.75,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "b071c0b8fd9553889d815615534009a8b4d6e816148287fdaa58b8e3c7fd7340",
+          "correctness_sha256": "c20abe56e1f419502a92a311cc57455aa7d48d9fa72718f0721140c6d2e5242b",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "06eb1270fdd250fde8e2ac8240ffb7b4ec3a422a7703aac74db5da24b78ce73e",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/1/spec17-intspeed-train-2e449613-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 286.35,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d86394fe0caac33e1e33f27ed32cc35e8f2776bd65daa5fa2d6628c8cbb796d0",
+          "correctness_sha256": "d8fcb922fc43afa7a8edead4ac970b4aa61f6394150104396d34104e310482f4",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "e2f51a3cd98d2ad197917517f4acb5443365b614c6ef5e5bf9f310ea4eadf88e",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/1/spec17-intspeed-train-2e449613-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 81.87,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "b9e148d6ddc89d87adeb792cbc1d67eb85ae0dee05213d26cd1f9295d8d48315",
+          "correctness_sha256": "b736e7fb8bb33a1530bd3459ad127543ee35a08241fc37edb8cb862fa4d1094c",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "72cd02265dc55b7e0bb7f074b9bbbd392f073b42f2c1c1974480963b5a4aa7d9",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/1/spec17-intspeed-train-2e449613-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 267.75,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "b071c0b8fd9553889d815615534009a8b4d6e816148287fdaa58b8e3c7fd7340",
+          "correctness_sha256": "3385e4ba2b990d18afc3618b93de6336a296ecea1caa5e713d2bc562dd9ba71e",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "d1243b567e3d444f85cc91bc7219f9db47a041d3a9f93a6a6d0ad32fb6ba73fd",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/2/spec17-intspeed-train-2e449613-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 286.35,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d86394fe0caac33e1e33f27ed32cc35e8f2776bd65daa5fa2d6628c8cbb796d0",
+          "correctness_sha256": "26748e16ecb6a20365fd103bc068963aafb89068df41c268d614ceea81640bff",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "fac6625a971c5a94605e08db23e328b17d06ab5eb5b5d636cb8421f859ce1a8a",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/2/spec17-intspeed-train-2e449613-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 81.87,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "b9e148d6ddc89d87adeb792cbc1d67eb85ae0dee05213d26cd1f9295d8d48315",
+          "correctness_sha256": "c3e70b404a389fd44987bfbaae0062d3bb0e11fafc9e4297c7d4c1ace543b235",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "ced18d02a9648b659409f82412b4d53a935173952e138efdb0aff18eb17dd550",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/2/spec17-intspeed-train-2e449613-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 267.11,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "3fdef39ef7a1c2b38a511575f6c4f150121ee9c2d9f5db9aa1b2d5f9ec7f31f1",
+          "correctness_sha256": "eab558ef21908fc69e066dd23310f309fcdd283a8bc413eba35525c156e6fb80",
+          "stage": "original-baseline",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "4c635392749ef797413befd50773dca1f4fbcd6f25a279c29d4a5d905be38d5f",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "original-baseline/train/0/spec17-intspeed-train-a032f1bf-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 304.53,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d0f09ae52493413a25e5da8b71abd275f85a0804ed2a61a64086e2a2b954b184",
+          "correctness_sha256": "5c1e78240ec5efad4fe96649e2865099f1a1f3a03e3c42552d666f1f73d3b6ee",
+          "stage": "original-baseline",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "d720d57365619ee3b4c0309b300948ba38e674429eee61110f3767bac102b2a7",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "original-baseline/train/0/spec17-intspeed-train-a032f1bf-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 82.1,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "845812cbe95fc357ddddca282873881410e986435a5f43994fe846e7843d3bff",
+          "correctness_sha256": "5b6eb8ccf6b1f7b14da4881b5b8038fa04c99cf47ec37a7b6fe26b3e0a75ebc7",
+          "stage": "original-baseline",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "e1176641ee1a2406aa15d6c469bc00835b0664f21d0f2b9b74aaac3ba265740b",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "original-baseline/train/0/spec17-intspeed-train-a032f1bf-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 4339.32,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "fc07425f8ec375da27e1552eed8980f8edd25f357c4a075850517df85d3c6018",
+          "correctness_sha256": "3a41978490a22555855b4823e3e2be683b7abbc5e82470282ba8ce62aa6960ec",
+          "stage": "reference-original",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "d415a52d68763f3ae3a69657a932d31eb3c50f7e41421ec279c4f7931cb8a431",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-original/ref/0/spec17-intspeed-ref-6c1f71a3-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 1904.83,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "b07f31f8dc87d8cae4687f4c6e493eb43659c04063af401719b13579bcf38082",
+          "correctness_sha256": "67b2e62da5e755737a30c5a8ed9ac6f287eab9df7144fd06ea71955b6bdaae7f",
+          "stage": "reference-original",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "ce402a35068509d95d2b95b5dc8aaa9640b22309040dd6fd68955ff0efcafef1",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-original/ref/0/spec17-intspeed-ref-6c1f71a3-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 919.61,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "561595c40d2b59d459bfc99ab774ded16383e98e31914a600fb0a8edc23e900f",
+          "correctness_sha256": "a4a3c9926f37d76160b2d16e8da174c6745dc1cac4aba01ec60537718216c37c",
+          "stage": "reference-original",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "c9a0b14751a1beb9d2c052ee17c5a58a5fb52e54fe3a82f851e6927e7d8e4fd2",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-original/ref/0/spec17-intspeed-ref-6c1f71a3-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 4349.48,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "98a2ffc9889936e5708b3412eabfb238ace2bc70106b05c1a60c6c31d261390c",
+          "correctness_sha256": "bb5cbbcc3a888cca119f6fc2a91949f3b0b0c86c8502268e28ba39a089540048",
+          "stage": "reference-selected",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "5412d393e057b38803ca9e1711e185bfdc64e7d0558fb6969c624a7a2807a9a6",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-selected/ref/0/spec17-intspeed-ref-a1f57656-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 1761.42,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "ac9c5c83126878074ff9f2358d662fe56da71fd5815d229124c18c6f70f7e11f",
+          "correctness_sha256": "e2afbce97c4c088f384ebb3e482aeccdad1754765ce76546dd050a16488a1780",
+          "stage": "reference-selected",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "ad86989dde90cdb9fa9434d54c9e2a150f487137eb1dd232efd02cb67b79887d",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-selected/ref/0/spec17-intspeed-ref-a1f57656-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 919.86,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "cff9ce3479dc3ba678c5124fce0d9c457a5291bb9f5623aea08e4a0d17523282",
+          "correctness_sha256": "c44a20e22ddf633ea072cf56ef5f392b57d35403b9e7ceb93358fee74bc9fb59",
+          "stage": "reference-selected",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+          "role": "selected",
+          "worker": "megaboom-v3-worker",
+          "measurement_key": "d822f381561e77da416613e433bdc7a0b94906c56dfcbc4e91b615358f8b437a",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-selected/ref/0/spec17-intspeed-ref-a1f57656-648.exchange2_s"
+        }
+      ],
+      "screening_complete": true,
+      "complete": true,
+      "confirmation_complete": true,
+      "reference_checked": true,
+      "independent_observation_keys": 34,
+      "cache_reuse_records": 9,
+      "selected_compiler_id": "36468f3bd894409703a70ccb526af7917bb83246aa1840ba9f7e76d32795785c",
+      "result_sha256": "313655f2f76105ffc2e85fbbc20bd31c3548bcf11314dd121f76cf534ed0f058",
+      "confirmation": {
+        "speedup": 1.0208704740812828,
+        "samples": {
+          "original": {
+            "raw_times": {
+              "602.gcc_s": [
+                267.11,
+                267.11,
+                267.11
+              ],
+              "641.leela_s": [
+                304.53,
+                304.53,
+                304.53
+              ],
+              "648.exchange2_s": [
+                82.1,
+                82.1,
+                82.1
+              ]
+            },
+            "times": {
+              "602.gcc_s": 267.11,
+              "641.leela_s": 304.53,
+              "648.exchange2_s": 82.1
+            }
+          },
+          "selected": {
+            "raw_times": {
+              "602.gcc_s": [
+                267.75,
+                267.75,
+                267.75
+              ],
+              "641.leela_s": [
+                286.35,
+                286.35,
+                286.35
+              ],
+              "648.exchange2_s": [
+                81.87,
+                81.87,
+                81.87
+              ]
+            },
+            "times": {
+              "602.gcc_s": 267.75,
+              "641.leela_s": 286.35,
+              "648.exchange2_s": 81.87
+            }
+          }
+        }
+      },
+      "reference": {
+        "speedup": 1.0255413992067464,
+        "samples": {
+          "original": {
+            "raw_times": {
+              "602.gcc_s": [
+                4339.32
+              ],
+              "641.leela_s": [
+                1904.83
+              ],
+              "648.exchange2_s": [
+                919.61
+              ]
+            },
+            "times": {
+              "602.gcc_s": 4339.32,
+              "641.leela_s": 1904.83,
+              "648.exchange2_s": 919.61
+            }
+          },
+          "selected": {
+            "raw_times": {
+              "602.gcc_s": [
+                4349.48
+              ],
+              "641.leela_s": [
+                1761.42
+              ],
+              "648.exchange2_s": [
+                919.86
+              ]
+            },
+            "times": {
+              "602.gcc_s": 4349.48,
+              "641.leela_s": 1761.42,
+              "648.exchange2_s": 919.86
+            }
+          }
+        }
+      },
+      "confirmed_train_speedup": 1.0208704740812828
+    },
+    "largeboom-v3": {
+      "architecture": {
+        "config": "LargeBoomV3Config",
+        "agfi": "agfi-0ec7ae76159d3bfb6",
+        "afi": "afi-03ff769c0af12cf85",
+        "decode_width": 3,
+        "rob_entries": 96,
+        "int_issue_width": 3,
+        "mem_issue_width": 1,
+        "fp_issue_width": 1,
+        "int_queue_entries": 32,
+        "mem_queue_entries": 16,
+        "fp_queue_entries": 24,
+        "int_physical_registers": 100,
+        "fp_physical_registers": 96,
+        "load_queue_entries": 24,
+        "store_queue_entries": 24,
+        "data_mshrs": 4,
+        "architecture_id": "largeboom-v3",
+        "boom_revision": "5223e44cfeb26f41380057a2eb4d651197475f69",
+        "chipyard_revision": "19a07f6b8d4d1db81f5561d9aeceb2cdc43407fe",
+        "firesim_revision": "b7927ea504c501194eaec3e993c415f2270170f8",
+        "source_url": "https://github.com/riscv-boom/riscv-boom/blob/5223e44cfeb26f41380057a2eb4d651197475f69/src/main/scala/v3/common/config-mixins.scala",
+        "int_multiply_latency": 3,
+        "fp_fma_latency": 4,
+        "isa": "rv64imafdc",
+        "abi": "lp64d",
+        "assumptions": [
+          "pooled execution ports",
+          "load-use latency3",
+          "divide/conversion latencies not calibrated"
+        ],
+        "interpretation": "Pinned source facts; capacities are not measured occupancy or throughput."
+      },
+      "benchmarks": [
+        "602.gcc_s",
+        "641.leela_s",
+        "648.exchange2_s"
+      ],
+      "original_compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "screen_original_times": {
+        "602.gcc_s": 353.88,
+        "641.leela_s": 341.33,
+        "648.exchange2_s": 106.44
+      },
+      "screens": [
+        {
+          "index": 0,
+          "compiler_id": "c2860a779b882f6ed9fcba95c44348459b761cac99a8e740460f693a2fa627cf",
+          "costs": {
+            "fp_add": [
+              4,
+              4
+            ],
+            "fp_mul": [
+              4,
+              4
+            ],
+            "fp_div": [
+              20,
+              20
+            ],
+            "int_mul": [
+              3,
+              3
+            ],
+            "int_div": [
+              6,
+              6
+            ],
+            "branch_cost": 3,
+            "memory_cost": 5,
+            "fmv_cost": 8
+          },
+          "times": {
+            "602.gcc_s": 352.58,
+            "641.leela_s": 337.83,
+            "648.exchange2_s": 105.66
+          },
+          "speedup": 1.0071394723783929,
+          "native_correctness_passed": true
+        },
+        {
+          "index": 1,
+          "compiler_id": "88f816215da0b717d0c00d80ff4246ad72b606a2818767e3d894644abf5d2c91",
+          "costs": {
+            "fp_add": [
+              4,
+              5
+            ],
+            "fp_mul": [
+              4,
+              5
+            ],
+            "fp_div": [
+              20,
+              20
+            ],
+            "int_mul": [
+              4,
+              4
+            ],
+            "int_div": [
+              24,
+              40
+            ],
+            "branch_cost": 3,
+            "memory_cost": 5,
+            "fmv_cost": 8
+          },
+          "times": {
+            "602.gcc_s": 353.27,
+            "641.leela_s": 318.17,
+            "648.exchange2_s": 105.47
+          },
+          "speedup": 1.0274171345450478,
+          "native_correctness_passed": true
+        },
+        {
+          "index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "costs": {
+            "fp_add": [
+              4,
+              4
+            ],
+            "fp_mul": [
+              4,
+              4
+            ],
+            "fp_div": [
+              20,
+              20
+            ],
+            "int_mul": [
+              3,
+              3
+            ],
+            "int_div": [
+              24,
+              40
+            ],
+            "branch_cost": 3,
+            "memory_cost": 5,
+            "fmv_cost": 8
+          },
+          "times": {
+            "602.gcc_s": 352.75,
+            "641.leela_s": 315.94,
+            "648.exchange2_s": 105.97
+          },
+          "speedup": 1.0287114921718994,
+          "native_correctness_passed": true
+        },
+        {
+          "index": 3,
+          "compiler_id": "8b730e30cdd0d833c2f7222d7b384e89eda2085e026215bb96134769304897e1",
+          "costs": {
+            "fp_add": [
+              4,
+              4
+            ],
+            "fp_mul": [
+              4,
+              4
+            ],
+            "fp_div": [
+              20,
+              20
+            ],
+            "int_mul": [
+              3,
+              3
+            ],
+            "int_div": [
+              24,
+              40
+            ],
+            "branch_cost": 4,
+            "memory_cost": 5,
+            "fmv_cost": 8
+          },
+          "times": {
+            "602.gcc_s": 354.59,
+            "641.leela_s": 316.21,
+            "648.exchange2_s": 105.78
+          },
+          "speedup": 1.0272509846948519,
+          "native_correctness_passed": true
+        },
+        {
+          "index": 4,
+          "compiler_id": "679e804aa94853523702972e0470730216efc2153deca6a3000a94b265e113cd",
+          "costs": {
+            "fp_add": [
+              4,
+              4
+            ],
+            "fp_mul": [
+              4,
+              4
+            ],
+            "fp_div": [
+              20,
+              20
+            ],
+            "int_mul": [
+              3,
+              3
+            ],
+            "int_div": [
+              24,
+              40
+            ],
+            "branch_cost": 2,
+            "memory_cost": 5,
+            "fmv_cost": 8
+          },
+          "times": {
+            "602.gcc_s": 355.14,
+            "641.leela_s": 316.31,
+            "648.exchange2_s": 106.15
+          },
+          "speedup": 1.0254180189773605,
+          "native_correctness_passed": true
+        }
+      ],
+      "samples": [
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 352.58,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "a75b06b5849503f0abdc303ccfd245aaa8a516cb93a4760b9ba899e2ce2cf6ad",
+          "correctness_sha256": "45e2e2c424cf06ba7da03b78856a9a1d6b0d5ee46fdee99245d75ed99e30eea6",
+          "stage": "candidate-000-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 0,
+          "compiler_id": "c2860a779b882f6ed9fcba95c44348459b761cac99a8e740460f693a2fa627cf",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "39b4f190ab9c572a0fa6c439257bbae2e5965979d17efbe89e9fcb21b0e60636",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "candidate-000-f2/train/0/spec17-intspeed-train-f5360bdf-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 337.83,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "2e96b73c0342602f9daf514dc8ad8c87d5128837c2ffa370e36b505205056dbb",
+          "correctness_sha256": "bd9657bf9c6408434488923c3dfe0f74799241c415c6ae7da058c120502ba474",
+          "stage": "candidate-000-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 0,
+          "compiler_id": "c2860a779b882f6ed9fcba95c44348459b761cac99a8e740460f693a2fa627cf",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "bcc13f3a9cef3ae66ce879de06e7c813c30344c88481acc1d9ace90887c7aacc",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-000-f2/train/0/spec17-intspeed-train-f5360bdf-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 105.66,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "755bacd9929681c5a571640c6e5571c798cce03b4a1d2ac451ee620e6590fb9c",
+          "correctness_sha256": "145ecd65e6d6454376ad3831fc39148382eed7cc2d89a514e6a33c3f055e533d",
+          "stage": "candidate-000-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 0,
+          "compiler_id": "c2860a779b882f6ed9fcba95c44348459b761cac99a8e740460f693a2fa627cf",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "4b7631ce6ddcec12cde5956d86842aa28779ba76f3457a7e62b91def1760b71e",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-000-f2/train/0/spec17-intspeed-train-f5360bdf-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 353.27,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d4221070e4176a314f142e6637ff7b72cd16b3ee6c00038b2f6913da406bf565",
+          "correctness_sha256": "018efe43ec54a3456c012a4c271529d2521e3b5b7a185cc131ad82a3a481e1f2",
+          "stage": "candidate-001-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 1,
+          "compiler_id": "88f816215da0b717d0c00d80ff4246ad72b606a2818767e3d894644abf5d2c91",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "288851dd06cc9db988fcd0f31a3bbf0622caf2498928f8c001c782f27a38d32d",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-001-f2/train/0/spec17-intspeed-train-8e2b8be7-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 318.17,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "385076b2e5837f0159c95308bd3d8e0c6a1a3bda28903b97f74e8253dbc4c08a",
+          "correctness_sha256": "3d3288090c389face2b4be8e0675db296863be1f2b8e85ca327c6b8a1c10aa82",
+          "stage": "candidate-001-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 1,
+          "compiler_id": "88f816215da0b717d0c00d80ff4246ad72b606a2818767e3d894644abf5d2c91",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "81a34f59b46865b38645cad2b136e3c913dc2606c36483500982a9053b034e7d",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-001-f2/train/0/spec17-intspeed-train-8e2b8be7-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 105.47,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "6f74cfaa92ec61b382c3f67cd4f1e02cca2404d7dd8ad4ef4c50dc5c65f593d9",
+          "correctness_sha256": "a50d3b3a257c1d4c7973f60a2e3db42b1b3676d6b4094485cac196ec08a09760",
+          "stage": "candidate-001-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 1,
+          "compiler_id": "88f816215da0b717d0c00d80ff4246ad72b606a2818767e3d894644abf5d2c91",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "8d2c4178760f5076d980d71ae75be5b1a81827558cc3a1dbc3aa6880f33dc60b",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-001-f2/train/0/spec17-intspeed-train-8e2b8be7-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 352.75,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "f1c18af0892fcde22da3f055c3f2e81d1e57c8eb2f89dc3f1bb2b2ea2faed1c7",
+          "correctness_sha256": "a15f2869d647f3e96b5ff55dcf8192725951f832592bdc689fe4ceb891692937",
+          "stage": "candidate-002-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "e0c44fa4b87c1730e53d04d58d88b70409604d3d5be0f36f0f75f686b0b2b232",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-002-f2/train/0/spec17-intspeed-train-854813a9-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 315.94,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "2e963a911de48cd8c368af3f0a9fe4af066a3a54829aabafbd5a375b24826dec",
+          "correctness_sha256": "4ddcd797881539d492baa19ddd0b900ab8b0be4b75bae56517516b847161358e",
+          "stage": "candidate-002-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "89b21fe3eb0bb2e4f83b07604233751521ce0bfd861a572c3019a8f7523d35d2",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-002-f2/train/0/spec17-intspeed-train-854813a9-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 105.97,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "c5cfe7b84af0f627437fc292d2864ca4a128f0dfdc7108258cdb0eabcd4b9435",
+          "correctness_sha256": "d2bdf1ce8bdea934e3fbc870d913296733bfa8f7a1b2ca0ea2780d070ffac72a",
+          "stage": "candidate-002-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "db60223e4c2fa2aaffd446af6bcf4e0c6ad7628be435d3a65fc6e6dd7a0c6900",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-002-f2/train/0/spec17-intspeed-train-854813a9-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 354.59,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "4bb651a9b836da118c723cae2d3dffcad9d18d0ef2156c7c3e7a3c86835886b9",
+          "correctness_sha256": "4a1f7a96d8da2e35e4d3725f46d88ea11c37d4a4fbca312a4e856db61f6961f8",
+          "stage": "candidate-003-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "8b730e30cdd0d833c2f7222d7b384e89eda2085e026215bb96134769304897e1",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "be845ccf9a9b0b58bfe3b0259039634605f3d229f4b4d4edf394ec36f8264e42",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-003-f2/train/0/spec17-intspeed-train-429fc0b9-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 316.21,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "6e6da2c565b405a76eff6ec0b872475d3278a84ff0e2fcf6693873230bb0e30a",
+          "correctness_sha256": "82b47bf3a68de610279c7ddc2a4bf7820a31d428267e734dfccdc5e073495956",
+          "stage": "candidate-003-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "8b730e30cdd0d833c2f7222d7b384e89eda2085e026215bb96134769304897e1",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "856e5c667a540cf9c8d0fe04842e5a6af14e0abbcf356c075d0041e339738e49",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-003-f2/train/0/spec17-intspeed-train-429fc0b9-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 105.78,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "7cc2211366fc6fde6938a2841bebaf8e277875f344d7846bc92dbc5a520bcffc",
+          "correctness_sha256": "0e824c5501efda6473f9b2b77dc4bbd70d546335d2926f3ce9e4c653c5c06ec0",
+          "stage": "candidate-003-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 3,
+          "compiler_id": "8b730e30cdd0d833c2f7222d7b384e89eda2085e026215bb96134769304897e1",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "28da4804d1a0f16b4df29c441efb54da423759fe4040313596a10579e98608d0",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-003-f2/train/0/spec17-intspeed-train-429fc0b9-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 355.14,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "33de89cd28f4b8c328b143e10a653b78ea8f6b42372517222a50a191037b70b8",
+          "correctness_sha256": "0577d8ceaa008cfd670c110594f0bdf424ff8f1bdfe419a0271c7f2ceef25ac6",
+          "stage": "candidate-004-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 4,
+          "compiler_id": "679e804aa94853523702972e0470730216efc2153deca6a3000a94b265e113cd",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "4afdc42f581dd662db3061eac052f88021f934e18eb4bcd5c2760186bc94f3e9",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-004-f2/train/0/spec17-intspeed-train-0950e3c7-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 316.31,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "8849823e7eecd7381a34827d41f542ad77ac00d2e308105ef3741c8e95c29e46",
+          "correctness_sha256": "836c8f25e81960efe5610601a58592a3bf3c23c67fdb725cdb8764be18045f6c",
+          "stage": "candidate-004-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 4,
+          "compiler_id": "679e804aa94853523702972e0470730216efc2153deca6a3000a94b265e113cd",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "225e51d13595f9c54e7e23ca093ec7c2df07076a8b97ddf9a8558b0c1247a5f4",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-004-f2/train/0/spec17-intspeed-train-0950e3c7-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 106.15,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "8edb56c80b149f9020e89c9541c894a0cd1a7b20a1844e11db4b9df85b44fdd8",
+          "correctness_sha256": "3d4880cd1ded2f4b50c137ba858292300097d2312b187618f1321c347b9b2f0a",
+          "stage": "candidate-004-f2",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 4,
+          "compiler_id": "679e804aa94853523702972e0470730216efc2153deca6a3000a94b265e113cd",
+          "role": "candidate",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "55a1fb88b17dcd52f07a3c15a8e0623de31e611a27c6b1a7daee62fde04fe995",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "candidate-004-f2/train/0/spec17-intspeed-train-0950e3c7-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 353.88,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "7cb8eef1aa1b595e61901dc4ae489d8e2daaab7b5a72c2a649594d9e1877df2b",
+          "correctness_sha256": "3f467c17b18592607d04e42f6fd3d07faa9b26f8e541fb6b390c398918bbbb4b",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "91e1a4965236d28ea55f625fe6acef83f6dbdff059f6d798c5f91e6eed04c11a",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-original/train/0/spec17-intspeed-train-a032f1bf-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 341.33,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "6bf8deb4f82e5067af74747e8d7180f188f3a60ed698f4e7590bb72e5df4837c",
+          "correctness_sha256": "0fdaf390d06233043344afe2dd705cb4372cef9db5695eaf8a2cd7ee6ae8905f",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "316ef18e3da849e2063125eb50f9e1a0c1de0cf270f4613927069eebf21bb641",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-original/train/0/spec17-intspeed-train-a032f1bf-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 106.44,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d6b5b4103398f9e0aeccf1cd08fc8e0673db13355fe8e6f656fdb43d05eddd98",
+          "correctness_sha256": "cd2fd93c4f15d91826e16a0ddbd3e4e51557bdf77a309597cbfb2633d227f144",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "b85e405190e0b08b308710e69342f56e306e356649123a2255dfa8f8368989e9",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-original/train/0/spec17-intspeed-train-a032f1bf-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 353.88,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "7cb8eef1aa1b595e61901dc4ae489d8e2daaab7b5a72c2a649594d9e1877df2b",
+          "correctness_sha256": "b11f6c584d611b0c3de3e0126336dc098a7e61f9a3cb769a0dbe016d34913426",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "97e741c2048ba51661f363cfa027056a16a4fee8e807a199d2a081674b38062e",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/1/spec17-intspeed-train-a032f1bf-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 341.33,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "6bf8deb4f82e5067af74747e8d7180f188f3a60ed698f4e7590bb72e5df4837c",
+          "correctness_sha256": "6859564a332c1f0c59475101fdbff9a9acaf76687c4c5fc3364a239effae7f7f",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "cea49cb117ced51fd23a9afd68f89292e329c0faab41a3fdebbf2ded335c6aea",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/1/spec17-intspeed-train-a032f1bf-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 106.44,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d6b5b4103398f9e0aeccf1cd08fc8e0673db13355fe8e6f656fdb43d05eddd98",
+          "correctness_sha256": "b207c3f460eabf3d5ee98f1f65764bc313eaceb49b0999926945e6f99ea9cc18",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "ced416cac46f443356343581dad204ccae39783e3d7ebca8a2104cc79b165cb6",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/1/spec17-intspeed-train-a032f1bf-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 353.88,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "7cb8eef1aa1b595e61901dc4ae489d8e2daaab7b5a72c2a649594d9e1877df2b",
+          "correctness_sha256": "6a1d7cc02b8fd535821e51b568188c8f6112f69adb934df58b57925c41e5116e",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "f36e530832f64c46342ac0c299cab6b1c305bc4a916cb859af001d15c6bbdc7a",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/2/spec17-intspeed-train-a032f1bf-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 341.33,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "6bf8deb4f82e5067af74747e8d7180f188f3a60ed698f4e7590bb72e5df4837c",
+          "correctness_sha256": "77524090c9f384a71c2e7874b89f2b2fb07f0f1731b403001f19225847a5b885",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "098be2252e7ea4d81f0f3d7cc05f8a332225febb6c172f1be3f8133cdbf6e025",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/2/spec17-intspeed-train-a032f1bf-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 106.44,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d6b5b4103398f9e0aeccf1cd08fc8e0673db13355fe8e6f656fdb43d05eddd98",
+          "correctness_sha256": "817ba13a673fe2a796943a7fe5c8d0e77f9af22732e76dfc5fb4a8888cdb446b",
+          "stage": "confirm-original",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "d9b68bac62ea6a229995ea18193a4f468fe4cd1b1d7bf25c7f9b5cbbc38d6f21",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-original/train/2/spec17-intspeed-train-a032f1bf-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 352.75,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "f1c18af0892fcde22da3f055c3f2e81d1e57c8eb2f89dc3f1bb2b2ea2faed1c7",
+          "correctness_sha256": "e5e4752509c1a540d5d790688ef1534adf58942de1f76fcdf78aa418d575a926",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "e0c44fa4b87c1730e53d04d58d88b70409604d3d5be0f36f0f75f686b0b2b232",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-selected/train/0/spec17-intspeed-train-854813a9-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 315.94,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "2e963a911de48cd8c368af3f0a9fe4af066a3a54829aabafbd5a375b24826dec",
+          "correctness_sha256": "0f957f22c85b1c71e6039226251885ca676816bc4a7cc89715ef4a3f4cb3c2ea",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "89b21fe3eb0bb2e4f83b07604233751521ce0bfd861a572c3019a8f7523d35d2",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-selected/train/0/spec17-intspeed-train-854813a9-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 105.97,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "c5cfe7b84af0f627437fc292d2864ca4a128f0dfdc7108258cdb0eabcd4b9435",
+          "correctness_sha256": "17009406b8be9241524249f2d7db1c0675d64742083a1bbc9f5de52b470e0cf4",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "db60223e4c2fa2aaffd446af6bcf4e0c6ad7628be435d3a65fc6e6dd7a0c6900",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "confirm-selected/train/0/spec17-intspeed-train-854813a9-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 352.75,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "f1c18af0892fcde22da3f055c3f2e81d1e57c8eb2f89dc3f1bb2b2ea2faed1c7",
+          "correctness_sha256": "2a43b3ea9962ea26874e41ae65f1603ff7f29db56ce154280f92ea60e30e3743",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "e8ea829a36e9bf3a8de2029125db5119e67df1bd137e49e3c70ded4e53eda940",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/1/spec17-intspeed-train-854813a9-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 315.94,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "2e963a911de48cd8c368af3f0a9fe4af066a3a54829aabafbd5a375b24826dec",
+          "correctness_sha256": "ad008352a1b9c32d53813d6898f33ae7177eec0758bc5570dcfd9a185dce5e35",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "caeb6f983241cb0c91a6a78a10e50f75a9a50aece9686beaeb3c349b1d6940e5",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/1/spec17-intspeed-train-854813a9-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 105.97,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "c5cfe7b84af0f627437fc292d2864ca4a128f0dfdc7108258cdb0eabcd4b9435",
+          "correctness_sha256": "7297ae42356f4d2173611b32c85ec7f2149781007d9f5299ea974811cd294ab9",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 1,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "8d4bccb5dd6af37185ff4b081e53eaffb07a7cb45ac92d00ec744e3714eeb907",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/1/spec17-intspeed-train-854813a9-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 352.75,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "f1c18af0892fcde22da3f055c3f2e81d1e57c8eb2f89dc3f1bb2b2ea2faed1c7",
+          "correctness_sha256": "05685abe998dfefbac9d68e6f6de3635cfac82d48f2861752e4d885f2a918151",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "80fb24d65dc04649e6b579cbd18d38a3526fed6439cdad71c9bf2b4de8f969d3",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/2/spec17-intspeed-train-854813a9-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 315.94,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "2e963a911de48cd8c368af3f0a9fe4af066a3a54829aabafbd5a375b24826dec",
+          "correctness_sha256": "0249a1099901abe0fe2fce9b2e10ce619ec54a531feef2468409e9a4940a71a2",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "4ba78a043bf9aa1b175642c87e3e221b58af7e0f6518a8bcced9afe3113128b0",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/2/spec17-intspeed-train-854813a9-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 105.97,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "c5cfe7b84af0f627437fc292d2864ca4a128f0dfdc7108258cdb0eabcd4b9435",
+          "correctness_sha256": "f107a7c992afd3e412599396c335a16ac0b9e57e841b195207eec743e7c054c3",
+          "stage": "confirm-selected",
+          "inputs": "train",
+          "repeat": 2,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "762b9934673c11927b59450f90647ff43341826e23526a05a1f1abb150cb984e",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "confirm-selected/train/2/spec17-intspeed-train-854813a9-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 353.88,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "7cb8eef1aa1b595e61901dc4ae489d8e2daaab7b5a72c2a649594d9e1877df2b",
+          "correctness_sha256": "686ce8aa7dcdcbd9129a1ca9432ce9dc1321092a66b263316c9528d5a552ab3c",
+          "stage": "original-baseline",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "91e1a4965236d28ea55f625fe6acef83f6dbdff059f6d798c5f91e6eed04c11a",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "original-baseline/train/0/spec17-intspeed-train-a032f1bf-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 341.33,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "6bf8deb4f82e5067af74747e8d7180f188f3a60ed698f4e7590bb72e5df4837c",
+          "correctness_sha256": "ad0cdc6bf1e97dec142f7b83584d151cceb048cdbccb6bc45a56adb5f62a1f6b",
+          "stage": "original-baseline",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "316ef18e3da849e2063125eb50f9e1a0c1de0cf270f4613927069eebf21bb641",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "original-baseline/train/0/spec17-intspeed-train-a032f1bf-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 106.44,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "d6b5b4103398f9e0aeccf1cd08fc8e0673db13355fe8e6f656fdb43d05eddd98",
+          "correctness_sha256": "60e113bde25aff8d1ba1abe646f0ff104ac07878ccfe5eaf007f343a3179aefe",
+          "stage": "original-baseline",
+          "inputs": "train",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "b85e405190e0b08b308710e69342f56e306e356649123a2255dfa8f8368989e9",
+          "reused": true,
+          "recovered": false,
+          "independent_measurement": false,
+          "source_artifact": "original-baseline/train/0/spec17-intspeed-train-a032f1bf-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 5150.97,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "011b406c9fda2bfc744efa10ecbd98ebd5282fa582c00157895a8101b0dc1a5b",
+          "correctness_sha256": "069d83d85f776786505df66da16c3c37c15766edaea03029ff723cef2cbcbd4d",
+          "stage": "reference-original",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "a83ef9db9fe49bb8d6bb3f712ea27806d7dbe0dfb2b883a31b24dbef3b254465",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-original/ref/0/spec17-intspeed-ref-6c1f71a3-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 2141.58,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "6f71a223f9d3bb6ef0fa3d7d53ace04df7d3f320a709d0c27ef4043ee88600a2",
+          "correctness_sha256": "729977a9aa552078163b615858f235b435f05f8f674e94403cb4dffe6602a5b8",
+          "stage": "reference-original",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "cb4bd6f4f2e23ae921d3964a4f3912f87bd2a3b3ba02e5418fb52848a6616b77",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-original/ref/0/spec17-intspeed-ref-6c1f71a3-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 1231.1,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "7ab27334cda1d30931175ae8584ac50f3c02ed892ae20e7cf9a14934a2dd3538",
+          "correctness_sha256": "0587e34680f1c1edbd26a8a3ad1785b2c73ec8b40973c016ebcb0fea5b4b2ba7",
+          "stage": "reference-original",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": null,
+          "compiler_id": "28b629f64ed9797dc198621eb5cfcb63c0a48e17b95c639bada20f14038e77e4",
+          "role": "original",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "9effab145323614bff7f352b22057d04c02d62b6adcdc0f1901927188836547d",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-original/ref/0/spec17-intspeed-ref-6c1f71a3-648.exchange2_s"
+        },
+        {
+          "benchmark": "602.gcc_s",
+          "guest_seconds": 5154.57,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "f302e39de79d625419bf5a0c3017804dbb3a3c52d8b8fad12451b9d0d97f6bcc",
+          "correctness_sha256": "8ef70f007a4876c925b018f5c7cc5571e972dfd3b517d8140223d25343c1b94f",
+          "stage": "reference-selected",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "45da0e18064a1d12fabbb9b33cc99382c654a2e36238a357600e5470867cd5f1",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-selected/ref/0/spec17-intspeed-ref-8bdfcf4f-602.gcc_s"
+        },
+        {
+          "benchmark": "641.leela_s",
+          "guest_seconds": 1992.87,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "340a398e45e2a2858a44a048a284d5fcac97039fa13c60c9bbd6e6049fe8340c",
+          "correctness_sha256": "b60ba05a5918cff996b2f305dc079e0279217049e86a935f266d0d536bf9bc8e",
+          "stage": "reference-selected",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "db04ba71233b05ad744c3ad060c0347572401e35da6c0864c401bf8e1e9bb8ce",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-selected/ref/0/spec17-intspeed-ref-8bdfcf4f-641.leela_s"
+        },
+        {
+          "benchmark": "648.exchange2_s",
+          "guest_seconds": 1229.56,
+          "native_correctness_passed": true,
+          "simulation_completed": true,
+          "csv_sha256": "af6653692a9389d7b2c7959a344689bc3557deab271c77a76b307cd49c85d099",
+          "correctness_sha256": "b722d419e972393ee96d61ba3b61a09caa7f16309ad18b55fc1ea1949b95874c",
+          "stage": "reference-selected",
+          "inputs": "ref",
+          "repeat": 0,
+          "candidate_index": 2,
+          "compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+          "role": "selected",
+          "worker": "largeboom-v3-worker",
+          "measurement_key": "63258afb1da797577c322319d8f97f8c5a91b93456576b20cb9c2b62ac4eb51f",
+          "reused": false,
+          "recovered": false,
+          "independent_measurement": true,
+          "source_artifact": "reference-selected/ref/0/spec17-intspeed-ref-8bdfcf4f-648.exchange2_s"
+        }
+      ],
+      "screening_complete": true,
+      "complete": true,
+      "confirmation_complete": true,
+      "reference_checked": true,
+      "independent_observation_keys": 36,
+      "cache_reuse_records": 10,
+      "selected_compiler_id": "7893a62d917ea909a6aa7416158969cc9765a0941d7427df1ef1aadd3b302d02",
+      "result_sha256": "323bfb89e474dc20e8b7b8dafc689654e72cf5045a450602b7816535c9f001bf",
+      "confirmation": {
+        "speedup": 1.0287114921718994,
+        "samples": {
+          "original": {
+            "raw_times": {
+              "602.gcc_s": [
+                353.88,
+                353.88,
+                353.88
+              ],
+              "641.leela_s": [
+                341.33,
+                341.33,
+                341.33
+              ],
+              "648.exchange2_s": [
+                106.44,
+                106.44,
+                106.44
+              ]
+            },
+            "times": {
+              "602.gcc_s": 353.88,
+              "641.leela_s": 341.33,
+              "648.exchange2_s": 106.44
+            }
+          },
+          "selected": {
+            "raw_times": {
+              "602.gcc_s": [
+                352.75,
+                352.75,
+                352.75
+              ],
+              "641.leela_s": [
+                315.94,
+                315.94,
+                315.94
+              ],
+              "648.exchange2_s": [
+                105.97,
+                105.97,
+                105.97
+              ]
+            },
+            "times": {
+              "602.gcc_s": 352.75,
+              "641.leela_s": 315.94,
+              "648.exchange2_s": 105.97
+            }
+          }
+        }
+      },
+      "reference": {
+        "speedup": 1.024468254980452,
+        "samples": {
+          "original": {
+            "raw_times": {
+              "602.gcc_s": [
+                5150.97
+              ],
+              "641.leela_s": [
+                2141.58
+              ],
+              "648.exchange2_s": [
+                1231.1
+              ]
+            },
+            "times": {
+              "602.gcc_s": 5150.97,
+              "641.leela_s": 2141.58,
+              "648.exchange2_s": 1231.1
+            }
+          },
+          "selected": {
+            "raw_times": {
+              "602.gcc_s": [
+                5154.57
+              ],
+              "641.leela_s": [
+                1992.87
+              ],
+              "648.exchange2_s": [
+                1229.56
+              ]
+            },
+            "times": {
+              "602.gcc_s": 5154.57,
+              "641.leela_s": 1992.87,
+              "648.exchange2_s": 1229.56
+            }
+          }
+        }
+      },
+      "confirmed_train_speedup": 1.0287114921718994
+    }
+  }
+}

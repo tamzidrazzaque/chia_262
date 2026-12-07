@@ -34,6 +34,21 @@ def test_changed_source_and_unbounded_issue_rate_rejected():
         render_sources(originals(), SEED_COSTS, 100)
 
 
+def test_worker_rendering_does_not_require_an_installed_cost_module(monkeypatch):
+    import builtins
+    from chia.chipyard.cost_model import render_costs, render_scheduling
+    source = originals()
+    expected = render_sources(source, SEED_COSTS)
+    tuned = render_scheduling(render_costs(source['riscv.cc'], SEED_COSTS), {'issue_rate':4})
+    original_import = builtins.__import__
+    def guarded_import(name, *args, **kwargs):
+        if name == 'chia.chipyard.cost_model':
+            raise ModuleNotFoundError(name)
+        return original_import(name, *args, **kwargs)
+    monkeypatch.setattr(builtins, '__import__', guarded_import)
+    assert render_sources(source, SEED_COSTS, tuned_backend=tuned) == expected
+
+
 def test_pipelined_multiply_is_not_blocked_for_ten_cycles():
     text = scheduling_description()
     assert '"boom_imul" 3' in text

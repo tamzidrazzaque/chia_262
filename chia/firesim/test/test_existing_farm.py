@@ -92,10 +92,10 @@ def test_compiler_change_rebuilds_even_with_identical_flags(monkeypatch):
 def test_generated_cluster_routes_custom_head_port_and_uses_token_auth(monkeypatch):
     # Live lab tunnels must not affect this generated-config unit test.
     monkeypatch.setattr("chia.cluster.node_setup._foreign_tunnel_binds", lambda own_ips: set())
-    raw = make_config(Path("/scratch/chia-research/spec2006"), Path("/scratch/chia-research/run"),
+    raw = make_config(Path("/private/workspace/spec2006"), Path("/private/workspace/run"),
                       Path("/home/researcher/.config/chia-research/ray.token"),
                       {k: f"ghcr.io/ucb-bar/{k}@sha256:abc" for k in ("riscv_build", "firemarshal", "firesim")},
-                      Path("/scratch/chia-research/chia-env/bin/python"), "192.0.2.10",
+                      Path("/private/workspace/chia-env/bin/python"), "192.0.2.10",
                       Path("/home/researcher/.ssh/chia_research_aws.pem"))
     assert "aws_nodes" not in raw
     config = build_config(raw)
@@ -104,7 +104,7 @@ def test_generated_cluster_routes_custom_head_port_and_uses_token_auth(monkeypat
     assert "export RAY_AUTH_MODE=token" in config.head_env_commands
     compiler_options = raw["available_node_types"]["riscv_build"]["docker"]["run_options"]
     assert "--group-add 100" in compiler_options
-    assert "-v /scratch/chia-research/run/compiler-home:/home/chia-compiler" in compiler_options
+    assert "-v /private/workspace/run/compiler-home:/home/chia-compiler" in compiler_options
     assert "-e HOME=/home/chia-compiler" in compiler_options
     tunnel_options = raw["auth"]["overrides"]["192.0.2.10"]["tunnel"]
     checks = tunnel_options["pre_tunnel_commands"]

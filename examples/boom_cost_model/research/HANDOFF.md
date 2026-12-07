@@ -8,7 +8,33 @@ explicitly authorized continuous MegaBOOM loops until stopped; a collaborator
 must obtain authorization for their own cluster. Reading this handoff does not
 authorize provisioning or modifying shared-host networking.
 
-## Current result (November 10)
+## Latest snapshot (December 6)
+
+Start with [per-benchmark progress](BENCHMARK_PROGRESS.md) for the maxima,
+confirmation status and source datasets. The follow-up export now contains
+70 completed campaigns, 462 validated timing records and 213 compiler identities;
+reused records are labeled and do not increase independent measurement counts.
+
+The completed MegaBOOM/LargeBOOM study achieved 2.55%/2.45% reference speedup
+on GCC/Leela/Exchange2. The later X264/DeepSjeng/Leela screens achieved 6.16%/7.60%
+aggregate speedup, with confirmation pending. Prior winning tables already score
+5.36%/7.55% on the latter mix. These are different workloads/input sets and cannot
+be read as a progression in full-suite performance. The 8% full-suite target
+remains unverified.
+
+New source includes registered architecture descriptors, per-target bounded
+loops, exact-submission completed-result checkpoints and head-side result-write
+reserves/headroom checks. Whole-benchmark XZ functional qualification passed 12
+native comparisons. Full integer coverage still needs OMNeT++ qualification;
+floating-point speed support/qualification is future work. No new hardware
+measurements have occurred since November 30; launchers await operator authentication.
+
+[Cost provenance and program-aware design](COST_PROVENANCE_AND_PROGRAM_PLAN.md)
+explains the inherited low division cost and overlap with earlier program-aware
+Exchange2 experiments. A structured feature/transfer ablation is a proposed
+research arm; this publication does not claim that it has been executed.
+
+## Historical result (November 10)
 
 The follow-up data is in `data/progress-20261103.json`, alongside the older
 `spec-estimates.json` covering the first two scalar searches (all ten trials)

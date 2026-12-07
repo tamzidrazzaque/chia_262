@@ -34,6 +34,11 @@ without stopping the experiment; remove the scheduler entry as well to uninstall
 Create that monitor STOP file before a manual coordinator handoff and remove it
 after the replacement is healthy, so recovery does not race the planned change.
 
+A supervisor configured with `review_after_family` ends a completed bounded
+tranche in `awaiting-tranche-review`, after any due held-out validation. The
+watchdog reports `review-required` and does not restart it. Active controllers
+and drivers still take priority and are preserved during a review handoff.
+
 Private outputs are `monitor/status.json`, `monitor/audits.jsonl`, optional
 `monitor/attention.json`, preserved state snapshots and a recovery ledger.
 Attention is also displayed in the owner's tmux; this does not guarantee an
@@ -68,3 +73,17 @@ verify drivers are idle, restrict operations to owned regular files, and verify
 logical hashes before/after compaction. Do not prune live Ray objects or other
 users' Docker resources. Setup failures carry no UART result from an earlier
 workload; failed runworkload steps retain UART only when its timestamp is fresh.
+
+Sparse tar archives can still contain allocated zero-filled extents. FireSim
+staging now removes those extents from each newly unpacked private rootfs before
+the image is retained and transferred. Staging also requires at least 2 GiB of
+free space before unpacking, so low space fails before starting a driver.
+Recovery compacts existing container input copies only while drivers are idle,
+with matching hashes before and after. It preserves the images and run evidence.
+
+The supervisor also checks Claude CLI sign-in status before dispatching a new
+Claude-planned campaign. An expired planner session leaves it waiting at
+preflight for owner sign-in. This check reads status metadata and does not read
+credentials; actual model requests still authenticate normally. A session that
+expires during an existing campaign can still require an inspected recovery
+after its active tasks drain.

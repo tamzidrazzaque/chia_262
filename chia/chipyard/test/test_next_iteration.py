@@ -1,5 +1,6 @@
 """Next-iteration scheduling, parallelism and sample provenance checks."""
 
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -157,14 +158,17 @@ def files(bench):
 @pytest.mark.parametrize("fail", [False, True])
 def test_two_workers_dispatch_before_wait_and_drain_after_failure(tmp_path, monkeypatch, fail):
     experiment = object.__new__(optimize.Experiment)
-    experiment.config = {"benchmarks": ["a", "b"], "train_timeout_seconds": 100}
+    experiment.config = {"benchmarks": ["a", "b"], "train_timeout_seconds": 100,
+                         "architecture_id": "megaboom-v3"}
     experiment.directory = tmp_path
     (tmp_path / "config_runtime.yaml").write_text("runtime")
-    experiment.hardware = {"AGFI": "agfi-a", "shell": "shell-a"}
-    experiment.bitstream = experiment.run_config = None
+    experiment.hardware = {"AGFI": "agfi-a", "shell": "0x10212415"}
+    experiment.bitstream = SimpleNamespace(agfi='agfi-a',quintuplet='pinned',
+        driver_bytes=b'driver',driver_uri=None)
+    experiment.run_config = SimpleNamespace(sections={})
     experiment.workers = [{"instance_id": "i-" + b, "ssh_alias": b, "current_ip": b,
                            "node_id": b * 56} for b in "ab"]
-    jobs = [SimpleNamespace(json_name="job-" + b + ".json") for b in "ab"]
+    jobs = [SimpleNamespace(json_name="job-" + b + ".json",archive=b.encode(),archive_uri=None) for b in "ab"]
     workload = SimpleNamespace(json_name="all.json", split=lambda: jobs)
     fingerprints = {"job-" + b: {"hash": b} for b in "ab"}
     monkeypatch.setattr(optimize, "workload_fingerprints", SimpleNamespace(chia_remote=lambda *a: fingerprints))
@@ -174,8 +178,9 @@ def test_two_workers_dispatch_before_wait_and_drain_after_failure(tmp_path, monk
     class Stage:
         def options(self, scheduling_strategy):
             node = scheduling_strategy.node_id[0]
-            def remote(job, bitstream, config, timeout):
+            def remote(job, bitstream, config, timeout, execution_id=None):
                 assert timeout == 100
+                assert isinstance(execution_id,str) and len(execution_id)==32
                 submitted.append(node)
                 return node
             return SimpleNamespace(chia_remote=remote)
@@ -188,7 +193,8 @@ def test_two_workers_dispatch_before_wait_and_drain_after_failure(tmp_path, monk
         if isinstance(ref, dict):
             return ref
         return SimJobResult("job-" + ref, success=not(fail and ref == "a"),
-                            outputs=files(ref), node_id=ref * 56, ip=ref)
+                            outputs=files(ref), node_id=ref * 56, ip=ref,
+                            fpga_status_before_run="AFI 0 agfi-a loaded 0 ok 0 0x10212415\n")
     monkeypatch.setattr(optimize, "get", get)
     def collect(outputs, dest, inputs, success):
         if not success:
@@ -200,7 +206,7 @@ def test_two_workers_dispatch_before_wait_and_drain_after_failure(tmp_path, monk
         optimize.save(dest / "correctness.json", {"success": True})
         return real_time(outputs)
     experiment.collect = collect
-    monkeypatch.setattr(optimize.subprocess, "check_output", lambda *a, **kw: "loaded agfi-a shell-a")
+    monkeypatch.setattr(optimize.subprocess, "check_output", lambda *a, **kw: "AFI 0 No AFI cleared 1 ok 0 0x10212415\n")
     timings = {}
     if fail:
         with pytest.raises(RuntimeError, match="drained and saved"):
@@ -210,6 +216,10 @@ def test_two_workers_dispatch_before_wait_and_drain_after_failure(tmp_path, monk
     else:
         experiment.measure_jobs(workload, tmp_path / "trial", "train", 0, timings)
         assert timings == {"a": [4.0], "b": [4.0]}
+        submission=json.loads((tmp_path/'trial/job-a/submission.json').read_text())
+        assert submission['instance_id']=='i-a'
+        assert submission['execution_identity']['job_archive_sha256']==hashlib.sha256(b'a').hexdigest()
+        assert len(submission['execution_identity']['execution_id'])==32
         experiment.measure_jobs(workload, tmp_path / "duplicate", "train", 0, {})
         assert submitted == ["a", "b"]
         assert json.loads((tmp_path / "duplicate/job-a/measurement.json").read_text())["reused"]
@@ -237,9 +247,14 @@ def test_timeout_preserves_partial_output_and_warns_about_detached_driver(monkey
 
 
 @pytest.mark.parametrize("active,wrong_ip", [(True, False), (False, True), (False, False)])
-def test_verified_pool_refuses_busy_or_mismatched_workers(monkeypatch, active, wrong_ip):
+@pytest.mark.parametrize("worker_config", ["explicit-only", "legacy", "both"])
+def test_verified_pool_refuses_busy_or_mismatched_workers(monkeypatch, active, wrong_ip, worker_config):
     config = {"instance_id": "i-a", "ssh_alias": "f2-a", "fpga_workers": [
         {"instance_id": "i-a", "ssh_alias": "f2-a", "ray_address": "127.0.0.2"}]}
+    if worker_config == "explicit-only":
+        del config["instance_id"], config["ssh_alias"]
+    elif worker_config == "legacy":
+        del config["fpga_workers"]
     monkeypatch.setattr(optimize, "hardware_preflight", lambda *a: {"current_ip": "192.0.2.1"})
     monkeypatch.setattr(optimize.ray, "nodes", lambda: [{"Alive": True, "Resources": {"firesim_fpga": 1},
         "NodeID": "a" * 56, "NodeManagerAddress": "127.0.0.2"}])
