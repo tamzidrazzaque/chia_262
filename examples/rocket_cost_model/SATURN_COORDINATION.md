@@ -83,14 +83,64 @@
   new task because a historical Dec 2 session file lacks valid session
   metadata. No session/history file was modified. Continue the independent
   reviews locally rather than repeatedly retrying that broken spawn path.
-- Next actions: commit/push the N64 contract and local checks, then use a fresh
-  formal preflight and the existing guarded generic-C path for a balanced
-  worker1/worker2 exploratory N64 pilot if image construction remains
-  workload-only. Keep the QEMU scale failures visible and do not claim
-  per-kernel-certified timing. In parallel, continue source-to-consumer work on
+- The contract and local checks were committed and pushed as `809151f1e`.
+  The subsequent hardware outcome is recorded in the later round35 checkpoint
+  below. Keep the QEMU scale failures visible and do not claim per-kernel-
+  certified timing. In parallel, continue source-to-consumer work on
   FP/reductions, width/tails, loop control, memory and the s122 diagnostic; keep
   its consumed panic stage closed. Establish a per-kernel scale-gate harness
-  before treating new timing rows as validated performance.
+  before treating any timing rows as validated performance.
+
+### N64 round35 hardware attempt and boot-fault comparison (2026-12-07)
+
+- The two preplanned, order-balanced N64 samples were each admitted and run
+  once through the guarded generic-C path. Worker1 sample 001 used image
+  `d974489a…cc4692bf6`; worker2 sample 002 used image
+  `77af0938…f1e79cc1`. Both used the accepted AGFI, driver and bootbinary and
+  finished through the exact-driver failure stop plus read-only idle postflight.
+  Neither reached guest init dispatch, a benchmark ELF, an oracle or a cycle
+  row. These are boot-failure outcomes, not DIV/REM evidence. Full sanitized
+  receipts are in
+  [`N64 round35 boot-failure record`](hardware_review/characterization/divrem-n64-round35-boot-failure-20261207.json);
+  raw UARTs and manager receipts remain in the private scratch archives named
+  there.
+- Both UARTs are effectively identical through the fault: Linux
+  `6.6.0-00004-g67bc4513761f`, PID 60 `rcS`, `scause=2`, EPC
+  `0xffffffff80060004` (`do_raw_spin_unlock+0x88`), RA in `handle_page_fault`,
+  `status=0x0000000200000120` (VS bits 10:9 are Off), and `stval/badaddr`
+  `0x000f0007`. Both panic at guest time 0.371401 s. Neither emits the guest
+  launcher or benchmark-entry marker.
+- A read-only extraction from the exact accepted bootbinary (SHA-256
+  `dbdf30ca…9673eb8`) shows its payload at the EPC-mapped offset contains
+  `23 91 07 00 0f 00 10 04`: the 16-bit parcel at `0x60002` begins a 32-bit
+  instruction, while the reported EPC at `0x60004` points to its second parcel
+  and decodes the cross-boundary word `0x000f0007`. This establishes a
+  mid-instruction PC as the immediate illegal-instruction mechanism. It does
+  not identify the redirect, replay, exception-return, or fetch event that put
+  the PC there.
+- The current worker1/2 guest rootfs images have different hashes, but share
+  the accepted base rootfs and byte-identical `/etc/inittab`, `rcS`, early
+  init scripts, `S10mdev`, and BusyBox. `/lib/modules` is absent, so the
+  optional `find /sys` coldplug branch in `S10mdev` is not taken. A previous
+  clean worker2 generic-C guest also has the same accepted bootbinary and the
+  same checked early startup-file hashes. Thus the failure is not tied to the
+  DIV/REM executable, new `S99run`, or worker1 alone. This supports a
+  run/environment-sensitive platform fault, but differing whole rootfs hashes
+  mean exact-image determinism is still untested. Do not blame the `find`
+  branch or claim an RTL root cause.
+- Worker1 and worker2 are idle. Latest read-only postflight free space was
+  28.9 GB and 8.4 GB respectively; no image or experiment artifact was deleted.
+  Worker2's setup copied roughly 27.5 GB of runtime files while free space
+  remained stable around 8.4 GB. Do not launch concurrent full syncs there.
+- CHIA round35 remains a validated proposal only: coefficient 0→3 proposes a
+  width-selective u32/u64 DIV/REM boundary, but this batch produced no hardware
+  measurements. Do not implement or promote its coefficient from these
+  failures. Next actions: independently validate the TraceRV retired-PC smoke
+  contract and assess whether a bounded trace can observe the kernel path;
+  continue local cost-consumer analysis and TSVC screening in parallel. Retired
+  PCs can narrow the last committed instruction, not by themselves prove a
+  fetch/redirect cause. Revisit hardware campaigns after that evidence path or
+  another already successful guest route is established.
 
 # Checkpoint: CHIA Codex authentication restored (2026-12-07)
 

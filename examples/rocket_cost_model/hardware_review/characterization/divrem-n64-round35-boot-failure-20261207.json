@@ -1,0 +1,150 @@
+{
+  "schema": "saturn-divrem-n64-boot-failure-v1",
+  "date": "2026-12-07",
+  "workload_id": "integer-divrem-cost-sensitivity-n64-v1",
+  "fixed_contract": {
+    "manifest_sha256": "e59808bd128bb87deb91e6cfed8dc02d5b4ca29d8dba73fb3a292aea129567fc",
+    "private_bundle_tar_sha256": "df8fd0840fa7eff81241ba67e00112b8c8a9b66bcb580154b48296aca4a4e2f6",
+    "compiler_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "qemu_full_array_correctness_passed_for_all_five_roles": true,
+    "qemu_counter_scale_gate_passed": false
+  },
+  "status": "both-samples-failed-before-workload-entry",
+  "result_interpretation": {
+    "benchmark_started": false,
+    "correctness_observed": false,
+    "target_cycle_rows": 0,
+    "divrem_performance_evidence": false,
+    "summary": "Both workers reached Linux userspace startup and panicked before the generic-C launcher or any benchmark ELF ran. The two UARTs show the same PC, trap state, code bytes, call path, and simulated timestamps. This is strong evidence against a worker-specific failure, but the stage rootfs images were not byte-identical, so this is not an exact same-image cross-worker test."
+  },
+  "accepted_platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "base_rootfs_sha256": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c",
+    "hardware_configuration_changed": false
+  },
+  "samples": [
+    {
+      "worker": "worker1",
+      "sample": 1,
+      "stage_id": "saturn-generic-c-d974489a0185ba24de0be1a6",
+      "image_id": "d974489a0185ba24de0be1a6cf584461379dc1d662b62ea16d71e55cc4692bf6",
+      "plan_sha256": "47f78b6c0b9fd01a153c06ee177833fbf81bc8280b78b2105ca559d62cb7ef25",
+      "image_receipt_sha256": "531c27a53545e848d990f821604496bc2efad5f426e9a1b5bc7b1cba341e92aa",
+      "rootfs_sha256": "ed59f635b6fd627ed1ffb1a30a4e938c6bdf73bb38b0e1b8ceacf926b63ff9c1",
+      "run_started_at_epoch": 1796617750.7391953,
+      "run_finished_at_epoch": 1796618114.4795377,
+      "run_completion_sha256": "32abf0618cf9bc86e797562c24579e1514f26558db3dea0e5c429656226674ad",
+      "failure_uart_sha256": "6a6b7923a861457abed32b7724ce00131652fcdd0ea539841b252f79052dee8f",
+      "failure_receipt_sha256": "fef5d56eef8ac03789489909676430dfce4e443128ea080df277758ef8c21a3e",
+      "postflight_sha256": "539a2f909ed6db4639e8ece88579ef1cf0625674ac19f0cea6a921701ef1293a",
+      "private_evidence_archive": "/scratch/trazzaque/Corey/divrem-n64-round35-20261207/worker1/evidence.tar.gz",
+      "private_evidence_archive_sha256": "4effb56605ef6e18e9b0a1107f39425a278638ec3640526711e27f3cfccc0c33"
+    },
+    {
+      "worker": "worker2",
+      "sample": 2,
+      "stage_id": "saturn-generic-c-77af09383327a1f5e50d36b7",
+      "image_id": "77af09383327a1f5e50d36b7b5066dd3abea4a549a6ef32a5e3d45a7f1e79cc1",
+      "plan_sha256": "c66a1b9b3cebf13ed5241a8a893ba17c0798331f2e1747f4c238b64688f2015c",
+      "image_receipt_sha256": "734fcbcbc184ae3edc19a3903670c65bd346c0d62b61e3dd53a04b614bd866f7",
+      "rootfs_sha256": "04818c87915439fd33fad39b5f3fa6521929d376b45b75403715747f1c0070ff",
+      "run_started_at_epoch": 1796618645.274484,
+      "run_finished_at_epoch": 1796618832.4754293,
+      "run_completion_sha256": "8742705a9b377e305cb472024fe3b1cbae04056187e7bc413bccaf1136f68564",
+      "failure_uart_sha256": "4e3faff196c45ef2af432ea7922ce457a4cfff94e3b764fabda37fee2ac01c9c",
+      "failure_receipt_sha256": "ce420a835efb9ec1feefdabde14fac320b2ac984f8d9ac73130c4498d65f6063",
+      "postflight_sha256": "8bce9f7e52fcd9d2b957bd63a4aceaa9bb5211c1a4a4c176180c798412cea940",
+      "private_evidence_archive": "/scratch/trazzaque/Corey/divrem-n64-round35-20261207/worker2/evidence.tar.gz",
+      "private_evidence_archive_sha256": "087f4fd474a73560d8ac4822445cfd600865535d62fb7e6d5b6d4060a2a6ec20"
+    }
+  ],
+  "common_panic_signature": {
+    "linux": "6.6.0-00004-g67bc4513761f, #1 SMP Thu Nov 5 23:23:48 UTC 2026",
+    "simulated_panic_time_seconds": 0.371401,
+    "process": "PID 60, rcS",
+    "cause": "illegal instruction (scause=2)",
+    "epc": "0xffffffff80060004",
+    "epc_symbol": "do_raw_spin_unlock+0x88",
+    "ra": "0xffffffff8000a194 (handle_page_fault+0x128)",
+    "status": "0x0000000200000120",
+    "vs_status_bits_10_9": 0,
+    "stval_reported_as_badaddr": "0x00000000000f0007",
+    "uart_code_window": "17c2 93c1 9023 00f4 60e2 6442 64a2 6105 8082 9123 (0007) 000f",
+    "workload_entry_marker": false,
+    "guest_init_dispatch_marker": false,
+    "target_result_oracle": false
+  },
+  "rootfs_comparison": {
+    "rootfs_images_identical": false,
+    "same_base_rootfs_sha256": "593aacae4f8e056c45f80e2cf66a4784a4dd84d3ee67eafb2331efa5b9c4ee5c",
+    "byte_identical_prelaunch_files": {
+      "/etc/inittab": "ad46146b6dd32b47213e5327f1bb2f962ef838a4b707ef7445fa2dbc9019b44f",
+      "/etc/init.d/rcS": "1b8fd9159bda96d3355fa9a3aa4dbc160725184c88ee78bbfed30a15ebb9e466",
+      "/etc/init.d/S10mdev": "f9253a25567b80579c278a65c8cb447e326bf53d285ba47daaa55297194df599",
+      "/bin/busybox": "ebd61bbbbaf8b4b0db25c6714d775bccf8538a403bd82291921e69689ba8ea52"
+    },
+    "per_stage_S99run_differs": true,
+    "S99run_reached": false,
+    "lib_modules_directory_present": false,
+    "mdev_coldplug_find_sysfs_branch_taken": false,
+    "interpretation": "The different rootfs hashes are generated-stage images, but their base rootfs and the checked early startup files match. The optional /lib/modules-controlled find/sysfs scan in S10mdev is not present in either image; do not attribute this panic to that find path. The exact command within rcS that triggers the fault is not established."
+  },
+  "historical_success_control": {
+    "worker": "worker2",
+    "worker_id": "i-004583aa06559da95",
+    "workload_id": "integer-divrem-cost-sensitivity-v1",
+    "sample": 1,
+    "stage_id": "saturn-generic-c-b9264b47f13dd6f61a9f8f00",
+    "image_id": "b9264b47f13dd6f61a9f8f0081c377b1760c2209f135a35f5ee0c4bdc4d3cb07",
+    "rootfs_sha256": "c9336fcdaad01a0b0644898f319daf4b756b9f2320781efce3cd1d20dfb479ff",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "result_status": "correct-clean-shutdown",
+    "sanitized_result_sha256": "2e72961123a52013e9b4a0904659989ea0f0a251d5c1c539bdbf8aff63fd5eee",
+    "run_completion_sha256": "9dfa283f5a4d23a72709e3ef4e8d0141f90a49afe8a211f0bf81af54e15857fb",
+    "prelaunch_file_hashes_match_current_failures": [
+      "/etc/inittab",
+      "/etc/init.d/rcS",
+      "/etc/init.d/S01syslogd",
+      "/etc/init.d/S02klogd",
+      "/etc/init.d/S02sysctl",
+      "/etc/init.d/S10mdev",
+      "/bin/busybox"
+    ],
+    "lib_modules_directory_present": false,
+    "interpretation": "Worker2 has both a historical clean guest run and this new pre-workload panic under the same accepted bootbinary, with identical hashes for the listed early startup code. This rules against a simple worker-2-only or new-N64-runner explanation. Since the complete rootfs images differ, it does not prove byte-identical-image nondeterminism or identify the event that caused the PC to enter the middle of an instruction."
+  },
+  "accepted_bootbinary_code_check": {
+    "artifact_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "elf_payload_vaddr_paddr": "0x80200000",
+    "payload_section_size_bytes": 19870728,
+    "payload_section_sha256": "678a73a73f24edbfc2bf73addb0ce9e54813981fbaf3af8338c50cb4c8944a45",
+    "bytes_at_payload_offset_0x60002": "23 91 07 00 0f 00 10 04",
+    "instruction_alignment_observation": "The 16-bit parcel at offset 0x60002 begins with 0x9123 (low two bits 11), so it starts a 32-bit instruction. The EPC-mapped offset 0x60004 is its second parcel; the next bytes produce 0x000f0007, matching the reported stval/instruction bytes. This is a mid-instruction PC observation, not proof of what redirected control there.",
+    "companion_debug_elf_sha256": "101183a5d06b1768b81aa9cd288b45f120c02e5d5d0ac98893b98fff1ea49fbf",
+    "companion_elf_bound_by_platform_lock": false
+  },
+  "cause_assessment": {
+    "established": [
+      "The failure is pre-workload and reproduces on both worker instances.",
+      "The immediate exception is an illegal instruction at a PC two bytes into the accepted bootbinary's 32-bit instruction stream.",
+      "VS is Off, and the bytes at the misaligned PC form the reported unsupported/reserved vector-load-shaped word.",
+      "The run is in Linux rcS/page-fault handling; no DIV/REM ELF executes."
+    ],
+    "not_established": [
+      "Which branch, exception return, fetch/replay event, or other control-flow mechanism produced EPC=0xffffffff80060004.",
+      "Whether an exact byte-identical full guest image deterministically reproduces the panic; the two current stage rootfs hashes differ.",
+      "A source-to-accepted-AGFI causal attribution or an RTL root cause."
+    ],
+    "next_discriminating_evidence": "Use the reviewed retirement trace diagnostic, if its stage-local contract can admit the fixed guest, to capture the last committed PCs around the accepted-kernel offset and compare with the exact bound bootbinary payload. Retired-PC transport alone will not identify fetch/redirect internals; do not claim it proves the initiating mechanism."
+  },
+  "worker_postflight": {
+    "worker1_idle": true,
+    "worker2_idle": true,
+    "postflight_read_only": true,
+    "accepted_agfi_and_driver_preserved": true,
+    "free_bytes_worker1": 28854575104,
+    "free_bytes_worker2": 8402956288
+  }
+}
