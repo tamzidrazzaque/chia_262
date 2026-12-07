@@ -94,12 +94,12 @@
   "parameters_rendered": 34,
   "research_state_bindings": {
     "mechanism_inventory": {
-      "path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/inventory-v23.json",
-      "sha256": "8a3324256eff36d168bd8247a8b9956cfe4433e1a0e9d90c241c723e11f8b0d3"
+      "path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/inventory-v25.json",
+      "sha256": "e118328ff7336cf6a7e83fd8393fe8ea341e111288c0c0a1eea1c13e20b49f5d"
     },
     "research_registry": {
-      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v43.json",
-      "sha256": "aae7d1b8579d285f0f322d13cc12eb08ef94bc73fbecf893be4a5d3c9d522e15"
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json",
+      "sha256": "6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e"
     }
   },
   "schema": "saturn-comprehensive-v2-source-manifest-v1",

@@ -187,5 +187,7 @@ The earlier access-type/SLP reachability issue was corrected by carrying the
 pre-lowering DR interleave-group size into the V2 cost hook. The probe changes
 the estimate from 4 to 8 for residual service 1, and combined residual+beat
 cost remains 8; final `vlseg2e32.v` assembly is unchanged. The primary V2
-profile keeps the component neutral. Revised compiler output still needs a
-QEMU correctness pass and target evaluation.
+profile keeps the component neutral. The revised compiler passes the N64 full-array QEMU oracle; target
+evaluation remains pending.
+
+The revised NF2 probe's QEMU record is `hardware_review/characterization/comprehensive-v2-segmented-nf2-qemu-correctness-20261207.json`. Residual=0 and residual=1 binaries are byte-identical; the parameter changes only the profitability estimate in this case.

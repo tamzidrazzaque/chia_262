@@ -82,7 +82,7 @@ def validate(repo: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]
     for source_file in source_manifest.get("extension_source_files", []):
         if not re_full_sha256(source_file.get("before_sha256")) or not re_full_sha256(source_file.get("after_sha256")):
             raise ValueError("V2 extension source hash is malformed")
-    if model.get("context_snapshot_id") != "saturn-comprehensive-v2-context-round14-fpdiv-qemu-and-round13-proposal-20261207":
+    if model.get("context_snapshot_id") != "saturn-comprehensive-v2-context-round16-round14-review-20261207":
         raise ValueError("unexpected V2 context snapshot identity")
     if source_manifest.get("gcc_base_revision") != model.get("target", {}).get("gcc_parent_revision"):
         raise ValueError("V2 GCC parent revision differs from its source manifest")

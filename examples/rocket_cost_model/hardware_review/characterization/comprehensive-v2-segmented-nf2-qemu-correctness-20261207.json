@@ -1,0 +1,61 @@
+{
+  "classification": "QEMU full-array correctness only; byte-identical profile variants deduplicated; no target performance claim",
+  "compiler": {
+    "cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "flags": [
+      "-O3",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mtune=saturn-refv256d128",
+      "-mrvv-vector-bits=scalable",
+      "-fno-lto",
+      "-fno-builtin",
+      "-ffreestanding",
+      "-nostdlib",
+      "-static"
+    ],
+    "profile": "comprehensive V2 parent; residual variant changes only segmented_load_residual_service=1",
+    "xgcc_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4"
+  },
+  "interpretation": "The updated compiler passes the AoS full-array oracle. The profile parameter changes cost estimates but the final ELF is byte-identical, so this validates correctness of the revised compiler output without demonstrating a code-generation or performance difference.",
+  "limitations": [
+    "QEMU is not Saturn performance evidence.",
+    "This tests one NF2 e32 AoS loop and one size; other interleave factors, widths and patterns remain untested.",
+    "The residual-service coefficient remains neutral in the primary profile and unvalidated by hardware."
+  ],
+  "oracle": {
+    "checks": "all output elements compared with scalar pair-field sum; mismatch exits nonzero",
+    "elements": 64,
+    "path": "private scratch v2-segmented-qemu-validation-20261207/selfcheck.c",
+    "sha256": "47001cefc74281627e7ed52ce945a731059b952af34013a02818cdda544108d0"
+  },
+  "qemu": {
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,zvbb=true",
+    "vector_version": "QEMU default v1.0"
+  },
+  "record_id": "comprehensive-v2-segmented-nf2-group-qemu-correctness-20261207",
+  "schema": "saturn-v2-qemu-correctness-record-v1",
+  "source": {
+    "path": "private scratch v2-segmented-nf2-load-20261207/kernel.c",
+    "semantics": "ordinary C pair32 AoS field_sum: out[i]=in[i].a+in[i].b; no RVV intrinsics",
+    "sha256": "a14d8d5fdf269a068e28494077eadba78d85526fcac28e3692b811a933e00b63"
+  },
+  "variants": [
+    {
+      "correctness": "PASS",
+      "elf_sha256": "eebe1d0277bd5e8f5bb9bdbd130bdb0df0cd6ee152e4445768b392c33798ae92",
+      "parameter": 0,
+      "qemu_exit": 0,
+      "role": "V2 parent, residual=0"
+    },
+    {
+      "alias_of": "V2 parent; byte-identical, no second independent execution needed",
+      "correctness": "PASS",
+      "elf_sha256": "eebe1d0277bd5e8f5bb9bdbd130bdb0df0cd6ee152e4445768b392c33798ae92",
+      "parameter": 1,
+      "qemu_exit": 0,
+      "role": "segmented residual=1 candidate"
+    }
+  ]
+}

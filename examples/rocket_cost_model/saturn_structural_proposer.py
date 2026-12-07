@@ -322,6 +322,12 @@ def load_integrated_model(path: Path) -> tuple[dict, dict]:
             'fp_div_boundary_qemu_correctness': (
                 'examples/rocket_cost_model/hardware_review/characterization/'
                 'comprehensive-v2-fp-div-boundary-qemu-correctness-20261207.json'),
+            'chia_round14_fp_div_measurement_review': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'chia-comprehensive-v2-round14-fp-div-measurement-review-20261207.json'),
+            'segmented_nf2_qemu_correctness': (
+                'examples/rocket_cost_model/hardware_review/characterization/'
+                'comprehensive-v2-segmented-nf2-qemu-correctness-20261207.json'),
             'indexed_setup_local_screen': (
                 'examples/rocket_cost_model/hardware_review/characterization/'
                 'comprehensive-v2-indexed-setup-local-screen-20261207.json'),
@@ -340,7 +346,8 @@ def load_integrated_model(path: Path) -> tuple[dict, dict]:
                 'chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json',
                 'examples/rocket_cost_model/hardware_review/characterization/'
                 'chia-comprehensive-v2-round12-segmented-group-propagation-proposal-20261207.json',
-                'chia-comprehensive-v2-round13-fp-div-measurement-proposal-20261207.json'],
+                'chia-comprehensive-v2-round13-fp-div-measurement-proposal-20261207.json',
+                'chia-comprehensive-v2-round14-fp-div-measurement-proposal-20261207.json'],
             'chia_round3_proposal': (
                 'examples/rocket_cost_model/hardware_review/characterization/'
                 'chia-comprehensive-v2-round3-structural-proposal-20261207.json'),

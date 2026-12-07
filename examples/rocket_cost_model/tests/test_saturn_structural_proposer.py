@@ -204,11 +204,11 @@ class StructuralProposerTests(unittest.TestCase):
         base = Path('examples/rocket_cost_model')
         context_manifest = Path(
             'examples/rocket_cost_model/hardware_review/characterization/'
-            'saturn-comprehensive-v2-context-round14-fpdiv-qemu-and-round13-proposal-20261207-manifest.json')
+            'saturn-comprehensive-v2-context-round16-round14-review-20261207-manifest.json')
         model_path = base / 'candidates/saturn-comprehensive-v2/model.json'
         registry_path = Path(
             'examples/rocket_cost_model/hardware_review/characterization/'
-            'saturn-research-registry-v43.json')
+            'saturn-research-registry-v45.json')
         with TemporaryDirectory() as temporary:
             observed = {}
 
@@ -272,6 +272,10 @@ class StructuralProposerTests(unittest.TestCase):
                           observed['current_integrated_model']['evaluation_record'])
             self.assertIn('fp_div_boundary_qemu_correctness',
                           observed['current_integrated_model']['evaluation_record'])
+            self.assertIn('segmented_nf2_qemu_correctness',
+                          observed['current_integrated_model']['evaluation_record'])
+            self.assertIn('chia_round14_fp_div_measurement_review',
+                          observed['current_integrated_model']['evaluation_record'])
             self.assertIn('integrated_context_snapshot_sha256', observed['evidence_bindings'])
             self.assertIn('fixed mixed benchmark suite', observed['optimization_objective'])
             self.assertIn('revise or reject earlier hypotheses', observed['iteration_learning_policy'])
@@ -281,7 +285,7 @@ class StructuralProposerTests(unittest.TestCase):
                           observed['iteration_learning_policy'])
             self.assertEqual(record['hypothesis']['evidence'][0]['locator'],
                              'examples/rocket_cost_model/hardware_review/characterization/'
-                             'saturn-comprehensive-v2-context-round14-fpdiv-qemu-and-round13-proposal-20261207.json')
+                             'saturn-comprehensive-v2-context-round16-round14-review-20261207.json')
 
     def test_local_feedback_can_refine_a_proposal_under_the_same_integrated_parent(self):
         base = Path('examples/rocket_cost_model')
@@ -291,10 +295,10 @@ class StructuralProposerTests(unittest.TestCase):
             'chia-comprehensive-v2-round6-contiguous-beat-local-evaluation-20261207.json'
         context_manifest = Path(
             'examples/rocket_cost_model/hardware_review/characterization/'
-            'saturn-comprehensive-v2-context-round14-fpdiv-qemu-and-round13-proposal-20261207-manifest.json')
+            'saturn-comprehensive-v2-context-round16-round14-review-20261207-manifest.json')
         registry = Path(
             'examples/rocket_cost_model/hardware_review/characterization/'
-            'saturn-research-registry-v43.json')
+            'saturn-research-registry-v45.json')
         model_path = base / 'candidates/saturn-comprehensive-v2/model.json'
         evaluation, evaluation_sha = structural.load_prior_local_evaluation(
             local_evaluation, structural.load_record(proposal_path), proposal_path.resolve())

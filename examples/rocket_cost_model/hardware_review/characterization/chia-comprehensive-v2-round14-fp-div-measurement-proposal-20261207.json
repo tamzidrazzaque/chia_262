@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t183150z-4181b5ca",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T18:31:50.444076Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "fp-arithmetic",
+  "hypothesis": {
+    "claim": "The integrated V2 parent emits a vector FP divide loop, while its existing coefficient-8 candidate emits a scalar loop for the same ordinary-C probe [3]. Both pass the N257 QEMU oracle [7]. Whether the scalar loop is faster on Saturn remains unresolved [6,7].",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round15-segmented-qemu-20261207.json",
+        "revision": "sha256:bbc59f5a8def7331fb6a8633391569605474ddc2212bb8fbac2a4bd1510d5d98",
+        "observation": "Updated complete V2 model snapshot: registry v43; includes round13 proposal and exact QEMU correctness result for FP-divide vector/scalar pair.",
+        "uncertainty": "Experimental; no target performance or model promotion."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json",
+        "revision": "sha256:4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b",
+        "observation": "FP DIV element cost reaches GCC decision path; 1 keeps code, 8 crosses one loop to scalar; not hardware validated.",
+        "uncertainty": "One unknown-trip float loop, no QEMU or target cycles."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round13-fp-div-measurement-proposal-20261207.json",
+        "revision": "sha256:f52be67c969af545c64941b393c6f175493a83dd4792c26c9a8ad6584bdf105d",
+        "observation": "CHIA round13 asks for a balanced target measurement of the exact V2 parent and fp_div_element=8 scalar variants.",
+        "uncertainty": "Target comparison is not run; no coefficient selection."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-boundary-qemu-correctness-20261207.json",
+        "revision": "sha256:e559196bb61213fc5c66d44d42180ccb796df02987f807d6cd66fc26c17e5e6d",
+        "observation": "Both vector parent and scalar element-cost-8 binaries pass the full-array N257 QEMU oracle.",
+        "uncertainty": "QEMU only; not target correctness or timing."
+      }
+    ],
+    "falsification_conditions": [
+      "Valid paired Saturn timing finds the scalar loop no faster than the vector loop at N257.",
+      "The timed binaries fail to reproduce the recorded instruction contrast or the same output oracle."
+    ],
+    "known_limits": [
+      "QEMU correctness does not establish Saturn correctness or timing [7].",
+      "One float loop and input cannot justify a coefficient for the fixed suite or a gain over stock Rocket-tuned GCC [0,7].",
+      "Target counter validity and the source-to-bitstream identity remain uncertain [0]."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Execute the pending paired Saturn comparison of the existing integrated-parent vector binary and coefficient-8 scalar binary at N257. Verify outputs and instruction identity, alternate run order, and retain only valid timing samples. Select no model value from this probe alone.",
+    "scope": [
+      "Existing ordinary-C float array divide probe",
+      "Fixed Saturn target and integrated V2 parent"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Use the already screened source, input, compiler artifact, ISA, flags, and all other integrated settings for both binaries.",
+      "Check that execution reaches the differing divide loops and that both outputs pass the same full-array oracle.",
+      "Keep stock Rocket-tuned GCC and the fixed-suite comparison as separate promotion controls."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The parent retains vfdiv.vv and the existing candidate retains scalar fdiv.s; measurement changes neither binary [3,7].",
+    "cost_records": [
+      "The recorded vector DIV profitability contrast remains unchanged; this action collects timing and selects no cost value [3,6]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The existing vector-versus-scalar decision should reproduce. Paired target timing determines which output is faster for this probe, without establishing a suite-wide decision."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "arithmetic.fp.division.vector_profitability_cost",
+    "novelty": "revisit",
+    "reason": "The existing compiler decision contrast now has a passing full-array QEMU oracle, so its pending target comparison can test the unresolved performance direction [3,6,7].",
+    "related_registry_ids": [
+      "comprehensive-v2-fp-div-cost-boundary-local-screen",
+      "comprehensive-v2-fp-div-boundary-qemu-validation-round13",
+      "comprehensive-v2-modular-integrated-profile"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The new QEMU result clears the prior functional-correctness check for both distinct outputs, while explicitly leaving target behavior unknown [7]. The exact coefficient candidate and target comparison were already proposed [6]; evaluating that pending pair resolves the smallest remaining performance discriminator without duplicating the coefficient proposal. The integrated model remains experimental [0].",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"bbc59f5a8def7331fb6a8633391569605474ddc2212bb8fbac2a4bd1510d5d98\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round15-segmented-qemu-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"5e521959ec446e4a9236f399175be9e2b81c51edf7efa1ddcf38e1206cd49439\", \"model_sha256\": \"b246bf8448d470df4f9cb01f9c3ec0c8f5a92953e685a89e7b708444b786f93b\", \"proposal_engine_sha256\": \"ad40a62f7f2d0b9e56825dd21ceeaa574f00bb102b1ebfb4b7eeb501a163ba19\", \"research_registry_sha256\": \"e0b1f14285ca633b6c5aec24cce5e7285998b262512d1a9fdcfd081986eb49a9\", \"source_manifest_sha256\": \"ae6e296f50794951b8b2e53af5c96626cfa97b864240115729d84cc3212c5284\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v44.json\", \"sha256\": \"e0b1f14285ca633b6c5aec24cce5e7285998b262512d1a9fdcfd081986eb49a9\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round15-segmented-qemu-20261207.json\", \"sha256\": \"bbc59f5a8def7331fb6a8633391569605474ddc2212bb8fbac2a4bd1510d5d98\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round12-segmented-group-propagation-proposal-20261207.json\", \"sha256\": \"5b0306abefa7f692b0a62bbc6be4e7d6a821663adfef76a930d72c29114307a1\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-group-propagation-local-screen-20261207.json\", \"sha256\": \"f8f3f57766ed8872b55d33d1db2b3894e0d94cd8d2c66032a50d515409d1eb2b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json\", \"sha256\": \"4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json\", \"sha256\": \"5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json\", \"sha256\": \"8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round13-fp-div-measurement-proposal-20261207.json\", \"sha256\": \"f52be67c969af545c64941b393c6f175493a83dd4792c26c9a8ad6584bdf105d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-boundary-qemu-correctness-20261207.json\", \"sha256\": \"e559196bb61213fc5c66d44d42180ccb796df02987f807d6cd66fc26c17e5e6d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json\", \"sha256\": \"fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-qemu-correctness-20261207.json\", \"sha256\": \"fab045358dfea88887a5d2c6bc69dd892442260b7e2226115c7f9cf2576154bc\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round15-segmented-qemu-20261207-manifest.json\", \"manifest_sha256\": \"5df6f9f14f781bf16c1e584d1b1a6e6f9d2eb98bd7421c376d3604ec0d28bbb4\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

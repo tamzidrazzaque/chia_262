@@ -2304,3 +2304,26 @@ segmented residual service or FP divide element cost without a target result,
 per-kernel measurement validation, and fixed-suite/held-out evaluation. Registry
 v43 and inventory v23 preserve this status and the immutable round14 proposal
 context.
+
+### Comprehensive V2 QEMU and target-readiness update (2026-12-07)
+
+The revised NF2 grouped-load consumer now passes its exact N=64 full-array QEMU
+oracle. Residual service zero and one generate byte-identical executables in
+this case; the estimate changes but the compiler decision does not. The main
+V2 profile remains neutral for this component.
+
+CHIA's round14 FP32 DIV proposal repeats the round13 parent-vs-element-cost-8
+target request. It is now correctness-ready because both exact vector and
+scalar binaries pass QEMU. The proposal chooses no value and remains a
+measurement-only revisit. The proposal's snapshot summary contains a stale
+registry-version label and omits the latest segmented QEMU evidence; review and
+registry v45 record this as an evidence-summary quality issue. Do not count
+round14 as a new structural improvement.
+
+The next research priority is fresh worker admission and a batched hardware
+comparison of distinct stock/V2/diagnostic binaries, not another compiler-local
+coefficient-only proposal. The only recent SSH check established manager
+connectivity; the Dec 6 worker preflights are expired. Continue local whole
+suite evaluation while hardware admission is refreshed; preserve the exact
+experimental profile and require per-kernel correctness, scale/completion,
+repeated samples, and fresh task identity before timing conclusions.

@@ -1,0 +1,82 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Updated complete V2 model snapshot: registry v43; includes round13 proposal and exact QEMU correctness result for FP-divide vector/scalar pair.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round15-segmented-qemu-20261207.json",
+      "sha256": "bbc59f5a8def7331fb6a8633391569605474ddc2212bb8fbac2a4bd1510d5d98",
+      "uncertainty": "Experimental; no target performance or model promotion."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA structural round12 proposed carrying pre-lowering DR group identity into the NF2 load consumer.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round12-segmented-group-propagation-proposal-20261207.json",
+      "sha256": "5b0306abefa7f692b0a62bbc6be4e7d6a821663adfef76a930d72c29114307a1",
+      "uncertainty": "Proposal implemented locally; target timing absent."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Round12 implementation changes AoS vector-loop estimate 4->8; assembly unchanged; residual+beat case stays 8.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-group-propagation-local-screen-20261207.json",
+      "sha256": "f8f3f57766ed8872b55d33d1db2b3894e0d94cd8d2c66032a50d515409d1eb2b",
+      "uncertainty": "Compiler-local only; no new target correctness or cycle measurement."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP DIV element cost reaches GCC decision path; 1 keeps code, 8 crosses one loop to scalar; not hardware validated.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json",
+      "sha256": "4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b",
+      "uncertainty": "One unknown-trip float loop, no QEMU or target cycles."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Round3 balanced loop control had N23/N24 regression boundary and is not globally justified.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json",
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e",
+      "uncertainty": "Proposal and local evidence only."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Balanced loop control screen has N17 decision change and N23/N24 regression risk.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+      "uncertainty": "Compiler local only; no hardware timing."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "CHIA round13 asks for a balanced target measurement of the exact V2 parent and fp_div_element=8 scalar variants.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round13-fp-div-measurement-proposal-20261207.json",
+      "sha256": "f52be67c969af545c64941b393c6f175493a83dd4792c26c9a8ad6584bdf105d",
+      "uncertainty": "Target comparison is not run; no coefficient selection."
+    },
+    {
+      "kind": "correctness",
+      "observation": "Both vector parent and scalar element-cost-8 binaries pass the full-array N257 QEMU oracle.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-boundary-qemu-correctness-20261207.json",
+      "sha256": "e559196bb61213fc5c66d44d42180ccb796df02987f807d6cd66fc26c17e5e6d",
+      "uncertainty": "QEMU only; not target correctness or timing."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP add component ablation changes cost but not code.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+      "sha256": "ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+      "uncertainty": "No target performance."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP multiply component ablation changes cost but not code.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+      "sha256": "fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+      "uncertainty": "No target performance."
+    },
+    {
+      "kind": "correctness",
+      "observation": "The revised NF2 segmented-group compiler outputs pass the N64 full-array QEMU oracle; residual=0 and residual=1 are byte-identical.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-qemu-correctness-20261207.json",
+      "sha256": "fab045358dfea88887a5d2c6bc69dd892442260b7e2226115c7f9cf2576154bc",
+      "uncertainty": "QEMU only; no target timing or distinct codegen effect."
+    }
+  ],
+  "schema_version": 1
+}

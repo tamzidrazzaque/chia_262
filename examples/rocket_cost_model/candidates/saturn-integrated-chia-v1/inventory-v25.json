@@ -1,0 +1,725 @@
+{
+  "completeness_note": "This inventory includes every mechanism entry in immutable registry v17 plus architecture-level areas from the research plan. Evidence and historical records remain authoritative; status descriptions are summaries, not promotion decisions. Current inventory-v2 updates the registry binding and complete proposal-status table; frozen Integrated CHIA V1 remains hash-bound to the original inventory.json. It includes the reviewed round4 duplicate. Current inventory-v3 binds registry v23 and records round5 local validation; the frozen Integrated CHIA V1 inventory.json remains unchanged.",
+  "component_areas": [
+    {
+      "area": "original 28-parameter numerical-only search baseline",
+      "maturity": "historical CHIA numerical-search baseline; distinct from hardware-informed structural model development. Exact historical application candidates and evaluation artifacts are preserved, but a matched portable-TSVC compiler profile has not yet been reconstructed in this V1 suite.",
+      "v1_treatment": "retained as a required comparison role and historical control; do not infer its TSVC results from SPEC application bundles"
+    },
+    {
+      "area": "integer arithmetic: DIV/REM",
+      "maturity": "implemented experimental element-cost hook; N12 two-boot exploratory evidence, N64 hardware attempt failed before workload; long-trip local codegen only",
+      "v1_treatment": "integrated profile element cost 4; not promoted"
+    },
+    {
+      "area": "integer ALU and multiply",
+      "maturity": "existing GCC parent model; architecture-specific revision not supported by current evidence",
+      "v1_treatment": "parent behavior"
+    },
+    {
+      "area": "FP add/multiply/FMA",
+      "maturity": "microbenchmark data exist but operation-class and pipeline effects remain incomplete; FP group candidate was not generally validated",
+      "v1_treatment": "parent behavior"
+    },
+    {
+      "area": "FP divide/square root",
+      "maturity": "Comprehensive V2 operation-class FP-div hook is reachable: fp_div_element=1 changes compiler costs without codegen change; =8 crosses the vectorization decision in one ordinary-C unknown-trip float loop. No QEMU correctness, hardware timing, coefficient validation, precision generalization, or signed operand-class evidence. Keep profile coefficient zero until tested.",
+      "v1_treatment": "parent behavior"
+    },
+    {
+      "area": "contiguous memory",
+      "maturity": "existing GCC baseline; kept as negative control in memory characterization",
+      "v1_treatment": "parent behavior"
+    },
+    {
+      "area": "direct-strided memory: entry/setup",
+      "maturity": "implemented entry-cost parameter; entry=8 changes compiler decisions and has mixed boundary/generalization evidence",
+      "v1_treatment": "integrated profile entry cost 8; experimental"
+    },
+    {
+      "area": "direct-strided memory: issue/request",
+      "maturity": "separate tunable terms exist; issue/request sensitivity and global settings show mixed or no-generalization outcomes",
+      "v1_treatment": "parent values: issue 0, request 1"
+    },
+    {
+      "area": "direct-strided load/store split",
+      "maturity": "store-only candidate exists; store-request0 has one promising case and short-trip scalar-IV interaction/regressions; not global",
+      "v1_treatment": "parent shared behavior; split disabled"
+    },
+    {
+      "area": "indexed memory",
+      "maturity": "setup/request structure implemented in isolated candidate; source reach and local codegen scoped; no target calibration for indexed candidate",
+      "v1_treatment": "parent indexed setup value 1"
+    },
+    {
+      "area": "segmented memory",
+      "maturity": "Default-off residual-service candidate now recognizes pre-lowering NF2 DR group size despite VMAT_INVARIANT and nonnull slp_node. It changes one AoS loop vector-body estimate 4->8, while output assembly is byte-identical and the separate contiguous beat term is not double-charged. Build passed; no new QEMU/target result; coefficient remains uncalibrated and primary profile neutral.",
+      "v1_treatment": "parent behavior"
+    },
+    {
+      "area": "vector startup, VLEN/DLEN, active VL, LMUL and execution groups",
+      "maturity": "V5/width hooks and mode-aware VLS/VLA candidates exist; distinct estimates/cost consumers remain under review",
+      "v1_treatment": "inherit Saturn parent, no new profile coefficient"
+    },
+    {
+      "area": "scalar/vector loop control",
+      "maturity": "scalar-IV and backedge diagnostic terms implemented; scalar-IV candidate vectorizes N23/N24 where parent stays scalar",
+      "v1_treatment": "parent behavior; candidate disabled"
+    },
+    {
+      "area": "register pressure and spills",
+      "maturity": "observed in candidate assembly; spill-aware expected-width coupling hypothesis is not codegen-validated",
+      "v1_treatment": "parent behavior"
+    },
+    {
+      "area": "reductions and scalar/vector transfers",
+      "maturity": "target microbenchmarks and extraction sensitivity exist; extraction coefficient did not change normal assembly",
+      "v1_treatment": "parent behavior"
+    },
+    {
+      "area": "tail/epilogue profitability",
+      "maturity": "source-grounded expected-width change affects some tail cost estimates; s112 live tail differs; s122 target correctness issue blocks timing",
+      "v1_treatment": "inherit Saturn parent"
+    },
+    {
+      "area": "permutations, slides, gathers and scalar transfers",
+      "maturity": "characterization and compiler screens exist; no generally justified new integrated coefficient",
+      "v1_treatment": "parent behavior"
+    }
+  ],
+  "comprehensive_v2_evidence": {
+    "all_components_mixed_kernel_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-all-components-mixed-divrem-strided-screen-20261207.json",
+      "sha256": "bb66edd4333d748f5e0d1eeda89605427f03fb1377101420fbb89b9fb5f95726",
+      "status": "local-negative-codegen-result-no-qemu-or-target-timing"
+    },
+    "balanced_loop_control_local_screen": {
+      "limitations": "Compiler-local assembly/codegen only; QEMU and Saturn target correctness and timing were not run.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "sha256": "8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d"
+    },
+    "chia_round13_fp_div_measurement_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round13-fp-div-measurement-proposal-20261207.json",
+      "sha256": "f52be67c969af545c64941b393c6f175493a83dd4792c26c9a8ad6584bdf105d",
+      "status": "CHIA-generated measurement-only request; awaiting fresh admission and target comparison"
+    },
+    "chia_round14_fp_div_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round14-fp-div-measurement-proposal-20261207.json",
+      "sha256": "e2b043efec5145f863e2b5ad946ec3e9dd45107cb1feab205eb62ed50c87a7bb",
+      "status": "measurement-only; target evaluation pending fresh admission"
+    },
+    "chia_round14_fp_div_review": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round14-fp-div-measurement-review-20261207.json",
+      "sha256": "1c1d33c14961039ee8254639fde350f66efb5fce6ada5890516e067061122944",
+      "status": "same measurement requested after QEMU correctness gate; no coefficient change; context metadata error recorded"
+    },
+    "chia_round1_ablation": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+    "chia_round1_proposal": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round1-structural-proposal-20261207.json",
+    "chia_round2_ablation": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+    "chia_round2_proposal": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round2-structural-proposal-20261207.json",
+    "chia_round4_indexed_setup_proposal": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round4-indexed-setup-proposal-20261207.json",
+    "chia_round5_measurement_proposal": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round5-indexed-setup-measurement-proposal-20261207.json",
+    "chia_round6_local_evaluation": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round6-contiguous-beat-local-evaluation-20261207.json",
+      "sha256": "c331d82c12b62c2867d5c0e4744640cf5922f11560d266c472a6db868e9ff7a2",
+      "status": "partial codegen prediction confirmation; no target performance"
+    },
+    "contiguous_extra_beat_hypothesis": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/contiguous-extra-beat-cost-hypothesis-context-v2-20261207.json",
+      "sha256": "a221ce50080611af8c39d47ebddcad6fab36b7f1f1b57097fc7aea49d5f6705c"
+    },
+    "contiguous_extra_beat_local_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-local-screen-20261207.json",
+      "sha256": "9939dbb4fce819f51a33735e0944d7e62f108926f855c288f97d4f61d92b3925"
+    },
+    "contiguous_factorial_local_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-factorial-local-screen-20261207.json",
+      "sha256": "8d2a82050c80bd4ff387c98310f320269ad64a45524d42208c2905c3cb184818"
+    },
+    "contiguous_store_extra_beat_tsvc_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json",
+      "sha256": "e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2",
+      "status": "full-TU-codegen-only-13-of-158-functions-differ-no-TU-correctness-or-target-timing"
+    },
+    "fp_div_boundary_qemu_correctness": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-boundary-qemu-correctness-20261207.json",
+      "sha256": "e559196bb61213fc5c66d44d42180ccb796df02987f807d6cd66fc26c17e5e6d",
+      "status": "vector-parent-and-scalar-fp-div-element8-QEMU-full-array-pass; no target timing"
+    },
+    "fp_div_cost_boundary_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json",
+      "result": "positive compiler-local reachability/boundary; correctness and target performance remain unvalidated",
+      "sha256": "4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b"
+    },
+    "indexed_setup_local_screen": {
+      "limitations": "Local compiler codegen and QEMU correctness only; no Saturn timing or promotion.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json",
+      "sha256": "425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655"
+    },
+    "local_validation": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json",
+    "portable_tsvc_screen": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+    "round7_contiguous_store_local_evaluation": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-local-evaluation-20261207.json",
+      "sha256": "5651188a671f91d85cc3b82c011ed4b943e183f7fe63ecdb265dbd472102410c",
+      "status": "local-codegen-screen-and-prior-probe-QEMU-only-target-performance-unknown"
+    },
+    "round7_contiguous_store_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round7-contiguous-store-proposal-20261207.json",
+      "sha256": "1be6c6e06c015bec929f013711ae8e74c89116a14e4dc21719f66103f0252e32",
+      "status": "CHIA-generated-numeric-refinement-not-target-evaluated"
+    },
+    "round8_store_measurement_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round8-contiguous-store-measurement-proposal-20261207.json",
+      "sha256": "c8b18660fd05360f4f6d2a03d7f29b187f4eb6b77dc02f7a62b3117f3706f773",
+      "status": "CHIA-generated-target-measurement-request-no-new-coefficient-or-performance-result"
+    },
+    "round9_target_discriminator_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json",
+      "sha256": "a78a00cce3d7b709f1804ad9235d4d208df39e17dff3c972d8328d7ec98e88e4",
+      "status": "CHIA-generated-N32-target-measurement-request-no-outcome"
+    },
+    "segmented_nf2_group_propagation_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-group-propagation-local-screen-20261207.json",
+      "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round12-segmented-group-propagation-proposal-20261207.json",
+      "proposal_sha256": "5b0306abefa7f692b0a62bbc6be4e7d6a821663adfef76a930d72c29114307a1",
+      "result": "cost-hook reachability and no-double-count behavior locally observed; assembly unchanged; correctness and target performance pending",
+      "sha256": "f8f3f57766ed8872b55d33d1db2b3894e0d94cd8d2c66032a50d515409d1eb2b"
+    },
+    "segmented_nf2_load_hook_screen": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-load-hook-screen-20261207.json",
+      "sha256": "f0d1205f3bae375b27d91d844cf6aa614edbc28ac4adce01fdc66268d122752f",
+      "status": "negative-cost-consumer-reachability-screen; QEMU-correctness-passed; no-target-timing"
+    },
+    "segmented_nf2_qemu_correctness": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-qemu-correctness-20261207.json",
+      "sha256": "fab045358dfea88887a5d2c6bc69dd892442260b7e2226115c7f9cf2576154bc",
+      "status": "revised-compiler full-array QEMU pass; parent/candidate ELF byte-identical; no target timing"
+    }
+  },
+  "integrated_model_versions": {
+    "comprehensive_v2_experimental": "Built locally with 34 profile controls; code-hook reachability screen found the segmented AoS load cost records remain VMAT_CONTIGUOUS and bypass the experimental NF2 lane-load replacement. QEMU passed, coefficients 0/1/2/64 did not change output, no target timing.",
+    "integrated_chia_v1": "frozen; unchanged profile direct-strided entry=8 and integer DIV/REM element=4",
+    "numerical_only_28": "historical reference remains frozen; no changes in this V2 work",
+    "saturn_parent": "historical binary/compiler preserved and used as parent profile for V2 local comparison",
+    "stock_gcc_rocket": "immutable external reference; exact artifacts remain in frozen reference manifest"
+  },
+  "inventory_id": "saturn-integrated-cost-model-inventory-v25",
+  "legacy_28_parameter_audit": {
+    "parameters": [
+      {
+        "audit_conclusion": "Split by opcode and element-group demand; distinguish iterative division, multiply, ALU, masks and conversions.",
+        "existing_default": 1,
+        "name": "int_stmt",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/int_stmt.md",
+        "report_sha256": "0fc7e18f09bed6b3dc1ba3c3ae357f2d9d903ef29ab88bec3bee23ba62141eca",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Split SIMD arithmetic, conversions, comparisons and iterative division; model dependency chains separately.",
+        "existing_default": 1,
+        "name": "fp_stmt",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/fp_stmt.md",
+        "report_sha256": "70730799c8adb18b5919ce71e09c625aa097aa0b809f1b49ce1fd7dc07fbaf46",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Use useful bytes, 16-byte beat offset, request demand and vector memory path.",
+        "existing_default": 1,
+        "name": "align_load",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/align_load.md",
+        "report_sha256": "cf4e33b400cf242ed37e21a955f92313775ae82eeb3552fddfedcd5298020348",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Use byte/request demand and data readiness; account for shared request egress and acknowledgments.",
+        "existing_default": 1,
+        "name": "align_store",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/align_store.md",
+        "report_sha256": "3e2c8dbdabeab7dc6c532b7313d3239dbc445a522b802ccca90bdd8a05e5daaa",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Audit legality and reached category; beat misalignment often belongs to align_load.",
+        "existing_default": 2,
+        "name": "unalign_load",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/unalign_load.md",
+        "report_sha256": "9a86433acf19c52a1550d4821f28dd439258c538e42e55d0ce29959ec86bbf40",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Audit legality and reached category; beat misalignment often belongs to align_store.",
+        "existing_default": 2,
+        "name": "unalign_store",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/unalign_store.md",
+        "report_sha256": "33a23cb5a8c58a98a11cb92cae3cff0b89f7ff4574cd1c56b567a8512485594b",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Native RVV IFN bypasses this field; separate indexed-load cost from scalar_load surrogate.",
+        "existing_default": 1,
+        "name": "gather_load",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/gather_load.md",
+        "report_sha256": "9a6f9ea80da131ccd5251e958222bb42b8e3771ea5e1104f98b905862d80841b",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Native RVV IFN bypasses this field; separate indexed-store cost from scalar_store surrogate.",
+        "existing_default": 1,
+        "name": "scatter_store",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/scatter_store.md",
+        "report_sha256": "00976148ee629eb4ead7c859bef40e891f7c73711d105372c417f3ebcb875088",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "NF2: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
+        "existing_default": 1,
+        "name": "segment_permute_2",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_2.md",
+        "report_sha256": "d986bb028ebc35121cc3b03a380b99e23dde55ccbac62554daa185f3332ac737",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "NF3: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
+        "existing_default": 1,
+        "name": "segment_permute_3",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_3.md",
+        "report_sha256": "dae486e5f553a39108446a4d3ec51a1cc90ed258db8eda3bc3aeb23b70c2fecb",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "NF4: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
+        "existing_default": 1,
+        "name": "segment_permute_4",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_4.md",
+        "report_sha256": "8bc7c45ee1c643e411656f7a47aa0864e6f439db7298577a6c8a2966693300a2",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "NF5: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
+        "existing_default": 1,
+        "name": "segment_permute_5",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_5.md",
+        "report_sha256": "c22aca03eecc14181a00f71a7dc9f9b8851e2c7312b0144bb80db8f977c0bc8e",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "NF6: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
+        "existing_default": 1,
+        "name": "segment_permute_6",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_6.md",
+        "report_sha256": "f3e937316759cfefde6e0f6b32ff4c2e07cc7bcab57fd9a26e5fcb7f399b39c7",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "NF7: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
+        "existing_default": 1,
+        "name": "segment_permute_7",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_7.md",
+        "report_sha256": "21c03d6dde540b8fa7866eb4e9fe4aaf541c0b4b19c3d9753c25312a462a05e6",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "NF8: use EEW/VL/load-store transpose residual; verify conventional/SLP multiplicity, alignment category and legal tuple modes.",
+        "existing_default": 1,
+        "name": "segment_permute_8",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/segment_permute_8.md",
+        "report_sha256": "c4ea26ddc7c0acdf31401ecd24efad8c1dfa9dba4f36603cb12eafdb8b4d6276",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Distinguish group-streaming slides from elementwise register gather/compress and selected lowering.",
+        "existing_default": 1,
+        "name": "permute",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/permute.md",
+        "report_sha256": "186a0868016ab4dc44f539d5abbdf86e5bff301dca5ebba7e217f11bb1a563be",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Distinguish absorbed scalar/immediate operands, real splats, insertion and heterogeneous construction; not vset cost.",
+        "existing_default": 1,
+        "name": "scalar_to_vec",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/scalar_to_vec.md",
+        "report_sha256": "cca68713c9fec21a19a4615328688ddb495fcc5ea2cd2547bc43699d9bf4be77",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Separate simple extraction, whole ordered reductions and epilogue work; preserve additive accounting.",
+        "existing_default": 1,
+        "name": "vec_to_scalar",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/vec_to_scalar.md",
+        "report_sha256": "13998e6ee65d5354a1e4c819b4587bd01fdadf075022afe393fc2bc8c9dd53f1",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Separate materialized integer broadcasts/construction from absorbed .vx/.vi operands; qualify allocator reachability.",
+        "existing_default": 2,
+        "name": "gr_to_vr",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/gr_to_vr.md",
+        "report_sha256": "b29c1819a15456e286a6c9de98839071fa6389f43b6a38eb37c5afbad7c467ec",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Separate materialized FP broadcasts/insertion from absorbed .vf operands; qualify allocator reachability.",
+        "existing_default": 2,
+        "name": "fr_to_vr",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/fr_to_vr.md",
+        "report_sha256": "2966dca2704ef6ce14ec2ecf4ec30937816350931a5016df8933cb6734ab7d6c",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Cost forced-one-element extraction and result synchronization; qualify allocator reachability.",
+        "existing_default": 2,
+        "name": "vr_to_gr",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/vr_to_gr.md",
+        "report_sha256": "e6c0f188a5c20d67c00cdbdcaf2a80af740ba59c4de72bb3143f165d23915a38",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Separate FP extraction from reduction recurrence; null-typed records may bypass this field.",
+        "existing_default": 2,
+        "name": "vr_to_fr",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/vr_to_fr.md",
+        "report_sha256": "aa5957d71ae2a9a65db0db9b024d1568b87e8d9871d1983c17bd289d5e996700",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Anchor simple ALU units; distinguish iterative MulDiv and vector-side helper work.",
+        "existing_default": 1,
+        "name": "scalar_int_stmt",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/scalar_int_stmt.md",
+        "report_sha256": "c7de9a5500666d5c1a6d7e20545aa7d04c9dcd0524dbb6cf5340cca22eb88c58",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Distinguish scalar FP operation classes and dependencies; result-type category can misclassify FP operations.",
+        "existing_default": 1,
+        "name": "scalar_fp_stmt",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/scalar_fp_stmt.md",
+        "report_sha256": "02acd3b1f5f8107933bd491a9e4db141bd8abc790d04346c0f179d45710e6ce8",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Separate actual scalar-L1 work from native vector gather estimated-lane surrogate.",
+        "existing_default": 1,
+        "name": "scalar_load",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/scalar_load.md",
+        "report_sha256": "ba751237d6681d8cd510b5cc6e0d5ef3be0181b8025d71081035216e5db0ce6e",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Separate actual scalar-L1 work from native vector scatter estimated-lane surrogate.",
+        "existing_default": 1,
+        "name": "scalar_store",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/scalar_store.md",
+        "report_sha256": "76d101aef000432e9871f8f7433c10a0fed90a4440974d29a15af3f114446103",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Actual consumers are guards/peeling/outside-loop costs, not general body branch penalties.",
+        "existing_default": 3,
+        "name": "cond_taken_branch",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/cond_taken_branch.md",
+        "report_sha256": "b60a7a7de0dd68072da592ff40834d60578b50eb697fcbfe5f03b8551b2c7b82",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      },
+      {
+        "audit_conclusion": "Model outside-loop guard paths; runtime/static thresholds respond differently; inspect both.",
+        "existing_default": 1,
+        "name": "cond_not_taken_branch",
+        "report": "examples/rocket_cost_model/hardware_review/parameters/cond_not_taken_branch.md",
+        "report_sha256": "e4ff86c1c78da4ace7222690d3b8cbb70c7c222a5cc4ce60ef4536a44fcd0287",
+        "v1_treatment": "leave parent/default behavior; no V1 override"
+      }
+    ],
+    "source": "examples/rocket_cost_model/hardware_review/parameters/README.md",
+    "source_sha256": "026a2da1dcb545e9ac5c2b255e155650023145558b04444daf3eaf9d4e5d462d",
+    "status": "all 28 specialist reports and three independent reviews complete; source audit only, not performance validation"
+  },
+  "registered_proposals": [
+    {
+      "id": "direct-strided-global-request-x2",
+      "mechanism_key": "memory.direct_strided.global_request_cost",
+      "status": "exploratory-mixed-boundary-evidence",
+      "summary": "Global request cost 1-to-2 changes profitability and codegen on selected kernels, but trip-count results are mixed; a global setting is not established."
+    },
+    {
+      "id": "direct-strided-conditional-shorttrip-request-x2",
+      "mechanism_key": "memory.direct_strided.short_trip_request_override",
+      "status": "local-structural-candidate-not-target-validated",
+      "summary": "A compile-time-known trip predicate selects request cost 2 at N<=16 while preserving parent request cost 1 elsewhere; target benefit is unmeasured."
+    },
+    {
+      "id": "direct-strided-store-request-zero",
+      "mechanism_key": "memory.direct_strided.store_request_cost",
+      "status": "exploratory-target-feedback-not-global",
+      "summary": "Store-request zero improved one s2102 N256 case, but scalar-IV follow-up regressed N23/N24; do not globalize the coefficient."
+    },
+    {
+      "id": "direct-strided-entry-cost-boundary",
+      "mechanism_key": "memory.direct_strided.entry_cost",
+      "status": "local-sensitivity-and-limited-target-results",
+      "summary": "Entry-cost values alter profitability boundaries, but N24/N48 and longer-loop behavior rule out treating one global threshold as established. Integrated V1 full-TU portable-TSVC screen: entry=8 changed 44 compiler cost analyses across 10 loops but no assembly; retain as model sensitivity only."
+    },
+    {
+      "id": "scalar-iv-profitability-surcharge",
+      "mechanism_key": "loop_control.scalar_iv_cost",
+      "status": "negative-n23-n24-regression",
+      "summary": "A scalar-IV surcharge attempted to correct scalar/vector loop-cost asymmetry but incorrectly encouraged vectorization in short s2102 cases."
+    },
+    {
+      "id": "integer-divrem-element-cost-n12",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "two-boot-n12-plus-local-trip-codegen-not-general",
+      "summary": "Element-cost 0-to-4 has exploratory N12 target feedback; the new N64-N4096 local screen shows the coefficient continues to scalarize both widths even at long trips, while cost=3 splits u32/u64. No long-trip hardware timing or global coefficient is established."
+    },
+    {
+      "id": "segmented-nf2-group-cost",
+      "mechanism_key": "memory.segmented.nf2_store_group_cost",
+      "status": "negative-no-assembly-change",
+      "summary": "NF2 segmented-store group-cost sensitivity changed trace arithmetic but not standalone s127 code generation."
+    },
+    {
+      "id": "reduction-scalar-extract-transfer",
+      "mechanism_key": "reduction.scalar_extraction_transfer_cost",
+      "status": "negative-codegen-insensitive-adjustment",
+      "summary": "Changing the scalar extraction transfer estimate did not alter final assembly in the tested reduction candidates; the active decision consumer needs identification."
+    },
+    {
+      "id": "main-loop-combined-vector-epilogue-profitability",
+      "mechanism_key": "vectorizer.main_and_epilogue_combined_profitability",
+      "status": "source-grounded-revise-before-implementation",
+      "summary": "GCC checks main-loop profitability before optional vector-epilogue selection; a combined strategy gap is plausible but not yet shown to change a real candidate."
+    },
+    {
+      "id": "chia-round26-shorttrip-entry-charge",
+      "mechanism_key": "memory.direct_strided.short_trip_entry_charge",
+      "status": "revise-before-implementation-cutoff-not-hardware-derived",
+      "summary": "CHIA proposed applying entry cost 16 only at compile-time-known N<=16. The local sensitivity makes a codegen hypothesis plausible, but setup is a fixed per-stream cost and no evidence shows it vanishes for N>16; no implementation or hardware result exists."
+    },
+    {
+      "id": "balanced-loop-control-n17-local-codegen",
+      "mechanism_key": "loop_control.balanced_scalar_vector_control",
+      "status": "local-codegen-boundary-reproduced-target-unvalidated",
+      "summary": "The existing three-term scalar-IV/scalar-backedge/vector-backedge treatment changes standalone s2102 from scalar to VLA strided-store code at N17; parent remains scalar through N48. This is compiler sensitivity, not hardware profitability evidence."
+    },
+    {
+      "id": "reduction-n8-extract-threshold-equality",
+      "mechanism_key": "reduction.scalar_extraction_transfer_cost",
+      "status": "negative-n8-candidate-still-vector-at-equal-threshold",
+      "summary": "The existing normal-flags N8 +4 extraction candidate has a reported minimum profitable iteration count of 8 and N=8; GCC accepts equality and emits the same RVV reduction ELF. Do not repeat the same trace or coefficient sensitivity."
+    },
+    {
+      "id": "expected-width-estimate-spill-heuristic-coupling",
+      "mechanism_key": "vectorizer.expected_width_likely_estimate",
+      "status": "source-grounded-coupling-risk-not-codegen-validated",
+      "summary": "The Saturn POLY_VALUE_LIKELY width estimate reaches both vectorizer profitability/lane consumers and the dynamic-LMUL spill heuristic; whether that double represents the VLEN256 target correctly is unresolved."
+    },
+    {
+      "id": "divrem-scalar-earlyout-vs-vector-fixed-iteration",
+      "mechanism_key": "integer.divrem.scalar_vector_earlyout_asymmetry",
+      "status": "source-backed-two-boot-exploratory-not-coefficient-certified",
+      "summary": "Pinned config gives scalar Rocket divEarlyOut=true while Saturn vector DIV/REM uses a 64-bit iterative MulDiv with divEarlyOut=false and one element at a time. N12 target data varies quotient classes as well as operand width; scalar/vector timing differences are repeatable but remain exploratory."
+    },
+    {
+      "id": "expected-width-dynamic-lmul-high-live-spill-stress",
+      "mechanism_key": "vectorizer.expected_width_likely_estimate",
+      "status": "dynamic-lmul-spills-observed-cause-unisolated-fixed-m1-unreachable",
+      "summary": "Under project flags max LMUL is m1, so the unexpected-spill heuristic is not called. A synthetic high-live loop under explicit dynamic max LMUL selects e32,m8 and spills 30 vector groups to stack. The likely-width hook has not been shown to cause that selection or those spills."
+    },
+    {
+      "id": "divrem-n12-per-kernel-scaling-retest-round32",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "measurement-retest-proposed-not-run; no-coefficient-promotion",
+      "summary": "CHIA round32 revisits the existing N12 element-cost 0-to-4 candidate and asks for per-kernel scaling plus balanced role order. Review retains this as a measurement-only follow-up; it is not a new model revision. N12 operands confound width with quotient class, and the earlier scaling gate did not execute each kernel."
+    },
+    {
+      "id": "divrem-gcc-consumer-round33-retest",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "duplicate-retest-proposal-reviewed-no-model-change",
+      "summary": "Round33 cites the exact reachable vector DIV/REM consumer and divider asymmetry but again proposes element-cost 0-to-4 plus measurement controls; retained as a retest plan only, not a new model revision."
+    },
+    {
+      "id": "divrem-quotient-class-local-codegen-screen",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "local-qemu-correct-codegen-generalization-no-target-data",
+      "summary": "A fixed-width runtime quotient-class probe shows that element-cost 0-to-4 changes all four u32/u64 DIV/REM loops from vector to scalar at N=12 and N=128. The same runtime-independent kernel body is used for all quotient classes; QEMU full-array oracles pass. No target timing was collected."
+    },
+    {
+      "id": "divrem-rtl-earlyout-asymmetry-audit",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "source-grounded-hypothesis-hardware-identity-and-model-pending",
+      "summary": "Pinned source configures scalar Rocket DIV with operand-sensitive early-out, while Saturn vector DIV/REM uses one elementwise iterative 64-bit MulDiv with default early-out disabled. This predicts distribution-sensitive relative costs but does not justify a global coefficient or certify the accepted bitstream."
+    },
+    {
+      "id": "divrem-cost-likely-lanes-vs-emitted-vl-crosswalk",
+      "mechanism_key": "arithmetic.integer_divrem.active_elements_vs_estimated_lanes",
+      "status": "local-evidence-identifies-accounting-question-not-yet-a-model-defect",
+      "summary": "At N12 u32 DIV, GCC cost hook records eight likely elements while the selected VLS assembly uses VL4 and reports VF4; element cost 4 adds 32 abstract units. This makes active VL versus likely lane estimate an explicit crosswalk question, not proof of overcharging."
+    },
+    {
+      "id": "fp-pipelined-vs-iterative-cost-class-crosswalk",
+      "mechanism_key": "arithmetic.fp_pipelined_vs_iterative_cost_class",
+      "status": "source-grounded-structural-gap; timing-exploratory-and-incomplete",
+      "summary": "Reviewed Saturn source puts add/multiply/FMA on the shared pipelined tandem FMA datapath but FP divide/sqrt on a distinct elementwise iterative FU; reached GCC fp_stmt records classify by FP result type rather than opcode/resource. Existing vector multiply timing is one-boot exploratory; add/FMA target correctness failed. No coefficient or patch is justified yet."
+    },
+    {
+      "id": "fp-cost-precombine-operation-pricing-vs-final-fusion",
+      "mechanism_key": "arithmetic.fp_cost.precombine_vs_fused_instruction",
+      "status": "compiler-local-sensitivity-confirmed; profitability-and-hardware-effect-unproven",
+      "summary": "In a matched ordinary-C probe, GCC records separate vector_stmt cost 1 for FP multiply and add in one multiply-add expression under both -ffp-contract settings. Final code emits one vfmadd.vv with contraction fast and vfmul.vv plus vfadd.vv with contraction off; vectorizer info is byte-identical. This identifies a potential pre-combine cost versus final-code mismatch, not a proven profitability bug or performance gain."
+    },
+    {
+      "id": "fp-fusion-scalar-vector-symmetry-negative-control",
+      "mechanism_key": "arithmetic.fp_cost.precombine_vs_fused_instruction",
+      "status": "negative-control-rejects-profitability-bias-claim",
+      "summary": "Scalar non-vectorized control also contracts the multiply-add to fmadd.s under fast contraction and emits fmul.s plus fadd.s with contraction off. The earlier vector pre-combine record therefore does not alone establish relative scalar/vector profitability bias; no cost correction is justified."
+    },
+    {
+      "id": "divrem-tripcount-fixed-vl-vla-scalar-mode-crosswalk",
+      "mechanism_key": "arithmetic.integer_divrem.cost_sensitive_loop_mode",
+      "status": "compiler-local-mode-transition-observed-no-target-measurement",
+      "summary": "At N64, element cost 0 yields a fixed-VL4 unrolled vector loop with sixteen static vector DIV sites; cost 3 selects one VLA vector loop body; cost 4 scalarizes. N128 and N256 use VLA at cost 0. This separates cost-lane estimates, vector mode/VF, and final active VL/static issue sites; it does not establish which mode is faster."
+    },
+    {
+      "id": "divrem-n64-mode-crosswalk-qemu-correctness",
+      "mechanism_key": "arithmetic.integer_divrem.cost_sensitive_loop_mode",
+      "status": "distinct-codegen-and-qemu-correctness-confirmed-target-pending",
+      "summary": "A matched N64 timed harness builds fixed-VL unrolled parent/Rocket-tune code, VLA u32 plus scalar u64 at element3, and scalar DIV/REM at element4. All five unique ELFs pass full-array QEMU oracles; the QEMU counter-scale gate fails for every role and yields no timing. Rocket-tune and Saturn-parent ELFs are byte-identical in this patched compiler build, not an independent upstream stock comparison."
+    },
+    {
+      "id": "divrem-element-cost3-tripcount-refinement-proposed",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "qemu-correct-fixed-contract-target-pending-per-kernel-scale-limitation",
+      "summary": "CHIA proposed int_div_element_cost 0-to-3 as a width-selective boundary. Five unique N64 profiles now have a fixed generic-C contract and pass QEMU full-array checks, but all QEMU global scale gates fail; target timing and per-kernel scale validation remain pending."
+    },
+    {
+      "id": "divrem-element-cost3-integrated-v1-refinement",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "coefficient-4-to-3-proposal-pending; separate integrated-V1 target comparison proposed-admission-blocked",
+      "summary": "CHIA proposed DIV/REM element cost 4-to-3 against Integrated V1. Local DIV-only N64 codegen has the predicted u32 vector/u64 scalar boundary; a mixed N64 strided-load plus DIV/REM kernel remains scalar at both 3 and 4. QEMU correctness passes, but counter gate fails on DIV-only and target timing is absent. Integrated V1 full-TU portable-TSVC screen: DIV element-cost changes reached none of 717 cost analyses and changed no assembly; TSVC does not validate this mechanism. Round2 exact 4-to-3 repetition rejected after the new TSVC full-TU screen added no candidate-specific evidence; retain round1 as the single pending candidate. CHIA round3 proposed timing the distinct entry8-ablation vector ELF vs Integrated V1 scalar ELF on the mixed N64 kernel; retained as a bounded target-evaluation proposal only, blocked by accepted bootbinary hash mismatch."
+    },
+    {
+      "id": "integrated-v1-mixed-entry8-div0-existing-ablation",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "duplicate-of-existing-ablation-no-new-codegen-or-hardware-result",
+      "summary": "CHIA round4 proposed DIV element cost 4-to-0 with direct-strided entry 8 in mixed N64. This is the already-tested Integrated V1 entry8_ablation profile and byte-identical existing vector ELF; no new build or timing resulted. Registry v21 missed reverse-signature/profile equivalence."
+    },
+    {
+      "id": "integrated-v1-div-element2-mixed-n64-boundary",
+      "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+      "status": "local-prediction-codegen-and-qemu-confirmed-target-pending-elf-alias",
+      "summary": "CHIA round5 proposed DIV element cost 4-to-2 with strided entry=8. Local cost 59/prologue17/scalar9 crosses the profitability boundary at N64, matches predicted VLA RVV code and passes full-array QEMU. ELF aliases existing parent/entry8 vector output and stock/numerical kernel instruction stream; no target timing exists."
+    },
+    {
+      "id": "integrated-v1-round6-div2-target-comparison-duplicate",
+      "mechanism_key": "arithmetic.integer_divrem.cost_sensitive_loop_mode",
+      "status": "duplicate-target-pair-deferred; protocol-refinement-retained",
+      "summary": "CHIA round6 repeated the round3 mixed N64 scalar/vector pair because DIV2 aliases entry8 vector output. No new model change. Keep its per-kernel scaling and alternating-order refinements if the existing pair runs."
+    },
+    {
+      "id": "comprehensive-v2-fp-operation-class-group-replacement",
+      "mechanism_key": "arithmetic.fp_operation_class_vector_stmt_replacement",
+      "status": "implemented-build-and-QEMU-validated-target-unvalidated",
+      "summary": "V2 adds independently configurable FP add/mul/FMA/div/sqrt/compare/convert issue and service terms. The profile changes FP vector_stmt cost records, while full-TU TSVC assembly remains identical to the parent; no target FP performance evidence yet."
+    },
+    {
+      "id": "comprehensive-v2-vlen-dlen-and-integer-group-controls",
+      "mechanism_key": "vector.expected_width_physical_group_service",
+      "status": "implemented-configurable-with-neutral-integer-defaults",
+      "summary": "The V2 compiler exposes likely VLEN and physical DLEN inputs, and test-only integer ALU/multiply issue/group replacements. The integer replacement reaches trace costs at N8 when enabled diagnostically; this does not calibrate coefficients or establish target benefit."
+    },
+    {
+      "id": "comprehensive-v2-modular-integrated-profile",
+      "mechanism_key": "integrated.comprehensive_v2_profile",
+      "status": "compiler-build-and-local-correctness-passed-no-target-promotion",
+      "summary": "One compiler now includes existing indexed/direct-strided memory and integer DIV/REM controls plus configurable FP and integer ALU/multiply group replacements. Profile and ablations are executable. Arithmetic boundary QEMU checks pass; all 158 portable TSVC function instruction streams match parent under V2 at current coefficients."
+    },
+    {
+      "id": "chia-v2-round1-fp-add-ablation-no-codegen",
+      "mechanism_key": "arithmetic.fp_operation_class_vector_stmt_replacement",
+      "status": "completed-local-ablation-cost-sensitive-no-codegen-change",
+      "summary": "CHIA round1 proposed isolating V2 FP add grouping at N=8/16/64. The term adds one vector-body cost unit, while thresholds and final assembly remain identical; no target measurement was warranted."
+    },
+    {
+      "id": "chia-v2-round2-fp-mul-ablation-no-codegen",
+      "mechanism_key": "arithmetic.fp_operation_class_vector_stmt_replacement",
+      "status": "completed-local-ablation-cost-sensitive-no-codegen-change",
+      "summary": "CHIA round2 followed the negative FP-add result with a separate N8 FP-multiply ablation. It changes the vector body estimate 5 to 6 but not the profitability threshold or assembly; no target measurement was warranted."
+    },
+    {
+      "id": "chia-round3-balanced-loop-control-integrated-v2",
+      "mechanism_key": "loop_control.balanced_scalar_vector_control",
+      "status": "compiler-local-falsification-n23-n24-regression-persists-target-unvalidated",
+      "summary": "CHIA round3 proposed scalar IV plus scalar/vector backedge accounting. Integrated V2 screen changes s2102 code at N17 as predicted, but it also vectorizes N23/N24. Scalar-IV-only and scalar-backedge-only produce the same assembly; vector-backedge-only has no codegen effect. This does not resolve the short-trip regression."
+    },
+    {
+      "id": "chia-round4-indexed-setup-coeff2-local-codegen",
+      "mechanism_key": "memory.indexed.setup_per_vector_op",
+      "status": "compiler-local-boundary-qemu-correctness-only-target-performance-unknown",
+      "summary": "CHIA round4 proposed indexed setup 1\u21922. The V2 compiler adds one unit per indexed vector operation. In a two-gather-plus-add loop, setup=1 vectorizes at N32/N64 while setup=2 scalarizes; both pass QEMU. Target benefit is unknown and the change remains an ablation."
+    },
+    {
+      "id": "chia-round5-indexed-setup-target-measurement-gate",
+      "mechanism_key": "memory.indexed.setup_per_vector_op",
+      "status": "chia-proposed-target-discriminator-no-measurement-yet",
+      "summary": "After the local setup=1/2 decision boundary appeared at N32, CHIA round5 requested one matched target timing of the QEMU-correct vector and scalar outputs. The measurement is not yet run and must not alter the model value."
+    },
+    {
+      "id": "contiguous-extra-physical-beat-cost-20261207",
+      "mechanism_key": "memory.contiguous.extra_physical_beat_cost",
+      "status": "implemented-experimental-default-off-build-codegen-qemu-passed-target-pending",
+      "summary": "The contiguous extra-beat term is present in comprehensive V2, built locally, and changes selected LMUL at coefficient 4 in a matched ordinary-C screen. Full-array QEMU passed for 16 configurations. No target timing has been performed; coefficients remain off in the selected V2 profile."
+    },
+    {
+      "latest_evaluation": {
+        "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round6-contiguous-beat-local-evaluation-20261207.json",
+        "sha256": "c331d82c12b62c2867d5c0e4744640cf5922f11560d266c472a6db868e9ff7a2"
+      },
+      "mechanism_key": "memory.contiguous.extra_physical_beat_cost",
+      "note": "CHIA generated a numeric contiguous-memory candidate; it is not an optimization iteration outcome until implementation, correctness, and hardware feedback are recorded.",
+      "novelty": "refinement",
+      "parent_model_id": "saturn-comprehensive-v2-experimental",
+      "proposal_id": "saturn-proposal-20261207t161057z-dd571a5a",
+      "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round6-contiguous-beat-proposal-20261207.json",
+      "proposal_sha256": "954f3dfedf3ad708742ba5d4b7e3d61f1fd8e551e0e2e70b747e7b6d34c9ade7",
+      "stage": "local-codegen-and-qemu-feedback-target-performance-pending"
+    },
+    {
+      "mechanism_key": "memory.contiguous.extra_physical_beat_cost",
+      "note": "Round8 explicitly reuses the store-only candidate and requests no additional hardware timing unless safely admitted; this is not a completed optimization iteration.",
+      "novelty": "revisit",
+      "parent_model_id": "saturn-comprehensive-v2-experimental",
+      "proposal_id": "saturn-proposal-20261207t163946z-401ea532",
+      "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round8-contiguous-store-measurement-proposal-20261207.json",
+      "proposal_sha256": "c8b18660fd05360f4f6d2a03d7f29b187f4eb6b77dc02f7a62b3117f3706f773",
+      "stage": "proposed-target-measurement-only"
+    },
+    {
+      "mechanism_key": "memory.contiguous.extra_physical_beat_cost",
+      "note": "CHIA round9 requests a single N32 complete-V2 versus store-only candidate timing. No target task has been prepared or dispatched.",
+      "novelty": "revisit",
+      "parent_model_id": "saturn-comprehensive-v2-experimental",
+      "proposal_id": "saturn-proposal-20261207t165000z-fecc08ab",
+      "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json",
+      "proposal_sha256": "a78a00cce3d7b709f1804ad9235d4d208df39e17dff3c972d8328d7ec98e88e4",
+      "stage": "proposed-target-measurement-only"
+    },
+    {
+      "mechanism_key": "arithmetic.fp.division.vector_profitability_cost",
+      "note": "Round13 proposes one balanced parent-vs-fp_div_element8 target comparison; it changes no coefficient and the QEMU correctness result is now recorded. The model stays experimental.",
+      "novelty": "revisit",
+      "parent_model_id": "saturn-comprehensive-v2-experimental",
+      "proposal_id": "saturn-proposal-20261207t181833z-1dbf5701",
+      "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round13-fp-div-measurement-proposal-20261207.json",
+      "proposal_sha256": "f52be67c969af545c64941b393c6f175493a83dd4792c26c9a8ad6584bdf105d",
+      "stage": "proposed-target-measurement-only"
+    }
+  ],
+  "registry_binding": {
+    "entry_count": 51,
+    "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json",
+    "registry_id": "saturn-research-registry-v45",
+    "sha256": "6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e"
+  },
+  "schema": "saturn-integrated-cost-model-inventory-v1"
+}

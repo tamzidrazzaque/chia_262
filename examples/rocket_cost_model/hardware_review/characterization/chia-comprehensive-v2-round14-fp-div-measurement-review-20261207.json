@@ -1,0 +1,20 @@
+{
+  "decision": "measurement-only follow-up is conditionally useful; no coefficient or model change accepted",
+  "gates": {
+    "codegen": "Parent remains vfdiv.vv; element-cost-8 candidate remains scalar fdiv.s, as bound by the local screen.",
+    "correctness": "Both pass the N257 QEMU oracle; target correctness remains unmeasured.",
+    "hardware": "No fresh formal worker preflight, stage, or dispatch is recorded. Obtain fresh admission and validated measurement gates before the proposed target comparison.",
+    "promotion": "No parameter selection or performance claim from this measurement alone; compare the exact pair to stock in the fixed suite before any whole-model promotion."
+  },
+  "next_action": "First obtain fresh source-bound preflight and confirm a fixed harness can collect per-kernel scale/completion-valid cycles. If admitted, run this exact pair in a balanced batch alongside other admitted distinct V2-versus-stock kernels; otherwise retain as pending and continue local V2 work.",
+  "novelty_and_learning": {
+    "classification": "revisit-after-correctness-gate",
+    "evidence_use": "The proposal used the FP-divide cost boundary and QEMU record, but did not discuss the newly supplied segmented NF2 QEMU result. Treat this as a partial evidence-use miss, not a new CHIA structural iteration.",
+    "relationship_to_round13": "The intervention repeats the same N=257 V2-parent versus fp_div_element=8 target comparison. This is now newly executable because both exact binaries passed the full-array QEMU oracle after round13; it is not a new cost-model hypothesis or coefficient proposal.",
+    "snapshot_metadata": "The proposal evidence summary says the complete context uses registry v43. The exact round15 snapshot source binding verifies registry v44; the stale v43 wording is a generated summary error. Preserve proposal bytes unchanged and use the round15 snapshot/hash as the authority."
+  },
+  "proposal_id": "saturn-proposal-20261207t183150z-4181b5ca",
+  "proposal_sha256": "e2b043efec5145f863e2b5ad946ec3e9dd45107cb1feab205eb62ed50c87a7bb",
+  "review_id": "chia-comprehensive-v2-round14-fp-div-measurement-review-20261207",
+  "schema": "saturn-proposal-review-v1"
+}

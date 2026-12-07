@@ -85,13 +85,13 @@
     "memory.segmented": {
       "consumer": "RISC-V vector-load/store statement adjustment in riscv-vector-costs.cc. The NF2 experimental path reads pre-lowering DR_GROUP_SIZE=2 from the data-reference group even when vectorizer cost-time access_type is VMAT_INVARIANT and slp_node is non-null.",
       "double_count_guard": "For an eligible aligned NF2 load group, the experimental residual-service term replaces the existing segment_permute_N group sum once at the group head. Ordinary per-field vector_load base records remain. When this replacement is active, the overlapping contiguous-extra-beat adjustment is skipped for the same grouped fields. The primary profile leaves residual service at zero.",
-      "evidence": "The first access-type/SLP-based gate missed the AoS load. CHIA round12 proposed carrying raw DR group identity to the consumer. The revised probe reaches the gated branch; residual=1 changes estimated vector-loop cost 4->8 (scalar=4), residual+contiguous-load-extra-beat=4 remains 8, and assembly stays identical with vlseg2e32.v. QEMU correctness is pending for the revised compiler and Saturn timing is absent.",
+      "evidence": "The first access-type/SLP-based gate missed the AoS load. CHIA round12 proposed carrying raw DR group identity to the consumer. The revised probe reaches the gated branch; residual=1 changes estimated vector-loop cost 4->8 (scalar=4), residual+contiguous-load-extra-beat=4 remains 8, and assembly stays identical with vlseg2e32.v. The revised compiler passes an N64 full-array QEMU oracle; target timing is absent.",
       "formula": "For aligned NF2 grouped loads, estimate lanes from GCC likely width, payload beats=ceil(NF*lanes*SEW/beat_bits), residual=max(0,lanes-beats). The default-off residual service coefficient replaces the grouped segment-permute sum only at the group head; per-field vector-load base issue charges remain.",
       "parameters": [
         "segmented_load_residual_service",
         "contiguous_beat_bits"
       ],
-      "status": "implemented-experimental-default-neutral-cost-consumer-reached-codegen-unchanged-qemu-and-target-pending"
+      "status": "implemented-experimental-default-neutral-cost-consumer-reached-codegen-unchanged-QEMU-pass-target-pending"
     },
     "reduction.recurrence_extraction": {
       "blocker": "extraction-cost perturbation did not change assembly; recurrence/finalization consumer not yet corrected",
@@ -133,9 +133,19 @@
       "status": "parent-inherited-with-configurable-width-input"
     }
   },
-  "context_snapshot_id": "saturn-comprehensive-v2-context-round14-fpdiv-qemu-and-round13-proposal-20261207",
+  "context_snapshot_id": "saturn-comprehensive-v2-context-round16-round14-review-20261207",
   "double_counting_policy": "FP class replacements substitute for vector_stmt only when explicitly non-neutral; they do not add atop the parent statement charge. FP reductions are excluded. Integer DIV/REM retains its distinct consumer. Entry, issue, and request terms refer to distinct GCC records. Integer ALU and multiply replacements are neutral by default and replace, rather than add to, generic vector_stmt charges; DIV/REM remains a separate element-service mechanism. The optional contiguous memory term only adds configured extra beats beyond the first and does not replace or duplicate the generic vector load/store base record.",
   "evaluation_record": {
+    "chia_round14_fp_div_measurement_proposal": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round14-fp-div-measurement-proposal-20261207.json",
+      "sha256": "e2b043efec5145f863e2b5ad946ec3e9dd45107cb1feab205eb62ed50c87a7bb",
+      "status": "measurement-only; newly actionable after QEMU correctness; no target timing"
+    },
+    "chia_round14_fp_div_measurement_review": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round14-fp-div-measurement-review-20261207.json",
+      "sha256": "1c1d33c14961039ee8254639fde350f66efb5fce6ada5890516e067061122944",
+      "status": "repeats round13 measurement; stale registry summary and omitted segmented QEMU feedback documented"
+    },
     "fp_div_boundary_qemu_correctness": {
       "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-boundary-qemu-correctness-20261207.json",
       "sha256": "e559196bb61213fc5c66d44d42180ccb796df02987f807d6cd66fc26c17e5e6d",
@@ -152,6 +162,11 @@
       "proposal_sha256": "5b0306abefa7f692b0a62bbc6be4e7d6a821663adfef76a930d72c29114307a1",
       "sha256": "f8f3f57766ed8872b55d33d1db2b3894e0d94cd8d2c66032a50d515409d1eb2b",
       "status": "cost consumer reached; cost estimate changed; codegen unchanged; correctness/target pending"
+    },
+    "segmented_nf2_qemu_correctness": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-qemu-correctness-20261207.json",
+      "sha256": "fab045358dfea88887a5d2c6bc69dd892442260b7e2226115c7f9cf2576154bc",
+      "status": "revised compiler passes QEMU; profile variants byte-identical; target timing pending"
     }
   },
   "model_id": "saturn-comprehensive-v2-experimental",
