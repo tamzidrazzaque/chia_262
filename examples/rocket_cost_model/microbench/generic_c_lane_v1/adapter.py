@@ -60,6 +60,7 @@ MANIFEST_PATHS = {
     "integer-divrem-cost-sensitivity-n64-v1": HERE / "integer-divrem-cost-sensitivity-n64-v1.json",
     "integer-divrem-element3-n12-v1": HERE / "integer-divrem-element3-n12-v1.json",
     "integer-divrem-element4-n12-v1": HERE / "integer-divrem-element4-n12-v1.json",
+    "integer-divrem-stock-integrated-n12-v1": HERE / "integer-divrem-stock-integrated-n12-v1.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
     "tsvc-original-s000-v1": HERE / "tsvc-original-s000-v1.json",
     "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
@@ -112,6 +113,8 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     # This fixed DIV/REM N=12 pair uses the same leaf-only rootfs overlay
     # path; it must never inherit a base trigger/compiler build.
     "integer-divrem-element4-n12-v1",
+    # Fixed N=12 stock/parent/Integrated-V1 comparison, leaf-only overlay.
+    "integer-divrem-stock-integrated-n12-v1",
     # This fixed N=64 DIV/REM mode-crosswalk uses the admitted compiler and
     # existing target base; only a leaf workload overlay may be constructed.
     "integer-divrem-cost-sensitivity-n64-v1",
@@ -136,13 +139,27 @@ S114_TAIL_SWEEP_WORKLOADS = {
 SHORTTRIP_DIRECT_STRIDED_WORKLOADS = {"direct-strided-shorttrip-request-v1"}
 N24_DIRECT_STRIDED_WORKLOADS = {"direct-strided-request-n24-v1"}
 DIVREM_N12_WORKLOADS = {
-    "integer-divrem-element3-n12-v1", "integer-divrem-element4-n12-v1"}
+    "integer-divrem-element3-n12-v1", "integer-divrem-element4-n12-v1",
+    "integer-divrem-stock-integrated-n12-v1"}
 DIVREM_V2_WORKLOADS = {
     "integer-divrem-cost-sensitivity-v2", "integer-divrem-cost-sensitivity-n64-v1"}
 DIVREM_BALANCED_ROLE_WORKLOADS = {
     *DIVREM_N12_WORKLOADS, "integer-divrem-cost-sensitivity-n64-v1"}
 DIVREM_SOURCE_BOUND_WORKLOADS = {
     *DIVREM_N12_WORKLOADS, "integer-divrem-cost-sensitivity-n64-v1"}
+
+
+def _n12_comparison_summary(results: dict) -> dict:
+    """Summarize N12 matched roles without assuming a two-role contract."""
+    valid = [name for name, record in results.items() if record["timing_valid"]]
+    return {
+        "status": "complete" if len(valid) == len(results) else "partial",
+        "roles_with_valid_timing": valid,
+        "roles_without_valid_timing": [name for name in results if name not in valid],
+        "comparison_usable": len(valid) >= 2,
+        "expected_role_count": len(results),
+        "rows_per_valid_role": (results[valid[0]]["row_count"] if valid else 0),
+    }
 
 
 def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:
@@ -3120,22 +3137,16 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         comparison_groups = validate_integer_divrem_v2_groups(manifest, results)
     if manifest["workload_id"] in DIVREM_N12_WORKLOADS:
         records = list(results.values())
-        if len(records) != 2 or not all(record["post_oracle"] for record in records):
-            raise ValueError("N12 DIV/REM pair did not pass both correctness oracles")
+        if (len(records) != len(manifest["variants"])
+                or not all(record["post_oracle"] for record in records)):
+            raise ValueError("N12 DIV/REM roles did not all pass their correctness oracles")
         if len({record["correctness_line"] for record in records}) != 1:
             raise ValueError("N12 DIV/REM pair has mismatched input/oracle identities")
         row_ids = [[(row["mode"], row["kernel"], row["sample"], row["order"], row["calls"])
                     for row in record["rows"]] for record in records]
-        if row_ids[0] != row_ids[1]:
-            raise ValueError("N12 DIV/REM pair has unmatched timing rows")
-        valid = [name for name, record in results.items() if record["timing_valid"]]
-        comparison_groups["N12"] = {
-            "status": "complete" if len(valid) == 2 else "partial",
-            "roles_with_valid_timing": valid,
-            "roles_without_valid_timing": [name for name in results if name not in valid],
-            "comparison_usable": len(valid) == 2,
-            "rows_per_valid_role": (results[valid[0]]["row_count"] if valid else 0),
-        }
+        if any(ids != row_ids[0] for ids in row_ids[1:]):
+            raise ValueError("N12 DIV/REM roles have unmatched timing rows")
+        comparison_groups["N12"] = _n12_comparison_summary(results)
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         records = list(results.values())
         if len(records) != 2 or len({record["correctness_line"] for record in records}) != 1:

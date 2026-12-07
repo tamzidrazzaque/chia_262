@@ -2297,6 +2297,50 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertFalse(parsed["timing_valid"])
         self.assertEqual(parsed["row_count"], 0)
 
+    def test_integrated_v1_n12_stock_contract_is_exact_and_fails_closed_on_timing_gate(self):
+        manifest = adapter.fixed_manifest("integer-divrem-stock-integrated-n12-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {"stock", "parent", "integrated_v1"})
+        all_timed = {
+            role: {"timing_valid": True, "row_count": 80}
+            for role in manifest["variants"]
+        }
+        summary = adapter._n12_comparison_summary(all_timed)
+        self.assertEqual(summary["status"], "complete")
+        self.assertTrue(summary["comparison_usable"])
+        self.assertEqual(summary["expected_role_count"], 3)
+        partial = dict(all_timed)
+        partial["integrated_v1"] = {"timing_valid": False, "row_count": 0}
+        summary = adapter._n12_comparison_summary(partial)
+        self.assertEqual(summary["status"], "partial")
+        self.assertTrue(summary["comparison_usable"])
+        self.assertEqual(summary["roles_without_valid_timing"], ["integrated_v1"])
+        self.assertIn(manifest["workload_id"], adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        for sample in (1, 2):
+            order = manifest["measurement"]["role_order_by_sample"][str(sample)]
+            runner = adapter._runner({
+                "workload_id": manifest["workload_id"], "sample": sample,
+                "nonce": f"stock-integrated-{sample}", "progress_interval_seconds": 0,
+            })
+            positions = [runner.index(f"SATURN_ROLE_BEGIN|{role}|") for role in order]
+            self.assertEqual(positions, sorted(positions))
+            self.assertEqual(runner.count("./program"), 3)
+
+        selector = "integrated_v1"
+        initial = manifest["correctness"]["initial_stdout_by_trip_count"]["12"]
+        failed_scale = (
+            "COUNTER_SCALE|iterations=16384,32768|cycles=300000,100000"
+            "|checksum=0599ae09c814983f,af4a122d254e2fc6|fail")
+        output = "\n".join([
+            initial, failed_scale, "MODE_PRECHECK|small|pass",
+            "MODE_PRECHECK|full-width|pass", "COUNTER_GATE|fail|timing=not-run",
+            "POST_ORACLE|pass",
+        ]) + "\n"
+        parsed = adapter.validate_cycle_stdout(output, manifest, selector)
+        self.assertTrue(parsed["post_oracle"])
+        self.assertFalse(parsed["timing_valid"])
+        self.assertEqual(parsed["row_count"], 0)
+
     def test_tsvc_fixed_contract_and_runner_are_narrow(self):
         manifest = adapter.fixed_manifest("tsvc-s116-cycle-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

@@ -8927,3 +8927,49 @@ guard or substitute artifacts.
   mapping yields a concrete hypothesis, and prioritize distinct, correctness-
   ready TSVC decisions across mechanisms. Hardware work still requires fresh
   formal admission; do not restart the failed s112/s122 attempts.
+
+## Checkpoint: Integrated V1 direct stock DIV/REM comparison prepared (2026-12-07)
+
+- Built a matched N=12 ordinary-C DIV/REM comparison for external Rocket-tuned
+  stock GCC, Saturn parent, and frozen Integrated CHIA V1. The fixed contract is
+  `microbench/generic_c_lane_v1/integer-divrem-stock-integrated-n12-v1.json`
+  (SHA-256 `3a7be4565d0704396d1b76e7d3350512dcb72f191489ed48387ca7e1ea0fae2f`).
+  Its three ELF hashes are stock `6f623583…d77581`, parent
+  `0c25d0ad…6e331f`, and Integrated V1 `80495366…29aa3c`. The verified private
+  bundle is `/scratch/trazzaque/Corey/integer-divrem-stock-integrated-n12-bundle-20261207`.
+- The stock compiler is the immutable external toolchain binary (driver
+  `e46d7107…00b0c`, cc1 `76be8d48…976ce`); source cleanliness is unknown and
+  explicitly disclosed. Compiler flags and input/harness are bound in the
+  manifest. All three variants pass the full QEMU pre/post correctness oracle.
+  QEMU counter-scaling fails for all roles, so QEMU timing is discarded and the
+  target run must independently pass its counter gate before yielding rows.
+- Stock and Saturn parent have identical instruction bytes/mnemonics within all
+  eight timed DIV/REM kernel bodies, although their complete ELF hashes differ.
+  Both emit vector DIV/REM; Integrated V1 emits scalar DIV/REM and is byte-
+  identical to the existing element-cost=4 ELF. Existing two-boot parent vs
+  element-cost=4 target data is therefore useful Integrated-vs-parent evidence,
+  but is not a direct stock measurement. The external stock role remains in the
+  target contract to satisfy the primary baseline comparison.
+- The generic-C adapter now admits this exact manifest and leaf-only overlay
+  workload. Its N12 validator was generalized from a hardcoded two-role summary
+  to matched role-count validation and now reports three-role complete/partial
+  results correctly. `python3 -m unittest
+  examples.rocket_cost_model.microbench.generic_c_lane_v1.tests.test_adapter`
+  passes 122 tests; manifest validation and private bundle intake pass.
+  Sanitized local evidence is in
+  `hardware_review/characterization/integrated-v1-n12-stock-local-crosscheck-20261207.json`.
+- Hardware status: the earlier read-only worker preflights passed both workers,
+  but their 300-second receipts have expired. No descriptor, image, reservation,
+  or worker task was created for this comparison. Obtain fresh per-worker
+  preflight before staging. Worker2 has less storage headroom; check its free
+  space against the exact image operation. Preserve the accepted AGFI, driver,
+  base rootfs and bootbinary; stop if a protected/base/trigger rebuild is
+  requested. This is a targeted mechanism comparison, not the full integrated
+  suite result.
+- Next: checkpoint this local contract/parser change; then run a fresh
+  stage-bound preflight and, if the leaf-overlay action graph and capacity gates
+  pass, execute this three-role comparison with balanced order and clean
+  postflight. Use valid direct stock target data to inform the next CHIA
+  whole-model iteration. Keep Integrated V1 frozen; do not promote it from this
+  N12 result alone. Continue expanding the fixed stock-vs-integrated suite and
+  report per-category coverage and regressions.
