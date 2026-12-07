@@ -252,6 +252,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # entry. Retain only this exact descriptor/README for source checks, never
     # for stage reuse or retry; its hash-bound failure receipt is preserved.
     "saturn-generic-c-bc15e6850c96acd76480ccf6",
+    # Integrated V1 N12 stock/parent comparison on worker2 completed with
+    # correctness, per-role counter gates, and 80 timing rows per role. Retain
+    # only this exact consumed descriptor/README for source-status checks.
+    "saturn-generic-c-4abc1958135733625a8da552",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

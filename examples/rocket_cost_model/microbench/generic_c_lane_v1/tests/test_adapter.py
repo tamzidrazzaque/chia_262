@@ -481,6 +481,7 @@ class GenericCLaneTests(unittest.TestCase):
             "saturn-generic-c-4106e61a876b4a8b21dba40c",  # completed s2102 request0 pilot, consumed
             "saturn-generic-c-1a8e9dfdc796caba512ccdfe",  # completed reverse-order s2102 repeat
             "saturn-generic-c-cf3ebfc39727e1b7ccfa30a5",  # completed earlier s2102 request0 sample
+            "saturn-generic-c-4abc1958135733625a8da552",  # completed integrated V1 N12 stock comparison
         }
         self.assertTrue(known.issubset(set(adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)))
         current = "saturn-generic-c-" + "a" * 24
