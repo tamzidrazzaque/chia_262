@@ -2,6 +2,16 @@
 
 ## Latest integrated-model iteration (2026-12-07)
 
+- Using the round2 duplicate review as feedback and the new exact-parameter
+  candidate guard, CHIA round3 proposed a bounded target comparison of the
+  already distinct entry8-ablation vector ELF (DIV cost=0) against integrated
+  V1's scalar ELF (DIV cost=4) on the mixed N64 kernel. This tests an existing
+  V1 profitability decision; it does not change coefficients. The proposal
+  passed schema, registry-v20, integrated-parent, and evidence binding checks
+  and is retained for a future target run. Review and proposal are in
+  `hardware_review/characterization/chia-integrated-v1-round3-20261207/`;
+  registry v21 records it. Hardware use remains blocked by the accepted
+  bootbinary SHA mismatch, so no stage or worker task exists.
 - A second structured CHIA request used frozen V1, registry v19, and the
   complete-TSVC no-codegen screen. CHIA returned the same DIV element-cost
   4→3/N64 proposal already present in round1. Schema, registry, and hash

@@ -1,0 +1,28 @@
+{
+  "schema": "saturn-integrated-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261207t062611z-4d3eae1b",
+  "proposal_sha256": "ba9618042f69afd56c8c56752a6f92ecf07a58bdbb69463cf0f8f4b7ccc00e9c",
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "decision": "retain-as-bounded-target-evaluation-proposal-not-model-change",
+  "provenance": "CHIA-generated structured output; passed proposal schema, registry-v20 classification, integrated-parent and evidence-snapshot binding.",
+  "why_useful": "Unlike the rejected repeated 4-to-3 coefficient proposal, this tests an already-built distinct code-generation contrast: entry8 ablation retains the vector loop while Integrated V1 emits scalar code for the mixed N64 strided-load plus DIV/REM loop. The full-array QEMU oracle passed for both profiles in the six-profile factorial. The target result would evaluate this integrated model decision, without converting cycles into GCC cost units.",
+  "experimental_limit": "One custom mixed kernel only. It does not generalize DIV/REM or the entry coefficient and cannot promote V1; the full TSVC screen had no codegen difference.",
+  "admission_gate": {
+    "status": "blocked",
+    "reason": "latest source-bound preflight stopped before worker checks because platform-lock base_bootbinary SHA 83f55a08\u20260f4e66 differs from accepted SHA dbdf30ca\u20269673eb8. No task, image, or worker state was changed.",
+    "required_next": "Restore/locate exact accepted bootbinary by reviewed hash-bound mechanism, then obtain fresh formal worker preflight before staging or dispatch."
+  },
+  "roles": {
+    "vector_control": "entry8_ablation (entry=8, DIV element=0)",
+    "integrated_candidate": "integrated-chia-v1 (entry=8, DIV element=4)"
+  },
+  "no_build_or_dispatch": true,
+  "evidence": {
+    "proposal_registry": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v20.json",
+    "proposal_registry_sha256": "74f62f61af5185a2220aeca5aa1a804185a06c229ecffbbd0444002666dc0b59",
+    "mixed_kernel_record": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round1/mixed-kernel-validation.json",
+    "mixed_kernel_sha256": "b31688b31d581f5f8756680249613107954828fd78d8f86b42dfb3ea89e053d3",
+    "tsvc_screen": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json",
+    "tsvc_screen_sha256": "25d4394cf02b06a514b7a9f6eb1b2e467b8fe0a1a30c2156d94122373cbafb95"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json",
+      "sha256": "459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6",
+      "kind": "cost-model",
+      "observation": "Frozen Integrated CHIA V1 profile, benchmark split and mechanism inventory remain the active parent context.",
+      "uncertainty": "Target performance for the composite is unknown."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json",
+      "sha256": "25d4394cf02b06a514b7a9f6eb1b2e467b8fe0a1a30c2156d94122373cbafb95",
+      "kind": "compiler-dump",
+      "observation": "The full portable TSVC translation unit showed byte-identical assembly for all five V1/ablation profiles; DIV cost had no reach, and entry8 shifted cost records without codegen.",
+      "uncertainty": "No correctness or target timing was collected; prior suite exposure means this is not a held-out result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round2-20261207/manual-review.json",
+      "sha256": "f3e43f2c9ef7233d2429ad52967db7ba2b4c806aa6b64eafd689c975561493cd",
+      "kind": "prior-proposal",
+      "observation": "The second CHIA round repeated the pending DIV cost 4-to-3 signature and was rejected because the new no-reach screen did not distinguish that candidate.",
+      "uncertainty": "This is a manual novelty/usefulness review, not a hardware outcome; retain the first proposal pending target evaluation."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Status: active research roadmap. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns. The current
-hash-bound research registry is version 20; prior snapshots remain immutable
+hash-bound research registry is version 21; prior snapshots remain immutable
 because historical CHIA proposals cite their digests.
 
 ### Integrated model stage: frozen Integrated CHIA V1 (2026-12-07)
@@ -105,6 +105,14 @@ because historical CHIA proposals cite their digests.
   count it as an optimization iteration; the round1 proposal remains the one
   pending N64 candidate, and CHIA should select a materially different issue
   or wait for relevant target/generalization feedback.
+- CHIA's next request incorporated that review and the open-candidate guard.
+  It proposed a bounded measurement of the existing mixed N64 vector versus
+  scalar codegen profiles (entry8 ablation versus Integrated V1), without
+  changing coefficients. Retain this as a target-evaluation proposal, not an
+  optimization or promotion. The full-array QEMU oracle already passed both
+  roles in the six-profile factorial. Registry v21 records the proposal and
+  review; execution still requires restoring the exact accepted bootbinary
+  and passing a fresh formal worker preflight.
 
 ### Current resume checkpoint: round35 proposal and multi-track continuation (2026-12-07)
 
