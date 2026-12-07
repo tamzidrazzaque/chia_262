@@ -1,3 +1,19 @@
+# Checkpoint: CHIA Codex authentication restored (2026-12-07)
+
+- The current research-host Codex CLI had no active login under the configured
+  Codex home and reported `Not logged in`; no credential contents were read.
+  The latest round35 attempt therefore failed before proposal generation with
+  HTTP 401 and is not a CHIA iteration.
+- The user completed the supported `codex login --device-auth` flow on the
+  research host. `codex login status` now reports `Logged in using ChatGPT`.
+- Verified the existing CHIA `CodexLLM` endpoint with one minimal request using
+  the configured `gpt-6-sol` model and high reasoning: success, response
+  `AUTH_OK`. No model/provider substitution or proposal generation occurred in
+  this verification. Credentials remain outside the repository.
+- Next: resume CHIA proposal generation from the preserved round35 immutable
+  evidence snapshot; count only a successfully generated, validated proposal.
+  Do not repeat or rewrite the failed round35 attempt record.
+
 # Storage checkpoint: verified completed-agent archives moved off scratch (2026-12-07)
 
 - Shared scratch had only 6.2 GiB free. Moved the compressed completed-agent
