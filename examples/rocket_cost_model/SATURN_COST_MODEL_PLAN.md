@@ -2,7 +2,7 @@
 
 Status: active research roadmap. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns. The current
-hash-bound research registry is version 18; prior snapshots remain immutable
+hash-bound research registry is version 20; prior snapshots remain immutable
 because historical CHIA proposals cite their digests.
 
 ### Integrated model stage: frozen Integrated CHIA V1 (2026-12-07)
@@ -87,6 +87,24 @@ because historical CHIA proposals cite their digests.
   rebind to the mismatched file or dispatch until the exact accepted binary is
   restored through the reviewed path and fresh admission passes. Continue
   local model, TSVC, and architectural work meanwhile.
+- A full portable-TSVC translation-unit compile under the same exact custom
+  compiler compared parent, entry8, DIV4, integrated V1, and V1-div3. All five
+  emitted the same 531,440-byte assembly (SHA-256
+  `5bc3abe9…ee895af3`). Entry8 changed 44/717 GCC cost analyses across 10
+  kernels but no output code; DIV element costs changed none of the 717
+  records. This is reach/no-codegen evidence, not a speed measurement. Raw
+  large dumps remain on scratch; the sanitized record is
+  `hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json`.
+  Registry v19 attaches the finding to the relevant mechanism histories while
+  frozen Integrated V1 and its historical context snapshot remain unchanged.
+- A fresh structured CHIA request bound V1, the new full-TU screen, and registry
+  v19, but generated the same DIV element-cost 4→3 proposal as round1. The
+  draft passed schema/registry/hash validation, then was rejected in manual
+  review because the no-reach TSVC screen does not provide new candidate-
+  specific evidence. Registry v20 records this exact repeat and review. Do not
+  count it as an optimization iteration; the round1 proposal remains the one
+  pending N64 candidate, and CHIA should select a materially different issue
+  or wait for relevant target/generalization feedback.
 
 ### Current resume checkpoint: round35 proposal and multi-track continuation (2026-12-07)
 

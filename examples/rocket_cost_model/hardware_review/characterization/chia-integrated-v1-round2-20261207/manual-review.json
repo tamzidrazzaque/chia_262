@@ -1,0 +1,26 @@
+{
+  "schema": "saturn-integrated-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261207t061946z-0774b2a2",
+  "proposal_sha256": "4dc646107a1f0b794db4d7a50b7c76e17e67bb5d762072b10384d12332483ce4",
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "parent_model_sha256": "00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed",
+  "generated_output_validation": {
+    "structured_output": "passed",
+    "proposal_schema": "passed",
+    "registry_v19_validation": "passed",
+    "integrated_model_and_snapshot_hash_binding": "passed"
+  },
+  "decision": "rejected-as-duplicate-no-new-experiment",
+  "reason": "This draft repeats the exact previously generated Integrated V1 DIV element-cost 4-to-3 intervention and N64 u32-vector/u64-scalar prediction already recorded in round1. The only newly supplied screen is a whole-TU TSVC no-reach result; it cannot discriminate the repeated N64 candidate and actually narrows the broad TSVC role to a negative control. No new target evidence or falsifiable distinction was added. Preserve the round1 proposal as the one pending candidate; do not count this repeated draft as a new optimization iteration.",
+  "new_evidence_effect": "The full portable TSVC screen changed the proposal context but did not establish a new DIV/REM effect. It demonstrates that this mechanism is not exercised by the screened suite under the bound source/compiler.",
+  "next_proposal_guidance": "Select a different integrated-model mechanism only if existing GCC traces and source/hardware evidence show a concrete reached decision boundary. Otherwise improve the proposal objective/context to require novelty beyond rewording and exact parameter signatures. Do not repeat cost=4 to cost=3 until new target/generalization evidence or a materially different hypothesis exists.",
+  "no_implementation_or_dispatch": true,
+  "evidence": {
+    "round2_manifest": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-round2-evidence-20261207.json",
+    "round2_manifest_sha256": "d0b3155ebe0f05034d70cd442f726b9839c04d9881e57881c5219bd1cf5a1205",
+    "full_tsvc_screen": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json",
+    "full_tsvc_screen_sha256": "25d4394cf02b06a514b7a9f6eb1b2e467b8fe0a1a30c2156d94122373cbafb95",
+    "prior_same_change_proposal": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round1/structural-proposal.json",
+    "prior_same_change_proposal_sha256": "e0cea88e75857e64fe665725e472bc32e0ff2aac3626f4dca06564649bc7b497"
+  }
+}

@@ -265,6 +265,23 @@ def verify_integrated_context_snapshot(packet_artifacts: list[dict], model: dict
     return matches[0]['sha256']
 
 
+def open_parameter_candidates(registry: dict) -> list[dict]:
+    """Return exact parameter signatures that still await a decisive outcome."""
+    candidates = []
+    for entry in registry.get('entries', []):
+        status = entry.get('status', '').lower()
+        parameters = entry.get('parameters', [])
+        if parameters and ('proposed' in status or 'pending' in status):
+            candidates.append({
+                'registry_id': entry['id'],
+                'mechanism_key': entry['mechanism_key'],
+                'status': entry['status'],
+                'parameters': parameters,
+                'summary': entry['summary'],
+            })
+    return candidates
+
+
 def _validate_draft(draft: Any, evidence_count: int,
                     minimum_evidence_index: int = 0) -> dict:
     if not isinstance(draft, dict):
@@ -1039,6 +1056,7 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
         registry, registry_binding = load_registry(research_registry_path)
         bindings['research_registry'] = registry_binding
         packet['research_registry'] = registry
+        packet['open_parameter_candidates'] = open_parameter_candidates(registry)
         packet['output_contract']['fields'].append('research_classification')
         packet['output_contract']['research_classification'] = {
             'novelty': ['new', 'refinement', 'generalization', 'replication', 'revisit'],
@@ -1050,8 +1068,12 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
                      'proposal is saved. Include every registry ID whose curated alias appears in the '
                      'claim, rationale, intervention description/scope, or predicted cost records, even '
                      'when that mechanism is held constant as a control. Avoid unnecessary mechanism '
-                     'aliases in prose when the proposal does not concern them. Revisit/generalization '
-                     'must cite the prior IDs and new evidence.'),
+                     'aliases in prose when the proposal does not concern them. Do not repeat an exact '
+                     'parameter signature in open_parameter_candidates: a new screen that only shows '
+                     'the parameter is not reached does not justify repeating that candidate. Revisit '
+                     'only after candidate-specific target evidence materially changes the hypothesis; '
+                     'otherwise choose another supported deficiency or recommend evaluating the existing '
+                     'candidate. Revisit/generalization must cite the prior IDs and new evidence.'),
         }
     if outcome is not None:
         packet['prior_evaluation'] = outcome['packet']

@@ -2,6 +2,28 @@
 
 ## Latest integrated-model iteration (2026-12-07)
 
+- A second structured CHIA request used frozen V1, registry v19, and the
+  complete-TSVC no-codegen screen. CHIA returned the same DIV element-cost
+  4→3/N64 proposal already present in round1. Schema, registry, and hash
+  validation passed, but manual review rejected it as a duplicate: the new
+  TSVC no-reach result does not distinguish that pending N64 candidate. The
+  exact draft and review are preserved in
+  `hardware_review/characterization/chia-integrated-v1-round2-20261207/`;
+  registry v20 records the rejection. This generation is not a new model
+  optimization iteration.
+- The proposer now exposes exact parameter signatures of still-proposed or
+  pending registry candidates in the CHIA packet and instructs CHIA not to
+  repeat one unless candidate-specific target evidence changes the hypothesis.
+  The integrated-parent test binds registry v20 and checks the pending DIV
+  4→3 signature. This addresses a concrete repetition failure; it does not
+  replace human review of novelty or usefulness.
+- The integrated full-TU TSVC screen compared five profiles and found one
+  identical assembly hash for all of them. Entry8 changed 44 of 717 cost
+  analyses in 10 loops without codegen changes; DIV element cost changed no
+  cost records. It is a no-reach/compiler-sensitivity result, not runtime or
+  performance evidence. The exact screen is
+  `hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json`.
+
 - Added a hash-bound CHIA context snapshot for Integrated CHIA V1, including
   the frozen model, mechanism inventory, benchmark split, and initial plus
   mixed-kernel local evaluation. Snapshot SHA-256:
@@ -42,6 +64,7 @@
   correctness evidence only. See
   `hardware_review/characterization/chia-integrated-v1-round1/mixed-kernel-validation.json`;
   raw dumps, ELFs, and disassemblies remain on scratch.
+- Integrated V1 full-TU portable-TSVC local screen now covers five profiles: parent, entry8 ablation, DIV4 ablation, Integrated V1, and V1-div3. All five assemblies are byte-identical (SHA-256 `5bc3abe9…895af3`); the result also reproduces the earlier Saturn-TU assembly hash. Entry8 changes 44/717 cost analysis blocks across 10 kernels, with no final code effect. DIV element-cost changes affect none of those 717 blocks. No target timing or runtime correctness was collected; do not spend hardware on these identical binaries. Exact compiler, source, cost transitions, and private raw-artifact locator are recorded in `hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json` (SHA-256 `25d4394c…3cbafb95`). Registry v19 attaches this evidence to both mechanism records without changing frozen V1 or the prior v18 snapshot.
 - Tests passed: 55 structural proposer/schema tests and 2 integrated-model
   validation tests. Read-only manager check confirmed the accepted FireSim
   driver hash, but fresh formal preflight stopped before probing either worker:

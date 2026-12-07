@@ -143,7 +143,7 @@ class StructuralProposerTests(unittest.TestCase):
         model_path = base / 'candidates/saturn-integrated-chia-v1/model.json'
         registry_path = Path(
             'examples/rocket_cost_model/hardware_review/characterization/'
-            'saturn-research-registry-v17.json')
+            'saturn-research-registry-v20.json')
         with TemporaryDirectory() as temporary:
             observed = {}
 
@@ -187,6 +187,15 @@ class StructuralProposerTests(unittest.TestCase):
             self.assertEqual(observed['current_integrated_model']['model_id'],
                              'saturn-integrated-chia-v1')
             self.assertIn('integrated_context_snapshot_sha256', observed['evidence_bindings'])
+            pending_div = next(item for item in observed['open_parameter_candidates']
+                               if item['registry_id'] == 'divrem-element-cost3-integrated-v1-refinement')
+            self.assertEqual(pending_div['parameters'], [{
+                'name': 'riscv-saturn-int-div-element-cost',
+                'baseline': 4,
+                'candidate': 3,
+            }])
+            self.assertIn('do not repeat an exact parameter signature',
+                          observed['output_contract']['research_classification']['rule'].lower())
             self.assertEqual(record['hypothesis']['evidence'][0]['locator'],
                              'examples/rocket_cost_model/hardware_review/characterization/'
                              'saturn-integrated-chia-v1-context-20261207.json')
