@@ -2,7 +2,7 @@
 
 Status: active research roadmap. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns. The current
-hash-bound research registry is version 16; prior snapshots remain immutable
+hash-bound research registry is version 17; prior snapshots remain immutable
 because historical CHIA proposals cite their digests.
 
 ### Current resume checkpoint: round35 proposal and multi-track continuation (2026-12-07)
@@ -13,15 +13,19 @@ because historical CHIA proposals cite their digests.
   hash binding for its seed and all supplemental evidence. It is a
   proposal-only refinement with target performance direction unknown; do not
   treat it as an implemented optimization. Its immutable registry input was
-  v10; current registry v16 records the new proposal without rewriting v10 or
-  v15.
+  v10; current registry v17 records the new proposal without rewriting v10 or
+  earlier snapshots.
 - Resume DIV/REM with the already compiled N64 mode-crosswalk profiles and
-  quotient-class matrix. Their QEMU correctness passed, but all QEMU scale
-  gates failed; target measurement remains pending. Add a fixed N64 contract
-  instead of reusing N8/N256 IDs. At each kernel/mode, accept timings only if
-  the target's own scaling and completion checks pass. Extend to held-out long
-  trips only after the per-kernel protocol is understood; preserve all gate
-  failures.
+  quotient-class matrix. The separate N64 fixed contract and bundle have now
+  passed local intake; all five unique ELFs pass QEMU correctness, while all
+  QEMU scale gates fail and emit no rows. Target measurement remains pending.
+  The contract's current wrapper has a global counter-work scale gate plus
+  per-kernel fences/readbacks and post-oracles, not a per-kernel scale gate;
+  any passing target rows therefore remain exploratory. Obtain a fresh formal
+  preflight before staging and preserve all failed gates. Improve the timed
+  harness to add per-kernel 1x/2x validity before certifying performance, then
+  extend the same controlled comparison to held-out longer trips and quotient
+  classes without reusing N8/N256 stage IDs.
 - Continue other streams in parallel: the counter/fence audit; FP pipelined
   arithmetic versus iterative FP divide; reduction recurrence/finalization;
   scalable-width/LMUL/tail profitability; scalar/vector loop-control and
@@ -30,11 +34,13 @@ because historical CHIA proposals cite their digests.
   persistence and eventual integrated-model ablations. Consult the detailed
   prior checkpoints below before preparing experiments, and do not repeat
   completed measurements without a falsifiable reproducibility question.
-- Both workers passed read-only preflight on 2026-12-07 03:41 UTC, but those
-  receipts expire after five minutes. Refresh admission for the exact worker
-  immediately before staging or dispatch. At that observation worker1 had
-  31,044,239,360 bytes free and worker2 10,592,321,536 bytes; no task was
-  active. These values are not current after receipt expiration.
+- Both workers also passed fresh read-only preflight at 04:06:43–04:06:45 UTC
+  after the exact accepted bootbinary copy was rebound by path in temporary
+  manager-only lock copies (all artifact hashes unchanged). They were idle
+  with 31,044,210,688 and 10,592,296,960 bytes free. See
+  `hardware_review/characterization/worker-readonly-preflight-round35-refresh-20261207.json`.
+  These 300-second receipts authorize no stage or task and are now stale;
+  refresh immediately before future worker use.
 - Subagent execution remains blocked by a malformed historical session
   metadata record. Avoid repeated spawn attempts; interleave local analysis
   until the host is safely restored. Keep storage on scratch and preserve

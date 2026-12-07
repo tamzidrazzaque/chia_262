@@ -23,6 +23,17 @@ N=12 experiment extends an existing coefficient to new compiler-generated
 loop shapes; it is not a new coefficient proposal, held-out result, or
 coefficient promotion.
 
+The `integer-divrem-cost-sensitivity-n64-v1` fixed contract adds one N=64
+mode-crosswalk using five unique binaries: Rocket scalar, Saturn scalar,
+Saturn parent, element-cost=3, and element-cost=4. Rocket-tune vector equals
+the Saturn-parent ELF byte-for-byte in this patched GCC build, so it is
+recorded as an alias and not run twice; it is not an independent upstream GCC
+build. The two input modes have matched N=64 full-array checksums across roles.
+All five ELFs pass QEMU correctness, but all fail the global QEMU counter-work
+scale gate and emit no timing rows. This v2 wrapper has per-kernel fence and
+result-readback boundaries but only a whole-process scale gate; target timing
+would remain exploratory pending per-kernel scaling and repeat validation.
+
 The fixed `tsvc-original-s000-v1`, `tsvc-original-s111-v1`, and
 `tsvc-original-s112-v1` diagnostics
 extract one original portable-C TSVC kernel at a time from the archived 2013

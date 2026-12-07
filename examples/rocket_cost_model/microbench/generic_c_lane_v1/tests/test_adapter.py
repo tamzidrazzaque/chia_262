@@ -2108,6 +2108,50 @@ class GenericCLaneTests(unittest.TestCase):
         runner = adapter._runner({"workload_id": "integer-divrem-cost-sensitivity-v2"})
         self.assertEqual(runner.count("./program"), len(manifest["variants"]))
 
+    def test_integer_divrem_n64_mode_crosswalk_contract_and_qemu_gate(self):
+        manifest = adapter.fixed_manifest("integer-divrem-cost-sensitivity-n64-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {
+            "n64-rocket-scalar", "n64-saturn-scalar", "n64-parent",
+            "n64-element3", "n64-element4"})
+        for sample, first in (
+                (1, "n64-rocket-scalar"),
+                (2, "n64-element4")):
+            identity = {"workload_id": manifest["workload_id"], "sample": sample,
+                        "nonce": f"n64-sample-{sample}",
+                        "progress_interval_seconds": 0}
+            runner = adapter._runner(identity)
+            ordered = manifest["measurement"]["role_order_by_sample"][str(sample)]
+            self.assertEqual(ordered[0], first)
+            self.assertLess(runner.index(f"SATURN_ROLE_BEGIN|{first}|"),
+                            runner.index("SATURN_ROLE_BEGIN|" + ordered[1] + "|"))
+            self.assertEqual(runner.count("./program"), 5)
+
+        results = {}
+        for selector, variant in manifest["variants"].items():
+            valid = self.valid_integer_divrem_v2_stdout(manifest, selector)
+            parsed = adapter.validate_cycle_stdout(valid, manifest, selector)
+            self.assertEqual(parsed["row_count"], 80)
+            self.assertTrue(parsed["post_oracle"])
+            self.assertTrue(parsed["timing_valid"])
+            n = variant["trip_count"]
+            failed_scale = (
+                "COUNTER_SCALE|iterations=16384,32768|cycles=100000,90000"
+                "|checksum=0599ae09c814983f,af4a122d254e2fc6|fail")
+            correctness_only = "\n".join([
+                manifest["correctness"]["initial_stdout_by_trip_count"][str(n)],
+                failed_scale, "MODE_PRECHECK|small|pass",
+                "MODE_PRECHECK|full-width|pass", "COUNTER_GATE|fail|timing=not-run",
+                "POST_ORACLE|pass",
+            ]) + "\n"
+            results[selector] = adapter.validate_cycle_stdout(
+                correctness_only, manifest, selector)
+        group = adapter.validate_integer_divrem_v2_groups(manifest, results)["64"]
+        self.assertEqual(group["status"], "counter-gate-failed")
+        self.assertFalse(group["comparison_usable"])
+        self.assertEqual(group["roles_with_valid_timing"], [])
+        self.assertEqual(len(group["roles_without_timing"]), 5)
+
     def test_integer_divrem_v2_keeps_matched_roles_when_one_gate_fails(self):
         manifest = adapter.fixed_manifest("integer-divrem-cost-sensitivity-v2")
         results = {}

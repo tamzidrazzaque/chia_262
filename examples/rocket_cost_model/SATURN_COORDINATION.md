@@ -1,5 +1,26 @@
 # Checkpoint: CHIA round35 recovered; parallel research frontier (2026-12-07)
 
+- Refreshed worker admission after the prior receipts expired. The formal
+  verifier found that `br-base-bin` at the platform lock's recorded path had
+  changed from accepted digest `dbdf30ca…9673eb8` to
+  `83f55a08…0f4e66`. A separate existing copy still matched the accepted
+  digest exactly. Temporary lock copies changed only
+  `artifacts.base_bootbinary.path` to that byte-identical file; neither the
+  accepted file nor platform was modified. Fresh read-only preflight then
+  passed both workers at 04:06:43–04:06:45 UTC; both were idle. Details are in
+  [`worker preflight refresh`](hardware_review/characterization/worker-readonly-preflight-round35-refresh-20261207.json).
+  These receipts expire after five minutes and admit no task; refresh them
+  immediately before any stage or dispatch.
+- The first preflight attempt mistakenly supplied old receipt JSON where
+  platform-lock inputs were required and stopped before checking workers. A
+  later transfer was interrupted by the manager shell's startup banner; no
+  checkout or worker state changed. The verifier package was then transferred
+  through stdin to manager `/tmp` and its source modules were hash-checked.
+- After context recovery, `verify_bundle` and all 120 generic-C adapter tests
+  pass; the N64 manifest and private bundle hashes remain unchanged. QEMU
+  establishes correctness only: the broad scale gate fails for every role,
+  so there are no QEMU timings. No N64 stage or task has been created.
+
 - Retried the preserved DIV/REM round35 snapshot with the same `gpt-6-sol`
   high-reasoning backend after the user completed supported Codex device login.
   CHIA generated proposal `saturn-proposal-20261207t033837z-d51955bd`; its
@@ -16,8 +37,8 @@
   [`round35 retry`](hardware_review/characterization/chia-divrem-tripcount-round35-retry-20261207/).
   Proposal SHA-256 is `1aac74a115696f735254a93846b59370ccac3c3425dcbcc0218700e1d08a622e`;
   receipt SHA-256 is `3cb88bbbe06f1385f573a21ba610fc94929720f198100750f9eb1c5df715c4b2`.
-  Registry v16 adds a proposed/pending entry while preserving v10 (the exact
-  snapshot round35 consumed) and v15 (the previous current snapshot).
+  Registry v17 records the proposal and its new contract status while
+  preserving v10 (the exact snapshot round35 consumed), v15, and v16.
 - Current research tracks remain concurrent: (1) DIV/REM quotient classes and
   longer-trip target measurements; (2) per-kernel scale/completion and external
   cycle validation; (3) FP/reduction resource and profitability analysis;
@@ -36,23 +57,40 @@
   They expire after 300 seconds and admit no workload. The manager process scan
   showed no active FireSim/FireMarshal/rsync task. Refresh per-worker admission
   immediately before any future stage/task operation.
-- The prepared N64 DIV/REM mode-crosswalk ELFs remain locally available and all
-  five roles pass the full-array QEMU oracle. Every role fails the QEMU
-  counter-work 1x/2x sanity gate, so there are no QEMU timings. This does not
-  establish a target failure or target timing; preserve per-role gates and do
-  not weaken thresholds. N64 still needs a separately admitted fixed contract
-  and target comparison; the current N8/N256 contract cannot be reused by
-  changing selectors or labels.
+- The prepared N64 DIV/REM mode-crosswalk now has its own fixed generic-C
+  contract, `integer-divrem-cost-sensitivity-n64-v1`, binding five unique
+  existing ELFs at exact N=64: Rocket scalar, Saturn scalar, parent, element3,
+  and element4. The Rocket-tune vector ELF is byte-identical to parent in this
+  patched compiler and is omitted as a duplicate. QEMU full-array oracles pass
+  for all five; each fails QEMU's broad 1x/2x scalar counter-work check and
+  correctly emits no timing rows. Local bundle intake passed, and all 120
+  generic-C adapter tests pass. Exact manifest SHA-256 is
+  `e59808bd128bb87deb91e6cfed8dc02d5b4ca29d8dba73fb3a292aea129567fc`; private
+  bundle SHA-256 is `df8fd0840fa7eff81241ba67e00112b8c8a9b66bcb580154b48296aca4a4e2f6`.
+  The harness has a global per-ELF counter-work gate plus each kernel's fence,
+  result readback, and full-array post-oracle; it does not yet perform an
+  independent per-kernel scale test. Any passing target rows are exploratory
+  pending that stronger gate, order-balanced repeats, and independent boots.
+  See the fixed-contract validation record and generic-C README.
+- Recovery validation on 2026-12-07 rechecked the exact local manifest and
+  private tar hashes, reran `verify_bundle`, and passed the complete 120-test
+  generic-C adapter suite. No hardware stage or task was created for N64. The
+  prior worker receipts are stale; refresh admission before any stage. The
+  QEMU global scale-gate failures are preserved as correctness-only results,
+  and any later target rows remain exploratory until per-kernel scaling is
+  validated.
 - Subagent spawning remains unavailable: the collaboration host rejected a
   new task because a historical Dec 2 session file lacks valid session
   metadata. No session/history file was modified. Continue the independent
   reviews locally rather than repeatedly retrying that broken spawn path.
-- Next actions: build a narrow N64 fixed generic-C contract around the already
-  compiled five unique ELFs, retaining exact QEMU failures as correctness-only
-  evidence; meanwhile advance local source-to-consumer analysis for FP,
-  reductions and width/tail costing. Before dispatch, validate the contract,
-  bundle and target completion gates, then obtain a new formal preflight and
-  use only the existing guarded path. Keep the s122 consumed stage closed.
+- Next actions: commit/push the N64 contract and local checks, then use a fresh
+  formal preflight and the existing guarded generic-C path for a balanced
+  worker1/worker2 exploratory N64 pilot if image construction remains
+  workload-only. Keep the QEMU scale failures visible and do not claim
+  per-kernel-certified timing. In parallel, continue source-to-consumer work on
+  FP/reductions, width/tails, loop control, memory and the s122 diagnostic; keep
+  its consumed panic stage closed. Establish a per-kernel scale-gate harness
+  before treating new timing rows as validated performance.
 
 # Checkpoint: CHIA Codex authentication restored (2026-12-07)
 

@@ -57,6 +57,7 @@ MANIFEST_PATHS = {
     "s114-tail-sweep-v3": HERE / "s114-tail-sweep-v3.json",
     "integer-divrem-cost-sensitivity-v1": HERE / "integer-divrem-cost-sensitivity-v1.json",
     "integer-divrem-cost-sensitivity-v2": HERE / "integer-divrem-cost-sensitivity-v2.json",
+    "integer-divrem-cost-sensitivity-n64-v1": HERE / "integer-divrem-cost-sensitivity-n64-v1.json",
     "integer-divrem-element3-n12-v1": HERE / "integer-divrem-element3-n12-v1.json",
     "integer-divrem-element4-n12-v1": HERE / "integer-divrem-element4-n12-v1.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
@@ -111,6 +112,9 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     # This fixed DIV/REM N=12 pair uses the same leaf-only rootfs overlay
     # path; it must never inherit a base trigger/compiler build.
     "integer-divrem-element4-n12-v1",
+    # This fixed N=64 DIV/REM mode-crosswalk uses the admitted compiler and
+    # existing target base; only a leaf workload overlay may be constructed.
+    "integer-divrem-cost-sensitivity-n64-v1",
 })
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
@@ -133,6 +137,12 @@ SHORTTRIP_DIRECT_STRIDED_WORKLOADS = {"direct-strided-shorttrip-request-v1"}
 N24_DIRECT_STRIDED_WORKLOADS = {"direct-strided-request-n24-v1"}
 DIVREM_N12_WORKLOADS = {
     "integer-divrem-element3-n12-v1", "integer-divrem-element4-n12-v1"}
+DIVREM_V2_WORKLOADS = {
+    "integer-divrem-cost-sensitivity-v2", "integer-divrem-cost-sensitivity-n64-v1"}
+DIVREM_BALANCED_ROLE_WORKLOADS = {
+    *DIVREM_N12_WORKLOADS, "integer-divrem-cost-sensitivity-n64-v1"}
+DIVREM_SOURCE_BOUND_WORKLOADS = {
+    *DIVREM_N12_WORKLOADS, "integer-divrem-cost-sensitivity-n64-v1"}
 
 
 def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:
@@ -291,13 +301,13 @@ def verify_bundle(bundle: Path) -> dict:
         if (not patch.is_file()
                 or sha256(patch) != manifest["source"]["guest_progress_patch_sha256"]):
             raise ValueError("TSVC guest progress patch differs from fixed contract")
-    if manifest["workload_id"] in DIVREM_N12_WORKLOADS:
+    if manifest["workload_id"] in DIVREM_SOURCE_BOUND_WORKLOADS:
         for field, key in (("kernel_source", "kernel_sha256"),
                            ("timed_harness", "timed_harness_sha256")):
             source = HERE.parents[3] / manifest["source"][field]
             _reject_symlink_components(source)
             if not source.is_file() or sha256(source) != manifest["source"][key]:
-                raise ValueError("N12 DIV/REM source differs from fixed contract: " + field)
+                raise ValueError("DIV/REM source differs from fixed contract: " + field)
     if manifest["workload_id"] == "tsvc2-portable-s000-v1":
         source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
                        / "compiler_kernels_c/tsvc2_portable_s000_v1")
@@ -853,7 +863,7 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
                 "output_lines": lines}
     if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v1":
         return _validate_integer_divrem_stdout(text, manifest)
-    if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
+    if manifest["workload_id"] in DIVREM_V2_WORKLOADS:
         return _validate_integer_divrem_v2_stdout(text, manifest, selector)
     if manifest["workload_id"] in DIVREM_N12_WORKLOADS:
         return _validate_integer_divrem_v2_stdout(text, manifest, selector)
@@ -1971,7 +1981,7 @@ def _runner(identity: dict) -> str:
         if order is None or set(order) != set(manifest["variants"]) or len(order) != len(set(order)):
             raise ValueError("N=24 sample has no fixed balanced role order")
         variant_items = [(name, manifest["variants"][name]) for name in order]
-    if identity["workload_id"] in DIVREM_N12_WORKLOADS:
+    if identity["workload_id"] in DIVREM_BALANCED_ROLE_WORKLOADS:
         order_map = manifest["measurement"]["role_order_by_sample"]
         order = order_map.get(str(identity.get("sample")))
         if (order is None or set(order) != set(manifest["variants"])
@@ -3106,7 +3116,7 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                     for row in record["rows"]] for record in records]
         if any(ids != row_ids[0] for ids in row_ids[1:]):
             raise ValueError("DIV/REM roles have unmatched timing rows")
-    if manifest["workload_id"] == "integer-divrem-cost-sensitivity-v2":
+    if manifest["workload_id"] in DIVREM_V2_WORKLOADS:
         comparison_groups = validate_integer_divrem_v2_groups(manifest, results)
     if manifest["workload_id"] in DIVREM_N12_WORKLOADS:
         records = list(results.values())

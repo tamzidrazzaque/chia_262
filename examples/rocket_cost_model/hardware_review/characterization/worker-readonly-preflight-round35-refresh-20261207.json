@@ -1,0 +1,39 @@
+{
+  "schema": "saturn-worker-readonly-preflight-summary-v1",
+  "checked_at_utc": "2026-12-07T04:06:43Z/2026-12-07T04:06:45Z",
+  "scope": "Fresh read-only formal preflight of workers 1 and 2 after verifying a temporary, exact-hash platform-lock path correction. No descriptor install, image build, reservation, task dispatch, or worker mutation occurred.",
+  "accepted_platform": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "accepted_base_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8"
+  },
+  "platform_lock_observation": {
+    "original_worker1_lock_sha256": "53de3b6e1abb8b30773374565077e333939c36dcb6c19d473baa2235a283f8b8",
+    "original_worker2_lock_sha256": "b17e6b1ef3eb73bae989cd7eed89b7e3945672bfd77a32c2d0cacbe817921c49",
+    "original_base_bootbinary_recorded_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "original_base_bootbinary_path_actual_sha256": "83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66",
+    "original_base_bootbinary_size_bytes": 20962080,
+    "verified_existing_accepted_copy_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "temporary_lock_change": "artifacts.base_bootbinary.path only; all other lock fields and artifact hashes unchanged",
+    "temporary_worker1_lock_sha256": "022fa58f37657fb090e4afee83cb5bce361c466e0133b7ad313af5e7fe3a5c9d",
+    "temporary_worker2_lock_sha256": "a5f87b10fbdb9332b80e600f77fb072e7c459377fcb4e7b7c3fb469facf2c9f3"
+  },
+  "workers": {
+    "worker1": {
+      "status": "idle",
+      "free_bytes": 31044210688,
+      "preflight_receipt_sha256": "70c5f5c3d0d1d81d1189b45c531957d01f7f8ff4f557d29f86c93609a9109ff"
+    },
+    "worker2": {
+      "status": "idle",
+      "free_bytes": 10592296960,
+      "preflight_receipt_sha256": "da13d7273500c30d9b1344c6a1caebe4832c9052ba6db05dd60bab4b086c7e67"
+    }
+  },
+  "receipt_validity_seconds": 300,
+  "notes": [
+    "The preflight module validated every accepted artifact by SHA-256 against the existing hardware gate; only the path to an already present byte-identical accepted bootbinary changed in temporary lock copies under manager /tmp.",
+    "The temporary lock copies and raw receipts are preserved outside the repository. The accepted artifact at its original recorded path was not modified.",
+    "Worker idle status is time-bounded by the receipt and must be refreshed before any stage or task operation."
+  ]
+}
