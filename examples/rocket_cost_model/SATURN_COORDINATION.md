@@ -1,3 +1,59 @@
+# Checkpoint: CHIA round35 recovered; parallel research frontier (2026-12-07)
+
+- Retried the preserved DIV/REM round35 snapshot with the same `gpt-6-sol`
+  high-reasoning backend after the user completed supported Codex device login.
+  CHIA generated proposal `saturn-proposal-20261207t033837z-d51955bd`; its
+  structured record passes `validate_record`, the registry classifier passed,
+  and every supplemental evidence locator/revision matches the exact hashes in
+  the immutable round35 manifest. The proposal is classified as a refinement
+  of `arithmetic.integer_divrem.element_service_cost`, related to the prior N12,
+  round33, and quotient-class records. It proposes only the diagnostic
+  coefficient 0→3 boundary experiment: preserve vector u32 DIV/REM and scalarize
+  u64 in the screened cases. Performance direction is explicitly unknown. This
+  is one genuine CHIA proposal-generation step, not an implementation,
+  correctness result, or hardware result.
+- The proposal and sanitized execution receipt are in
+  [`round35 retry`](hardware_review/characterization/chia-divrem-tripcount-round35-retry-20261207/).
+  Proposal SHA-256 is `1aac74a115696f735254a93846b59370ccac3c3425dcbcc0218700e1d08a622e`;
+  receipt SHA-256 is `3cb88bbbe06f1385f573a21ba610fc94929720f198100750f9eb1c5df715c4b2`.
+  Registry v16 adds a proposed/pending entry while preserving v10 (the exact
+  snapshot round35 consumed) and v15 (the previous current snapshot).
+- Current research tracks remain concurrent: (1) DIV/REM quotient classes and
+  longer-trip target measurements; (2) per-kernel scale/completion and external
+  cycle validation; (3) FP/reduction resource and profitability analysis;
+  (4) VLEN/DLEN/LMUL and live-tail decisions; (5) s2102 scalar/vector control
+  and its N23/N24 regressions; (6) contiguous/strided/indexed/segmented memory
+  generalization; (7) portable TSVC screening and s122 correctness; and (8)
+  registry/evidence-state maintenance plus future integrated ablations.
+  Previously completed results remain in their historical checkpoint sections;
+  none are being restarted here.
+- A fresh read-only manager preflight using the current canonical verifier
+  copies passed worker1 and worker2 at 2026-12-07 03:41 UTC. Both were idle with
+  the accepted AGFI/driver/shell/SDK; free space was 31,044,239,360 bytes and
+  10,592,321,536 bytes respectively. Sanitized receipt hashes are worker1
+  `3601f900f8baaa76c82aade8c39c4b3fff7477acc56a8bac5521605e61889015` and
+  worker2 `05cf039848563d693bfe0b5ec9bd29a4cb6ed1d15cca13f78ca455783008429c`.
+  They expire after 300 seconds and admit no workload. The manager process scan
+  showed no active FireSim/FireMarshal/rsync task. Refresh per-worker admission
+  immediately before any future stage/task operation.
+- The prepared N64 DIV/REM mode-crosswalk ELFs remain locally available and all
+  five roles pass the full-array QEMU oracle. Every role fails the QEMU
+  counter-work 1x/2x sanity gate, so there are no QEMU timings. This does not
+  establish a target failure or target timing; preserve per-role gates and do
+  not weaken thresholds. N64 still needs a separately admitted fixed contract
+  and target comparison; the current N8/N256 contract cannot be reused by
+  changing selectors or labels.
+- Subagent spawning remains unavailable: the collaboration host rejected a
+  new task because a historical Dec 2 session file lacks valid session
+  metadata. No session/history file was modified. Continue the independent
+  reviews locally rather than repeatedly retrying that broken spawn path.
+- Next actions: build a narrow N64 fixed generic-C contract around the already
+  compiled five unique ELFs, retaining exact QEMU failures as correctness-only
+  evidence; meanwhile advance local source-to-consumer analysis for FP,
+  reductions and width/tail costing. Before dispatch, validate the contract,
+  bundle and target completion gates, then obtain a new formal preflight and
+  use only the existing guarded path. Keep the s122 consumed stage closed.
+
 # Checkpoint: CHIA Codex authentication restored (2026-12-07)
 
 - The current research-host Codex CLI had no active login under the configured
@@ -10,9 +66,8 @@
   the configured `gpt-6-sol` model and high reasoning: success, response
   `AUTH_OK`. No model/provider substitution or proposal generation occurred in
   this verification. Credentials remain outside the repository.
-- Next: resume CHIA proposal generation from the preserved round35 immutable
-  evidence snapshot; count only a successfully generated, validated proposal.
-  Do not repeat or rewrite the failed round35 attempt record.
+- This authentication checkpoint is superseded by the round35 retry checkpoint
+  immediately above. The original HTTP 401 attempt record remains immutable.
 
 # Storage checkpoint: verified completed-agent archives moved off scratch (2026-12-07)
 

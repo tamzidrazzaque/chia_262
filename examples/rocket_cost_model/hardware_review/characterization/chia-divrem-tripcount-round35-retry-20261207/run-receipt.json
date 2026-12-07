@@ -1,0 +1,56 @@
+{
+  "schema": "saturn-chia-proposal-run-receipt-v1",
+  "proposal_id": "saturn-proposal-20261207t033837z-d51955bd",
+  "status": "generated-validated",
+  "model": "gpt-6-sol",
+  "reasoning_effort": "high",
+  "seed_record": "examples/rocket_cost_model/candidates/saturn-vlen256-indexed-memory-v3/structural-proposal.json",
+  "seed_record_sha256": "c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a",
+  "evidence_manifest": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-tripcount-round35-manifest-20261207.json",
+  "evidence_manifest_sha256": "084670184f368a9b92642d78482aa9d3a68c350dda2771a1c4e7276bf2927c2c",
+  "research_registry": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v10.json",
+  "research_registry_sha256": "2e8c751e3fe2d020c02c4c66f5e404163b71085f5b81d618ae33a732656580a6",
+  "proposal_sha256": "1aac74a115696f735254a93846b59370ccac3c3425dcbcc0218700e1d08a622e",
+  "evidence_files_verified": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-tripcount-cost-sensitivity-local-20261207.json",
+      "sha256": "506728617ea9b86861d54c86b724030fec80eab1f13dc0cd7032e1d7a8fee7e7"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json",
+      "sha256": "14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json",
+      "sha256": "f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/measurement-cycle-completion-audit-20261206.json",
+      "sha256": "2eb7a2d6a35cc9bbb8cfb7619c007e4c90d9d2e3e38a3437d194a0eb1349a387"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-cost-consumer-round33/review.json",
+      "sha256": "e37006f728cdd871ded2beaceb9c8cbafa77766e4ec38264e9a256d0a203b541"
+    }
+  ],
+  "registry_assessment": {
+    "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+    "novelty": "refinement",
+    "reason": "The new trip-count screen identifies a width-selective decision at candidate 3, refining the existing element-cost work without introducing a new cost representation. [0, 4]",
+    "related_registry_ids": [
+      "integer-divrem-element-cost-n12",
+      "divrem-gcc-consumer-round33-retest",
+      "divrem-quotient-class-local-codegen-screen"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "checks": {
+    "structured_schema": "passed",
+    "registry_classification": "passed",
+    "evidence_bindings": "passed"
+  },
+  "limitations": [
+    "proposal only; no compiler change, correctness result, or hardware evaluation"
+  ]
+}

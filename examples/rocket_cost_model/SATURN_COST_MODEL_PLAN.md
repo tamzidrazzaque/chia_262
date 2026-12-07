@@ -2,8 +2,43 @@
 
 Status: active research roadmap. Historical procedures and experiment records
 remain evidence, not instructions to restart old campaigns. The current
-hash-bound research registry is version 10; registries v1-v9 remain immutable
-historical snapshots because prior CHIA proposals cite their digests.
+hash-bound research registry is version 16; prior snapshots remain immutable
+because historical CHIA proposals cite their digests.
+
+### Current resume checkpoint: round35 proposal and multi-track continuation (2026-12-07)
+
+- CHIA round35 completed after supported Codex device reauthentication. The
+  generated coefficient-boundary proposal (element DIV cost 0→3) passed the
+  structural schema, research-registry novelty/relationship check, and exact
+  hash binding for its seed and all supplemental evidence. It is a
+  proposal-only refinement with target performance direction unknown; do not
+  treat it as an implemented optimization. Its immutable registry input was
+  v10; current registry v16 records the new proposal without rewriting v10 or
+  v15.
+- Resume DIV/REM with the already compiled N64 mode-crosswalk profiles and
+  quotient-class matrix. Their QEMU correctness passed, but all QEMU scale
+  gates failed; target measurement remains pending. Add a fixed N64 contract
+  instead of reusing N8/N256 IDs. At each kernel/mode, accept timings only if
+  the target's own scaling and completion checks pass. Extend to held-out long
+  trips only after the per-kernel protocol is understood; preserve all gate
+  failures.
+- Continue other streams in parallel: the counter/fence audit; FP pipelined
+  arithmetic versus iterative FP divide; reduction recurrence/finalization;
+  scalable-width/LMUL/tail profitability; scalar/vector loop-control and
+  s2102 N23/N24 regressions; contiguous, indexed, strided and segmented memory;
+  portable TSVC screening and the outstanding s122 diagnostic; registry
+  persistence and eventual integrated-model ablations. Consult the detailed
+  prior checkpoints below before preparing experiments, and do not repeat
+  completed measurements without a falsifiable reproducibility question.
+- Both workers passed read-only preflight on 2026-12-07 03:41 UTC, but those
+  receipts expire after five minutes. Refresh admission for the exact worker
+  immediately before staging or dispatch. At that observation worker1 had
+  31,044,239,360 bytes free and worker2 10,592,321,536 bytes; no task was
+  active. These values are not current after receipt expiration.
+- Subagent execution remains blocked by a malformed historical session
+  metadata record. Avoid repeated spawn attempts; interleave local analysis
+  until the host is safely restored. Keep storage on scratch and preserve
+  accepted platform artifacts.
 
 ### Current resume checkpoint: longer-trip DIV/REM local sensitivity (2026-12-07)
 
