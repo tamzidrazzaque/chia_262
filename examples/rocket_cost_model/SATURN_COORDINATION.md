@@ -1,3 +1,58 @@
+# Execution checkpoint: fixed mixed V2 batch locally validated (2026-12-07 19:15 UTC)
+
+- Added a fixed generic-C lane workload `comprehensive-v2-mixed-cycle-v1` with
+  seven roles: external stock GCC, Saturn-parent profile replay on the V2
+  compiler, Integrated-V1 settings replay on the V2 compiler, V2 primary,
+  all-implemented diagnostic, contiguous-store extra-beat=4, and FP-divide
+  element=8. Parent/V1 are profile replays, not historical compiler binaries;
+  the historical 28-parameter compiler is not in this batch yet. Each variant
+  contains five targeted ordinary-C kernels plus original portable TSVC s112.
+- The s112 extraction preserves the original LEN=32000 initialization,
+  descending `a[i+1]=a[i]+b[i]` traversal, 30 passes, and no-op dummy call.
+  The runtime selector, unrelated TSVC functions, and explicit RVV references
+  are absent. The modified standalone-harness scope and original archive
+  license are included. All variants run an independent full-array pre/post
+  oracle; a per-executable target counter gate suppresses rows when scaling
+  fails. Cycle semantics remain uncertified and the protocol labels all rows
+  exploratory.
+- All seven QEMU runs passed the full-array checks. Their counter gates failed
+  (QEMU cycles are not timing evidence), and the parser retained correctness
+  while rejecting all QEMU timing rows. The exact private bundle is
+  `/scratch/trazzaque/Corey/comprehensive-v2-mixed-bundle-r1-20261207/`;
+  manifest SHA-256 `7dd2786e5b873db037cb2e92a250130896529ad49e2e8e8a1cdfb522f82d4cef`.
+  Build transcripts, vectorizer dumps and role ELFs are under
+  `/scratch/trazzaque/Corey/comprehensive-v2-mixed-build-r5-20261207/`.
+- External stock GCC SHA-256 is
+  `e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c`; V2
+  xgcc/cc1 are `c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4` /
+  `db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6`.
+  The primary profile's machine-instruction text matches stock in all six
+  tested kernel bodies. Diagnostic/store4/FPdiv8 ablations produce distinct
+  code in relevant bodies, but they are not the primary integrated model.
+  Therefore this fixed batch can test ablations and unchanged controls; it
+  cannot establish a V2-over-stock improvement. Broaden compiler screening
+  before using target time to rank the primary model.
+- The fixed parser validates the complete correctness markers, exact counter
+  scale inputs/checksums, raw/adjusted arithmetic, all 30 rows when the gate
+  passes, and zero rows on a gate failure. Sample 1 reverses the seven-role
+  order from sample 0. The workload is restricted to the reviewed leaf-only
+  image overlay path. The generic-C lane suite passes 125/125 tests; bundle
+  intake accepts the exact seven ELFs and the current checked-in source/profile
+  hashes. No worker stage, image operation, reservation, or task was started.
+- Prior dual-worker receipts from commit `a1599630b` are stale. Refresh formal
+  read-only preflight after this checkpoint. Worker2 previously had only
+  5.78 GiB free, so require an image-specific capacity check and serialize any
+  large rootfs transfer. If fresh admission and capacity pass, use worker1 in
+  sample 0 order and worker2 in sample 1 order; preserve per-role counter-gate
+  failures and boot failures, and do not call QEMU timing valid.
+- Next: (1) rerun generic lane tests and static manifest/bundle checks from the
+  committed source; (2) refresh both preflights; (3) stage one bounded batch
+  only if image capacity/action graph and worker checks pass; (4) in parallel,
+  find a V2-primary compiler/codegen-sensitive TSVC kernel and bind the exact
+  28-parameter executable if recoverable, since this batch's primary code is
+  unchanged from stock; (5) feed any valid hardware rows and all negative
+  outcomes into the next whole-model CHIA snapshot.
+
 # Execution checkpoint: V2 experiment readiness and dual-worker admission (2026-12-07 18:45 UTC)
 
 - Canonical branch `codex/saturn-cost-model-implementation` was clean at

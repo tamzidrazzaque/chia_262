@@ -920,6 +920,27 @@ class GenericCLaneTests(unittest.TestCase):
                                  calls, raw, control, raw - control])
         return out.getvalue()
 
+    def valid_comprehensive_v2_stdout(self, role="v2_primary"):
+        manifest = adapter.fixed_manifest("comprehensive-v2-mixed-cycle-v1")
+        checksum = manifest["correctness"]["expected_checksum"]
+        out = [f"V2_MIXED_RESULT|status=pass|role={role}|checksum={checksum}",
+               "COUNTER_SCALE|iterations=8192,16384,32768|cycles=100000,200000,400000|"
+               "checksum=c83e83457bbb8d3d,f42ac9560e99a0ae,d5ba667db978d09c",
+               "COUNTER_SCALE_SUMMARY|ratio2=2.000000|ratio4=4.000000|status=pass",
+               "COUNTER_GATE|pass|timing=enabled",
+               ",".join(manifest["measurement"]["csv_columns"])]
+        writer = io.StringIO()
+        csv_writer = csv.writer(writer, lineterminator="\n")
+        for trial in range(manifest["measurement"]["trials_per_kernel"]):
+            for kernel in manifest["measurement"]["kernels"]:
+                reps = manifest["measurement"]["repetitions_by_kernel"][kernel]
+                raw, control = 10000 + trial, 500
+                csv_writer.writerow([kernel, trial, trial & 1, reps, raw, control,
+                                     raw - control])
+        out.extend(writer.getvalue().splitlines())
+        out.append(f"V2_MIXED_POST_ORACLE|status=pass|checksum={checksum}")
+        return "\n".join(out) + "\n"
+
     def valid_s114_bounded_stdout(self, gate_cycles=(100000, 200000)):
         manifest = adapter.fixed_manifest("s114-bounded-cycle-v1")
         out = ["SATURN_S114_PROGRESS|phase=main-entry"]
@@ -959,6 +980,27 @@ class GenericCLaneTests(unittest.TestCase):
         changed["measurement"] = dict(changed["measurement"], calls_per_sample=1)
         with self.assertRaisesRegex(ValueError, "fixed"):
             adapter.validate_manifest(changed)
+
+    def test_comprehensive_v2_manifest_is_fixed_and_balances_role_order(self):
+        manifest = adapter.fixed_manifest("comprehensive-v2-mixed-cycle-v1")
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(len(manifest["variants"]), 7)
+        self.assertIn("stock", manifest["variants"])
+        self.assertIn("v2_primary", manifest["variants"])
+        self.assertFalse(manifest["measurement"]["hardware_cycle_semantics_verified"])
+        self.assertEqual(set(manifest["measurement"]["role_order_by_sample"]["0"]),
+                         set(manifest["variants"]))
+        self.assertEqual(manifest["measurement"]["role_order_by_sample"]["1"],
+                         list(reversed(manifest["measurement"]["role_order_by_sample"]["0"])))
+        for sample in (0, 1):
+            runner = adapter._runner({"workload_id": manifest["workload_id"],
+                                      "sample": sample, "nonce": f"mixed-{sample}"})
+            actual = sorted(manifest["variants"],
+                            key=lambda role: runner.index(f"SATURN_ROLE_BEGIN|{role}|"))
+            self.assertEqual(actual, manifest["measurement"]["role_order_by_sample"][str(sample)])
+        self.assertIn(manifest["workload_id"], adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        with self.assertRaisesRegex(ValueError, "not admitted"):
+            adapter.fixed_manifest("comprehensive-v2-mixed-cycle-v2")
 
     def test_shorttrip_direct_strided_contract_is_fixed_and_binds_local_evidence(self):
         manifest = adapter.fixed_manifest("direct-strided-shorttrip-request-v1")
@@ -1746,6 +1788,43 @@ class GenericCLaneTests(unittest.TestCase):
         lines.pop()
         with self.assertRaisesRegex(ValueError, "row count"):
             adapter.validate_cycle_stdout("\n".join(lines), manifest)
+
+    def test_comprehensive_v2_mixed_stdout_requires_full_oracle_and_timing_matrix(self):
+        manifest = adapter.fixed_manifest("comprehensive-v2-mixed-cycle-v1")
+        parsed = adapter.validate_cycle_stdout(
+            self.valid_comprehensive_v2_stdout(), manifest, selector="v2_primary")
+        self.assertTrue(parsed["correctness_passed"])
+        self.assertTrue(parsed["timing_valid"])
+        self.assertEqual(parsed["row_count"], 30)
+        self.assertFalse(parsed["hardware_cycle_semantics_verified"])
+        malformed = self.valid_comprehensive_v2_stdout().replace(
+            "fp32_div_n257,0,0,32,10000,500,9500",
+            "fp32_div_n257,0,1,32,10000,500,9500")
+        with self.assertRaisesRegex(ValueError, "fixed order"):
+            adapter.validate_cycle_stdout(malformed, manifest, selector="v2_primary")
+        with self.assertRaisesRegex(ValueError, "misattributed"):
+            adapter.validate_cycle_stdout(
+                self.valid_comprehensive_v2_stdout("v2_store4"), manifest,
+                selector="v2_primary")
+
+    def test_comprehensive_v2_counter_gate_failure_keeps_correctness_only(self):
+        manifest = adapter.fixed_manifest("comprehensive-v2-mixed-cycle-v1")
+        checksum = manifest["correctness"]["expected_checksum"]
+        text = "\n".join((
+            f"V2_MIXED_RESULT|status=pass|role=stock|checksum={checksum}",
+            "COUNTER_SCALE|iterations=8192,16384,32768|cycles=100000,110000,120000|"
+            "checksum=c83e83457bbb8d3d,f42ac9560e99a0ae,d5ba667db978d09c",
+            "COUNTER_SCALE_SUMMARY|ratio2=1.100000|ratio4=1.200000|status=fail",
+            "COUNTER_GATE|fail|timing=not-run",
+            f"V2_MIXED_POST_ORACLE|status=pass|checksum={checksum}",
+        )) + "\n"
+        parsed = adapter.validate_cycle_stdout(text, manifest, selector="stock")
+        self.assertTrue(parsed["correctness_passed"])
+        self.assertFalse(parsed["timing_valid"])
+        self.assertEqual(parsed["rows"], [])
+        with self.assertRaisesRegex(ValueError, "suppress"):
+            adapter.validate_cycle_stdout(text + "kernel,trial\n", manifest,
+                                          selector="stock")
 
     def test_s114_bounded_stdout_validates_correctness_and_raw_rows(self):
         manifest = adapter.fixed_manifest("s114-bounded-cycle-v1")

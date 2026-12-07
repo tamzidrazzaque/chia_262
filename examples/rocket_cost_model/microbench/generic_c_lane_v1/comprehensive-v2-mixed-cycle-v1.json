@@ -1,0 +1,291 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "comprehensive-v2-mixed-cycle-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb_zvl256b",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "repository": "https://web.archive.org/web/20221006233720id_/http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz",
+    "archive_sha256": "16eab09e049c397c8f8f8ec1ac00df0e620c185b82c7549ea8e59de71506d785",
+    "upstream_tsc_c_sha256": "198f1dde8ef609f4404045980c1f748bd5a4f0fde786644ee0ef76f417aa238b",
+    "kernel_sha256": "e79c571db7766b626b7bc5ef182180ae2c74f3242a548d1157a1f2b067d557b6",
+    "source_files": [
+      "LICENSE.txt",
+      "README.md",
+      "build-and-check.sh",
+      "driver.c",
+      "dummy.c",
+      "kernels.c",
+      "kernels.h"
+    ],
+    "source_sha256": {
+      "build-and-check.sh": "7a2bb768adf4cac6041147c02ab4192356fec8ed8ae08be5e6debabd3bf3696b",
+      "driver.c": "0b172850472f369d748512f5042c86fab20ea8068cdd30c039157d875405e201",
+      "kernels.c": "ed88ce4c79d66c064dc6468db695ea3a13f34e3561890a19a26373ed9e1e7813",
+      "README.md": "82f66e171511fac3ee77aa6bc43308c42c026f2ffd92d30d3b6004f2a7169bc1",
+      "dummy.c": "616605eddebf48609470f4fb14c04e44ab660d72015d21c21ae6e3d716e7ab90",
+      "kernels.h": "c237a8edaf2c1ebcd2d7b50cc5dc75b05bcdbd7e1e03f67da87f82242715aa4c",
+      "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd"
+    },
+    "profile_sha256": {
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/saturn-parent-on-v2-compiler.json": "695bb38ddf9e85b292e958ed896cf2d181abeafc7e9ab0eb38b38a5cfdfe64e4",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/integrated-v1-settings-on-v2-compiler.json": "b32fc27bec0f9446a1079ea9cb64ae9db77ae5e4992d38f473cf8205f41f692e",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json": "916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/all-implemented-mechanisms-diagnostic.json": "5a166a2dcc34d939abf910f5ebdb298cfb7504a1ed6f0fa193fd7bf1fd04c58f",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/contiguous-store-extra-beat-4.json": "b788644b51b8bbb767c610f9f44668497eb660f17730e080ac08a04aefd53714",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/fp-div-element-8-boundary.json": "a203f39efbd00ab417429ed52cbaae85286d19827679f6658b59c5c0d6f8f82d"
+    },
+    "harness_changes": [
+      "Combine five bounded ordinary-C mechanism kernels and the original portable s112 loop in one standalone executable.",
+      "s112 preserves the original LEN=32000, initializer, descending traversal, 3*10 passes, and no-op dummy call; unrelated TSVC kernels, selector, and explicit RVV references are excluded.",
+      "A separate vectorization-disabled driver checks full output arrays before and after timing.",
+      "Counter scaling gates timing per executable. QEMU output is correctness evidence only."
+    ]
+  },
+  "build": {
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "v2_xgcc_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4",
+    "v2_cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "common_kernel_flags": [
+      "-march=rv64gcv_zvbb_zvl256b",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-O3",
+      "-ffast-math",
+      "-fno-lto"
+    ],
+    "driver_flags": [
+      "-fno-tree-loop-vectorize",
+      "-fno-tree-slp-vectorize",
+      "-mtune=rocket"
+    ],
+    "stock_tune": "rocket",
+    "profile_compiler_relation": "Parent and Integrated V1 are profile replays on the V2 compiler, not historical compiler build identities. Stock role uses external GCC.",
+    "role_profiles": {
+      "stock": "external stock GCC, -mtune=rocket",
+      "v2_parent": "profiles/saturn-parent-on-v2-compiler.json",
+      "integrated_v1_on_v2": "profiles/integrated-v1-settings-on-v2-compiler.json",
+      "v2_primary": "profile.json",
+      "v2_diagnostic": "profiles/all-implemented-mechanisms-diagnostic.json",
+      "v2_store4": "profiles/contiguous-store-extra-beat-4.json",
+      "v2_fpdiv8": "profiles/fp-div-element-8-boundary.json"
+    },
+    "codegen_observation": "In the checked kernel functions, stock and V2 primary instruction text is identical for all six kernels. Diagnostic/store4/fpdiv8 ablations change code; thus this is currently an ablation/negative-control batch, not evidence of primary V2 gain."
+  },
+  "correctness": {
+    "expected_checksum": "0000000008112b61",
+    "expected_role_count": 7,
+    "prefix_lines": [
+      "V2_MIXED_RESULT|status=pass|role={role}|checksum=0000000008112b61"
+    ],
+    "post_oracle_required": true,
+    "oracle": "Full-array independent oracles for FP division, contiguous add/store, stride-176 store including untouched sentinels, indexed gather/add, FP reduction, and all 32000 s112 elements after the 30 descending passes."
+  },
+  "measurement": {
+    "protocol": "comprehensive-v2-mixed-cycle-v1",
+    "counter": "rdcycle",
+    "ordered_boundary": "fence iorw,iorw around rdcycle; fence before result readback; all array oracles outside timing",
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "calls_per_sample": 32,
+    "trials_per_kernel": 5,
+    "alternating_raw_control_order": true,
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "kernels": [
+      "fp32_div_n257",
+      "contiguous_add_store_n32",
+      "direct_strided_store_176_n24",
+      "indexed_gather_add_n64",
+      "fp32_reduction_n64",
+      "tsvc_original_s112"
+    ],
+    "repetitions_by_kernel": {
+      "fp32_div_n257": 32,
+      "contiguous_add_store_n32": 32,
+      "direct_strided_store_176_n24": 32,
+      "indexed_gather_add_n64": 32,
+      "fp32_reduction_n64": 32,
+      "tsvc_original_s112": 1
+    },
+    "csv_columns": [
+      "kernel",
+      "trial",
+      "order",
+      "repetitions",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles"
+    ],
+    "counter_scale": {
+      "iterations": [
+        8192,
+        16384,
+        32768
+      ],
+      "expected_checksums": [
+        "c83e83457bbb8d3d",
+        "f42ac9560e99a0ae",
+        "d5ba667db978d09c"
+      ],
+      "ratio2_min": 1.5,
+      "ratio2_max": 2.5,
+      "ratio4_min": 3.0,
+      "ratio4_max": 5.0
+    },
+    "role_order_by_sample": {
+      "0": [
+        "stock",
+        "v2_parent",
+        "integrated_v1_on_v2",
+        "v2_primary",
+        "v2_diagnostic",
+        "v2_store4",
+        "v2_fpdiv8"
+      ],
+      "1": [
+        "v2_fpdiv8",
+        "v2_store4",
+        "v2_diagnostic",
+        "v2_primary",
+        "integrated_v1_on_v2",
+        "v2_parent",
+        "stock"
+      ]
+    }
+  },
+  "qemu_validation": {
+    "status": "passed",
+    "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0,zvbb=true",
+    "performance_data": false,
+    "roles": {
+      "stock": {
+        "exit_status": 0,
+        "stdout_sha256": "ba74a532e68703b03684c8a87f4b4e09304e6373aa67e4b4bdadec880d85bcea",
+        "full_array_oracle_passed": true
+      },
+      "v2_parent": {
+        "exit_status": 0,
+        "stdout_sha256": "1c2b051e607229145481e76f8cf9ca4cac56fc6160b4cfc46eeb6518fbe7024c",
+        "full_array_oracle_passed": true
+      },
+      "integrated_v1_on_v2": {
+        "exit_status": 0,
+        "stdout_sha256": "d0a9a6bb78d7cca81d70b50c013dacd47e74d066ba812f67029df71add0c1a2c",
+        "full_array_oracle_passed": true
+      },
+      "v2_primary": {
+        "exit_status": 0,
+        "stdout_sha256": "88680b70573c60eb7853f499d9f666bbec55da51c92b7b3684ad45ca295c5930",
+        "full_array_oracle_passed": true
+      },
+      "v2_diagnostic": {
+        "exit_status": 0,
+        "stdout_sha256": "1c6f8b7b9df0162c35de59195dcff7dfea0021b3a82eb31a7d7c90919888006c",
+        "full_array_oracle_passed": true
+      },
+      "v2_store4": {
+        "exit_status": 0,
+        "stdout_sha256": "feaf9d795ea87d851eded15d1b8fbc8b277b5089d1b6ae511a3e8123b98c7218",
+        "full_array_oracle_passed": true
+      },
+      "v2_fpdiv8": {
+        "exit_status": 0,
+        "stdout_sha256": "7803c9128b871f257d22e7e07b29ac66ac793cc500af04673ccb44bd09d2fd23",
+        "full_array_oracle_passed": true
+      }
+    }
+  },
+  "variants": {
+    "stock": {
+      "path": "programs/stock/program",
+      "elf_sha256": "fb855eb558ab915404e8b6fc8bfa1a2e59d7463fdcff313ad4af36dd2a4bf738",
+      "role": "external-stock-gcc-rocket",
+      "selector": "stock"
+    },
+    "v2_parent": {
+      "path": "programs/v2_parent/program",
+      "elf_sha256": "ca310799798d22aff93158673e69f83e14ca687b9b51cc7af3faca6755a307e7",
+      "role": "saturn-parent-controls-replayed-on-v2-compiler",
+      "selector": "v2_parent"
+    },
+    "integrated_v1_on_v2": {
+      "path": "programs/integrated_v1_on_v2/program",
+      "elf_sha256": "9e8ff7bb5ca33d4582cb1f7bd2d1d0b172222b1fe142194980bc1a248916ae56",
+      "role": "integrated-v1-settings-replayed-on-v2-compiler",
+      "selector": "integrated_v1_on_v2"
+    },
+    "v2_primary": {
+      "path": "programs/v2_primary/program",
+      "elf_sha256": "57494301603025e6f81c00c93db1ee034ba3c255a99f9e9d380bc21b84e07ac1",
+      "role": "comprehensive-v2-primary",
+      "selector": "v2_primary"
+    },
+    "v2_diagnostic": {
+      "path": "programs/v2_diagnostic/program",
+      "elf_sha256": "dbe2e779ef15eb837ad268a10ba16c36742f74c2cc943bdbb2243dfef7804345",
+      "role": "all-implemented-mechanisms-diagnostic",
+      "selector": "v2_diagnostic"
+    },
+    "v2_store4": {
+      "path": "programs/v2_store4/program",
+      "elf_sha256": "9f8967bd4ac1878befb9cbb9b4069e398c9505f9e9587843878006f2870f27c8",
+      "role": "contiguous-store-extra-beat-4-ablation",
+      "selector": "v2_store4"
+    },
+    "v2_fpdiv8": {
+      "path": "programs/v2_fpdiv8/program",
+      "elf_sha256": "f86651c9d9cfcf483c230c3de55624b4bdf0d4e1faa971faf6fd5b40a8da8fa6",
+      "role": "fp-div-element-8-ablation",
+      "selector": "v2_fpdiv8"
+    }
+  },
+  "runner_contract": {
+    "fresh_process_per_role": true,
+    "clean_shutdown_required": true,
+    "commands": {}
+  },
+  "codegen_function_hashes": {
+    "kernel_fpdiv": {
+      "stock": "9bb8d83761404038",
+      "v2_primary": "9bb8d83761404038",
+      "v2_diagnostic": "983ee21ea8865e22",
+      "v2_store4": "656ea677199d5cb6",
+      "v2_fpdiv8": "f8bed992a95f768f"
+    },
+    "kernel_contiguous_store": {
+      "stock": "6a29d2c340457263",
+      "v2_primary": "6a29d2c340457263",
+      "v2_store4": "e05b32b432710795"
+    },
+    "kernel_stride176_store": {
+      "stock": "a8e57219f582a2c8",
+      "v2_primary": "a8e57219f582a2c8",
+      "v2_diagnostic": "4d9956fbdcf58f2d",
+      "v2_store4": "df64ea8081a8b0ac",
+      "v2_fpdiv8": "6fdc0214c3e021c8"
+    },
+    "kernel_indexed_gather": {
+      "stock": "f0f3b2537d5a7877",
+      "v2_primary": "f0f3b2537d5a7877",
+      "v2_diagnostic": "9699dd2cfddff90d"
+    },
+    "kernel_reduction": {
+      "stock": "5b12dcdc11e98819",
+      "v2_primary": "5b12dcdc11e98819"
+    },
+    "kernel_tsvc_s112": {
+      "stock": "5b5409ee799ebe8f",
+      "v2_primary": "5b5409ee799ebe8f",
+      "v2_diagnostic": "06f0b4f031ccdad2",
+      "v2_store4": "7130932baf28731e",
+      "v2_fpdiv8": "5b456b552a2fe6c0"
+    }
+  }
+}

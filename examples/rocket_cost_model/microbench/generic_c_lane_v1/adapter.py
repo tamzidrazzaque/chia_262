@@ -76,6 +76,7 @@ MANIFEST_PATHS = {
     "tsvc-original-s31111-v1": HERE / "tsvc-original-s31111-v1.json",
     "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
     "tsvc-original-portable-batch-v2": HERE / "tsvc-original-portable-batch-v2.json",
+    "comprehensive-v2-mixed-cycle-v1": HERE / "comprehensive-v2-mixed-cycle-v1.json",
     "tsvc2-portable-s000-v1": HERE / "tsvc2-portable-s000-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
     "tsvc-validation-batch-v1": HERE / "tsvc-validation-batch-v1.json",
@@ -99,6 +100,7 @@ S2102_STORE_SPLIT_WORKLOADS = {
 ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS = {"tsvc-original-s31111-v1"}
 ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {
     "tsvc-original-portable-batch-v1", "tsvc-original-portable-batch-v2"}
+COMPREHENSIVE_V2_MIXED_WORKLOADS = {"comprehensive-v2-mixed-cycle-v1"}
 LOCKED_ROOTFS_TSVC_WORKLOADS = (
     ORIGINAL_PORTABLE_TSVC_WORKLOADS
     | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS
@@ -118,6 +120,8 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     # This fixed N=64 DIV/REM mode-crosswalk uses the admitted compiler and
     # existing target base; only a leaf workload overlay may be constructed.
     "integer-divrem-cost-sensitivity-n64-v1",
+    # Exact mixed-model bundle; only the leaf workload overlay is allowed.
+    "comprehensive-v2-mixed-cycle-v1",
 })
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
@@ -325,6 +329,19 @@ def verify_bundle(bundle: Path) -> dict:
             _reject_symlink_components(source)
             if not source.is_file() or sha256(source) != manifest["source"][key]:
                 raise ValueError("DIV/REM source differs from fixed contract: " + field)
+    if manifest["workload_id"] in COMPREHENSIVE_V2_MIXED_WORKLOADS:
+        repo = HERE.parents[3]
+        source_root = repo / "examples/rocket_cost_model/microbench/compiler_kernels_c/comprehensive_v2_mixed_v1"
+        for filename, expected in manifest["source"]["source_sha256"].items():
+            source = source_root / filename
+            _reject_symlink_components(source)
+            if not source.is_file() or sha256(source) != expected:
+                raise ValueError("mixed V2 source differs from fixed contract: " + filename)
+        for relative, expected in manifest["source"]["profile_sha256"].items():
+            profile = repo / relative
+            _reject_symlink_components(profile)
+            if not profile.is_file() or sha256(profile) != expected:
+                raise ValueError("mixed V2 profile differs from fixed contract: " + relative)
     if manifest["workload_id"] == "tsvc2-portable-s000-v1":
         source_root = (HERE.parents[3] / "examples/rocket_cost_model/microbench"
                        / "compiler_kernels_c/tsvc2_portable_s000_v1")
@@ -763,12 +780,102 @@ def _validate_direct_strided_n24_stdout(text: str, manifest: dict) -> dict:
             "output_lines": lines}
 
 
+def _validate_comprehensive_v2_mixed_stdout(text: str, manifest: dict,
+                                            selector: str | None) -> dict:
+    """Validate the fixed mixed V2 oracle, counter gate and complete row set."""
+    lines = text.splitlines()
+    correctness = manifest["correctness"]
+    measurement = manifest["measurement"]
+    if len(lines) < 5:
+        raise ValueError("mixed V2 output is truncated")
+    result_re = re.compile(
+        r"^V2_MIXED_RESULT\|status=pass\|role=([a-z0-9_]+)\|checksum=([0-9a-f]{16})$")
+    result = result_re.fullmatch(lines[0])
+    if result is None or result.group(1) != selector:
+        raise ValueError("mixed V2 correctness role marker is missing or misattributed")
+    if result.group(2) != correctness["expected_checksum"]:
+        raise ValueError("mixed V2 pre-oracle checksum differs from contract")
+    scale_re = re.compile(
+        r"^COUNTER_SCALE\|iterations=([0-9]+),([0-9]+),([0-9]+)"
+        r"\|cycles=([0-9]+),([0-9]+),([0-9]+)"
+        r"\|checksum=([0-9a-f]{16}),([0-9a-f]{16}),([0-9a-f]{16})$")
+    scale = scale_re.fullmatch(lines[1])
+    expected_iterations = measurement["counter_scale"]["iterations"]
+    expected_sums = measurement["counter_scale"]["expected_checksums"]
+    if (scale is None
+            or [int(scale.group(i)) for i in (1, 2, 3)] != expected_iterations
+            or [scale.group(i) for i in (7, 8, 9)] != expected_sums):
+        raise ValueError("mixed V2 counter-scale inputs/checksums differ from contract")
+    cycles = [int(scale.group(i)) for i in (4, 5, 6)]
+    ratio2 = cycles[1] / cycles[0] if cycles[0] else 0.0
+    ratio4 = cycles[2] / cycles[0] if cycles[0] else 0.0
+    bounds = measurement["counter_scale"]
+    passed = (min(cycles) > 0
+              and bounds["ratio2_min"] <= ratio2 <= bounds["ratio2_max"]
+              and bounds["ratio4_min"] <= ratio4 <= bounds["ratio4_max"])
+    summary_re = re.compile(
+        r"^COUNTER_SCALE_SUMMARY\|ratio2=([0-9]+\.[0-9]{6})"
+        r"\|ratio4=([0-9]+\.[0-9]{6})\|status=(pass|fail)$")
+    summary = summary_re.fullmatch(lines[2])
+    if (summary is None or abs(float(summary.group(1)) - ratio2) > 1e-5
+            or abs(float(summary.group(2)) - ratio4) > 1e-5
+            or (summary.group(3) == "pass") != passed):
+        raise ValueError("mixed V2 counter-scale summary disagrees with raw cycles")
+    expected_gate = ("COUNTER_GATE|pass|timing=enabled" if passed
+                     else "COUNTER_GATE|fail|timing=not-run")
+    if lines[3] != expected_gate:
+        raise ValueError("mixed V2 timing gate disagrees with counter scale")
+    post_re = re.compile(
+        r"^V2_MIXED_POST_ORACLE\|status=pass\|checksum=([0-9a-f]{16})$")
+    if passed:
+        expected_header = ",".join(measurement["csv_columns"])
+        expected_rows = [(trial, kernel)
+                         for trial in range(measurement["trials_per_kernel"])
+                         for kernel in measurement["kernels"]]
+        if lines[4] != expected_header or len(lines) != 6 + len(expected_rows):
+            raise ValueError("mixed V2 timing header or row count differs from contract")
+        reader = csv.DictReader([lines[4], *lines[5:-1]])
+        rows = list(reader)
+        if reader.fieldnames != measurement["csv_columns"]:
+            raise ValueError("mixed V2 CSV columns differ from contract")
+        for row, (trial, kernel) in zip(rows, expected_rows, strict=True):
+            reps = measurement["repetitions_by_kernel"][kernel]
+            raw, control, adjusted = (int(row[name]) for name in
+                                      ("raw_cycles", "control_cycles", "adjusted_cycles"))
+            if (row["kernel"] != kernel or int(row["trial"]) != trial
+                    or int(row["order"]) != (trial & 1)
+                    or int(row["repetitions"]) != reps or raw <= 0 or control < 0
+                    or adjusted != raw - control):
+                raise ValueError("mixed V2 row differs from fixed order or cycle arithmetic")
+        post = post_re.fullmatch(lines[-1])
+        timing_valid = True
+    else:
+        if len(lines) != 5:
+            raise ValueError("mixed V2 counter-gate failure must suppress all timing rows")
+        post = post_re.fullmatch(lines[4])
+        rows = []
+        timing_valid = False
+    if post is None or post.group(1) != correctness["expected_checksum"]:
+        raise ValueError("mixed V2 post-oracle is missing or differs from pre-oracle")
+    return {"status": "correct-exploratory-cycles" if timing_valid else
+            "correctness-only-counter-scale-failed",
+            "correctness_passed": True, "timing_valid": timing_valid,
+            "hardware_cycle_semantics_verified": False,
+            "output_hash": correctness["expected_checksum"],
+            "counter_scale": {"iterations": expected_iterations, "cycles": cycles,
+                              "ratio2": ratio2, "ratio4": ratio4,
+                              "status": "pass" if passed else "fail"},
+            "rows": rows, "row_count": len(rows), "output_lines": lines}
+
+
 def validate_cycle_stdout(text: str, manifest: dict | None = None,
                           selector: str | None = None) -> dict:
     """Validate the fixed correctness prefix, complete CSV and cycle arithmetic."""
     if manifest is None:
         manifest = fixed_manifest()
     manifest = validate_manifest(manifest)
+    if manifest["workload_id"] in COMPREHENSIVE_V2_MIXED_WORKLOADS:
+        return _validate_comprehensive_v2_mixed_stdout(text, manifest, selector)
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
         return _validate_arithmetic_boundary_stdout(text, manifest)
     if manifest["workload_id"] in N24_DIRECT_STRIDED_WORKLOADS:
@@ -1992,7 +2099,8 @@ def generic_guard(directory: Path, task: str):
 def _runner(identity: dict) -> str:
     manifest = fixed_manifest(identity["workload_id"])
     variant_items = list(manifest["variants"].items())
-    if identity["workload_id"] in N24_DIRECT_STRIDED_WORKLOADS:
+    if (identity["workload_id"] in N24_DIRECT_STRIDED_WORKLOADS
+            or identity["workload_id"] in COMPREHENSIVE_V2_MIXED_WORKLOADS):
         order_map = manifest["measurement"]["role_order_by_sample"]
         order = order_map.get(str(identity.get("sample")))
         if order is None or set(order) != set(manifest["variants"]) or len(order) != len(set(order)):
@@ -2976,6 +3084,22 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
     if manifest["workload_id"] == "tsvc-s116-cycle-v1":
         if len({record["output_hash"] for record in results.values()}) != 1:
             raise ValueError("TSVC per-role full-array output hashes differ")
+    if manifest["workload_id"] in COMPREHENSIVE_V2_MIXED_WORKLOADS:
+        if (set(results) != set(manifest["variants"])
+                or len(results) != manifest["correctness"]["expected_role_count"]
+                or len({record["output_hash"] for record in results.values()}) != 1):
+            raise ValueError("mixed V2 roles are missing or failed the same full-array oracle")
+        comparison_groups["mixed_v2"] = {
+            "roles": list(results),
+            "roles_with_valid_timing": [name for name, record in results.items()
+                                        if record["timing_valid"]],
+            "roles_without_valid_timing": [name for name, record in results.items()
+                                           if not record["timing_valid"]],
+            "rows_per_valid_role": {name: record["row_count"]
+                                    for name, record in results.items()
+                                    if record["timing_valid"]},
+            "hardware_cycle_semantics_verified": False,
+        }
     if manifest["workload_id"] == "tsvc-s2102-cycle-v1":
         if len(results) != 2 or {record["selector"] for record in results.values()} != {"s2102"}:
             raise ValueError("s2102 requires exactly two fixed selector roles")
