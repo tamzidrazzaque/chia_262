@@ -1,0 +1,122 @@
+{
+  "schema": "saturn-integrated-benchmark-suite-v2",
+  "suite_id": "saturn-integrated-benchmark-suite-v2",
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb",
+    "abi": "lp64d"
+  },
+  "comparison_roles": [
+    "stock_gcc_rocket",
+    "saturn_parent",
+    "numerical_only_28_parameter",
+    "integrated_chia_v1",
+    "scalar_control_when_valid"
+  ],
+  "comparison_role_status": {
+    "numerical_only_28_parameter": "historical exact profile and compiler recovered; same-source/same-flags portable-TSVC full-TU compiler-local comparison completed; three function bodies differ from stock (including s122); correctness and target performance are not yet established."
+  },
+  "rules": {
+    "same_source_flags_inputs_iterations_and_link_objects": true,
+    "qemu_is_correctness_only": true,
+    "no_hardware_timing_for_byte_identical_elves": true,
+    "preserve_failures_and_invalid_samples": true,
+    "calibration_not_heldout": true,
+    "aggregate_only_matched_correctness_passing_valid_rows": true,
+    "historical_compiler_exposure_disqualifies_blind_holdout": true
+  },
+  "sets": {
+    "calibration": [
+      {
+        "id": "direct-strided-boundary-v1",
+        "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_boundary_v1",
+        "historical_use": "used to select entry=8; calibration only",
+        "status": "existing-local-and-target-evidence"
+      },
+      {
+        "id": "divrem-n8-element-cost",
+        "path": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1",
+        "historical_use": "used to motivate element-cost investigation; calibration only",
+        "status": "existing-two-boot-evidence-with-limitations"
+      }
+    ],
+    "validation": [
+      {
+        "id": "portable-tsvc-s112-s2102-s31111",
+        "path": "examples/rocket_cost_model/microbench/compiler_kernels_c",
+        "historical_use": "these named loops have already informed model decisions; validation, not unseen holdout",
+        "status": "compiler-screen-and-selected-target-evidence"
+      },
+      {
+        "id": "divrem-n64-mode-crosswalk",
+        "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/integer-divrem-cost-sensitivity-n64-v1.json",
+        "historical_use": "fixed trip-count/mode generalization contract",
+        "status": "correctness-passed; target boot failed before workload"
+      },
+      {
+        "id": "s2102-scalar-iv-n23-n24",
+        "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/tsvc-original-s2102-scalar-iv-boundary-v1.json",
+        "historical_use": "negative loop-control validation",
+        "status": "correctness-passed; one exploratory successful boot; candidate slower"
+      },
+      {
+        "id": "integrated-v1-mixed-strided-load-divrem-n64",
+        "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/mixed_divrem_strided_load_v1/kernel.c",
+        "historical_use": "added after V1 profile freeze to inspect coefficient interaction",
+        "status": "parent and entry8 vectorize; DIV4 and integrated V1 are codegen-identical scalar; QEMU full-array correctness passed; target timing absent"
+      },
+      {
+        "id": "portable-tsvc-full-tu-numerical-only-codegen-screen",
+        "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-numerical-only-codegen-comparison-20261207.json",
+        "historical_use": "full-TU compiler-local comparison; all 158 functions have prior compile exposure, so not held-out",
+        "status": "same source and flags; 3 of 158 function bodies differ from stock; correctness and timing pending"
+      }
+    ],
+    "reserved_generalization": [
+      {
+        "id": "portable-tsvc-unselected-kernels",
+        "path": "pinned original portable TSVC kernel set",
+        "selection_rule": "Freeze kernel IDs before compiling the integrated profile; exclude kernels used to select entry=8, DIV/REM element cost, width/tail hooks, or known correctness diagnostics. Record exclusions and prior full-TU screening exposure.",
+        "status": "reserved; not claimed unseen because full-TU compiler screening already covered the suite"
+      },
+      {
+        "id": "application-level-nab-mcf",
+        "path": "existing SPEC receipts and private reproducibility artifacts",
+        "selection_rule": "Defer target runs until a meaningful integrated codegen delta, correctness, and a reliable workload path are available.",
+        "status": "secondary-validation-pending"
+      }
+    ]
+  },
+  "reporting": [
+    "per-workload cycles and speedups",
+    "geometric mean and median for defined matched sets",
+    "improved/unchanged/regressed counts",
+    "worst regressions",
+    "correctness and execution coverage",
+    "invalid timing rows and boot failures",
+    "stock-relative and parent-relative results separately",
+    "previous-integrated-version-relative results"
+  ],
+  "supersedes": {
+    "path": "examples/rocket_cost_model/candidates/saturn-integrated-chia-v1/benchmark-suite.json",
+    "sha256": "b0dc858197d2b33bc988299df462ad8d0ccce36c42e7ea8e87b8228e40f89416",
+    "reason": "The historical numerical-only 28-parameter profile has now been recovered; v1 remains immutable because its hash is bound by the original Integrated CHIA V1 snapshot."
+  },
+  "reference_artifacts": {
+    "numerical_only_profile": {
+      "candidate_id": "88a22f77095e368cb4e292665799f621f8023dcbb35d0825e4b79a32a617e2b0",
+      "compiler_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+      "profile_sha256": "b7074ce545ed9d080715e918e1f1d4156d94ddb99a8563d53dd203baa215fb0a",
+      "cost_model_diff_sha256": "b67882ed307c2e002ec8c34482fb785070781137ab9cd45bc8b70fb6b5b378d6",
+      "compiler_driver_sha256": "f2a0ad93872f29db08bf17472f2d9009880641fea9f5d4195ddb917679267537",
+      "cc1_sha256": "0aff84990be8813141510d2a9f842c22ccdd8242e90973aa48a5f3b7e1d56987"
+    },
+    "portable_tsvc_codegen_comparison": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-numerical-only-codegen-comparison-20261207.json",
+      "sha256": "3352dd6486ad0299909599ebab0576af97c2da479618fbce103cc27ab268220f",
+      "status": "compile-only; no correctness or target timing"
+    }
+  }
+}

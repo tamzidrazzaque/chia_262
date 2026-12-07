@@ -1,0 +1,102 @@
+{
+  "schema": "saturn-portable-tsvc-numerical-only-codegen-comparison-v1",
+  "comparison_id": "portable-tsvc-stock-vs-historical-numerical-only-28p-20261207",
+  "status": "compiler-local-codegen-only; no target timing or correctness claim",
+  "source": {
+    "description": "original portable TSVC source translation unit; source remains outside Git",
+    "sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
+    "kernel_functions": 158
+  },
+  "configuration": {
+    "isa": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "tune": "rocket",
+    "flags": [
+      "-std=c99",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=rocket"
+    ]
+  },
+  "stock_gcc": {
+    "reported_revision": "g1b306039a",
+    "driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+    "object_sha256": "ec7a5f60699564ee0a52882387337940c38894274091f83bf86f21b09baeec04",
+    "text_section_bytes": 50920,
+    "vect_dump_sha256": "10990018f58a7a0a570fdd824c7c588263acfadaf2c31f4be780a22e402bc7e0"
+  },
+  "numerical_only_28_parameter": {
+    "candidate_id": "88a22f77095e368cb4e292665799f621f8023dcbb35d0825e4b79a32a617e2b0",
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "source_archive_sha256": "b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad",
+    "driver_sha256": "f2a0ad93872f29db08bf17472f2d9009880641fea9f5d4195ddb917679267537",
+    "cc1_sha256": "0aff84990be8813141510d2a9f842c22ccdd8242e90973aa48a5f3b7e1d56987",
+    "cost_model_diff_sha256": "b67882ed307c2e002ec8c34482fb785070781137ab9cd45bc8b70fb6b5b378d6",
+    "profile_sha256": "b7074ce545ed9d080715e918e1f1d4156d94ddb99a8563d53dd203baa215fb0a",
+    "object_sha256": "129a4ec0eaf3cb8da8c612c9f7cda0cbcb1bdd17b0d26f583dad6e907c4e9edd",
+    "text_section_bytes": 51078,
+    "vect_dump_sha256": "4f76ff14dd38d0a7bbc631a19fa0be0d1b834e3639789a1110200b9b6bd71db8"
+  },
+  "profile_interpretation": {
+    "effective_changes_under_mtune_rocket": {
+      "rvv_vls_scalar_to_vec_cost": "1 -> 4",
+      "rvv_vla_scalar_to_vec_cost": "1 -> 4",
+      "generic_scalar_store_cost": "1 -> 4"
+    },
+    "explicit_rocket_vector_cost_pointer": "NULL -> generic_vector_cost; source get_vector_costs() returns generic_vector_cost when pointer is NULL, so equivalent under Rocket and not a separate effective mechanism",
+    "other_25_parameters": "remain at recorded profile values; not changed by this candidate diff"
+  },
+  "codegen_summary": {
+    "changed_function_bodies": 3,
+    "unchanged_function_bodies": 155,
+    "changed_functions": [
+      {
+        "function": "s1112",
+        "stock_instruction_count": 210,
+        "numerical_only_instruction_count": 211,
+        "stock_vector_mnemonic_count": 29,
+        "numerical_only_vector_mnemonic_count": 29,
+        "stock_instruction_stream_sha256": "094adf39bb1da478f4e1c72212d89b382a91f965713f6c4544ab6c895c63ccb6",
+        "numerical_only_instruction_stream_sha256": "805ca527bc0d9fb4f0c8bc9b41855b2493968ae93f14179ebbb77e74fd2b7949"
+      },
+      {
+        "function": "s114",
+        "stock_instruction_count": 135,
+        "numerical_only_instruction_count": 132,
+        "stock_vector_mnemonic_count": 5,
+        "numerical_only_vector_mnemonic_count": 5,
+        "stock_instruction_stream_sha256": "7506d0895a38e0fa741194c9f9f160f53c3de600034b8b87c389c38c680309c6",
+        "numerical_only_instruction_stream_sha256": "37fc32cd32a3c101b5c1791359cda90666bd46b012f13d46518a6f9714383182"
+      },
+      {
+        "function": "s122",
+        "stock_instruction_count": 172,
+        "numerical_only_instruction_count": 221,
+        "stock_vector_mnemonic_count": 8,
+        "numerical_only_vector_mnemonic_count": 21,
+        "stock_instruction_stream_sha256": "5d1931097686adafe9be01f2af1dc84cb682930c0b8a75a630b37c05a41090c0",
+        "numerical_only_instruction_stream_sha256": "ee3976deeaa1f786ea32d0b52c1219d7952b2aae9ef8c064c66832c10c80a8f3"
+      }
+    ],
+    "interpretation": "s122 gains 13 vector mnemonics and 49 decoded instructions; s114 and s1112 change instruction streams and register/code layout while retaining the same vector-mnemonic counts. Object .text grows by 158 bytes. Whole .s and object hashes differ, so inspect actual text/code rather than CFI-heavy assembly file size."
+  },
+  "artifacts": {
+    "raw_local_dir": "/scratch/trazzaque/Corey/integrated-v1-tsvc-numerical-only-screen-20261207",
+    "stock_assembly_sha256": "e44449a20b1ee32a21b7c7e58531fa37f36780c3774f947190ff166bd3e160e6",
+    "numerical_only_assembly_sha256": "542346ef60891de1b44bf9442e1dc32d5a7c56a3620efb04d1560250c252ee63",
+    "stock_objdump_sha256": "1306c04ef0884a636d7c83f2617e2bc8af9a9d9921ae7b4b59952ef908e8b449",
+    "numerical_only_objdump_sha256": "478468a9910e65b0cd1cf6a099547fdc857a6b4ef466bdcc88a41bc9770c21a5"
+  },
+  "limitations": [
+    "no QEMU or target correctness run was performed for these full-TU objects in this comparison",
+    "no workload execution, target-cycle timing, dynamic hotness, or performance conclusion",
+    "source hash binds the source bytes but does not publish licensed source",
+    "historical numerical profile comes from a distinct GCC build; preserve its exact compiler identity"
+  ]
+}

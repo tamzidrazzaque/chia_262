@@ -1,5 +1,52 @@
 # Checkpoint: Integrated CHIA V1 and N64 boot-fault comparison (2026-12-07)
 
+## Resume checkpoint: numerical-only reference recovered (2026-12-07)
+
+- The exact historical 28-parameter numerical-only compiler/profile was found
+  in its existing scratch build, not rebuilt. Candidate ID
+  `88a22f77095e368cb4e292665799f621f8023dcbb35d0825e4b79a32a617e2b0`; profile
+  SHA-256 `b7074ce545ed9d080715e918e1f1d4156d94ddb99a8563d53dd203baa215fb0a`;
+  cost diff SHA-256
+  `b67882ed307c2e002ec8c34482fb785070781137ab9cd45bc8b70fb6b5b378d6`;
+  candidate driver/cc1 SHA-256 `f2a0ad93872f29db08bf17472f2d9009880641fea9f5d4195ddb917679267537` /
+  `0aff84990be8813141510d2a9f842c22ccdd8242e90973aa48a5f3b7e1d56987`. It
+  was compared locally with stock GCC on the same original portable TSVC source
+  SHA `d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af` and
+  the same Rocket-tuned flags. Three of 158 function bodies differ: `s1112`,
+  `s114`, and `s122`. `s122` changes from 8 to 21 RVV mnemonics; the other two
+  have different instruction streams with unchanged RVV mnemonic counts. The
+  `.text` section grows by 158 bytes. This is codegen evidence only; correctness,
+  dynamic execution, and performance are untested in this comparison. Exact
+  hashes and changed-function instruction-stream digests are in
+  [`numerical-only TSVC codegen comparison`](hardware_review/characterization/portable-tsvc-numerical-only-codegen-comparison-20261207.json);
+  disassembly/object/dump files remain under private scratch at
+  `/scratch/trazzaque/Corey/integrated-v1-tsvc-numerical-only-screen-20261207`.
+- The recovered profile's effective Rocket-tune changes are scalar-to-vector
+  cost 1→4 for both VLS and VLA, and generic scalar-store cost 1→4. The patch's
+  explicit `generic_vector_cost` pointer is behaviorally equivalent to the
+  `NULL` fallback in `get_vector_costs()`; do not count it as a third mechanism.
+  The model inventory now has a new immutable suite-v2 manifest reflecting the
+  recovered control. Suite v1 and the Integrated CHIA V1 context snapshot remain
+  unchanged because their hashes are historical evidence.
+  Suite-v2 SHA-256 is
+  `6a841c45c32c90feac2d502fd0f72696986f7fdc520b0160c5a0204482202de9`.
+- Integrated V1's five-profile full-TU TSVC screen remains a separate
+  Saturn-parent comparison: all five outputs were identical, although entry8
+  changed 44/717 cost analyses and DIV cost changed none. Thus the new
+  numerical-only result is a useful distinct codegen control but does not yet
+  show that Integrated V1 improves over numerical-only.
+- Hardware admission is still blocked by the accepted bootbinary path mismatch
+  (`83f55a08…0f4e66` present vs accepted `dbdf30ca…9673eb8`). Do not edit locks
+  or dispatch against the mismatched image. Last valid worker-idle receipts
+  have expired, so current worker availability is unknown until fresh formal
+  preflight; no worker operation has been started in this checkpoint.
+- Next: run correctness on the changed numerical-only function bodies using
+  the existing standalone original-TSVC harness; prepare a matched four-model
+  compiler/codegen matrix (stock, Saturn parent, numerical-only, Integrated
+  V1); refresh formal worker admission only after the accepted bootbinary is
+  restored by exact hash. Continue CHIA evidence-state and non-memory mechanism
+  work while hardware remains blocked.
+
 ## Latest integrated-model iteration (2026-12-07)
 
 - Using the round2 duplicate review as feedback and the new exact-parameter

@@ -38,10 +38,19 @@ because historical CHIA proposals cite their digests.
   source-tree cleanliness is still unverified, and the prior full-TSVC
   Rocket-tune screen used the custom Saturn xgcc. Keep those as distinct
   provenance classes; there is no stock target timing.
-- The 28-parameter numerical-only model remains a required reference role.
-  Its historical SPEC candidate is preserved, but its exact coefficient
-  vector and matched TSVC build profile have not yet been reconstructed. Do
-  not claim a numerical-only TSVC comparison until that is hash-bound.
+- The historical 28-parameter numerical-only compiler profile is now
+  recovered and hash-bound. A same-source, same-flags full-TU compile-only
+  comparison against external stock GCC records three changed function bodies
+  among 158: `s1112`, `s114`, and `s122`; `s122` increases from 8 to 21 RVV
+  mnemonics. This establishes a real compiler decision/codegen contrast for
+  the numerical-only reference, but not correctness or performance. The
+  recovered candidate changes VLS/VLA scalar-to-vector cost 1→4 and generic
+  scalar-store cost 1→4. Its explicit Rocket `generic_vector_cost` pointer is
+  equivalent to the `NULL` fallback in `get_vector_costs()`, not an additional
+  effective change under `-mtune=rocket`. See the new immutable comparison
+  suite v2 and
+  `hardware_review/characterization/portable-tsvc-numerical-only-codegen-comparison-20261207.json`.
+  Suite v1 and the frozen V1 CHIA snapshot are not rewritten.
 - Calibration kernels have already influenced coefficient choices. The
   reserved generalization set is therefore marked "screened, not unseen" and
   must be frozen before integrated-profile compilation/selection. Keep all
@@ -50,9 +59,10 @@ because historical CHIA proposals cite their digests.
   separately.
 - Next: use this profile as a frozen end-to-end compiler configuration; resolve
   the pre-workload Linux mid-instruction-PC fault independently; do not dispatch
-  until fresh admission and a justified guest path exist. Recover and hash-bind
-  the exact historical 28-parameter numerical-only profile, then compile it on
-  a matched portable-TSVC subset. Extend CHIA's evidence context to consume the
+  until fresh admission and a justified guest path exist. Add correctness
+  validation for the newly codegen-distinct numerical-only TSVC functions and
+  prepare matched executable comparisons against stock, Saturn parent, and
+  Integrated V1. Extend CHIA's evidence context to consume the
   current integrated configuration, broad results and prior accepted/rejected
   mechanisms rather than only a single mechanism seed. Add subsequent
   candidates as new model versions and preserve ablations/rollback. Do not
