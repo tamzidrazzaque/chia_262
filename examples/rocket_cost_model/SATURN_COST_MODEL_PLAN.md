@@ -50,6 +50,13 @@ because historical CHIA proposals cite their digests.
   effective change under `-mtune=rocket`. See the new immutable comparison
   suite v2 and
   `hardware_review/characterization/portable-tsvc-numerical-only-codegen-comparison-20261207.json`.
+  A separate scaled s122 run preserves runtime n1/n3 and passes its independent
+  full-array QEMU oracle for both stock and numerical-only roles. It reproduces
+  the 172/8 versus 221/21 static-instruction/RVV-mnemonic contrast; the earlier
+  constant-specialized extraction emitted identical kernel text. This is
+  harness-modified correctness evidence only and does not resolve the Saturn
+  target mismatch. See
+  `hardware_review/characterization/portable-tsvc-s122-numerical-only-qemu-correctness-20261207.json`.
   Suite v1 and the frozen V1 CHIA snapshot are not rewritten.
 - Calibration kernels have already influenced coefficient choices. The
   reserved generalization set is therefore marked "screened, not unseen" and

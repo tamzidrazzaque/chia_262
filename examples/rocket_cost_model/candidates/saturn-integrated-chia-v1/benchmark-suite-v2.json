@@ -72,6 +72,12 @@
         "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-numerical-only-codegen-comparison-20261207.json",
         "historical_use": "full-TU compiler-local comparison; all 158 functions have prior compile exposure, so not held-out",
         "status": "same source and flags; 3 of 158 function bodies differ from stock; correctness and timing pending"
+      },
+      {
+        "id": "portable-tsvc-s122-stock-vs-numerical-only-runtime-parameter-preserving",
+        "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s122-numerical-only-qemu-correctness-20261207.json",
+        "historical_use": "s122 has influenced correctness/cost-model work; validation only, not held-out",
+        "status": "10-iteration harness-modified QEMU full-array correctness; runtime n1/n3 preserve codegen boundary; target timing pending"
       }
     ],
     "reserved_generalization": [
@@ -117,6 +123,11 @@
       "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-numerical-only-codegen-comparison-20261207.json",
       "sha256": "3352dd6486ad0299909599ebab0576af97c2da479618fbce103cc27ab268220f",
       "status": "compile-only; no correctness or target timing"
+    },
+    "s122_numerical_only_qemu_correctness": {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s122-numerical-only-qemu-correctness-20261207.json",
+      "sha256": "a327665361016ddb8cdfbc88de17b4dca2aeab92b41bd3afd7f6bd0a037ab53c",
+      "status": "both roles pass scaled full-array QEMU oracle; no target performance claim"
     }
   }
 }

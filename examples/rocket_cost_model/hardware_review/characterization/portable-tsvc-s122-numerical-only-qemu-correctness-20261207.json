@@ -1,0 +1,81 @@
+{
+  "schema": "saturn-portable-tsvc-s122-numerical-only-qemu-correctness-v1",
+  "experiment_id": "portable-tsvc-s122-stock-vs-numerical-only-full-context-scaled-qemu-20261207",
+  "status": "QEMU correctness pass and codegen contrast; QEMU cycles are not performance data; no Saturn target run",
+  "source": {
+    "repository": "https://github.com/nthu-pllab/tsvc_rvv (portable original C source checkout)",
+    "source_translation_unit_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
+    "support_source_sha256": "d66608f559dc5aad8cec38daecf93a5247eeb9f19d87eccda63d230b0bfb20b7",
+    "dummy_source_sha256": "a400b3f42713b5122bb45da31a4d612a34b7352ad13a532da8ebdcb5484c23ac",
+    "upstream_common_header_sha256": "31020e3037f586617c2bf6c1e0e310285e2cbd0cdb7259eeaa9c464a45035d5f",
+    "array_defs_header_sha256": "fa2c6a8d138d0eeaa129ebe4df4454e2ac8fe2a03023cbb9f6aefd7f31f9b8ec",
+    "runtime_parameters": "n1=1,n3=1 passed through a separate driver so the compiler does not specialize those values into the s122 body"
+  },
+  "harness_modifications": {
+    "common_header": "Private build copy changes only iterations from 100000 to 10; source arrays and s122 body remain the original portable TSVC implementation.",
+    "entrypoint": "The full translation unit is compiled with main renamed; a private diagnostic main calls s122 directly with runtime n1/n3 and independently checks every output element.",
+    "oracle": "The driver snapshots arrays after initialise_arrays(\"s122\"), reruns s122 (which initializes the same deterministic values), computes a scalar reference for 10 iterations, and compares all LEN_1D float elements bitwise.",
+    "diagnostic_main_sha256": "7e78e25f82d35d85807bfc8fca7b9a10914b9295df9ab8eeff842edbc044ff9c",
+    "scaled_common_header_sha256": "7a6eb8ffa3d4ade7187997800c4ba0d2943116bc8718266e4566531ae42aa89c"
+  },
+  "configuration": {
+    "target_isa": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "qemu_cpu": "rv64,v=true,vlen=256,elen=64",
+    "common_kernel_flags": [
+      "-O3",
+      "-ffast-math",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=rocket"
+    ],
+    "stock_driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "numerical_only_driver_sha256": "f2a0ad93872f29db08bf17472f2d9009880641fea9f5d4195ddb917679267537",
+    "stock_cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+    "numerical_only_cc1_sha256": "0aff84990be8813141510d2a9f842c22ccdd8242e90973aa48a5f3b7e1d56987",
+    "qemu_version": "8.2.2",
+    "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65"
+  },
+  "results": {
+    "stock": {
+      "exit_status": 0,
+      "actual_fnv64": "b0d10c9641df0f09",
+      "expected_fnv64": "b0d10c9641df0f09",
+      "mismatches": 0,
+      "elf_sha256": "6d945eeb7f6c8524ba9cbe479d0365d2cb329c1a95d1dcbef24eff992dcfc9c9",
+      "kernel_object_sha256": "94e26c0571cd16fb74ca4f2f6e8ca27ea7cbe3019b4c2e01c3366c8d2974ba67",
+      "s122_static_instruction_count": 172,
+      "s122_rvv_mnemonic_count": 8,
+      "disassembly_sha256": "bd1ef5851d1d8fc396cad6fefc05f024183eb7f30b56735e165755c68a7841e2"
+    },
+    "numerical_only": {
+      "exit_status": 0,
+      "actual_fnv64": "b0d10c9641df0f09",
+      "expected_fnv64": "b0d10c9641df0f09",
+      "mismatches": 0,
+      "elf_sha256": "8594a2487980f0f9c8113b99141a2544c6280004a15c69dd3b3683c2984cb15d",
+      "kernel_object_sha256": "c8aa97df4bc558d010a8caa9fb263d9e7889749dda9ab79718a1f9e0320b22ed",
+      "s122_static_instruction_count": 221,
+      "s122_rvv_mnemonic_count": 21,
+      "disassembly_sha256": "fc5e21dc6528ae57a69a1705bf92dd2991597ec8689b5ff814b8424399b7dd2c"
+    }
+  },
+  "interpretation": [
+    "With n1/n3 left as runtime inputs, the standalone full-context build reproduces the stock-versus-numerical-only s122 codegen split from the full-TU screen: numerical-only emits 49 more static instructions and 13 more RVV mnemonics.",
+    "Both roles pass an independent full-array bitwise oracle in QEMU for the scaled 10-iteration case.",
+    "The earlier fixed-stride extracted harness compiled stock and numerical-only kernel .text byte-identically. This comparison shows that constant-specializing n1/n3 removes the model-sensitive codegen boundary; diagnostic extraction must preserve runtime parameters.",
+    "This does not explain the prior Saturn target mismatch: the tested treatment is the historical numerical-only profile, and QEMU is not Saturn hardware.",
+    "No cycle readings are used. The harness is scaled and modified; it is not standardized TSVC performance evaluation."
+  ],
+  "private_artifacts": {
+    "directory": "/scratch/trazzaque/Corey/s122-full-context-numerical-only-20261207",
+    "raw_source_copies_and_ELFs_private": true
+  }
+}

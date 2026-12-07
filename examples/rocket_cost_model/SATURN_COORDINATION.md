@@ -29,7 +29,20 @@
   recovered control. Suite v1 and the Integrated CHIA V1 context snapshot remain
   unchanged because their hashes are historical evidence.
   Suite-v2 SHA-256 is
-  `6a841c45c32c90feac2d502fd0f72696986f7fdc520b0160c5a0204482202de9`.
+  `14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6`.
+- Follow-up s122 diagnostic compiled the original full TSVC translation unit
+  and called only `s122` with runtime `n1=1,n3=1`, preserving the model-sensitive
+  non-specialized loop. The private copy changed only `iterations` from 100000
+  to 10 and used an independent full-array bitwise oracle. Stock and numerical-
+  only both passed QEMU (zero mismatches, same FNV64 `b0d10c9641df0f09`). Their
+  s122 codegen contrast reproduced: 172/8 static instructions/RVV mnemonics
+  versus 221/21. The earlier simplified extraction constant-specialized the
+  bounds and emitted identical `.text`, so it did not preserve this decision
+  boundary. This does not explain the prior Saturn target failure and is not
+  timing evidence. Details are in
+  [`s122 numerical-only QEMU check`](hardware_review/characterization/portable-tsvc-s122-numerical-only-qemu-correctness-20261207.json),
+  SHA-256 `a327665361016ddb8cdfbc88de17b4dca2aeab92b41bd3afd7f6bd0a037ab53c`;
+  all copied licensed sources and ELFs remain private on scratch.
 - Integrated V1's five-profile full-TU TSVC screen remains a separate
   Saturn-parent comparison: all five outputs were identical, although entry8
   changed 44/717 cost analyses and DIV cost changed none. Thus the new
@@ -40,12 +53,12 @@
   or dispatch against the mismatched image. Last valid worker-idle receipts
   have expired, so current worker availability is unknown until fresh formal
   preflight; no worker operation has been started in this checkpoint.
-- Next: run correctness on the changed numerical-only function bodies using
-  the existing standalone original-TSVC harness; prepare a matched four-model
-  compiler/codegen matrix (stock, Saturn parent, numerical-only, Integrated
-  V1); refresh formal worker admission only after the accepted bootbinary is
-  restored by exact hash. Continue CHIA evidence-state and non-memory mechanism
-  work while hardware remains blocked.
+- Next: add correctness checks for the remaining changed bodies (`s1112`,
+  `s114`), preserving runtime inputs that affect their cost decisions; prepare a
+  matched four-model compiler/codegen matrix (stock, Saturn parent,
+  numerical-only, Integrated V1); refresh formal worker admission only after
+  the accepted bootbinary is restored by exact hash. Continue CHIA evidence-
+  state and non-memory mechanism work while hardware remains blocked.
 
 ## Latest integrated-model iteration (2026-12-07)
 
