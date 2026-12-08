@@ -266,6 +266,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # collection failed during shutdown writeback. Retain only this exact
     # descriptor/README for source-status verification; never retry its stage.
     "saturn-generic-c-10e11d2a933dcdfe8bb10023",
+    # Poster N12 four-way sample003 was interrupted by a Linux panic after
+    # two roles completed. Retain only its exact descriptor/README for strict
+    # source-status checks; the consumed stage is never retry permission.
+    "saturn-generic-c-b1068df5de302701f98c8ef2",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
