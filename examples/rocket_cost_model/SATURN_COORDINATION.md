@@ -1,5 +1,48 @@
 # Execution checkpoint: first four-role comprehensive V2 target batch (2026-12-08)
 
+### Balanced independent-boot repeat (sample001, 2026-12-08)
+
+- Repeated the fixed four-role mixed batch on worker1 with the contract's
+  reversed role order. The exact stock, numerical-only-28, V2-primary, and
+  comprehensive-V2 ELFs were reused; no compiler rebuild occurred. The guest
+  ran all six kernels, returned status 0 for every role, produced matching
+  full-array output hash `0000000008112b61`, passed each role's 1x/2x/4x
+  counter gate, and shut down cleanly. The strict adapter validator returned
+  `correct-clean-shutdown`.
+- This does **not** establish a meaningful suite performance gain. Normalized
+  instruction hashes show only portable TSVC s112 differs between stock and
+  the three model roles; the latter are identical to one another. Across the
+  two order-balanced boots, the pooled raw s112 medians are 3,975,679 cycles
+  (stock), 3,973,188 (numerical-only), 3,973,811 (V2 primary), and 3,976,065
+  (comprehensive V2). Thus numerical-only is about 0.063% lower than stock,
+  while comprehensive V2 is about 0.010% higher. The ranges overlap, and the
+  comprehensive role has a retained high sample001 trial. Treat this as
+  neutral/exploratory evidence, not a positive claim. Five unchanged kernels
+  remain negative controls; no geometric mean is reported.
+- Exact two-boot per-kernel raw samples, medians/ranges, counter gates, image
+  and ELF identities, and measurement limitations are in
+  [`comprehensive-structural-v2-threeway-target-two-boot-20261208.json`](hardware_review/characterization/comprehensive-structural-v2-threeway-target-two-boot-20261208.json),
+  SHA-256 `bd237c62f343747fb436a06ee604ccfd49abaa30cf4bb5cc4f8a08121c2b0cc3`.
+  The private sample001 manager archive, including the exact rootfs, guest
+  results, UART, plan, and receipts, is
+  `/scratch/trazzaque/Corey/comprehensive-v2-threeway-target-sample001-20261208/manager-evidence-private.tar.gz`,
+  SHA-256 `1eabe3242bdfc266c219e7f626bfa205cd7804217b4d463143db38bd08c6d711`;
+  archive integrity was checked. Worker1 postflight is idle with 11.25 GB free;
+  worker2 is idle with only 4.02 GB free and was not dispatched.
+- The first FireMarshal install stopped before mutation because the existing
+  RISC-V toolchain bin directory was absent from `PATH`. Exposing that already
+  installed toolchain fixed the precondition; no toolchain installation or
+  rebuild occurred. Installation added only this sample's exact descriptor
+  and README in worker1's pinned FireSim tree. The guarded image graph had one
+  workload `makeImage` target, no task dependencies, and the accepted base
+  rootfs as input only. Accepted rootfs and bootbinary hashes matched before
+  and after construction.
+- Next: include this repeat as neutral whole-model feedback in CHIA's next
+  evidence snapshot. Prioritize the distinct, codegen-changing load-only and
+  strided-store profiles from the round21 interaction screen; do not rerun
+  these four roles again unless a later independent measurement question
+  requires it. Keep worker2 idle until its storage margin is restored.
+
 ### Fresh admission follow-up (2026-12-08)
 
 - A fresh read-only preflight found both source roots at their accepted commits

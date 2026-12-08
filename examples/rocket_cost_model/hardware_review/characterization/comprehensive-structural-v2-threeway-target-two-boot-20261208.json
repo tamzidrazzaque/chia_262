@@ -1,0 +1,1214 @@
+{
+  "schema": "saturn-comprehensive-v2-threeway-two-boot-v1",
+  "status": "exploratory-target-results; not a certified performance claim",
+  "claim_limitations": [
+    "Rocket/Saturn target rdcycle completion semantics remain uncertified.",
+    "Each ELF passed one separate known-work 1x/2x/4x counter gate per boot; the gate is not a per-kernel scaling test.",
+    "Five of six kernel bodies are instruction-identical across all four roles; their timing variation is control/noise, not a model effect. Only s112 differs between stock and the three Saturn configurations."
+  ],
+  "suite": {
+    "workload_id": "comprehensive-structural-v2-threeway-cycle-v1",
+    "manifest_sha256": "624c0cf8b93260a01380c3fc33ce3a7a3a72f7d9efd90fa7e667f5c1ff25d770",
+    "kernel_names": [
+      "contiguous_add_store_n32",
+      "direct_strided_store_176_n24",
+      "fp32_div_n257",
+      "fp32_reduction_n64",
+      "indexed_gather_add_n64",
+      "tsvc_original_s112"
+    ],
+    "role_names": [
+      "stock",
+      "numerical_only_28",
+      "v2_primary",
+      "comprehensive_structural_v2"
+    ],
+    "target": {
+      "abi": "lp64d",
+      "agfi": "agfi-012e92467d7d2149a",
+      "arch": "rv64gcv_zvbb_zvl256b",
+      "dlen_bits": 128,
+      "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+      "vlen_bits": 256
+    },
+    "compiler_variants": {
+      "comprehensive_structural_v2": {
+        "elf_sha256": "043eaa811082de524013cd5bb83cfbbc30e994de7d7766df2fc3c23d785c01fe",
+        "path": "programs/comprehensive_structural_v2/program",
+        "role": "comprehensive-structural-v2-experimental-primary",
+        "selector": "comprehensive_structural_v2"
+      },
+      "numerical_only_28": {
+        "elf_sha256": "cc149a665729204010c4383044a2e6ed84ef5a5546d18bdc86176c7e1bb6e138",
+        "path": "programs/numerical_only_28/program",
+        "role": "historical-numerical-only-28-parameter-candidate",
+        "selector": "numerical_only_28"
+      },
+      "stock": {
+        "elf_sha256": "fb855eb558ab915404e8b6fc8bfa1a2e59d7463fdcff313ad4af36dd2a4bf738",
+        "path": "programs/stock/program",
+        "role": "external-stock-gcc-rocket",
+        "selector": "stock"
+      },
+      "v2_primary": {
+        "elf_sha256": "d486f55cc953770e696f42cba0626c91138c2d63322f80fb1d7938c8a55b1fb0",
+        "path": "programs/v2_primary/program",
+        "role": "frozen-comprehensive-v2-primary-secondary-reference",
+        "selector": "v2_primary"
+      }
+    }
+  },
+  "boots": [
+    {
+      "sample": 0,
+      "worker": "worker1",
+      "image_id": "ff3dd26be9ad8fff6844b64a6d443acfbcdb77e1d29ebe6f0ae3a8ccd72de8d7",
+      "workload_descriptor_id": "saturn-generic-c-ff3dd26be9ad8fff6844b64a",
+      "role_order": [
+        "stock",
+        "numerical_only_28",
+        "v2_primary",
+        "comprehensive_structural_v2"
+      ],
+      "whole_boot_cycles_context_only": 4653059567,
+      "result_source": "comprehensive-structural-v2-threeway-target-sample000-20261208.json",
+      "result_sha256": "ae55dd6caa674a2e105fcf6cdbf22e61ef6404f5b9b7877a69eceb86d2bec902"
+    },
+    {
+      "sample": 1,
+      "worker": "worker1",
+      "image_id": "6d573b0e1fae3a3e3bb0ec4f528fa05a663f020c87e520cadeabe8d4e6a0dcb2",
+      "workload_descriptor_id": "saturn-generic-c-6d573b0e1fae3a3e3bb0ec4f",
+      "role_order": [
+        "comprehensive_structural_v2",
+        "v2_primary",
+        "numerical_only_28",
+        "stock"
+      ],
+      "whole_boot_cycles_context_only": 4653059567,
+      "result_source": "private manager stage; archive SHA-256 1eabe3242bdfc266c219e7f626bfa205cd7804217b4d463143db38bd08c6d711",
+      "cycle_summary_sha256": "ecf2d187084693c86b756b5166fa83e0dad702ae55ca2fe8240cd98ae373fb0e",
+      "stage_plan_sha256": "4b0eb10ea2c4861be7b22d743cb1f56575750faee9258a7516fa3b757938fd8b",
+      "rootfs_sha256": "a5bd7e4096a5d2312ca852e51b5cee7d452af1ace5d8715561e7c12264a503cb",
+      "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+      "image_receipt_sha256": "9b28799dfe9d4acea8d006c2284e597ccecc4d334b03ece474653f18b26a4129",
+      "descriptor_binding_receipt_sha256": "912fefaa3f47288c3a30af44f1efe4bbb0cdd2627ff34d96f9fcd3e8cdddde23",
+      "postflight_sha256": "94af23582d39fcfe741c0555c5d350c77290e9784fdabf04c16a03015b910b66",
+      "final_both_worker_state_sha256": "7160542d45ec47d611ad6652a4effc0b8766a6a505e2465fce1a62b6ac3fdf3a"
+    }
+  ],
+  "measurement": {
+    "counter": "rdcycle",
+    "fences": "fence iorw,iorw around counter; full-array correctness oracle outside timing",
+    "trials_per_kernel_role_per_boot": 5,
+    "repetitions": {
+      "all microkernels": 32,
+      "tsvc_original_s112": 1
+    },
+    "rows_per_role_per_boot": 30,
+    "order_balanced_across_boots": true,
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "cycle_semantics_verified": false,
+    "per_kernel_completion_semantics_certified": false,
+    "counter_scale_gates_passed": true,
+    "scale_gates_by_boot": {
+      "sample000": {
+        "comprehensive_structural_v2": {
+          "cycles": [
+            49253,
+            98345,
+            196649
+          ],
+          "iterations": [
+            8192,
+            16384,
+            32768
+          ],
+          "ratio2": 1.9967311635839442,
+          "ratio4": 3.9926298905650417,
+          "status": "pass"
+        },
+        "numerical_only_28": {
+          "cycles": [
+            57464,
+            114737,
+            229413
+          ],
+          "iterations": [
+            8192,
+            16384,
+            32768
+          ],
+          "ratio2": 1.9966761798691355,
+          "ratio4": 3.992290825560351,
+          "status": "pass"
+        },
+        "stock": {
+          "cycles": [
+            57561,
+            114725,
+            229413
+          ],
+          "iterations": [
+            8192,
+            16384,
+            32768
+          ],
+          "ratio2": 1.9931029690241657,
+          "ratio4": 3.985563141710533,
+          "status": "pass"
+        },
+        "v2_primary": {
+          "cycles": [
+            57471,
+            114725,
+            240466
+          ],
+          "iterations": [
+            8192,
+            16384,
+            32768
+          ],
+          "ratio2": 1.9962241826312401,
+          "ratio4": 4.184127646987176,
+          "status": "pass"
+        }
+      },
+      "sample001": {
+        "stock": {
+          "iterations": [
+            8192,
+            16384,
+            32768
+          ],
+          "cycles": [
+            57597,
+            114725,
+            229413
+          ],
+          "ratio2": 1.9918572147854923,
+          "ratio4": 3.983072035001823,
+          "status": "pass"
+        },
+        "numerical_only_28": {
+          "iterations": [
+            8192,
+            16384,
+            32768
+          ],
+          "cycles": [
+            57583,
+            114737,
+            229413
+          ],
+          "ratio2": 1.9925498845145269,
+          "ratio4": 3.9840404285987185,
+          "status": "pass"
+        },
+        "v2_primary": {
+          "iterations": [
+            8192,
+            16384,
+            32768
+          ],
+          "cycles": [
+            57489,
+            114725,
+            229413
+          ],
+          "ratio2": 1.9955991580998105,
+          "ratio4": 3.990554714815008,
+          "status": "pass"
+        },
+        "comprehensive_structural_v2": {
+          "iterations": [
+            8192,
+            16384,
+            32768
+          ],
+          "cycles": [
+            49370,
+            98345,
+            196649
+          ],
+          "ratio2": 1.9919991897913714,
+          "ratio4": 3.9831679157383024,
+          "status": "pass"
+        }
+      }
+    }
+  },
+  "correctness": {
+    "status": "pass",
+    "all_four_roles_passed_full_array_pre_and_post_oracles": true,
+    "cross_role_output_hash_by_boot": {
+      "sample000": "0000000008112b61",
+      "sample001": "0000000008112b61"
+    },
+    "all_counter_scale_gates_passed": true,
+    "all_roles_clean_shutdown": true,
+    "worker1_idle_postflight": true,
+    "worker2_idle_postflight": true,
+    "worker2_free_bytes_postflight": 4020039680
+  },
+  "compiler_decisions": {
+    "changed_kernel_functions_vs_numerical_only_28": [],
+    "changed_kernel_functions_vs_stock": [
+      "kernel_tsvc_s112"
+    ],
+    "changed_kernel_functions_vs_v2_primary": [],
+    "interpretation": "Comprehensive profile and V2 primary produce identical normalized instruction streams in all six mixed kernel bodies. Numerical-only also matches those six. Relative to stock, only portable s112 differs; this is not an incremental comprehensive-profile codegen improvement. Cost traces can differ without changing final code.",
+    "normalization": "Hash the sequence of instruction encodings plus mnemonic/operands; strip instruction addresses and comments/relocation annotations."
+  },
+  "per_kernel": {
+    "contiguous_add_store_n32": {
+      "roles": {
+        "stock": {
+          "sample000": {
+            "raw_median": 1628,
+            "raw_range": [
+              1605,
+              1634
+            ],
+            "raw_samples": [
+              1634,
+              1634,
+              1605,
+              1628,
+              1623
+            ]
+          },
+          "sample001": {
+            "raw_median": 1622,
+            "raw_range": [
+              1605,
+              1656
+            ],
+            "raw_samples": [
+              1656,
+              1622,
+              1605,
+              1614,
+              1623
+            ]
+          },
+          "pooled_two_boot_median": 1623.0,
+          "pooled_two_boot_range": [
+            1605,
+            1656
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0
+        },
+        "numerical_only_28": {
+          "sample000": {
+            "raw_median": 1637,
+            "raw_range": [
+              1596,
+              1660
+            ],
+            "raw_samples": [
+              1660,
+              1642,
+              1637,
+              1596,
+              1623
+            ]
+          },
+          "sample001": {
+            "raw_median": 1623,
+            "raw_range": [
+              1587,
+              1676
+            ],
+            "raw_samples": [
+              1676,
+              1622,
+              1623,
+              1626,
+              1587
+            ]
+          },
+          "pooled_two_boot_median": 1624.5,
+          "pooled_two_boot_range": [
+            1587,
+            1676
+          ],
+          "stock_over_role_pooled_median_ratio": 0.9990766389658357
+        },
+        "v2_primary": {
+          "sample000": {
+            "raw_median": 1614,
+            "raw_range": [
+              1578,
+              1671
+            ],
+            "raw_samples": [
+              1671,
+              1614,
+              1605,
+              1578,
+              1623
+            ]
+          },
+          "sample001": {
+            "raw_median": 1632,
+            "raw_range": [
+              1605,
+              1654
+            ],
+            "raw_samples": [
+              1654,
+              1653,
+              1632,
+              1614,
+              1605
+            ]
+          },
+          "pooled_two_boot_median": 1618.5,
+          "pooled_two_boot_range": [
+            1578,
+            1671
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0027803521779426
+        },
+        "comprehensive_structural_v2": {
+          "sample000": {
+            "raw_median": 1580,
+            "raw_range": [
+              1545,
+              1611
+            ],
+            "raw_samples": [
+              1611,
+              1545,
+              1583,
+              1579,
+              1580
+            ]
+          },
+          "sample001": {
+            "raw_median": 1616,
+            "raw_range": [
+              1546,
+              1652
+            ],
+            "raw_samples": [
+              1652,
+              1582,
+              1546,
+              1631,
+              1616
+            ]
+          },
+          "pooled_two_boot_median": 1582.5,
+          "pooled_two_boot_range": [
+            1545,
+            1652
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0255924170616113
+        }
+      },
+      "codegen_hashes": {
+        "stock": "3cbda8511f0f498c6b5a484412baf37160708e2a57ca8b48d9400748c94fc231",
+        "numerical_only_28": "3cbda8511f0f498c6b5a484412baf37160708e2a57ca8b48d9400748c94fc231",
+        "v2_primary": "3cbda8511f0f498c6b5a484412baf37160708e2a57ca8b48d9400748c94fc231",
+        "comprehensive_structural_v2": "3cbda8511f0f498c6b5a484412baf37160708e2a57ca8b48d9400748c94fc231"
+      },
+      "changed_instructions_vs_stock": false,
+      "interpretation": "Unchanged negative control; differences in timings do not correspond to different generated instructions."
+    },
+    "direct_strided_store_176_n24": {
+      "roles": {
+        "stock": {
+          "sample000": {
+            "raw_median": 5168,
+            "raw_range": [
+              4975,
+              5177
+            ],
+            "raw_samples": [
+              5177,
+              4975,
+              5052,
+              5168,
+              5169
+            ]
+          },
+          "sample001": {
+            "raw_median": 5165,
+            "raw_range": [
+              5090,
+              5231
+            ],
+            "raw_samples": [
+              5231,
+              5170,
+              5130,
+              5165,
+              5090
+            ]
+          },
+          "pooled_two_boot_median": 5166.5,
+          "pooled_two_boot_range": [
+            4975,
+            5231
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0
+        },
+        "numerical_only_28": {
+          "sample000": {
+            "raw_median": 5131,
+            "raw_range": [
+              4997,
+              5158
+            ],
+            "raw_samples": [
+              4997,
+              5131,
+              5158,
+              5116,
+              5131
+            ]
+          },
+          "sample001": {
+            "raw_median": 5163,
+            "raw_range": [
+              5123,
+              5214
+            ],
+            "raw_samples": [
+              5214,
+              5166,
+              5163,
+              5149,
+              5123
+            ]
+          },
+          "pooled_two_boot_median": 5140.0,
+          "pooled_two_boot_range": [
+            4997,
+            5214
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0051556420233463
+        },
+        "v2_primary": {
+          "sample000": {
+            "raw_median": 5081,
+            "raw_range": [
+              5054,
+              5143
+            ],
+            "raw_samples": [
+              5054,
+              5081,
+              5143,
+              5069,
+              5105
+            ]
+          },
+          "sample001": {
+            "raw_median": 5032,
+            "raw_range": [
+              4968,
+              5109
+            ],
+            "raw_samples": [
+              4974,
+              4968,
+              5032,
+              5109,
+              5100
+            ]
+          },
+          "pooled_two_boot_median": 5075.0,
+          "pooled_two_boot_range": [
+            4968,
+            5143
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0180295566502464
+        },
+        "comprehensive_structural_v2": {
+          "sample000": {
+            "raw_median": 5043,
+            "raw_range": [
+              5022,
+              5111
+            ],
+            "raw_samples": [
+              5111,
+              5061,
+              5022,
+              5043,
+              5040
+            ]
+          },
+          "sample001": {
+            "raw_median": 5051,
+            "raw_range": [
+              5039,
+              5110
+            ],
+            "raw_samples": [
+              5110,
+              5041,
+              5039,
+              5082,
+              5051
+            ]
+          },
+          "pooled_two_boot_median": 5047.0,
+          "pooled_two_boot_range": [
+            5022,
+            5111
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0236774321379036
+        }
+      },
+      "codegen_hashes": {
+        "stock": "fda1f2cfa3aa9b43b2648ff9ce5ccf0f47cc18e209b1c9a49d81fd80263c8f5b",
+        "numerical_only_28": "fda1f2cfa3aa9b43b2648ff9ce5ccf0f47cc18e209b1c9a49d81fd80263c8f5b",
+        "v2_primary": "fda1f2cfa3aa9b43b2648ff9ce5ccf0f47cc18e209b1c9a49d81fd80263c8f5b",
+        "comprehensive_structural_v2": "fda1f2cfa3aa9b43b2648ff9ce5ccf0f47cc18e209b1c9a49d81fd80263c8f5b"
+      },
+      "changed_instructions_vs_stock": false,
+      "interpretation": "Unchanged negative control; differences in timings do not correspond to different generated instructions."
+    },
+    "fp32_div_n257": {
+      "roles": {
+        "stock": {
+          "sample000": {
+            "raw_median": 236994,
+            "raw_range": [
+              236972,
+              237008
+            ],
+            "raw_samples": [
+              237007,
+              236994,
+              236972,
+              236977,
+              237008
+            ]
+          },
+          "sample001": {
+            "raw_median": 236990,
+            "raw_range": [
+              236977,
+              245846
+            ],
+            "raw_samples": [
+              237005,
+              236977,
+              236990,
+              236977,
+              245846
+            ]
+          },
+          "pooled_two_boot_median": 236992.0,
+          "pooled_two_boot_range": [
+            236972,
+            245846
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0
+        },
+        "numerical_only_28": {
+          "sample000": {
+            "raw_median": 236994,
+            "raw_range": [
+              236960,
+              237023
+            ],
+            "raw_samples": [
+              237005,
+              236994,
+              237023,
+              236960,
+              236990
+            ]
+          },
+          "sample001": {
+            "raw_median": 236992,
+            "raw_range": [
+              236972,
+              237032
+            ],
+            "raw_samples": [
+              236989,
+              236992,
+              237032,
+              236993,
+              236972
+            ]
+          },
+          "pooled_two_boot_median": 236992.5,
+          "pooled_two_boot_range": [
+            236960,
+            237032
+          ],
+          "stock_over_role_pooled_median_ratio": 0.9999978902285938
+        },
+        "v2_primary": {
+          "sample000": {
+            "raw_median": 236972,
+            "raw_range": [
+              236960,
+              237023
+            ],
+            "raw_samples": [
+              236972,
+              236960,
+              237023,
+              236973,
+              236972
+            ]
+          },
+          "sample001": {
+            "raw_median": 236998,
+            "raw_range": [
+              236970,
+              237029
+            ],
+            "raw_samples": [
+              236998,
+              236987,
+              237029,
+              236970,
+              237000
+            ]
+          },
+          "pooled_two_boot_median": 236980.0,
+          "pooled_two_boot_range": [
+            236960,
+            237029
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0000506371845725
+        },
+        "comprehensive_structural_v2": {
+          "sample000": {
+            "raw_median": 236981,
+            "raw_range": [
+              236965,
+              237013
+            ],
+            "raw_samples": [
+              237013,
+              236981,
+              236979,
+              236965,
+              236982
+            ]
+          },
+          "sample001": {
+            "raw_median": 236995,
+            "raw_range": [
+              236975,
+              247382
+            ],
+            "raw_samples": [
+              236995,
+              247382,
+              236975,
+              236990,
+              237008
+            ]
+          },
+          "pooled_two_boot_median": 236986.0,
+          "pooled_two_boot_range": [
+            236965,
+            247382
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0000253179512715
+        }
+      },
+      "codegen_hashes": {
+        "stock": "ab5330f6b283758ae47078c9ffdf3620eb09faeea05e7c833c3757ac7f480d8c",
+        "numerical_only_28": "ab5330f6b283758ae47078c9ffdf3620eb09faeea05e7c833c3757ac7f480d8c",
+        "v2_primary": "ab5330f6b283758ae47078c9ffdf3620eb09faeea05e7c833c3757ac7f480d8c",
+        "comprehensive_structural_v2": "ab5330f6b283758ae47078c9ffdf3620eb09faeea05e7c833c3757ac7f480d8c"
+      },
+      "changed_instructions_vs_stock": false,
+      "interpretation": "Unchanged negative control; differences in timings do not correspond to different generated instructions."
+    },
+    "fp32_reduction_n64": {
+      "roles": {
+        "stock": {
+          "sample000": {
+            "raw_median": 2872,
+            "raw_range": [
+              2841,
+              2880
+            ],
+            "raw_samples": [
+              2880,
+              2841,
+              2857,
+              2872,
+              2872
+            ]
+          },
+          "sample001": {
+            "raw_median": 2841,
+            "raw_range": [
+              2841,
+              2860
+            ],
+            "raw_samples": [
+              2858,
+              2860,
+              2841,
+              2841,
+              2841
+            ]
+          },
+          "pooled_two_boot_median": 2857.5,
+          "pooled_two_boot_range": [
+            2841,
+            2880
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0
+        },
+        "numerical_only_28": {
+          "sample000": {
+            "raw_median": 2841,
+            "raw_range": [
+              2841,
+              2886
+            ],
+            "raw_samples": [
+              2886,
+              2857,
+              2841,
+              2841,
+              2841
+            ]
+          },
+          "sample001": {
+            "raw_median": 2844,
+            "raw_range": [
+              2841,
+              2925
+            ],
+            "raw_samples": [
+              2925,
+              2868,
+              2841,
+              2844,
+              2844
+            ]
+          },
+          "pooled_two_boot_median": 2844.0,
+          "pooled_two_boot_range": [
+            2841,
+            2925
+          ],
+          "stock_over_role_pooled_median_ratio": 1.004746835443038
+        },
+        "v2_primary": {
+          "sample000": {
+            "raw_median": 2844,
+            "raw_range": [
+              2841,
+              2884
+            ],
+            "raw_samples": [
+              2884,
+              2852,
+              2841,
+              2841,
+              2844
+            ]
+          },
+          "sample001": {
+            "raw_median": 2857,
+            "raw_range": [
+              2841,
+              2870
+            ],
+            "raw_samples": [
+              2870,
+              2857,
+              2844,
+              2857,
+              2841
+            ]
+          },
+          "pooled_two_boot_median": 2848.0,
+          "pooled_two_boot_range": [
+            2841,
+            2884
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0033356741573034
+        },
+        "comprehensive_structural_v2": {
+          "sample000": {
+            "raw_median": 2902,
+            "raw_range": [
+              2895,
+              2961
+            ],
+            "raw_samples": [
+              2961,
+              2902,
+              2916,
+              2902,
+              2895
+            ]
+          },
+          "sample001": {
+            "raw_median": 2920,
+            "raw_range": [
+              2895,
+              2991
+            ],
+            "raw_samples": [
+              2895,
+              2920,
+              2895,
+              2991,
+              2928
+            ]
+          },
+          "pooled_two_boot_median": 2909.0,
+          "pooled_two_boot_range": [
+            2895,
+            2991
+          ],
+          "stock_over_role_pooled_median_ratio": 0.982296321760055
+        }
+      },
+      "codegen_hashes": {
+        "stock": "754feee36b1d9baf0be8f20898ea032a82e8f37133d7fa92f3694fa8d0ec81f6",
+        "numerical_only_28": "754feee36b1d9baf0be8f20898ea032a82e8f37133d7fa92f3694fa8d0ec81f6",
+        "v2_primary": "754feee36b1d9baf0be8f20898ea032a82e8f37133d7fa92f3694fa8d0ec81f6",
+        "comprehensive_structural_v2": "754feee36b1d9baf0be8f20898ea032a82e8f37133d7fa92f3694fa8d0ec81f6"
+      },
+      "changed_instructions_vs_stock": false,
+      "interpretation": "Unchanged negative control; differences in timings do not correspond to different generated instructions."
+    },
+    "indexed_gather_add_n64": {
+      "roles": {
+        "stock": {
+          "sample000": {
+            "raw_median": 20249,
+            "raw_range": [
+              20204,
+              20277
+            ],
+            "raw_samples": [
+              20249,
+              20210,
+              20262,
+              20277,
+              20204
+            ]
+          },
+          "sample001": {
+            "raw_median": 20195,
+            "raw_range": [
+              20192,
+              20262
+            ],
+            "raw_samples": [
+              20252,
+              20192,
+              20262,
+              20195,
+              20192
+            ]
+          },
+          "pooled_two_boot_median": 20229.5,
+          "pooled_two_boot_range": [
+            20192,
+            20277
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0
+        },
+        "numerical_only_28": {
+          "sample000": {
+            "raw_median": 20189,
+            "raw_range": [
+              20181,
+              20230
+            ],
+            "raw_samples": [
+              20181,
+              20230,
+              20189,
+              20189,
+              20192
+            ]
+          },
+          "sample001": {
+            "raw_median": 20189,
+            "raw_range": [
+              20183,
+              20300
+            ],
+            "raw_samples": [
+              20300,
+              20246,
+              20189,
+              20183,
+              20189
+            ]
+          },
+          "pooled_two_boot_median": 20189.0,
+          "pooled_two_boot_range": [
+            20181,
+            20300
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0020060428946456
+        },
+        "v2_primary": {
+          "sample000": {
+            "raw_median": 20192,
+            "raw_range": [
+              20181,
+              20273
+            ],
+            "raw_samples": [
+              20218,
+              20192,
+              20189,
+              20181,
+              20273
+            ]
+          },
+          "sample001": {
+            "raw_median": 20207,
+            "raw_range": [
+              20180,
+              20285
+            ],
+            "raw_samples": [
+              20207,
+              20221,
+              20180,
+              20207,
+              20285
+            ]
+          },
+          "pooled_two_boot_median": 20207.0,
+          "pooled_two_boot_range": [
+            20180,
+            20285
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0011134755282822
+        },
+        "comprehensive_structural_v2": {
+          "sample000": {
+            "raw_median": 20194,
+            "raw_range": [
+              20184,
+              33268
+            ],
+            "raw_samples": [
+              33268,
+              20196,
+              20194,
+              20188,
+              20184
+            ]
+          },
+          "sample001": {
+            "raw_median": 20196,
+            "raw_range": [
+              20183,
+              20321
+            ],
+            "raw_samples": [
+              20183,
+              20196,
+              20195,
+              20321,
+              20233
+            ]
+          },
+          "pooled_two_boot_median": 20195.5,
+          "pooled_two_boot_range": [
+            20183,
+            33268
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0016835433636206
+        }
+      },
+      "codegen_hashes": {
+        "stock": "ba9d6bf45faa72f406fdbc01a66ccf6822ff95e6c1fdc64b1acc3e9a17334f65",
+        "numerical_only_28": "ba9d6bf45faa72f406fdbc01a66ccf6822ff95e6c1fdc64b1acc3e9a17334f65",
+        "v2_primary": "ba9d6bf45faa72f406fdbc01a66ccf6822ff95e6c1fdc64b1acc3e9a17334f65",
+        "comprehensive_structural_v2": "ba9d6bf45faa72f406fdbc01a66ccf6822ff95e6c1fdc64b1acc3e9a17334f65"
+      },
+      "changed_instructions_vs_stock": false,
+      "interpretation": "Unchanged negative control; differences in timings do not correspond to different generated instructions."
+    },
+    "tsvc_original_s112": {
+      "roles": {
+        "stock": {
+          "sample000": {
+            "raw_median": 3994161,
+            "raw_range": [
+              3973737,
+              4002928
+            ],
+            "raw_samples": [
+              3977276,
+              3973737,
+              4002928,
+              3995213,
+              3994161
+            ]
+          },
+          "sample001": {
+            "raw_median": 3973856,
+            "raw_range": [
+              3972816,
+              3977799
+            ],
+            "raw_samples": [
+              3973856,
+              3974082,
+              3972816,
+              3973142,
+              3977799
+            ]
+          },
+          "pooled_two_boot_median": 3975679.0,
+          "pooled_two_boot_range": [
+            3972816,
+            4002928
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0
+        },
+        "numerical_only_28": {
+          "sample000": {
+            "raw_median": 3973048,
+            "raw_range": [
+              3972566,
+              3974046
+            ],
+            "raw_samples": [
+              3974046,
+              3973048,
+              3973292,
+              3972566,
+              3972967
+            ]
+          },
+          "sample001": {
+            "raw_median": 3973677,
+            "raw_range": [
+              3972847,
+              3977344
+            ],
+            "raw_samples": [
+              3977344,
+              3974075,
+              3973083,
+              3973677,
+              3972847
+            ]
+          },
+          "pooled_two_boot_median": 3973187.5,
+          "pooled_two_boot_range": [
+            3972566,
+            3977344
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0006270783847981
+        },
+        "v2_primary": {
+          "sample000": {
+            "raw_median": 3972999,
+            "raw_range": [
+              3972718,
+              3976205
+            ],
+            "raw_samples": [
+              3976205,
+              3972959,
+              3973286,
+              3972718,
+              3972999
+            ]
+          },
+          "sample001": {
+            "raw_median": 3974043,
+            "raw_range": [
+              3973693,
+              3977510
+            ],
+            "raw_samples": [
+              3977510,
+              3974705,
+              3974043,
+              3973929,
+              3973693
+            ]
+          },
+          "pooled_two_boot_median": 3973811.0,
+          "pooled_two_boot_range": [
+            3972718,
+            3977510
+          ],
+          "stock_over_role_pooled_median_ratio": 1.0004700777163282
+        },
+        "comprehensive_structural_v2": {
+          "sample000": {
+            "raw_median": 3973144,
+            "raw_range": [
+              3972607,
+              3977784
+            ],
+            "raw_samples": [
+              3975199,
+              3972992,
+              3973144,
+              3972607,
+              3977784
+            ]
+          },
+          "sample001": {
+            "raw_median": 3986499,
+            "raw_range": [
+              3973498,
+              4078985
+            ],
+            "raw_samples": [
+              3976931,
+              3973498,
+              4078985,
+              3995447,
+              3986499
+            ]
+          },
+          "pooled_two_boot_median": 3976065.0,
+          "pooled_two_boot_range": [
+            3972607,
+            4078985
+          ],
+          "stock_over_role_pooled_median_ratio": 0.9999029190921175
+        }
+      },
+      "codegen_hashes": {
+        "stock": "ac237d42eb4767c28b0067b08c8a46091563a8cc69fee90f2b94f8864dea363d",
+        "numerical_only_28": "603e428ab93147611cf296708e7c6dc3c38c8a0544aedd5cbcd7d22e03fa20fe",
+        "v2_primary": "603e428ab93147611cf296708e7c6dc3c38c8a0544aedd5cbcd7d22e03fa20fe",
+        "comprehensive_structural_v2": "603e428ab93147611cf296708e7c6dc3c38c8a0544aedd5cbcd7d22e03fa20fe"
+      },
+      "changed_instructions_vs_stock": true,
+      "interpretation": "Two order-balanced boots: pooled raw medians do not show a material or reproducible advantage for numerical-only or integrated structural models over stock; ranges overlap, and the integrated role has a high sample001 trial outlier."
+    }
+  },
+  "aggregate": {
+    "geomean_speedup_reported": false,
+    "reason": "Only s112 has changed code; other kernels are negative controls with identical instruction streams. The two-boot exploratory s112 effect is near measurement noise and target cycle completion semantics are not certified. A suite aggregate would overstate evidence."
+  },
+  "private_evidence": {
+    "archive_path": "/scratch/trazzaque/Corey/comprehensive-v2-threeway-target-sample001-20261208/manager-evidence-private.tar.gz",
+    "archive_sha256": "1eabe3242bdfc266c219e7f626bfa205cd7804217b4d463143db38bd08c6d711",
+    "cycle_summary_path": "/scratch/trazzaque/Corey/comprehensive-v2-threeway-target-sample001-20261208/cycle-summary.json",
+    "cycle_summary_sha256": "ecf2d187084693c86b756b5166fa83e0dad702ae55ca2fe8240cd98ae373fb0e",
+    "raw_uart_sha256": "6a658f473cdff11edfac37cc2951a58b1b3548002c7cc65aa28244cba99893d0",
+    "execution_validation_sha256": "75b7af13cc54d2628a896ec03e84024b4bcad76c242148df5c4eb3895f62c688"
+  }
+}
