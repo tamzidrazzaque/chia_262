@@ -188,6 +188,29 @@ class GenericCLaneTests(unittest.TestCase):
         syntax = adapter.subprocess.run(["sh", "-n"], input=runner, text=True,
                                         capture_output=True, check=False)
         self.assertEqual(syntax.returncode, 0, syntax.stderr)
+        poster = adapter.fixed_manifest(
+            "integer-divrem-stock-numerical-integrated-v2-n12-poster-v1")
+        self.assertEqual(adapter.validate_manifest(poster), poster)
+        self.assertEqual(set(poster["variants"]),
+                         {"stock", "numerical_only_28", "integrated_v2"})
+        self.assertIn(poster["workload_id"], adapter.DIVREM_SOURCE_BOUND_WORKLOADS)
+        self.assertIn(poster["workload_id"], adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        self.assertEqual(poster["measurement"]["role_order_by_sample"]["1"],
+                         ["stock", "integrated_v2", "numerical_only_28"])
+        poster_runner = adapter._runner({"workload_id": poster["workload_id"],
+                                         "sample": 1, "nonce": "poster-test"})
+        positions = [poster_runner.index(f"SATURN_ROLE_BEGIN|{name}|")
+                     for name in poster["measurement"]["role_order_by_sample"]["1"]]
+        self.assertEqual(positions, sorted(positions))
+        for role in poster["measurement"]["role_order_by_sample"]["1"]:
+            begin = poster_runner.index(f"SATURN_ROLE_BEGIN|{role}|")
+            end = poster_runner.index(f"SATURN_ROLE_END|{role}|", begin)
+            self.assertLess(
+                poster_runner.index(
+                    f"cat /root/saturn-generic-c/result/variants/{role}.stdout", begin), end)
+            self.assertLess(
+                poster_runner.index(
+                    f"cat /root/saturn-generic-c/result/variants/{role}.stderr", begin), end)
         self.assertNotIn("memory-stride176-cycle-v1", adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
 
     def test_shorttrip_request_locked_rootfs_stage_binds_builder_and_base(self):

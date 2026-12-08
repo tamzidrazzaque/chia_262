@@ -1,0 +1,262 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "integer-divrem-stock-numerical-integrated-v2-n12-poster-v1",
+  "target": {
+    "arch": "rv64gcv",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a"
+  },
+  "source": {
+    "kernel_source": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+    "kernel_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+    "timed_harness": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c",
+    "timed_harness_sha256": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a",
+    "provenance_note": "Fixed three-role poster comparison of immutable external stock GCC, recovered numerical-only 28-parameter GCC, and comprehensive Integrated V2. Same N=12 source, input modes, flags, and timing harness; exact ELF/compiler identities are bound below. The runner puts stock and Integrated V2 first, then numerical-only, and mirrors each completed role stdout/stderr to UART. The timed ELFs and measurement boundaries are unchanged."
+  },
+  "compiler": {
+    "revision": "GCC 15.1 base; role-specific compiler identities below",
+    "v2_xgcc_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4",
+    "v2_cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "integrated_v2_profile_sha256": "916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d",
+    "numerical_only_candidate_id": "88a22f77095e368cb4e292665799f621f8023dcbb35d0825e4b79a32a617e2b0",
+    "numerical_only_profile_sha256": "b7074ce545ed9d080715e918e1f1d4156d94ddb99a8563d53dd203baa215fb0a",
+    "numerical_only_patch_sha256": "b67882ed307c2e002ec8c34482fb785070781137ab9cd45bc8b70fb6b5b378d6"
+  },
+  "correctness": {
+    "initial_stdout_by_trip_count": {
+      "12": "integer-divrem-cost: pass N=12 checksum=00000003d8808035"
+    },
+    "mode_checksums_by_trip_count": {
+      "12": {
+        "small": "00000003d8808035",
+        "full-width": "0000000603f01998"
+      }
+    },
+    "same_mode_checksums_across_roles": true,
+    "pre_and_post_oracle_required": true,
+    "exit_status": 0,
+    "scalar_oracle": "The fixed ELF main validates each u32/u64 quotient/remainder result across all N=12 elements, including both small and full-width input modes, before a pass result or timing output.",
+    "scope_note": "All three exact ELFs pass the full-array N=12 oracle under QEMU; QEMU counter scaling fails, so QEMU timing rows are suppressed and are not performance data.",
+    "qemu_roles": {
+      "stock": {
+        "passed": true,
+        "stdout_sha256": "fa15341831eff89983f1a5ea2b41f4848e2be3532e722ad56da1d82bfb57a0a7",
+        "counter_scale": "failed; timing suppressed"
+      },
+      "numerical_only_28": {
+        "passed": true,
+        "stdout_sha256": "1c345f8692445b378a78340182e9e50e8e556e793a7ff99d09a3a8d93daab6cc",
+        "counter_scale": "failed; timing suppressed"
+      },
+      "integrated_v2": {
+        "passed": true,
+        "stdout_sha256": "8c6db615fab6d3a1b9f929c00fe52ab5ca3f99f24dc0c3d8c50266f9c776f93d",
+        "counter_scale": "failed; timing suppressed"
+      }
+    }
+  },
+  "qemu_validation": {
+    "version": "8.2.2",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0,zvbb=true",
+    "all_roles_pass_exact_pre_timing_oracles": true,
+    "counter_scale_fails_and_timing_is_skipped": true,
+    "performance_data": false,
+    "role_stdout_sha256": {
+      "stock": "fa15341831eff89983f1a5ea2b41f4848e2be3532e722ad56da1d82bfb57a0a7",
+      "numerical_only_28": "1c345f8692445b378a78340182e9e50e8e556e793a7ff99d09a3a8d93daab6cc",
+      "integrated_v2": "8c6db615fab6d3a1b9f929c00fe52ab5ca3f99f24dc0c3d8c50266f9c776f93d"
+    }
+  },
+  "measurement": {
+    "protocol": "integer-divrem-stock-numerical-integrated-v2-n12-poster-v1; fixed N=12; three compiler roles; five samples per kernel and input mode; stock then Integrated V2 then numerical-only; completed role stdout mirrored to UART after timing",
+    "counter": "rdcycle",
+    "hardware_cycle_semantics_verified": false,
+    "ordered_boundary": "fence iorw,iorw; rdcycle; fence iorw,iorw",
+    "completion": "fence iorw,iorw; scalar readback from each result stream; volatile sink; ordered stop timestamp",
+    "counter_scale_check": {
+      "iterations": [
+        16384,
+        32768
+      ],
+      "expected_checksums": [
+        "0599ae09c814983f",
+        "af4a122d254e2fc6"
+      ],
+      "accepted_target_cycle_ratio_min": 1.5,
+      "accepted_target_cycle_ratio_max": 2.5,
+      "required_target_status": "pass",
+      "scope": "Checks target counter progression and broad work scaling; does not calibrate cycles per operation."
+    },
+    "modes": [
+      "small",
+      "full-width"
+    ],
+    "kernels": [
+      "u32_div_single",
+      "u32_rem_single",
+      "u64_div_single",
+      "u64_rem_single",
+      "u32_div_pair_independent",
+      "u64_div_pair_independent",
+      "u32_div_chain",
+      "u64_div_chain"
+    ],
+    "trials_per_kernel_per_mode": 5,
+    "calls_per_sample_by_trip_count": {
+      "12": 512
+    },
+    "alternating_control_order": true,
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "csv_columns": [
+      "mode",
+      "kernel",
+      "sample",
+      "order",
+      "iters",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles"
+    ],
+    "role_order_by_sample": {
+      "1": [
+        "stock",
+        "integrated_v2",
+        "numerical_only_28"
+      ]
+    },
+    "target_status": "prepared-not-yet-executed; stock/V2-first UART-capture runner",
+    "role_order_by_worker": {
+      "worker1": "sample 1; stock then Integrated V2, numerical-only third"
+    },
+    "independent_boots_per_role": 1,
+    "status": "target-performance-exploratory-until-rdcycle-semantics-certified",
+    "target_cycle_semantics_verified": false
+  },
+  "runner_contract": {
+    "commands": {},
+    "dispatch_not_in_adapter": true
+  },
+  "variants": {
+    "stock": {
+      "path": "programs/n12-stock",
+      "selector": "stock",
+      "trip_count": 12,
+      "elf_sha256": "6f62358349269612123865777e9a9b34515f97ddb4b5d9eda88043b768d77581",
+      "calls_per_sample": 512,
+      "compiler_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+      "compiler_cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+      "compiler_profile": "external immutable GCC with -mtune=rocket",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=rocket",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=12",
+        "-DTIMING_ITERS=512",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "functional_oracle": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=367716,311016|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing_rows": 0,
+        "stdout_sha256": "fa15341831eff89983f1a5ea2b41f4848e2be3532e722ad56da1d82bfb57a0a7",
+        "full_array_oracle_pass": true,
+        "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+        "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0,zvbb=true"
+      }
+    },
+    "numerical_only_28": {
+      "path": "programs/n12-numerical-only-28",
+      "selector": "numerical_only_28",
+      "trip_count": 12,
+      "elf_sha256": "5b9714e288bda688fd3f9179a67e69df85d1ff2635bcc271f8bf0c6cdecebd68",
+      "calls_per_sample": 512,
+      "compiler_sha256": "f2a0ad93872f29db08bf17472f2d9009880641fea9f5d4195ddb917679267537",
+      "compiler_cc1_sha256": "0aff84990be8813141510d2a9f842c22ccdd8242e90973aa48a5f3b7e1d56987",
+      "compiler_profile": "historical numerical-only 28-parameter candidate 88a22f77095e368cb4e292665799f621f8023dcbb35d0825e4b79a32a617e2b0; scalar_to_vec=4, scalar_store=4",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=12",
+        "-DTIMING_ITERS=512",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "functional_oracle": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=418379,309777|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing_rows": 0,
+        "stdout_sha256": "1c345f8692445b378a78340182e9e50e8e556e793a7ff99d09a3a8d93daab6cc",
+        "full_array_oracle_pass": true,
+        "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+        "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0,zvbb=true"
+      },
+      "parameter_profile_sha256": "b7074ce545ed9d080715e918e1f1d4156d94ddb99a8563d53dd203baa215fb0a",
+      "parameter_patch_sha256": "b67882ed307c2e002ec8c34482fb785070781137ab9cd45bc8b70fb6b5b378d6"
+    },
+    "integrated_v2": {
+      "path": "programs/n12-integrated-v2",
+      "selector": "integrated_v2",
+      "trip_count": 12,
+      "elf_sha256": "9a1746d8e13b763e17d9fe99b6b511627a701d11fc0cc4e192d3ea3fda960062",
+      "calls_per_sample": 512,
+      "compiler_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4",
+      "compiler_cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+      "compiler_profile": "comprehensive V2 experimental profile, SHA-256 916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d",
+      "compile_flags": [
+        "-O3",
+        "-static",
+        "-fno-lto",
+        "-march=rv64gcv",
+        "-mtune=saturn-refv256d128",
+        "-mabi=lp64d",
+        "-mrvv-vector-bits=scalable",
+        "-DN=12",
+        "-DTIMING_ITERS=512",
+        "-DTIMING_REPEATS=5",
+        "-DCOUNTER_WORK_ITERS=16384",
+        "--param=riscv-saturn-int-div-issue-cost=1",
+        "--param=riscv-saturn-int-div-element-cost=4",
+        "--param=riscv-saturn-direct-strided-entry-cost=8"
+      ],
+      "qemu_validation": {
+        "exit_status": 0,
+        "functional_oracle": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
+        "counter_scale_observation": "COUNTER_SCALE|iterations=16384,32768|cycles=298752,275304|checksum=0599ae09c814983f,af4a122d254e2fc6|fail",
+        "timing_rows": 0,
+        "stdout_sha256": "8c6db615fab6d3a1b9f929c00fe52ab5ca3f99f24dc0c3d8c50266f9c776f93d",
+        "full_array_oracle_pass": true,
+        "qemu_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+        "cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0,zvbb=true"
+      },
+      "parameter_profile_sha256": "916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d"
+    }
+  },
+  "code_generation_screen": {
+    "source": "/scratch/trazzaque/Corey/comprehensive-v2-divrem-final-screen-20261207",
+    "source_artifacts_private": true,
+    "stock_vs_numerical_only_timed_kernel_instruction_streams": "identical across all eight DIV/REM kernels; ELF differs in non-timed code/layout",
+    "integrated_v2_decision": "scalarizes the eight DIV/REM kernels; stock and numerical-only vectorize them",
+    "qemu_full_array_correctness": "all four exact ELFs pass; QEMU counter-scale gate fails and suppresses timing rows",
+    "performance_claim": false,
+    "evidence_path": "examples/rocket_cost_model/hardware_review/characterization/integrated-v2-n12-four-way-local-screen-20261208.json",
+    "evidence_sha256": "152b44aa5058dd069d1e35553f81723ddcd6565af8ed47575544b3237a7513bc"
+  }
+}

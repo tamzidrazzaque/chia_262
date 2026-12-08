@@ -63,6 +63,7 @@ MANIFEST_PATHS = {
     "integer-divrem-stock-integrated-n12-v1": HERE / "integer-divrem-stock-integrated-n12-v1.json",
     "integer-divrem-stock-numerical-integrated-v2-n12-v1": HERE / "integer-divrem-stock-numerical-integrated-v2-n12-v1.json",
     "integer-divrem-stock-numerical-integrated-v2-n12-capture-v1": HERE / "integer-divrem-stock-numerical-integrated-v2-n12-capture-v1.json",
+    "integer-divrem-stock-numerical-integrated-v2-n12-poster-v1": HERE / "integer-divrem-stock-numerical-integrated-v2-n12-poster-v1.json",
     "tracerv-transport-smoke-v1": HERE / "tracerv-transport-smoke-v1.json",
     "tsvc-original-s000-v1": HERE / "tsvc-original-s000-v1.json",
     "tsvc-original-s111-v1": HERE / "tsvc-original-s111-v1.json",
@@ -129,6 +130,9 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     # Same exact four-way comparison with role stdout mirrored to the UART so
     # target rows survive a guest filesystem/result-transfer failure.
     "integer-divrem-stock-numerical-integrated-v2-n12-capture-v1",
+    # Poster-priority three-way comparison. Stock and Integrated V2 run first
+    # so a later guest panic cannot prevent the primary comparison from ending.
+    "integer-divrem-stock-numerical-integrated-v2-n12-poster-v1",
 })
 WORKLOAD_ROOT = "/root/saturn-generic-c"
 RUNNER_PATH = WORKLOAD_ROOT + "/run.sh"
@@ -154,6 +158,7 @@ DIVREM_N12_WORKLOADS = {
     "integer-divrem-stock-integrated-n12-v1"}
 DIVREM_N12_WORKLOADS.add("integer-divrem-stock-numerical-integrated-v2-n12-v1")
 DIVREM_N12_WORKLOADS.add("integer-divrem-stock-numerical-integrated-v2-n12-capture-v1")
+DIVREM_N12_WORKLOADS.add("integer-divrem-stock-numerical-integrated-v2-n12-poster-v1")
 DIVREM_V2_WORKLOADS = {
     "integer-divrem-cost-sensitivity-v2", "integer-divrem-cost-sensitivity-n64-v1"}
 DIVREM_BALANCED_ROLE_WORKLOADS = {
@@ -2238,7 +2243,9 @@ def _runner(identity: dict) -> str:
             f"printf '%s\\n' \"$status\" > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.status')}",
             f"sha256sum {shlex.quote(work + '/program')} > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.elf.sha256')}",
         ]
-        if manifest["workload_id"] == "integer-divrem-stock-numerical-integrated-v2-n12-capture-v1":
+        if manifest["workload_id"] in {
+                "integer-divrem-stock-numerical-integrated-v2-n12-capture-v1",
+                "integer-divrem-stock-numerical-integrated-v2-n12-poster-v1"}:
             # Preserve the exact fixed ELF stdout in UART before FireMarshal's
             # result transfer and the runner's final sync. This is post-run
             # output only; it does not change the timed executable or its
