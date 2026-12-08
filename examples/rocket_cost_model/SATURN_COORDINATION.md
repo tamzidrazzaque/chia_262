@@ -1,3 +1,37 @@
+# Execution checkpoint: first four-role comprehensive V2 target batch (2026-12-08)
+
+- The fixed `comprehensive-structural-v2-threeway-cycle-v1` bundle completed one
+  Worker 1 FireSim boot. Stock, numerical-only-28, V2 primary, and comprehensive
+  structural V2 all passed the target full-array oracle, each emitted 30 timing
+  rows over six kernels, each passed its 1x/2x/4x counter gate, and the guest
+  powered down cleanly. The exact run was `sample=0`, workload descriptor
+  `saturn-generic-c-ff3dd26be9ad8fff6844b64a`, image
+  `ff3dd26be9ad8fff6844b64a6d443acfbcdb77e1d29ebe6f0ae3a8ccd72de8d7`.
+- ELF identities are bound in the report. Normalized kernel instruction hashes
+  show the only stock-vs-model change in this batch is `kernel_tsvc_s112`;
+  comprehensive V2 and V2 primary are identical across all six timed bodies.
+  Five of six kernels are therefore negative controls for model attribution.
+  The s112 median raw cycles were 3,994,161 for stock and 3,973,144 for the
+  comprehensive model (about 0.53% lower in this one boot). This is exploratory
+  only; target `rdcycle` completion semantics remain uncertified. Do not report
+  the six-kernel aggregate as a model speedup because it mixes five unchanged
+  code paths and a one-boot sample. The V2 primary comparison is a no-incremental
+  codegen control for this workload.
+- Per-role timing/scaling/correctness and all raw rows are in
+  [`comprehensive-structural-v2-threeway-target-sample000-20261208.json`](hardware_review/characterization/comprehensive-structural-v2-threeway-target-sample000-20261208.json),
+  SHA-256 `ae55dd6caa674a2e105fcf6cdbf22e61ef6404f5b9b7877a69eceb86d2bec902`.
+  The verified private manager archive is under
+  `/scratch/trazzaque/Corey/comprehensive-v2-threeway-target-sample000-20261208/`
+  with SHA-256 `30c5a5d15a39774d1dff3e3050320b92d0f7dbd0390ba2200bc97bc282673caa`;
+  UART SHA-256 is `a3e693d6a94ce2d01863cf085e34e8f37c771ad6178a8b422e13157512407e0c`.
+- Fresh read-only postflight passed Worker 1 idle (15.63 GB free) and Worker 2
+  idle (4.00 GB free). Worker 2 was not dispatched because the expected
+  infrasetup copy would leave too little storage headroom. No other task is
+  active. Next: retain this as one correctness-checked exploratory sample,
+  reconcile stock/numerical/integrated changed-code cases into the fixed suite,
+  and obtain a reversed-order independent boot on a worker with safe capacity
+  before treating any cycle contrast as evidence of an improvement.
+
 # Execution checkpoint: complete two-boot N12 stock/numerical/integrated comparison (2026-12-08)
 
 - Completed sample002 on worker1 as a separate FireSim boot with the fixed three-role bundle and reversed outer role order (numerical-only 28 → Integrated V2 → stock). The exact stock/numerical/integrated ELF hashes matched sample001. All roles produced 80 rows, passed their per-role counter-scale checks and full-array post-oracles, and shut down cleanly. Fresh idle postflight passed (worker1 free 17.8 GB); worker2 was not used.
