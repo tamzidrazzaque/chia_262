@@ -13,6 +13,8 @@ PARAMS = {
     "contiguous_beat_bits": "riscv-saturn-contiguous-beat-bits",
     "contiguous_load_extra_beat": "riscv-saturn-contiguous-load-extra-beat-cost",
     "contiguous_store_extra_beat": "riscv-saturn-contiguous-store-extra-beat-cost",
+    "contiguous_load_beat_service": "riscv-saturn-contiguous-load-beat-service-cost",
+    "contiguous_store_beat_service": "riscv-saturn-contiguous-store-beat-service-cost",
     "segmented_load_residual_service": "riscv-saturn-segmented-load-residual-service-cost",
     "indexed_setup_per_vector_op": "riscv-saturn-indexed-setup-per-vector-op-cost",
     "direct_strided_issue": "riscv-saturn-direct-strided-issue-cost",
@@ -36,6 +38,9 @@ for name, unit in (("add", "group"), ("mul", "group"), ("fma", "group"),
                     ("compare", "group"), ("convert", "group")):
     PARAMS[f"fp_{name}_issue"] = f"riscv-saturn-fp-{name}-issue-cost"
     PARAMS[f"fp_{name}_{unit}"] = f"riscv-saturn-fp-{name}-{unit}-cost"
+LEGACY_PARAMS = set(PARAMS) - {
+    "contiguous_load_beat_service", "contiguous_store_beat_service"
+}
 
 
 def validate(value: object) -> dict:
@@ -47,8 +52,18 @@ def validate(value: object) -> dict:
     if not isinstance(value["profile_id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", value["profile_id"]):
         raise ValueError("profile_id must be a lowercase slug")
     coefficients = value["coefficients"]
-    if not isinstance(coefficients, dict) or set(coefficients) != set(PARAMS):
-        raise ValueError("coefficients must include every independently configurable V2 parameter")
+    if not isinstance(coefficients, dict):
+        raise ValueError("coefficients must be an object")
+    if set(coefficients) == LEGACY_PARAMS:
+        # Preserve immutable historical V2 profile files. New controls are
+        # absent from those files and receive their documented neutral default.
+        coefficients = dict(coefficients)
+        coefficients["contiguous_load_beat_service"] = 0
+        coefficients["contiguous_store_beat_service"] = 0
+        value = copy.deepcopy(value)
+        value["coefficients"] = coefficients
+    elif set(coefficients) != set(PARAMS):
+        raise ValueError("coefficients must use either the frozen 34-control V2 set or the complete 36-control candidate set")
     for name, coefficient in coefficients.items():
         if type(coefficient) is not int:
             raise ValueError(f"{name} must be an integer")
@@ -60,6 +75,12 @@ def validate(value: object) -> dict:
                 raise ValueError(f"{name} must be 64..1024")
         elif not 0 <= coefficient <= 64:
             raise ValueError(f"{name} must be 0..64 GCC cost units")
+    for direction in ("load", "store"):
+        if (coefficients[f"contiguous_{direction}_extra_beat"]
+                and coefficients[f"contiguous_{direction}_beat_service"]):
+            raise ValueError(
+                f"contiguous {direction} legacy extra-beat and full-beat service "
+                "terms are mutually exclusive")
     return copy.deepcopy(value)
 
 
@@ -70,7 +91,9 @@ def load(path: str | Path) -> dict:
 def apply_ablation(profile: dict, ablations_path: str | Path, name: str) -> dict:
     result = validate(profile)
     ablations = json.loads(Path(ablations_path).read_text())
-    if ablations.get("schema") != "saturn-gcc-comprehensive-ablation-set-v1":
+    if ablations.get("schema") not in (
+            "saturn-gcc-comprehensive-ablation-set-v1",
+            "saturn-gcc-comprehensive-ablation-set-v2"):
         raise ValueError("unsupported ablation schema")
     changes = ablations.get("ablations", {}).get(name)
     if not isinstance(changes, dict):

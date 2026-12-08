@@ -1,0 +1,5176 @@
+{
+  "analysis": {
+    "aggregation": "Per-kernel, per-role samples are retained. No final geomean or promotion claim: only two exploratory boot samples, target rdcycle semantics not independently certified, and V2 primary has no codegen difference in the selected functions.",
+    "fpdiv8": "FP32 division N257 scalarizes from vector vfdiv.vv to scalar fdiv.s and is ~1.27x slower than stock on both boots. This refutes a scalarization-is-profitable prediction for this probe; do not promote coefficient 8.",
+    "other_kernels": "No large treatment effect was observed on stride176, indexed gather, reduction, or s112. These are negative/neutral controls for these profiles, not certification of their cost formulas.",
+    "primary_vs_stock": "All six selected kernel-body normalized instruction streams matched. Small observed cycle differences are not evidence of a V2 gain; the roles are not distinct on these paths.",
+    "store4": "The contiguous add/store N32 role is ~2.1x slower than stock on both independent boots. Assembly uses e32,mf2 and doubles its vector load/add/store instruction count. Do not enable this coefficient in the primary profile."
+  },
+  "experiment_id": "comprehensive-v2-mixed-cycle-v1",
+  "provenance": {
+    "accepted_agfi": "agfi-012e92467d7d2149a",
+    "canonical_commit": "b9d16d4a0e24567ab2b984117e7051fd7dcd3cf6",
+    "configuration": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "external_stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "firemarshal_revision": "21119e5ce922ff9302f0bc9d2d7349c77f7ac064",
+    "manifest_path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/comprehensive-v2-mixed-cycle-v1.json",
+    "manifest_sha256": "7dd2786e5b873db037cb2e92a250130896529ad49e2e8e8a1cdfb522f82d4cef",
+    "measurement_protocol": "comprehensive-v2-mixed-cycle-v1",
+    "private_raw_archive": "/scratch/trazzaque/Corey/comprehensive-v2-mixed-evidence-r1-20261207/",
+    "role_semantics": {
+      "integrated_v1_on_v2": "Integrated V1 settings replayed on the V2 compiler, not historical V1 compiler",
+      "stock": "external unmodified GCC with Rocket tuning",
+      "v2_diagnostic": "all implemented mechanisms diagnostic profile",
+      "v2_fpdiv8": "V2 with fp_div_element=8",
+      "v2_parent": "Saturn-parent settings replayed on the V2 compiler, not historical parent compiler",
+      "v2_primary": "selected comprehensive V2 experimental profile",
+      "v2_store4": "V2 with contiguous_store_extra_beat=4"
+    },
+    "roles": [
+      "stock",
+      "v2_parent",
+      "integrated_v1_on_v2",
+      "v2_primary",
+      "v2_diagnostic",
+      "v2_store4",
+      "v2_fpdiv8"
+    ],
+    "scaling_gate": {
+      "expected_checksums": [
+        "c83e83457bbb8d3d",
+        "f42ac9560e99a0ae",
+        "d5ba667db978d09c"
+      ],
+      "iterations": [
+        8192,
+        16384,
+        32768
+      ],
+      "ratio2_max": 2.5,
+      "ratio2_min": 1.5,
+      "ratio4_max": 5.0,
+      "ratio4_min": 3.0
+    },
+    "target_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "v2_cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "v2_xgcc_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4",
+    "vlen_bits": 256
+  },
+  "samples": [
+    {
+      "firemarshal_pass": true,
+      "image_id": "63871856bd6125d89a48c17f88cc748b81dbbb33c74dbfdd1642f45f46e4b14a",
+      "role_order": [
+        "stock",
+        "v2_parent",
+        "integrated_v1_on_v2",
+        "v2_primary",
+        "v2_diagnostic",
+        "v2_store4",
+        "v2_fpdiv8"
+      ],
+      "roles": {
+        "integrated_v1_on_v2": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57457,
+              114725,
+              229413
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9967105835668413,
+            "ratio4": 3.9927772073028525,
+            "status": "pass"
+          },
+          "elf_sha256": "9e8ff7bb5ca33d4582cb1f7bd2d1d0b172222b1fe142194980bc1a248916ae56",
+          "rows": [
+            {
+              "adjusted_cycles": 236844,
+              "control_cycles": 213,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237057,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1432,
+              "control_cycles": 205,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1637,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 4878,
+              "control_cycles": 212,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5090,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 20051,
+              "control_cycles": 202,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20253,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2643,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2850,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3974437,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3974510,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236755,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236978,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1404,
+              "control_cycles": 213,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1617,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4916,
+              "control_cycles": 227,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5143,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 20018,
+              "control_cycles": 214,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20232,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2672,
+              "control_cycles": 217,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2889,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3973957,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3974033,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236794,
+              "control_cycles": 216,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237010,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1430,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1632,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 5000,
+              "control_cycles": 196,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5196,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 19981,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20189,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2634,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3972607,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3972680,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236750,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236973,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1386,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1596,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4848,
+              "control_cycles": 240,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5088,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19978,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20189,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2624,
+              "control_cycles": 220,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2844,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3973019,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973095,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 245797,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 246020,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1406,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1608,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4906,
+              "control_cycles": 199,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5105,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 19981,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20189,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2634,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3977684,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3977757,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "stock": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57474,
+              114725,
+              229413
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9961199846887288,
+            "ratio4": 3.991596200020879,
+            "status": "pass"
+          },
+          "elf_sha256": "fb855eb558ab915404e8b6fc8bfa1a2e59d7463fdcff313ad4af36dd2a4bf738",
+          "rows": [
+            {
+              "adjusted_cycles": 236810,
+              "control_cycles": 213,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237023,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1465,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1667,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 4916,
+              "control_cycles": 205,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5121,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 20004,
+              "control_cycles": 202,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20206,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2677,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2884,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3976212,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3976285,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236754,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236977,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1403,
+              "control_cycles": 211,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1614,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4719,
+              "control_cycles": 241,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 4960,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19971,
+              "control_cycles": 215,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20186,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2635,
+              "control_cycles": 220,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2855,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4075859,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 4075935,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236826,
+              "control_cycles": 213,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237039,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1518,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1720,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4973,
+              "control_cycles": 199,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5172,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 20073,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20284,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2727,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2934,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4002570,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 4002643,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236757,
+              "control_cycles": 233,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236990,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1367,
+              "control_cycles": 229,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1596,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4901,
+              "control_cycles": 238,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5139,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 20079,
+              "control_cycles": 215,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20294,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2654,
+              "control_cycles": 218,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2872,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3986016,
+              "control_cycles": 98,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3986114,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 236788,
+              "control_cycles": 219,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237007,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1451,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1653,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4994,
+              "control_cycles": 199,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5193,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 20026,
+              "control_cycles": 205,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20231,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2668,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2872,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3994633,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3994706,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "v2_diagnostic": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57545,
+              114750,
+              229413
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9940915805022157,
+            "ratio4": 3.986671300721175,
+            "status": "pass"
+          },
+          "elf_sha256": "dbe2e779ef15eb837ad268a10ba16c36742f74c2cc943bdbb2243dfef7804345",
+          "rows": [
+            {
+              "adjusted_cycles": 236807,
+              "control_cycles": 219,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237026,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1427,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1629,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 4788,
+              "control_cycles": 212,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5000,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 20083,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20294,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2665,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2872,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3976969,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3977042,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236750,
+              "control_cycles": 220,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236970,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1416,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1626,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4876,
+              "control_cycles": 240,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5116,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19976,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20187,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2640,
+              "control_cycles": 220,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2860,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3972982,
+              "control_cycles": 85,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973067,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236770,
+              "control_cycles": 219,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236989,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1421,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1623,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4925,
+              "control_cycles": 202,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5127,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 19962,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20173,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2643,
+              "control_cycles": 210,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2853,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3973337,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3973410,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236727,
+              "control_cycles": 233,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236960,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 16060,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 16270,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4846,
+              "control_cycles": 246,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5092,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19978,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20189,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2640,
+              "control_cycles": 217,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2857,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4001276,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 4001352,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 236818,
+              "control_cycles": 219,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237037,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1418,
+              "control_cycles": 205,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1623,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4971,
+              "control_cycles": 208,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5179,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 20001,
+              "control_cycles": 205,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20206,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2697,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2901,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3976764,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3976840,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "v2_fpdiv8": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57492,
+              114725,
+              229413
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9954950253948376,
+            "ratio4": 3.9903464829889375,
+            "status": "pass"
+          },
+          "elf_sha256": "f86651c9d9cfcf483c230c3de55624b4bdf0d4e1faa971faf6fd5b40a8da8fa6",
+          "rows": [
+            {
+              "adjusted_cycles": 300915,
+              "control_cycles": 210,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 301125,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1407,
+              "control_cycles": 205,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1612,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 5073,
+              "control_cycles": 204,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5277,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 19984,
+              "control_cycles": 202,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20186,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2641,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2848,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3976985,
+              "control_cycles": 131,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3977116,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 301296,
+              "control_cycles": 252,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 301548,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1382,
+              "control_cycles": 226,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1608,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4879,
+              "control_cycles": 245,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5124,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19969,
+              "control_cycles": 229,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20198,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2640,
+              "control_cycles": 211,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2851,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3976648,
+              "control_cycles": 168,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3976816,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 300887,
+              "control_cycles": 210,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 301097,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1415,
+              "control_cycles": 199,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1614,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4870,
+              "control_cycles": 201,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5071,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 19990,
+              "control_cycles": 199,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20189,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2650,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2854,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3976237,
+              "control_cycles": 134,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3976371,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 301216,
+              "control_cycles": 298,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 301514,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1376,
+              "control_cycles": 229,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1605,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4894,
+              "control_cycles": 248,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5142,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19976,
+              "control_cycles": 233,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20209,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2627,
+              "control_cycles": 214,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3974458,
+              "control_cycles": 134,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3974592,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 300850,
+              "control_cycles": 207,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 301057,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1397,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1599,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4939,
+              "control_cycles": 196,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5135,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 20002,
+              "control_cycles": 205,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20207,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2634,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2838,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3975663,
+              "control_cycles": 131,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3975794,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "v2_parent": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57511,
+              114725,
+              229413
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.994835770548243,
+            "ratio4": 3.98902818591226,
+            "status": "pass"
+          },
+          "elf_sha256": "ca310799798d22aff93158673e69f83e14ca687b9b51cc7af3faca6755a307e7",
+          "rows": [
+            {
+              "adjusted_cycles": 236807,
+              "control_cycles": 210,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237017,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1450,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1652,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 4936,
+              "control_cycles": 199,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5135,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 20011,
+              "control_cycles": 214,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20225,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2662,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2869,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3977279,
+              "control_cycles": 101,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3977380,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236776,
+              "control_cycles": 218,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236994,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1379,
+              "control_cycles": 211,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1590,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4959,
+              "control_cycles": 228,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5187,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19966,
+              "control_cycles": 220,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20186,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2639,
+              "control_cycles": 218,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2857,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3974001,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3974077,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236777,
+              "control_cycles": 216,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236993,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1427,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1629,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 5097,
+              "control_cycles": 208,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5305,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 20001,
+              "control_cycles": 205,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20206,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2637,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3973399,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3973472,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236757,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236980,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1403,
+              "control_cycles": 211,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1614,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4873,
+              "control_cycles": 243,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5116,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19978,
+              "control_cycles": 215,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20193,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2621,
+              "control_cycles": 220,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3973297,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973370,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 236788,
+              "control_cycles": 219,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237007,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1421,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1623,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4938,
+              "control_cycles": 213,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5151,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 20077,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20285,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2640,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2844,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3972493,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3972566,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "v2_primary": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57586,
+              114725,
+              240491
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9922376966623832,
+            "ratio4": 4.1762060222970865,
+            "status": "pass"
+          },
+          "elf_sha256": "57494301603025e6f81c00c93db1ee034ba3c255a99f9e9d380bc21b84e07ac1",
+          "rows": [
+            {
+              "adjusted_cycles": 236768,
+              "control_cycles": 216,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236984,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1445,
+              "control_cycles": 205,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1650,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 5001,
+              "control_cycles": 205,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5206,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 20115,
+              "control_cycles": 202,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20317,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2653,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2860,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3975800,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3975873,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236755,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236978,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1404,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1614,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4891,
+              "control_cycles": 227,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5118,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19972,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20183,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2643,
+              "control_cycles": 217,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2860,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3972924,
+              "control_cycles": 88,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973012,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236753,
+              "control_cycles": 219,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236972,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1403,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1605,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 5024,
+              "control_cycles": 208,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5232,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 19975,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20183,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2653,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2857,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3973102,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3973175,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236770,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236993,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1404,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1614,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4839,
+              "control_cycles": 230,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5069,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19969,
+              "control_cycles": 214,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20183,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2624,
+              "control_cycles": 220,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2844,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3977334,
+              "control_cycles": 85,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3977419,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 236783,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237006,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1421,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1623,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4904,
+              "control_cycles": 202,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5106,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 20065,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20273,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2671,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2875,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3973876,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3973949,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "v2_store4": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              49316,
+              98345,
+              196649
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9941803877037878,
+            "ratio4": 3.9875294022224024,
+            "status": "pass"
+          },
+          "elf_sha256": "9f8967bd4ac1878befb9cbb9b4069e398c9505f9e9587843878006f2870f27c8",
+          "rows": [
+            {
+              "adjusted_cycles": 236691,
+              "control_cycles": 332,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237023,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3137,
+              "control_cycles": 325,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 3462,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 4830,
+              "control_cycles": 324,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5154,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 19953,
+              "control_cycles": 325,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20278,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2622,
+              "control_cycles": 332,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2954,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3976285,
+              "control_cycles": 84,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3976369,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236618,
+              "control_cycles": 343,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236961,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3063,
+              "control_cycles": 359,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 3422,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4702,
+              "control_cycles": 367,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5069,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19852,
+              "control_cycles": 357,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20209,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2576,
+              "control_cycles": 341,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2917,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3972941,
+              "control_cycles": 80,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973021,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236662,
+              "control_cycles": 332,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236994,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3087,
+              "control_cycles": 328,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 3415,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4719,
+              "control_cycles": 327,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5046,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 19886,
+              "control_cycles": 325,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20211,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2566,
+              "control_cycles": 329,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2895,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3977118,
+              "control_cycles": 80,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3977198,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236615,
+              "control_cycles": 346,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236961,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3062,
+              "control_cycles": 356,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 3418,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4688,
+              "control_cycles": 355,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5043,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19815,
+              "control_cycles": 357,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20172,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2573,
+              "control_cycles": 341,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2914,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3973396,
+              "control_cycles": 81,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973477,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 236657,
+              "control_cycles": 338,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236995,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3097,
+              "control_cycles": 325,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 3422,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4745,
+              "control_cycles": 321,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5066,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 19880,
+              "control_cycles": 322,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20202,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2566,
+              "control_cycles": 329,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2895,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3973034,
+              "control_cycles": 80,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3973114,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        }
+      },
+      "sample": 0,
+      "target_cycle_semantics_verified": false,
+      "uart_bytes": 16121,
+      "uart_sha256": "8947269307b39767974e8c7fd6709d4c3ff0af5667160dafa7ff9dfc21ce74e6",
+      "worker_label": "worker1"
+    },
+    {
+      "firemarshal_pass": true,
+      "image_id": "174c31e0a6e16b201bc0557bd7b18af024edfd65c604bf58a64a1a043196aad0",
+      "role_order": [
+        "v2_fpdiv8",
+        "v2_store4",
+        "v2_diagnostic",
+        "v2_primary",
+        "integrated_v1_on_v2",
+        "v2_parent",
+        "stock"
+      ],
+      "roles": {
+        "integrated_v1_on_v2": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57485,
+              114725,
+              229413
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9957380186135514,
+            "ratio4": 3.990832391058537,
+            "status": "pass"
+          },
+          "elf_sha256": "9e8ff7bb5ca33d4582cb1f7bd2d1d0b172222b1fe142194980bc1a248916ae56",
+          "rows": [
+            {
+              "adjusted_cycles": 236820,
+              "control_cycles": 218,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237038,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1494,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1696,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 5146,
+              "control_cycles": 202,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5348,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 20029,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20240,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2685,
+              "control_cycles": 212,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2897,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3976314,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3976387,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236770,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236993,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1368,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1578,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4983,
+              "control_cycles": 224,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5207,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19963,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20174,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2667,
+              "control_cycles": 217,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2884,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3973260,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973333,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236768,
+              "control_cycles": 222,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236990,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1435,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1637,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4941,
+              "control_cycles": 199,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5140,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 19999,
+              "control_cycles": 202,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20201,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2656,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2860,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3978789,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3978862,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236721,
+              "control_cycles": 239,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236960,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1405,
+              "control_cycles": 229,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1634,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4935,
+              "control_cycles": 228,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5163,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 20012,
+              "control_cycles": 239,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20251,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2655,
+              "control_cycles": 220,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2875,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3976965,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3977038,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 236792,
+              "control_cycles": 219,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237011,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1403,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1605,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4916,
+              "control_cycles": 202,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5118,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 20069,
+              "control_cycles": 205,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20274,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2637,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2844,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3974015,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3974091,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "stock": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57469,
+              114725,
+              229413
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9962936539699665,
+            "ratio4": 3.9919434825732134,
+            "status": "pass"
+          },
+          "elf_sha256": "fb855eb558ab915404e8b6fc8bfa1a2e59d7463fdcff313ad4af36dd2a4bf738",
+          "rows": [
+            {
+              "adjusted_cycles": 236794,
+              "control_cycles": 213,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237007,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1432,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1634,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 5057,
+              "control_cycles": 210,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5267,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 19981,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20189,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2655,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2862,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3978835,
+              "control_cycles": 70,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3978905,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236728,
+              "control_cycles": 235,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236963,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1370,
+              "control_cycles": 245,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1615,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4842,
+              "control_cycles": 228,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5070,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19983,
+              "control_cycles": 215,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20198,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2635,
+              "control_cycles": 220,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2855,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3974687,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3974763,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 246535,
+              "control_cycles": 213,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 246748,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1430,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1632,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4935,
+              "control_cycles": 210,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5145,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 19998,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20206,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2634,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3973514,
+              "control_cycles": 85,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3973599,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236741,
+              "control_cycles": 236,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236977,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1395,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1605,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4914,
+              "control_cycles": 227,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5141,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19978,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20189,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2643,
+              "control_cycles": 217,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2860,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3972667,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3972740,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 236786,
+              "control_cycles": 220,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237006,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1421,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1623,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4891,
+              "control_cycles": 199,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5090,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 19987,
+              "control_cycles": 205,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20192,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2637,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3972896,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3972969,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "v2_diagnostic": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57444,
+              114750,
+              229413
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9975976603300605,
+            "ratio4": 3.9936808021725505,
+            "status": "pass"
+          },
+          "elf_sha256": "dbe2e779ef15eb837ad268a10ba16c36742f74c2cc943bdbb2243dfef7804345",
+          "rows": [
+            {
+              "adjusted_cycles": 236823,
+              "control_cycles": 215,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237038,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1446,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1648,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 5037,
+              "control_cycles": 202,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5239,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 20046,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20254,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2653,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2860,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3973784,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3973857,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236776,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236999,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1404,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1614,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4886,
+              "control_cycles": 237,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5123,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19984,
+              "control_cycles": 214,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20198,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2653,
+              "control_cycles": 220,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2873,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3973296,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973372,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236750,
+              "control_cycles": 222,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236972,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1403,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1605,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4915,
+              "control_cycles": 201,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5116,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 19998,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20206,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2647,
+              "control_cycles": 210,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2857,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3972734,
+              "control_cycles": 85,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3972819,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236740,
+              "control_cycles": 220,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236960,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1388,
+              "control_cycles": 208,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1596,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4882,
+              "control_cycles": 224,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5106,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19964,
+              "control_cycles": 214,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20178,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2624,
+              "control_cycles": 217,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3973024,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973097,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 250133,
+              "control_cycles": 210,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 250343,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1421,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1623,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4944,
+              "control_cycles": 196,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5140,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 19981,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20192,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2650,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2857,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3973585,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3973658,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "v2_fpdiv8": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57508,
+              114725,
+              229413
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9949398344578146,
+            "ratio4": 3.9892362801697154,
+            "status": "pass"
+          },
+          "elf_sha256": "f86651c9d9cfcf483c230c3de55624b4bdf0d4e1faa971faf6fd5b40a8da8fa6",
+          "rows": [
+            {
+              "adjusted_cycles": 301035,
+              "control_cycles": 219,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 301254,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1447,
+              "control_cycles": 199,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1646,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 5045,
+              "control_cycles": 202,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5247,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 19982,
+              "control_cycles": 202,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20184,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2652,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2859,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3977397,
+              "control_cycles": 131,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3977528,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 316236,
+              "control_cycles": 242,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 316478,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1394,
+              "control_cycles": 226,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1620,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4909,
+              "control_cycles": 259,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5168,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19974,
+              "control_cycles": 224,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20198,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2629,
+              "control_cycles": 212,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4078274,
+              "control_cycles": 137,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 4078411,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 301158,
+              "control_cycles": 207,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 301365,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1418,
+              "control_cycles": 199,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1617,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 5032,
+              "control_cycles": 207,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5239,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 20009,
+              "control_cycles": 199,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20208,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2661,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2865,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3997510,
+              "control_cycles": 131,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3997641,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 301299,
+              "control_cycles": 279,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 301578,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1395,
+              "control_cycles": 231,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1626,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4911,
+              "control_cycles": 247,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5158,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 20028,
+              "control_cycles": 229,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20257,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2637,
+              "control_cycles": 214,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2851,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3997325,
+              "control_cycles": 154,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3997479,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 300941,
+              "control_cycles": 217,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 301158,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1422,
+              "control_cycles": 199,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1621,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4922,
+              "control_cycles": 202,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5124,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 20005,
+              "control_cycles": 199,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20204,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2658,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2865,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3996330,
+              "control_cycles": 134,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3996464,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "v2_parent": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57538,
+              114725,
+              229413
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9938996836873024,
+            "ratio4": 3.987156314088081,
+            "status": "pass"
+          },
+          "elf_sha256": "ca310799798d22aff93158673e69f83e14ca687b9b51cc7af3faca6755a307e7",
+          "rows": [
+            {
+              "adjusted_cycles": 236791,
+              "control_cycles": 216,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237007,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1463,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1665,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 5023,
+              "control_cycles": 205,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5228,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 20029,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20237,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2634,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3976836,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3976909,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236725,
+              "control_cycles": 252,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236977,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1404,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1614,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4890,
+              "control_cycles": 227,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5117,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19990,
+              "control_cycles": 214,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20204,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2640,
+              "control_cycles": 217,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2857,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3978188,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3978264,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236767,
+              "control_cycles": 221,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236988,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1430,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1632,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4943,
+              "control_cycles": 199,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5142,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 19999,
+              "control_cycles": 202,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20201,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2653,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2860,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3974361,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3974437,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236728,
+              "control_cycles": 249,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236977,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1386,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1596,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4884,
+              "control_cycles": 250,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5134,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19972,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20183,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2641,
+              "control_cycles": 217,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2858,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3973468,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973544,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 236782,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237005,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1403,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1605,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4985,
+              "control_cycles": 208,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5193,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 19993,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20201,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2637,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3972569,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3972642,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "v2_primary": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              57449,
+              114725,
+              240713
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9969886333965778,
+            "ratio4": 4.1900294173963,
+            "status": "pass"
+          },
+          "elf_sha256": "57494301603025e6f81c00c93db1ee034ba3c255a99f9e9d380bc21b84e07ac1",
+          "rows": [
+            {
+              "adjusted_cycles": 236759,
+              "control_cycles": 213,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236972,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 1442,
+              "control_cycles": 205,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1647,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 4956,
+              "control_cycles": 199,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5155,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 19987,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20198,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2664,
+              "control_cycles": 207,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2871,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3976682,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3976755,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236737,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236960,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 1428,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1638,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4882,
+              "control_cycles": 250,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5132,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19989,
+              "control_cycles": 211,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20200,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2627,
+              "control_cycles": 217,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2844,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3973349,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973425,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236813,
+              "control_cycles": 224,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237037,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 1454,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1656,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4915,
+              "control_cycles": 205,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5120,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 20004,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20212,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2631,
+              "control_cycles": 210,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2841,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3973394,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3973467,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236755,
+              "control_cycles": 223,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236978,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 1421,
+              "control_cycles": 210,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 1631,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4839,
+              "control_cycles": 230,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5069,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19990,
+              "control_cycles": 214,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20204,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2624,
+              "control_cycles": 220,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2844,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3973635,
+              "control_cycles": 76,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3973711,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 236791,
+              "control_cycles": 216,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237007,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 1403,
+              "control_cycles": 202,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 1605,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4929,
+              "control_cycles": 199,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5128,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 20077,
+              "control_cycles": 208,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20285,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2673,
+              "control_cycles": 204,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2877,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3973532,
+              "control_cycles": 73,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3973605,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        },
+        "v2_store4": {
+          "correctness": true,
+          "counter_scale": {
+            "cycles": [
+              49302,
+              98345,
+              196649
+            ],
+            "iterations": [
+              8192,
+              16384,
+              32768
+            ],
+            "ratio2": 1.9947466634213622,
+            "ratio4": 3.98866171757738,
+            "status": "pass"
+          },
+          "elf_sha256": "9f8967bd4ac1878befb9cbb9b4069e398c9505f9e9587843878006f2870f27c8",
+          "rows": [
+            {
+              "adjusted_cycles": 236712,
+              "control_cycles": 335,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 237047,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3146,
+              "control_cycles": 331,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 3477,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 4770,
+              "control_cycles": 327,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5097,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 19935,
+              "control_cycles": 325,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20260,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 2587,
+              "control_cycles": 332,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2919,
+              "repetitions": 32,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 3976761,
+              "control_cycles": 71,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3976832,
+              "repetitions": 1,
+              "trial": 0
+            },
+            {
+              "adjusted_cycles": 236606,
+              "control_cycles": 358,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236964,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3042,
+              "control_cycles": 369,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 3411,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 4689,
+              "control_cycles": 367,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5056,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 19837,
+              "control_cycles": 354,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20191,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 2590,
+              "control_cycles": 344,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2934,
+              "repetitions": 32,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 3976169,
+              "control_cycles": 81,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3976250,
+              "repetitions": 1,
+              "trial": 1
+            },
+            {
+              "adjusted_cycles": 236657,
+              "control_cycles": 338,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236995,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3070,
+              "control_cycles": 328,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 3398,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 4752,
+              "control_cycles": 321,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5073,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 19883,
+              "control_cycles": 322,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 20205,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 2566,
+              "control_cycles": 329,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2895,
+              "repetitions": 32,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 3975265,
+              "control_cycles": 84,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3975349,
+              "repetitions": 1,
+              "trial": 2
+            },
+            {
+              "adjusted_cycles": 236631,
+              "control_cycles": 346,
+              "kernel": "fp32_div_n257",
+              "order": 1,
+              "raw_cycles": 236977,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3042,
+              "control_cycles": 356,
+              "kernel": "contiguous_add_store_n32",
+              "order": 1,
+              "raw_cycles": 3398,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 4698,
+              "control_cycles": 355,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 1,
+              "raw_cycles": 5053,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 19845,
+              "control_cycles": 354,
+              "kernel": "indexed_gather_add_n64",
+              "order": 1,
+              "raw_cycles": 20199,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 2576,
+              "control_cycles": 341,
+              "kernel": "fp32_reduction_n64",
+              "order": 1,
+              "raw_cycles": 2917,
+              "repetitions": 32,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 3975819,
+              "control_cycles": 81,
+              "kernel": "tsvc_original_s112",
+              "order": 1,
+              "raw_cycles": 3975900,
+              "repetitions": 1,
+              "trial": 3
+            },
+            {
+              "adjusted_cycles": 236660,
+              "control_cycles": 335,
+              "kernel": "fp32_div_n257",
+              "order": 0,
+              "raw_cycles": 236995,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3070,
+              "control_cycles": 328,
+              "kernel": "contiguous_add_store_n32",
+              "order": 0,
+              "raw_cycles": 3398,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 4735,
+              "control_cycles": 324,
+              "kernel": "direct_strided_store_176_n24",
+              "order": 0,
+              "raw_cycles": 5059,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 29635,
+              "control_cycles": 331,
+              "kernel": "indexed_gather_add_n64",
+              "order": 0,
+              "raw_cycles": 29966,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 2569,
+              "control_cycles": 329,
+              "kernel": "fp32_reduction_n64",
+              "order": 0,
+              "raw_cycles": 2898,
+              "repetitions": 32,
+              "trial": 4
+            },
+            {
+              "adjusted_cycles": 3979338,
+              "control_cycles": 84,
+              "kernel": "tsvc_original_s112",
+              "order": 0,
+              "raw_cycles": 3979422,
+              "repetitions": 1,
+              "trial": 4
+            }
+          ],
+          "timing_valid_under_scale_gate": true
+        }
+      },
+      "sample": 1,
+      "target_cycle_semantics_verified": false,
+      "uart_bytes": 16121,
+      "uart_sha256": "108ed127a487975e2f370f435a86ec10bcca8ceb1a62cefac01c0a19855039e0",
+      "worker_label": "worker2"
+    }
+  ],
+  "schema": "saturn-comprehensive-v2-mixed-target-results-v1",
+  "status": "completed-correct-exploratory-target-cycles-counter-semantics-uncertified",
+  "summary_medians": [
+    {
+      "kernel_medians": {
+        "integrated_v1_on_v2": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1406,
+            "control_median": 205,
+            "raw_median": 1617,
+            "raw_range": [
+              1596,
+              1637
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4906,
+            "control_median": 212,
+            "raw_median": 5105,
+            "raw_range": [
+              5088,
+              5196
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236794,
+            "control_median": 223,
+            "raw_median": 237010,
+            "raw_range": [
+              236973,
+              246020
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2634,
+            "control_median": 207,
+            "raw_median": 2844,
+            "raw_range": [
+              2841,
+              2889
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 19981,
+            "control_median": 208,
+            "raw_median": 20189,
+            "raw_range": [
+              20189,
+              20253
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3973957,
+            "control_median": 73,
+            "raw_median": 3974033,
+            "raw_range": [
+              3972680,
+              3977757
+            ],
+            "repetitions": 1
+          }
+        },
+        "stock": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1451,
+            "control_median": 202,
+            "raw_median": 1653,
+            "raw_range": [
+              1596,
+              1720
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4916,
+            "control_median": 205,
+            "raw_median": 5139,
+            "raw_range": [
+              4960,
+              5193
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236788,
+            "control_median": 219,
+            "raw_median": 237007,
+            "raw_range": [
+              236977,
+              237039
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2668,
+            "control_median": 207,
+            "raw_median": 2872,
+            "raw_range": [
+              2855,
+              2934
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 20026,
+            "control_median": 211,
+            "raw_median": 20231,
+            "raw_range": [
+              20186,
+              20294
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3994633,
+            "control_median": 73,
+            "raw_median": 3994706,
+            "raw_range": [
+              3976285,
+              4075935
+            ],
+            "repetitions": 1
+          }
+        },
+        "v2_diagnostic": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1421,
+            "control_median": 205,
+            "raw_median": 1626,
+            "raw_range": [
+              1623,
+              16270
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4876,
+            "control_median": 212,
+            "raw_median": 5116,
+            "raw_range": [
+              5000,
+              5179
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236770,
+            "control_median": 219,
+            "raw_median": 236989,
+            "raw_range": [
+              236960,
+              237037
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2643,
+            "control_median": 210,
+            "raw_median": 2860,
+            "raw_range": [
+              2853,
+              2901
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 19978,
+            "control_median": 211,
+            "raw_median": 20189,
+            "raw_range": [
+              20173,
+              20294
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3976764,
+            "control_median": 76,
+            "raw_median": 3976840,
+            "raw_range": [
+              3973067,
+              4001352
+            ],
+            "repetitions": 1
+          }
+        },
+        "v2_fpdiv8": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1397,
+            "control_median": 205,
+            "raw_median": 1608,
+            "raw_range": [
+              1599,
+              1614
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4894,
+            "control_median": 204,
+            "raw_median": 5135,
+            "raw_range": [
+              5071,
+              5277
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 300915,
+            "control_median": 210,
+            "raw_median": 301125,
+            "raw_range": [
+              301057,
+              301548
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2640,
+            "control_median": 207,
+            "raw_median": 2848,
+            "raw_range": [
+              2838,
+              2854
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 19984,
+            "control_median": 205,
+            "raw_median": 20198,
+            "raw_range": [
+              20186,
+              20209
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3976237,
+            "control_median": 134,
+            "raw_median": 3976371,
+            "raw_range": [
+              3974592,
+              3977116
+            ],
+            "repetitions": 1
+          }
+        },
+        "v2_parent": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1421,
+            "control_median": 202,
+            "raw_median": 1623,
+            "raw_range": [
+              1590,
+              1652
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4938,
+            "control_median": 213,
+            "raw_median": 5151,
+            "raw_range": [
+              5116,
+              5305
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236777,
+            "control_median": 218,
+            "raw_median": 236994,
+            "raw_range": [
+              236980,
+              237017
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2639,
+            "control_median": 207,
+            "raw_median": 2844,
+            "raw_range": [
+              2841,
+              2869
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 20001,
+            "control_median": 214,
+            "raw_median": 20206,
+            "raw_range": [
+              20186,
+              20285
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3973399,
+            "control_median": 73,
+            "raw_median": 3973472,
+            "raw_range": [
+              3972566,
+              3977380
+            ],
+            "repetitions": 1
+          }
+        },
+        "v2_primary": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1404,
+            "control_median": 205,
+            "raw_median": 1614,
+            "raw_range": [
+              1605,
+              1650
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4904,
+            "control_median": 208,
+            "raw_median": 5118,
+            "raw_range": [
+              5069,
+              5232
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236768,
+            "control_median": 223,
+            "raw_median": 236984,
+            "raw_range": [
+              236972,
+              237006
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2653,
+            "control_median": 207,
+            "raw_median": 2860,
+            "raw_range": [
+              2844,
+              2875
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 19975,
+            "control_median": 208,
+            "raw_median": 20183,
+            "raw_range": [
+              20183,
+              20317
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3973876,
+            "control_median": 73,
+            "raw_median": 3973949,
+            "raw_range": [
+              3973012,
+              3977419
+            ],
+            "repetitions": 1
+          }
+        },
+        "v2_store4": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 3087,
+            "control_median": 328,
+            "raw_median": 3422,
+            "raw_range": [
+              3415,
+              3462
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4719,
+            "control_median": 327,
+            "raw_median": 5066,
+            "raw_range": [
+              5043,
+              5154
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236657,
+            "control_median": 338,
+            "raw_median": 236994,
+            "raw_range": [
+              236961,
+              237023
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2573,
+            "control_median": 332,
+            "raw_median": 2914,
+            "raw_range": [
+              2895,
+              2954
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 19880,
+            "control_median": 325,
+            "raw_median": 20209,
+            "raw_range": [
+              20172,
+              20278
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3973396,
+            "control_median": 80,
+            "raw_median": 3973477,
+            "raw_range": [
+              3973021,
+              3977198
+            ],
+            "repetitions": 1
+          }
+        }
+      },
+      "raw_speedup_vs_stock": {
+        "integrated_v1_on_v2": {
+          "contiguous_add_store_n32": 1.0222634508348794,
+          "direct_strided_store_176_n24": 1.0066601371204702,
+          "fp32_div_n257": 0.9999873423062318,
+          "fp32_reduction_n64": 1.009845288326301,
+          "indexed_gather_add_n64": 1.0020803407796324,
+          "tsvc_original_s112": 1.005202020214729
+        },
+        "v2_diagnostic": {
+          "contiguous_add_store_n32": 1.0166051660516606,
+          "direct_strided_store_176_n24": 1.0044956997654417,
+          "fp32_div_n257": 1.0000759528923284,
+          "fp32_reduction_n64": 1.0041958041958041,
+          "indexed_gather_add_n64": 1.0020803407796324,
+          "tsvc_original_s112": 1.0044925116424095
+        },
+        "v2_fpdiv8": {
+          "contiguous_add_store_n32": 1.0279850746268657,
+          "direct_strided_store_176_n24": 1.0007789678675754,
+          "fp32_div_n257": 0.7870718140307181,
+          "fp32_reduction_n64": 1.0084269662921348,
+          "indexed_gather_add_n64": 1.0016338251312011,
+          "tsvc_original_s112": 1.0046109882604013
+        },
+        "v2_parent": {
+          "contiguous_add_store_n32": 1.0184842883548983,
+          "direct_strided_store_176_n24": 0.9976703552708212,
+          "fp32_div_n257": 1.0000548537093765,
+          "fp32_reduction_n64": 1.009845288326301,
+          "indexed_gather_add_n64": 1.0012372562605167,
+          "tsvc_original_s112": 1.0053439410168237
+        },
+        "v2_primary": {
+          "contiguous_add_store_n32": 1.0241635687732342,
+          "direct_strided_store_176_n24": 1.004103165298945,
+          "fp32_div_n257": 1.000097052965601,
+          "fp32_reduction_n64": 1.0041958041958041,
+          "indexed_gather_add_n64": 1.002378239112124,
+          "tsvc_original_s112": 1.0052232678376094
+        },
+        "v2_store4": {
+          "contiguous_add_store_n32": 0.4830508474576271,
+          "direct_strided_store_176_n24": 1.0144097907619423,
+          "fp32_div_n257": 1.0000548537093765,
+          "fp32_reduction_n64": 0.9855868222374743,
+          "indexed_gather_add_n64": 1.0010886238804493,
+          "tsvc_original_s112": 1.0053426759485458
+        }
+      },
+      "sample": 0,
+      "worker": "worker1"
+    },
+    {
+      "kernel_medians": {
+        "integrated_v1_on_v2": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1405,
+            "control_median": 202,
+            "raw_median": 1634,
+            "raw_range": [
+              1578,
+              1696
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4941,
+            "control_median": 202,
+            "raw_median": 5163,
+            "raw_range": [
+              5118,
+              5348
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236770,
+            "control_median": 222,
+            "raw_median": 236993,
+            "raw_range": [
+              236960,
+              237038
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2656,
+            "control_median": 212,
+            "raw_median": 2875,
+            "raw_range": [
+              2844,
+              2897
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 20012,
+            "control_median": 211,
+            "raw_median": 20240,
+            "raw_range": [
+              20174,
+              20274
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3976314,
+            "control_median": 73,
+            "raw_median": 3976387,
+            "raw_range": [
+              3973333,
+              3978862
+            ],
+            "repetitions": 1
+          }
+        },
+        "stock": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1421,
+            "control_median": 202,
+            "raw_median": 1623,
+            "raw_range": [
+              1605,
+              1634
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4914,
+            "control_median": 210,
+            "raw_median": 5141,
+            "raw_range": [
+              5070,
+              5267
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236786,
+            "control_median": 220,
+            "raw_median": 237006,
+            "raw_range": [
+              236963,
+              246748
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2637,
+            "control_median": 207,
+            "raw_median": 2855,
+            "raw_range": [
+              2841,
+              2862
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 19983,
+            "control_median": 208,
+            "raw_median": 20192,
+            "raw_range": [
+              20189,
+              20206
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3973514,
+            "control_median": 73,
+            "raw_median": 3973599,
+            "raw_range": [
+              3972740,
+              3978905
+            ],
+            "repetitions": 1
+          }
+        },
+        "v2_diagnostic": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1404,
+            "control_median": 202,
+            "raw_median": 1614,
+            "raw_range": [
+              1596,
+              1648
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4915,
+            "control_median": 202,
+            "raw_median": 5123,
+            "raw_range": [
+              5106,
+              5239
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236776,
+            "control_median": 220,
+            "raw_median": 236999,
+            "raw_range": [
+              236960,
+              250343
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2650,
+            "control_median": 210,
+            "raw_median": 2857,
+            "raw_range": [
+              2841,
+              2873
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 19984,
+            "control_median": 211,
+            "raw_median": 20198,
+            "raw_range": [
+              20178,
+              20254
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3973296,
+            "control_median": 73,
+            "raw_median": 3973372,
+            "raw_range": [
+              3972819,
+              3973857
+            ],
+            "repetitions": 1
+          }
+        },
+        "v2_fpdiv8": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1418,
+            "control_median": 199,
+            "raw_median": 1621,
+            "raw_range": [
+              1617,
+              1646
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4922,
+            "control_median": 207,
+            "raw_median": 5168,
+            "raw_range": [
+              5124,
+              5247
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 301158,
+            "control_median": 219,
+            "raw_median": 301365,
+            "raw_range": [
+              301158,
+              316478
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2652,
+            "control_median": 207,
+            "raw_median": 2859,
+            "raw_range": [
+              2841,
+              2865
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 20005,
+            "control_median": 202,
+            "raw_median": 20204,
+            "raw_range": [
+              20184,
+              20257
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3997325,
+            "control_median": 134,
+            "raw_median": 3997479,
+            "raw_range": [
+              3977528,
+              4078411
+            ],
+            "repetitions": 1
+          }
+        },
+        "v2_parent": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1404,
+            "control_median": 202,
+            "raw_median": 1614,
+            "raw_range": [
+              1596,
+              1665
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4943,
+            "control_median": 208,
+            "raw_median": 5142,
+            "raw_range": [
+              5117,
+              5228
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236767,
+            "control_median": 223,
+            "raw_median": 236988,
+            "raw_range": [
+              236977,
+              237007
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2640,
+            "control_median": 207,
+            "raw_median": 2857,
+            "raw_range": [
+              2841,
+              2860
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 19993,
+            "control_median": 208,
+            "raw_median": 20201,
+            "raw_range": [
+              20183,
+              20237
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3974361,
+            "control_median": 76,
+            "raw_median": 3974437,
+            "raw_range": [
+              3972642,
+              3978264
+            ],
+            "repetitions": 1
+          }
+        },
+        "v2_primary": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 1428,
+            "control_median": 205,
+            "raw_median": 1638,
+            "raw_range": [
+              1605,
+              1656
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4915,
+            "control_median": 205,
+            "raw_median": 5128,
+            "raw_range": [
+              5069,
+              5155
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236759,
+            "control_median": 223,
+            "raw_median": 236978,
+            "raw_range": [
+              236960,
+              237037
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2631,
+            "control_median": 210,
+            "raw_median": 2844,
+            "raw_range": [
+              2841,
+              2877
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 19990,
+            "control_median": 211,
+            "raw_median": 20204,
+            "raw_range": [
+              20198,
+              20285
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3973532,
+            "control_median": 73,
+            "raw_median": 3973605,
+            "raw_range": [
+              3973425,
+              3976755
+            ],
+            "repetitions": 1
+          }
+        },
+        "v2_store4": {
+          "contiguous_add_store_n32": {
+            "adjusted_median": 3070,
+            "control_median": 331,
+            "raw_median": 3398,
+            "raw_range": [
+              3398,
+              3477
+            ],
+            "repetitions": 32
+          },
+          "direct_strided_store_176_n24": {
+            "adjusted_median": 4735,
+            "control_median": 327,
+            "raw_median": 5059,
+            "raw_range": [
+              5053,
+              5097
+            ],
+            "repetitions": 32
+          },
+          "fp32_div_n257": {
+            "adjusted_median": 236657,
+            "control_median": 338,
+            "raw_median": 236995,
+            "raw_range": [
+              236964,
+              237047
+            ],
+            "repetitions": 32
+          },
+          "fp32_reduction_n64": {
+            "adjusted_median": 2576,
+            "control_median": 332,
+            "raw_median": 2917,
+            "raw_range": [
+              2895,
+              2934
+            ],
+            "repetitions": 32
+          },
+          "indexed_gather_add_n64": {
+            "adjusted_median": 19883,
+            "control_median": 331,
+            "raw_median": 20205,
+            "raw_range": [
+              20191,
+              29966
+            ],
+            "repetitions": 32
+          },
+          "tsvc_original_s112": {
+            "adjusted_median": 3976169,
+            "control_median": 81,
+            "raw_median": 3976250,
+            "raw_range": [
+              3975349,
+              3979422
+            ],
+            "repetitions": 1
+          }
+        }
+      },
+      "raw_speedup_vs_stock": {
+        "integrated_v1_on_v2": {
+          "contiguous_add_store_n32": 0.9932680538555692,
+          "direct_strided_store_176_n24": 0.9957389114855704,
+          "fp32_div_n257": 1.0000548539408336,
+          "fp32_reduction_n64": 0.9930434782608696,
+          "indexed_gather_add_n64": 0.9976284584980237,
+          "tsvc_original_s112": 0.9992988610012054
+        },
+        "v2_diagnostic": {
+          "contiguous_add_store_n32": 1.0055762081784387,
+          "direct_strided_store_176_n24": 1.0035135662697638,
+          "fp32_div_n257": 1.0000295359896034,
+          "fp32_reduction_n64": 0.9992999649982499,
+          "indexed_gather_add_n64": 0.9997029408852361,
+          "tsvc_original_s112": 1.000057130316517
+        },
+        "v2_fpdiv8": {
+          "contiguous_add_store_n32": 1.001233806292412,
+          "direct_strided_store_176_n24": 0.9947755417956656,
+          "fp32_div_n257": 0.7864416903090936,
+          "fp32_reduction_n64": 0.9986009094088842,
+          "indexed_gather_add_n64": 0.9994060582062958,
+          "tsvc_original_s112": 0.9940262350346306
+        },
+        "v2_parent": {
+          "contiguous_add_store_n32": 1.0055762081784387,
+          "direct_strided_store_176_n24": 0.9998055231427461,
+          "fp32_div_n257": 1.000075953212821,
+          "fp32_reduction_n64": 0.9992999649982499,
+          "indexed_gather_add_n64": 0.9995544775011138,
+          "tsvc_original_s112": 0.9997891525265088
+        },
+        "v2_primary": {
+          "contiguous_add_store_n32": 0.9908424908424909,
+          "direct_strided_store_176_n24": 1.0025351014040562,
+          "fp32_div_n257": 1.0001181544278372,
+          "fp32_reduction_n64": 1.0038677918424754,
+          "indexed_gather_add_n64": 0.9994060582062958,
+          "tsvc_original_s112": 0.9999984900361258
+        },
+        "v2_store4": {
+          "contiguous_add_store_n32": 0.4776339022954679,
+          "direct_strided_store_176_n24": 1.0162087369045265,
+          "fp32_div_n257": 1.0000464144813181,
+          "fp32_reduction_n64": 0.9787452862529996,
+          "indexed_gather_add_n64": 0.9993565949022519,
+          "tsvc_original_s112": 0.9993332914177931
+        }
+      },
+      "sample": 1,
+      "worker": "worker2"
+    }
+  ]
+}

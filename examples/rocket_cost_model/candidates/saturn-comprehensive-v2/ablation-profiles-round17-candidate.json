@@ -1,0 +1,15 @@
+{
+  "schema": "saturn-gcc-comprehensive-ablation-set-v2",
+  "base_profile": "profile.json",
+  "ablations": {
+    "contiguous-store-beat-service-off": {
+      "contiguous_store_beat_service": 0
+    },
+    "contiguous-load-beat-service-off": {
+      "contiguous_load_beat_service": 0
+    },
+    "contiguous-store-legacy-extra-beat-off": {
+      "contiguous_store_extra_beat": 0
+    }
+  }
+}

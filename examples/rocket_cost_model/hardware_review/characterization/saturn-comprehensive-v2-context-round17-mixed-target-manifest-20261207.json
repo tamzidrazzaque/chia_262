@@ -1,0 +1,40 @@
+{
+  "evidence": [
+    {
+      "kind": "cost-model",
+      "observation": "Complete V2 integrated context and existing proposal history; explicit active profile remains experimental.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+      "sha256": "21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+      "uncertainty": "This immutable snapshot predates the new mixed-batch target evidence, supplied separately."
+    },
+    {
+      "kind": "hardware-result",
+      "observation": "Two independently booted fixed mixed-batch samples pass role correctness and per-role scaling; store4 contiguous-store and FP-div8 scalarization regressions reproduce.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-mixed-target-chia-evidence-20261207.json",
+      "sha256": "e5685e52ee299e7e958771edb47698173c549d7f60a581e8f4d31decab06088b",
+      "uncertainty": "Target rdcycle semantics remain uncertified; two samples do not establish broad generalization."
+    },
+    {
+      "kind": "prior-proposal",
+      "observation": "Round14 explicitly awaited the exact FP32 vector-versus-scalar target comparison; new batch supplies it with stock and mixed controls.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round14-fp-div-measurement-review-20261207.json",
+      "sha256": "1c1d33c14961039ee8254639fde350f66efb5fce6ada5890516e067061122944",
+      "uncertainty": "This evaluates only one FP32 N257 loop and does not certify target cycle semantics."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "Store extra-beat=4 changes multiple TSVC machine-code bodies, but target batch shows severe N32 contiguous-store regression.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json",
+      "sha256": "e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2",
+      "uncertainty": "Full-TU result is compile-local; dynamic coverage differs by kernel."
+    },
+    {
+      "kind": "compiler-dump",
+      "observation": "FP div coefficient 8 reaches GCC profitability and scalarizes the tested FP32 loop.",
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json",
+      "sha256": "4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b",
+      "uncertainty": "One loop/input; target result is exploratory."
+    }
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "saturn-comprehensive-cost-model-evaluation-v2",
+  "evaluation_id": "saturn-poster-stock-numerical-comprehensive-structural-v2",
+  "model_id": "comprehensive-structural-v2-experimental",
+  "status": "fixed-experimental-evaluation-plan",
+  "target": {
+    "platform": "Rocket + Saturn",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb_zvl256b",
+    "abi": "lp64d",
+    "tune": "saturn-refv256d128",
+    "optimization": "-O3 -ffast-math, matching per-workload flags"
+  },
+  "primary_roles": [
+    "stock_gcc_rocket",
+    "numerical_only_28_parameter",
+    "comprehensive_structural_v2"
+  ],
+  "secondary_roles": [
+    "saturn_parent",
+    "integrated_chia_v1",
+    "component_ablations"
+  ],
+  "model_profile": "profiles/comprehensive-structural-v2-experimental.json",
+  "model_profile_sha256": "c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150",
+  "suite_reference": "../saturn-integrated-chia-v1/benchmark-suite-v2.json",
+  "fixed_mechanism_batches": [
+    {
+      "id": "divrem-n12",
+      "status": "completed-two-boots",
+      "record": "hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json",
+      "role_order_reversed": true
+    },
+    {
+      "id": "comprehensive-v2-mixed-cycle-v1",
+      "status": "completed-two-workers-two-boots; baseline model/ablation evidence",
+      "record": "hardware_review/characterization/comprehensive-v2-mixed-target-results-20261207.json",
+      "kernels": [
+        "fp32_div_n257",
+        "contiguous_add_store_n32",
+        "direct_strided_store_176_n24",
+        "indexed_gather_add_n64",
+        "fp32_reduction_n64",
+        "tsvc_original_s112"
+      ]
+    },
+    {
+      "id": "s2102-and-direct-strided-boundaries",
+      "status": "existing mechanism-specific evidence; require direct stock/integrated binary relation before aggregate inclusion",
+      "records": [
+        "hardware_review/characterization/s2102-scale-reverse-sample001-20261205.json",
+        "hardware_review/characterization/direct-strided-generalization-v1-worker2-sample002-20261205.json"
+      ]
+    }
+  ],
+  "evaluation_rules": {
+    "same_source_flags_inputs_iterations_target": true,
+    "compile_all_roles_before_hardware": true,
+    "deduplicate_byte_identical_elfs": true,
+    "require_full_array_oracle_and_per_kernel_counter_scale": true,
+    "target_rdcycle_semantics_certified": false,
+    "all_target_timings_currently_exploratory": true,
+    "report_invalid_runs_and_exclusions": true,
+    "aggregates": "Per category geometric mean over matched correctness-passing valid trials; overall equal-weight geometric mean of category GMs; avoid over-weighting repeated DIV/REM mode/kernel groups."
+  },
+  "promotion_policy": "No promotion from local codegen/QEMU or a single kernel family. Freeze the same integrated profile across the selected suite; compare against stock and numerical-only, preserve known regressions, and use independent boots/order where feasible."
+}

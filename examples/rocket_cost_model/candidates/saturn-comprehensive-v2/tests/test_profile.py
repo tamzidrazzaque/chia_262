@@ -20,6 +20,7 @@ class ComprehensiveProfileTests(unittest.TestCase):
         self.assertIn("--param=riscv-saturn-contiguous-beat-bits=128", args)
         self.assertIn("--param=riscv-saturn-contiguous-load-extra-beat-cost=0", args)
         self.assertIn("--param=riscv-saturn-contiguous-store-extra-beat-cost=0", args)
+        self.assertIn("--param=riscv-saturn-contiguous-store-beat-service-cost=0", args)
         self.assertIn("--param=riscv-saturn-segmented-load-residual-service-cost=0", args)
         self.assertIn("--param=riscv-saturn-fp-add-group-cost=1", args)
         self.assertIn("--param=riscv-saturn-fp-div-element-cost=0", args)
@@ -109,6 +110,27 @@ class ComprehensiveProfileTests(unittest.TestCase):
         self.assertEqual(store_only["coefficients"]["contiguous_load_extra_beat"], 0)
         self.assertEqual(store_only["coefficients"]["contiguous_store_extra_beat"], 1)
 
+    def test_full_beat_service_is_independent_and_legacy_overlap_is_rejected(self):
+        candidate = profile.load(ROOT / "profiles/contiguous-store-beat-service-4.json")
+        self.assertEqual(candidate["coefficients"]["contiguous_store_beat_service"], 4)
+        self.assertEqual(candidate["coefficients"]["contiguous_store_extra_beat"], 0)
+        self.assertEqual(candidate["coefficients"]["contiguous_load_beat_service"], 0)
+        self.assertIn(
+            "--param=riscv-saturn-contiguous-store-beat-service-cost=4",
+            profile.gcc_args(candidate, profile.TUNE),
+        )
+        candidate["coefficients"]["contiguous_store_extra_beat"] = 1
+        with self.assertRaisesRegex(ValueError, "mutually exclusive"):
+            profile.validate(candidate)
+
+    def test_round17_full_beat_service_ablation_is_separate_from_frozen_ablations(self):
+        candidate = profile.load(ROOT / "profiles/contiguous-store-beat-service-4.json")
+        changed = profile.apply_ablation(
+            candidate, ROOT / "ablation-profiles-round17-candidate.json",
+            "contiguous-store-beat-service-off")
+        self.assertEqual(changed["coefficients"]["contiguous_store_beat_service"], 0)
+        self.assertEqual(candidate["coefficients"]["contiguous_store_beat_service"], 4)
+
     def test_segmented_load_residual_is_an_independent_experimental_replacement(self):
         candidate = profile.load(ROOT / "profiles/segmented-nf2-load-residual-1.json")
         self.assertEqual(self.value["coefficients"]["segmented_load_residual_service"], 0)
@@ -146,6 +168,47 @@ class ComprehensiveProfileTests(unittest.TestCase):
             self.assertGreater(coefficients[name], 0, name)
         rendered = profile.gcc_args(diagnostic, profile.TUNE)
         self.assertEqual(len(rendered), len(profile.PARAMS))
+
+    def test_comprehensive_experimental_profile_integrates_active_formulas(self):
+        integrated = profile.load(
+            ROOT / "profiles/comprehensive-structural-v2-experimental.json")
+        coefficients = integrated["coefficients"]
+        self.assertEqual(integrated["status"],
+                         "frozen-experimental-integrated-profile-not-promoted")
+        for name in (
+            "int_div_element", "int_alu_group", "int_mul_group",
+            "fp_add_group", "fp_mul_group", "fp_fma_group",
+            "fp_div_element", "fp_sqrt_element", "fp_compare_group",
+            "fp_convert_group", "contiguous_load_beat_service",
+            "contiguous_store_beat_service", "direct_strided_entry",
+            "direct_strided_load_request", "direct_strided_store_request",
+            "indexed_setup_per_vector_op", "segmented_load_residual_service",
+        ):
+            self.assertGreater(coefficients[name], 0, name)
+        self.assertEqual(coefficients["cost_vlen_bits"], 256)
+        self.assertEqual(coefficients["cost_dlen_bits"], 128)
+        self.assertEqual(coefficients["direct_strided_store_request"], 1)
+        self.assertEqual(coefficients["contiguous_store_extra_beat"], 0)
+        self.assertEqual(coefficients["contiguous_store_beat_service"], 4)
+        # These controls are off because existing N23/N24 evidence is negative,
+        # not because the component is unavailable to profiles or ablations.
+        for name in ("direct_strided_scalar_control",
+                     "direct_strided_scalar_backedge_control",
+                     "direct_strided_vector_control"):
+            self.assertEqual(coefficients[name], 0, name)
+        args = profile.gcc_args(integrated, profile.TUNE)
+        self.assertEqual(len(args), len(profile.PARAMS))
+
+    def test_integrated_evaluation_manifest_binds_single_profile(self):
+        import json
+        manifest = json.loads((ROOT / "evaluation-manifest-integrated-structural-v2.json").read_text())
+        self.assertEqual(manifest["primary_roles"], [
+            "stock_gcc_rocket", "numerical_only_28_parameter",
+            "comprehensive_structural_v2",
+        ])
+        self.assertEqual(manifest["model_profile"],
+                         "profiles/comprehensive-structural-v2-experimental.json")
+        self.assertIn("equal-weight geometric mean", manifest["evaluation_rules"]["aggregates"])
 
     def test_missing_component_is_rejected(self):
         bad = dict(self.value)

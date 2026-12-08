@@ -1,0 +1,49 @@
+--- a/gcc/config/riscv/riscv-vector-costs.cc
++++ b/gcc/config/riscv/riscv-vector-costs.cc
+@@ -1189,9 +1189,28 @@
+         = kind == vector_load
+           ? param_riscv_saturn_contiguous_load_extra_beat_cost
+           : param_riscv_saturn_contiguous_store_extra_beat_cost;
++      unsigned int beat_service_cost
++        = kind == vector_load
++          ? param_riscv_saturn_contiguous_load_beat_service_cost
++          : param_riscv_saturn_contiguous_store_beat_service_cost;
+       unsigned int beat_bits = param_riscv_saturn_contiguous_beat_bits;
+-      if (extra_beat_cost != 0 && !residual_segment_group)
++      gcc_assert (!(extra_beat_cost != 0 && beat_service_cost != 0));
++      if (beat_service_cost != 0 && !residual_segment_group)
+         {
++          /* The generic vector_load/vector_store record remains the issue
++             charge.  This independent service term charges every estimated
++             physical beat, including the first, exactly once.  */
++          HOST_WIDE_INT payload_bits
++            = targetm.vectorize.estimated_poly_value_for_cost
++                (GET_MODE_BITSIZE (TYPE_MODE (vectype)), POLY_VALUE_LIKELY);
++          gcc_assert (beat_bits > 0 && payload_bits > 0);
++          HOST_WIDE_INT transfer_bits = payload_bits + 8 * misalign;
++          HOST_WIDE_INT beats = (transfer_bits + beat_bits - 1) / beat_bits;
++          stmt_cost += beat_service_cost * beats;
++        }
++      else if (extra_beat_cost != 0 && !residual_segment_group)
++        {
++          /* Legacy excess-beat term retained for historical ablations.  */
+           HOST_WIDE_INT payload_bits
+             = targetm.vectorize.estimated_poly_value_for_cost
+                 (GET_MODE_BITSIZE (TYPE_MODE (vectype)), POLY_VALUE_LIKELY);
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1257,6 +1257,14 @@
+ Common Joined UInteger Var(param_riscv_saturn_contiguous_store_extra_beat_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ Additional GCC cost units per physical beat beyond the first for a contiguous vector store.
+
++-param=riscv-saturn-contiguous-load-beat-service-cost=
++Common Joined UInteger Var(param_riscv_saturn_contiguous_load_beat_service_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Additional GCC cost units per estimated physical beat for an ordinary contiguous vector load; mutually exclusive with the legacy extra-beat term.
++
++-param=riscv-saturn-contiguous-store-beat-service-cost=
++Common Joined UInteger Var(param_riscv_saturn_contiguous_store_beat_service_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Additional GCC cost units per estimated physical beat for an ordinary contiguous vector store; mutually exclusive with the legacy extra-beat term.
++
+ -param=riscv-saturn-segmented-load-residual-service-cost=
+ Common Joined UInteger Var(param_riscv_saturn_segmented_load_residual_service_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ Experimental GCC cost units per residual segment-input handshake for aligned NF2 interleave groups; uses pre-lowering DR group identity, is default-off, and is not a cycle conversion.

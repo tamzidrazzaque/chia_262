@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t231210z-2f595189",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T23:12:10.169018Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "contiguous-memory",
+  "hypothesis": {
+    "claim": "The current extra-beat charge can favor narrower vector stores because each additional store gets an uncharged first beat. In the N32 probe, the cost-4 profile selected e32,mf2, doubled vector instruction counts, and showed a repeatable exploratory regression [1].",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+        "revision": "sha256:21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+        "observation": "Complete V2 integrated context and existing proposal history; explicit active profile remains experimental.",
+        "uncertainty": "This immutable snapshot predates the new mixed-batch target evidence, supplied separately."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-mixed-target-chia-evidence-20261207.json",
+        "revision": "sha256:e5685e52ee299e7e958771edb47698173c549d7f60a581e8f4d31decab06088b",
+        "observation": "Two independently booted fixed mixed-batch samples pass role correctness and per-role scaling; store4 contiguous-store and FP-div8 scalarization regressions reproduce.",
+        "uncertainty": "Target rdcycle semantics remain uncertified; two samples do not establish broad generalization."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json",
+        "revision": "sha256:e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2",
+        "observation": "Store extra-beat=4 changes multiple TSVC machine-code bodies, but target batch shows severe N32 contiguous-store regression.",
+        "uncertainty": "Full-TU result is compile-local; dynamic coverage differs by kernel."
+      }
+    ],
+    "falsification_conditions": [
+      "After the consumer change, the store service term still favors e32,mf2 over e32,m1 for equal estimated logical store traffic in the matched N32 loop.",
+      "The revised consumer still selects the narrower N32 code because of its store service charge.",
+      "A segmented, indexed, or direct-strided store enters the revised consumer, or a store beat is charged twice."
+    ],
+    "known_limits": [
+      "The two target boots passed correctness and scaling checks, but rdcycle semantics remain uncertified; the N32 result does not establish suite-wide performance [1].",
+      "The 13 changed TSVC function streams are compile-local evidence; their runtime importance is unknown [3].",
+      "Compile-time estimated payload must not be treated as runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Revise the reachable ordinary contiguous-store cost consumer so candidate vector widths are compared over the same GCC-estimated logical loop span. Represent store instruction issue per estimated store operation and 16-byte beat service over total estimated store payload, including each operation's first beat exactly once. Keep the active integrated V2 setting at zero; use the existing cost-4 profile only to diagnose the revised representation.",
+    "scope": [
+      "Eligible ordinary VMAT_CONTIGUOUS vector stores on the fixed Saturn tune",
+      "Vectorizer comparisons of candidate widths for the same loop"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold the complete integrated V2 profile, source, flags, workload, and target fixed.",
+      "Compare old and revised consumers at zero and at the existing diagnostic cost-4 setting; zero must reproduce active V2 cost decisions and assembly.",
+      "Inspect matched N32 cost records and assembly, then check correctness and the fixed mixed suite against integrated V2 and stock."
+    ]
+  },
+  "prediction": {
+    "code_generation": "At zero, assembly matches active V2. At the diagnostic cost-4 setting, store beat service alone no longer causes the N32 choice of e32,mf2; other costs may still select it.",
+    "cost_records": [
+      "For equal estimated logical store traffic, total beat service is equal across e32,m1 and e32,mf2; their differing store instruction counts retain distinct issue charges.",
+      "Each modeled beat is charged once, and excluded memory paths receive no charge."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Remove the store service term's width preference without forcing a vector mode."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.contiguous.extra_physical_beat_cost",
+    "novelty": "refinement",
+    "reason": "The new two-boot N32 result supplies target feedback for a previously compile-local width change. Its uncertified counter semantics limit the performance claim but do not erase the observed code-generation contrast [1, 3].",
+    "related_registry_ids": [
+      "contiguous-extra-physical-beat-cost-20261207",
+      "chia-round6-contiguous-extra-beat-four",
+      "chia-round6-contiguous-extra-beat-factorial-result",
+      "chia-v2-round7-contiguous-store-extra-beat-local-followup",
+      "chia-v2-round8-store-only-target-measurement-followup",
+      "chia-v2-round9-contiguous-store-n32-target-discriminator"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "This changes how the reachable consumer represents store work, rather than selecting another coefficient. The new target contrast argues against promoting the existing cost-4 profile for N32, while the code-generation contrast makes the revised representation falsifiable [1, 3].",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"e118328ff7336cf6a7e83fd8393fe8ea341e111288c0c0a1eea1c13e20b49f5d\", \"model_sha256\": \"2a4c0f9a541d3103c68f2efbbc91c55beb4a8512ee347e07d53b9dd47d46f224\", \"proposal_engine_sha256\": \"4417de4e1e81f06e18f1cf0315a81c1d15e7ab14291fcec6c26d9fc259375c17\", \"research_registry_sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\", \"source_manifest_sha256\": \"9781de2aca59c1236850cf1ba164a7706bb31a574a38e23689f7ee0f72e8c1bd\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-mixed-target-chia-evidence-20261207.json\", \"sha256\": \"e5685e52ee299e7e958771edb47698173c549d7f60a581e8f4d31decab06088b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round14-fp-div-measurement-review-20261207.json\", \"sha256\": \"1c1d33c14961039ee8254639fde350f66efb5fce6ada5890516e067061122944\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-store-extra-beat-tsvc-local-screen-20261207.json\", \"sha256\": \"e49288262e8cd47d8c6863938f0194aa8148ca398a604e68fb12fd106da7b3a2\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json\", \"sha256\": \"4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round17-mixed-target-manifest-20261207.json\", \"manifest_sha256\": \"4d8c932dfa81263b1ab37af065bbdda2e65a0e71e6b9261ce68c07da8a7c415d\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

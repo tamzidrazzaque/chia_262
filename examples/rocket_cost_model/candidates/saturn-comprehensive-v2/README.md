@@ -9,8 +9,10 @@ as validated performance improvement.
 
 The V2 source patch keeps the existing Saturn memory and integer DIV/REM
 interfaces and extends existing GCC cost consumers with independently
-configurable controls. The current profile has 34 numeric controls; several are
-neutral in the primary profile and all remain experimental:
+configurable controls. Frozen V2 profiles retain their original 34 fields and
+hashes. The renderer accepts those immutable profiles by defaulting the two
+round17 beat-service controls to zero; the separate round17 candidate profile
+uses all 36 fields:
 
 - A `cost_vlen_bits` parameter configures the likely scalable-width estimate
   used by the Saturn vectorizer cost hook. Zero preserves GCC's prior estimate.
@@ -130,6 +132,18 @@ The V2 GCC hook now has independent beat-width and extra-beat coefficients for o
 
 The primary V2 profile keeps both extra-beat coefficients at zero. `profiles/contiguous-extra-beat-sensitivity.json` sets them to one GCC cost unit per extra 128-bit beat for compiler-local sensitivity analysis. This uses the Saturn 128-bit maximum contiguous request payload as a structural width hypothesis; the coefficient is not a target-cycle conversion and is not hardware-calibrated.
 
+CHIA round17 adds `contiguous_load_beat_service` and
+`contiguous_store_beat_service`. These controls charge every estimated physical
+beat, including the first, while retaining GCC's generic per-vector-operation
+load/store cost as the issue charge. They apply only to ordinary contiguous
+accesses. For each direction, the full-beat service term and legacy extra-beat
+term are mutually exclusive to prevent duplicate service charges. Both new
+controls default to zero, preserving the selected V2 behavior. The diagnostic
+profile `profiles/contiguous-store-beat-service-4.json` is a falsifiable
+compiler-cost experiment, not a cycle conversion or promoted model. It still
+requires an isolated compiler build, correctness checks, assembly/cost-trace
+review, and target evaluation.
+
 `profiles/contiguous-store-extra-beat-4.json` is the exact store-only CHIA
 round7 candidate (load cost remains zero). The matched full portable-TSVC
 translation-unit screen found normalized instruction-stream changes in 13 of
@@ -145,6 +159,26 @@ profile: several coefficients have no target calibration, and it exists to
 make interactions and ablations executable in one compiler. Parent behavior
 remains available through the explicit `parent-cost-behavior` ablation; the
 selected profile stays conservative.
+
+`profiles/comprehensive-structural-v2-experimental.json` is a single
+whole-model experiment that activates the implemented integer ALU/multiply and
+DIV/REM formulas, operation-class FP formulas, VLEN/DLEN group estimate,
+full-beat contiguous service, direct-strided entry/issue/load/store request
+terms, indexed setup, and the segmented-load residual. The previous scalar-IV
+regression is retained as evidence: the three loop-control values are
+independently configurable but zero in this frozen profile. Likewise, strided
+store request remains nonzero; the exploratory request-zero setting is not
+generalized. Coefficients are GCC cost units, not cycle estimates. This profile
+is an experimental candidate, not a promoted model.
+
+The exact profile compiled against the mixed ordinary-C suite and passed its
+full-array QEMU correctness oracle. QEMU's `rdcycle` scale gate failed, as
+expected for this non-target environment, and emitted no timing result. The
+local record is
+`hardware_review/characterization/comprehensive-structural-v2-local-validation-20261208.json`.
+The isolated compiler build and the target-required profile have not yet been
+evaluated on FireSim. Do not infer target performance from QEMU or from this
+code-generation screen.
 
 The initial segmented-load reachability screen remains recorded in
 `hardware_review/characterization/comprehensive-v2-segmented-nf2-load-hook-screen-20261207.json`;

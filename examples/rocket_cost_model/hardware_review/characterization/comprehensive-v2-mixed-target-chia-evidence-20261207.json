@@ -1,0 +1,2156 @@
+{
+  "experiment_id": "comprehensive-v2-mixed-cycle-v1",
+  "interpretation": {
+    "action": "Reject store extra-beat=4 and fp_div_element=8 promotion for these cases. Revise contiguous beat formulation to avoid treating an extra store beat as a blanket reason to halve vector width; characterize FP iterative scalar/vector service with a decision model that considers full loop overhead and actual vector throughput. Propose concrete model changes with predicted codegen and a diverse-suite test, not another measurement-only rerun.",
+    "fpdiv8": "fp32_div_n257: scalar fdiv.s replaces vector vfdiv.vv and is ~1.27x slower than stock in both samples.",
+    "other": "No substantial result for direct-strided, indexed, reduction, or s112 in this batch; retain as negative/neutral controls.",
+    "store4": "contiguous_add_store_n32: distinct e32,mf2 output doubles vector instruction counts and is ~2.08x slower than stock in sample 0 and ~2.09x slower in sample 1.",
+    "v2_primary": "Normalized instruction streams match stock in all six selected kernel bodies; do not infer the ~0\u20132.4% observed ratios as a V2 gain."
+  },
+  "profiles": {
+    "integrated_v1_on_v2": "Integrated V1 settings replayed on the V2 compiler, not historical V1 compiler",
+    "stock": "external unmodified GCC with Rocket tuning",
+    "v2_diagnostic": "all implemented mechanisms diagnostic profile",
+    "v2_fpdiv8": "V2 with fp_div_element=8",
+    "v2_parent": "Saturn-parent settings replayed on the V2 compiler, not historical parent compiler",
+    "v2_primary": "selected comprehensive V2 experimental profile",
+    "v2_store4": "V2 with contiguous_store_extra_beat=4"
+  },
+  "protocol": {
+    "clean_shutdown": "FireMarshal passed on both boots",
+    "counter": "rdcycle",
+    "counter_scaling_per_role": "pass on both boots",
+    "full_array_correctness": "pass for all roles on both boots",
+    "sample_design": "two independent workers/boots; compiler role order reversed",
+    "target_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false
+  },
+  "samples": [
+    {
+      "image_id": "63871856bd6125d89a48c17f88cc748b81dbbb33c74dbfdd1642f45f46e4b14a",
+      "role_order": [
+        "stock",
+        "v2_parent",
+        "integrated_v1_on_v2",
+        "v2_primary",
+        "v2_diagnostic",
+        "v2_store4",
+        "v2_fpdiv8"
+      ],
+      "roles": {
+        "integrated_v1_on_v2": {
+          "correctness": true,
+          "elf_sha256": "9e8ff7bb5ca33d4582cb1f7bd2d1d0b172222b1fe142194980bc1a248916ae56",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1432,
+                1404,
+                1430,
+                1386,
+                1406
+              ],
+              "control_cycles": [
+                205,
+                213,
+                202,
+                210,
+                202
+              ],
+              "raw_cycles": [
+                1637,
+                1617,
+                1632,
+                1596,
+                1608
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                4878,
+                4916,
+                5000,
+                4848,
+                4906
+              ],
+              "control_cycles": [
+                212,
+                227,
+                196,
+                240,
+                199
+              ],
+              "raw_cycles": [
+                5090,
+                5143,
+                5196,
+                5088,
+                5105
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236844,
+                236755,
+                236794,
+                236750,
+                245797
+              ],
+              "control_cycles": [
+                213,
+                223,
+                216,
+                223,
+                223
+              ],
+              "raw_cycles": [
+                237057,
+                236978,
+                237010,
+                236973,
+                246020
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2643,
+                2672,
+                2634,
+                2624,
+                2634
+              ],
+              "control_cycles": [
+                207,
+                217,
+                207,
+                220,
+                207
+              ],
+              "raw_cycles": [
+                2850,
+                2889,
+                2841,
+                2844,
+                2841
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                20051,
+                20018,
+                19981,
+                19978,
+                19981
+              ],
+              "control_cycles": [
+                202,
+                214,
+                208,
+                211,
+                208
+              ],
+              "raw_cycles": [
+                20253,
+                20232,
+                20189,
+                20189,
+                20189
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3974437,
+                3973957,
+                3972607,
+                3973019,
+                3977684
+              ],
+              "control_cycles": [
+                73,
+                76,
+                73,
+                76,
+                73
+              ],
+              "raw_cycles": [
+                3974510,
+                3974033,
+                3972680,
+                3973095,
+                3977757
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9967105835668413,
+            3.9927772073028525
+          ]
+        },
+        "stock": {
+          "correctness": true,
+          "elf_sha256": "fb855eb558ab915404e8b6fc8bfa1a2e59d7463fdcff313ad4af36dd2a4bf738",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1465,
+                1403,
+                1518,
+                1367,
+                1451
+              ],
+              "control_cycles": [
+                202,
+                211,
+                202,
+                229,
+                202
+              ],
+              "raw_cycles": [
+                1667,
+                1614,
+                1720,
+                1596,
+                1653
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                4916,
+                4719,
+                4973,
+                4901,
+                4994
+              ],
+              "control_cycles": [
+                205,
+                241,
+                199,
+                238,
+                199
+              ],
+              "raw_cycles": [
+                5121,
+                4960,
+                5172,
+                5139,
+                5193
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236810,
+                236754,
+                236826,
+                236757,
+                236788
+              ],
+              "control_cycles": [
+                213,
+                223,
+                213,
+                233,
+                219
+              ],
+              "raw_cycles": [
+                237023,
+                236977,
+                237039,
+                236990,
+                237007
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2677,
+                2635,
+                2727,
+                2654,
+                2668
+              ],
+              "control_cycles": [
+                207,
+                220,
+                207,
+                218,
+                204
+              ],
+              "raw_cycles": [
+                2884,
+                2855,
+                2934,
+                2872,
+                2872
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                20004,
+                19971,
+                20073,
+                20079,
+                20026
+              ],
+              "control_cycles": [
+                202,
+                215,
+                211,
+                215,
+                205
+              ],
+              "raw_cycles": [
+                20206,
+                20186,
+                20284,
+                20294,
+                20231
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3976212,
+                4075859,
+                4002570,
+                3986016,
+                3994633
+              ],
+              "control_cycles": [
+                73,
+                76,
+                73,
+                98,
+                73
+              ],
+              "raw_cycles": [
+                3976285,
+                4075935,
+                4002643,
+                3986114,
+                3994706
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9961199846887288,
+            3.991596200020879
+          ]
+        },
+        "v2_diagnostic": {
+          "correctness": true,
+          "elf_sha256": "dbe2e779ef15eb837ad268a10ba16c36742f74c2cc943bdbb2243dfef7804345",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1427,
+                1416,
+                1421,
+                16060,
+                1418
+              ],
+              "control_cycles": [
+                202,
+                210,
+                202,
+                210,
+                205
+              ],
+              "raw_cycles": [
+                1629,
+                1626,
+                1623,
+                16270,
+                1623
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                4788,
+                4876,
+                4925,
+                4846,
+                4971
+              ],
+              "control_cycles": [
+                212,
+                240,
+                202,
+                246,
+                208
+              ],
+              "raw_cycles": [
+                5000,
+                5116,
+                5127,
+                5092,
+                5179
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236807,
+                236750,
+                236770,
+                236727,
+                236818
+              ],
+              "control_cycles": [
+                219,
+                220,
+                219,
+                233,
+                219
+              ],
+              "raw_cycles": [
+                237026,
+                236970,
+                236989,
+                236960,
+                237037
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2665,
+                2640,
+                2643,
+                2640,
+                2697
+              ],
+              "control_cycles": [
+                207,
+                220,
+                210,
+                217,
+                204
+              ],
+              "raw_cycles": [
+                2872,
+                2860,
+                2853,
+                2857,
+                2901
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                20083,
+                19976,
+                19962,
+                19978,
+                20001
+              ],
+              "control_cycles": [
+                211,
+                211,
+                211,
+                211,
+                205
+              ],
+              "raw_cycles": [
+                20294,
+                20187,
+                20173,
+                20189,
+                20206
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3976969,
+                3972982,
+                3973337,
+                4001276,
+                3976764
+              ],
+              "control_cycles": [
+                73,
+                85,
+                73,
+                76,
+                76
+              ],
+              "raw_cycles": [
+                3977042,
+                3973067,
+                3973410,
+                4001352,
+                3976840
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9940915805022157,
+            3.986671300721175
+          ]
+        },
+        "v2_fpdiv8": {
+          "correctness": true,
+          "elf_sha256": "f86651c9d9cfcf483c230c3de55624b4bdf0d4e1faa971faf6fd5b40a8da8fa6",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1407,
+                1382,
+                1415,
+                1376,
+                1397
+              ],
+              "control_cycles": [
+                205,
+                226,
+                199,
+                229,
+                202
+              ],
+              "raw_cycles": [
+                1612,
+                1608,
+                1614,
+                1605,
+                1599
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                5073,
+                4879,
+                4870,
+                4894,
+                4939
+              ],
+              "control_cycles": [
+                204,
+                245,
+                201,
+                248,
+                196
+              ],
+              "raw_cycles": [
+                5277,
+                5124,
+                5071,
+                5142,
+                5135
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                300915,
+                301296,
+                300887,
+                301216,
+                300850
+              ],
+              "control_cycles": [
+                210,
+                252,
+                210,
+                298,
+                207
+              ],
+              "raw_cycles": [
+                301125,
+                301548,
+                301097,
+                301514,
+                301057
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2641,
+                2640,
+                2650,
+                2627,
+                2634
+              ],
+              "control_cycles": [
+                207,
+                211,
+                204,
+                214,
+                204
+              ],
+              "raw_cycles": [
+                2848,
+                2851,
+                2854,
+                2841,
+                2838
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                19984,
+                19969,
+                19990,
+                19976,
+                20002
+              ],
+              "control_cycles": [
+                202,
+                229,
+                199,
+                233,
+                205
+              ],
+              "raw_cycles": [
+                20186,
+                20198,
+                20189,
+                20209,
+                20207
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3976985,
+                3976648,
+                3976237,
+                3974458,
+                3975663
+              ],
+              "control_cycles": [
+                131,
+                168,
+                134,
+                134,
+                131
+              ],
+              "raw_cycles": [
+                3977116,
+                3976816,
+                3976371,
+                3974592,
+                3975794
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9954950253948376,
+            3.9903464829889375
+          ]
+        },
+        "v2_parent": {
+          "correctness": true,
+          "elf_sha256": "ca310799798d22aff93158673e69f83e14ca687b9b51cc7af3faca6755a307e7",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1450,
+                1379,
+                1427,
+                1403,
+                1421
+              ],
+              "control_cycles": [
+                202,
+                211,
+                202,
+                211,
+                202
+              ],
+              "raw_cycles": [
+                1652,
+                1590,
+                1629,
+                1614,
+                1623
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                4936,
+                4959,
+                5097,
+                4873,
+                4938
+              ],
+              "control_cycles": [
+                199,
+                228,
+                208,
+                243,
+                213
+              ],
+              "raw_cycles": [
+                5135,
+                5187,
+                5305,
+                5116,
+                5151
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236807,
+                236776,
+                236777,
+                236757,
+                236788
+              ],
+              "control_cycles": [
+                210,
+                218,
+                216,
+                223,
+                219
+              ],
+              "raw_cycles": [
+                237017,
+                236994,
+                236993,
+                236980,
+                237007
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2662,
+                2639,
+                2637,
+                2621,
+                2640
+              ],
+              "control_cycles": [
+                207,
+                218,
+                204,
+                220,
+                204
+              ],
+              "raw_cycles": [
+                2869,
+                2857,
+                2841,
+                2841,
+                2844
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                20011,
+                19966,
+                20001,
+                19978,
+                20077
+              ],
+              "control_cycles": [
+                214,
+                220,
+                205,
+                215,
+                208
+              ],
+              "raw_cycles": [
+                20225,
+                20186,
+                20206,
+                20193,
+                20285
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3977279,
+                3974001,
+                3973399,
+                3973297,
+                3972493
+              ],
+              "control_cycles": [
+                101,
+                76,
+                73,
+                73,
+                73
+              ],
+              "raw_cycles": [
+                3977380,
+                3974077,
+                3973472,
+                3973370,
+                3972566
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.994835770548243,
+            3.98902818591226
+          ]
+        },
+        "v2_primary": {
+          "correctness": true,
+          "elf_sha256": "57494301603025e6f81c00c93db1ee034ba3c255a99f9e9d380bc21b84e07ac1",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1445,
+                1404,
+                1403,
+                1404,
+                1421
+              ],
+              "control_cycles": [
+                205,
+                210,
+                202,
+                210,
+                202
+              ],
+              "raw_cycles": [
+                1650,
+                1614,
+                1605,
+                1614,
+                1623
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                5001,
+                4891,
+                5024,
+                4839,
+                4904
+              ],
+              "control_cycles": [
+                205,
+                227,
+                208,
+                230,
+                202
+              ],
+              "raw_cycles": [
+                5206,
+                5118,
+                5232,
+                5069,
+                5106
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236768,
+                236755,
+                236753,
+                236770,
+                236783
+              ],
+              "control_cycles": [
+                216,
+                223,
+                219,
+                223,
+                223
+              ],
+              "raw_cycles": [
+                236984,
+                236978,
+                236972,
+                236993,
+                237006
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2653,
+                2643,
+                2653,
+                2624,
+                2671
+              ],
+              "control_cycles": [
+                207,
+                217,
+                204,
+                220,
+                204
+              ],
+              "raw_cycles": [
+                2860,
+                2860,
+                2857,
+                2844,
+                2875
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                20115,
+                19972,
+                19975,
+                19969,
+                20065
+              ],
+              "control_cycles": [
+                202,
+                211,
+                208,
+                214,
+                208
+              ],
+              "raw_cycles": [
+                20317,
+                20183,
+                20183,
+                20183,
+                20273
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3975800,
+                3972924,
+                3973102,
+                3977334,
+                3973876
+              ],
+              "control_cycles": [
+                73,
+                88,
+                73,
+                85,
+                73
+              ],
+              "raw_cycles": [
+                3975873,
+                3973012,
+                3973175,
+                3977419,
+                3973949
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9922376966623832,
+            4.1762060222970865
+          ]
+        },
+        "v2_store4": {
+          "correctness": true,
+          "elf_sha256": "9f8967bd4ac1878befb9cbb9b4069e398c9505f9e9587843878006f2870f27c8",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                3137,
+                3063,
+                3087,
+                3062,
+                3097
+              ],
+              "control_cycles": [
+                325,
+                359,
+                328,
+                356,
+                325
+              ],
+              "raw_cycles": [
+                3462,
+                3422,
+                3415,
+                3418,
+                3422
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                4830,
+                4702,
+                4719,
+                4688,
+                4745
+              ],
+              "control_cycles": [
+                324,
+                367,
+                327,
+                355,
+                321
+              ],
+              "raw_cycles": [
+                5154,
+                5069,
+                5046,
+                5043,
+                5066
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236691,
+                236618,
+                236662,
+                236615,
+                236657
+              ],
+              "control_cycles": [
+                332,
+                343,
+                332,
+                346,
+                338
+              ],
+              "raw_cycles": [
+                237023,
+                236961,
+                236994,
+                236961,
+                236995
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2622,
+                2576,
+                2566,
+                2573,
+                2566
+              ],
+              "control_cycles": [
+                332,
+                341,
+                329,
+                341,
+                329
+              ],
+              "raw_cycles": [
+                2954,
+                2917,
+                2895,
+                2914,
+                2895
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                19953,
+                19852,
+                19886,
+                19815,
+                19880
+              ],
+              "control_cycles": [
+                325,
+                357,
+                325,
+                357,
+                322
+              ],
+              "raw_cycles": [
+                20278,
+                20209,
+                20211,
+                20172,
+                20202
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3976285,
+                3972941,
+                3977118,
+                3973396,
+                3973034
+              ],
+              "control_cycles": [
+                84,
+                80,
+                80,
+                81,
+                80
+              ],
+              "raw_cycles": [
+                3976369,
+                3973021,
+                3977198,
+                3973477,
+                3973114
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9941803877037878,
+            3.9875294022224024
+          ]
+        }
+      },
+      "sample": 0,
+      "uart_sha256": "8947269307b39767974e8c7fd6709d4c3ff0af5667160dafa7ff9dfc21ce74e6",
+      "worker_label": "worker1"
+    },
+    {
+      "image_id": "174c31e0a6e16b201bc0557bd7b18af024edfd65c604bf58a64a1a043196aad0",
+      "role_order": [
+        "v2_fpdiv8",
+        "v2_store4",
+        "v2_diagnostic",
+        "v2_primary",
+        "integrated_v1_on_v2",
+        "v2_parent",
+        "stock"
+      ],
+      "roles": {
+        "integrated_v1_on_v2": {
+          "correctness": true,
+          "elf_sha256": "9e8ff7bb5ca33d4582cb1f7bd2d1d0b172222b1fe142194980bc1a248916ae56",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1494,
+                1368,
+                1435,
+                1405,
+                1403
+              ],
+              "control_cycles": [
+                202,
+                210,
+                202,
+                229,
+                202
+              ],
+              "raw_cycles": [
+                1696,
+                1578,
+                1637,
+                1634,
+                1605
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                5146,
+                4983,
+                4941,
+                4935,
+                4916
+              ],
+              "control_cycles": [
+                202,
+                224,
+                199,
+                228,
+                202
+              ],
+              "raw_cycles": [
+                5348,
+                5207,
+                5140,
+                5163,
+                5118
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236820,
+                236770,
+                236768,
+                236721,
+                236792
+              ],
+              "control_cycles": [
+                218,
+                223,
+                222,
+                239,
+                219
+              ],
+              "raw_cycles": [
+                237038,
+                236993,
+                236990,
+                236960,
+                237011
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2685,
+                2667,
+                2656,
+                2655,
+                2637
+              ],
+              "control_cycles": [
+                212,
+                217,
+                204,
+                220,
+                207
+              ],
+              "raw_cycles": [
+                2897,
+                2884,
+                2860,
+                2875,
+                2844
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                20029,
+                19963,
+                19999,
+                20012,
+                20069
+              ],
+              "control_cycles": [
+                211,
+                211,
+                202,
+                239,
+                205
+              ],
+              "raw_cycles": [
+                20240,
+                20174,
+                20201,
+                20251,
+                20274
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3976314,
+                3973260,
+                3978789,
+                3976965,
+                3974015
+              ],
+              "control_cycles": [
+                73,
+                73,
+                73,
+                73,
+                76
+              ],
+              "raw_cycles": [
+                3976387,
+                3973333,
+                3978862,
+                3977038,
+                3974091
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9957380186135514,
+            3.990832391058537
+          ]
+        },
+        "stock": {
+          "correctness": true,
+          "elf_sha256": "fb855eb558ab915404e8b6fc8bfa1a2e59d7463fdcff313ad4af36dd2a4bf738",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1432,
+                1370,
+                1430,
+                1395,
+                1421
+              ],
+              "control_cycles": [
+                202,
+                245,
+                202,
+                210,
+                202
+              ],
+              "raw_cycles": [
+                1634,
+                1615,
+                1632,
+                1605,
+                1623
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                5057,
+                4842,
+                4935,
+                4914,
+                4891
+              ],
+              "control_cycles": [
+                210,
+                228,
+                210,
+                227,
+                199
+              ],
+              "raw_cycles": [
+                5267,
+                5070,
+                5145,
+                5141,
+                5090
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236794,
+                236728,
+                246535,
+                236741,
+                236786
+              ],
+              "control_cycles": [
+                213,
+                235,
+                213,
+                236,
+                220
+              ],
+              "raw_cycles": [
+                237007,
+                236963,
+                246748,
+                236977,
+                237006
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2655,
+                2635,
+                2634,
+                2643,
+                2637
+              ],
+              "control_cycles": [
+                207,
+                220,
+                207,
+                217,
+                204
+              ],
+              "raw_cycles": [
+                2862,
+                2855,
+                2841,
+                2860,
+                2841
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                19981,
+                19983,
+                19998,
+                19978,
+                19987
+              ],
+              "control_cycles": [
+                208,
+                215,
+                208,
+                211,
+                205
+              ],
+              "raw_cycles": [
+                20189,
+                20198,
+                20206,
+                20189,
+                20192
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3978835,
+                3974687,
+                3973514,
+                3972667,
+                3972896
+              ],
+              "control_cycles": [
+                70,
+                76,
+                85,
+                73,
+                73
+              ],
+              "raw_cycles": [
+                3978905,
+                3974763,
+                3973599,
+                3972740,
+                3972969
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9962936539699665,
+            3.9919434825732134
+          ]
+        },
+        "v2_diagnostic": {
+          "correctness": true,
+          "elf_sha256": "dbe2e779ef15eb837ad268a10ba16c36742f74c2cc943bdbb2243dfef7804345",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1446,
+                1404,
+                1403,
+                1388,
+                1421
+              ],
+              "control_cycles": [
+                202,
+                210,
+                202,
+                208,
+                202
+              ],
+              "raw_cycles": [
+                1648,
+                1614,
+                1605,
+                1596,
+                1623
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                5037,
+                4886,
+                4915,
+                4882,
+                4944
+              ],
+              "control_cycles": [
+                202,
+                237,
+                201,
+                224,
+                196
+              ],
+              "raw_cycles": [
+                5239,
+                5123,
+                5116,
+                5106,
+                5140
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236823,
+                236776,
+                236750,
+                236740,
+                250133
+              ],
+              "control_cycles": [
+                215,
+                223,
+                222,
+                220,
+                210
+              ],
+              "raw_cycles": [
+                237038,
+                236999,
+                236972,
+                236960,
+                250343
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2653,
+                2653,
+                2647,
+                2624,
+                2650
+              ],
+              "control_cycles": [
+                207,
+                220,
+                210,
+                217,
+                207
+              ],
+              "raw_cycles": [
+                2860,
+                2873,
+                2857,
+                2841,
+                2857
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                20046,
+                19984,
+                19998,
+                19964,
+                19981
+              ],
+              "control_cycles": [
+                208,
+                214,
+                208,
+                214,
+                211
+              ],
+              "raw_cycles": [
+                20254,
+                20198,
+                20206,
+                20178,
+                20192
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3973784,
+                3973296,
+                3972734,
+                3973024,
+                3973585
+              ],
+              "control_cycles": [
+                73,
+                76,
+                85,
+                73,
+                73
+              ],
+              "raw_cycles": [
+                3973857,
+                3973372,
+                3972819,
+                3973097,
+                3973658
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9975976603300605,
+            3.9936808021725505
+          ]
+        },
+        "v2_fpdiv8": {
+          "correctness": true,
+          "elf_sha256": "f86651c9d9cfcf483c230c3de55624b4bdf0d4e1faa971faf6fd5b40a8da8fa6",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1447,
+                1394,
+                1418,
+                1395,
+                1422
+              ],
+              "control_cycles": [
+                199,
+                226,
+                199,
+                231,
+                199
+              ],
+              "raw_cycles": [
+                1646,
+                1620,
+                1617,
+                1626,
+                1621
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                5045,
+                4909,
+                5032,
+                4911,
+                4922
+              ],
+              "control_cycles": [
+                202,
+                259,
+                207,
+                247,
+                202
+              ],
+              "raw_cycles": [
+                5247,
+                5168,
+                5239,
+                5158,
+                5124
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                301035,
+                316236,
+                301158,
+                301299,
+                300941
+              ],
+              "control_cycles": [
+                219,
+                242,
+                207,
+                279,
+                217
+              ],
+              "raw_cycles": [
+                301254,
+                316478,
+                301365,
+                301578,
+                301158
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2652,
+                2629,
+                2661,
+                2637,
+                2658
+              ],
+              "control_cycles": [
+                207,
+                212,
+                204,
+                214,
+                207
+              ],
+              "raw_cycles": [
+                2859,
+                2841,
+                2865,
+                2851,
+                2865
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                19982,
+                19974,
+                20009,
+                20028,
+                20005
+              ],
+              "control_cycles": [
+                202,
+                224,
+                199,
+                229,
+                199
+              ],
+              "raw_cycles": [
+                20184,
+                20198,
+                20208,
+                20257,
+                20204
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3977397,
+                4078274,
+                3997510,
+                3997325,
+                3996330
+              ],
+              "control_cycles": [
+                131,
+                137,
+                131,
+                154,
+                134
+              ],
+              "raw_cycles": [
+                3977528,
+                4078411,
+                3997641,
+                3997479,
+                3996464
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9949398344578146,
+            3.9892362801697154
+          ]
+        },
+        "v2_parent": {
+          "correctness": true,
+          "elf_sha256": "ca310799798d22aff93158673e69f83e14ca687b9b51cc7af3faca6755a307e7",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1463,
+                1404,
+                1430,
+                1386,
+                1403
+              ],
+              "control_cycles": [
+                202,
+                210,
+                202,
+                210,
+                202
+              ],
+              "raw_cycles": [
+                1665,
+                1614,
+                1632,
+                1596,
+                1605
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                5023,
+                4890,
+                4943,
+                4884,
+                4985
+              ],
+              "control_cycles": [
+                205,
+                227,
+                199,
+                250,
+                208
+              ],
+              "raw_cycles": [
+                5228,
+                5117,
+                5142,
+                5134,
+                5193
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236791,
+                236725,
+                236767,
+                236728,
+                236782
+              ],
+              "control_cycles": [
+                216,
+                252,
+                221,
+                249,
+                223
+              ],
+              "raw_cycles": [
+                237007,
+                236977,
+                236988,
+                236977,
+                237005
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2634,
+                2640,
+                2653,
+                2641,
+                2637
+              ],
+              "control_cycles": [
+                207,
+                217,
+                207,
+                217,
+                204
+              ],
+              "raw_cycles": [
+                2841,
+                2857,
+                2860,
+                2858,
+                2841
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                20029,
+                19990,
+                19999,
+                19972,
+                19993
+              ],
+              "control_cycles": [
+                208,
+                214,
+                202,
+                211,
+                208
+              ],
+              "raw_cycles": [
+                20237,
+                20204,
+                20201,
+                20183,
+                20201
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3976836,
+                3978188,
+                3974361,
+                3973468,
+                3972569
+              ],
+              "control_cycles": [
+                73,
+                76,
+                76,
+                76,
+                73
+              ],
+              "raw_cycles": [
+                3976909,
+                3978264,
+                3974437,
+                3973544,
+                3972642
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9938996836873024,
+            3.987156314088081
+          ]
+        },
+        "v2_primary": {
+          "correctness": true,
+          "elf_sha256": "57494301603025e6f81c00c93db1ee034ba3c255a99f9e9d380bc21b84e07ac1",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                1442,
+                1428,
+                1454,
+                1421,
+                1403
+              ],
+              "control_cycles": [
+                205,
+                210,
+                202,
+                210,
+                202
+              ],
+              "raw_cycles": [
+                1647,
+                1638,
+                1656,
+                1631,
+                1605
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                4956,
+                4882,
+                4915,
+                4839,
+                4929
+              ],
+              "control_cycles": [
+                199,
+                250,
+                205,
+                230,
+                199
+              ],
+              "raw_cycles": [
+                5155,
+                5132,
+                5120,
+                5069,
+                5128
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236759,
+                236737,
+                236813,
+                236755,
+                236791
+              ],
+              "control_cycles": [
+                213,
+                223,
+                224,
+                223,
+                216
+              ],
+              "raw_cycles": [
+                236972,
+                236960,
+                237037,
+                236978,
+                237007
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2664,
+                2627,
+                2631,
+                2624,
+                2673
+              ],
+              "control_cycles": [
+                207,
+                217,
+                210,
+                220,
+                204
+              ],
+              "raw_cycles": [
+                2871,
+                2844,
+                2841,
+                2844,
+                2877
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                19987,
+                19989,
+                20004,
+                19990,
+                20077
+              ],
+              "control_cycles": [
+                211,
+                211,
+                208,
+                214,
+                208
+              ],
+              "raw_cycles": [
+                20198,
+                20200,
+                20212,
+                20204,
+                20285
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3976682,
+                3973349,
+                3973394,
+                3973635,
+                3973532
+              ],
+              "control_cycles": [
+                73,
+                76,
+                73,
+                76,
+                73
+              ],
+              "raw_cycles": [
+                3976755,
+                3973425,
+                3973467,
+                3973711,
+                3973605
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9969886333965778,
+            4.1900294173963
+          ]
+        },
+        "v2_store4": {
+          "correctness": true,
+          "elf_sha256": "9f8967bd4ac1878befb9cbb9b4069e398c9505f9e9587843878006f2870f27c8",
+          "kernel_samples": {
+            "contiguous_add_store_n32": {
+              "adjusted_cycles_diagnostic": [
+                3146,
+                3042,
+                3070,
+                3042,
+                3070
+              ],
+              "control_cycles": [
+                331,
+                369,
+                328,
+                356,
+                328
+              ],
+              "raw_cycles": [
+                3477,
+                3411,
+                3398,
+                3398,
+                3398
+              ]
+            },
+            "direct_strided_store_176_n24": {
+              "adjusted_cycles_diagnostic": [
+                4770,
+                4689,
+                4752,
+                4698,
+                4735
+              ],
+              "control_cycles": [
+                327,
+                367,
+                321,
+                355,
+                324
+              ],
+              "raw_cycles": [
+                5097,
+                5056,
+                5073,
+                5053,
+                5059
+              ]
+            },
+            "fp32_div_n257": {
+              "adjusted_cycles_diagnostic": [
+                236712,
+                236606,
+                236657,
+                236631,
+                236660
+              ],
+              "control_cycles": [
+                335,
+                358,
+                338,
+                346,
+                335
+              ],
+              "raw_cycles": [
+                237047,
+                236964,
+                236995,
+                236977,
+                236995
+              ]
+            },
+            "fp32_reduction_n64": {
+              "adjusted_cycles_diagnostic": [
+                2587,
+                2590,
+                2566,
+                2576,
+                2569
+              ],
+              "control_cycles": [
+                332,
+                344,
+                329,
+                341,
+                329
+              ],
+              "raw_cycles": [
+                2919,
+                2934,
+                2895,
+                2917,
+                2898
+              ]
+            },
+            "indexed_gather_add_n64": {
+              "adjusted_cycles_diagnostic": [
+                19935,
+                19837,
+                19883,
+                19845,
+                29635
+              ],
+              "control_cycles": [
+                325,
+                354,
+                322,
+                354,
+                331
+              ],
+              "raw_cycles": [
+                20260,
+                20191,
+                20205,
+                20199,
+                29966
+              ]
+            },
+            "tsvc_original_s112": {
+              "adjusted_cycles_diagnostic": [
+                3976761,
+                3976169,
+                3975265,
+                3975819,
+                3979338
+              ],
+              "control_cycles": [
+                71,
+                81,
+                84,
+                81,
+                84
+              ],
+              "raw_cycles": [
+                3976832,
+                3976250,
+                3975349,
+                3975900,
+                3979422
+              ]
+            }
+          },
+          "scale_gate": "pass",
+          "scale_ratios": [
+            1.9947466634213622,
+            3.98866171757738
+          ]
+        }
+      },
+      "sample": 1,
+      "uart_sha256": "108ed127a487975e2f370f435a86ec10bcca8ceb1a62cefac01c0a19855039e0",
+      "worker_label": "worker2"
+    }
+  ],
+  "schema": "saturn-comprehensive-v2-mixed-target-chia-evidence-v1",
+  "source_result": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-mixed-target-results-20261207.json",
+    "sha256": "bc4db8cca698d3bd3c2a313befb2fb3ea2dcba6dfca69bf6ea8336d7759ef4e6"
+  },
+  "status": "completed-correct-exploratory-target-cycles-counter-semantics-uncertified"
+}

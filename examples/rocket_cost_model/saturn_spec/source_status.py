@@ -50,6 +50,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     "saturn-generic-c-55bb08e39f19c3913e4026bc",
     # Completed DIV/REM v2 worker2 sample-003; retention only, never retry.
     "saturn-generic-c-cebc5beb6320ca6aaa1a6547",
+    # N12 three-role sample002 on worker2 stopped after infrasetup when the
+    # worker cache had only 1.83 GB free; no workload process was launched.
+    # Retain this exact descriptor/README for source audit only; it does not
+    # authorize reusing the consumed stage or retrying the transfer.
+    "saturn-generic-c-6edd86b270806240fb4ea096",
     # Completed TraceRV transport smoke (trace contract failed); source-status
     # retention only, never permission to reuse its stage or dispatch again.
     "saturn-generic-c-2b6e21c4a28fc84a30102c2d",
