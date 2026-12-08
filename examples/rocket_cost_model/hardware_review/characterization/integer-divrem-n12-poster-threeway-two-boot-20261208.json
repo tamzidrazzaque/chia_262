@@ -1,0 +1,496 @@
+{
+  "schema": "saturn-poster-divrem-n12-two-boot-v1",
+  "status": "exploratory-two-independent-boots",
+  "experiment": "N=12 integer DIV/REM; stock vs numerical-only-28 vs integrated-v2",
+  "hardware": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "dlen_bits": 128,
+    "platform": "Rocket + Saturn",
+    "vlen_bits": 256
+  },
+  "role_elf_sha256": {
+    "integrated_v2": "9a1746d8e13b763e17d9fe99b6b511627a701d11fc0cc4e192d3ea3fda960062",
+    "numerical_only_28": "5b9714e288bda688fd3f9179a67e69df85d1ff2635bcc271f8bf0c6cdecebd68",
+    "stock": "6f62358349269612123865777e9a9b34515f97ddb4b5d9eda88043b768d77581"
+  },
+  "measurement_caveat": "Target rdcycle completion semantics remain uncertified. All roles passed the workload counter-scale gate and independent full-array post-oracle; raw target cycles are exploratory and control-adjusted cycles are diagnostic only.",
+  "samples": [
+    {
+      "sample": "sample001",
+      "worker": "worker1",
+      "role_order": [
+        "stock",
+        "integrated_v2",
+        "numerical_only_28"
+      ],
+      "stage_id": "saturn-generic-c-874f855f2b71dae7aff800a0",
+      "image_id": "874f855f2b71dae7aff800a0c968f3d2a7a719b7d2524247c77ca63d1daafdb0",
+      "manifest_sha256": "92ee74d6f6dcb0b4bad2e2b128474556dd4a9d9d3407a2b7ed8a6ad4e88e2f34",
+      "plan_sha256": "46a2c40821bf74e92fbdd130d3b7e89d60487c94c4035ab3351ca425cfb2263b",
+      "rootfs_sha256": "41c9b857a9412538dd2f957ac3cbecfa7cd360663635cd56979cde5cb23a132a",
+      "all_roles_80_rows_scale_and_oracle_pass": true,
+      "clean_shutdown": true,
+      "idle_postflight": true,
+      "report_sha256": "d65d54e73d22ca1b31cefd412e303b4bc71e6e0c1322d47fe59c75ead4fcf2de"
+    },
+    {
+      "sample": "sample002",
+      "worker": "worker1",
+      "role_order": [
+        "numerical_only_28",
+        "integrated_v2",
+        "stock"
+      ],
+      "stage_id": "saturn-generic-c-25ea125514060d5385dd99b7",
+      "image_id": "25ea125514060d5385dd99b7856bc62b11008715b8254db59b05ce8d324b58be",
+      "manifest_sha256": "2ac6ed8385391e16f895afa8f5e8231e5d1cfbfd3d44c3dcf3dd3eec37a783c7",
+      "plan_sha256": "983191f30419cf50dcc8a583068cd9fd0826a7c39144cf3cdbfcc514765f33b2",
+      "rootfs_sha256": "ec44d9ab41689d2c12d6a3aabf71fe8b9b109f75cab034b41c069dbfe09131ac",
+      "all_roles_80_rows_scale_and_oracle_pass": true,
+      "clean_shutdown": true,
+      "idle_postflight": true,
+      "poster_summary_sha256": "25812bf32254b75e68292e5a75ce8b6b05c68443cf03020bd760d10c700be321",
+      "poster_validation_sha256": "5aa8639b9e60a4e676f396793e45f7d995e87c4d3c03fd051ae7f380176a6440",
+      "private_archive_sha256": "0e6167a2914a7d8865a6267e0b945c2548dcc913d07b2050e1afc31af8de7036"
+    }
+  ],
+  "aggregate": {
+    "integrated_v2": {
+      "geomean_across_32_boot_group_pairs": 4.570874375741695,
+      "minimum": 1.8628334106252686,
+      "maximum": 9.795736323601094,
+      "aggregation": "geometric mean across 16 mode/kernel groups; each group ratio is the geometric mean of its two independent-boot ratios",
+      "improved_groups": 16,
+      "unchanged_within_0.1pct_groups": 0,
+      "regressed_groups": 0
+    },
+    "numerical_only_28": {
+      "geomean_across_32_boot_group_pairs": 1.0000010437339315,
+      "minimum": 0.9999688175197533,
+      "maximum": 1.000041287991032,
+      "aggregation": "geometric mean across 16 mode/kernel groups; each group ratio is the geometric mean of its two independent-boot ratios",
+      "improved_groups": 0,
+      "unchanged_within_0.1pct_groups": 16,
+      "regressed_groups": 0
+    }
+  },
+  "groups": [
+    {
+      "mode": "full-width",
+      "kernel": "u32_div_chain",
+      "sample001_raw_median_cycles": {
+        "stock": 823385,
+        "numerical_only_28": 823408,
+        "integrated_v2": 281136
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 823388,
+        "numerical_only_28": 823400,
+        "integrated_v2": 281136
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 0.9999720673104949,
+        "integrated_v2": 2.9287782425587614
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 0.9999854262812727,
+        "integrated_v2": 2.9287889135507372
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 2.9287835780498894,
+        "numerical_only_28": 0.9999787467735756
+      }
+    },
+    {
+      "mode": "full-width",
+      "kernel": "u32_div_pair_independent",
+      "sample001_raw_median_cycles": {
+        "stock": 829598,
+        "numerical_only_28": 829563,
+        "integrated_v2": 89138
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 829571,
+        "numerical_only_28": 829567,
+        "integrated_v2": 89138
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 1.0000421908884558,
+        "integrated_v2": 9.306894926967175
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 1.0000048217925737,
+        "integrated_v2": 9.306592025847563
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 9.306743475175075,
+        "numerical_only_28": 1.0000235061659626
+      }
+    },
+    {
+      "mode": "full-width",
+      "kernel": "u32_div_single",
+      "sample001_raw_median_cycles": {
+        "stock": 411771,
+        "numerical_only_28": 411750,
+        "integrated_v2": 46656
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 411753,
+        "numerical_only_28": 411782,
+        "integrated_v2": 46656
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 1.0000510018214936,
+        "integrated_v2": 8.82568158436214
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 0.9999295743864473,
+        "integrated_v2": 8.825295781893004
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 8.825488681019424,
+        "numerical_only_28": 0.9999902862608748
+      }
+    },
+    {
+      "mode": "full-width",
+      "kernel": "u32_rem_single",
+      "sample001_raw_median_cycles": {
+        "stock": 411750,
+        "numerical_only_28": 411741,
+        "integrated_v2": 46639
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 411733,
+        "numerical_only_28": 411741,
+        "integrated_v2": 46639
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 1.0000218584012766,
+        "integrated_v2": 8.828448294345934
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 0.9999805703099764,
+        "integrated_v2": 8.828083792534144
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 8.828266041558843,
+        "numerical_only_28": 1.0000012141425385
+      }
+    },
+    {
+      "mode": "full-width",
+      "kernel": "u64_div_chain",
+      "sample001_raw_median_cycles": {
+        "stock": 828006,
+        "numerical_only_28": 828009,
+        "integrated_v2": 84528
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 828022,
+        "numerical_only_28": 828038,
+        "integrated_v2": 84528
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 0.9999963768509763,
+        "integrated_v2": 9.795641680863145
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 0.9999806772152969,
+        "integrated_v2": 9.795830967253455
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 9.795736323601094,
+        "numerical_only_28": 0.9999885270023264
+      }
+    },
+    {
+      "mode": "full-width",
+      "kernel": "u64_div_pair_independent",
+      "sample001_raw_median_cycles": {
+        "stock": 825027,
+        "numerical_only_28": 825005,
+        "integrated_v2": 89139
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 825044,
+        "numerical_only_28": 825042,
+        "integrated_v2": 89139
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 1.0000266665050515,
+        "integrated_v2": 9.255511055766837
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 1.0000024241190146,
+        "integrated_v2": 9.255701769147063
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 9.25560641196574,
+        "numerical_only_28": 1.0000145452385725
+      }
+    },
+    {
+      "mode": "full-width",
+      "kernel": "u64_div_single",
+      "sample001_raw_median_cycles": {
+        "stock": 418415,
+        "numerical_only_28": 418419,
+        "integrated_v2": 46664
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 418424,
+        "numerical_only_28": 418421,
+        "integrated_v2": 46652
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 0.9999904402046752,
+        "integrated_v2": 8.966548088462197
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 1.0000071698122226,
+        "integrated_v2": 8.969047414901826
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 8.967797664611684,
+        "numerical_only_28": 0.9999988049734638
+      }
+    },
+    {
+      "mode": "full-width",
+      "kernel": "u64_rem_single",
+      "sample001_raw_median_cycles": {
+        "stock": 416895,
+        "numerical_only_28": 416900,
+        "integrated_v2": 46640
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 416883,
+        "numerical_only_28": 416904,
+        "integrated_v2": 46640
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 0.9999880067162389,
+        "integrated_v2": 8.938572041166381
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 0.9999496286914973,
+        "integrated_v2": 8.93831475128645
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 8.938443395300666,
+        "numerical_only_28": 0.9999688175197533
+      }
+    },
+    {
+      "mode": "small",
+      "kernel": "u32_div_chain",
+      "sample001_raw_median_cycles": {
+        "stock": 823388,
+        "numerical_only_28": 823394,
+        "integrated_v2": 217136
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 823391,
+        "numerical_only_28": 823391,
+        "integrated_v2": 217136
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 0.9999927130875377,
+        "integrated_v2": 3.792038169626409
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 1.0,
+        "integrated_v2": 3.7920519858521846
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 3.7920450777330044,
+        "numerical_only_28": 0.9999963565371315
+      }
+    },
+    {
+      "mode": "small",
+      "kernel": "u32_div_pair_independent",
+      "sample001_raw_median_cycles": {
+        "stock": 829581,
+        "numerical_only_28": 829580,
+        "integrated_v2": 323122
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 829593,
+        "numerical_only_28": 829588,
+        "integrated_v2": 323139
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 1.0000012054292533,
+        "integrated_v2": 2.567392501903306
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 1.000006027088145,
+        "integrated_v2": 2.567294569829083
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 2.5673435353992384,
+        "numerical_only_28": 1.0000036162557933
+      }
+    },
+    {
+      "mode": "small",
+      "kernel": "u32_div_single",
+      "sample001_raw_median_cycles": {
+        "stock": 411753,
+        "numerical_only_28": 411736,
+        "integrated_v2": 125510
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 411765,
+        "numerical_only_28": 411748,
+        "integrated_v2": 125503
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 1.0000412885926904,
+        "integrated_v2": 3.2806389929089317
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 1.000041287389374,
+        "integrated_v2": 3.2809175876273873
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 3.280778287310972,
+        "numerical_only_28": 1.000041287991032
+      }
+    },
+    {
+      "mode": "small",
+      "kernel": "u32_rem_single",
+      "sample001_raw_median_cycles": {
+        "stock": 411744,
+        "numerical_only_28": 411741,
+        "integrated_v2": 125489
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 411753,
+        "numerical_only_28": 411733,
+        "integrated_v2": 125484
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 1.0000072861337588,
+        "integrated_v2": 3.2811162731394785
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 1.0000485751688595,
+        "integrated_v2": 3.2813187338624843
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 3.281217501939429,
+        "numerical_only_28": 1.000027930438217
+      }
+    },
+    {
+      "mode": "small",
+      "kernel": "u64_div_chain",
+      "sample001_raw_median_cycles": {
+        "stock": 828022,
+        "numerical_only_28": 828024,
+        "integrated_v2": 258096
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 828023,
+        "numerical_only_28": 828022,
+        "integrated_v2": 258096
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 0.9999975846110741,
+        "integrated_v2": 3.2081938503502574
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 1.00000120769738,
+        "integrated_v2": 3.208197724877565
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 3.2081957876133265,
+        "numerical_only_28": 0.9999993961525863
+      }
+    },
+    {
+      "mode": "small",
+      "kernel": "u64_div_pair_independent",
+      "sample001_raw_median_cycles": {
+        "stock": 825011,
+        "numerical_only_28": 825029,
+        "integrated_v2": 410675
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 825036,
+        "numerical_only_28": 825041,
+        "integrated_v2": 410703
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 0.999978182585097,
+        "integrated_v2": 2.008914591830523
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 0.9999939396951182,
+        "integrated_v2": 2.0088385037362766
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 2.0088765474231614,
+        "numerical_only_28": 0.9999860611090714
+      }
+    },
+    {
+      "mode": "small",
+      "kernel": "u64_div_single",
+      "sample001_raw_median_cycles": {
+        "stock": 418423,
+        "numerical_only_28": 418421,
+        "integrated_v2": 223807
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 418418,
+        "numerical_only_28": 418421,
+        "integrated_v2": 223804
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 1.000004779874815,
+        "integrated_v2": 1.8695706568605985
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 0.9999928301877774,
+        "integrated_v2": 1.8695733767046165
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 1.869572016782113,
+        "numerical_only_28": 0.9999988050134468
+      }
+    },
+    {
+      "mode": "small",
+      "kernel": "u64_rem_single",
+      "sample001_raw_median_cycles": {
+        "stock": 416909,
+        "numerical_only_28": 416908,
+        "integrated_v2": 223801
+      },
+      "sample002_raw_median_cycles": {
+        "stock": 416912,
+        "numerical_only_28": 416914,
+        "integrated_v2": 223808
+      },
+      "sample001_speedup_vs_stock": {
+        "numerical_only_28": 1.0000023986107247,
+        "integrated_v2": 1.8628558406798896
+      },
+      "sample002_speedup_vs_stock": {
+        "numerical_only_28": 0.9999952028475897,
+        "integrated_v2": 1.8628109808407207
+      },
+      "two_boot_geomean_speedup_vs_stock": {
+        "integrated_v2": 1.8628334106252686,
+        "numerical_only_28": 0.9999988007226849
+      }
+    }
+  ],
+  "interpretation": "Integrated V2 chooses scalar DIV/REM for N=12 while stock and numerical-only choose vector DIV/REM. Both independent worker1 boots, including reversed outer role order, show the same direction across every one of 16 mode/kernel groups. This is a repeatable targeted result but not a suite result, cross-worker replication, or certified performance claim."
+}
