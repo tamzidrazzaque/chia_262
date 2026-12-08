@@ -48,6 +48,9 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # bootbinary hashes; retain only this descriptor/README for source-status
     # checks, never as permission to reuse or retry the consumed stage.
     "saturn-generic-c-55bb08e39f19c3913e4026bc",
+    # Poster N12 three-role sample002 completed on worker1; retain the exact
+    # descriptor/README for audit, never as permission to reuse that stage.
+    "saturn-generic-c-25ea125514060d5385dd99b7",
     # Completed DIV/REM v2 worker2 sample-003; retention only, never retry.
     "saturn-generic-c-cebc5beb6320ca6aaa1a6547",
     # N12 three-role sample002 on worker2 stopped after infrasetup when the
