@@ -282,6 +282,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # only its exact descriptor/README for source checks; it is consumed and
     # cannot authorize stage reuse or another run.
     "saturn-generic-c-874f855f2b71dae7aff800a0",
+    # Comprehensive V2 four-role sample000 completed a correctness-checked
+    # target boot; its exact report, image and private receipts are preserved.
+    # Retain only this descriptor/README for source-status checks. It is not
+    # stage reuse or permission to repeat the consumed sample.
+    "saturn-generic-c-ff3dd26be9ad8fff6844b64a",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

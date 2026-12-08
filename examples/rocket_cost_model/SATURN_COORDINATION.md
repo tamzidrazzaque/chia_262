@@ -1,5 +1,23 @@
 # Execution checkpoint: first four-role comprehensive V2 target batch (2026-12-08)
 
+### Fresh admission follow-up (2026-12-08)
+
+- A fresh read-only preflight found both source roots at their accepted commits
+  and the worker2 platform idle, but worker1's pinned FireSim source-status
+  check rejected one exact untracked generic descriptor. Bounded receipt lookup
+  matched it to the already completed four-role V2 sample000 documented below;
+  it is not a new active task. The three SPEC descriptors are covered by the
+  exact generated application-stage allowlist. Added only
+  `saturn-generic-c-ff3dd26be9ad8fff6844b64a` as retention-only source status,
+  with a test rejecting adjacent IDs and any extra files. This permits future
+  read-only preflight; it does not permit reusing the consumed stage.
+- Fresh worker2 preflight passed idle with 4,020,097,024 bytes free. Worker1
+  preflight stopped locally at the exact descriptor mismatch before its remote
+  idle/capacity probe. No image, task, worker, or accepted platform artifact
+  changed. A new worker1 preflight against the reviewed exact-ID change remains
+  required. Do not use worker2 for a broad staging transfer at its current
+  free-space level.
+
 ## CHIA whole-model feedback follow-up (2026-12-08)
 
 - Replayed CHIA against the exact comprehensive V2 model/context snapshot, using
