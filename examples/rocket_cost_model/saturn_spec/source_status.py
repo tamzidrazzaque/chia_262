@@ -17,6 +17,12 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # no guest or benchmark launched. Retain its descriptor for exact source
     # status checks only. The consumed stage must never be retried.
     "saturn-generic-c-61be19f05b8e392806833173",
+    # Completed comprehensive V2 mixed-batch sample000 on worker1; retain its
+    # exact descriptor and README for source-status checks only.
+    "saturn-generic-c-63871856bd6125d89a48c17f",
+    # Completed comprehensive V2 mixed-batch sample001 on worker2; retain its
+    # exact descriptor and README for source-status checks only.
+    "saturn-generic-c-174c31e0a6e16b201bc0557b",
     "saturn-generic-c-9741dba80fa4fdfcdbbeca50",
     # Arithmetic boundary guest panicked before its workload launch; no timing.
     "saturn-generic-c-5f675ed8800c27c3e965e14e",
@@ -256,6 +262,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # correctness, per-role counter gates, and 80 timing rows per role. Retain
     # only this exact consumed descriptor/README for source-status checks.
     "saturn-generic-c-4abc1958135733625a8da552",
+    # Poster N12 four-way worker1 run completed guest roles but result
+    # collection failed during shutdown writeback. Retain only this exact
+    # descriptor/README for source-status verification; never retry its stage.
+    "saturn-generic-c-10e11d2a933dcdfe8bb10023",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

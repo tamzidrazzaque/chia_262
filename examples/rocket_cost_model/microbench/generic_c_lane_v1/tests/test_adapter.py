@@ -157,6 +157,37 @@ class GenericCLaneTests(unittest.TestCase):
     def test_locked_rootfs_overlay_allowlist_is_exact(self):
         self.assertIn("direct-strided-shorttrip-request-v1", adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
         self.assertIn("integer-divrem-element4-n12-v1", adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        manifest = adapter.fixed_manifest(
+            "integer-divrem-stock-numerical-integrated-v2-n12-v1")
+        self.assertEqual(
+            set(manifest["variants"]),
+            {"stock", "numerical_only_28", "saturn_parent", "integrated_v2"})
+        self.assertIn(manifest["workload_id"], adapter.DIVREM_BALANCED_ROLE_WORKLOADS)
+        self.assertIn(manifest["workload_id"], adapter.DIVREM_SOURCE_BOUND_WORKLOADS)
+        self.assertIn(manifest["workload_id"], adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        self.assertEqual(
+            manifest["measurement"]["role_order_by_sample"]["2"],
+            ["integrated_v2", "saturn_parent", "numerical_only_28", "stock"])
+        capture = adapter.fixed_manifest(
+            "integer-divrem-stock-numerical-integrated-v2-n12-capture-v1")
+        self.assertEqual(adapter.validate_manifest(capture), capture)
+        self.assertIn(capture["workload_id"], adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        self.assertIn(capture["workload_id"], adapter.DIVREM_BALANCED_ROLE_WORKLOADS)
+        self.assertEqual(
+            capture["measurement"]["role_order_by_sample"]["3"],
+            ["integrated_v2", "saturn_parent", "numerical_only_28", "stock"])
+        runner = adapter._runner({"workload_id": capture["workload_id"],
+                                  "sample": 3, "nonce": "capture-test"})
+        for role in capture["variants"]:
+            stdout = f"cat /root/saturn-generic-c/result/variants/{role}.stdout"
+            stderr = f"cat /root/saturn-generic-c/result/variants/{role}.stderr"
+            begin = runner.index(f"SATURN_ROLE_BEGIN|{role}|")
+            end = runner.index(f"SATURN_ROLE_END|{role}|", begin)
+            self.assertLess(runner.index(stdout, begin), end)
+            self.assertLess(runner.index(stderr, begin), end)
+        syntax = adapter.subprocess.run(["sh", "-n"], input=runner, text=True,
+                                        capture_output=True, check=False)
+        self.assertEqual(syntax.returncode, 0, syntax.stderr)
         self.assertNotIn("memory-stride176-cycle-v1", adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
 
     def test_shorttrip_request_locked_rootfs_stage_binds_builder_and_base(self):
@@ -379,6 +410,7 @@ class GenericCLaneTests(unittest.TestCase):
     def test_consumed_divrem_stage_is_retained_only_for_source_status(self):
         from examples.rocket_cost_model.saturn_spec.platform import validate_source_status
         consumed = "saturn-generic-c-9741dba80fa4fdfcdbbeca50"
+        failed_collection = "saturn-generic-c-10e11d2a933dcdfe8bb10023"
         completed = "saturn-generic-c-b9264b47f13dd6f61a9f8f00"
         panic = "saturn-generic-c-8683e46b79d8082b76edc1a6"
         divrem_v2 = "saturn-generic-c-807dc455f3013da5f0877579"
@@ -402,6 +434,7 @@ class GenericCLaneTests(unittest.TestCase):
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
         self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(failed_collection, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
 
         self.assertIn(completed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -424,6 +457,7 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(portable_s000_superseded, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(tsvc_batch_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(consumed, admitted)
+        self.assertIn(failed_collection, admitted)
         self.assertIn(completed, admitted)
         self.assertIn(panic, admitted)
         self.assertIn(divrem_v2, admitted)
