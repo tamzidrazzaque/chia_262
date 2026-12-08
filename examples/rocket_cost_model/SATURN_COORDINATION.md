@@ -24,6 +24,27 @@
   exploratory and do not report an aggregate speedup. The N12 DIV/REM result is
   a separate targeted two-boot result (4.57087x GM over stock on that case), not
   evidence of suite-wide generalization.
+- Poster progress table (raw-cycle median; ratios are stock / candidate and are
+  **exploratory one-boot ratios**, not attributable gains when normalized code
+  is identical):
+
+  | Workload | Stock | Numerical 28 | Comprehensive V2 | Stock / numerical | Stock / V2 | Code/correctness |
+  |---|---:|---:|---:|---:|---:|---|
+  | FP32 DIV N257 | 236,994 | 236,994 | 236,981 | 1.0000x | 1.0001x | Same timed body; pass |
+  | Contiguous add/store N32 | 1,628 | 1,637 | 1,580 | 0.9945x | 1.0304x | Same timed body; pass |
+  | Direct-strided store, stride 176, N24 | 5,168 | 5,131 | 5,043 | 1.0072x | 1.0248x | Same timed body; pass |
+  | Indexed gather/add N64 | 20,249 | 20,189 | 20,194 | 1.0030x | 1.0027x | Same timed body; pass; one retained outlier |
+  | FP reduction N64 | 2,872 | 2,841 | 2,902 | 1.0109x | 0.9897x | Same timed body; pass |
+  | Portable TSVC s112 | 3,994,161 | 3,973,048 | 3,973,144 | 1.0053x | 1.0053x | Only stock-vs-model code change; pass; one boot |
+
+  All six kernels passed full-array oracles and each role passed the target
+  1x/2x/4x counter gate. The three model profiles produced identical timed
+  instructions. These medians must not be aggregated into a performance claim:
+  five rows are code-identical and s112 has only one independent boot. N12 is
+  reported separately: Integrated V2 / stock geometric mean 4.57087x across 16
+  DIV/REM mode/kernel groups in two same-worker boots with reversed role order;
+  numerical-only / stock is 1.000001x. These remain exploratory because target
+  `rdcycle` completion semantics are not certified.
 - Next: mark the CHIA repeat explicitly, update the current model/evidence
   snapshot linkage to the latest registry in a new immutable context version,
   and select the next fixed-suite kernels by changed instruction streams. Seek a
