@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+      "sha256": "21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+      "kind": "cost-model",
+      "observation": "Frozen comprehensive V2 configuration, component formulas, code consumers and known limitations are supplied as the unchanged model context.",
+      "uncertainty": "This context snapshot predates the current target batch and is not performance evidence."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-structural-v2-threeway-target-sample000-20261208.json",
+      "sha256": "ae55dd6caa674a2e105fcf6cdbf22e61ef6404f5b9b7877a69eceb86d2bec902",
+      "kind": "hardware-result",
+      "observation": "One boot compared stock, numerical-only, V2 primary and comprehensive V2 on six correct kernels with per-role 1x/2x/4x scale gates; s112 was the only timed body with a stock-vs-model code change.",
+      "uncertainty": "Single boot; cycle completion semantics remain uncertified and five timed bodies were code-identical."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json",
+      "sha256": "94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9",
+      "kind": "hardware-result",
+      "observation": "Two independent N12 boots with reversed role order measured stock, numerical-only and integrated V2 across 16 DIV/REM groups; V2 geometric mean was 4.57x stock and numerical-only was approximately neutral.",
+      "uncertainty": "Exploratory rdcycle result scoped to N12 operand distributions; divider generalization and completion semantics remain open."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "Store-request zero produced repeatable 5.12\u20135.21x parent-relative cycle ratios on worker1 for 25/50/100 sweeps, while the worker2 candidate failed in the post-kernel scalar oracle.",
+      "uncertainty": "Worker1 timing is exploratory and the cross-worker correctness failure prohibits globalizing store-request=0."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+      "sha256": "77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+      "kind": "hardware-result",
+      "observation": "The entry8 holdout passed all four kernel oracles and showed mixed trip behavior: scalarization at N24, while N48 remained vectorized and slower than scalar.",
+      "uncertainty": "Single worker and boot; exploratory cycles with uncertified counter completion; not a general threshold validation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round18-proposal-review-20261208.json",
+      "sha256": "9f554ea06c311cace1c86fbc0377947435e585ef9d8176b1dd55e7a3c383bf69",
+      "kind": "prior-proposal",
+      "observation": "Round18 was rejected as a redundant restatement of the round17 contiguous full-beat service formula; the latest registry records that rejection.",
+      "uncertainty": "No new implementation or performance evidence came from round18."
+    }
+  ]
+}

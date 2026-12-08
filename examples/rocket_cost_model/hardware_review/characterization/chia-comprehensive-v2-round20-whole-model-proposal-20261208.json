@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261208t062937z-2bb0774c",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-08T06:29:37.613292Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Increasing only the existing direct-strided load request coefficient may move the N48 read/write loop across GCC's scalar profitability boundary while preserving the parent's N24 scalar decision.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+        "revision": "sha256:21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+        "observation": "Frozen V2 model definition and previous cost-consumer/evidence context.",
+        "uncertainty": "Historical context; current candidate results are separate artifacts."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+        "revision": "sha256:febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+        "observation": "Worker1 s2102 store-request0 candidate repeatedly improved target cycles while the independent worker2 candidate failed the post-kernel oracle.",
+        "uncertainty": "Exploratory and inconsistent correctness across workers; global request-zero is not established."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round19-whole-model-proposal-20261208.json",
+        "revision": "sha256:4b113468a1775abfa7791f48919dfe4c6d39caf03214f6842b51b9350708b0be",
+        "observation": "CHIA round19 proposed direct_strided_issue=1 and predicted an N48 vector-to-scalar boundary.",
+        "uncertainty": "Compiler-local screen refuted the decision change; no target performance result."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round19-direct-strided-issue-local-evaluation-20261208.json",
+        "revision": "sha256:c6261d34dbff03e58c5c0a176be4189b39d6bda746b072cbd501cdb8c3d14788",
+        "observation": "Exact target-compiler hash, full profile, cost traces, assembly/ELF identities and QEMU correctness for issue=0 versus issue=1.",
+        "uncertainty": "No hardware timing; candidate ELF equals baseline ELF."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round19-proposal-review-20261208.json",
+        "revision": "sha256:002e7f3af4666829243dde0419ff131337daaf132a9de18be0b8505c303130fe",
+        "observation": "The local outcome review records the failed predicted boundary and the no-dispatch decision.",
+        "uncertainty": "Review is an interpretation of bound compiler evidence, not a target measurement."
+      }
+    ],
+    "falsification_conditions": [
+      "The N48 read/write cost trace changes but its profitability decision and instruction stream remain unchanged.",
+      "The candidate changes N48 code generation but fails the full-array correctness oracle.",
+      "A distinct candidate binary does not improve replicated target results for N48 or regresses the fixed mixed suite."
+    ],
+    "known_limits": [
+      "The N48 performance contrast cited by the prior proposal is exploratory and comes from one worker and boot; counter completion semantics are uncertified. [4]",
+      "The previous issue test covers only four holdout kernels, with no target timing or full-suite screen. [5]",
+      "The separate store request result has a worker2 correctness failure and does not establish a global request coefficient. [3]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Test one load-specific value change in the existing direct-strided request cost record against the complete integrated V2 parent. This tunes an existing coefficient; it does not change the cost representation.",
+    "scope": [
+      "Fixed Saturn tune, compiler, flags, workloads and complete integrated V2 profile.",
+      "N24 and N48 direct-strided read/write holdouts, then the fixed mixed suite if code generation changes."
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold entry, issue, store request and every other integrated V2 setting fixed.",
+      "Compare parent and candidate cost traces, vectorizer decisions and instruction streams before target timing.",
+      "Compare load-only, store-only and read/write cases under both profiles: load-only tests the load main effect, store-only checks isolation, and read/write tests the interaction with an unchanged store.",
+      "For distinct, correct binaries, compare against the integrated parent and stock with balanced target role order and per-kernel scaling."
+    ],
+    "parameters": [
+      {
+        "name": "direct_strided_load_request",
+        "baseline": 1,
+        "candidate": 2,
+        "justification": "The issue record was reached without moving N48's decision; the existing request record scales with estimated load service demand and provides a distinct bounded sensitivity test. [0,5]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The N48 read/write loop may become scalar; N24 should remain scalar. If N48 assembly is unchanged, the candidate fails its intended decision test.",
+    "cost_records": [
+      "Only direct-strided load request charges rise in proportion to GCC's existing estimated service demand.",
+      "Direct-strided store records and indexed memory records retain their parent costs."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "N48's vector alternative becomes less profitable; crossing the scalar boundary is the first testable outcome."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.direct_strided.load_request_cost",
+    "novelty": "refinement",
+    "reason": "This tests the existing load-specific request coefficient after the issue-record decision prediction failed. It is distinct from the earlier global request change and the store-specific candidate; the newly supplied compiler result motivates testing a different reachable record. [3,5]",
+    "related_registry_ids": [
+      "comprehensive-v2-modular-integrated-profile",
+      "direct-strided-entry-cost-boundary",
+      "direct-strided-global-request-x2",
+      "direct-strided-store-request-zero",
+      "chia-v2-round19-direct-strided-issue-local-falsification"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new compiler-local result rules out the prior issue value as a way to change this holdout decision, while confirming that GCC reaches the direct-strided cost path. A load-specific request test isolates a different existing record without importing the uncertain store-only result or treating indexed memory as equivalent. The one-boot integrated target sample supplies no suite-wide benefit claim because five of six timed bodies were code-identical. [1,3,5]",
+      "feedback": "Prior evaluation sha256: c6261d34dbff03e58c5c0a176be4189b39d6bda746b072cbd501cdb8c3d14788; prediction assessed refuted: The prior one-unit issue charge reached the direct-strided cost consumer and raised the N48 read/write vector-body estimate by two GCC units, but N24 stayed scalar and N48 stayed vectorized. Assembly and ELF were byte-identical, so the predicted decision change failed at the compiler-local gate; no target performance comparison was made. This shifts the next test to the existing load request record, whose service-demand multiplier differs from the issue record. [5,6]; current evidence hashes: {\"evaluation_kind\": \"compiler-local\", \"evaluation_sha256\": \"c6261d34dbff03e58c5c0a176be4189b39d6bda746b072cbd501cdb8c3d14788\", \"integrated_context_snapshot_sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"e118328ff7336cf6a7e83fd8393fe8ea341e111288c0c0a1eea1c13e20b49f5d\", \"model_sha256\": \"2a4c0f9a541d3103c68f2efbbc91c55beb4a8512ee347e07d53b9dd47d46f224\", \"proposal_engine_sha256\": \"7f990140998e7ad8bf0ab24e5367c50faa32861f7b5b759e679116c1aa21015e\", \"research_registry_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"research_registry_sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\", \"source_manifest_sha256\": \"9781de2aca59c1236850cf1ba164a7706bb31a574a38e23689f7ee0f72e8c1bd\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"model_pinned_research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\"}, \"prior_proposal_sha256\": \"4b113468a1775abfa7791f48919dfe4c6d39caf03214f6842b51b9350708b0be\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v48.json\", \"sha256\": \"e08a2b9b849714281f67dfc32d79d8bbb7aec90e09e6a245415149ea73da9774\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-structural-v2-threeway-target-sample000-20261208.json\", \"sha256\": \"ae55dd6caa674a2e105fcf6cdbf22e61ef6404f5b9b7877a69eceb86d2bec902\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json\", \"sha256\": \"94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json\", \"sha256\": \"febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round19-whole-model-proposal-20261208.json\", \"sha256\": \"4b113468a1775abfa7791f48919dfe4c6d39caf03214f6842b51b9350708b0be\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round19-direct-strided-issue-local-evaluation-20261208.json\", \"sha256\": \"c6261d34dbff03e58c5c0a176be4189b39d6bda746b072cbd501cdb8c3d14788\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round19-proposal-review-20261208.json\", \"sha256\": \"002e7f3af4666829243dde0419ff131337daaf132a9de18be0b8505c303130fe\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-feedback-round20-evidence-manifest-20261208.json\", \"manifest_sha256\": \"e3ffe4850ca0e664e79bacf3b5c660cc68bc94fc24fe9414e002ca0e56f4fa3c\"}}",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

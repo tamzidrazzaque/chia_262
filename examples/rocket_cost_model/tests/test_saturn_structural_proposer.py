@@ -135,6 +135,38 @@ def stride176_packet(prior_path, result_path):
 
 
 class StructuralProposerTests(unittest.TestCase):
+    def test_integrated_registry_accepts_only_append_only_extensions(self):
+        pinned_path = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-research-registry-v45.json')
+        latest_path = Path(
+            'examples/rocket_cost_model/hardware_review/characterization/'
+            'saturn-research-registry-v47.json')
+        pinned, _ = structural.load_registry(pinned_path)
+        latest, _ = structural.load_registry(latest_path)
+        structural.validate_registry_extension(pinned, latest)
+
+        modified = json.loads(json.dumps(latest))
+        modified['entries'][0]['summary'] += ' modified'
+        with self.assertRaisesRegex(ValueError, 'not an append-only extension'):
+            structural.validate_registry_extension(pinned, modified)
+
+        reordered = json.loads(json.dumps(latest))
+        reordered['entries'][0], reordered['entries'][1] = (
+            reordered['entries'][1], reordered['entries'][0])
+        with self.assertRaisesRegex(ValueError, 'not an append-only extension'):
+            structural.validate_registry_extension(pinned, reordered)
+
+        truncated = json.loads(json.dumps(latest))
+        truncated['entries'] = truncated['entries'][:len(pinned['entries']) - 1]
+        with self.assertRaisesRegex(ValueError, 'not an append-only extension'):
+            structural.validate_registry_extension(pinned, truncated)
+
+        wrong_schema = json.loads(json.dumps(latest))
+        wrong_schema['schema_version'] += 1
+        with self.assertRaisesRegex(ValueError, 'schema differs'):
+            structural.validate_registry_extension(pinned, wrong_schema)
+
     def test_integrated_model_is_explicit_parent_and_context_is_hash_bound(self):
         base = Path('examples/rocket_cost_model')
         context_manifest = Path(

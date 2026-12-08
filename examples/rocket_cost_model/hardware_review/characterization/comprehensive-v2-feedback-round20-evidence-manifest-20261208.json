@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+      "sha256": "21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+      "kind": "cost-model",
+      "observation": "Frozen V2 model definition and previous cost-consumer/evidence context.",
+      "uncertainty": "Historical context; current candidate results are separate artifacts."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-structural-v2-threeway-target-sample000-20261208.json",
+      "sha256": "ae55dd6caa674a2e105fcf6cdbf22e61ef6404f5b9b7877a69eceb86d2bec902",
+      "kind": "hardware-result",
+      "observation": "Four-role one-boot batch with six correctness-checked kernels and per-role scale gates; s112 was the only stock-vs-model code difference.",
+      "uncertainty": "Single boot; five of six kernel bodies are identical across model roles and cycle completion semantics remain uncertified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json",
+      "sha256": "94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9",
+      "kind": "hardware-result",
+      "observation": "Two reversed-order boots show a 4.57x V2/stock geometric mean for N12 DIV/REM; numerical-only is approximately neutral.",
+      "uncertainty": "Exploratory and workload-specific; not a broad suite result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "Worker1 s2102 store-request0 candidate repeatedly improved target cycles while the independent worker2 candidate failed the post-kernel oracle.",
+      "uncertainty": "Exploratory and inconsistent correctness across workers; global request-zero is not established."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round19-whole-model-proposal-20261208.json",
+      "sha256": "4b113468a1775abfa7791f48919dfe4c6d39caf03214f6842b51b9350708b0be",
+      "kind": "prior-proposal",
+      "observation": "CHIA round19 proposed direct_strided_issue=1 and predicted an N48 vector-to-scalar boundary.",
+      "uncertainty": "Compiler-local screen refuted the decision change; no target performance result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round19-direct-strided-issue-local-evaluation-20261208.json",
+      "sha256": "c6261d34dbff03e58c5c0a176be4189b39d6bda746b072cbd501cdb8c3d14788",
+      "kind": "compiler-dump",
+      "observation": "Exact target-compiler hash, full profile, cost traces, assembly/ELF identities and QEMU correctness for issue=0 versus issue=1.",
+      "uncertainty": "No hardware timing; candidate ELF equals baseline ELF."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round19-proposal-review-20261208.json",
+      "sha256": "002e7f3af4666829243dde0419ff131337daaf132a9de18be0b8505c303130fe",
+      "kind": "prior-proposal",
+      "observation": "The local outcome review records the failed predicted boundary and the no-dispatch decision.",
+      "uncertainty": "Review is an interpretation of bound compiler evidence, not a target measurement."
+    }
+  ]
+}

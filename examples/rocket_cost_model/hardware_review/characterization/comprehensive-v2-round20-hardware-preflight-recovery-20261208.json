@@ -1,0 +1,45 @@
+{
+  "contract": {
+    "bundle_directory": "/scratch/trazzaque/Corey/comprehensive-v2-direct-strided-load-request-v1-bundle-r2-20261208",
+    "manifest_sha256": "9114b87c2bb0dacc021c6c16986bc06032f663f5923d16b670ea4928a2a6c7b4",
+    "path": "examples/rocket_cost_model/microbench/generic_c_lane_v1/comprehensive-v2-direct-strided-load-request-v1.json",
+    "sha256": "9114b87c2bb0dacc021c6c16986bc06032f663f5923d16b670ea4928a2a6c7b4"
+  },
+  "experiment_id": "comprehensive-v2-direct-strided-load-request-screen-20261208",
+  "freshness": "300-second formal preflight window; refresh immediately before each guarded task",
+  "mutations": {
+    "accepted_platform_files": false,
+    "dispatch": false,
+    "image_build": false,
+    "worker_task_or_reservation": false
+  },
+  "platform_binding": {
+    "operation": "fresh temporary lock files changed only artifacts.base_bootbinary.path to the verified same-hash recovered copy; accepted lock records and FireSim tree were not edited",
+    "worker1_lock_sha256": "b3b7778c9d7214942d2970cb788444667a6fa9877c9ae83c4e50738465f69122",
+    "worker2_lock_sha256": "149dd0a2149c397d277e27fb9c4b942ccd28f982853c8b92d27bc0607a9be595"
+  },
+  "preflight_time_utc": "2026-12-08T06:53:46.975202+00:00",
+  "recovery": {
+    "artifact": "accepted base bootbinary",
+    "recovered_copy": "/tmp/saturn-accepted-bootbinary-recovered-20261207/br-base-bin",
+    "sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "size_bytes": 20962080,
+    "source": "previously reviewed exact-artifact recovery; verified in place, no copy or rewrite performed this turn"
+  },
+  "schema": "saturn-round20-readonly-preflight-recovery-v1",
+  "status": "passed-live-preflight-for-both-workers",
+  "workers": {
+    "worker1": {
+      "checked_at_utc": "2026-12-08T06:53:46.975202+00:00",
+      "free_bytes": 15638196224,
+      "idle": true,
+      "preflight_receipt_sha256": "8c0a000732017e798833b3a3a390a420ded3002adbcf203c4d7543d67c9d68f7"
+    },
+    "worker2": {
+      "checked_at_utc": "2026-12-08T06:53:49.690770+00:00",
+      "free_bytes": 4020191232,
+      "idle": true,
+      "preflight_receipt_sha256": "2b18cedd3a5c8947e71ad1bfe7d54f2cb35e54f90b1b022701f1ce1fe264c414"
+    }
+  }
+}

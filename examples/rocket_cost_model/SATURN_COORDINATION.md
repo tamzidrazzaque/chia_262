@@ -9670,3 +9670,80 @@ guard or substitute artifacts.
   ELF hashes, verify its bundle, refresh worker1 preflight, and create a fresh
   sample002 stage. Worker2 remains excluded until its storage admission is
   restored. No hardware task is active at this checkpoint.
+
+### CHIA round20: load-specific strided request boundary and admission blocker (2026-12-08)
+
+- CHIA round20 used the prior round19 falsification plus the V2 parent, N12,
+  s2102, and direct-strided evidence. The exact proposal is
+  `hardware_review/characterization/chia-comprehensive-v2-round20-whole-model-proposal-20261208.json`.
+  CHIA changed only `direct_strided_load_request` from 1 to 2, predicting that
+  the N48 stride-176 read/write loop would become scalar while N24 remained
+  scalar. This is a load-specific numeric refinement, not a new formula.
+- With the exact target-associated GCC binaries and all other V2 controls
+  fixed, the candidate changes N48 from vector e32/m1 (`vlse32.v`, `vadd.vv`,
+  `vsse32.v`) to scalar; the other three cases remain scalar. The V2 and
+  candidate ELFs differ (`0b4d25a4…b4ce556` vs
+  `5f3da1d9…b888b1680`). Both pass the four-case full-array QEMU oracle at
+  VLEN=128 and VLEN=256 (16 role/config/case checks total). This supports the
+  proposal's compiler-decision prediction, but provides no target timing or
+  evidence that request=2 improves performance. Keep the coefficient
+  experimental and do not promote it.
+- Exact local evidence and hashes are in
+  `hardware_review/characterization/comprehensive-v2-round20-direct-strided-load-request-compiler-screen-20261208.json`,
+  `...-local-evaluation-20261208.json`,
+  `chia-comprehensive-v2-round20-proposal-review-20261208.json`, and registry
+  v49. Round19's issue=1 candidate remains a distinct, locally falsified
+  decision prediction with byte-identical ELF; do not conflate the outcomes.
+- Fresh read-only preflight was attempted on the manager using the existing
+  verifier for both worker locks. Both stopped before worker status inspection
+  because the locked `base_bootbinary` path
+  `/home/ubuntu/cs262_compiler/chipyard-saturn-19a07f6/software/firemarshal/images/firechip/br-base/br-base-bin`
+  hashes to `83f55a08…0f4e66`, while the accepted platform lock requires
+  `dbdf30ca…673eb8`. This is a real artifact-integrity mismatch, not a stale
+  receipt that can be refreshed by changing the expected hash. No stage,
+  image build, reservation, or dispatch occurred; current worker idle state
+  is therefore unverified. Preserve both the accepted gate and the bytes on
+  manager; do not overwrite or rebind either.
+- Next: establish the provenance/location of the exact accepted bootbinary
+  from existing immutable receipts or a verified backup, and restore it only
+  through the previously reviewed exact-artifact recovery path. Then obtain
+  fresh formal worker preflights and run a bounded parent/candidate comparison
+  only if the existing generic-C adapter can admit the exact two ELF hashes
+  without protected rebuilds. Otherwise keep advancing local whole-suite
+  compiler screening and CHIA feedback; do not stage around the mismatch.
+
+### Round20 fixed target contract prepared (2026-12-08)
+
+- The initial preflight failure was resolved through the existing reviewed
+  exact-artifact path: manager already retained
+  `/tmp/saturn-accepted-bootbinary-recovered-20261207/br-base-bin`, SHA-256
+  `dbdf30ca…673eb8`. Fresh platform locks changed only the
+  `base_bootbinary.path` to this byte-identical copy. Both live read-only
+  preflights then passed at 2026-12-08 06:53:46Z (worker1) and 06:53:49Z
+  (worker2). Free space was 15,638,196,224 and 4,020,191,232 bytes,
+  respectively. Receipt hashes and the temporary lock hashes are recorded in
+  `hardware_review/characterization/comprehensive-v2-round20-hardware-preflight-recovery-20261208.json`.
+  The regular FireMarshal base path still has the mismatching hash; no
+  protected file was overwritten or rebound in place.
+- Added fixed contract
+  `microbench/generic_c_lane_v1/comprehensive-v2-direct-strided-load-request-v1.json`
+  (SHA-256 `9114b87c…a2a6c7b4`) for exactly two distinct ELFs: Integrated V2
+  (`0b4d25a4…b4ce556`) and CHIA round20 load-request=2
+  (`5f3da1d9…b888b1680`). It binds source, model, profile, compiler, and
+  runtime identities; uses the existing four-case/five-trial full-array
+  harness; and permits only the accepted-base locked-rootfs overlay mode.
+- The generic-C adapter admits this exact contract only and validates its
+  pinned original C sources and V2 compiler patch. Full-array QEMU passed for
+  both roles at VLEN 128 and 256; the 127-test generic-C adapter suite passes.
+  The private exact bundle is under
+  `/scratch/trazzaque/Corey/comprehensive-v2-direct-strided-load-request-v1-bundle-r2-20261208`.
+  No workload stage was created or installed yet, and no image build or
+  dispatch has occurred. This remains a correctness/codegen candidate with no
+  target performance result.
+- Next: use worker1 first because it has substantially more free space. Create
+  a fresh stage-only plan and verify it; refresh formal preflight immediately
+  before any install or image task. Construct only the named workload overlay
+  over the accepted rootfs/bootbinary, through the exact guarded lane. Stop on
+  any base/trigger/compiler/driver/FPGA build request. Only after worker1
+  completes cleanly should worker2 be reconsidered for an independent order-
+  balanced boot, with a fresh space and admission check.

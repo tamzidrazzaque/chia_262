@@ -1,0 +1,29 @@
+{
+  "checked_on_manager_utc": "2026-12-08T06:34:28Z",
+  "checks": {
+    "accepted_artifacts_modified": false,
+    "bounded_manager_search": "the two extant locked FireSim root copies both have the observed hash; no exact accepted-hash copy found in the bounded search",
+    "exact_name_search_in_scratch_corey": "no direct br-base-bin file found",
+    "stage_or_dispatch_started": false,
+    "worker_state_modified": false
+  },
+  "decision": "do not stage, build, rebind, or dispatch. Restore the exact accepted binary only from a hash-verified historical copy using the reviewed recovery path; if no copy exists, request platform-owner action.",
+  "experiment_id": "comprehensive-v2-round20-direct-strided-load-request-screen-20261208",
+  "mismatch": {
+    "accepted_platform_lock_sha256_worker1": "76f8e262ffa7ec3db64af581049e0bb4e58ba0571f6dce912ee857656bca7f6b",
+    "accepted_platform_lock_sha256_worker2": "c98b0e599a0361d49bed24726ea6bf85fa12fabdf8fa8e3763570da58f58013e",
+    "artifact": "accepted base_bootbinary",
+    "expected_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "observed_sha256": "83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66",
+    "observed_size_bytes": 20962080,
+    "relative_path": "software/firemarshal/images/firechip/br-base/br-base-bin"
+  },
+  "outcome": "blocked_before_worker_status_query",
+  "schema": "saturn-platform-preflight-integrity-blocker-v1",
+  "scope": "fresh read-only admission preflight for both workers",
+  "workers": {
+    "idle_state": "not verified by this preflight",
+    "worker1": "preflight stopped at platform artifact verification",
+    "worker2": "preflight stopped at platform artifact verification"
+  }
+}

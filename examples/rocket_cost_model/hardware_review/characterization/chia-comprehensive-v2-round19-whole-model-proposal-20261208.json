@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261208t061206z-6e3c61e5",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-08T06:12:06.647393Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A small charge on the existing direct-strided body-operation record may reject the N48 read/write vector loop that was slower than scalar, while retaining the N24 scalar decision.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+        "revision": "sha256:21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+        "observation": "Frozen comprehensive V2 configuration, component formulas, code consumers and known limitations are supplied as the unchanged model context.",
+        "uncertainty": "This context snapshot predates the current target batch and is not performance evidence."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-structural-v2-threeway-target-sample000-20261208.json",
+        "revision": "sha256:ae55dd6caa674a2e105fcf6cdbf22e61ef6404f5b9b7877a69eceb86d2bec902",
+        "observation": "One boot compared stock, numerical-only, V2 primary and comprehensive V2 on six correct kernels with per-role 1x/2x/4x scale gates; s112 was the only timed body with a stock-vs-model code change.",
+        "uncertainty": "Single boot; cycle completion semantics remain uncertified and five timed bodies were code-identical."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json",
+        "revision": "sha256:94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9",
+        "observation": "Two independent N12 boots with reversed role order measured stock, numerical-only and integrated V2 across 16 DIV/REM groups; V2 geometric mean was 4.57x stock and numerical-only was approximately neutral.",
+        "uncertainty": "Exploratory rdcycle result scoped to N12 operand distributions; divider generalization and completion semantics remain open."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+        "revision": "sha256:77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+        "observation": "The entry8 holdout passed all four kernel oracles and showed mixed trip behavior: scalarization at N24, while N48 remained vectorized and slower than scalar.",
+        "uncertainty": "Single worker and boot; exploratory cycles with uncertified counter completion; not a general threshold validation."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate does not change the N48 read/write profitability decision or assembly.",
+      "The candidate changes that decision but replicated target results do not favor the resulting code.",
+      "The candidate regresses other direct-strided cases in the fixed suite."
+    ],
+    "known_limits": [
+      "The N48 contrast comes from one worker and boot; cycle completion semantics are uncertified.",
+      "The two-boot N12 DIV/REM gain supports keeping the integrated parent intact during this test, but does not calibrate a memory cost.",
+      "One integrated-model target boot found five code-identical timed bodies and cannot establish a suite-wide benefit."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Test a one-unit increase in the existing per-body-operation issue charge against the complete integrated V2 parent. Treat it as an abstract GCC cost sensitivity, not a conversion from target cycles.",
+    "scope": [
+      "Fixed Saturn GCC tune and existing direct-strided cost consumer.",
+      "Compare N24 and N48 read/write and store-only loops, then the fixed mixed suite."
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep every other integrated V2 coefficient, compiler revision, target, flags, and workload fixed.",
+      "Compare cost traces and assembly before target timing; retain stock, scalar, and unchanged integrated V2 binaries as references.",
+      "Use direct-strided load-only, store-only, and read/write cases to distinguish their main effects and interaction; use indexed memory as an unaffected classification control."
+    ],
+    "parameters": [
+      {
+        "name": "direct_strided_issue",
+        "baseline": 0,
+        "candidate": 1,
+        "justification": "The N48 read/write loop stayed vectorized despite a slower exploratory target result than scalar; a recurring body charge tests that decision without raising the fixed entry charge."
+      }
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "Each modeled direct-strided body operation gains one abstract cost unit; entry and request records retain their parent values.",
+      "Indexed gather/scatter records remain unchanged."
+    ],
+    "vectorizer_decision": "The N48 read/write vector candidate becomes less profitable; whether it crosses the scalar boundary is the first falsifiable check. N24 should remain scalar.",
+    "code_generation": "If the N48 boundary is crossed, its vector loop becomes scalar; otherwise assembly remains unchanged and this candidate fails its intended decision test.",
+    "performance_direction": "unknown"
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.direct_strided.issue_cost",
+    "novelty": "refinement",
+    "reason": "This tunes an existing issue record in response to the N48 target contrast; it neither changes cost structure nor repeats the prior entry-charge experiment. The integrated target sample and two-boot divider result constrain attribution and the unchanged controls.",
+    "related_registry_ids": [
+      "direct-strided-entry-cost-boundary",
+      "comprehensive-v2-modular-integrated-profile"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The entry-charge holdout left the N48 read/write loop vectorized even though its exploratory raw cycles exceeded scalar, while N24 selected scalar. A recurring issue charge tests the remaining reachable cost term. The new N12 DIV/REM result favors preserving that part of the complete parent during this isolated comparison. [0,1,2,4]",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"e118328ff7336cf6a7e83fd8393fe8ea341e111288c0c0a1eea1c13e20b49f5d\", \"model_sha256\": \"2a4c0f9a541d3103c68f2efbbc91c55beb4a8512ee347e07d53b9dd47d46f224\", \"proposal_engine_sha256\": \"7f990140998e7ad8bf0ab24e5367c50faa32861f7b5b759e679116c1aa21015e\", \"research_registry_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"research_registry_sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\", \"source_manifest_sha256\": \"9781de2aca59c1236850cf1ba164a7706bb31a574a38e23689f7ee0f72e8c1bd\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"model_pinned_research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\"}, \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v47.json\", \"sha256\": \"a8f1d46e88db7ef4f3223034f1e4d7697ec593dfe0881ee2c8512b1652ba299d\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-structural-v2-threeway-target-sample000-20261208.json\", \"sha256\": \"ae55dd6caa674a2e105fcf6cdbf22e61ef6404f5b9b7877a69eceb86d2bec902\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json\", \"sha256\": \"94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json\", \"sha256\": \"febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json\", \"sha256\": \"77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round18-proposal-review-20261208.json\", \"sha256\": \"9f554ea06c311cace1c86fbc0377947435e585ef9d8176b1dd55e7a3c383bf69\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-feedback-round19-evidence-manifest-20261208.json\", \"manifest_sha256\": \"6328734a45ba069e815c941c1359b534c02262275e37abf8f9af5d3bbb6bdaee\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

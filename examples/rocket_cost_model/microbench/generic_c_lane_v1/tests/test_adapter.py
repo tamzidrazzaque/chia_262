@@ -3233,6 +3233,41 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fixed generic C contract"):
             adapter.validate_manifest(changed)
 
+    def test_comprehensive_v2_load_request_boundary_contract(self):
+        workload = "comprehensive-v2-direct-strided-load-request-v1"
+        manifest = adapter.fixed_manifest(workload)
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]),
+                         {"integrated_v2", "chia_load_request_2"})
+        self.assertEqual(manifest["variants"]["integrated_v2"]["elf_sha256"],
+                         "0b4d25a47ea428f0dc2a7eb85a577b1ad9821a5a2f564c20cb899dfc7b4ce556")
+        self.assertEqual(manifest["variants"]["chia_load_request_2"]["elf_sha256"],
+                         "5f3da1d9264d3b46491d10c324d7af581a12bbb9cf49d3b552d52d2b888b1680")
+        self.assertFalse(manifest["measurement"]["hardware_cycle_semantics_verified"])
+        self.assertIn(workload, adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        self.assertIn(workload, adapter.MANIFEST_PATHS)
+
+        prefix = manifest["correctness"]["prefix_lines"]
+        calls = manifest["measurement"]["calls_per_sample"]
+        rows = []
+        for trial in range(manifest["measurement"]["trials_per_kernel"]):
+            for kernel in manifest["measurement"]["kernels"]:
+                raw, control = 32000 + trial, 1024
+                adjusted = raw - control
+                rows.append(
+                    f"{kernel},{trial},{trial & 1},{calls},{raw},{control},{adjusted},"
+                    f"{raw / calls:.6f},{control / calls:.6f},{adjusted / calls:.6f}")
+        parsed = adapter.validate_cycle_stdout("\n".join([*prefix, *rows]) + "\n", manifest)
+        self.assertEqual(parsed["row_count"], 20)
+        self.assertEqual(parsed["rows"][0]["kernel"], "direct_store_n24")
+        changed = dict(manifest)
+        changed["variants"] = dict(manifest["variants"])
+        changed["variants"]["chia_load_request_2"] = dict(
+            manifest["variants"]["chia_load_request_2"])
+        changed["variants"]["chia_load_request_2"]["elf_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "fixed generic C contract"):
+            adapter.validate_manifest(changed)
+
     def test_direct_strided_entry16_scale_gate_and_rows(self):
         manifest = adapter.fixed_manifest("direct-strided-entry16-eval-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

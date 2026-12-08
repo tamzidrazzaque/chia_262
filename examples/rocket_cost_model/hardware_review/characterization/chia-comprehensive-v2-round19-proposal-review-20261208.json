@@ -1,0 +1,29 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261208t061206z-6e3c61e5",
+  "proposal_sha256": "4b113468a1775abfa7791f48919dfe4c6d39caf03214f6842b51b9350708b0be",
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "review_status": "prediction-refuted-at-compiler-local-gate-no-target-dispatch",
+  "classification": "The one-unit issue adjustment is a reachable cost change but does not change N24/N48 assembly under the complete V2 profile. The intended N48 scalarization prediction is refuted; baseline and candidate ELF hashes are identical, so no target timing is justified.",
+  "evidence_binding": {
+    "evaluation_path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round19-direct-strided-issue-local-evaluation-20261208.json",
+    "evaluation_sha256": "c6261d34dbff03e58c5c0a176be4189b39d6bda746b072cbd501cdb8c3d14788",
+    "compiler_screen_path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round19-direct-strided-issue-compiler-screen-20261208.json",
+    "compiler_screen_sha256": "3afe801a5980db6ef386aaa05a9c935d6049dc0f6408723052cf1f352df9bd2f",
+    "registry_used": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v47.json",
+    "registry_sha256": "a8f1d46e88db7ef4f3223034f1e4d7697ec593dfe0881ee2c8512b1652ba299d",
+    "latest_registry": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v48.json",
+    "latest_registry_sha256": "e08a2b9b849714281f67dfc32d79d8bbb7aec90e09e6a245415149ea73da9774"
+  },
+  "findings": {
+    "proposal_prediction_refuted": true,
+    "cost_consumer_reached": true,
+    "cost_delta": "For the N48 read/write vector alternatives, the body estimate rises by two GCC units, with entry=8 and request=1 held fixed.",
+    "decision_change": false,
+    "instruction_change": false,
+    "elf_change": false,
+    "qemu_full_array_correctness": "4 of 4 VLEN/profile invocations pass; both profile ELFs are identical.",
+    "hardware_measurement": "Not run because the exact ELF identities are identical."
+  },
+  "next_step": "Use this failed boundary prediction plus the s2102 request-zero correctness asymmetry and the entry8 N24/N48 mixed boundary to ask CHIA for a different integrated cost representation or another reachable compiler decision. Do not repeat the same global issue coefficient sweep or dispatch identical binaries."
+}

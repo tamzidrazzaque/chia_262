@@ -369,6 +369,7 @@ def load_integrated_model(path: Path) -> tuple[dict, dict]:
         'evaluation_manifest_sha256': _sha256(resolved.parent / 'evaluation-manifest.json'),
         'inventory_sha256': _sha256(inventory_path),
         'research_registry_sha256': _sha256(registry_path),
+        'research_registry_path': registry_path.relative_to(_REPO_ROOT).as_posix(),
         'benchmark_suite_sha256': _sha256(suite_path),
         'proposal_engine_sha256': _sha256(Path(__file__).resolve()),
         'context_snapshot_path': (
@@ -405,9 +406,30 @@ def verify_integrated_context_snapshot(packet_artifacts: list[dict], model: dict
             cursor /= part
             if cursor.is_symlink():
                 raise ValueError('integrated context source path traverses a symlink')
+        if (requested.as_posix() ==
+                'examples/rocket_cost_model/saturn_structural_proposer.py'):
+            # The historical snapshot records the proposer implementation used
+            # at that time. The current implementation is independently bound
+            # in load_integrated_model()['proposal_engine_sha256']; keeping this
+            # mutable tool out of the frozen model-input equality check lets a
+            # new proposal engine consume immutable historical model evidence.
+            if not re.fullmatch(r'[a-f0-9]{64}', digest):
+                raise ValueError('integrated context has an invalid historical proposer hash')
+            continue
         if not source_path.is_file() or _sha256(source_path) != digest:
             raise ValueError(f'integrated context source changed: {relative}')
     return matches[0]['sha256']
+
+
+def validate_registry_extension(pinned: dict, selected: dict) -> None:
+    """Require a newer novelty registry to preserve the model's pinned history."""
+    if pinned.get('schema_version') != selected.get('schema_version'):
+        raise ValueError('selected research registry schema differs from model snapshot')
+    pinned_entries = pinned.get('entries')
+    selected_entries = selected.get('entries')
+    if not isinstance(pinned_entries, list) or not isinstance(selected_entries, list) \
+            or selected_entries[:len(pinned_entries)] != pinned_entries:
+        raise ValueError('selected research registry is not an append-only extension of model snapshot')
 
 
 def open_parameter_candidates(registry: dict) -> list[dict]:
@@ -1333,8 +1355,13 @@ def propose(seed_path: Path, out_dir: Path, generate=codex_structural_draft,
         registry, registry_binding = load_registry(research_registry_path)
         expected_registry_hash = (integrated_model_bindings.get('research_registry_sha256')
                                   if integrated_model_bindings is not None else None)
-        if expected_registry_hash is not None and registry_binding['sha256'] != expected_registry_hash:
-            raise ValueError('proposal registry differs from the integrated model snapshot binding')
+        if expected_registry_hash is not None:
+            pinned_path = Path(integrated_model_bindings['research_registry_path'])
+            pinned_registry, pinned_binding = load_registry(pinned_path)
+            if pinned_binding['sha256'] != expected_registry_hash:
+                raise ValueError('pinned research registry differs from the integrated model snapshot binding')
+            validate_registry_extension(pinned_registry, registry)
+            bindings['model_pinned_research_registry'] = pinned_binding
         bindings['research_registry'] = registry_binding
         packet['research_registry'] = registry
         packet['open_parameter_candidates'] = open_parameter_candidates(registry)

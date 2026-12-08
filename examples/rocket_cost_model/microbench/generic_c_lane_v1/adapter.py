@@ -48,6 +48,8 @@ MANIFEST_PATHS = {
     "direct-strided-request-n24-v1": HERE / "direct-strided-request-n24-v1.json",
     "direct-strided-entry-v1": HERE / "direct-strided-entry-v1.json",
     "direct-strided-entry-holdout-v1": HERE / "direct-strided-entry-holdout-v1.json",
+    "comprehensive-v2-direct-strided-load-request-v1": (
+        HERE / "comprehensive-v2-direct-strided-load-request-v1.json"),
     "direct-strided-entry16-eval-v1": HERE / "direct-strided-entry16-eval-v1.json",
     "arithmetic-autovec-boundary-cycle-v2": HERE / "arithmetic-autovec-boundary-cycle-v2.json",
     "s114-bounded-cycle-v1": HERE / "s114-bounded-cycle-v1.json",
@@ -120,6 +122,9 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     # overlay-only image contract. Keep the exception exact and manifest-bound.
     "direct-strided-shorttrip-request-v1",
     "direct-strided-request-n24-v1",
+    # Fixed comprehensive V2 versus CHIA round20 load-request boundary pair;
+    # only the named workload overlay may be constructed from the accepted base.
+    "comprehensive-v2-direct-strided-load-request-v1",
     # This fixed DIV/REM N=12 pair uses the same leaf-only rootfs overlay
     # path; it must never inherit a base trigger/compiler build.
     "integer-divrem-element4-n12-v1",
@@ -502,9 +507,12 @@ def verify_bundle(bundle: Path) -> dict:
                 or sha256(patch) != manifest["source"]["cost_patch_sha256"]):
             raise ValueError("direct-strided entry patch differs from fixed contract")
     if manifest["workload_id"] in {
-            "direct-strided-entry-holdout-v1", "direct-strided-entry16-eval-v1"}:
+            "direct-strided-entry-holdout-v1", "direct-strided-entry16-eval-v1",
+            "comprehensive-v2-direct-strided-load-request-v1"}:
         source_dir = ("direct_strided_entry_holdout_v1"
-                      if manifest["workload_id"] == "direct-strided-entry-holdout-v1"
+                      if manifest["workload_id"] in {
+                          "direct-strided-entry-holdout-v1",
+                          "comprehensive-v2-direct-strided-load-request-v1"}
                       else "direct_strided_entry16_eval_v1")
         source_root = HERE.parents[3] / "examples/rocket_cost_model/microbench/compiler_kernels_c" / source_dir
         for field, filename in (("bench_sha256", "bench.c"), ("kernels_sha256", "kernels.c")):
@@ -512,7 +520,13 @@ def verify_bundle(bundle: Path) -> dict:
             _reject_symlink_components(source)
             if not source.is_file() or sha256(source) != manifest["source"][field]:
                 raise ValueError("direct-strided entry holdout source differs from fixed contract")
-        patch = HERE.parents[3] / "examples/rocket_cost_model/candidates/saturn-direct-strided-entry-v1/entry-cost.patch"
+        patch_path = manifest["source"].get("cost_patch_path")
+        if patch_path:
+            if Path(patch_path).is_absolute() or ".." in Path(patch_path).parts:
+                raise ValueError("V2 source patch path escapes the repository")
+            patch = HERE.parents[3] / patch_path
+        else:
+            patch = HERE.parents[3] / "examples/rocket_cost_model/candidates/saturn-direct-strided-entry-v1/entry-cost.patch"
         _reject_symlink_components(patch)
         if not patch.is_file() or sha256(patch) != manifest["source"]["cost_patch_sha256"]:
             raise ValueError("direct-strided entry holdout patch differs from fixed contract")

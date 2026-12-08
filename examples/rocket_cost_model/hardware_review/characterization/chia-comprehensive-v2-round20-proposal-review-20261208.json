@@ -1,0 +1,23 @@
+{
+  "correctness": "QEMU full-array oracle passed at VLEN=128 and 256 for both roles",
+  "decision": "retain as experimental candidate; local codegen prediction supported; hardware performance pending a guarded target run after fresh preflight",
+  "evaluation_id": "chia-comprehensive-v2-round20-direct-strided-load-request-local-20261208",
+  "evaluation_sha256": "51268aeebb039af32291e5cc763251b384acd08535e621cb66195a072cee149f",
+  "hardware_admission_evidence": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round20-hardware-preflight-recovery-20261208.json",
+    "sha256": "32406213bb221a7881eba5c230b503397ca9797a1d28a53600b14e23a16e7329"
+  },
+  "known_risks": [
+    "Could reject profitable longer or differently strided vector loops.",
+    "Prior global request=2 result is not interchangeable with load-only request=2; this candidate is load-specific.",
+    "Measurement and target correctness gates still required."
+  ],
+  "novelty_assessment": "distinct numeric refinement after round19 issue-cost decision prediction was refuted; no formula/parameter duplicate found in supplied registry",
+  "performance": "not measured: fresh read-only admission failed before worker status query because the locked accepted base bootbinary hash does not match the file at the locked path.",
+  "prediction_assessment": "compiler-local decision prediction supported for N48; hardware performance direction remains unknown",
+  "proposal_id": "saturn-proposal-20261208t062937z-2bb0774c",
+  "proposal_sha256": "534ab362edc1ec97f199fb58b4b7886ac7dc619e48f732bae6c0e8b7a360363e",
+  "registry_id": "saturn-cost-model-research-v48",
+  "review_id": "chia-comprehensive-v2-round20-direct-strided-load-request-review-20261208",
+  "schema": "saturn-chia-proposal-review-v1"
+}
