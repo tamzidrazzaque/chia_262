@@ -270,6 +270,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # two roles completed. Retain only its exact descriptor/README for strict
     # source-status checks; the consumed stage is never retry permission.
     "saturn-generic-c-b1068df5de302701f98c8ef2",
+    # Poster N12 three-role sample001 completed one exploratory boot. Retain
+    # only its exact descriptor/README for source checks; it is consumed and
+    # cannot authorize stage reuse or another run.
+    "saturn-generic-c-874f855f2b71dae7aff800a0",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

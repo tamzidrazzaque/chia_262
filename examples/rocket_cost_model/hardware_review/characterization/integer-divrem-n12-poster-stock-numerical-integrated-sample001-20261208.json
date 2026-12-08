@@ -1,0 +1,802 @@
+{
+  "execution": {
+    "clean_shutdown": true,
+    "counter_scale_pass": {
+      "integrated_v2": true,
+      "numerical_only_28": true,
+      "stock": true
+    },
+    "full_array_post_oracle_pass": {
+      "integrated_v2": true,
+      "numerical_only_28": true,
+      "stock": true
+    },
+    "guest_validation_status": "correct-clean-shutdown",
+    "poster_performance_claim_allowed": false,
+    "rdcycle_semantics_certified": false,
+    "role_order": [
+      "stock",
+      "integrated_v2",
+      "numerical_only_28"
+    ],
+    "rows_per_role": {
+      "integrated_v2": 80,
+      "numerical_only_28": 80,
+      "stock": 80
+    },
+    "whole_boot_target_cycles_context_only": 4366378172,
+    "worker_idle_postflight": true
+  },
+  "experiment": "N=12 integer DIV/REM, stock vs numerical-only 28-parameter vs integrated CHIA V2",
+  "hardware": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "dlen_bits": 128,
+    "platform": "Rocket + Saturn",
+    "vlen_bits": 256
+  },
+  "identities": {
+    "accepted_bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "descriptor_artifact_paths_receipt_sha256": "943562a34ada883db3246ad22a11980af84116c3689460fffc38e314b92f6648",
+    "elf_sha256": {
+      "integrated_v2": "9a1746d8e13b763e17d9fe99b6b511627a701d11fc0cc4e192d3ea3fda960062",
+      "numerical_only_28": "5b9714e288bda688fd3f9179a67e69df85d1ff2635bcc271f8bf0c6cdecebd68",
+      "stock": "6f62358349269612123865777e9a9b34515f97ddb4b5d9eda88043b768d77581"
+    },
+    "image_id": "874f855f2b71dae7aff800a0c968f3d2a7a719b7d2524247c77ca63d1daafdb0",
+    "image_receipt_sha256": "cb3fb6ce9a48bd4afbc344605506e80216d3d603a91fb3f851978fee70d63605",
+    "manifest_sha256": "92ee74d6f6dcb0b4bad2e2b128474556dd4a9d9d3407a2b7ed8a6ad4e88e2f34",
+    "plan_sha256": "46a2c40821bf74e92fbdd130d3b7e89d60487c94c4035ab3351ca425cfb2263b",
+    "rootfs_sha256": "41c9b857a9412538dd2f957ac3cbecfa7cd360663635cd56979cde5cb23a132a",
+    "runtime_config_sha256": "c747ceb5c1c4d8e6d2aba55d35e3830057609effd741dc0facd67902a9e21ebc",
+    "stage_id": "saturn-generic-c-874f855f2b71dae7aff800a0"
+  },
+  "interpretation": {
+    "compiler_decision": "Integrated V2 selects scalar DIV/REM on the N=12 workload where stock GCC and the numerical-only profile retain vector DIV/REM; numerical-only is effectively unchanged from stock in measured cycle totals.",
+    "limitations": [
+      "single boot only",
+      "target rdcycle completion semantics are not certified",
+      "N=12 DIV/REM is one targeted family and cannot establish generalization",
+      "no aggregate across the final mixed benchmark suite"
+    ]
+  },
+  "private_evidence": {
+    "archive_locator": "n12-poster-primary-3role-v1-20261208/raw/sample001/sample001-evidence-complete.tar.gz",
+    "archive_sha256": "488ba0420c1758327995f4c58a98558d6beaf8aee8f32887d672ab60d25946e3",
+    "guest_result_tree_sha256": "cea0fd9e2d76213b47aee1b053ed243e0e4c015d6bc2efcc5d800c6ba0d13e01",
+    "uart_sha256": "8516bdb2668d46fecfe6bf590cfd9d17ae526d196883e1214d7732dfecc52e52",
+    "validation_with_hashes_sha256": "911ea2907730435db426317ac5370c88a7836a3fd8e6fba6e9e4f01b66b6040a"
+  },
+  "results": {
+    "aggregation": "geometric mean of 16 paired group medians (8 kernels x 2 input modes); one boot, exploratory",
+    "per_group": [
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 278029,
+          "adjusted_range_diagnostic_only": [
+            278007,
+            278043
+          ],
+          "raw_median": 281136,
+          "raw_range": [
+            281131,
+            281173
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 2.950321729028267,
+          "stock_speedup_raw": 2.9287782425587614
+        },
+        "kernel": "u32_div_chain",
+        "mode": "full-width",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 820294,
+          "adjusted_range_diagnostic_only": [
+            820280,
+            829090
+          ],
+          "raw_median": 823408,
+          "raw_range": [
+            823394,
+            832203
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 0.9999768375728703,
+          "stock_speedup_raw": 0.9999720673104949
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 820275,
+          "adjusted_range_diagnostic_only": [
+            820271,
+            820283
+          ],
+          "raw_median": 823385,
+          "raw_range": [
+            823382,
+            823397
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 86028,
+          "adjusted_range_diagnostic_only": [
+            85993,
+            86125
+          ],
+          "raw_median": 89138,
+          "raw_range": [
+            89126,
+            89290
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 9.606965174129353,
+          "stock_speedup_raw": 9.306894926967175
+        },
+        "kernel": "u32_div_pair_independent",
+        "mode": "full-width",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 826450,
+          "adjusted_range_diagnostic_only": [
+            826438,
+            842202
+          ],
+          "raw_median": 829563,
+          "raw_range": [
+            829555,
+            845314
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.0000217799019904,
+          "stock_speedup_raw": 1.0000421908884558
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 826468,
+          "adjusted_range_diagnostic_only": [
+            826429,
+            836184
+          ],
+          "raw_median": 829598,
+          "raw_range": [
+            829558,
+            839298
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 43532,
+          "adjusted_range_diagnostic_only": [
+            43508,
+            43549
+          ],
+          "raw_median": 46656,
+          "raw_range": [
+            46635,
+            46679
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 9.387439125241201,
+          "stock_speedup_raw": 8.82568158436214
+        },
+        "kernel": "u32_div_single",
+        "mode": "full-width",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 408636,
+          "adjusted_range_diagnostic_only": [
+            408607,
+            408654
+          ],
+          "raw_median": 411750,
+          "raw_range": [
+            411733,
+            411768
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.0000440489824685,
+          "stock_speedup_raw": 1.0000510018214936
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 408654,
+          "adjusted_range_diagnostic_only": [
+            408607,
+            442621
+          ],
+          "raw_median": 411771,
+          "raw_range": [
+            411736,
+            445734
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 43532,
+          "adjusted_range_diagnostic_only": [
+            43510,
+            43544
+          ],
+          "raw_median": 46639,
+          "raw_range": [
+            46635,
+            46654
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 9.387071579527703,
+          "stock_speedup_raw": 8.828448294345934
+        },
+        "kernel": "u32_rem_single",
+        "mode": "full-width",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 408626,
+          "adjusted_range_diagnostic_only": [
+            408616,
+            418336
+          ],
+          "raw_median": 411741,
+          "raw_range": [
+            411730,
+            421446
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.0000293667069644,
+          "stock_speedup_raw": 1.0000218584012766
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 408638,
+          "adjusted_range_diagnostic_only": [
+            408573,
+            514272
+          ],
+          "raw_median": 411750,
+          "raw_range": [
+            411733,
+            517379
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 81421,
+          "adjusted_range_diagnostic_only": [
+            81397,
+            81464
+          ],
+          "raw_median": 84528,
+          "raw_range": [
+            84523,
+            84574
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 10.13123150047285,
+          "stock_speedup_raw": 9.795641680863145
+        },
+        "kernel": "u64_div_chain",
+        "mode": "full-width",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 824898,
+          "adjusted_range_diagnostic_only": [
+            824895,
+            833688
+          ],
+          "raw_median": 828009,
+          "raw_range": [
+            828005,
+            836801
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 0.9999963631867212,
+          "stock_speedup_raw": 0.9999963768509763
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 824895,
+          "adjusted_range_diagnostic_only": [
+            824895,
+            860608
+          ],
+          "raw_median": 828006,
+          "raw_range": [
+            828005,
+            863718
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 86028,
+          "adjusted_range_diagnostic_only": [
+            85997,
+            86196
+          ],
+          "raw_median": 89139,
+          "raw_range": [
+            89127,
+            89307
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 9.5540172966941,
+          "stock_speedup_raw": 9.255511055766837
+        },
+        "kernel": "u64_div_pair_independent",
+        "mode": "full-width",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 821891,
+          "adjusted_range_diagnostic_only": [
+            821882,
+            831025
+          ],
+          "raw_median": 825005,
+          "raw_range": [
+            824999,
+            834142
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.0000267675397345,
+          "stock_speedup_raw": 1.0000266665050515
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 821913,
+          "adjusted_range_diagnostic_only": [
+            821872,
+            833027
+          ],
+          "raw_median": 825027,
+          "raw_range": [
+            825002,
+            836144
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 43535,
+          "adjusted_range_diagnostic_only": [
+            43508,
+            43772
+          ],
+          "raw_median": 46664,
+          "raw_range": [
+            46635,
+            46885
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 9.539382106351212,
+          "stock_speedup_raw": 8.966548088462197
+        },
+        "kernel": "u64_div_single",
+        "mode": "full-width",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 415309,
+          "adjusted_range_diagnostic_only": [
+            415275,
+            425973
+          ],
+          "raw_median": 418419,
+          "raw_range": [
+            418402,
+            429087
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 0.9999711058513059,
+          "stock_speedup_raw": 0.9999904402046752
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 415297,
+          "adjusted_range_diagnostic_only": [
+            415275,
+            415353
+          ],
+          "raw_median": 418415,
+          "raw_range": [
+            418406,
+            418460
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 43533,
+          "adjusted_range_diagnostic_only": [
+            43508,
+            43563
+          ],
+          "raw_median": 46640,
+          "raw_range": [
+            46635,
+            46673
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 9.50506512301013,
+          "stock_speedup_raw": 8.938572041166381
+        },
+        "kernel": "u64_rem_single",
+        "mode": "full-width",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 413793,
+          "adjusted_range_diagnostic_only": [
+            413765,
+            413801
+          ],
+          "raw_median": 416900,
+          "raw_range": [
+            416879,
+            416911
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 0.9999782499945625,
+          "stock_speedup_raw": 0.9999880067162389
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 413784,
+          "adjusted_range_diagnostic_only": [
+            413773,
+            413804
+          ],
+          "raw_median": 416895,
+          "raw_range": [
+            416883,
+            416911
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 214029,
+          "adjusted_range_diagnostic_only": [
+            214007,
+            214059
+          ],
+          "raw_median": 217136,
+          "raw_range": [
+            217131,
+            217170
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 3.8325694181629593,
+          "stock_speedup_raw": 3.792038169626409
+        },
+        "kernel": "u32_div_chain",
+        "mode": "small",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 820287,
+          "adjusted_range_diagnostic_only": [
+            820280,
+            832160
+          ],
+          "raw_median": 823394,
+          "raw_range": [
+            823391,
+            835274
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 0.9999926854869089,
+          "stock_speedup_raw": 0.9999927130875377
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 820281,
+          "adjusted_range_diagnostic_only": [
+            820274,
+            852958
+          ],
+          "raw_median": 823388,
+          "raw_range": [
+            823385,
+            856069
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 320005,
+          "adjusted_range_diagnostic_only": [
+            320004,
+            365319
+          ],
+          "raw_median": 323122,
+          "raw_range": [
+            323114,
+            368454
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 2.582681520601241,
+          "stock_speedup_raw": 2.567392501903306
+        },
+        "kernel": "u32_div_pair_independent",
+        "mode": "small",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 826467,
+          "adjusted_range_diagnostic_only": [
+            826450,
+            878311
+          ],
+          "raw_median": 829580,
+          "raw_range": [
+            829567,
+            881430
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.0000048398786643,
+          "stock_speedup_raw": 1.0000012054292533
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 826471,
+          "adjusted_range_diagnostic_only": [
+            826455,
+            836717
+          ],
+          "raw_median": 829581,
+          "raw_range": [
+            829565,
+            839831
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 122400,
+          "adjusted_range_diagnostic_only": [
+            122359,
+            122446
+          ],
+          "raw_median": 125510,
+          "raw_range": [
+            125483,
+            125556
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 3.3385866013071896,
+          "stock_speedup_raw": 3.2806389929089317
+        },
+        "kernel": "u32_div_single",
+        "mode": "small",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 408629,
+          "adjusted_range_diagnostic_only": [
+            408622,
+            442484
+          ],
+          "raw_median": 411736,
+          "raw_range": [
+            411736,
+            445598
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.0000342609065926,
+          "stock_speedup_raw": 1.0000412885926904
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 408643,
+          "adjusted_range_diagnostic_only": [
+            408626,
+            459532
+          ],
+          "raw_median": 411753,
+          "raw_range": [
+            411736,
+            462645
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 122376,
+          "adjusted_range_diagnostic_only": [
+            122363,
+            122396
+          ],
+          "raw_median": 125489,
+          "raw_range": [
+            125487,
+            125503
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 3.339192325292541,
+          "stock_speedup_raw": 3.2811162731394785
+        },
+        "kernel": "u32_rem_single",
+        "mode": "small",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 408634,
+          "adjusted_range_diagnostic_only": [
+            408616,
+            408636
+          ],
+          "raw_median": 411741,
+          "raw_range": [
+            411730,
+            411750
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.00000734153301,
+          "stock_speedup_raw": 1.0000072861337588
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 408637,
+          "adjusted_range_diagnostic_only": [
+            408614,
+            417370
+          ],
+          "raw_median": 411744,
+          "raw_range": [
+            411738,
+            420481
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 254989,
+          "adjusted_range_diagnostic_only": [
+            254959,
+            299739
+          ],
+          "raw_median": 258096,
+          "raw_range": [
+            258087,
+            302865
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 3.235084650710423,
+          "stock_speedup_raw": 3.2081938503502574
+        },
+        "kernel": "u64_div_chain",
+        "mode": "small",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 824917,
+          "adjusted_range_diagnostic_only": [
+            824909,
+            864498
+          ],
+          "raw_median": 828024,
+          "raw_range": [
+            828023,
+            867612
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 0.9999927265409733,
+          "stock_speedup_raw": 0.9999975846110741
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 824911,
+          "adjusted_range_diagnostic_only": [
+            824898,
+            869809
+          ],
+          "raw_median": 828022,
+          "raw_range": [
+            828009,
+            872920
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 407564,
+          "adjusted_range_diagnostic_only": [
+            407533,
+            440544
+          ],
+          "raw_median": 410675,
+          "raw_range": [
+            410663,
+            443658
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 2.016608434503538,
+          "stock_speedup_raw": 2.008914591830523
+        },
+        "kernel": "u64_div_pair_independent",
+        "mode": "small",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 821912,
+          "adjusted_range_diagnostic_only": [
+            821909,
+            821916
+          ],
+          "raw_median": 825029,
+          "raw_range": [
+            825027,
+            825041
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 0.9999817498710324,
+          "stock_speedup_raw": 0.999978182585097
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 821897,
+          "adjusted_range_diagnostic_only": [
+            821875,
+            837905
+          ],
+          "raw_median": 825011,
+          "raw_range": [
+            825002,
+            841019
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 220696,
+          "adjusted_range_diagnostic_only": [
+            220676,
+            220742
+          ],
+          "raw_median": 223807,
+          "raw_range": [
+            223783,
+            223849
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.8818283974335739,
+          "stock_speedup_raw": 1.8695706568605985
+        },
+        "kernel": "u64_div_single",
+        "mode": "small",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 415307,
+          "adjusted_range_diagnostic_only": [
+            415298,
+            415349
+          ],
+          "raw_median": 418421,
+          "raw_range": [
+            418405,
+            418459
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.0000120392866,
+          "stock_speedup_raw": 1.000004779874815
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 415312,
+          "adjusted_range_diagnostic_only": [
+            415297,
+            415317
+          ],
+          "raw_median": 418423,
+          "raw_range": [
+            418411,
+            418427
+          ]
+        }
+      },
+      {
+        "integrated_v2": {
+          "adjusted_median_diagnostic_only": 220679,
+          "adjusted_range_diagnostic_only": [
+            220679,
+            220720
+          ],
+          "raw_median": 223801,
+          "raw_range": [
+            223790,
+            223827
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.8751127202860263,
+          "stock_speedup_raw": 1.8628558406798896
+        },
+        "kernel": "u64_rem_single",
+        "mode": "small",
+        "numerical_only_28": {
+          "adjusted_median_diagnostic_only": 413794,
+          "adjusted_range_diagnostic_only": [
+            413765,
+            459805
+          ],
+          "raw_median": 416908,
+          "raw_range": [
+            416879,
+            462915
+          ],
+          "stock_speedup_adjusted_diagnostic_only": 1.0000096666457223,
+          "stock_speedup_raw": 1.0000023986107247
+        },
+        "stock": {
+          "adjusted_median_diagnostic_only": 413798,
+          "adjusted_range_diagnostic_only": [
+            413771,
+            413837
+          ],
+          "raw_median": 416909,
+          "raw_range": [
+            416882,
+            416944
+          ]
+        }
+      }
+    ],
+    "primary_metric": "raw target rdcycle median per mode/kernel group; control-subtracted values are diagnostic only",
+    "raw_cycle_aggregate_vs_stock": {
+      "integrated_v2": {
+        "best_group": 9.795641680863145,
+        "geomean_stock_speedup_raw_across_16_groups": 4.570841699550405,
+        "improved_groups": 16,
+        "regressed_groups": 0,
+        "unchanged_groups": 0,
+        "worst_group": 1.8628558406798896
+      },
+      "numerical_only_28": {
+        "best_group": 1.0000510018214936,
+        "geomean_stock_speedup_raw_across_16_groups": 1.0000071277230849,
+        "improved_groups": 0,
+        "regressed_groups": 0,
+        "unchanged_groups": 16,
+        "worst_group": 0.9999720673104949
+      }
+    }
+  },
+  "sample": 1,
+  "schema": "saturn-poster-comparison-result-v1",
+  "status": "exploratory-single-independent-boot; repeat required before final poster claims",
+  "worker": "worker1",
+  "workload_id": "integer-divrem-stock-numerical-integrated-v2-n12-poster-v1"
+}

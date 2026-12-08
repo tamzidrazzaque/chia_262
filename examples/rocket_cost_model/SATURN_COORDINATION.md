@@ -9503,3 +9503,41 @@ guard or substitute artifacts.
   this stage or bundle descriptor. Worker2 needs storage recovery before any
   large image transfer. Continue poster evaluation with other admitted
   correctness-ready batches while the panic investigation remains separate.
+
+### Poster comparison: N12 stock/numerical/integrated V2 sample001 (2026-12-08)
+
+- A fresh worker1 stage completed the fixed three-role N=12 DIV/REM comparison:
+  external stock GCC, numerical-only 28-parameter GCC, and Integrated V2.
+  All three roles emitted 80 rows, passed per-role counter-scaling and full-array
+  post-oracles, and completed with a clean guest shutdown. The worker1 idle
+  postflight passed. Worker2 remains unsuitable for a large stage transfer at
+  its latest known low free-space level, so no concurrent dispatch was made.
+- Exploratory raw-target-cycle GM across 16 mode/kernel group medians is 4.571x
+  for Integrated V2 versus stock, with all 16 groups faster (range 1.863x to
+  9.796x). Numerical-only versus stock is 1.000007x GM, effectively unchanged
+  across all 16 groups. Raw cycles are primary; control-subtracted values are
+  diagnostic only. This is a single boot, counter semantics remain uncertified,
+  and it is one targeted workload family, so these values are not the final
+  poster aggregate and do not establish generalization.
+- Compiler-decision interpretation: Integrated V2 selects scalar DIV/REM for
+  this N=12 workload; stock and numerical-only retain vector DIV/REM. The
+  independent model/cost-code change is attributable to the integrated DIV/REM
+  element-cost path, but the measured result remains exploratory pending an
+  independent boot/order repeat and broader held-out workloads.
+- The sanitized per-group report is
+  `hardware_review/characterization/integer-divrem-n12-poster-stock-numerical-integrated-sample001-20261208.json`
+  (SHA-256 `d65d54e73d22ca1b31cefd412e303b4bc71e6e0c1322d47fe59c75ead4fcf2de`).
+  Full raw UART, role stdout, manager logs and hash-bound receipts remain in the
+  private scratch archive; its digest and locators are in that report. The
+  report retains `performance_claim_allowed=false` pending cycle-semantics
+  validation and independent repeat.
+- Fresh source-status retention for consumed sample003 was narrowly added at
+  commit `8893672bd`; it admits only that exact descriptor/README for source
+  checks and does not authorize stage reuse. The new unique sample001 stage
+  image and accepted bootbinary were independently verified. No accepted FPGA,
+  driver, compiler, bootbinary, or base-rootfs artifact was rebuilt or changed.
+- Next: preserve this run as the first complete stock/numerical/integrated
+  comparison. If capacity permits, repeat in a new image/stage with reversed
+  role order and a separate boot; meanwhile prepare the remaining fixed mixed
+  suite comparisons and keep all single-boot results exploratory. Do not reuse
+  this consumed stage.

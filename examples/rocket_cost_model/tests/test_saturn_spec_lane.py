@@ -396,6 +396,10 @@ def test_source_status_only_allows_named_runtime_installs():
     validate_source_status(
         '?? deploy/workloads/' + poster_sample003 + '.json\n'
         '?? deploy/workloads/' + poster_sample003 + '/README\n', 'sims/firesim')
+    poster_sample001 = 'saturn-generic-c-874f855f2b71dae7aff800a0'
+    validate_source_status(
+        '?? deploy/workloads/' + poster_sample001 + '.json\n'
+        '?? deploy/workloads/' + poster_sample001 + '/README\n', 'sims/firesim')
     completed_s2102 = 'saturn-generic-c-79643177d82437e7adefa9c4'
     validate_source_status(
         '?? deploy/workloads/' + completed_s2102 + '.json\n'
@@ -437,6 +441,7 @@ def test_source_status_only_allows_named_runtime_installs():
                    '?? deploy/workloads/saturn-generic-c-076c6e62b68c8af9e421caf7-extra.json\n',
                    '?? deploy/workloads/saturn-generic-c-6d5d7f9d471c43ed4fa1bfd4-extra.json\n',
                    '?? deploy/workloads/saturn-generic-c-b1068df5de302701f98c8ef2-extra.json\n',
+                   '?? deploy/workloads/saturn-generic-c-874f855f2b71dae7aff800a0-extra.json\n',
                    '?? deploy/workloads/saturn-spec-' + 'a' * 24 + '.json\n',
                    '?? deploy/workloads/' + admitted + '/unexpected.py\n']:
         with pytest.raises(ValueError): validate_source_status(status, 'sims/firesim')
