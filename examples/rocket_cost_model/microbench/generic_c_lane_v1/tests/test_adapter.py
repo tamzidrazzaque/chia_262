@@ -468,6 +468,7 @@ class GenericCLaneTests(unittest.TestCase):
         portable_s000_panic = "saturn-generic-c-328bd805f400015874d70df9"
         portable_s000_superseded = "saturn-generic-c-fb999621d8aa9d2274091116"
         tsvc_batch_timeout = "saturn-generic-c-97ca2750939a0941f9927508"
+        strided_interaction_sample000 = "saturn-generic-c-229568f6622a4b02b1c59071"
         admitted = adapter.stage_workload_allowlist(
             "integer-divrem-cost-sensitivity-v1")
         self.assertIn(consumed, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
@@ -493,6 +494,8 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn(portable_s000_panic, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(portable_s000_superseded, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(tsvc_batch_timeout, adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
+        self.assertIn(strided_interaction_sample000,
+                      adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS)
         self.assertIn(consumed, admitted)
         self.assertIn(failed_collection, admitted)
         self.assertIn(completed, admitted)

@@ -1,0 +1,1156 @@
+{
+  "agfi": "agfi-012e92467d7d2149a",
+  "bundle_sha256": "7d02ff8e42ba5809fbb24c72f6c1d15396ef99358dfba67cb7f6092ff5697dff",
+  "comparison_summary": {
+    "hardware_cycle_semantics_verified": false,
+    "kernel_count": 4,
+    "note": "Per-sample full-array correctness is gated in the runner; timing lacks per-kernel scaling and independent rdcycle certification.",
+    "roles": [
+      "v2",
+      "load2",
+      "store0",
+      "load2_store0"
+    ],
+    "rows_per_role": {
+      "load2": 20,
+      "load2_store0": 20,
+      "store0": 20,
+      "v2": 20
+    },
+    "status": "correct-exploratory-cycles",
+    "timing_valid": false
+  },
+  "correctness_status": "all-four-roles-pass-full-array-oracle; clean guest shutdown",
+  "descriptor_id": "saturn-generic-c-229568f6622a4b02b1c59071",
+  "dlen_bits": 128,
+  "image_id": "229568f6622a4b02b1c5907110842fffa15905339164fb7ed12df8f2225369b7",
+  "infrasetup_completion_sha256": "3a1d28f97b9871dfc19afb4b46b7d531506c345ddf2cb6180060708a2b7bfa3c",
+  "interpretation": "Single boot, fixed sample-0 role order. Store-request0 is much faster for direct_store_n48 but markedly slower for direct_store_n24; load-request2 improves rw176_n48. Do not promote coefficients from this sample; use sample 1 reversed order to assess repeatability.",
+  "manifest_sha256": "840d318aa9835d7d3f6ef9dd2df4205f9fbaa3e40d73f89aea292b27946b22a8",
+  "measurement_contract": {
+    "alternating_trial_order": true,
+    "calls_per_sample": 128,
+    "control_subtraction_diagnostic_only": true,
+    "counter": "rdcycle",
+    "csv_columns": [
+      "kernel",
+      "trial",
+      "order",
+      "repetitions",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles",
+      "raw_cycles_per_call",
+      "control_cycles_per_call",
+      "adjusted_cycles_per_call"
+    ],
+    "hardware_cycle_semantics_verified": false,
+    "kernels": [
+      "direct_store_n24",
+      "direct_store_n48",
+      "rw176_n24",
+      "rw176_n48"
+    ],
+    "ordered_boundary": "fence iorw,iorw before and after rdcycle; kernel return values are accumulated before stop read; full touched/untouched output oracle after every treatment sample",
+    "protocol": "comprehensive-v2-strided-memory-interaction-v1",
+    "raw_cycles_primary": true,
+    "role_order_by_sample": {
+      "0": [
+        "v2",
+        "load2",
+        "store0",
+        "load2_store0"
+      ],
+      "1": [
+        "load2_store0",
+        "store0",
+        "load2",
+        "v2"
+      ]
+    },
+    "trials_per_kernel": 5
+  },
+  "median_raw_cycle_speedup_vs_v2": {
+    "load2": {
+      "direct_store_n24": 1.0,
+      "direct_store_n48": 0.995136,
+      "rw176_n24": 0.999857,
+      "rw176_n48": 1.279985
+    },
+    "load2_store0": {
+      "direct_store_n24": 0.605648,
+      "direct_store_n48": 3.305669,
+      "rw176_n24": 0.999857,
+      "rw176_n48": 1.028114
+    },
+    "store0": {
+      "direct_store_n24": 0.604926,
+      "direct_store_n48": 3.28523,
+      "rw176_n24": 0.756981,
+      "rw176_n48": 0.999822
+    }
+  },
+  "plan_sha256": "51b64c4f7fbb06ed32a403c475110a03cdcf7afc193481446e11d8b983c98ab0",
+  "postflight_sha256": "28d3f6a92f8c420ff3f285235875b9aebc4a8312fbc9b1db5cf066737af279d5",
+  "preflight_sha256": "12e2ad5fe1b8365ae0dd978bebdb5a51934f329e09d63b38873aa69f9e7dfa22",
+  "private_archive_sha256": "e3d6a0a541b2eef4265ea7c616537efaed7ab13cba0b3ae10906616153cfb72e",
+  "role_order": [
+    "v2",
+    "load2",
+    "store0",
+    "load2_store0"
+  ],
+  "roles": {
+    "load2": {
+      "correctness_passed": true,
+      "hardware_cycle_semantics_verified": false,
+      "kernels": {
+        "direct_store_n24": {
+          "raw_cycles_per_call_max": 101.53125,
+          "raw_cycles_per_call_median": 95.171875,
+          "raw_cycles_per_call_min": 95.140625,
+          "samples": [
+            {
+              "adjusted_cycles": 11436,
+              "adjusted_cycles_per_call": 89.34375,
+              "control_cycles": 1560,
+              "control_cycles_per_call": 12.1875,
+              "order": "0",
+              "raw_cycles": 12996,
+              "raw_cycles_per_call": 101.53125,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 10646,
+              "adjusted_cycles_per_call": 83.171875,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "1",
+              "raw_cycles": 12197,
+              "raw_cycles_per_call": 95.289062,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 10627,
+              "adjusted_cycles_per_call": 83.023438,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 12178,
+              "raw_cycles_per_call": 95.140625,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 10634,
+              "adjusted_cycles_per_call": 83.078125,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 12182,
+              "raw_cycles_per_call": 95.171875,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 10627,
+              "adjusted_cycles_per_call": 83.023438,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 12178,
+              "raw_cycles_per_call": 95.140625,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "direct_store_n48": {
+          "raw_cycles_per_call_max": 867.859375,
+          "raw_cycles_per_call_median": 859.289062,
+          "raw_cycles_per_call_min": 852.671875,
+          "samples": [
+            {
+              "adjusted_cycles": 108485,
+              "adjusted_cycles_per_call": 847.539062,
+              "control_cycles": 1560,
+              "control_cycles_per_call": 12.1875,
+              "order": "0",
+              "raw_cycles": 110045,
+              "raw_cycles_per_call": 859.726562,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 109535,
+              "adjusted_cycles_per_call": 855.742188,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "1",
+              "raw_cycles": 111086,
+              "raw_cycles_per_call": 867.859375,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 107938,
+              "adjusted_cycles_per_call": 843.265625,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 109489,
+              "raw_cycles_per_call": 855.382812,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 108441,
+              "adjusted_cycles_per_call": 847.195312,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 109989,
+              "raw_cycles_per_call": 859.289062,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 107591,
+              "adjusted_cycles_per_call": 840.554688,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 109142,
+              "raw_cycles_per_call": 852.671875,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n24": {
+          "raw_cycles_per_call_max": 165.140625,
+          "raw_cycles_per_call_median": 164.164062,
+          "raw_cycles_per_call_min": 164.117188,
+          "samples": [
+            {
+              "adjusted_cycles": 19584,
+              "adjusted_cycles_per_call": 153.0,
+              "control_cycles": 1554,
+              "control_cycles_per_call": 12.140625,
+              "order": "0",
+              "raw_cycles": 21138,
+              "raw_cycles_per_call": 165.140625,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 19465,
+              "adjusted_cycles_per_call": 152.070312,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 21013,
+              "raw_cycles_per_call": 164.164062,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 19456,
+              "adjusted_cycles_per_call": 152.0,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 21007,
+              "raw_cycles_per_call": 164.117188,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 19483,
+              "adjusted_cycles_per_call": 152.210938,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 21031,
+              "raw_cycles_per_call": 164.304688,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 19456,
+              "adjusted_cycles_per_call": 152.0,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 21007,
+              "raw_cycles_per_call": 164.117188,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n48": {
+          "raw_cycles_per_call_max": 310.804688,
+          "raw_cycles_per_call_median": 309.140625,
+          "raw_cycles_per_call_min": 309.140625,
+          "samples": [
+            {
+              "adjusted_cycles": 38232,
+              "adjusted_cycles_per_call": 298.6875,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 39783,
+              "raw_cycles_per_call": 310.804688,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 38066,
+              "adjusted_cycles_per_call": 297.390625,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 39614,
+              "raw_cycles_per_call": 309.484375,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 38019,
+              "adjusted_cycles_per_call": 297.023438,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 39570,
+              "raw_cycles_per_call": 309.140625,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 38022,
+              "adjusted_cycles_per_call": 297.046875,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 39570,
+              "raw_cycles_per_call": 309.140625,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 38019,
+              "adjusted_cycles_per_call": 297.023438,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 39570,
+              "raw_cycles_per_call": 309.140625,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        }
+      },
+      "oracle_protocol_sha256": "60c4de27d5b7285451ec6556f0b13900482570e4d71c19f5bc021144f51d1ea3",
+      "timing_valid": false
+    },
+    "load2_store0": {
+      "correctness_passed": true,
+      "hardware_cycle_semantics_verified": false,
+      "kernels": {
+        "direct_store_n24": {
+          "raw_cycles_per_call_max": 196.0,
+          "raw_cycles_per_call_median": 157.140625,
+          "raw_cycles_per_call_min": 156.929688,
+          "samples": [
+            {
+              "adjusted_cycles": 23921,
+              "adjusted_cycles_per_call": 186.882812,
+              "control_cycles": 1167,
+              "control_cycles_per_call": 9.117188,
+              "order": "0",
+              "raw_cycles": 25088,
+              "raw_cycles_per_call": 196.0,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 18948,
+              "adjusted_cycles_per_call": 148.03125,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 20111,
+              "raw_cycles_per_call": 157.117188,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 18920,
+              "adjusted_cycles_per_call": 147.8125,
+              "control_cycles": 1167,
+              "control_cycles_per_call": 9.117188,
+              "order": "0",
+              "raw_cycles": 20087,
+              "raw_cycles_per_call": 156.929688,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 18951,
+              "adjusted_cycles_per_call": 148.054688,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 20114,
+              "raw_cycles_per_call": 157.140625,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 18955,
+              "adjusted_cycles_per_call": 148.085938,
+              "control_cycles": 1167,
+              "control_cycles_per_call": 9.117188,
+              "order": "0",
+              "raw_cycles": 20122,
+              "raw_cycles_per_call": 157.203125,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "direct_store_n48": {
+          "raw_cycles_per_call_max": 260.398438,
+          "raw_cycles_per_call_median": 258.679688,
+          "raw_cycles_per_call_min": 258.617188,
+          "samples": [
+            {
+              "adjusted_cycles": 32158,
+              "adjusted_cycles_per_call": 251.234375,
+              "control_cycles": 1173,
+              "control_cycles_per_call": 9.164062,
+              "order": "0",
+              "raw_cycles": 33331,
+              "raw_cycles_per_call": 260.398438,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 31948,
+              "adjusted_cycles_per_call": 249.59375,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 33111,
+              "raw_cycles_per_call": 258.679688,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 31936,
+              "adjusted_cycles_per_call": 249.5,
+              "control_cycles": 1167,
+              "control_cycles_per_call": 9.117188,
+              "order": "0",
+              "raw_cycles": 33103,
+              "raw_cycles_per_call": 258.617188,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 31947,
+              "adjusted_cycles_per_call": 249.585938,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 33110,
+              "raw_cycles_per_call": 258.671875,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 32099,
+              "adjusted_cycles_per_call": 250.773438,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 33269,
+              "raw_cycles_per_call": 259.914062,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n24": {
+          "raw_cycles_per_call_max": 164.828125,
+          "raw_cycles_per_call_median": 164.164062,
+          "raw_cycles_per_call_min": 164.140625,
+          "samples": [
+            {
+              "adjusted_cycles": 19928,
+              "adjusted_cycles_per_call": 155.6875,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 21098,
+              "raw_cycles_per_call": 164.828125,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 19847,
+              "adjusted_cycles_per_call": 155.054688,
+              "control_cycles": 1166,
+              "control_cycles_per_call": 9.109375,
+              "order": "1",
+              "raw_cycles": 21013,
+              "raw_cycles_per_call": 164.164062,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 19845,
+              "adjusted_cycles_per_call": 155.039062,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 21015,
+              "raw_cycles_per_call": 164.179688,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 19847,
+              "adjusted_cycles_per_call": 155.054688,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 21010,
+              "raw_cycles_per_call": 164.140625,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 19842,
+              "adjusted_cycles_per_call": 155.015625,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 21012,
+              "raw_cycles_per_call": 164.15625,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n48": {
+          "raw_cycles_per_call_max": 389.429688,
+          "raw_cycles_per_call_median": 384.875,
+          "raw_cycles_per_call_min": 384.773438,
+          "samples": [
+            {
+              "adjusted_cycles": 48680,
+              "adjusted_cycles_per_call": 380.3125,
+              "control_cycles": 1167,
+              "control_cycles_per_call": 9.117188,
+              "order": "0",
+              "raw_cycles": 49847,
+              "raw_cycles_per_call": 389.429688,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 48106,
+              "adjusted_cycles_per_call": 375.828125,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 49269,
+              "raw_cycles_per_call": 384.914062,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 48094,
+              "adjusted_cycles_per_call": 375.734375,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 49264,
+              "raw_cycles_per_call": 384.875,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 48088,
+              "adjusted_cycles_per_call": 375.6875,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 49251,
+              "raw_cycles_per_call": 384.773438,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 48087,
+              "adjusted_cycles_per_call": 375.679688,
+              "control_cycles": 1167,
+              "control_cycles_per_call": 9.117188,
+              "order": "0",
+              "raw_cycles": 49254,
+              "raw_cycles_per_call": 384.796875,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        }
+      },
+      "oracle_protocol_sha256": "60c4de27d5b7285451ec6556f0b13900482570e4d71c19f5bc021144f51d1ea3",
+      "timing_valid": false
+    },
+    "store0": {
+      "correctness_passed": true,
+      "hardware_cycle_semantics_verified": false,
+      "kernels": {
+        "direct_store_n24": {
+          "raw_cycles_per_call_max": 193.429688,
+          "raw_cycles_per_call_median": 157.328125,
+          "raw_cycles_per_call_min": 157.273438,
+          "samples": [
+            {
+              "adjusted_cycles": 23214,
+              "adjusted_cycles_per_call": 181.359375,
+              "control_cycles": 1545,
+              "control_cycles_per_call": 12.070312,
+              "order": "0",
+              "raw_cycles": 24759,
+              "raw_cycles_per_call": 193.429688,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 18587,
+              "adjusted_cycles_per_call": 145.210938,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "1",
+              "raw_cycles": 20138,
+              "raw_cycles_per_call": 157.328125,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 18585,
+              "adjusted_cycles_per_call": 145.195312,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "0",
+              "raw_cycles": 20133,
+              "raw_cycles_per_call": 157.289062,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 18590,
+              "adjusted_cycles_per_call": 145.234375,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 20138,
+              "raw_cycles_per_call": 157.328125,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 18583,
+              "adjusted_cycles_per_call": 145.179688,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "0",
+              "raw_cycles": 20131,
+              "raw_cycles_per_call": 157.273438,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "direct_store_n48": {
+          "raw_cycles_per_call_max": 260.679688,
+          "raw_cycles_per_call_median": 260.289062,
+          "raw_cycles_per_call_min": 256.648438,
+          "samples": [
+            {
+              "adjusted_cycles": 31297,
+              "adjusted_cycles_per_call": 244.507812,
+              "control_cycles": 1554,
+              "control_cycles_per_call": 12.140625,
+              "order": "0",
+              "raw_cycles": 32851,
+              "raw_cycles_per_call": 256.648438,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 31369,
+              "adjusted_cycles_per_call": 245.070312,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "1",
+              "raw_cycles": 32920,
+              "raw_cycles_per_call": 257.1875,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 31769,
+              "adjusted_cycles_per_call": 248.195312,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "0",
+              "raw_cycles": 33317,
+              "raw_cycles_per_call": 260.289062,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 31819,
+              "adjusted_cycles_per_call": 248.585938,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 33367,
+              "raw_cycles_per_call": 260.679688,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 31766,
+              "adjusted_cycles_per_call": 248.171875,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 33317,
+              "raw_cycles_per_call": 260.289062,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n24": {
+          "raw_cycles_per_call_max": 219.5,
+          "raw_cycles_per_call_median": 216.835938,
+          "raw_cycles_per_call_min": 214.117188,
+          "samples": [
+            {
+              "adjusted_cycles": 25859,
+              "adjusted_cycles_per_call": 202.023438,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "0",
+              "raw_cycles": 27407,
+              "raw_cycles_per_call": 214.117188,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 26034,
+              "adjusted_cycles_per_call": 203.390625,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 27582,
+              "raw_cycles_per_call": 215.484375,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 26207,
+              "adjusted_cycles_per_call": 204.742188,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "0",
+              "raw_cycles": 27755,
+              "raw_cycles_per_call": 216.835938,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 26538,
+              "adjusted_cycles_per_call": 207.328125,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 28086,
+              "raw_cycles_per_call": 219.421875,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 26548,
+              "adjusted_cycles_per_call": 207.40625,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "0",
+              "raw_cycles": 28096,
+              "raw_cycles_per_call": 219.5,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n48": {
+          "raw_cycles_per_call_max": 799.3125,
+          "raw_cycles_per_call_median": 395.765625,
+          "raw_cycles_per_call_min": 395.632812,
+          "samples": [
+            {
+              "adjusted_cycles": 49683,
+              "adjusted_cycles_per_call": 388.148438,
+              "control_cycles": 1545,
+              "control_cycles_per_call": 12.070312,
+              "order": "0",
+              "raw_cycles": 51228,
+              "raw_cycles_per_call": 400.21875,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 49100,
+              "adjusted_cycles_per_call": 383.59375,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 50648,
+              "raw_cycles_per_call": 395.6875,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 100755,
+              "adjusted_cycles_per_call": 787.148438,
+              "control_cycles": 1557,
+              "control_cycles_per_call": 12.164062,
+              "order": "0",
+              "raw_cycles": 102312,
+              "raw_cycles_per_call": 799.3125,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 49110,
+              "adjusted_cycles_per_call": 383.671875,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 50658,
+              "raw_cycles_per_call": 395.765625,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 49090,
+              "adjusted_cycles_per_call": 383.515625,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 50641,
+              "raw_cycles_per_call": 395.632812,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        }
+      },
+      "oracle_protocol_sha256": "60c4de27d5b7285451ec6556f0b13900482570e4d71c19f5bc021144f51d1ea3",
+      "timing_valid": false
+    },
+    "v2": {
+      "correctness_passed": true,
+      "hardware_cycle_semantics_verified": false,
+      "kernels": {
+        "direct_store_n24": {
+          "raw_cycles_per_call_max": 98.976562,
+          "raw_cycles_per_call_median": 95.171875,
+          "raw_cycles_per_call_min": 95.140625,
+          "samples": [
+            {
+              "adjusted_cycles": 11115,
+              "adjusted_cycles_per_call": 86.835938,
+              "control_cycles": 1554,
+              "control_cycles_per_call": 12.140625,
+              "order": "0",
+              "raw_cycles": 12669,
+              "raw_cycles_per_call": 98.976562,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 10649,
+              "adjusted_cycles_per_call": 83.195312,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 12197,
+              "raw_cycles_per_call": 95.289062,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 10627,
+              "adjusted_cycles_per_call": 83.023438,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 12178,
+              "raw_cycles_per_call": 95.140625,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 10634,
+              "adjusted_cycles_per_call": 83.078125,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 12182,
+              "raw_cycles_per_call": 95.171875,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 10627,
+              "adjusted_cycles_per_call": 83.023438,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 12178,
+              "raw_cycles_per_call": 95.140625,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "direct_store_n48": {
+          "raw_cycles_per_call_max": 863.898438,
+          "raw_cycles_per_call_median": 855.109375,
+          "raw_cycles_per_call_min": 851.34375,
+          "samples": [
+            {
+              "adjusted_cycles": 109019,
+              "adjusted_cycles_per_call": 851.710938,
+              "control_cycles": 1560,
+              "control_cycles_per_call": 12.1875,
+              "order": "0",
+              "raw_cycles": 110579,
+              "raw_cycles_per_call": 863.898438,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 107868,
+              "adjusted_cycles_per_call": 842.71875,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 109416,
+              "raw_cycles_per_call": 854.8125,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 107421,
+              "adjusted_cycles_per_call": 839.226562,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 108972,
+              "raw_cycles_per_call": 851.34375,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 108837,
+              "adjusted_cycles_per_call": 850.289062,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 110385,
+              "raw_cycles_per_call": 862.382812,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 107903,
+              "adjusted_cycles_per_call": 842.992188,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 109454,
+              "raw_cycles_per_call": 855.109375,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n24": {
+          "raw_cycles_per_call_max": 165.039062,
+          "raw_cycles_per_call_median": 164.140625,
+          "raw_cycles_per_call_min": 164.117188,
+          "samples": [
+            {
+              "adjusted_cycles": 19574,
+              "adjusted_cycles_per_call": 152.921875,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 21125,
+              "raw_cycles_per_call": 165.039062,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 19459,
+              "adjusted_cycles_per_call": 152.023438,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "1",
+              "raw_cycles": 21010,
+              "raw_cycles_per_call": 164.140625,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 19456,
+              "adjusted_cycles_per_call": 152.0,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 21007,
+              "raw_cycles_per_call": 164.117188,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 19462,
+              "adjusted_cycles_per_call": 152.046875,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 21010,
+              "raw_cycles_per_call": 164.140625,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 19456,
+              "adjusted_cycles_per_call": 152.0,
+              "control_cycles": 1551,
+              "control_cycles_per_call": 12.117188,
+              "order": "0",
+              "raw_cycles": 21007,
+              "raw_cycles_per_call": 164.117188,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n48": {
+          "raw_cycles_per_call_max": 434.726562,
+          "raw_cycles_per_call_median": 395.695312,
+          "raw_cycles_per_call_min": 395.609375,
+          "samples": [
+            {
+              "adjusted_cycles": 54091,
+              "adjusted_cycles_per_call": 422.585938,
+              "control_cycles": 1554,
+              "control_cycles_per_call": 12.140625,
+              "order": "0",
+              "raw_cycles": 55645,
+              "raw_cycles_per_call": 434.726562,
+              "repetitions": 128,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles": 49133,
+              "adjusted_cycles_per_call": 383.851562,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 50681,
+              "raw_cycles_per_call": 395.945312,
+              "repetitions": 128,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles": 49101,
+              "adjusted_cycles_per_call": 383.601562,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "0",
+              "raw_cycles": 50649,
+              "raw_cycles_per_call": 395.695312,
+              "repetitions": 128,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles": 49096,
+              "adjusted_cycles_per_call": 383.5625,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "1",
+              "raw_cycles": 50644,
+              "raw_cycles_per_call": 395.65625,
+              "repetitions": 128,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles": 49090,
+              "adjusted_cycles_per_call": 383.515625,
+              "control_cycles": 1548,
+              "control_cycles_per_call": 12.09375,
+              "order": "0",
+              "raw_cycles": 50638,
+              "raw_cycles_per_call": 395.609375,
+              "repetitions": 128,
+              "trial": "4"
+            }
+          ]
+        }
+      },
+      "oracle_protocol_sha256": "60c4de27d5b7285451ec6556f0b13900482570e4d71c19f5bc021144f51d1ea3",
+      "timing_valid": false
+    }
+  },
+  "runworkload_completion_sha256": "79f6df8b3ff1ea84583fe44b14fa3a5b718bffd2c94941b51f4b68d4c423f9eb",
+  "sample": 0,
+  "schema": "saturn-generic-c-hardware-result-v1",
+  "source_sha256": {
+    "bench_sha256": "d6221a6a5be9d47270a61e972e7a43f9cec37a6468966d7e36fc0d5ecc772a12",
+    "kernels_sha256": "56e9c4fb5194a03666b72a08265844996db856622b4352db61756993512977c4",
+    "local_screen_path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json",
+    "local_screen_sha256": "f1c3819cb1311ebfbdff50e2780e36649601172fd7a4c54772ccf9e8ecaee700",
+    "profile_sha256": {
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json": "916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/chia-round21-direct-strided-load-request-2.json": "81403547314f151242ef66c9b7c45742454107f8062f4353bfb98bae15d5939a",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/round21-load2-store0-interaction-experimental.json": "9113c98275e583beb2f12d0050bbe45c186f259a4fdd6e4dd4719b55a595e001",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/round21-store-request0-experimental.json": "e6d9a06744d09aeb12db6671fc43bc5480e7f5a3a79493daf6386e6570ce9fd2"
+    },
+    "purpose": "Compiler-sensitive four-profile, four-kernel direct-strided load/store interaction screen at held-out trip counts N=24 and N=48. The store-request-zero profiles are exploratory and carry a historical worker2 correctness risk; no mechanism is promoted."
+  },
+  "timing_status": "exploratory-only; no per-kernel scale gate or independent rdcycle certification",
+  "uart_sha256": "77d0b8205b2548c33582d76993ff6a115832ffcb4b8426aa08d1736f494ee5f8",
+  "variant_elf_sha256": {
+    "load2": "e1cb3cdcf228347e9516a88ac5ab48da251d5a5c27c26fb8a4550ba8eb6d588b",
+    "load2_store0": "9869cf5fbca70562023928d6e46402e27f2b10fab1d49689af28e12f5e6c910a",
+    "store0": "c64d295a6037ea4fc78a50954732f679833d400e0839673c8b3d8e97c14b21f3",
+    "v2": "a8fc40423b7580ef5c19f3826c1e5537249df136ab9ab8725a4a451578a73946"
+  },
+  "vlen_bits": 256,
+  "worker_alias": "worker1",
+  "workload_id": "comprehensive-v2-strided-memory-interaction-v1"
+}

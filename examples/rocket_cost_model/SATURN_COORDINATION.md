@@ -9980,3 +9980,37 @@ guard or substitute artifacts.
   Added only this exact descriptor/README pair as source-status retention, with
   a neighboring-ID rejection check; it remains consumed and cannot be restaged.
   The preflight must now be rerun using the updated exact source-status module.
+
+### Round21 target sample000 result (2026-12-08)
+
+- Worker1 stage `saturn-generic-c-229568f6622a4b02b1c59071` completed one
+  locked-rootfs-overlay guest run on the accepted AGFI/driver. The guest passed
+  the progress probe, all four roles (`v2`, `load2`, `store0`, and
+  `load2_store0`) returned status 0, the full-array oracle passed for each,
+  and FireSim exited successfully. The fresh read-only postflight passed with
+  worker1 idle and 9,055,211,520 bytes free. Worker2 was not used because its
+  earlier free-space reading was only about 4 GB and this batch requires the
+  large FireSim sync.
+- The private archive contains the complete FireSim result directory/UART and
+  run log (SHA-256 `e3d6a0a541b2eef4265ea7c616537efaed7ab13cba0b3ae10906616153cfb72e`)
+  and stage receipts (SHA-256
+  `19994beff5628efb80f32c887c4f3be66ad975c49bf5d1d0d502c434863fcc12`). The
+  sanitized per-sample JSON report is
+  `hardware_review/results/strided-memory-interaction-sample000.json` (SHA-256
+  `2195a6f213f7de85ce5f3c4b62dfdbd68181003c8f0a4b425a512fcc217ab009`); it
+  preserves all 80 raw role/kernel/trial rows, ELF identities, and receipt
+  hashes without private manager paths.
+- This is exploratory only: five within-boot trials per kernel/role, but no
+  per-kernel scale gate, independent boot repeat, or certified rdcycle
+  semantics. The fixed role order is V2, load2, store0, then combined, so
+  treatment order may confound the observed differences. Raw-cycle medians
+  show request=0 at direct-store N48 around 3.29x faster than V2, while at
+  direct-store N24 its speedup ratio is about 0.60 (a regression); the
+  combined profile has the same split. Load-request=2 gives about 1.28x at
+  `rw176_n48`, with near-neutral results on the other cases. This supports a
+  trip/access-pattern interaction, not a global store coefficient. No setting
+  is promoted. The next discriminating step is the fixed sample001 with
+  reversed role order on a separate boot, followed by CHIA feedback using both
+  samples and the known N23/N24 scalar-IV regression.
+- Added the exact consumed sample000 descriptor/README to source-status
+  retention only; it cannot be reused or dispatched again.

@@ -293,6 +293,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Retain only this descriptor/README for source-status checks. It is not
     # stage reuse or permission to repeat the consumed sample.
     "saturn-generic-c-ff3dd26be9ad8fff6844b64a",
+    # Round21 strided-memory interaction sample000 completed all four roles
+    # with full-array checks. Retain only its exact descriptor/README for
+    # source-status checks; this consumed stage is not retry permission.
+    "saturn-generic-c-229568f6622a4b02b1c59071",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
