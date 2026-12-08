@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round20-direct-strided-load-request-hardware-worker1-sample001-20261208.json",
+      "sha256": "e789ebd385386a163dc4ae7fbf66f72689654fa636fff2a3f12bf1968905f221",
+      "kind": "hardware-result",
+      "observation": "One worker1 boot supports the predicted rw176_n48 scalarization and exploratory cycle reduction; three other controls are effectively unchanged.",
+      "uncertainty": "One boot, no per-kernel scaling gate, rdcycle completion semantics uncertified; outlier retained."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json",
+      "sha256": "94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9",
+      "kind": "hardware-result",
+      "observation": "Two reversed-order boots compare stock, numerical-only, and Integrated V2 across 16 N12 DIV/REM groups; V2/stock geometric mean is 4.5709x and numerical-only is approximately neutral.",
+      "uncertainty": "Exploratory, mechanism-specific evidence; does not establish suite-wide improvement or counter certification."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round20-whole-model-proposal-20261208.json",
+      "sha256": "534ab362edc1ec97f199fb58b4b7886ac7dc619e48f732bae6c0e8b7a360363e",
+      "kind": "prior-proposal",
+      "observation": "Round20 predicted that load-request=2 would move only the N48 stride-176 read/write decision to scalar while leaving N24 and direct-store controls unchanged.",
+      "uncertainty": "Hardware report is a single boot; the coefficient remains experimental."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round20-direct-strided-load-request-local-evaluation-20261208.json",
+      "sha256": "51268aeebb039af32291e5cc763251b384acd08535e621cb66195a072cee149f",
+      "kind": "compiler-dump",
+      "observation": "Compiler traces, assembly and QEMU establish a changed ELF and the predicted N48-only vector-to-scalar decision.",
+      "uncertainty": "Compiler-local and QEMU evidence do not establish target performance."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "Earlier long-strided-store evidence motivates retaining a store-specific hypothesis in the integrated research context.",
+      "uncertainty": "Worker2 correctness failure means global request-zero is not justified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+      "sha256": "21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+      "kind": "cost-model",
+      "observation": "Frozen comprehensive V2 context identifies the integrated formula and configurable components used as the optimization parent.",
+      "uncertainty": "Round20 result is newer target feedback and should revise the next proposal."
+    }
+  ]
+}

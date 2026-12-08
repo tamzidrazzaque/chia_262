@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "review_id": "chia-comprehensive-v2-round21-proposal-review-20261208",
+  "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round21-whole-model-proposal-20261208.json",
+  "proposal_sha256": "6dd36543753c22135a7b9de9ac0857b311b7f76f657130ffa14098437472cfd2",
+  "review_status": "accepted-for-integrated-suite-evaluation; not-promoted",
+  "provenance": "CHIA-generated proposal, independently reviewed by coordinating research agent.",
+  "classification": {
+    "mechanism_key": "memory.direct_strided.load_request_cost",
+    "novelty": "revisit",
+    "reason": "The exact coefficient signature was proposed in round20. New candidate-specific target evidence adds an exploratory N48 contrast after the compiler-local code-generation result, materially changing the basis for evaluating the existing candidate across the fixed suite. [0,2,3]",
+    "related_registry_ids": [
+      "chia-v2-round20-direct-strided-load-request-local-codegen-boundary",
+      "comprehensive-v2-modular-integrated-profile"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": [
+      "chia-v2-round20-direct-strided-load-request-local-codegen-boundary"
+    ]
+  },
+  "assessment": {
+    "novelty": "Justified revisit, not a new mechanism: the coefficient already exists and was tested in round20. New evidence is the candidate-specific one-boot target sample.",
+    "technical_scope": "Numeric direct-strided load request coefficient 1 to 2 only. No formula or source change. The exact candidate profile holds all other V2 values fixed.",
+    "evidence_interpretation": "Target sample confirms the predicted N48 codegen case and has median 1.2799x over V2 for rw176_n48. Direct-store N24/N48 and rw176_n24 medians are effectively equal. This is single-boot exploratory evidence; retain the large rw176_n24 outlier and do not infer suite-wide performance.",
+    "decision": "Proceed to matched compiler-local, QEMU, then target evaluation on the frozen mixed suite. Compare stock GCC, numerical-only, V2 and this exact candidate where binaries differ; deduplicate identical ELFs without dropping logical roles. Keep the coefficient experimental until repeated target measurements, per-kernel completion/scaling checks, and held-out results support it."
+  },
+  "implementation_profile": {
+    "path": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/chia-round21-direct-strided-load-request-2.json",
+    "sha256": "81403547314f151242ef66c9b7c45742454107f8062f4353bfb98bae15d5939a",
+    "parent": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json",
+    "changed_coefficients": [
+      "direct_strided_load_request"
+    ]
+  },
+  "gates": {
+    "build": "not-run; reuses existing compiler build",
+    "compiler_local_suite": "pending",
+    "qemu_suite_correctness": "pending",
+    "target_repeatability": "pending",
+    "held_out_generalization": "pending",
+    "promotion": "not-approved"
+  },
+  "limitations": [
+    "The round20 timing contract omitted per-kernel counter scaling.",
+    "Target rdcycle completion semantics remain uncertified.",
+    "Only one worker1 boot was measured.",
+    "No stock or numerical-only role is included in round20 target evidence."
+  ]
+}

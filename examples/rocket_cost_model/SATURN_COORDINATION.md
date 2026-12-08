@@ -9747,3 +9747,84 @@ guard or substitute artifacts.
   any base/trigger/compiler/driver/FPGA build request. Only after worker1
   completes cleanly should worker2 be reconsidered for an independent order-
   balanced boot, with a fresh space and admission check.
+
+### Round20 worker1 hardware sample001 completed (2026-12-08)
+
+- The fresh worker1 stage passed the fixed generic-C intake and current formal
+  preflights. FireMarshal installed only the exact generated descriptor and
+  README for workload `saturn-generic-c-37b60f3d12524ce60419432a` in the pinned
+  FireSim root. The installed descriptor was bound to the verified overlay and
+  accepted bootbinary by the existing two-field artifact-path binder. The
+  locked-rootfs plan-only graph selected exactly one workload `makeImage`
+  target, with no task dependencies and the accepted rootfs input-only. Image
+  verification passed with rootfs SHA-256
+  `8fa95829ea8ae649e52b54afb50ee23ece1035272939bc50bb4544f2a5777009` and
+  accepted bootbinary SHA-256 `dbdf30ca…673eb8`; the protected base rootfs
+  remained `593aacae…c4ee5c`. No compiler, trigger, base, driver, or FPGA
+  artifact was rebuilt.
+- Guarded infrasetup and runworkload both returned 0. The guest completed Linux
+  boot, ran both roles with status 0, printed collection status 0, and shut
+  down cleanly. All four kernels passed the fixed touched/untouched full-array
+  oracle in both roles; each role produced 20 timing rows. Worker1 passed idle
+  postflight with 13,443,112,960 bytes free. A fresh worker2 read-only
+  preflight also passed idle, but it had only 4,020,142,080 bytes free; do not
+  start another broad infrasetup copy there without first restoring a safe
+  storage margin.
+- The predicted changed-code case, `rw176_n48`, measured a raw median of
+  309.132812 cycles/call for CHIA load-request=2 versus 395.65625 for
+  Integrated V2 (1.2799x in this sample). The other three raw medians were
+  effectively unchanged: `direct_store_n24` 95.164062 vs 95.140625,
+  `direct_store_n48` 861.578125 vs 864.007812, and `rw176_n24` 164.15625 vs
+  164.132812 cycles/call. These are single-boot exploratory medians, not a
+  final performance claim. The fixed role order was candidate then V2, the
+  contract has no per-kernel counter-scale gate, and target `rdcycle`
+  completion semantics remain uncertified. Preserve the large
+  `chia_load_request_2/rw176_n24` trial-1 outlier (554.015625 raw cycles/call)
+  in the reported range; it was not silently removed. Control-subtracted
+  cycles are diagnostic only.
+- Machine-readable results, including all 40 raw rows, ranges, codegen
+  decisions, correctness and receipt hashes, are in
+  `hardware_review/characterization/comprehensive-v2-round20-direct-strided-load-request-hardware-worker1-sample001-20261208.json`
+  (SHA-256 `e789ebd385386a163dc4ae7fbf66f72689654fa636fff2a3f12bf1968905f221`).
+  Raw UART, result tree, manager log, stage plan and receipts are preserved
+  outside Git at
+  `/scratch/trazzaque/Corey/round20-direct-strided-load-request-worker1-sample001/round20-private-raw-verified.tgz`
+  (SHA-256 `e41ceb5d8fed10213b964f33b4c8322fdc2a19fec05a61a2eec606d1ec25d6ad`).
+- CHIA round20's scalarization prediction is supported by this one target
+  sample, but the load-request=2 coefficient remains experimental. The result
+  is only a two-ELF V2 ablation, not stock/numerical-only/final-model
+  evaluation. Use it as hash-bound evidence for CHIA's next whole-model
+  revision; keep the N12 stock/numerical/integrated two-boot result as a
+  separate completed experiment and continue broad mixed-suite evaluation.
+
+### CHIA round21: hardware-informed revisit and frozen load-request candidate (2026-12-08)
+
+- CHIA round21 ran through the recovered CodexLLM runtime with the exact
+  comprehensive V2 integrated context, registry v50, and immutable supplemental
+  evidence manifest. Structured output passed proposal schema validation and
+  registry novelty validation. The proposal is a numeric `revisit` of
+  `direct_strided_load_request=1 -> 2`, justified by the round20 target result;
+  it is not a new mechanism or a structural proposal. Proposal SHA-256
+  `6dd36543753c22135a7b9de9ac0857b311b7f76f657130ffa14098437472cfd2`.
+- The proposal predicts that the existing N48 codegen boundary persists and
+  requests matched fixed-suite evaluation while retaining all other V2 values.
+  Its predicted performance direction is explicitly `unknown`. Independent
+  review accepts it for evaluation only. The exact profile is
+  `candidates/saturn-comprehensive-v2/profiles/chia-round21-direct-strided-load-request-2.json`;
+  only that coefficient differs from V2 (profile SHA-256
+  `81403547314f151242ef66c9b7c45742454107f8062f4353bfb98bae15d5939a`).
+- The immutable evidence packet included the single-boot round20 report, the
+  completed N12 stock/numerical/V2 two-boot comparison, earlier store-request
+  evidence, round20 local compiler/QEMU results, and frozen V2 context. The
+  prior local-evaluation wrapper normalizes only the label
+  `not-measured-platform-integrity-blocked` to the proposer schema's
+  `not-measured`; the source evaluation remains separately hash-bound and the
+  round20 target data is supplied independently as supplemental evidence.
+  Evidence-manifest SHA-256
+  `aefb9700c5b32c78a6a5562bd68e174700795c29ce211b6bfd844f600540c55c`.
+- The profile remains experimental. Next, use existing compiler binaries to
+  screen it across compiler-sensitive fixed-suite workloads, verify correctness
+  and assembly differences, then batch target roles only for distinct ELFs.
+  Do not promote request=2 based on one kernel or one boot. Keep stock GCC and
+  numerical-only as primary final references; round20 compared only candidate
+  versus V2.

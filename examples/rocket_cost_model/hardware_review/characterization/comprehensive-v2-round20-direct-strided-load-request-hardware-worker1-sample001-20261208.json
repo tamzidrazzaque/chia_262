@@ -1,0 +1,759 @@
+{
+  "compiler": {
+    "build_identity": "g1b306039a-saturn-divrem-clean",
+    "cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3"
+  },
+  "compiler_decisions": {
+    "direct_store_n24": "scalar in both",
+    "direct_store_n48": "scalar in both",
+    "rw176_n24": "scalar in both",
+    "rw176_n48": {
+      "candidate": "scalar",
+      "integrated_v2": "vector e32/m1 (vlse32.v, vadd.vv, vsse32.v)"
+    }
+  },
+  "correctness_and_postflight": {
+    "clean_uart_shutdown": true,
+    "collection_status_zero": true,
+    "full_array_oracle": "passed for all four kernels in both roles",
+    "postflight_free_bytes": 13443112960,
+    "postflight_worker_idle": true,
+    "role_statuses_zero": true,
+    "validation_receipt_sha256": "cd4043831d43e08be96f5cf5e75575ed4363d320c0ad16f250d9a6371ab3d04c"
+  },
+  "experiment_id": "comprehensive-v2-round20-direct-strided-load-request-worker1-sample001",
+  "fixed_contract": {
+    "manifest_sha256": "9114b87c2bb0dacc021c6c16986bc06032f663f5923d16b670ea4928a2a6c7b4",
+    "workload_id": "comprehensive-v2-direct-strided-load-request-v1"
+  },
+  "hardware": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "dlen_bits": 128,
+    "image_id": "37b60f3d12524ce60419432a8ca177bd26e8e3997fee6f5294054a0c860cf2e7",
+    "platform": "Rocket + Saturn",
+    "run_finished_utc": "2026-12-08T07:16:25Z",
+    "run_started_utc": "2026-12-08T07:13:40Z",
+    "sample": 1,
+    "vlen_bits": 256,
+    "worker": "worker1"
+  },
+  "measurement": {
+    "calls_per_sample": 128,
+    "control_subtraction": "diagnostic-only",
+    "counter": "rdcycle",
+    "cycle_semantics_certified": false,
+    "fence": "fence iorw,iorw before/after counter reads; return dependency and full output oracle after samples",
+    "independent_boots": 1,
+    "kernel_count": 4,
+    "known_outlier": {
+      "excluded": false,
+      "kernel": "rw176_n24",
+      "other_four_trials_range": [
+        164.109375,
+        168.6875
+      ],
+      "raw_cycles_per_call": 554.015625,
+      "role": "chia_load_request_2",
+      "trial": "1"
+    },
+    "per_kernel_counter_scaling_gate": "not included",
+    "performance_claim_allowed": false,
+    "raw_cycles_primary": true,
+    "role_order": "candidate then Integrated V2; fixed manifest insertion order",
+    "trials_per_kernel": 5,
+    "whole_boot_cycles_context_only": 4057644362
+  },
+  "model": {
+    "baseline": "Integrated V2",
+    "baseline_profile_sha256": "916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d",
+    "candidate": "CHIA round20 direct_strided_load_request=2",
+    "candidate_profile_sha256": "c3689e3522b4803341d4bc56081e65256e9a97af020733be0db1f45ac41c20e2",
+    "other_controls_identical": true
+  },
+  "per_kernel_comparison": {
+    "direct_store_n24": {
+      "candidate_speedup_over_integrated_v2": 0.9997537200545307,
+      "chia_candidate_raw_median": 95.164062,
+      "integrated_v2_raw_median": 95.140625
+    },
+    "direct_store_n48": {
+      "candidate_speedup_over_integrated_v2": 1.0028200425817448,
+      "chia_candidate_raw_median": 861.578125,
+      "integrated_v2_raw_median": 864.007812
+    },
+    "rw176_n24": {
+      "candidate_speedup_over_integrated_v2": 0.9998572213972968,
+      "chia_candidate_raw_median": 164.15625,
+      "integrated_v2_raw_median": 164.132812
+    },
+    "rw176_n48": {
+      "candidate_speedup_over_integrated_v2": 1.2798908256946855,
+      "chia_candidate_raw_median": 309.132812,
+      "integrated_v2_raw_median": 395.65625
+    }
+  },
+  "proposal": {
+    "id": "saturn-proposal-20261208t062937z-2bb0774c",
+    "sha256": "534ab362edc1ec97f199fb58b4b7886ac7dc619e48f732bae6c0e8b7a360363e"
+  },
+  "raw_evidence": {
+    "archive_sha256": "e41ceb5d8fed10213b964f33b4c8322fdc2a19fec05a61a2eec606d1ec25d6ad",
+    "descriptor_binding_sha256": "9a6fa9879dcc14049bc04cb78cd0a858eab89dac243f4797f257e75df260fa69",
+    "image_receipt_sha256": "de86244337edde8cc2f8b5214c3cf91b2c42af5acda7a31b0d34acac8d319e19",
+    "manager_uart_sha256": "a0ecf8aee30468fe872b4281e7dd84c2da9f1d9583466dcd6b3f4596437140d9",
+    "private_archive": "/scratch/trazzaque/Corey/round20-direct-strided-load-request-worker1-sample001/round20-private-raw-verified.tgz",
+    "run_completion_sha256": "1956b7e17aaaffa5b0081d3608a6a716d4919c4ee542562c45fbe8b2f81fb017"
+  },
+  "roles": {
+    "chia_load_request_2": {
+      "correctness": "passed-full-array-oracle",
+      "elf_sha256": "5f3da1d9264d3b46491d10c324d7af581a12bbb9cf49d3b552d52d2b888b1680",
+      "guest_exit_status": 0,
+      "kernels": {
+        "direct_store_n24": {
+          "adjusted_cycles_per_call_diagnostic_only": [
+            93.507812,
+            86.320312,
+            86.023438,
+            86.078125,
+            86.0
+          ],
+          "adjusted_median_diagnostic_only": 86.078125,
+          "raw_cycles_per_call": [
+            102.71875,
+            95.453125,
+            95.164062,
+            95.164062,
+            95.140625
+          ],
+          "raw_max": 102.71875,
+          "raw_median": 95.164062,
+          "raw_min": 95.140625,
+          "rows": [
+            {
+              "adjusted_cycles_diagnostic_only": 11969,
+              "adjusted_cycles_per_call_diagnostic_only": 93.507812,
+              "calls": 128,
+              "control_cycles": 1179,
+              "control_cycles_per_call": 9.210938,
+              "order": "0",
+              "raw_cycles": 13148,
+              "raw_cycles_per_call": 102.71875,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 11049,
+              "adjusted_cycles_per_call_diagnostic_only": 86.320312,
+              "calls": 128,
+              "control_cycles": 1169,
+              "control_cycles_per_call": 9.132812,
+              "order": "1",
+              "raw_cycles": 12218,
+              "raw_cycles_per_call": 95.453125,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 11011,
+              "adjusted_cycles_per_call_diagnostic_only": 86.023438,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 12181,
+              "raw_cycles_per_call": 95.164062,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 11018,
+              "adjusted_cycles_per_call_diagnostic_only": 86.078125,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 12181,
+              "raw_cycles_per_call": 95.164062,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 11008,
+              "adjusted_cycles_per_call_diagnostic_only": 86.0,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 12178,
+              "raw_cycles_per_call": 95.140625,
+              "trial": "4"
+            }
+          ]
+        },
+        "direct_store_n48": {
+          "adjusted_cycles_per_call_diagnostic_only": [
+            862.085938,
+            849.335938,
+            857.65625,
+            849.835938,
+            852.4375
+          ],
+          "adjusted_median_diagnostic_only": 852.4375,
+          "raw_cycles_per_call": [
+            871.296875,
+            858.421875,
+            866.796875,
+            858.921875,
+            861.578125
+          ],
+          "raw_max": 871.296875,
+          "raw_median": 861.578125,
+          "raw_min": 858.421875,
+          "rows": [
+            {
+              "adjusted_cycles_diagnostic_only": 110347,
+              "adjusted_cycles_per_call_diagnostic_only": 862.085938,
+              "calls": 128,
+              "control_cycles": 1179,
+              "control_cycles_per_call": 9.210938,
+              "order": "0",
+              "raw_cycles": 111526,
+              "raw_cycles_per_call": 871.296875,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 108715,
+              "adjusted_cycles_per_call_diagnostic_only": 849.335938,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 109878,
+              "raw_cycles_per_call": 858.421875,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 109780,
+              "adjusted_cycles_per_call_diagnostic_only": 857.65625,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 110950,
+              "raw_cycles_per_call": 866.796875,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 108779,
+              "adjusted_cycles_per_call_diagnostic_only": 849.835938,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 109942,
+              "raw_cycles_per_call": 858.921875,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 109112,
+              "adjusted_cycles_per_call_diagnostic_only": 852.4375,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 110282,
+              "raw_cycles_per_call": 861.578125,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n24": {
+          "adjusted_cycles_per_call_diagnostic_only": [
+            159.546875,
+            544.882812,
+            154.96875,
+            154.976562,
+            154.976562
+          ],
+          "adjusted_median_diagnostic_only": 154.976562,
+          "raw_cycles_per_call": [
+            168.6875,
+            554.015625,
+            164.15625,
+            164.109375,
+            164.109375
+          ],
+          "raw_max": 554.015625,
+          "raw_median": 164.15625,
+          "raw_min": 164.109375,
+          "rows": [
+            {
+              "adjusted_cycles_diagnostic_only": 20422,
+              "adjusted_cycles_per_call_diagnostic_only": 159.546875,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 21592,
+              "raw_cycles_per_call": 168.6875,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 69745,
+              "adjusted_cycles_per_call_diagnostic_only": 544.882812,
+              "calls": 128,
+              "control_cycles": 1169,
+              "control_cycles_per_call": 9.132812,
+              "order": "1",
+              "raw_cycles": 70914,
+              "raw_cycles_per_call": 554.015625,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 19836,
+              "adjusted_cycles_per_call_diagnostic_only": 154.96875,
+              "calls": 128,
+              "control_cycles": 1176,
+              "control_cycles_per_call": 9.1875,
+              "order": "0",
+              "raw_cycles": 21012,
+              "raw_cycles_per_call": 164.15625,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 19837,
+              "adjusted_cycles_per_call_diagnostic_only": 154.976562,
+              "calls": 128,
+              "control_cycles": 1169,
+              "control_cycles_per_call": 9.132812,
+              "order": "1",
+              "raw_cycles": 21006,
+              "raw_cycles_per_call": 164.109375,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 19837,
+              "adjusted_cycles_per_call_diagnostic_only": 154.976562,
+              "calls": 128,
+              "control_cycles": 1169,
+              "control_cycles_per_call": 9.132812,
+              "order": "0",
+              "raw_cycles": 21006,
+              "raw_cycles_per_call": 164.109375,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n48": {
+          "adjusted_cycles_per_call_diagnostic_only": [
+            311.960938,
+            300.507812,
+            299.96875,
+            300.046875,
+            299.976562
+          ],
+          "adjusted_median_diagnostic_only": 300.046875,
+          "raw_cycles_per_call": [
+            321.101562,
+            309.59375,
+            309.109375,
+            309.132812,
+            309.109375
+          ],
+          "raw_max": 321.101562,
+          "raw_median": 309.132812,
+          "raw_min": 309.109375,
+          "rows": [
+            {
+              "adjusted_cycles_diagnostic_only": 39931,
+              "adjusted_cycles_per_call_diagnostic_only": 311.960938,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 41101,
+              "raw_cycles_per_call": 321.101562,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 38465,
+              "adjusted_cycles_per_call_diagnostic_only": 300.507812,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 39628,
+              "raw_cycles_per_call": 309.59375,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 38396,
+              "adjusted_cycles_per_call_diagnostic_only": 299.96875,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 39566,
+              "raw_cycles_per_call": 309.109375,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 38406,
+              "adjusted_cycles_per_call_diagnostic_only": 300.046875,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 39569,
+              "raw_cycles_per_call": 309.132812,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 38397,
+              "adjusted_cycles_per_call_diagnostic_only": 299.976562,
+              "calls": 128,
+              "control_cycles": 1169,
+              "control_cycles_per_call": 9.132812,
+              "order": "0",
+              "raw_cycles": 39566,
+              "raw_cycles_per_call": 309.109375,
+              "trial": "4"
+            }
+          ]
+        }
+      },
+      "stdout_sha256": "c49af10f7eef1170190a69b4f4eef012939be1b6b1fd1afc09f5edc4c6917e4e",
+      "timing_rows": 20
+    },
+    "integrated_v2": {
+      "correctness": "passed-full-array-oracle",
+      "elf_sha256": "0b4d25a47ea428f0dc2a7eb85a577b1ad9821a5a2f564c20cb899dfc7b4ce556",
+      "guest_exit_status": 0,
+      "kernels": {
+        "direct_store_n24": {
+          "adjusted_cycles_per_call_diagnostic_only": [
+            90.953125,
+            86.734375,
+            86.0,
+            86.054688,
+            86.0
+          ],
+          "adjusted_median_diagnostic_only": 86.054688,
+          "raw_cycles_per_call": [
+            100.164062,
+            95.820312,
+            95.140625,
+            95.140625,
+            95.140625
+          ],
+          "raw_max": 100.164062,
+          "raw_median": 95.140625,
+          "raw_min": 95.140625,
+          "rows": [
+            {
+              "adjusted_cycles_diagnostic_only": 11642,
+              "adjusted_cycles_per_call_diagnostic_only": 90.953125,
+              "calls": 128,
+              "control_cycles": 1179,
+              "control_cycles_per_call": 9.210938,
+              "order": "0",
+              "raw_cycles": 12821,
+              "raw_cycles_per_call": 100.164062,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 11102,
+              "adjusted_cycles_per_call_diagnostic_only": 86.734375,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 12265,
+              "raw_cycles_per_call": 95.820312,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 11008,
+              "adjusted_cycles_per_call_diagnostic_only": 86.0,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 12178,
+              "raw_cycles_per_call": 95.140625,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 11015,
+              "adjusted_cycles_per_call_diagnostic_only": 86.054688,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 12178,
+              "raw_cycles_per_call": 95.140625,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 11008,
+              "adjusted_cycles_per_call_diagnostic_only": 86.0,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 12178,
+              "raw_cycles_per_call": 95.140625,
+              "trial": "4"
+            }
+          ]
+        },
+        "direct_store_n48": {
+          "adjusted_cycles_per_call_diagnostic_only": [
+            864.273438,
+            854.9375,
+            846.242188,
+            854.921875,
+            853.5
+          ],
+          "adjusted_median_diagnostic_only": 854.921875,
+          "raw_cycles_per_call": [
+            873.460938,
+            864.070312,
+            855.382812,
+            864.007812,
+            862.6875
+          ],
+          "raw_max": 873.460938,
+          "raw_median": 864.007812,
+          "raw_min": 855.382812,
+          "rows": [
+            {
+              "adjusted_cycles_diagnostic_only": 110627,
+              "adjusted_cycles_per_call_diagnostic_only": 864.273438,
+              "calls": 128,
+              "control_cycles": 1176,
+              "control_cycles_per_call": 9.1875,
+              "order": "0",
+              "raw_cycles": 111803,
+              "raw_cycles_per_call": 873.460938,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 109432,
+              "adjusted_cycles_per_call_diagnostic_only": 854.9375,
+              "calls": 128,
+              "control_cycles": 1169,
+              "control_cycles_per_call": 9.132812,
+              "order": "1",
+              "raw_cycles": 110601,
+              "raw_cycles_per_call": 864.070312,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 108319,
+              "adjusted_cycles_per_call_diagnostic_only": 846.242188,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 109489,
+              "raw_cycles_per_call": 855.382812,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 109430,
+              "adjusted_cycles_per_call_diagnostic_only": 854.921875,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 110593,
+              "raw_cycles_per_call": 864.007812,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 109248,
+              "adjusted_cycles_per_call_diagnostic_only": 853.5,
+              "calls": 128,
+              "control_cycles": 1176,
+              "control_cycles_per_call": 9.1875,
+              "order": "0",
+              "raw_cycles": 110424,
+              "raw_cycles_per_call": 862.6875,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n24": {
+          "adjusted_cycles_per_call_diagnostic_only": [
+            159.757812,
+            155.140625,
+            155.0,
+            155.046875,
+            154.96875
+          ],
+          "adjusted_median_diagnostic_only": 155.046875,
+          "raw_cycles_per_call": [
+            168.875,
+            164.226562,
+            164.132812,
+            164.132812,
+            164.109375
+          ],
+          "raw_max": 168.875,
+          "raw_median": 164.132812,
+          "raw_min": 164.109375,
+          "rows": [
+            {
+              "adjusted_cycles_diagnostic_only": 20449,
+              "adjusted_cycles_per_call_diagnostic_only": 159.757812,
+              "calls": 128,
+              "control_cycles": 1167,
+              "control_cycles_per_call": 9.117188,
+              "order": "0",
+              "raw_cycles": 21616,
+              "raw_cycles_per_call": 168.875,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 19858,
+              "adjusted_cycles_per_call_diagnostic_only": 155.140625,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 21021,
+              "raw_cycles_per_call": 164.226562,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 19840,
+              "adjusted_cycles_per_call_diagnostic_only": 155.0,
+              "calls": 128,
+              "control_cycles": 1169,
+              "control_cycles_per_call": 9.132812,
+              "order": "0",
+              "raw_cycles": 21009,
+              "raw_cycles_per_call": 164.132812,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 19846,
+              "adjusted_cycles_per_call_diagnostic_only": 155.046875,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 21009,
+              "raw_cycles_per_call": 164.132812,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 19836,
+              "adjusted_cycles_per_call_diagnostic_only": 154.96875,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 21006,
+              "raw_cycles_per_call": 164.109375,
+              "trial": "4"
+            }
+          ]
+        },
+        "rw176_n48": {
+          "adjusted_cycles_per_call_diagnostic_only": [
+            386.210938,
+            387.90625,
+            386.671875,
+            386.570312,
+            386.414062
+          ],
+          "adjusted_median_diagnostic_only": 386.570312,
+          "raw_cycles_per_call": [
+            395.304688,
+            396.992188,
+            395.804688,
+            395.65625,
+            395.554688
+          ],
+          "raw_max": 396.992188,
+          "raw_median": 395.65625,
+          "raw_min": 395.304688,
+          "rows": [
+            {
+              "adjusted_cycles_diagnostic_only": 49435,
+              "adjusted_cycles_per_call_diagnostic_only": 386.210938,
+              "calls": 128,
+              "control_cycles": 1164,
+              "control_cycles_per_call": 9.09375,
+              "order": "0",
+              "raw_cycles": 50599,
+              "raw_cycles_per_call": 395.304688,
+              "trial": "0"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 49652,
+              "adjusted_cycles_per_call_diagnostic_only": 387.90625,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 50815,
+              "raw_cycles_per_call": 396.992188,
+              "trial": "1"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 49494,
+              "adjusted_cycles_per_call_diagnostic_only": 386.671875,
+              "calls": 128,
+              "control_cycles": 1169,
+              "control_cycles_per_call": 9.132812,
+              "order": "0",
+              "raw_cycles": 50663,
+              "raw_cycles_per_call": 395.804688,
+              "trial": "2"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 49481,
+              "adjusted_cycles_per_call_diagnostic_only": 386.570312,
+              "calls": 128,
+              "control_cycles": 1163,
+              "control_cycles_per_call": 9.085938,
+              "order": "1",
+              "raw_cycles": 50644,
+              "raw_cycles_per_call": 395.65625,
+              "trial": "3"
+            },
+            {
+              "adjusted_cycles_diagnostic_only": 49461,
+              "adjusted_cycles_per_call_diagnostic_only": 386.414062,
+              "calls": 128,
+              "control_cycles": 1170,
+              "control_cycles_per_call": 9.140625,
+              "order": "0",
+              "raw_cycles": 50631,
+              "raw_cycles_per_call": 395.554688,
+              "trial": "4"
+            }
+          ]
+        }
+      },
+      "stdout_sha256": "5e27212a1fbef0dd64e7365440101cb10ac763c38a803a4b262217b119302ff6",
+      "timing_rows": 20
+    }
+  },
+  "schema": "saturn-generic-c-hardware-result-v1",
+  "source": {
+    "bench_sha256": "d6221a6a5be9d47270a61e972e7a43f9cec37a6468966d7e36fc0d5ecc772a12",
+    "kernels_sha256": "56e9c4fb5194a03666b72a08265844996db856622b4352db61756993512977c4"
+  },
+  "status": "correct-clean-shutdown-exploratory-cycles",
+  "summary": {
+    "best_candidate_speedup": 1.2798908256946855,
+    "improved_by_raw_median": 1,
+    "interpretation": "One changed N48 read/write loop is faster in this single-boot sample, consistent with the scalarization prediction. One large N24 candidate outlier remains included. No final performance claim: one boot, fixed role order, no per-kernel scale gate, and target rdcycle semantics are uncertified.",
+    "regressed_by_raw_median": 0,
+    "unchanged_by_raw_median": 3,
+    "worst_candidate_speedup": 0.9997537200545307
+  }
+}
