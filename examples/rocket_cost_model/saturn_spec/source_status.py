@@ -297,6 +297,10 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # with full-array checks. Retain only its exact descriptor/README for
     # source-status checks; this consumed stage is not retry permission.
     "saturn-generic-c-229568f6622a4b02b1c59071",
+    # Round21 reversed-order sample001 completed and passed all role oracles.
+    # Retain only this exact descriptor/README for source-status checks; never
+    # reuse or retry this consumed stage.
+    "saturn-generic-c-5aabf46554292954ab51f82c",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",

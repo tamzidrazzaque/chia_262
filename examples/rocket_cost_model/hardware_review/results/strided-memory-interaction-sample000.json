@@ -25,6 +25,7 @@
   "dlen_bits": 128,
   "image_id": "229568f6622a4b02b1c5907110842fffa15905339164fb7ed12df8f2225369b7",
   "infrasetup_completion_sha256": "3a1d28f97b9871dfc19afb4b46b7d531506c345ddf2cb6180060708a2b7bfa3c",
+  "infrasetup_started_sha256": "4e2ba960ff26b884fe77c51813704b70662d27866e24bcce705e492ca408e239",
   "interpretation": "Single boot, fixed sample-0 role order. Store-request0 is much faster for direct_store_n48 but markedly slower for direct_store_n24; load-request2 improves rw176_n48. Do not promote coefficients from this sample; use sample 1 reversed order to assess repeatability.",
   "manifest_sha256": "840d318aa9835d7d3f6ef9dd2df4205f9fbaa3e40d73f89aea292b27946b22a8",
   "measurement_contract": {
@@ -1127,6 +1128,7 @@
     }
   },
   "runworkload_completion_sha256": "79f6df8b3ff1ea84583fe44b14fa3a5b718bffd2c94941b51f4b68d4c423f9eb",
+  "runworkload_started_sha256": "dbe34592168f6f7f2251501087f178dfe2cb8d0662e6ec64d85e5c64c993d26e",
   "sample": 0,
   "schema": "saturn-generic-c-hardware-result-v1",
   "source_sha256": {

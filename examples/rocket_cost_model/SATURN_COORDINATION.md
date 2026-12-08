@@ -9997,7 +9997,7 @@ guard or substitute artifacts.
   `19994beff5628efb80f32c887c4f3be66ad975c49bf5d1d0d502c434863fcc12`). The
   sanitized per-sample JSON report is
   `hardware_review/results/strided-memory-interaction-sample000.json` (SHA-256
-  `2195a6f213f7de85ce5f3c4b62dfdbd68181003c8f0a4b425a512fcc217ab009`); it
+  `cb7366bd7fa9e756ae25e58dcc8ad9a3d1f6ddaffd75b4eeb03d3837be9b0f02`); it
   preserves all 80 raw role/kernel/trial rows, ELF identities, and receipt
   hashes without private manager paths.
 - This is exploratory only: five within-boot trials per kernel/role, but no
@@ -10009,8 +10009,43 @@ guard or substitute artifacts.
   combined profile has the same split. Load-request=2 gives about 1.28x at
   `rw176_n48`, with near-neutral results on the other cases. This supports a
   trip/access-pattern interaction, not a global store coefficient. No setting
-  is promoted. The next discriminating step is the fixed sample001 with
-  reversed role order on a separate boot, followed by CHIA feedback using both
-  samples and the known N23/N24 scalar-IV regression.
+  is promoted. The fixed sample001 with reversed role order is complete below.
 - Added the exact consumed sample000 descriptor/README to source-status
   retention only; it cannot be reused or dispatched again.
+
+### Round21 balanced independent-boot repeat (2026-12-08)
+
+- Sample001 used the same manifest, source, four exact ELFs, and worker1
+  platform, but a distinct descriptor/image and reverse profile order
+  (`load2_store0`, `store0`, `load2`, `v2`). It completed all four roles with
+  status 0 and full-array correctness, then FireSim exited successfully. A
+  fresh postflight passed idle at 6,857,101,312 bytes free. The run completion
+  receipt has SHA-256
+  `1e8ff8d7ec04835ca7008a4b36a8bc8e42b8dcee35d4d1c9414a395e71ecfe32`; the
+  postflight is `166d7350760279bba51c6ec840c2469b5e1a2dbf075bbba02ef466811e8edb41`.
+- The sample001 sanitized report is
+  `hardware_review/results/strided-memory-interaction-sample001.json` (SHA-256
+  `e5f9e07e7f8336527ef7a9248093c1f3b7c2131ac70bbc108534e71a3a4f7920`). The
+  combined report is
+  `hardware_review/results/strided-memory-interaction-two-boot-summary.json`
+  (SHA-256 `b2923085b97db1c4b5b3b673a43efe7455cd2ffeb301e978148311c1c24207cc`).
+  It binds both sample reports and summarizes all four kernels across both
+  independent boots. Private result/UART and stage-receipt archives remain in
+  scratch; their hashes are recorded per sample in the JSON reports.
+- Reversed profile order reproduces the signal closely: request=0 gives about
+  3.29x at direct-store N48, but only about 0.60x at direct-store N24 and
+  0.76x at `rw176_n24`; load-request=2 gives about 1.28x at `rw176_n48`.
+  Combined request changes retain this trip-count split. This is evidence for
+  conditional interaction in the request/entry formulation and against a
+  global zero store-request coefficient. The N24 regression must be considered
+  with the earlier scalar-IV N23/N24 regression; no profile is promoted yet.
+- Both samples remain exploratory timing: the harness validates per-sample
+  arrays and uses ordered `fence iorw,iorw`, but it has no per-kernel 1x/2x/4x
+  gate, and rdcycle completion semantics remain uncertified. Their within-boot
+  ranges and raw rows are retained; do not claim final poster speedups from
+  this diagnostic batch.
+- Added exact consumed sample001 descriptor
+  `saturn-generic-c-5aabf46554292954ab51f82c` to source-status retention only.
+  It is not reusable or retryable. Both hardware workers are idle; worker1 has
+  about 6.86 GB free after its sync and should be preflighted before another
+  stage. Worker2 remains excluded while its lower free-space condition persists.

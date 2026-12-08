@@ -1,0 +1,173 @@
+{
+  "bundle_sha256": "7d02ff8e42ba5809fbb24c72f6c1d15396ef99358dfba67cb7f6092ff5697dff",
+  "interpretation": "Across reversed-order independent boots, the profile effects replicate closely: store-request=0 improves direct_store_n48 about 3.29x, while regressing direct_store_n24 to about 0.60x and rw176_n24 to about 0.76x; load-request=2 improves rw176_n48 about 1.28x. Combined retains the trip-count split. This does not justify a global zero store-request coefficient. Within-boot raw cycle medians are not certified performance claims.",
+  "manifest_sha256": "840d318aa9835d7d3f6ef9dd2df4205f9fbaa3e40d73f89aea292b27946b22a8",
+  "median_raw_cycle_speedup_vs_v2": {
+    "load2": {
+      "direct_store_n24": 1.0,
+      "direct_store_n48": 0.995215,
+      "rw176_n24": 0.999857,
+      "rw176_n48": 1.279934
+    },
+    "load2_store0": {
+      "direct_store_n24": 0.603436,
+      "direct_store_n48": 3.310123,
+      "rw176_n24": 0.999785,
+      "rw176_n48": 1.028104
+    },
+    "store0": {
+      "direct_store_n24": 0.60309,
+      "direct_store_n48": 3.287335,
+      "rw176_n24": 0.759245,
+      "rw176_n48": 0.99995
+    }
+  },
+  "per_boot": {
+    "0": {
+      "correctness_status": "all-four-roles-pass-full-array-oracle; clean guest shutdown",
+      "image_id": "229568f6622a4b02b1c5907110842fffa15905339164fb7ed12df8f2225369b7",
+      "raw_cycle_speedup_vs_v2": {
+        "load2": {
+          "direct_store_n24": 1.0,
+          "direct_store_n48": 0.995136,
+          "rw176_n24": 0.999857,
+          "rw176_n48": 1.279985
+        },
+        "load2_store0": {
+          "direct_store_n24": 0.605648,
+          "direct_store_n48": 3.305669,
+          "rw176_n24": 0.999857,
+          "rw176_n48": 1.028114
+        },
+        "store0": {
+          "direct_store_n24": 0.604926,
+          "direct_store_n48": 3.28523,
+          "rw176_n24": 0.756981,
+          "rw176_n48": 0.999822
+        }
+      },
+      "raw_cycles_per_call_medians": {
+        "load2": {
+          "direct_store_n24": 95.171875,
+          "direct_store_n48": 859.289062,
+          "rw176_n24": 164.164062,
+          "rw176_n48": 309.140625
+        },
+        "load2_store0": {
+          "direct_store_n24": 157.140625,
+          "direct_store_n48": 258.679688,
+          "rw176_n24": 164.164062,
+          "rw176_n48": 384.875
+        },
+        "store0": {
+          "direct_store_n24": 157.328125,
+          "direct_store_n48": 260.289062,
+          "rw176_n24": 216.835938,
+          "rw176_n48": 395.765625
+        },
+        "v2": {
+          "direct_store_n24": 95.171875,
+          "direct_store_n48": 855.109375,
+          "rw176_n24": 164.140625,
+          "rw176_n48": 395.695312
+        }
+      },
+      "role_order": [
+        "v2",
+        "load2",
+        "store0",
+        "load2_store0"
+      ],
+      "timing_status": "exploratory-only; no per-kernel scale gate or independent rdcycle certification",
+      "worker_alias": "worker1"
+    },
+    "1": {
+      "correctness_status": "all-four-roles-pass-full-array-oracle; clean guest shutdown",
+      "image_id": "5aabf46554292954ab51f82c820b9ec399c2a82ddd59a1f2d277544ead311a2a",
+      "raw_cycle_speedup_vs_v2": {
+        "load2": {
+          "direct_store_n24": 1.0,
+          "direct_store_n48": 0.995293,
+          "rw176_n24": 0.999857,
+          "rw176_n48": 1.279884
+        },
+        "load2_store0": {
+          "direct_store_n24": 0.601224,
+          "direct_store_n48": 3.314577,
+          "rw176_n24": 0.999714,
+          "rw176_n48": 1.028095
+        },
+        "store0": {
+          "direct_store_n24": 0.601254,
+          "direct_store_n48": 3.28944,
+          "rw176_n24": 0.761509,
+          "rw176_n48": 1.000079
+        }
+      },
+      "raw_cycles_per_call_medians": {
+        "load2": {
+          "direct_store_n24": 95.171875,
+          "direct_store_n48": 861.390625,
+          "rw176_n24": 164.140625,
+          "rw176_n48": 309.140625
+        },
+        "load2_store0": {
+          "direct_store_n24": 158.296875,
+          "direct_store_n48": 258.65625,
+          "rw176_n24": 164.164062,
+          "rw176_n48": 384.851562
+        },
+        "store0": {
+          "direct_store_n24": 158.289062,
+          "direct_store_n48": 260.632812,
+          "rw176_n24": 215.515625,
+          "rw176_n48": 395.632812
+        },
+        "v2": {
+          "direct_store_n24": 95.171875,
+          "direct_store_n48": 857.335938,
+          "rw176_n24": 164.117188,
+          "rw176_n48": 395.664062
+        }
+      },
+      "role_order": [
+        "load2_store0",
+        "store0",
+        "load2",
+        "v2"
+      ],
+      "timing_status": "exploratory-only; no per-kernel scale gate or independent rdcycle certification",
+      "worker_alias": "worker1"
+    }
+  },
+  "protocol": "Two separate worker1 boots; sample000 role order V2/load2/store0/combined; sample001 exact reverse. Five within-boot trials per role/kernel; median raw cycles per call. Full-array correctness passed all four roles in both boots. Timing remains exploratory because no per-kernel scale gate and no independent rdcycle completion certification.",
+  "sample_reports": {
+    "0": {
+      "descriptor_id": "saturn-generic-c-229568f6622a4b02b1c59071",
+      "image_id": "229568f6622a4b02b1c5907110842fffa15905339164fb7ed12df8f2225369b7",
+      "path": "strided-memory-interaction-sample000.json",
+      "postflight_sha256": "28d3f6a92f8c420ff3f285235875b9aebc4a8312fbc9b1db5cf066737af279d5",
+      "role_order": [
+        "v2",
+        "load2",
+        "store0",
+        "load2_store0"
+      ],
+      "sha256": "cb7366bd7fa9e756ae25e58dcc8ad9a3d1f6ddaffd75b4eeb03d3837be9b0f02"
+    },
+    "1": {
+      "descriptor_id": "saturn-generic-c-5aabf46554292954ab51f82c",
+      "image_id": "5aabf46554292954ab51f82c820b9ec399c2a82ddd59a1f2d277544ead311a2a",
+      "path": "strided-memory-interaction-sample001.json",
+      "postflight_sha256": "166d7350760279bba51c6ec840c2469b5e1a2dbf075bbba02ef466811e8edb41",
+      "role_order": [
+        "load2_store0",
+        "store0",
+        "load2",
+        "v2"
+      ],
+      "sha256": "e5f9e07e7f8336527ef7a9248093c1f3b7c2131ac70bbc108534e71a3a4f7920"
+    }
+  },
+  "schema": "saturn-strided-memory-interaction-two-boot-summary-v1"
+}
