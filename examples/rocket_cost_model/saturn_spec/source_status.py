@@ -26,6 +26,9 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Completed comprehensive V2 round20 load-request sample001 on worker1;
     # retain its exact descriptor/README for source checks, never stage reuse.
     "saturn-generic-c-37b60f3d12524ce60419432a",
+    # Completed the balanced three-way comprehensive V2 sample001 on worker1;
+    # retain only its exact descriptor/README for source checks, never reuse.
+    "saturn-generic-c-6d573b0e1fae3a3e3bb0ec4f",
     "saturn-generic-c-9741dba80fa4fdfcdbbeca50",
     # Arithmetic boundary guest panicked before its workload launch; no timing.
     "saturn-generic-c-5f675ed8800c27c3e965e14e",

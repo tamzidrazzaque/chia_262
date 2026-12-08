@@ -9968,3 +9968,15 @@ guard or substitute artifacts.
   interaction batch. Refresh worker1 preflight and redo the safe-capacity and
   image-action checks before any stage or dispatch. Keep store=0 explicitly
   exploratory because of its prior worker2 correctness failure.
+- The first fresh worker1 preflight stopped at source status, before worker
+  contact. Read-only provenance showed the only unretained descriptor was the
+  completed, balanced three-way V2 sample001 (`saturn-generic-c-6d573b0e1fae3a3e3bb0ec4f`).
+  The descriptor SHA-256 is `e4b854465d32b7a4f2ffcf9218c0b5f03da6972c8666ef16edbd5697cd4c8d51`;
+  its plan SHA is recorded in the two-boot report. The private manager record
+  has a completed workload receipt, correct/clean-shutdown validation, and
+  idle postflight. Public two-boot report binds sample001 cycle summary SHA
+  `ecf2d187084693c86b756b5166fa83e0dad702ae55ca2fe8240cd98ae373fb0e` and
+  image ID `6d573b0e1fae3a3e3bb0ec4f528fa05a663f020c87e520cadeabe8d4e6a0dcb2`.
+  Added only this exact descriptor/README pair as source-status retention, with
+  a neighboring-ID rejection check; it remains consumed and cannot be restaged.
+  The preflight must now be rerun using the updated exact source-status module.
