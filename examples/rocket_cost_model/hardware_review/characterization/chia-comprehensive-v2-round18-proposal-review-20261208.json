@@ -1,0 +1,28 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261208t052950z-0a553230",
+  "proposal_sha256": "9132a9b6815d88c9311f33291500a7d6a08a903b1fa67b3e70c004ed13463bfa",
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "review_status": "rejected-as-redundant-repeat-no-implementation",
+  "classification": "The proposal repeats the existing round17 full-beat store-service equation, scope, and controls; it does not supply a distinct formula or code change.",
+  "evidence_binding": {
+    "manifest_path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-feedback-round17-evidence-manifest-20261208.json",
+    "manifest_sha256": "065b853579609c264b13c78ed736900c5166365bd7184d84e44a3afba309f65c",
+    "model_registry_used": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json",
+    "model_registry_sha256": "6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e",
+    "latest_registry_at_review": "examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v46.json",
+    "latest_registry_sha256": "56b8e909722184ec0f2da51b50593f319c9b0ca02da852d817580fb219846f17"
+  },
+  "independent_review": {
+    "formula_matches_round17": true,
+    "scope_matches_round17": true,
+    "controls_match_round17": true,
+    "new_patch_or_parameter": false,
+    "target_measurement_for_this_formula": false,
+    "decision": "Do not implement or dispatch a duplicate experiment. The current V2 target batch did not produce distinct timed code for the affected ordinary store kernel; it cannot validate an incremental speedup."
+  },
+  "limitations": [
+    "The V2 proposal workflow validated against registry v45 because that is the immutable registry bound to the current V2 model snapshot. Registry v46 has a newer contiguous full-beat record under a distinct mechanism key. This stale binding allowed a semantically redundant proposal to pass exact registry validation.",
+    "No performance claim follows from this proposal."
+  ]
+}

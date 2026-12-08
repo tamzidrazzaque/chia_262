@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261208t052950z-0a553230",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-08T05:29:50.778659Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "contiguous-memory",
+  "hypothesis": {
+    "claim": "The existing extra-beat charge can favor narrower vector stores because each store gets an uncharged first beat. Charging beat service across the same estimated logical loop span should remove that width preference while retaining per-store issue cost. The reviewed proposal identifies this representation change, but it has not been validated [3, 4].",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+        "revision": "sha256:21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+        "observation": "The frozen V2 context snapshot defines the integrated profile, its mechanisms, code consumers, double-counting policy, and prior local evidence.",
+        "uncertainty": "It is a source/cost-model context snapshot, not target performance evidence."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-structural-v2-threeway-target-sample000-20261208.json",
+        "revision": "sha256:ae55dd6caa674a2e105fcf6cdbf22e61ef6404f5b9b7877a69eceb86d2bec902",
+        "observation": "A single Worker 1 boot completed stock, numerical-only, V2 primary, and comprehensive V2 roles with per-kernel correctness and scaling gates; only s112 differed in timed code, while five timed bodies were identical.",
+        "uncertainty": "Single boot; cycles are exploratory, vector completion semantics are not certified, and most timed kernels do not distinguish model variants."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json",
+        "revision": "sha256:94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9",
+        "observation": "Two independent N12 boots with reversed role order found repeatable large DIV/REM cycle differences between stock and integrated V2, with per-role correctness and scaling gates passing.",
+        "uncertainty": "Exploratory target cycles; result is limited to these N12 inputs and does not certify broader generalization."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round17-contiguous-beat-service-proposal-20261207.json",
+        "revision": "sha256:5fac92d03b5485f711017b204cade4877c0c4359f0f4e692273ac068c974de7b",
+        "observation": "A previous V2 proposal already explores full physical contiguous beat service with issue cost retained; its evaluation requested a targeted discriminator after extra-beat behavior regressed.",
+        "uncertainty": "The proposal and review are not a validated whole-suite performance improvement."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round17-contiguous-beat-service-review-20261207.json",
+        "revision": "sha256:3801773931e6fc060a24402fc6e143ba312b07d9e7ef3625b82b8ea2e9caae91",
+        "observation": "The review of the contiguous full-beat proposal records the evidence and decision status for this mechanism.",
+        "uncertainty": "This record does not establish an accepted profile or generalization."
+      }
+    ],
+    "falsification_conditions": [
+      "For the aligned N32 probe, the revised service records differ between vector widths that store the same estimated logical payload.",
+      "The revised service term still causes the narrower vector mode to be selected.",
+      "The default-off control changes active V2 assembly, or an excluded memory path receives the charge."
+    ],
+    "known_limits": [
+      "The new consumer has not been built or correctness-tested [4].",
+      "The new mixed-suite target sample has one boot, uncertified vector-completion timing semantics, and identical timed code in five of six kernels; its cycle differences cannot establish an incremental V2 gain [1].",
+      "The separate two-boot N12 result concerns an arithmetic decision and does not calibrate contiguous-store costs or establish suite-wide performance [2].",
+      "Estimated compile-time payload is not runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Refine the reachable ordinary contiguous-store cost consumer: retain the generic vector-store record as issue cost per estimated store operation, and represent physical beat service over the estimated payload stored across a common logical loop span. Charge each beat once and make this service term mutually exclusive with the existing extra-beat term. Keep the active V2 service control off; use the previously reviewed cost-4 setting only as a diagnostic [0, 3, 4].",
+    "scope": [
+      "Aligned ordinary VMAT_CONTIGUOUS vector stores on the fixed Saturn tune",
+      "Candidate vector-width comparisons for the same loop"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold the complete integrated V2 profile, source workload, flags, and target fixed.",
+      "Compare old and revised consumers with service off and with the existing diagnostic cost-4 setting.",
+      "Check N32 cost records and assembly, then correctness for distinct outputs; exclude segmented, indexed, and direct-strided stores from this consumer."
+    ]
+  },
+  "prediction": {
+    "code_generation": "With service off, assembly matches active V2. With diagnostic service enabled, beat service alone no longer favors the narrower N32 store mode; other costs may still select it.",
+    "cost_records": [
+      "Equal estimated logical payload has equal aligned-store beat service across the compared vector widths.",
+      "The narrower mode retains its greater number of per-operation issue records; no beat or excluded memory path is charged twice."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Remove the store-service term's width preference without forcing a mode."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.contiguous.extra_physical_beat_cost",
+    "novelty": "refinement",
+    "reason": "This advances the reviewed full-beat representation to a bounded consumer and code-generation test; it does not select another coefficient or claim target benefit [3, 4].",
+    "related_registry_ids": [
+      "contiguous-extra-physical-beat-cost-20261207",
+      "chia-round6-contiguous-extra-beat-four",
+      "chia-round6-contiguous-extra-beat-factorial-result",
+      "chia-v2-round7-contiguous-store-extra-beat-local-followup",
+      "chia-v2-round8-store-only-target-measurement-followup",
+      "chia-v2-round9-contiguous-store-n32-target-discriminator"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The prior proposal and source review already specify a structural correction [3, 4]. The new mixed-suite result shows why validation must use a kernel with a distinct code-generation outcome: most timed bodies were identical across roles, so their cycles cannot test this correction [1]. The N12 arithmetic result strengthens a separate parent-model decision and supplies no memory coefficient [2].",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"e118328ff7336cf6a7e83fd8393fe8ea341e111288c0c0a1eea1c13e20b49f5d\", \"model_sha256\": \"2a4c0f9a541d3103c68f2efbbc91c55beb4a8512ee347e07d53b9dd47d46f224\", \"proposal_engine_sha256\": \"4417de4e1e81f06e18f1cf0315a81c1d15e7ab14291fcec6c26d9fc259375c17\", \"research_registry_sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\", \"source_manifest_sha256\": \"9781de2aca59c1236850cf1ba164a7706bb31a574a38e23689f7ee0f72e8c1bd\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-structural-v2-threeway-target-sample000-20261208.json\", \"sha256\": \"ae55dd6caa674a2e105fcf6cdbf22e61ef6404f5b9b7877a69eceb86d2bec902\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json\", \"sha256\": \"94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round17-contiguous-beat-service-proposal-20261207.json\", \"sha256\": \"5fac92d03b5485f711017b204cade4877c0c4359f0f4e692273ac068c974de7b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round17-contiguous-beat-service-review-20261207.json\", \"sha256\": \"3801773931e6fc060a24402fc6e143ba312b07d9e7ef3625b82b8ea2e9caae91\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-feedback-round17-evidence-manifest-20261208.json\", \"manifest_sha256\": \"065b853579609c264b13c78ed736900c5166365bd7184d84e44a3afba309f65c\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -1,5 +1,50 @@
 # Execution checkpoint: first four-role comprehensive V2 target batch (2026-12-08)
 
+## CHIA whole-model feedback follow-up (2026-12-08)
+
+- Replayed CHIA against the exact comprehensive V2 model/context snapshot, using
+  its model-bound research registry v45 plus a hash-bound five-artifact evidence
+  manifest containing the current four-role target batch, the two-boot N12
+  result, and the contiguous-store proposal/review. The request completed with a
+  schema-valid structural proposal, evidence-index validation, V2 context/hash
+  binding, and duplicate classification against the pinned registry. Proposal
+  ID is `saturn-proposal-20261208t052950z-0a553230` (SHA-256
+  `9132a9b6815d88c9311f33291500a7d6a08a903b1fa67b3e70c004ed13463bfa`).
+- CHIA returned a contiguous-store full-beat formulation. Review against the
+  existing round17 proposal shows it restates the same formula, scope, and
+  controls; it adds no new source patch or testable decision. The current latest
+  registry v46 already records that mechanism under a different key, but the
+  immutable V2 snapshot is pinned to v45. Treat this as a redundant proposal,
+  not a new optimization iteration or a reason to repeat hardware. Preserve the
+  proposal and review as a registry/duplicate-detection finding. A future model
+  snapshot should bind the latest registry before another CHIA round.
+- The four-role hardware batch remains the useful new feedback: five of six
+  timed code bodies were byte-identical across stock, numerical-only, V2 primary
+  and comprehensive V2; only s112 differed versus stock. Keep all cycles
+  exploratory and do not report an aggregate speedup. The N12 DIV/REM result is
+  a separate targeted two-boot result (4.57087x GM over stock on that case), not
+  evidence of suite-wide generalization.
+- Next: mark the CHIA repeat explicitly, update the current model/evidence
+  snapshot linkage to the latest registry in a new immutable context version,
+  and select the next fixed-suite kernels by changed instruction streams. Seek a
+  reversed-order repeat only for workloads where stock/numerical/integrated
+  roles actually differ; do not rerun the identical six-body set for nominal
+  coverage. Worker1/2 last passed idle postflight; refresh admission before any
+  new hardware operation.
+- Preserved the generated proposal at
+  [`chia-comprehensive-v2-round18-whole-model-feedback-proposal-20261208.json`](hardware_review/characterization/chia-comprehensive-v2-round18-whole-model-feedback-proposal-20261208.json)
+  and the explicit redundancy review at
+  [`chia-comprehensive-v2-round18-proposal-review-20261208.json`](hardware_review/characterization/chia-comprehensive-v2-round18-proposal-review-20261208.json).
+  The immutable supplemental manifest is
+  [`comprehensive-v2-feedback-round17-evidence-manifest-20261208.json`](hardware_review/characterization/comprehensive-v2-feedback-round17-evidence-manifest-20261208.json),
+  SHA-256 `065b853579609c264b13c78ed736900c5166365bd7184d84e44a3afba309f65c`.
+  The latest append-only registry is v47, SHA-256
+  `a8f1d46e88db7ef4f3223034f1e4d7697ec593dfe0881ee2c8512b1652ba299d`; it
+  records this repeat as rejected/no implementation. The V2 proposer currently
+  insists on its pinned v45 registry, which is historically correct but stale
+  for novelty checking. Fix append-only registry advancement in a future model
+  context rather than rewriting the V2 binding.
+
 - The fixed `comprehensive-structural-v2-threeway-cycle-v1` bundle completed one
   Worker 1 FireSim boot. Stock, numerical-only-28, V2 primary, and comprehensive
   structural V2 all passed the target full-array oracle, each emitted 30 timing
