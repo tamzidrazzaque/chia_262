@@ -14,20 +14,24 @@
     "source": "examples/rocket_cost_model/microbench/compiler_kernels_c/comprehensive_v2_mixed_v1/kernels.c",
     "driver": "examples/rocket_cost_model/microbench/compiler_kernels_c/comprehensive_v2_mixed_v1/driver.c",
     "target_flags": "-march=rv64gcv_zvbb_zvl256b -mabi=lp64d -mrvv-vector-bits=scalable -O3 -ffast-math -fno-lto -mtune=saturn-refv256d128",
-    "changed_kernel_function_bodies_vs_v2_primary": [
-      "kernel_contiguous_store",
-      "kernel_fpdiv",
-      "kernel_indexed_gather",
-      "kernel_reduction",
-      "kernel_stride176_store",
-      "kernel_tsvc_s112"
-    ],
-    "unchanged_negative_control": "kernel body hash comparison found no changed body among remaining named kernel functions"
+    "changed_kernel_function_bodies_vs_v2_primary": [],
+    "unchanged_negative_control": "kernel body hash comparison found no changed body among remaining named kernel functions",
+    "normalized_instruction_stream_comparison": {
+      "v2_primary_vs_comprehensive_structural_v2": "identical for all six measured kernel function bodies",
+      "stock_vs_comprehensive_structural_v2": [
+        "kernel_tsvc_s112"
+      ],
+      "numerical_only_28_vs_comprehensive_structural_v2": "identical for all six measured kernel function bodies"
+    },
+    "cost_trace_effects": {
+      "contiguous_store_in_untimed_initializer": "the tsvc_s112_reset initializer's contiguous vector_store cost changes 1 to 5; this initializer is outside the timed s112 loop. In the timed stride-176 kernel, GCC records vector_strided_entry_store=8, vector_strided_issue_store=0, and eight vector_strided_request_store records at cost 1 each; the contiguous beat-service formula does not alter that access.",
+      "decision_changes_vs_v2_primary": 0
+    }
   },
   "artifacts": {
-    "comprehensive_profile_elf_sha256": "1fd8c755528343f5d72c915ff217872f43969e5baea898af24687d5a923586f2",
+    "comprehensive_profile_elf_sha256": "043eaa811082de524013cd5bb83cfbbc30e994de7d7766df2fc3c23d785c01fe",
     "comprehensive_kernels_object_sha256": "59a32bf8b7786b163fab48bbb2dc842c2f93c9c3c5d1b8f79afe6169c1a068f4",
-    "primary_v2_elf_sha256": "cb6666672f8a8bc7dc53ca1320a018cc081e96934cd492db5e3bcfce912840aa",
+    "primary_v2_elf_sha256": "d486f55cc953770e696f42cba0626c91138c2d63322f80fb1d7938c8a55b1fb0",
     "primary_v2_kernels_object_sha256": "285f729d80588af33bca41b159dfff56084f2ae6f924f8e781d636efc3732f7e",
     "qemu_version": "qemu-riscv64-static 8.2.2"
   },
@@ -40,7 +44,8 @@
     "primary_result_marker": "V2_MIXED_RESULT status=pass; checksum 0000000008112b61",
     "primary_post_timing_oracle": "pass; checksum 0000000008112b61",
     "primary_counter_scale": "failed (ratio2=0.602168, ratio4=1.198654); timing suppressed",
-    "interpretation": "Correctness and compiler/code-generation validation only; no performance conclusion."
+    "interpretation": "Correctness and compiler/code-generation validation only; no performance conclusion.",
+    "counter_scale": "failed under QEMU for all roles; timing suppressed. No target-performance implication."
   },
-  "target_status": "not run for this exact profile; requires fresh contract, stage, and worker admission"
+  "target_status": "not run for this exact profile; local comparison shows no changed kernel instruction stream versus V2 primary, but the frozen full model will still be evaluated with the fixed stock/numerical/comprehensive batch if its role contract and fresh worker admission pass."
 }

@@ -81,6 +81,7 @@ MANIFEST_PATHS = {
     "tsvc-original-portable-batch-v1": HERE / "tsvc-original-portable-batch-v1.json",
     "tsvc-original-portable-batch-v2": HERE / "tsvc-original-portable-batch-v2.json",
     "comprehensive-v2-mixed-cycle-v1": HERE / "comprehensive-v2-mixed-cycle-v1.json",
+    "comprehensive-structural-v2-threeway-cycle-v1": HERE / "comprehensive-structural-v2-threeway-cycle-v1.json",
     "tsvc2-portable-s000-v1": HERE / "tsvc2-portable-s000-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
     "tsvc-validation-batch-v1": HERE / "tsvc-validation-batch-v1.json",
@@ -104,7 +105,10 @@ S2102_STORE_SPLIT_WORKLOADS = {
 ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS = {"tsvc-original-s31111-v1"}
 ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {
     "tsvc-original-portable-batch-v1", "tsvc-original-portable-batch-v2"}
-COMPREHENSIVE_V2_MIXED_WORKLOADS = {"comprehensive-v2-mixed-cycle-v1"}
+COMPREHENSIVE_V2_MIXED_WORKLOADS = {
+    "comprehensive-v2-mixed-cycle-v1",
+    "comprehensive-structural-v2-threeway-cycle-v1",
+}
 LOCKED_ROOTFS_TSVC_WORKLOADS = (
     ORIGINAL_PORTABLE_TSVC_WORKLOADS
     | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS
@@ -126,6 +130,9 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     "integer-divrem-cost-sensitivity-n64-v1",
     # Exact mixed-model bundle; only the leaf workload overlay is allowed.
     "comprehensive-v2-mixed-cycle-v1",
+    # Frozen stock/numerical/comprehensive-profile comparison over the same
+    # changed-code mixed kernels, with V2 primary retained as a secondary ref.
+    "comprehensive-structural-v2-threeway-cycle-v1",
     # Fixed four-way N=12 stock/numerical/parent/integrated V2 comparison.
     "integer-divrem-stock-numerical-integrated-v2-n12-v1",
     # Same exact four-way comparison with role stdout mirrored to the UART so

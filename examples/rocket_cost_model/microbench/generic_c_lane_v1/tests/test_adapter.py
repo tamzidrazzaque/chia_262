@@ -1075,6 +1075,34 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not admitted"):
             adapter.fixed_manifest("comprehensive-v2-mixed-cycle-v2")
 
+    def test_comprehensive_structural_v2_threeway_manifest_and_parser_are_fixed(self):
+        workload = "comprehensive-structural-v2-threeway-cycle-v1"
+        manifest = adapter.fixed_manifest(workload)
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]), {
+            "stock", "numerical_only_28", "v2_primary",
+            "comprehensive_structural_v2",
+        })
+        self.assertEqual(manifest["correctness"]["expected_role_count"], 4)
+        self.assertIn(
+            "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/"
+            "profiles/comprehensive-structural-v2-experimental.json",
+            manifest["source"]["profile_sha256"],
+        )
+        self.assertIn(workload, adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        self.assertEqual(
+            manifest["measurement"]["role_order_by_sample"]["1"],
+            list(reversed(manifest["measurement"]["role_order_by_sample"]["0"])),
+        )
+        stdout = self.valid_comprehensive_v2_stdout("comprehensive_structural_v2")
+        result = adapter.validate_cycle_stdout(
+            stdout, manifest, selector="comprehensive_structural_v2")
+        self.assertTrue(result["correctness_passed"])
+        self.assertTrue(result["timing_valid"])
+        self.assertEqual(result["row_count"], 30)
+        with self.assertRaisesRegex(ValueError, "misattributed"):
+            adapter.validate_cycle_stdout(stdout, manifest, selector="stock")
+
     def test_shorttrip_direct_strided_contract_is_fixed_and_binds_local_evidence(self):
         manifest = adapter.fixed_manifest("direct-strided-shorttrip-request-v1")
         self.assertEqual(adapter.validate_manifest(manifest), manifest)

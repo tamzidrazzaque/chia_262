@@ -35,8 +35,8 @@
   },
   "validation_status": {
     "profile_validation": "passed: 18 focused profile tests; 36 independent controls render; validate_model.py passed",
-    "compiler_local_screen": "passed for mixed ordinary-C suite: exact profile compiled with GCC 15.1 xgcc; codegen differs from V2 primary in six kernel bodies; see local validation record",
-    "QEMU_correctness": "passed for the exact comprehensive profile mixed executable and post-timing full-array oracle; QEMU counter-scale gate failed and timing was correctly suppressed",
+    "compiler_local_screen": "passed: exact profile compiles; all six mixed-kernel function instruction streams are identical to V2 primary; stock differs only in portable s112. Full-beat service changes a contiguous-store cost record in the untimed tsvc_s112_reset initializer (1->5); timed direct-strided stores retain their separate vector_strided_entry/issue/request records.",
+    "QEMU_correctness": "passed for exact comprehensive profile and independent post-timing full-array oracle; QEMU counter-scale gate fails and timing is suppressed",
     "target_performance": "not yet evaluated with this exact profile; do not infer from mechanism-specific earlier results",
     "measurement_semantics": "rdcycle completion semantics uncertified; QEMU cycle outputs are not performance evidence"
   },
