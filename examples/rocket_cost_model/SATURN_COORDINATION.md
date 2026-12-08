@@ -9828,3 +9828,44 @@ guard or substitute artifacts.
   Do not promote request=2 based on one kernel or one boot. Keep stock GCC and
   numerical-only as primary final references; round20 compared only candidate
   versus V2.
+
+### Round21 interaction screen and CHIA round22 (2026-12-08)
+
+- A matched local screen evaluated four profiles on standalone s2102 and
+  direct-strided N24/N48 kernels: Integrated V2, load-request=2, store-request=0,
+  and the combined load=2/store=0 profile. Each distinct ELF passed its full
+  array oracle under QEMU VLEN=128 and 256. This is compiler/correctness evidence
+  only; QEMU cycle output is not timing. The exact profile and ELF identities,
+  compiler build, effective supported controls, and decisions are in
+  [`round21 local interaction screen`](hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json).
+- The interaction is material: V2 and load=2 keep s2102 scalar; store=0 and the
+  combined profile select VLA strided stores and are byte-identical on s2102.
+  On the separate N24/N48 read-write family, load=2 alone makes both sizes
+  scalar, store=0 alone makes both vector, and the combined profile keeps N24
+  scalar while restoring N48 vectorization. This explains that the memory
+  controls interact in GCC profitability; it does not show the combined profile
+  is faster. Store=0 remains blocked from promotion by its historical worker2
+  target correctness failure. Preserve that failure and use the full-array
+  oracle in any fresh target comparison.
+- CHIA round22 completed using the authenticated CodexLLM proposer with the
+  round21 outcome, immutable supplemental evidence, integrated V2 context, and
+  registry v52. The schema-valid proposal is a `refinement`/measurement-only
+  revisit of load-request=2, not a new formula. It explicitly requests balanced
+  fixed-suite target evidence with per-kernel scaling and keeps store request
+  at the V2 value. Proposal SHA-256
+  `11542982c58a28436b924f24ed75c9614c2ec8e17d8e4109387104829cdeb663`; the
+  exact proposal and independent review are recorded in the characterization
+  directory. Registry v53 validates all evidence paths and hashes and includes
+  the round22 proposal. This is a CHIA proposal round, not an optimization
+  iteration or a model promotion.
+- Next hardware discriminator: after a fresh formal worker preflight and
+  storage check, run one bounded batch containing V2, store=0, and load=2/store=0
+  on s2102 plus the N24/N48 read-write and direct-store controls, retaining
+  complete correctness oracles and per-kernel counter gates. Use a new exact
+  contract/stage; do not reuse the consumed round20 stage. Include the load-only
+  role only if the bundle fits the worker's safe storage margin. The batch can
+  determine whether store=0's prior target failure reproduces and provide an
+  interaction result; it cannot alone certify rdcycle semantics or establish
+  stock/numerical/final-model aggregate performance. Keep round20 load=2 results
+  separate. If target admission is blocked, continue the fixed-suite compiler
+  screen and prepare the final stock/numerical/integrated matched batch.

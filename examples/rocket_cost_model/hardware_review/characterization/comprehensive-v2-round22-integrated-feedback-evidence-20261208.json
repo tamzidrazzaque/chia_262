@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json",
+      "sha256": "f1c3819cb1311ebfbdff50e2780e36649601172fd7a4c54772ccf9e8ecaee700",
+      "kind": "compiler-dump",
+      "observation": "Load/store request ablation across standalone s2102 and N24/N48 strided kernels shows an interaction and passes QEMU full-array checks.",
+      "uncertainty": "No target timing; one historical target correctness failure remains for store-request=0."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round20-direct-strided-load-request-hardware-worker1-sample001-20261208.json",
+      "sha256": "e789ebd385386a163dc4ae7fbf66f72689654fa636fff2a3f12bf1968905f221",
+      "kind": "hardware-result",
+      "observation": "One target boot supports the N48 scalarization and lower median under load-request=2; three controls are near equal.",
+      "uncertainty": "Single boot; no per-kernel scale gate; outlier retained; rdcycle semantics uncertified."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json",
+      "sha256": "94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9",
+      "kind": "hardware-result",
+      "observation": "Two order-reversed boots compare stock, numerical-only and integrated V2 on N12 DIV/REM.",
+      "uncertainty": "Mechanism-specific exploratory result, not suite-wide."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-local-evaluation-20261208.json",
+      "sha256": "0c5478ca9ccf005cc06cbc963c5041249e01ad346d16aadff1a1ecf19f01c1c0",
+      "kind": "correctness",
+      "observation": "CHIA round21 load-request=2 codegen prediction and QEMU outcome, plus bounded local interaction screen, are recorded.",
+      "uncertainty": "Compiler-local/QEMU only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round21-whole-model-proposal-20261208.json",
+      "sha256": "6dd36543753c22135a7b9de9ac0857b311b7f76f657130ffa14098437472cfd2",
+      "kind": "prior-proposal",
+      "observation": "CHIA round21 proposes evaluating load-request=2 against the fixed integrated suite.",
+      "uncertainty": "Proposal is numeric, not structural; not yet evaluated as a suite."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+      "sha256": "21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+      "kind": "cost-model",
+      "observation": "Frozen comprehensive V2 formulas and profile hierarchy provide the integrated parent.",
+      "uncertainty": "Older snapshot; newer target feedback is separate."
+    }
+  ]
+}

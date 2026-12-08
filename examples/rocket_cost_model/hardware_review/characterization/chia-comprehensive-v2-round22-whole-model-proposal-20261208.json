@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261208t075531z-0cbe5736",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-08T07:55:31.187952Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Measure the already proposed load-only candidate across the fixed mixed suite before selecting a model value. The unresolved discriminator is whether its N48 scalarization yields a repeatable target benefit without material losses elsewhere in the complete model. [0,1,3,4]",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json",
+        "revision": "sha256:f1c3819cb1311ebfbdff50e2780e36649601172fd7a4c54772ccf9e8ecaee700",
+        "observation": "Load/store request ablation across standalone s2102 and N24/N48 strided kernels shows an interaction and passes QEMU full-array checks.",
+        "uncertainty": "No target timing; one historical target correctness failure remains for store-request=0."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round20-direct-strided-load-request-hardware-worker1-sample001-20261208.json",
+        "revision": "sha256:e789ebd385386a163dc4ae7fbf66f72689654fa636fff2a3f12bf1968905f221",
+        "observation": "One target boot supports the N48 scalarization and lower median under load-request=2; three controls are near equal.",
+        "uncertainty": "Single boot; no per-kernel scale gate; outlier retained; rdcycle semantics uncertified."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json",
+        "revision": "sha256:94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9",
+        "observation": "Two order-reversed boots compare stock, numerical-only and integrated V2 on N12 DIV/REM.",
+        "uncertainty": "Mechanism-specific exploratory result, not suite-wide."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-local-evaluation-20261208.json",
+        "revision": "sha256:0c5478ca9ccf005cc06cbc963c5041249e01ad346d16aadff1a1ecf19f01c1c0",
+        "observation": "CHIA round21 load-request=2 codegen prediction and QEMU outcome, plus bounded local interaction screen, are recorded.",
+        "uncertainty": "Compiler-local/QEMU only."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round21-whole-model-proposal-20261208.json",
+        "revision": "sha256:6dd36543753c22135a7b9de9ac0857b311b7f76f657130ffa14098437472cfd2",
+        "observation": "CHIA round21 proposes evaluating load-request=2 against the fixed integrated suite.",
+        "uncertainty": "Proposal is numeric, not structural; not yet evaluated as a suite."
+      },
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+        "revision": "sha256:21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+        "observation": "Frozen comprehensive V2 formulas and profile hierarchy provide the integrated parent.",
+        "uncertainty": "Older snapshot; newer target feedback is separate."
+      }
+    ],
+    "falsification_conditions": [
+      "Balanced, per-kernel-scaled target results fail to reproduce an N48 benefit.",
+      "The candidate causes a material regression across the fixed mixed suite or fails a full-array oracle.",
+      "The suite build changes costs or instruction streams outside the load-only profile difference without an explained compiler or artifact mismatch."
+    ],
+    "known_limits": [
+      "The N48 target contrast is one boot with fixed role order, no per-kernel scaling gate, a retained N24 outlier, and uncertified counter completion semantics. [1]",
+      "The new interaction and correctness screen is compiler-local/QEMU evidence; it supplies no target timing and does not resolve the historical store-only target correctness failure. [0]",
+      "The two-boot N12 DIV/REM result is repeatable for that targeted workload, but is exploratory and does not establish mixed-suite performance. [2]"
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Run the pending fixed mixed-suite comparison of the existing load-only candidate and complete Integrated V2 parent, with frozen stock Rocket-tuned GCC as the primary reference. Collect evidence without selecting or changing a model value.",
+    "scope": [
+      "Use the existing distinct, full-array-correct load-only and Integrated V2 binaries where their identities match the fixed suite; record every changed function and vectorizer decision. [3]",
+      "Run paired target measurements with reversed role order across independent boots, a per-kernel counter-scaling gate, and full-array post-oracles. Report raw per-kernel results and the fixed-suite aggregate."
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold the compiler, flags, workloads, target, and all other Integrated V2 settings fixed; keep the store request coefficient at its parent value. [0,5]",
+      "Include load-only, store-only, and read/write cases in the suite analysis so the load effect is separated from store behavior; do not use the unvalidated combined profile to infer an interaction benefit. [0]",
+      "Compare with the frozen stock reference and identify secondary reference binaries by exact artifact identity rather than treating a replayed profile as the same compiler."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The existing load-only candidate should scalarize rw176 N48 while leaving the tested N24 and direct-store instruction streams unchanged; any additional suite differences must be reported. [3]",
+    "cost_records": [
+      "Only direct-strided load request charges should differ from the Integrated V2 parent in the matched profile. [3]",
+      "Store request and indexed-memory records should remain at parent values; the local load/store interaction does not establish a shared cost. [0]"
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The known N48 read/write decision should remain scalar under the load-only candidate and vector under Integrated V2; other suite decisions are unknown. [3]"
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.direct_strided.load_request_cost",
+    "novelty": "refinement",
+    "reason": "The coefficient and fixed-suite evaluation were already proposed. This follow-up specifies the smallest outstanding whole-model target discriminator and adds balanced order and per-kernel scaling to address the single-boot uncertainty; the new local interaction result keeps the store change out of the tested candidate. [0,1,4]",
+    "related_registry_ids": [
+      "chia-v2-round20-direct-strided-load-request-local-codegen-boundary",
+      "chia-v2-round21-load-request-2-integrated-suite-revisit",
+      "round21-store-request0-integrated-v2-local-ablation",
+      "round21-load2-store0-memory-interaction-screen",
+      "comprehensive-v2-modular-integrated-profile"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The reachable GCC decision and QEMU-correct N48 contrast are established, while the requested fixed-suite target comparison has not been completed. [3,4] The new interaction screen argues for evaluating the load-only profile independently; it does not provide target evidence for a joint coefficient change. [0] The N12 DIV/REM result supports holding that parent component fixed during this comparison, within its stated measurement limits. [2]",
+      "feedback": "Prior evaluation sha256: 0c5478ca9ccf005cc06cbc963c5041249e01ad346d16aadff1a1ecf19f01c1c0; prediction assessed confirmed: At the reported compiler-local scope, the load coefficient increased the N48 read/write vector-body estimate by four GCC cost units and changed only that loop from vector to scalar. Both binaries passed the reported full-array QEMU checks. The separate target result favors the scalar binary at N48 in one boot, but its fixed role order, missing per-kernel scaling gate, retained outlier, and uncertified rdcycle semantics leave target performance unresolved. [1,3] The new load/store ablation shows that changing both coefficients restores N48 vectorization, so the load-only target contrast cannot predict the combined profile. It has no target timing, and the store-only setting has an unresolved historical target correctness failure. [0]; current evidence hashes: {\"evaluation_kind\": \"compiler-local\", \"evaluation_sha256\": \"0c5478ca9ccf005cc06cbc963c5041249e01ad346d16aadff1a1ecf19f01c1c0\", \"integrated_context_snapshot_sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"e118328ff7336cf6a7e83fd8393fe8ea341e111288c0c0a1eea1c13e20b49f5d\", \"model_sha256\": \"2a4c0f9a541d3103c68f2efbbc91c55beb4a8512ee347e07d53b9dd47d46f224\", \"proposal_engine_sha256\": \"7f990140998e7ad8bf0ab24e5367c50faa32861f7b5b759e679116c1aa21015e\", \"research_registry_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"research_registry_sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\", \"source_manifest_sha256\": \"9781de2aca59c1236850cf1ba164a7706bb31a574a38e23689f7ee0f72e8c1bd\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"model_pinned_research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\"}, \"prior_proposal_sha256\": \"6dd36543753c22135a7b9de9ac0857b311b7f76f657130ffa14098437472cfd2\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v52.json\", \"sha256\": \"59d93e0039df06706f15b0c8ccce262ef3f1382377a2a24160e9abb85c5119f1\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json\", \"sha256\": \"f1c3819cb1311ebfbdff50e2780e36649601172fd7a4c54772ccf9e8ecaee700\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round20-direct-strided-load-request-hardware-worker1-sample001-20261208.json\", \"sha256\": \"e789ebd385386a163dc4ae7fbf66f72689654fa636fff2a3f12bf1968905f221\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json\", \"sha256\": \"94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-local-evaluation-20261208.json\", \"sha256\": \"0c5478ca9ccf005cc06cbc963c5041249e01ad346d16aadff1a1ecf19f01c1c0\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round21-whole-model-proposal-20261208.json\", \"sha256\": \"6dd36543753c22135a7b9de9ac0857b311b7f76f657130ffa14098437472cfd2\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round22-integrated-feedback-evidence-20261208.json\", \"manifest_sha256\": \"eb49b5735b8547021c339bc41bdeb5040d6b2be8f8961476f925ebf1c233c5c9\"}}",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

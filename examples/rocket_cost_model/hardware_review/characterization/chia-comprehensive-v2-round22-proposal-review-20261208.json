@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "review_id": "chia-comprehensive-v2-round22-proposal-review-20261208",
+  "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round22-whole-model-proposal-20261208.json",
+  "proposal_sha256": "11542982c58a28436b924f24ed75c9614c2ec8e17d8e4109387104829cdeb663",
+  "review_status": "accepted-for-evaluation-only; not-promoted",
+  "provenance": "CHIA-generated proposal, independently reviewed by coordinating research agent.",
+  "classification": {
+    "novelty": "refinement",
+    "mechanism_key": "memory.direct_strided.load_request_cost",
+    "related_registry_ids": [
+      "chia-v2-round20-direct-strided-load-request-local-codegen-boundary",
+      "chia-v2-round21-load-request-2-integrated-suite-revisit",
+      "round21-store-request0-integrated-v2-local-ablation",
+      "round21-load2-store0-memory-interaction-screen",
+      "comprehensive-v2-modular-integrated-profile"
+    ],
+    "reason": "The coefficient and fixed-suite evaluation were already proposed. This follow-up specifies the smallest outstanding whole-model target discriminator and adds balanced order and per-kernel scaling to address the single-boot uncertainty; the new local interaction result keeps the store change out of the tested candidate. [0,1,4]",
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "assessment": {
+    "novelty": "Justified revisit, not a new mechanism or formula; this repeats the existing direct-strided load request coefficient 1 to 2 with stronger target-evaluation requirements.",
+    "technical_scope": "Measurement-only. It holds the V2 parent profile other than direct_strided_load_request=2 and keeps store request at 1.",
+    "evidence_interpretation": "Round20 has one target boot favoring the candidate for N48 and effectively unchanged controls; local round21 QEMU screen establishes only compiler behavior/correctness. Neither establishes a fixed-suite or held-out performance gain.",
+    "decision": "Retain as an experimental profile and evaluate only if a fresh admitted fixed-suite contract can include per-kernel scaling, full-array correctness, and balanced order. Do not promote or claim generalized improvement."
+  },
+  "gates": {
+    "proposal_schema": "passed by proposer output contract",
+    "evidence_binding": "passed: proposal records the exact round21 registry and supplemental manifest hashes",
+    "registry_classification": "passed by validate_classification against registry v52",
+    "build": "not applicable; measurement-only",
+    "hardware": "pending fresh worker admission and bounded contract"
+  },
+  "limitations": [
+    "The N48 target contrast is one boot with fixed role order, no per-kernel scaling gate, a retained N24 outlier, and uncertified counter completion semantics. [1]",
+    "The new interaction and correctness screen is compiler-local/QEMU evidence; it supplies no target timing and does not resolve the historical store-only target correctness failure. [0]",
+    "The two-boot N12 DIV/REM result is repeatable for that targeted workload, but is exploratory and does not establish mixed-suite performance. [2]"
+  ]
+}

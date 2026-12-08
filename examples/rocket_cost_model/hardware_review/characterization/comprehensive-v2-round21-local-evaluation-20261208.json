@@ -1,0 +1,134 @@
+{
+  "codegen_result": {
+    "changed_functions": [
+      "rw176_n48"
+    ],
+    "changed_instruction_streams": 1,
+    "cost_trace_delta": "N48 RW estimated vector body increases by 4 cost units (22/14 vs 18/10 trials); scalar trip remains cost 3 and entry cost 20. Direct store and N24 decisions unchanged.",
+    "decisions": {
+      "direct_store_n24": {
+        "baseline": "scalar",
+        "candidate": "scalar"
+      },
+      "direct_store_n48": {
+        "baseline": "scalar",
+        "candidate": "scalar"
+      },
+      "rw176_n24": {
+        "baseline": "scalar",
+        "candidate": "scalar"
+      },
+      "rw176_n48": {
+        "baseline": "vector e32/m1 (vlse32.v, vadd.vv, vsse32.v)",
+        "candidate": "scalar"
+      }
+    },
+    "interpretation": "Candidate scalarizes only the N48 RW loop; linked ELF is distinct. This matches the primary code-generation prediction."
+  },
+  "compiler": {
+    "assembly_sha256": {
+      "loadreq2": "293f74530abef3975141774032026231f14f6ec13739bba5bf33d782f1624e1c",
+      "v2": "f7a10c5407997763b86fa716fed2dc4dfa79252b9ec689dc9ebffe4e52319854"
+    },
+    "build_identity": "g1b306039a-saturn-divrem-clean",
+    "cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "elf_sha256": {
+      "loadreq2": "5f3da1d9264d3b46491d10c324d7af581a12bbb9cf49d3b552d52d2b888b1680",
+      "v2": "0b4d25a47ea428f0dc2a7eb85a577b1ad9821a5a2f564c20cb899dfc7b4ce556"
+    },
+    "flags": [
+      "-std=c99",
+      "-O3",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128"
+    ],
+    "gcc_revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "link_driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "profile_files": {
+      "baseline_v2_sha256": "916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d",
+      "candidate_sha256": "81403547314f151242ef66c9b7c45742454107f8062f4353bfb98bae15d5939a"
+    },
+    "source_files": {
+      "bench.c": {
+        "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1/bench.c",
+        "sha256": "d6221a6a5be9d47270a61e972e7a43f9cec37a6468966d7e36fc0d5ecc772a12"
+      },
+      "kernels.c": {
+        "path": "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1/kernels.c",
+        "sha256": "56e9c4fb5194a03666b72a08265844996db856622b4352db61756993512977c4"
+      }
+    },
+    "xgcc_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4"
+  },
+  "correctness": {
+    "passing_configurations": 16,
+    "scope": "4 full-array cases per role at each of VLEN=128 and 256; both role ELFs pass under both QEMU VLEN configurations.",
+    "status": "passed",
+    "total_configurations": 16
+  },
+  "evaluation_id": "chia-comprehensive-v2-round21-load-request-local-evaluation-20261208",
+  "evaluation_scope": "compiler-local-decision-and-QEMU-correctness-only",
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round20-direct-strided-load-request-compiler-screen-20261208.json",
+      "sha256": "6602b1bdacf706402e984208a0af8a970f550d432bbff30b0589699238d1a9e5"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round20-hardware-admission-blocker-20261208.json",
+      "sha256": "3a00541a6ed4e62080a764eba625701e3ce4c7882be3328967afb76f92d7a28c"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round20-hardware-preflight-recovery-20261208.json",
+      "sha256": "32406213bb221a7881eba5c230b503397ca9797a1d28a53600b14e23a16e7329"
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json",
+      "sha256": "f1c3819cb1311ebfbdff50e2780e36649601172fd7a4c54772ccf9e8ecaee700"
+    }
+  ],
+  "limitations": [
+    "QEMU establishes functional correctness only.",
+    "Compiler source worktree was not rebuilt during this screening; exact compiler executable identities are bound above.",
+    "Round20 target follow-up exists separately as single-boot exploratory report; this local evaluation remains compiler/QEMU scope only.",
+    "The local interaction screen shows store-request=0 changing s2102 to vector stores and the combined profile restoring the RW N24 scalar/N48 vector boundary; no target timing is included.",
+    "The source round20 local evaluation used the more specific label not-measured-platform-integrity-blocked; this round21 proposer packet maps that state to the accepted not-measured schema value. No cycles are present or implied."
+  ],
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "parent_model_sha256": "2a4c0f9a541d3103c68f2efbbc91c55beb4a8512ee347e07d53b9dd47d46f224",
+  "performance": {
+    "conclusion": "unknown",
+    "status": "not-measured",
+    "target_cycles": null
+  },
+  "prediction_assessment": "locally-supported-codegen-prediction-target-performance-pending",
+  "prior_proposal_id": "saturn-proposal-20261208t073720z-33476808",
+  "prior_proposal_sha256": "6dd36543753c22135a7b9de9ac0857b311b7f76f657130ffa14098437472cfd2",
+  "schema": "saturn-comprehensive-local-evaluation-v1",
+  "tested_parameter_grid": {
+    "other_parameters": "All other comprehensive V2 coefficients held identical.",
+    "stride_bytes": {
+      "direct_store": 1024,
+      "read_write": 176
+    },
+    "target_parameter": "direct_strided_load_request",
+    "trip_counts": [
+      24,
+      48
+    ],
+    "values": [
+      1,
+      2
+    ],
+    "workloads": [
+      "direct_store_n24",
+      "direct_store_n48",
+      "rw176_n24",
+      "rw176_n48"
+    ]
+  }
+}

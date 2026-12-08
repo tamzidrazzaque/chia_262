@@ -1,0 +1,151 @@
+{
+  "schema": "saturn-comprehensive-v2-round21-strided-interaction-local-screen-v1",
+  "experiment_id": "round21-strided-memory-interaction-local-screen-20261208",
+  "proposal_id": "saturn-proposal-20261208t073720z-33476808",
+  "proposal_sha256": "6dd36543753c22135a7b9de9ac0857b311b7f76f657130ffa14098437472cfd2",
+  "compiler": {
+    "revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "build_identity": "g1b306039a-saturn-divrem-clean",
+    "xgcc_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4",
+    "cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "link_driver_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65"
+  },
+  "flags": [
+    "-O3",
+    "-std=c99",
+    "-fstrict-aliasing",
+    "-fivopts",
+    "-ffast-math",
+    "-march=rv64gcv_zvbb",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-mtune=saturn-refv256d128"
+  ],
+  "effective_cost_controls": {
+    "supported_count": 34,
+    "filtered_options": [
+      "--param=riscv-saturn-contiguous-load-beat-service-cost=0",
+      "--param=riscv-saturn-contiguous-store-beat-service-cost=0"
+    ],
+    "reason": "This pinned compiler does not recognize the two newer neutral contiguous beat-service controls; all supported profile parameters were preserved."
+  },
+  "source_sha256": {
+    "direct_strided_kernels": "56e9c4fb5194a03666b72a08265844996db856622b4352db61756993512977c4",
+    "direct_strided_driver": "d6221a6a5be9d47270a61e972e7a43f9cec37a6468966d7e36fc0d5ecc772a12",
+    "s2102_kernel": "76f6dae6033c2f64cc18f140bc1142587b34966ac2bfc68cd932480144950fa5",
+    "s2102_driver": "8d0a20541c0852d92209b6edfcd1955c1f32e0f2edb9bb52659d330687ef2afe"
+  },
+  "profiles": {
+    "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/round21-store-request0-experimental.json": "e6d9a06744d09aeb12db6671fc43bc5480e7f5a3a79493daf6386e6570ce9fd2",
+    "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/round21-load2-store0-interaction-experimental.json": "9113c98275e583beb2f12d0050bbe45c186f259a4fdd6e4dd4719b55a595e001"
+  },
+  "workloads": {
+    "s2102": "Original portable TSVC s2102 matrix store in standalone bounded harness, 25/50/100 sweeps, complete matrix and FNV oracle.",
+    "direct_strided": "Original N24/N48 direct-store and stride-176 read/write kernels; full touched/untouched output oracle."
+  },
+  "roles": {
+    "v2": {
+      "s2102_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+      "s2102_qemu_full_oracle": true,
+      "s2102_qemu_cycles_ignored": true,
+      "direct_strided_elf_sha256": "a8fc40423b7580ef5c19f3826c1e5537249df136ab9ab8725a4a451578a73946",
+      "direct_strided_qemu": {
+        "128": {
+          "status": "pass",
+          "passing_kernel_markers": 4,
+          "expected_kernel_markers": 4
+        },
+        "256": {
+          "status": "pass",
+          "passing_kernel_markers": 4,
+          "expected_kernel_markers": 4
+        }
+      }
+    },
+    "load2": {
+      "s2102_elf_sha256": "17b0b79cceb75176dab0bc98d2e745a30237495fb7e0354b811227c0cec89f0f",
+      "s2102_qemu_full_oracle": true,
+      "s2102_qemu_cycles_ignored": true,
+      "direct_strided_elf_sha256": "e1cb3cdcf228347e9516a88ac5ab48da251d5a5c27c26fb8a4550ba8eb6d588b",
+      "direct_strided_qemu": {
+        "128": {
+          "status": "pass",
+          "passing_kernel_markers": 4,
+          "expected_kernel_markers": 4
+        },
+        "256": {
+          "status": "pass",
+          "passing_kernel_markers": 4,
+          "expected_kernel_markers": 4
+        }
+      }
+    },
+    "store0": {
+      "s2102_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+      "s2102_qemu_full_oracle": true,
+      "s2102_qemu_cycles_ignored": true,
+      "direct_strided_elf_sha256": "c64d295a6037ea4fc78a50954732f679833d400e0839673c8b3d8e97c14b21f3",
+      "direct_strided_qemu": {
+        "128": {
+          "status": "pass",
+          "passing_kernel_markers": 4,
+          "expected_kernel_markers": 4
+        },
+        "256": {
+          "status": "pass",
+          "passing_kernel_markers": 4,
+          "expected_kernel_markers": 4
+        }
+      }
+    },
+    "load2_store0": {
+      "s2102_elf_sha256": "0508575aabb436c36acc968b27fc1d97ed016d1d1651fdbfe2c7cb8f2f45dfa9",
+      "s2102_qemu_full_oracle": true,
+      "s2102_qemu_cycles_ignored": true,
+      "direct_strided_elf_sha256": "9869cf5fbca70562023928d6e46402e27f2b10fab1d49689af28e12f5e6c910a",
+      "direct_strided_qemu": {
+        "128": {
+          "status": "pass",
+          "passing_kernel_markers": 4,
+          "expected_kernel_markers": 4
+        },
+        "256": {
+          "status": "pass",
+          "passing_kernel_markers": 4,
+          "expected_kernel_markers": 4
+        }
+      }
+    }
+  },
+  "codegen_decisions": {
+    "s2102": {
+      "v2": "scalar",
+      "load2": "scalar; same ELF as V2",
+      "store0": "VLA strided store",
+      "load2_store0": "same ELF as store0"
+    },
+    "direct_strided": {
+      "v2": "direct stores scalar N24/N48; rw176 N24 scalar, N48 vector",
+      "load2": "direct stores scalar; rw176 N24/N48 scalar",
+      "store0": "direct stores and rw176 N24/N48 vector",
+      "load2_store0": "direct stores vector; rw176 N24 scalar, N48 vector"
+    }
+  },
+  "target_measurement": {
+    "status": "not-measured",
+    "performance_claim_allowed": false,
+    "qemu_cycles_interpreted_as_timing": false
+  },
+  "interpretation": [
+    "Load-request=2 does not change store-only s2102 code generation.",
+    "Store-request=0 changes s2102 from scalar to VLA strided stores and passes local QEMU full-array checks; historical worker2 target correctness failure remains unresolved.",
+    "Combined load=2/store=0 yields scalar rw176 N24 but vector rw176 N48, demonstrating a compiler decision interaction; this is a falsifiable local result, not a performance result."
+  ],
+  "limitations": [
+    "No target performance was measured.",
+    "QEMU correctness does not resolve the prior target-only store-request0 correctness failure.",
+    "The 34-control compiler predates two newer neutral contiguous beat-service parameters; those two zero-valued flags were omitted because the compiler rejects them.",
+    "Harnesses are bounded standalone diagnostic workloads, not a standardized full TSVC run."
+  ]
+}
