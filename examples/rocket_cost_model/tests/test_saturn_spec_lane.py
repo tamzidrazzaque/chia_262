@@ -412,6 +412,11 @@ def test_source_status_only_allows_named_runtime_installs():
     validate_source_status(
         '?? deploy/workloads/' + direct_generalization_worker2 + '.json\n'
         '?? deploy/workloads/' + direct_generalization_worker2 + '/README\n', 'sims/firesim')
+    # Completed round20 load-request sample001; source-status retention only.
+    round20_load_request = 'saturn-generic-c-37b60f3d12524ce60419432a'
+    validate_source_status(
+        '?? deploy/workloads/' + round20_load_request + '.json\n'
+        '?? deploy/workloads/' + round20_load_request + '/README\n', 'sims/firesim')
     failed_s112 = 'saturn-generic-c-3ec5ec50fd64a8dfada27e8a'
     validate_source_status(
         '?? deploy/workloads/' + failed_s112 + '.json\n'
@@ -438,6 +443,7 @@ def test_source_status_only_allows_named_runtime_installs():
                    '?? deploy/workloads/saturn-generic-c-79643177d82437e7adefa9c5.json\n',
                    '?? deploy/workloads/saturn-generic-c-eab6dae9d944f343c6645691.json\n',
                    '?? deploy/workloads/saturn-generic-c-6bf9d97d673056d06b83cc78.json\n',
+                   '?? deploy/workloads/saturn-generic-c-37b60f3d12524ce60419432b.json\n',
                    '?? deploy/workloads/saturn-generic-c-076c6e62b68c8af9e421caf7-extra.json\n',
                    '?? deploy/workloads/saturn-generic-c-6d5d7f9d471c43ed4fa1bfd4-extra.json\n',
                    '?? deploy/workloads/saturn-generic-c-b1068df5de302701f98c8ef2-extra.json\n',
