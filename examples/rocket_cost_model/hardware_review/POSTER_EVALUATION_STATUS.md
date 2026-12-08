@@ -98,3 +98,20 @@ rsync; resolve per-kernel timing/completion validity; then evaluate the same
 frozen Integrated V2 configuration across the selected suite. Any final
 geometric mean must use only predeclared, correctness-passing, measurement-
 valid matched workloads, and must report coverage and exclusions.
+
+## Additional N12 capture-v1 sample003: partial and excluded
+
+A second, distinct worker1 N=12 four-way stage used the UART-mirroring runner.
+It recovered complete timing rows for Integrated V2 and the historical Saturn
+parent: 80 rows per role, with target scale gates, full-array oracles, and
+status-0 role completion. Across the 16 mode/kernel medians, parent/V2 raw
+cycle ratios have a descriptive geometric mean of 4.57x (range 1.86x–9.79x).
+This is one boot and the guest later panicked, so it remains exploratory and is
+excluded from poster aggregates; it is parent-relative evidence, not a stock
+GCC result.
+
+The numerical-only role produced 79 rows and passed its scale/oracle markers,
+but the guest kernel panicked before role-end status and one row was torn by
+UART interleaving. Stock never launched. No full four-way comparison is
+available. The complete sanitized record is
+[`sample003 partial capture`](characterization/integrated-v2-n12-four-way-capture-sample003-partial-20261208.json); raw UART, parsed rows, and manager receipts remain in the verified private scratch evidence directory. The exact stage was stopped using the hash-bound failure helper and worker1 idle postflight passed. Do not retry or reuse the consumed stage. A later stock-versus-Integrated V2 comparison requires a new fixed contract, fresh stage, and independent boot.

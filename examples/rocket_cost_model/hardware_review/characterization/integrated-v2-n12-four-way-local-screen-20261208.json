@@ -1,0 +1,208 @@
+{
+  "schema": "saturn-integrated-v2-n12-local-screen-v1",
+  "experiment": "integer-divrem-stock-numerical-integrated-v2-n12-v1",
+  "contract_sha256": "c642bd6f05f2d9cdf1e6956e6589f9b7f33fea0d722288a7dee0af24d83dba48",
+  "target": {
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv",
+    "abi": "lp64d"
+  },
+  "trip_count": 12,
+  "compiler_roles": {
+    "stock": {
+      "compiler_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+      "cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+      "elf_sha256": "6f62358349269612123865777e9a9b34515f97ddb4b5d9eda88043b768d77581"
+    },
+    "numerical_only_28": {
+      "candidate_id": "88a22f77095e368cb4e292665799f621f8023dcbb35d0825e4b79a32a617e2b0",
+      "profile_sha256": "b7074ce545ed9d080715e918e1f1d4156d94ddb99a8563d53dd203baa215fb0a",
+      "compiler_sha256": "f2a0ad93872f29db08bf17472f2d9009880641fea9f5d4195ddb917679267537",
+      "cc1_sha256": "0aff84990be8813141510d2a9f842c22ccdd8242e90973aa48a5f3b7e1d56987",
+      "elf_sha256": "5b9714e288bda688fd3f9179a67e69df85d1ff2635bcc271f8bf0c6cdecebd68"
+    },
+    "saturn_parent": {
+      "compiler_sha256": "f30b4f4567a6fd9720b265c1650da81b2b555cf382ae27f38588eb63797e761c",
+      "cc1_sha256": "08fc3e5934bf67665a9eaa40ada9dd61ee386da9a10ab25683f8adadab67cf88",
+      "elf_sha256": "0c25d0ad4b0048f4bd533b3231236eba235fb642a6b6e2bc87626b00d96e331f"
+    },
+    "integrated_v2": {
+      "profile_sha256": "916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d",
+      "compiler_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4",
+      "cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+      "elf_sha256": "9a1746d8e13b763e17d9fe99b6b511627a701d11fc0cc4e192d3ea3fda960062"
+    }
+  },
+  "source": {
+    "kernel_path": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+    "kernel_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+    "harness_path": "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/timed_bench_v2.c",
+    "harness_sha256": "19e9e2615bce9ae11fdacebd0b95fc7a1d44f7f87f8a0e859c69d6d0d384fd2a"
+  },
+  "correctness": {
+    "qemu": "all four exact ELFs pass full N12 pre/post oracle; counter-scaling gate fails, timing suppressed",
+    "qemu_stdout_sha256": {
+      "stock": "fa15341831eff89983f1a5ea2b41f4848e2be3532e722ad56da1d82bfb57a0a7",
+      "numerical_only_28": "1c345f8692445b378a78340182e9e50e8e556e793a7ff99d09a3a8d93daab6cc",
+      "saturn_parent": "bab5815dd9ffc736f64cec953e3656ada39dbcb81a0aac00b188d0f618a7751c",
+      "integrated_v2": "8c6db615fab6d3a1b9f929c00fe52ab5ca3f99f24dc0c3d8c50266f9c776f93d"
+    }
+  },
+  "measurement": {
+    "target_measurement": "not yet run",
+    "hardware_cycle_semantics_verified": false,
+    "qemu_timing_used": false
+  },
+  "codegen": {
+    "u32_div_single": {
+      "stock": {
+        "sha256": "a9ea226ca31489dcdcb05cfe735e566a14ec486f3fe7fe1ff8074369004cbd3e",
+        "instruction_words": 23
+      },
+      "numerical_only_28": {
+        "sha256": "a9ea226ca31489dcdcb05cfe735e566a14ec486f3fe7fe1ff8074369004cbd3e",
+        "instruction_words": 23
+      },
+      "saturn_parent": {
+        "sha256": "a9ea226ca31489dcdcb05cfe735e566a14ec486f3fe7fe1ff8074369004cbd3e",
+        "instruction_words": 23
+      },
+      "integrated_v2": {
+        "sha256": "de2aff19f0e7b688691612b051fbca5dfdd398e94a8a2d89c9f72dc3ed1603b2",
+        "instruction_words": 50
+      }
+    },
+    "u32_rem_single": {
+      "stock": {
+        "sha256": "4bb72dcfb8ae8a0e4eb9b5804516b4886263d8b39bf4bc37c6f08e6c7bee952a",
+        "instruction_words": 23
+      },
+      "numerical_only_28": {
+        "sha256": "4bb72dcfb8ae8a0e4eb9b5804516b4886263d8b39bf4bc37c6f08e6c7bee952a",
+        "instruction_words": 23
+      },
+      "saturn_parent": {
+        "sha256": "4bb72dcfb8ae8a0e4eb9b5804516b4886263d8b39bf4bc37c6f08e6c7bee952a",
+        "instruction_words": 23
+      },
+      "integrated_v2": {
+        "sha256": "8264e9834c9a8d11e0a0d69a5569b7f35bcc26abb51ce360eab9731a6a1d7bc3",
+        "instruction_words": 50
+      }
+    },
+    "u64_div_single": {
+      "stock": {
+        "sha256": "5a4d6b803604f50d8c59951652f18011aa83d44f45d67575f137c3c14852cd6f",
+        "instruction_words": 45
+      },
+      "numerical_only_28": {
+        "sha256": "5a4d6b803604f50d8c59951652f18011aa83d44f45d67575f137c3c14852cd6f",
+        "instruction_words": 45
+      },
+      "saturn_parent": {
+        "sha256": "5a4d6b803604f50d8c59951652f18011aa83d44f45d67575f137c3c14852cd6f",
+        "instruction_words": 45
+      },
+      "integrated_v2": {
+        "sha256": "9ee90361cf20d37793718f089c43c4f371fb51ba89ed37543a516dd58a25ab9a",
+        "instruction_words": 50
+      }
+    },
+    "u64_rem_single": {
+      "stock": {
+        "sha256": "99fdb881d8fbbb21d614852fcd6b54214e28bc0b18c7add9069d1c80920c1c85",
+        "instruction_words": 45
+      },
+      "numerical_only_28": {
+        "sha256": "99fdb881d8fbbb21d614852fcd6b54214e28bc0b18c7add9069d1c80920c1c85",
+        "instruction_words": 45
+      },
+      "saturn_parent": {
+        "sha256": "99fdb881d8fbbb21d614852fcd6b54214e28bc0b18c7add9069d1c80920c1c85",
+        "instruction_words": 45
+      },
+      "integrated_v2": {
+        "sha256": "5889e75e8af3af3af0c7ec637530def88145b914c2d03f34729bcc2dd061279e",
+        "instruction_words": 50
+      }
+    },
+    "u32_div_pair_independent": {
+      "stock": {
+        "sha256": "102dedb86d761df8ec180011712eaadf2adc7ad4cc1912389065f4ddc9448c2e",
+        "instruction_words": 44
+      },
+      "numerical_only_28": {
+        "sha256": "102dedb86d761df8ec180011712eaadf2adc7ad4cc1912389065f4ddc9448c2e",
+        "instruction_words": 44
+      },
+      "saturn_parent": {
+        "sha256": "102dedb86d761df8ec180011712eaadf2adc7ad4cc1912389065f4ddc9448c2e",
+        "instruction_words": 44
+      },
+      "integrated_v2": {
+        "sha256": "71ca68297c8710d814d9fde81a8e7ab604bc409af055eb52e3ee75cebf369e1a",
+        "instruction_words": 98
+      }
+    },
+    "u64_div_pair_independent": {
+      "stock": {
+        "sha256": "1d1b00faab036279ef00e777c13fa75be51d8ae0a7549421664e222a2db44650",
+        "instruction_words": 87
+      },
+      "numerical_only_28": {
+        "sha256": "1d1b00faab036279ef00e777c13fa75be51d8ae0a7549421664e222a2db44650",
+        "instruction_words": 87
+      },
+      "saturn_parent": {
+        "sha256": "1d1b00faab036279ef00e777c13fa75be51d8ae0a7549421664e222a2db44650",
+        "instruction_words": 87
+      },
+      "integrated_v2": {
+        "sha256": "89554f840c60e31adc4fcbf625e3e05a62d8b3ba4ebec9627b5b7e4ffe8b217a",
+        "instruction_words": 98
+      }
+    },
+    "u32_div_chain": {
+      "stock": {
+        "sha256": "df168dadbe1c8c28133cc3093a9f3938b9e9c269ab71c738957d9e7644481108",
+        "instruction_words": 32
+      },
+      "numerical_only_28": {
+        "sha256": "df168dadbe1c8c28133cc3093a9f3938b9e9c269ab71c738957d9e7644481108",
+        "instruction_words": 32
+      },
+      "saturn_parent": {
+        "sha256": "df168dadbe1c8c28133cc3093a9f3938b9e9c269ab71c738957d9e7644481108",
+        "instruction_words": 32
+      },
+      "integrated_v2": {
+        "sha256": "2b657c2b1e5159398a70782c9f80dc6d5dbeb10572fe5eb6dca566fa90db0344",
+        "instruction_words": 74
+      }
+    },
+    "u64_div_chain": {
+      "stock": {
+        "sha256": "fb5c20a30e9d9806169eac6e043efbae96fd566212331edcd813d4538d345aa1",
+        "instruction_words": 63
+      },
+      "numerical_only_28": {
+        "sha256": "fb5c20a30e9d9806169eac6e043efbae96fd566212331edcd813d4538d345aa1",
+        "instruction_words": 63
+      },
+      "saturn_parent": {
+        "sha256": "fb5c20a30e9d9806169eac6e043efbae96fd566212331edcd813d4538d345aa1",
+        "instruction_words": 63
+      },
+      "integrated_v2": {
+        "sha256": "15863cf5123da4a4f8d6b56e214ab50f0891158431a1d844ec08561f384e4309",
+        "instruction_words": 74
+      }
+    }
+  },
+  "codegen_summary": {
+    "stock_vs_numerical_only_28": "all eight timed kernel bodies have identical machine instruction byte streams",
+    "stock_vs_saturn_parent": "all eight timed kernel bodies have identical machine instruction byte streams",
+    "integrated_v2": "all eight kernels change from vector div/rem to scalar division/remainder loops"
+  }
+}

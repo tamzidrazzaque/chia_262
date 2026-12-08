@@ -9461,3 +9461,45 @@ guard or substitute artifacts.
 - Registry v45 and inventory v25 record the review. Round16 binds the full model, round14 proposal/review, QEMU outcomes, current profile, compiler-source manifest, and proposal engine. The V2 profile remains 34 controls and experimental/unpromoted. Integrated V1 and historical Saturn parent are unchanged.
 - Validation: comprehensive V2 model validator passes, profile tests 14/14, structural proposer tests 44/44, registry/inventory plus all evidence hashes pass, and non-patch `git diff --check` passes. Exact compiler build remains xgcc `c2dbafb9…3dc3caa4`, cc1 `db59dbb6…2c09e0b6`; no rebuild was needed for the QEMU checks.
 - No worker task, image operation, or preflight was started in this local checkpoint. The latest known read-only worker receipts are from Dec 6 and expired; the subsequent manager SSH check only verified the manager host/time and manager-root free space. It did not establish worker availability. Next hardware action: use the existing isolated, source-bound verifier path for a fresh formal preflight of both workers; if admitted, prioritize a batched stock/V2/diagnostic comparison with exact unique ELFs, per-kernel correctness/scale gates, balanced order, and clear boot identity. Do not stage from the old receipts.
+
+### N12 capture sample003: partial target data recovered (2026-12-08)
+
+- A fresh, distinct worker1 capture stage ran the fixed N=12 bundle with
+  Integrated V2, Saturn parent, numerical-only, and stock ELFs. The run order
+  was Integrated V2 → Saturn parent → numerical-only → stock. The stage/image
+  identities, manifest, ELF hashes, and target configuration are recorded in
+  `hardware_review/characterization/integrated-v2-n12-four-way-capture-sample003-partial-20261208.json`.
+- Integrated V2 and Saturn parent each emitted 80 raw rows (five samples for
+  each of 16 mode/kernel groups), passed the target counter-scale gate and
+  both full-array oracles, and emitted role-end status 0. A descriptive
+  same-boot raw-cycle comparison gives parent/V2 GM 4.57x over the 16 groups
+  (range 1.86x–9.79x). This is exploratory only: it is one boot, the later
+  guest panic prevents clean batch shutdown, and target `rdcycle` completion
+  semantics remain uncertified. It is excluded from poster aggregates.
+- The numerical-only role emitted 79 complete rows; its counter-scale gate
+  and both post-oracles passed, but an interleaved Linux illegal-instruction
+  panic tore one row and prevented role-end status. The stock role never
+  started. Therefore the sample does not establish stock-versus-integrated or
+  numerical-only performance. Preserve its incomplete rows only as diagnostic
+  evidence; do not infer numerical-role timings from the torn row.
+- The UART panic occurred at guest uptime 2.189967 s in PID 100 (`sh`),
+  `scause=2`, `sepc=ffffffff807b7ba6` (`__schedule+0x6cc/0x77c`),
+  `stval=0x02060c27`, `sstatus=0x0000000200000120`. This resembles the
+  recurring kernel illegal-instruction failure, but does not identify an
+  initiating fetch, instruction replay, or compiler cause. The exact
+  hash-bound `stop_failed_guest` helper archived UART before revalidating and
+  terminating only the stage driver. Fresh postflight passed worker1 idle
+  with 22,193,983,488 bytes free; worker2 was not touched.
+- Private manager evidence (UART SHA-256
+  `742484d68957c48e6cc9917bd1099db6166f2b97be49009a9d8ce42bfe6c031b`,
+  completion SHA-256
+  `6e95c4eb30f6a02d8b790e4f34e26bce1a971559d7ec959f23a9106ccfa57f98`,
+  idle postflight SHA-256
+  `6e3331f5a0d205157bb4080d3c5a1683b239225c0da660474e665aee2e03abc5`)
+  and parsed raw rows are preserved under
+  `/scratch/trazzaque/Corey/n12-fourway-capture-sample003-failure-20261208/`.
+- Next: retain this stage as consumed. If another N12 run is admitted, use a
+  new fixed contract and order stock and Integrated V2 first; do not reuse
+  this stage or bundle descriptor. Worker2 needs storage recovery before any
+  large image transfer. Continue poster evaluation with other admitted
+  correctness-ready batches while the panic investigation remains separate.
