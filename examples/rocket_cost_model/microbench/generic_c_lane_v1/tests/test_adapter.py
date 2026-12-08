@@ -211,6 +211,20 @@ class GenericCLaneTests(unittest.TestCase):
             self.assertLess(
                 poster_runner.index(
                     f"cat /root/saturn-generic-c/result/variants/{role}.stderr", begin), end)
+        poster_repeat = adapter.fixed_manifest(
+            "integer-divrem-stock-numerical-integrated-v2-n12-poster-v2")
+        self.assertEqual(adapter.validate_manifest(poster_repeat), poster_repeat)
+        self.assertIn(poster_repeat["workload_id"], adapter.DIVREM_BALANCED_ROLE_WORKLOADS)
+        self.assertIn(poster_repeat["workload_id"], adapter.DIVREM_SOURCE_BOUND_WORKLOADS)
+        self.assertIn(poster_repeat["workload_id"], adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        repeat_order = poster_repeat["measurement"]["role_order_by_sample"]["2"]
+        self.assertEqual(repeat_order,
+                         ["numerical_only_28", "integrated_v2", "stock"])
+        repeat_runner = adapter._runner({"workload_id": poster_repeat["workload_id"],
+                                         "sample": 2, "nonce": "poster-repeat-test"})
+        repeat_positions = [repeat_runner.index(f"SATURN_ROLE_BEGIN|{name}|")
+                            for name in repeat_order]
+        self.assertEqual(repeat_positions, sorted(repeat_positions))
         self.assertNotIn("memory-stride176-cycle-v1", adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
 
     def test_shorttrip_request_locked_rootfs_stage_binds_builder_and_base(self):

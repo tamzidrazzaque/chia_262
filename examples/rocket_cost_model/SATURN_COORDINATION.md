@@ -9541,3 +9541,16 @@ guard or substitute artifacts.
   role order and a separate boot; meanwhile prepare the remaining fixed mixed
   suite comparisons and keep all single-boot results exploratory. Do not reuse
   this consumed stage.
+
+### N12 poster repeat preparation (2026-12-08)
+
+- Added a separate fixed poster-v2 contract for an independent N=12 boot using
+  the same three exact ELFs and timing harness, with outer role order reversed
+  to numerical-only → Integrated V2 → stock. This does not alter or reuse the
+  consumed poster-v1/sample001 stage. Its runner order, source binding, and
+  locked-rootfs allowlist passed the focused adapter test.
+- The exact worker1 sample001 descriptor is now retained source-audit-only at
+  the pushed checkpoint above. Next: package the v2 contract with the same
+  ELF hashes, verify its bundle, refresh worker1 preflight, and create a fresh
+  sample002 stage. Worker2 remains excluded until its storage admission is
+  restored. No hardware task is active at this checkpoint.
