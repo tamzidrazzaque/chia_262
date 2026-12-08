@@ -9930,3 +9930,41 @@ guard or substitute artifacts.
   stock/numerical/final-model aggregate performance. Keep round20 load=2 results
   separate. If target admission is blocked, continue the fixed-suite compiler
   screen and prepare the final stock/numerical/integrated matched batch.
+
+### Round21 direct-strided interaction batch contract (2026-12-08)
+
+- Added the fixed generic-C contract
+  `microbench/generic_c_lane_v1/comprehensive-v2-strided-memory-interaction-v1.json`
+  for a balanced four-role comparison: Integrated V2, CHIA load-request=2,
+  store-request=0, and the combined load=2/store=0 profile. The fixed source
+  kernels are direct stores and stride-176 read/write at held-out N=24/48.
+- The exact ELF SHA-256 values are V2
+  `a8fc40423b7580ef5c19f3826c1e5537249df136ab9ab8725a4a451578a73946`, load=2
+  `e1cb3cdcf228347e9516a88ac5ab48da251d5a5c27c26fb8a4550ba8eb6d588b`, store=0
+  `c64d295a6037ea4fc78a50954732f679833d400e0839673c8b3d8e97c14b21f3`, and
+  combined `9869cf5fbca70562023928d6e46402e27f2b10fab1d49689af28e12f5e6c910a`.
+  The bundle contains only those four ELFs and the fixed manifest; bundle
+  SHA-256 is `7d02ff8e42ba5809fbb24c72f6c1d15396ef99358dfba67cb7f6092ff5697dff`.
+- The manifest SHA-256 is
+  `840d318aa9835d7d3f6ef9dd2df4205f9fbaa3e40d73f89aea292b27946b22a8`.
+  It binds the original harness/kernel source, local round21 compiler-screen
+  record, V2/load/store/combined profiles, fixed case output, trial row order,
+  and opposite role orders for samples 0 and 1. The compiled ELFs match the
+  prior local compiler screen and each had full-array QEMU passes at VLEN=128
+  and 256. QEMU is correctness evidence only.
+- Adapter tests validate the exact four-role manifest, complete row arithmetic,
+  balanced sample order, and reject missing/extra rows. The complete generic-C
+  lane test module passed (130 tests); Python bytecode compilation and
+  `git diff --check` passed. This contract has no per-kernel target scaling
+  gate: any hardware cycles are exploratory, with no certified cycle claim.
+- Source-status admission for completed round20 load-request sample001 was
+  fixed narrowly in commit `2905be0ae`; its exact descriptor/README ID is
+  retained only for completed-stage provenance. Worker1 and worker2 each
+  passed a fresh read-only preflight earlier in this session using temporary
+  locks pointed at the already-verified recovered bootbinary copy. Those
+  receipts are now stale. Worker1 last reported idle with about 11.2 GB free;
+  worker2 was idle with about 4.0 GB free and is not suitable for the broad
+  FireSim sync. No stage, image, reservation, or task was created for this
+  interaction batch. Refresh worker1 preflight and redo the safe-capacity and
+  image-action checks before any stage or dispatch. Keep store=0 explicitly
+  exploratory because of its prior worker2 correctness failure.

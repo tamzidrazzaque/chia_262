@@ -84,6 +84,8 @@ MANIFEST_PATHS = {
     "tsvc-original-portable-batch-v2": HERE / "tsvc-original-portable-batch-v2.json",
     "comprehensive-v2-mixed-cycle-v1": HERE / "comprehensive-v2-mixed-cycle-v1.json",
     "comprehensive-structural-v2-threeway-cycle-v1": HERE / "comprehensive-structural-v2-threeway-cycle-v1.json",
+    "comprehensive-v2-strided-memory-interaction-v1": (
+        HERE / "comprehensive-v2-strided-memory-interaction-v1.json"),
     "tsvc2-portable-s000-v1": HERE / "tsvc2-portable-s000-v1.json",
     "tsvc-s114-direct-strided-cycle-v1": HERE / "tsvc-s114-direct-strided-cycle-v1.json",
     "tsvc-validation-batch-v1": HERE / "tsvc-validation-batch-v1.json",
@@ -110,6 +112,9 @@ ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS = {
 COMPREHENSIVE_V2_MIXED_WORKLOADS = {
     "comprehensive-v2-mixed-cycle-v1",
     "comprehensive-structural-v2-threeway-cycle-v1",
+}
+STRIDED_MEMORY_INTERACTION_WORKLOADS = {
+    "comprehensive-v2-strided-memory-interaction-v1",
 }
 LOCKED_ROOTFS_TSVC_WORKLOADS = (
     ORIGINAL_PORTABLE_TSVC_WORKLOADS
@@ -138,6 +143,8 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     # Frozen stock/numerical/comprehensive-profile comparison over the same
     # changed-code mixed kernels, with V2 primary retained as a secondary ref.
     "comprehensive-structural-v2-threeway-cycle-v1",
+    # Fixed four-role direct-strided load/store interaction screen.
+    "comprehensive-v2-strided-memory-interaction-v1",
     # Fixed four-way N=12 stock/numerical/parent/integrated V2 comparison.
     "integer-divrem-stock-numerical-integrated-v2-n12-v1",
     # Same exact four-way comparison with role stdout mirrored to the UART so
@@ -473,6 +480,27 @@ def verify_bundle(bundle: Path) -> dict:
             _reject_symlink_components(source)
             if not source.is_file() or sha256(source) != manifest["source"][field]:
                 raise ValueError("direct-strided holdout source differs from fixed contract")
+    if manifest["workload_id"] in STRIDED_MEMORY_INTERACTION_WORKLOADS:
+        repo = HERE.parents[3]
+        source_root = (repo / "examples/rocket_cost_model/microbench/compiler_kernels_c"
+                       / "direct_strided_entry_holdout_v1")
+        for field, filename in (("bench_sha256", "bench.c"),
+                                ("kernels_sha256", "kernels.c")):
+            source = source_root / filename
+            _reject_symlink_components(source)
+            if not source.is_file() or sha256(source) != manifest["source"][field]:
+                raise ValueError("strided-interaction source differs from fixed contract")
+        for field in ("local_screen_path",):
+            artifact = repo / manifest["source"][field]
+            _reject_symlink_components(artifact)
+            if (not artifact.is_file()
+                    or sha256(artifact) != manifest["source"]["local_screen_sha256"]):
+                raise ValueError("strided-interaction compiler screen differs from contract")
+        for relative, expected in manifest["source"]["profile_sha256"].items():
+            profile = repo / relative
+            _reject_symlink_components(profile)
+            if not profile.is_file() or sha256(profile) != expected:
+                raise ValueError("strided-interaction profile differs from fixed contract")
     if manifest["workload_id"] in SHORTTRIP_DIRECT_STRIDED_WORKLOADS:
         source_root = HERE.parents[3] / "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1"
         for field, filename in (("bench_sha256", "bench.c"),
@@ -1102,8 +1130,17 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
         record.update(repetitions=repetitions, raw_cycles=raw, control_cycles=control,
                       adjusted_cycles=adjusted, **per_call)
         normalized.append(record)
-    return {"rows": normalized, "row_count": len(normalized), "raw_cycles_primary": True,
-            "adjusted_cycles_diagnostic_only": True}
+    result = {"rows": normalized, "row_count": len(normalized),
+              "raw_cycles_primary": True, "adjusted_cycles_diagnostic_only": True}
+    if manifest["workload_id"] in STRIDED_MEMORY_INTERACTION_WORKLOADS:
+        prefix = _expected_prefix(manifest)
+        if tuple(lines[:len(prefix)]) != prefix:
+            raise ValueError("strided-memory interaction correctness prefix differs from contract")
+        result.update(status="correct-exploratory-cycles", correctness_passed=True,
+                      timing_valid=False, hardware_cycle_semantics_verified=False,
+                      oracle_protocol_sha256=hashlib.sha256(
+                          "\n".join(prefix).encode()).hexdigest())
+    return result
 
 
 def validate_tracerv_test_output(text: str, manifest: dict) -> dict:
@@ -2145,6 +2182,13 @@ def _runner(identity: dict) -> str:
         if order is None or set(order) != set(manifest["variants"]) or len(order) != len(set(order)):
             raise ValueError("N=24 sample has no fixed balanced role order")
         variant_items = [(name, manifest["variants"][name]) for name in order]
+    if identity["workload_id"] in STRIDED_MEMORY_INTERACTION_WORKLOADS:
+        order_map = manifest["measurement"]["role_order_by_sample"]
+        order = order_map.get(str(identity.get("sample")))
+        if order is None or set(order) != set(manifest["variants"]) \
+                or len(order) != len(set(order)):
+            raise ValueError("strided interaction sample has no fixed balanced role order")
+        variant_items = [(name, manifest["variants"][name]) for name in order]
     if identity["workload_id"] in DIVREM_BALANCED_ROLE_WORKLOADS:
         order_map = manifest["measurement"]["role_order_by_sample"]
         order = order_map.get(str(identity.get("sample")))
@@ -3150,6 +3194,24 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                                     for name, record in results.items()
                                     if record["timing_valid"]},
             "hardware_cycle_semantics_verified": False,
+        }
+    if manifest["workload_id"] in STRIDED_MEMORY_INTERACTION_WORKLOADS:
+        if (set(results) != set(manifest["variants"])
+                or not all(record["correctness_passed"] for record in results.values())
+                or len({record["oracle_protocol_sha256"]
+                        for record in results.values()}) != 1):
+            raise ValueError("strided-memory roles are missing or failed their fixed oracle")
+        row_ids = [[(row["kernel"], row["trial"], row["order"], row["repetitions"])
+                    for row in record["rows"]] for record in results.values()]
+        if any(ids != row_ids[0] for ids in row_ids[1:]):
+            raise ValueError("strided-memory roles have unmatched timing rows")
+        comparison_groups["strided_memory_interaction"] = {
+            "status": "correct-exploratory-cycles", "roles": list(results),
+            "kernel_count": len(manifest["measurement"]["kernels"]),
+            "rows_per_role": {name: record["row_count"]
+                              for name, record in results.items()},
+            "timing_valid": False, "hardware_cycle_semantics_verified": False,
+            "note": "Per-sample full-array correctness is gated in the runner; timing lacks per-kernel scaling and independent rdcycle certification.",
         }
     if manifest["workload_id"] == "tsvc-s2102-cycle-v1":
         if len(results) != 2 or {record["selector"] for record in results.values()} != {"s2102"}:

@@ -1,0 +1,181 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "comprehensive-v2-strided-memory-interaction-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "source": {
+    "bench_sha256": "d6221a6a5be9d47270a61e972e7a43f9cec37a6468966d7e36fc0d5ecc772a12",
+    "kernels_sha256": "56e9c4fb5194a03666b72a08265844996db856622b4352db61756993512977c4",
+    "local_screen_path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json",
+    "local_screen_sha256": "f1c3819cb1311ebfbdff50e2780e36649601172fd7a4c54772ccf9e8ecaee700",
+    "profile_sha256": {
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json": "916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/chia-round21-direct-strided-load-request-2.json": "81403547314f151242ef66c9b7c45742454107f8062f4353bfb98bae15d5939a",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/round21-store-request0-experimental.json": "e6d9a06744d09aeb12db6671fc43bc5480e7f5a3a79493daf6386e6570ce9fd2",
+      "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/round21-load2-store0-interaction-experimental.json": "9113c98275e583beb2f12d0050bbe45c186f259a4fdd6e4dd4719b55a595e001"
+    },
+    "purpose": "Compiler-sensitive four-profile, four-kernel direct-strided load/store interaction screen at held-out trip counts N=24 and N=48. The store-request-zero profiles are exploratory and carry a historical worker2 correctness risk; no mechanism is promoted."
+  },
+  "compiler": {
+    "version": "xgcc (g1b306039a-saturn-divrem-clean) 15.1.0",
+    "revision": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+    "driver_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4",
+    "cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "linker_sha256": "04f180be0e3ca2a9f68689a84379fb1fd6e475ce49f53b045349c4cc9711e1e9",
+    "assembler_sha256": "b63515f7536c606e10a059a3698a4669b1d4e629396cc0725860bdfd21f18a97",
+    "runtime_files": {
+      "crtbeginT.o": "3c306360e45cc6b132717b4f5b044720f237a63d1f979b0e6aeb1295598158e6",
+      "crtend.o": "b6f363c9c727341d209b013adc69257d8a4fd2ba80332a6c98c93f99a6705586",
+      "libgcc.a": "603adfe77214f9bb2dc6389555a7e10add565fa5f21d07fd0b5d8e0510666efc",
+      "libgcc_eh.a": "c49ff2f5e5ca80611af754914dce595e3cae1c91f031d3dfcfb4a866c786125e"
+    },
+    "common_flags": [
+      "-O3",
+      "-static",
+      "-fno-lto",
+      "-mabi=lp64d"
+    ],
+    "bench_flags": [
+      "-O3",
+      "-std=c99",
+      "-fstrict-aliasing",
+      "-fivopts",
+      "-ffast-math",
+      "-march=rv64gcv_zvbb",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-mtune=saturn-refv256d128"
+    ],
+    "link_flags": [
+      "-march=rv64gcv_zvbb",
+      "-mrvv-vector-bits=scalable"
+    ],
+    "profiles": {
+      "v2": [
+        "comprehensive V2 primary profile; all supported option flags from compile script"
+      ],
+      "load2": [
+        "V2 primary plus riscv-saturn-direct-strided-request-cost=2"
+      ],
+      "store0": [
+        "V2 primary plus riscv-saturn-direct-strided-store-request-cost=0"
+      ],
+      "load2_store0": [
+        "V2 primary plus load request=2 and store request=0"
+      ]
+    },
+    "stock_alias": {
+      "matches": "v2",
+      "elf_sha256": "a8fc40423b7580ef5c19f3826c1e5537249df136ab9ab8725a4a451578a73946",
+      "included_as_separate_role": false
+    },
+    "profile_files": {
+      "v2": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profile.json",
+      "load2": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/chia-round21-direct-strided-load-request-2.json",
+      "store0": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/round21-store-request0-experimental.json",
+      "load2_store0": "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/round21-load2-store0-interaction-experimental.json"
+    }
+  },
+  "qemu_validation": {
+    "version": "8.2.2",
+    "binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "cpu": "rv64,v=true,vlen={128,256},elen=64,vext_spec=v1.0",
+    "passed_variants": [
+      "v2",
+      "load2",
+      "store0",
+      "load2_store0"
+    ],
+    "performance_data": false,
+    "rows_per_variant": 20
+  },
+  "measurement": {
+    "protocol": "comprehensive-v2-strided-memory-interaction-v1",
+    "kernels": [
+      "direct_store_n24",
+      "direct_store_n48",
+      "rw176_n24",
+      "rw176_n48"
+    ],
+    "calls_per_sample": 128,
+    "trials_per_kernel": 5,
+    "counter": "rdcycle",
+    "ordered_boundary": "fence iorw,iorw before and after rdcycle; kernel return values are accumulated before stop read; full touched/untouched output oracle after every treatment sample",
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "hardware_cycle_semantics_verified": false,
+    "csv_columns": [
+      "kernel",
+      "trial",
+      "order",
+      "repetitions",
+      "raw_cycles",
+      "control_cycles",
+      "adjusted_cycles",
+      "raw_cycles_per_call",
+      "control_cycles_per_call",
+      "adjusted_cycles_per_call"
+    ],
+    "role_order_by_sample": {
+      "0": [
+        "v2",
+        "load2",
+        "store0",
+        "load2_store0"
+      ],
+      "1": [
+        "load2_store0",
+        "store0",
+        "load2",
+        "v2"
+      ]
+    },
+    "alternating_trial_order": true
+  },
+  "correctness": {
+    "prefix_lines": [
+      "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|phase=main-entry",
+      "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|case=direct_store_n24|status=pass",
+      "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|case=direct_store_n48|status=pass",
+      "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|case=rw176_n24|status=pass",
+      "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|case=rw176_n48|status=pass",
+      "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|result=complete|failed_cases=0",
+      "# direct-strided-entry-holdout-v1,calls=128,trials=5,ordered-fence=iorw",
+      "kernel,trial,order,repetitions,raw_cycles,control_cycles,adjusted_cycles,raw_cycles_per_call,control_cycles_per_call,adjusted_cycles_per_call"
+    ],
+    "exit_status": 0,
+    "oracle": "Each treatment call checks the return value and every touched/untouched destination word after each sample. All four variants have existing QEMU full-array passes at VLEN=128 and VLEN=256; QEMU cycles are not used."
+  },
+  "variants": {
+    "v2": {
+      "path": "programs/v2/program",
+      "elf_sha256": "a8fc40423b7580ef5c19f3826c1e5537249df136ab9ab8725a4a451578a73946",
+      "role_flags": "V2 primary",
+      "model_profile_sha256": "916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d"
+    },
+    "load2": {
+      "path": "programs/load2/program",
+      "elf_sha256": "e1cb3cdcf228347e9516a88ac5ab48da251d5a5c27c26fb8a4550ba8eb6d588b",
+      "role_flags": "V2 primary plus load request=2",
+      "model_profile_sha256": "81403547314f151242ef66c9b7c45742454107f8062f4353bfb98bae15d5939a"
+    },
+    "store0": {
+      "path": "programs/store0/program",
+      "elf_sha256": "c64d295a6037ea4fc78a50954732f679833d400e0839673c8b3d8e97c14b21f3",
+      "role_flags": "V2 primary plus store request=0",
+      "model_profile_sha256": "e6d9a06744d09aeb12db6671fc43bc5480e7f5a3a79493daf6386e6570ce9fd2"
+    },
+    "load2_store0": {
+      "path": "programs/load2_store0/program",
+      "elf_sha256": "9869cf5fbca70562023928d6e46402e27f2b10fab1d49689af28e12f5e6c910a",
+      "role_flags": "V2 primary plus load request=2 and store request=0",
+      "model_profile_sha256": "9113c98275e583beb2f12d0050bbe45c186f259a4fdd6e4dd4719b55a595e001"
+    }
+  }
+}

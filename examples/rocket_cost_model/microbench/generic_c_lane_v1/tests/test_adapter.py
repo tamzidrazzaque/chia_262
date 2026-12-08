@@ -3341,6 +3341,39 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertEqual(adapter.sha256(source_root / "kernels.c"),
                          manifest["source"]["kernels_sha256"])
 
+    def test_strided_memory_interaction_fixed_profiles_and_stdout(self):
+        workload = "comprehensive-v2-strided-memory-interaction-v1"
+        manifest = adapter.fixed_manifest(workload)
+        self.assertEqual(adapter.validate_manifest(manifest), manifest)
+        self.assertEqual(set(manifest["variants"]),
+                         {"v2", "load2", "store0", "load2_store0"})
+        self.assertIn(workload, adapter.LOCKED_ROOTFS_OVERLAY_WORKLOADS)
+        self.assertEqual(manifest["measurement"]["role_order_by_sample"]["0"],
+                         ["v2", "load2", "store0", "load2_store0"])
+        self.assertEqual(manifest["measurement"]["role_order_by_sample"]["1"],
+                         ["load2_store0", "store0", "load2", "v2"])
+        prefix = manifest["correctness"]["prefix_lines"]
+        calls = manifest["measurement"]["calls_per_sample"]
+        rows = []
+        for trial in range(manifest["measurement"]["trials_per_kernel"]):
+            for kernel in manifest["measurement"]["kernels"]:
+                raw, control = 30000 + trial, 1024
+                adjusted = raw - control
+                rows.append(
+                    f"{kernel},{trial},{trial & 1},{calls},{raw},{control},{adjusted},"
+                    f"{raw / calls:.6f},{control / calls:.6f},{adjusted / calls:.6f}")
+        parsed = adapter.validate_cycle_stdout("\n".join([*prefix, *rows]) + "\n",
+                                               manifest)
+        self.assertEqual(parsed["row_count"], 20)
+        self.assertTrue(parsed["correctness_passed"])
+        self.assertFalse(parsed["timing_valid"])
+        for invalid in (
+                "\n".join([*prefix[:-2], *rows]) + "\n",
+                "\n".join([*prefix, *rows[:-1]]) + "\n",
+                "\n".join([*prefix, *rows, *rows[-1:]]) + "\n"):
+            with self.assertRaises(ValueError):
+                adapter.validate_cycle_stdout(invalid, manifest)
+
     def test_verify_image_binds_overlay_and_accepted_bootbinary(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
