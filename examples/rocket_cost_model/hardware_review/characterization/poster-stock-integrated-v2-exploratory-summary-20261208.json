@@ -1,0 +1,357 @@
+{
+  "baseline": {
+    "compiler": "external unmodified GCC, Rocket tune",
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c"
+  },
+  "candidate": {
+    "cc1_sha256": "db59dbb6b8d984e0c6d23db43fc99a0468ddb9e7ea1cbd4a0f34566a2c09e0b6",
+    "model": "comprehensive Integrated V2 primary",
+    "xgcc_sha256": "c2dbafb98defa206b34a1d6dff9745f4f230bb47e8acdb338e716dd83dc3caa4"
+  },
+  "candidate_ablation_outcomes": {
+    "contiguous_store_extra_beat_4": {
+      "decision": "reject for primary profile",
+      "effect": "approximately 2.1x slower on both workers for contiguous_add_store_n32"
+    },
+    "fp_div_element_8": {
+      "decision": "reject for primary profile",
+      "effect": "approximately 1.27x slower on both workers for fp32_div_n257"
+    }
+  },
+  "codegen": {
+    "changed_kernel_count": 0,
+    "primary_v2_vs_stock_kernel_body_instruction_streams": "identical for all six kernels",
+    "unchanged_kernel_count": 6
+  },
+  "descriptive_only": {
+    "final_performance_claim_permitted": false,
+    "geometric_mean_across_two_worker_means": 1.0030509137847952,
+    "per_worker_geometric_mean_stock_over_v2": {
+      "worker1": 1.0066621244340952,
+      "worker2": 0.999452657673107
+    },
+    "reason": "uncertified target cycle semantics and byte-identical tested kernel codegen; small cycle deltas do not establish a cost-model effect"
+  },
+  "experiment_id": "comprehensive-v2-mixed-cycle-v1",
+  "protocol": {
+    "correctness_all_roles": true,
+    "full_vector_completion_semantics_certified": false,
+    "independent_workers": 2,
+    "repetitions_per_kernel": 5,
+    "role_order_balanced": true,
+    "scale_gate_all_roles": "pass",
+    "tsvc_repetitions": 1
+  },
+  "rows": [
+    {
+      "category": "memory_contiguous",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 1614,
+        "raw_range_cycles": [
+          1605,
+          1650
+        ]
+      },
+      "kernel": "contiguous_add_store_n32",
+      "kernel_instruction_streams_identical": true,
+      "sample": 0,
+      "stock": {
+        "raw_median_cycles": 1653,
+        "raw_range_cycles": [
+          1596,
+          1720
+        ]
+      },
+      "stock_over_integrated_v2": 1.0241635687732342,
+      "timing_claim_eligible": false,
+      "worker": "worker1"
+    },
+    {
+      "category": "memory_strided",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 5118,
+        "raw_range_cycles": [
+          5069,
+          5232
+        ]
+      },
+      "kernel": "direct_strided_store_176_n24",
+      "kernel_instruction_streams_identical": true,
+      "sample": 0,
+      "stock": {
+        "raw_median_cycles": 5139,
+        "raw_range_cycles": [
+          4960,
+          5193
+        ]
+      },
+      "stock_over_integrated_v2": 1.004103165298945,
+      "timing_claim_eligible": false,
+      "worker": "worker1"
+    },
+    {
+      "category": "fp_arithmetic",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 236984,
+        "raw_range_cycles": [
+          236972,
+          237006
+        ]
+      },
+      "kernel": "fp32_div_n257",
+      "kernel_instruction_streams_identical": true,
+      "sample": 0,
+      "stock": {
+        "raw_median_cycles": 237007,
+        "raw_range_cycles": [
+          236977,
+          237039
+        ]
+      },
+      "stock_over_integrated_v2": 1.000097052965601,
+      "timing_claim_eligible": false,
+      "worker": "worker1"
+    },
+    {
+      "category": "reduction",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 2860,
+        "raw_range_cycles": [
+          2844,
+          2875
+        ]
+      },
+      "kernel": "fp32_reduction_n64",
+      "kernel_instruction_streams_identical": true,
+      "sample": 0,
+      "stock": {
+        "raw_median_cycles": 2872,
+        "raw_range_cycles": [
+          2855,
+          2934
+        ]
+      },
+      "stock_over_integrated_v2": 1.0041958041958041,
+      "timing_claim_eligible": false,
+      "worker": "worker1"
+    },
+    {
+      "category": "memory_indexed",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 20183,
+        "raw_range_cycles": [
+          20183,
+          20317
+        ]
+      },
+      "kernel": "indexed_gather_add_n64",
+      "kernel_instruction_streams_identical": true,
+      "sample": 0,
+      "stock": {
+        "raw_median_cycles": 20231,
+        "raw_range_cycles": [
+          20186,
+          20294
+        ]
+      },
+      "stock_over_integrated_v2": 1.002378239112124,
+      "timing_claim_eligible": false,
+      "worker": "worker1"
+    },
+    {
+      "category": "tsvc",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 3973949,
+        "raw_range_cycles": [
+          3973012,
+          3977419
+        ]
+      },
+      "kernel": "tsvc_original_s112",
+      "kernel_instruction_streams_identical": true,
+      "sample": 0,
+      "stock": {
+        "raw_median_cycles": 3994706,
+        "raw_range_cycles": [
+          3976285,
+          4075935
+        ]
+      },
+      "stock_over_integrated_v2": 1.0052232678376094,
+      "timing_claim_eligible": false,
+      "worker": "worker1"
+    },
+    {
+      "category": "memory_contiguous",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 1638,
+        "raw_range_cycles": [
+          1605,
+          1656
+        ]
+      },
+      "kernel": "contiguous_add_store_n32",
+      "kernel_instruction_streams_identical": true,
+      "sample": 1,
+      "stock": {
+        "raw_median_cycles": 1623,
+        "raw_range_cycles": [
+          1605,
+          1634
+        ]
+      },
+      "stock_over_integrated_v2": 0.9908424908424909,
+      "timing_claim_eligible": false,
+      "worker": "worker2"
+    },
+    {
+      "category": "memory_strided",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 5128,
+        "raw_range_cycles": [
+          5069,
+          5155
+        ]
+      },
+      "kernel": "direct_strided_store_176_n24",
+      "kernel_instruction_streams_identical": true,
+      "sample": 1,
+      "stock": {
+        "raw_median_cycles": 5141,
+        "raw_range_cycles": [
+          5070,
+          5267
+        ]
+      },
+      "stock_over_integrated_v2": 1.0025351014040562,
+      "timing_claim_eligible": false,
+      "worker": "worker2"
+    },
+    {
+      "category": "fp_arithmetic",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 236978,
+        "raw_range_cycles": [
+          236960,
+          237037
+        ]
+      },
+      "kernel": "fp32_div_n257",
+      "kernel_instruction_streams_identical": true,
+      "sample": 1,
+      "stock": {
+        "raw_median_cycles": 237006,
+        "raw_range_cycles": [
+          236963,
+          246748
+        ]
+      },
+      "stock_over_integrated_v2": 1.0001181544278372,
+      "timing_claim_eligible": false,
+      "worker": "worker2"
+    },
+    {
+      "category": "reduction",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 2844,
+        "raw_range_cycles": [
+          2841,
+          2877
+        ]
+      },
+      "kernel": "fp32_reduction_n64",
+      "kernel_instruction_streams_identical": true,
+      "sample": 1,
+      "stock": {
+        "raw_median_cycles": 2855,
+        "raw_range_cycles": [
+          2841,
+          2862
+        ]
+      },
+      "stock_over_integrated_v2": 1.0038677918424754,
+      "timing_claim_eligible": false,
+      "worker": "worker2"
+    },
+    {
+      "category": "memory_indexed",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 20204,
+        "raw_range_cycles": [
+          20198,
+          20285
+        ]
+      },
+      "kernel": "indexed_gather_add_n64",
+      "kernel_instruction_streams_identical": true,
+      "sample": 1,
+      "stock": {
+        "raw_median_cycles": 20192,
+        "raw_range_cycles": [
+          20189,
+          20206
+        ]
+      },
+      "stock_over_integrated_v2": 0.9994060582062958,
+      "timing_claim_eligible": false,
+      "worker": "worker2"
+    },
+    {
+      "category": "tsvc",
+      "full_array_correctness": true,
+      "global_counter_scale_gate": "pass",
+      "integrated_v2": {
+        "raw_median_cycles": 3973605,
+        "raw_range_cycles": [
+          3973425,
+          3976755
+        ]
+      },
+      "kernel": "tsvc_original_s112",
+      "kernel_instruction_streams_identical": true,
+      "sample": 1,
+      "stock": {
+        "raw_median_cycles": 3973599,
+        "raw_range_cycles": [
+          3972740,
+          3978905
+        ]
+      },
+      "stock_over_integrated_v2": 0.9999984900361258,
+      "timing_claim_eligible": false,
+      "worker": "worker2"
+    }
+  ],
+  "schema": "saturn-poster-stock-integrated-v2-exploratory-summary-v1",
+  "source_result_path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-mixed-target-results-20261207.json",
+  "source_result_sha256": "bc4db8cca698d3bd3c2a313befb2fb3ea2dcba6dfca69bf6ea8336d7759ef4e6",
+  "target": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "configuration": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "target_cycle_semantics_verified": false,
+    "vlen_bits": 256
+  }
+}

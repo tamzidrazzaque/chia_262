@@ -1,3 +1,64 @@
+# Execution checkpoint: dual-worker V2 feedback and contiguous-service candidate (2026-12-07 23:30 UTC)
+
+- The fixed `comprehensive-v2-mixed-cycle-v1` batch completed on both workers.
+  Each worker ran seven roles (stock GCC, Saturn-parent and Integrated-V1
+  settings replayed on the V2 compiler, V2 primary, all-mechanisms diagnostic,
+  store-extra-beat=4, and FP-DIV-element=8) over six kernels: FP32 DIV N257,
+  contiguous add/store N32, direct-strided store stride 176 N24, indexed gather
+  N64, reduction N64, and portable TSVC s112. Both batches passed full-array
+  correctness, target counter scaling gates, and clean shutdown. Role order was
+  reversed between samples. Worker1/worker2 postflight confirms idle; receipts
+  are `2e67c19c…9065a8f9` and `700d66e4…94608d3` respectively.
+- Both workers used the accepted AGFI `agfi-012e92467d7d2149a`, VLEN=256,
+  DLEN=128 and accepted bootbinary SHA-256
+  `dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`.
+  Worker1 had about 24.8 GiB free after the run; worker2 had about 3.75 GiB.
+  Keep worker2 image capacity constrained and serialize large copies. Private
+  stage/result archives and hashes are recorded in the experiment receipts;
+  raw UART and manager logs remain outside Git.
+- The selected V2 primary's normalized instruction streams match external stock
+  GCC in all six tested function bodies. The previous full portable-TSVC screen
+  also found V2 primary and Saturn parent identical across 158 functions.
+  Consequently this batch is not evidence of an incremental V2 gain over stock.
+  The small observed cycle ratios are exploratory only: target `rdcycle`
+  completion semantics remain uncertified, there are two samples, and s112 has
+  one timing repetition. Keep all rows in
+  `hardware_review/characterization/comprehensive-v2-mixed-target-results-20261207.json`;
+  the compact CHIA evidence points at its raw-row summaries.
+- Two distinct ablations regressed reproducibly on both workers: store
+  extra-beat=4 changed N32 to e32,mf2 and roughly doubled vector instruction
+  counts, with about 2.08–2.09x more target cycles than stock; FP-DIV element=8
+  scalarized N257 and was about 1.27x slower. Do not promote either setting.
+  The other tested mechanisms are near-neutral controls in this batch.
+- CHIA round17 consumed the target outcomes and proposed a structural
+  refinement (proposal SHA-256
+  `5fac92d03b5485f711017b204cade4877c0c4359f0f4e692273ac068c974de7b`): keep
+  GCC's per-vector-operation memory record as issue cost and add a separate
+  per-physical-beat service term for all beats, including the first. Source
+  review confirmed `riscv_builtin_vectorization_cost` returns aligned
+  `vector_store` cost 1 per vector operation, then the Saturn cost hook adjusts
+  it. The experimental term is restricted to ordinary contiguous accesses and
+  is mutually exclusive with legacy extra-beat accounting. Coefficient 4 is a
+  diagnostic GCC cost, not a measured cycle conversion.
+- Added the candidate patch, two zero-default profile controls, a store-service
+  diagnostic profile, independent profile validation, tests, and CHIA review.
+  Source patch SHA-256 is `0fa9947cf23911e07a265066615c83f20627538997b925024552531ebecb4b92`.
+  No compiler build or hardware run has yet used this patch. The initial CHIA
+  output failed structured schema validation and was discarded as a proposal;
+  one schema-repair request then produced the bound, registry-validated
+  proposal above. Do not count the rejected draft as a CHIA round.
+- Local V2 profile tests pass 15/15 and the model/source-manifest validator
+  passes. Agent spawning was attempted once and failed because the Codex thread
+  store could not read an old session file's metadata; continue directly and
+  do not repeatedly retry that broken invocation.
+- Next: build the patch in an isolated GCC source/build copy, verify zero-cost
+  codegen equivalence, inspect N32 cost traces/width decisions and load/irregular
+  negative controls, then run correctness and the fixed mixed suite. Only after
+  those gates pass should a new worker preflight be taken. In parallel, screen
+  for a V2-primary codegen-sensitive TSVC kernel; avoid spending another target
+  batch on byte-identical roles. Return both the positive and negative outcomes
+  to CHIA before asking it for another whole-model proposal.
+
 # Execution checkpoint: fixed mixed V2 batch locally validated (2026-12-07 19:15 UTC)
 
 - Added a fixed generic-C lane workload `comprehensive-v2-mixed-cycle-v1` with
@@ -9323,6 +9384,74 @@ guard or substitute artifacts.
 - CHIA round13 consumed immutable V2 context round13 and registry v42, then produced a structured measurement-only revisit of FP divide. It asks for one balanced V2-parent vs `fp_div_element=8` timing, after verifying the instruction contrast and correctness. It makes no performance prediction and changes no model setting. Proposal hash: `f52be67c969af545c64941b393c6f175493a83dd4792c26c9a8ad6584bdf105d`. The new round14 context and evidence manifest bind the QEMU result, round13 proposal, registry v43, inventory v23, source manifest, profiles, and compiler patch.
 - Validation in this checkpoint: proposer tests 44/44 pass; V2 model/profile validation passes; both exact FP DIV variants pass QEMU. No hardware preflight, image construction, or task dispatch occurred. The most recent worker receipts found are from Dec 6 and are stale; hardware remains gated on fresh formal admission. Home has 18 GiB available; scratch has 69 GiB available at this checkpoint.
 - Next: (1) run the V2 profile unit tests and source-manifest/registry/round14 bindings end-to-end; (2) check fresh worker admission and, if admitted, run the CHIA-proposed paired FP DIV discriminator only after ensuring measurement correctness/scale protocol; (3) independently screen FP64 and iterative/division dependency patterns locally; (4) run QEMU on the revised segmented-cost compiler probe; (5) continue broader operation-class and width evaluation without promoting unsupported coefficients. Preserve target measurement uncertainty and keep the model profile fixed across the benchmark suite.
+
+## Execution checkpoint: poster comparison status and N12 collection failure (2026-12-08)
+
+- The latest fully collected stock/V2 mixed batch remains the six-kernel,
+  two-worker experiment recorded in
+  `hardware_review/characterization/poster-stock-integrated-v2-exploratory-summary-20261208.json`
+  (sanitized summary, hash-bound to the private raw results).
+  Its primary V2 profile and external stock GCC produce identical normalized
+  instruction streams in every tested kernel. The role medians differ slightly
+  across samples, but the target cycle counter is not independently certified;
+  these values do not support a V2 performance claim. Per-worker descriptive
+  stock/V2 geometric means are 1.0082 (worker1) and 0.9995 (worker2); their
+  disagreement and identical codegen make a pooled poster claim inappropriate.
+  See `hardware_review/POSTER_EVALUATION_STATUS.md` for the per-kernel table,
+  role caveats, and coverage.
+- A separate fixed N=12 DIV/REM four-way comparison was prepared with exact
+  stock, historical numerical-only 28-parameter, Saturn-parent, and Integrated
+  V2 ELFs. The local full-array QEMU oracles passed, but QEMU scale checks
+  suppressed all timing rows. Worker1's guest reached and completed all four
+  role runners with status 0; the subsequent Linux guest hit an ext4 writeback
+  Oops during shutdown. FireMarshal's run returned 0 but result transfer
+  returned rsync code 23, so no CSV/timing rows were collected. UART SHA-256
+  is `38b177b4a5194e2e04d18893050631a248584b17581985579cf9bebbe27bfa60`;
+  it is preserved in the private N12 archive's manager-evidence records and
+  the manager's exact stage receipt. Treat the role completion markers as correctness-run
+  evidence only, not timing evidence.
+- Worker2's fresh preflight had only 4.02 GB free. Its infrasetup copied the
+  shared 78-GB FireSim rsync tree and crossed the reviewed 2-GiB free-space
+  floor before the guest task began. The exact infrasetup was stopped; no
+  `runworkload` receipt exists and no guest ran. Four hash-verified copies
+  created by that failed transfer were removed and recorded in the private
+  cleanup manifest in the private N12 archive.
+  Worker2 idle postflight then passed with free space restored to about 4.02
+  GB. Worker1's idle postflight passed with about 24.38 GB free. These postflight
+  receipts are not current admission for a new task.
+- Do not reuse either consumed stage. Do not dispatch a duplicate N12 task
+  until a concrete collection-path change is reviewed; the runner's output
+  file was not returned, so no performance comparison can be recovered from
+  this attempt. Before another worker2 image transfer, require enough headroom
+  to remain above the safety floor while replacing the existing rsync cache.
+- Copied the worker1 UART, failure/completion receipts and manager log, plus
+  the worker2 cleanup manifest and both postflight receipts, to
+  the private N12 archive's manager-evidence directory. Their byte hashes
+  match the manager sources; the transfer manifest records each path and
+  hash. A read-only inspection of the exact worker1 result
+  directory found no recoverable guest result files.
+- Fresh formal read-only preflight at 01:55 UTC on Dec 8 passed both workers
+  idle: worker1 free space 24,383,664,128 bytes (receipt SHA-256
+  `428611ec41089a622b8fa097a108e1326ec6df9b255e80d66098268253f677f9`),
+  worker2 4,022,444,032 bytes (receipt SHA-256
+  `13c891da9abe6bf4bc9cb665b590422aa7027ea72bb6b7f0311703d5ad8ebd09`).
+  Both retain the accepted AGFI/driver/shell/SDK. These are read-only status
+  receipts, not permission to exceed worker2's storage floor; no new stage,
+  image operation, reservation, or task dispatch occurred.
+- Two resumed subagents reported completion but could not access the command
+  host because the installed Codex code-mode host executable is missing.
+  The measurement reviewer found existing source notes consistent with
+  Rocket's fence interlock waiting for vector-backend busy signals, but could
+  not inspect files in this run; the accepted FPGA source-to-netlist identity
+  remains unproved. The s122 reviewer likewise obtained no new artifacts or
+  conclusions. Do not count either as new experimental validation.
+- Immediate poster deliverable: maintain the stock-versus-integrated table
+  with explicit invalid/missing rows; report no certified aggregate yet.
+  Numerical-only GCC and historical Saturn parent are not in the completed
+  mixed batch; V1/parent roles there are settings replays on the V2 compiler.
+  Next hardware comparison should use a result path captured independently of
+  FireMarshal's final rsync, exact fresh admission, and a short, correctness-
+  checked workload set. Do not change V2 based on the uncollected N12 run.
 
 ## Execution checkpoint: V2 segmented QEMU and CHIA round14 review (2026-12-07)
 

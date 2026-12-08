@@ -1,0 +1,61 @@
+{
+  "claim_status": {
+    "correctness": "QEMU passed; target runner completed all roles on worker1 but its oracle outputs were not collected",
+    "numerical_only_vs_stock": "not measured",
+    "promotion_permitted": false,
+    "target_performance_result": "none"
+  },
+  "comparison_roles": [
+    "stock",
+    "numerical_only_28",
+    "saturn_parent",
+    "integrated_v2"
+  ],
+  "contract_sha256": "df223f8c5e42102afa71d5a38392e2886cbf1b30485130377b608d61c69bfe01",
+  "elf_sha256": {
+    "integrated_v2": "9a1746d8e13b763e17d9fe99b6b511627a701d11fc0cc4e192d3ea3fda960062",
+    "numerical_only_28": "5b9714e288bda688fd3f9179a67e69df85d1ff2635bcc271f8bf0c6cdecebd68",
+    "saturn_parent": "0c25d0ad4b0048f4bd533b3231236eba235fb642a6b6e2bc87626b00d96e331f",
+    "stock": "6f62358349269612123865777e9a9b34515f97ddb4b5d9eda88043b768d77581"
+  },
+  "experiment_id": "integer-divrem-stock-numerical-integrated-v2-n12-v1",
+  "local_screen_path": "examples/rocket_cost_model/hardware_review/characterization/integrated-v2-n12-four-way-local-screen-20261208.json",
+  "local_screen_sha256": "152b44aa5058dd069d1e35553f81723ddcd6565af8ed47575544b3237a7513bc",
+  "qemu": {
+    "all_four_full_array_oracles_pass": true,
+    "counter_scale_gate": "failed; timing suppressed",
+    "performance_data": false
+  },
+  "schema": "saturn-poster-n12-divrem-four-way-failed-collection-v1",
+  "worker1": {
+    "all_four_roles_entered_and_returned_zero": true,
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "collection_marker": "SATURN_GENERIC_C_COLLECTION=0",
+    "failure": "ext4 writeback Oops during guest shutdown; expected result directory contained no role output files",
+    "idle_postflight": true,
+    "image_id": "10e11d2a933dcdfe8bb100231123c3423f4960981bdda9a722dbf4b59ee63164",
+    "manager_result_transfer_returncode": 23,
+    "manager_returncode": 0,
+    "plan_sha256": "ba8c44617086e693768bfb7344c95ac996c3dc6e34104bd1a4cf445654eba7a7",
+    "postflight_free_bytes": 24383692800,
+    "rootfs_sha256": "c25f311945538d84fb2e748c311b0383f0d5f20331c5d3139a677421e093c25d",
+    "run_completion_receipt_sha256": "528775ebeb853bbda4c9477633f00e412c679a1894134759d2386b2dbf13db2b",
+    "stage_id": "saturn-generic-c-10e11d2a933dcdfe8bb10023",
+    "target_timing_rows_collected": false,
+    "uart_sha256": "38b177b4a5194e2e04d18893050631a248584b17581985579cf9bebbe27bfa60"
+  },
+  "worker2": {
+    "cleanup_manifest_sha256": "5b908aefa508b3cc8f951c7b2d8f74fae61339d901161f13a197924a0570aa0a",
+    "guest_launched": false,
+    "idle_postflight": true,
+    "image_id": "6edd86b270806240fb4ea09603c6d4b42c1b90ebf5d9199380cab7672d36aa87",
+    "infrasetup_returncode": 1,
+    "plan_sha256": "c314e5c82a425fede54d10878189e78b1c2984d9e1b0140836370a082334d61c",
+    "postflight_free_bytes": 4022636544,
+    "rootfs_sha256": "eee0ffa0419c76f6eb80326cdccee4ab086745afbb951740bd81a6e63ee33cc5",
+    "runworkload_started": false,
+    "stage_id": "saturn-generic-c-6edd86b270806240fb4ea096",
+    "stop_reason": "worker free space fell to 1,833,029,632 bytes, below the 2-GiB stop floor",
+    "verified_reproducible_stage_copies_removed": 4
+  }
+}
