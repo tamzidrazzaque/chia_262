@@ -134,6 +134,9 @@
   "whole_simulation_fmr_context_only": 1.33,
   "whole_simulation_wall_seconds_context_only": 120.6,
   "worker_cleanup": {
+    "both_exact_copies_removed": true,
+    "free_bytes_after": 4306505728,
+    "free_bytes_before": 2159017984,
     "manager_image_preserved": true,
     "removed_worker_copy_bytes": 2147491840,
     "status": "completed"
