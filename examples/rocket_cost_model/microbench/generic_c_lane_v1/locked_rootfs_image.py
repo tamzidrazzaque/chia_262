@@ -203,6 +203,7 @@ def build(stage: Path, plan_only: bool = False) -> dict:
     image_dir.mkdir(mode=0o700, exist_ok=True)
     os.environ["MARSHAL_IMAGE_DIR"] = str(image_dir)
     os.environ["MARSHAL_MOUNT_DIR"] = str(mount_dir)
+    os.environ["MARSHAL_FIRESIM_DIR"] = str(Path(plan["firesim_dir"]).resolve())
     wlutil.initialize()
     if (wlutil.getOpt("image-dir").resolve() != image_dir.resolve()
             or wlutil.getOpt("mount-dir").resolve() != mount_dir.resolve()
