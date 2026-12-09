@@ -1,0 +1,68 @@
+{
+  "iteration_id": "iteration-007-chia-contiguous-load-fp-compare-interaction",
+  "proposal_origin": "CHIA CodexLLM backend via Chia framework; gpt-6-sol; tools disabled; profile validated by V2 campaign validator",
+  "proposal": {
+    "origin": "CHIA CodexLLM backend; gpt-6-sol; tools disabled",
+    "model": "gpt-6-sol",
+    "parent_profile": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
+    "changes": {
+      "contiguous_load_beat_service": 2,
+      "fp_compare_issue": 0
+    },
+    "rationale": "Screen a joint change to contiguous-load and FP-compare costs across TSVC memory loops and portable FP loops. Keep int_div_element=0 and contiguous_store_beat_service=1 to preserve the observed DIV/REM selection. This is a code-generation proposal, not a performance claim.",
+    "evidence_reasoning": "The prior store-cost change altered compiler decisions in three TSVC cases, showing that contiguous-memory costs can affect code selection. No supplied screen tests this load/compare combination. Predict at least one changed vectorization decision or instruction stream in TSVC and at least one in the portable FP cases, while all four DIV/REM cases retain stock-equivalent vdivu.vv selection. Byte-identical full TSVC assembly and identical code in all seven portable cases relative to i006 would falsify the predicted cross-family code-generation effect. Passing correctness checks alone would not establish a speedup; no certified FireSim measurements exist."
+  },
+  "candidate_profile_id": "rocket-saturn-integrated-i007-chia-load2-fpcmp0",
+  "parent_profile_id": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
+  "changed_coefficients": {
+    "contiguous_load_beat_service": {
+      "before": 1,
+      "after": 2
+    },
+    "fp_compare_issue": {
+      "before": 1,
+      "after": 0
+    }
+  },
+  "validation": {
+    "profile": "passed",
+    "divrem": "all four stock/candidate QEMU checksum checks passed",
+    "portable": "all seven stock/candidate full-array QEMU oracles passed",
+    "strided": "all harness cases passed; timing output discarded",
+    "tsvc": "bounded s122, s2102, s31111 oracles passed for stock, seed, and candidate"
+  },
+  "codegen": {
+    "candidate_vs_i006": "identical in all 4 DIV/REM cases, all 7 portable cases, and selected strided functions",
+    "full_tsvc_assembly_vs_i006": "byte-for-byte identical",
+    "full_tsvc_normalized_vectorizer_diagnostic_sha256": "065eb6346ee377f56359ebc01bade6c8c8f79797460150d8ffef25222a9ac10a",
+    "candidate_vs_stock_divrem": "all four configurations retain stock-equivalent vector DIV/REM instruction streams",
+    "proposal_predictions": "no TSVC or portable FP codegen change occurred; prediction falsified",
+    "identical_suite_groups": [
+      "divrem:divrem_bundle_positive_n12",
+      "divrem:divrem_bundle_wide_n24",
+      "divrem:divrem_bundle_fullwidth_n64",
+      "divrem:divrem_bundle_smalldivisor_n128",
+      "portable:fp32_div_n257",
+      "portable:fp32_mul_add_n257",
+      "portable:fp32_reduction_n64",
+      "portable:contiguous_add_store_n32",
+      "portable:indexed_gather_add_n64",
+      "portable:segmented_pair_store_n128",
+      "portable:fp32_reduction_n256",
+      "strided:direct_store_n24",
+      "strided:rw176_n24",
+      "strided:stride64_one_n16",
+      "strided:stride512_one_n16",
+      "strided:stride64_two_n16"
+    ],
+    "whole_tsvc_assembly_sha256_i006": "872330bf3fe14167d041983bdad7892a6c1e7d6c52e0dee380bda78a7886a67e"
+  },
+  "screen_report_sha256": {
+    "divrem": "e282001bf0044d85103bed9bb2335493dc483c8123156a1f4e7fd81ed8ee77a7",
+    "portable": "cefa445a99cd92299adbf8874be7d330cc018df311379df00aaf4c87c9fcc05a",
+    "strided": "0a841e40cbff58b3d9706aa182689a7e9cc16c1f722850830d3245c80892453a"
+  },
+  "performance": "not measured; no FireSim admission/cycle certification",
+  "decision": "reject as duplicate executable code; do not count as meaningful optimization progress",
+  "candidate_profile_sha256": "49d642e09d137bfa419f0f5d862acf9361a1d1c6866bbb9d5b1d8e3947b5e189"
+}

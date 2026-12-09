@@ -1,0 +1,60 @@
+{
+  "iteration_id": "iteration-006-chia-indexed-segmented-interaction",
+  "proposal_origin": "CHIA CodexLLM backend, gpt-6-sol; tools disabled; profile passed campaign V2 validator",
+  "proposal": {
+    "origin": "CHIA CodexLLM via Chia framework backend; tools disabled",
+    "model": "gpt-6-sol",
+    "parent_profile": "rocket-saturn-integrated-i005-div0-store1",
+    "changes": {
+      "indexed_setup_per_vector_op": 0,
+      "segmented_load_residual_service": 0
+    },
+    "rationale": "Test whether a one-step reduction in both indexed and segmented memory costs changes vectorization decisions in those workloads. Keep the DIV and store costs that produced the observed code generation, and keep loop-control costs at zero.",
+    "evidence_reasoning": "The current int_div_element=0 setting restored stock-equivalent vector DIV/REM streams in four configurations, while store service=1 moved three TSVC decisions toward stock. This proposal predicts those DIV/REM streams and TSVC decisions will remain unchanged. It predicts fewer scalar fallbacks in cost-sensitive indexed or segmented loops; identical streams would show no code-generation gain from these changes. Correctness and instruction streams must be checked separately. The supplied evidence contains no certified performance measurements, so this is a code-generation hypothesis, not a performance claim."
+  },
+  "candidate_profile_id": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
+  "changed_coefficients": {
+    "indexed_setup_per_vector_op": {
+      "before": 1,
+      "after": 0
+    },
+    "segmented_load_residual_service": {
+      "before": 1,
+      "after": 0
+    }
+  },
+  "build": "passed stock and candidate builds for DIV/REM, portable C and strided suites; full TSVC TU assembly built",
+  "correctness": "all tested stock and candidate QEMU checks passed; DIV checksums pass; full-array/oracle cases pass; full TSVC bounded oracles pass for s122/s2102/s31111",
+  "codegen": {
+    "candidate_vs_iteration_005": "identical for all 4 DIV/REM cases, all 7 portable cases, all selected strided functions, and the entire TSVC translation-unit assembly",
+    "portable_vectors_and_TU_diagnostics": "unchanged; full TSVC vectorizer diagnostics identical",
+    "tested_function_groups_identical_to_i005": [
+      "divrem:divrem_bundle_positive_n12",
+      "divrem:divrem_bundle_wide_n24",
+      "divrem:divrem_bundle_fullwidth_n64",
+      "divrem:divrem_bundle_smalldivisor_n128",
+      "portable:fp32_div_n257",
+      "portable:fp32_mul_add_n257",
+      "portable:fp32_reduction_n64",
+      "portable:contiguous_add_store_n32",
+      "portable:indexed_gather_add_n64",
+      "portable:segmented_pair_store_n128",
+      "portable:fp32_reduction_n256",
+      "strided:direct_store_n24",
+      "strided:rw176_n24",
+      "strided:stride64_one_n16",
+      "strided:stride512_one_n16",
+      "strided:stride64_two_n16"
+    ],
+    "whole_tsvc_assembly_sha256": "872330bf3fe14167d041983bdad7892a6c1e7d6c52e0dee380bda78a7886a67e",
+    "whole_tsvc_assembly_sha256_i005": "872330bf3fe14167d041983bdad7892a6c1e7d6c52e0dee380bda78a7886a67e"
+  },
+  "performance": "not measured; no FireSim admission/cycle certification",
+  "decision": "reject as duplicate executable code under the fixed suite; do not count as meaningful optimization progress",
+  "candidate_profile_sha256": "7fc579b728646b10889a79dd7dad7e335391a09251136fbb018211b3a7227853",
+  "screen_report_sha256": {
+    "divrem": "b6dd6a9ccbc49205dbbd53571cd226959124082cc8bcfb0b35558a2aefeaf8f8",
+    "portable": "52a41d3bbe508af187427c9fe642d71d4639850f392766e2ebedb6db310e385c",
+    "strided": "43a8ccb2cc7bea84fe594091b5bf54edb67fa61d5525d39a09a84df29b9dfa30"
+  }
+}
