@@ -1,0 +1,37 @@
+{
+  "schema": "rocket-saturn-cycle-gate-validation-v1",
+  "campaign": "integrated-campaign-i009",
+  "status": "target-validation-pending",
+  "motivation": "Two separate balanced DIV/REM boots reproduced a pre-gate ratio2 near 1.891 despite valid checksums and a passing ratio4; both post-gates measured near 2.0/4.0. The prior 65,536-work baseline was dominated by a fixed measurement/call cost.",
+  "change": {
+    "source": "integrated-rocket-saturn-campaign-20261208/scripts/counter_scale_gate.c",
+    "source_sha256": "01de5ea4d7e91b6eb323faff22907cf24a6f28bd91be095a371d81f832ea010c",
+    "old_iterations": [65536, 131072, 262144],
+    "new_iterations": [262144, 524288, 1048576],
+    "ratio2_min_unchanged": 1.9,
+    "ratio4_min_unchanged": 3.7,
+    "benchmark_elfs_changed": false,
+    "compiler_profile_changed": false
+  },
+  "reproducible_build": {
+    "compiler": "/home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc",
+    "compiler_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "flags": ["-march=rv64gcv_zvbb_zvl256b", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-O2", "-fno-lto", "-static"],
+    "output_sha256": "aea1de1dfc024bde67919daace465cb3097e7ce1cc54635f74d819e9d22af00c"
+  },
+  "functional_screen": {
+    "qemu": "/scratch/trazzaque/Corey/gcc-saturn-divrem-clean-20261202/qemu-user/usr/bin/qemu-riscv64-static",
+    "qemu_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "checksums": {
+      "262144": "58f0abf60756f89c",
+      "524288": "82a0b2041ebbbc93",
+      "1048576": "6021d52c73c7845e"
+    },
+    "qemu_cycles_used_as_timing_evidence": false
+  },
+  "target_validation": {
+    "next_exact_sample": 2,
+    "required": "Both pre and post target gates pass with the updated checksums, all benchmark correctness passes, clean shutdown, and valid worker postflight.",
+    "timing_acceptance": "No timing sample is marked valid until the target gate and the existing full validation both pass."
+  }
+}

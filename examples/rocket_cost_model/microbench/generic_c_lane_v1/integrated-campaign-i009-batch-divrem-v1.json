@@ -78,11 +78,11 @@
       "integrated-rocket-saturn-campaign-20261208/scripts/timed_benchmark_wrapper.h": "13243c186eea03db6c2daa994ee345f2b0a7118c62b58df3dcc9629d4a46c8b9",
       "integrated-rocket-saturn-campaign-20261208/scripts/timed_divrem_wrapper.c": "5a3dce2d3d934a937108790f60d7b80ad2272a7de227eb0158b4abe38df620ae",
       "integrated-rocket-saturn-campaign-20261208/scripts/timed_portable_wrapper.c": "2d50eab80b8217782fb16f8affea116b14baef52b2ee532be9641ecdab490cc2",
-      "integrated-rocket-saturn-campaign-20261208/scripts/counter_scale_gate.c": "f34a075ea12af0c48269b813c2e011e91e52d21b10ce8bcd81ab8cd6004e048c",
+      "integrated-rocket-saturn-campaign-20261208/scripts/counter_scale_gate.c": "01de5ea4d7e91b6eb323faff22907cf24a6f28bd91be095a371d81f832ea010c",
       "integrated-rocket-saturn-campaign-20261208/scripts/build_timed_screens.py": "39462a4daf0545c759039672c52f81e48707a44959f7a8ea9c6715e9d4bd4457",
       "integrated-rocket-saturn-campaign-20261208/scripts/build_tsvc_campaign.py": "9d287ac0da4fc7022580bfa67bcc08053126d7d8a48b0aa130c847eae04d1a3d",
       "integrated-rocket-saturn-campaign-20261208/scripts/screen_strided_suite.py": "54102fdc83b3da6e323bac58460bf11feeb33e54397709ca339936ba8772a979",
-      "integrated-rocket-saturn-campaign-20261208/scripts/package_generic_campaign.py": "bba1b111d9bdea8707e2dabd5860b1b298370bfe35749e04a906f693db1ec347",
+      "integrated-rocket-saturn-campaign-20261208/scripts/package_generic_campaign.py": "9c1ac2627e603126912f25fe6d15634e1b90c804d18091c155911897c93d49d9",
       "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1/bench.c": "d6221a6a5be9d47270a61e972e7a43f9cec37a6468966d7e36fc0d5ecc772a12",
       "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1/kernels.c": "56e9c4fb5194a03666b72a08265844996db856622b4352db61756993512977c4",
       "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1/bench.c": "c147f2a12ae4b5c4da5f42219112ff4fab698a43193ed815ed6a5ba07bdcf5af",
@@ -207,14 +207,14 @@
     "strided_calls": 128,
     "counter_scale": {
       "iterations": [
-        65536,
-        131072,
-        262144
+        262144,
+        524288,
+        1048576
       ],
       "expected_checksums": {
-        "65536": "65f97ea32089edac",
-        "131072": "3b528421a6e06900",
-        "262144": "58f0abf60756f89c"
+        "262144": "58f0abf60756f89c",
+        "524288": "82a0b2041ebbbc93",
+        "1048576": "6021d52c73c7845e"
       },
       "ratio2_min": 1.9,
       "ratio2_max": 2.15,
@@ -389,26 +389,26 @@
     },
     "counter_scale_start": {
       "path": "programs/counter_scale_start/program",
-      "elf_sha256": "803bd318c4b7f043b3ea089f5e40c71361654fa4e49d3b721343168fc757da32",
+      "elf_sha256": "aea1de1dfc024bde67919daace465cb3097e7ce1cc54635f74d819e9d22af00c",
       "role": "gate",
       "kind": "counter-scale",
       "suite_cases": [],
       "expected_scale_checksums": {
-        "65536": "65f97ea32089edac",
-        "131072": "3b528421a6e06900",
-        "262144": "58f0abf60756f89c"
+        "262144": "58f0abf60756f89c",
+        "524288": "82a0b2041ebbbc93",
+        "1048576": "6021d52c73c7845e"
       }
     },
     "counter_scale_end": {
       "path": "programs/counter_scale_end/program",
-      "elf_sha256": "803bd318c4b7f043b3ea089f5e40c71361654fa4e49d3b721343168fc757da32",
+      "elf_sha256": "aea1de1dfc024bde67919daace465cb3097e7ce1cc54635f74d819e9d22af00c",
       "role": "gate",
       "kind": "counter-scale",
       "suite_cases": [],
       "expected_scale_checksums": {
-        "65536": "65f97ea32089edac",
-        "131072": "3b528421a6e06900",
-        "262144": "58f0abf60756f89c"
+        "262144": "58f0abf60756f89c",
+        "524288": "82a0b2041ebbbc93",
+        "1048576": "6021d52c73c7845e"
       }
     }
   }

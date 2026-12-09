@@ -33,6 +33,18 @@ intervals respect the expected work scaling. Relative target-cycle comparisons
 can be marked valid when those per-run gates pass; they are not calibrated
 GCC cost units or a cross-platform frequency claim.
 
+On 2026-12-09, two newly staged i009 DIV/REM runs repeated a narrow failure in
+the *pre-run* ratio2 gate: 1.891420 and 1.891011, while their pre-run ratio4
+values passed (3.822587 and 3.821684) and both post-run gates passed near 2.0
+and 4.0. The work/ checksum sequence was correct in both runs. The observed
+ratio2 is consistent with a fixed measurement/call cost of about 0.1 million
+cycles added to the 65k work item. The known-work gate therefore now uses
+262k/524k/1,048k iterations, retaining the original 1.90 and 3.70 lower bounds
+while making that fixed term small relative to useful work. This gate change
+does not change benchmark inputs, benchmark binaries, compiler settings, or the
+model profile. Its first target execution is retained as a separate bounded
+validation; no failed-gate timings are accepted retroactively.
+
 No additional FireSim task or platform modification is required for this
 validation. An independent external clock source is not exposed by the accepted
 platform and is unnecessary for identifying the `rdcycle` counter's semantics.

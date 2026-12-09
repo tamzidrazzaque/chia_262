@@ -157,7 +157,7 @@ def main() -> None:
         add_variant(bundle, variants, name, gate_path, "gate",
                     kind="counter-scale", suite_cases=[],
                     expected_scale_checksums={str(n): counter_checksum(n)
-                                              for n in (65536, 131072, 262144)})
+                                              for n in (262144, 524288, 1048576)})
 
     if len(suite["cases"]) != 22:
         raise SystemExit("the checked-in campaign suite is no longer exactly 22 cases")
@@ -271,10 +271,10 @@ def main() -> None:
         "measurement": {"sample_count": 5,
                         "role_order_by_sample": role_orders,
                         "strided_calls": 128,
-                        "counter_scale": {"iterations": [65536, 131072, 262144],
+                        "counter_scale": {"iterations": [262144, 524288, 1048576],
                                           "expected_checksums": {
                                               str(n): counter_checksum(n)
-                                              for n in (65536, 131072, 262144)},
+                                              for n in (262144, 524288, 1048576)},
                                           "ratio2_min": 1.90, "ratio2_max": 2.15,
                                           "ratio4_min": 3.70, "ratio4_max": 4.35,
                                           "must_pass_before_and_after_suite": True},

@@ -121,7 +121,7 @@ class GenericCLaneTests(unittest.TestCase):
         manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
         checksums = manifest["measurement"]["counter_scale"]["expected_checksums"]
         text = []
-        for n, cycles in zip((65536, 131072, 262144), (10000, 20000, 40000)):
+        for n, cycles in zip((262144, 524288, 1048576), (10000, 20000, 40000)):
             text.append(f"CAMPAIGN_COUNTER_SCALE|iters={n}|cycles={cycles}|"
                         f"checksum={checksums[str(n)]}")
         text.append("CAMPAIGN_COUNTER_SCALE_SUMMARY|ratio2=2.000000|ratio4=4.000000|status=pass")

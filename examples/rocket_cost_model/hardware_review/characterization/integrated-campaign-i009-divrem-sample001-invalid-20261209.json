@@ -30,6 +30,18 @@
     "manager_returncode": 0,
     "fire_sim_target_cycles_emulated": 5424894092,
     "fire_sim_wallclock_seconds": 120.6,
+    "worker_heartbeat_last": {"target_cycles": 5169690979, "seconds_since_start": 169},
+    "worker_cleanup": {
+      "procedure": "saturn_space exact generated image cleanup under rocket-runtime.lock",
+      "allow_modified": true,
+      "top_level_copy_hash_matched_manager_image": false,
+      "rsyncdir_copy_hash_matched_manager_image": true,
+      "exact_copies_removed": 2,
+      "allocated_bytes_removed": 2147491840,
+      "free_bytes_before": 2116919296,
+      "free_bytes_after": 4264382464,
+      "manager_image_preserved": true
+    },
     "uart_sha256": "f7e84569d8fdb14015d24e78c4644396eb476445a633aae7c9c1736fafbd2352"
   },
   "counter_scale": {

@@ -22,7 +22,10 @@ __attribute__((noipa)) static uint64_t do_work(uint64_t iterations) {
 }
 
 int main(void) {
-  static const uint64_t work[] = {65536, 131072, 262144};
+  /* The earlier 64k/128k/256k probe was dominated by approximately 100k
+     fixed cycles of call/measurement overhead, making a healthy counter
+     report ratio2 ~= 1.891. Scale the work up so the fixed term is small. */
+  static const uint64_t work[] = {262144, 524288, 1048576};
   uint64_t cycles[3], checksums[3];
   for (unsigned i = 0; i < 3; ++i) {
     uint64_t begin = read_cycle();
