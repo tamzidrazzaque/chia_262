@@ -175,7 +175,8 @@ def build(stage: Path, plan_only: bool = False) -> dict:
     platform = adapter.verify_platform(
         Path(plan["platform_path"]),
         allowed_workload=adapter.stage_workload_allowlist(
-            plan["identity"]["workload_id"], plan["name"]))
+            plan["identity"]["workload_id"], plan["name"],
+            plan.get("prior_generated_workloads", ())))
     base_entry = platform["artifacts"]["base_rootfs"]
     base_rootfs = Path(base_entry["path"])
     if (base_rootfs.is_symlink() or not base_rootfs.is_file()
