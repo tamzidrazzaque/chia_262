@@ -1,7 +1,7 @@
 {
   "schema": "rocket-saturn-cycle-gate-validation-v1",
   "campaign": "integrated-campaign-i009",
-  "status": "target-validation-pending",
+  "status": "target-gates-passed",
   "motivation": "Two separate balanced DIV/REM boots reproduced a pre-gate ratio2 near 1.891 despite valid checksums and a passing ratio4; both post-gates measured near 2.0/4.0. The prior 65,536-work baseline was dominated by a fixed measurement/call cost.",
   "change": {
     "source": "integrated-rocket-saturn-campaign-20261208/scripts/counter_scale_gate.c",
@@ -30,8 +30,15 @@
     "qemu_cycles_used_as_timing_evidence": false
   },
   "target_validation": {
-    "next_exact_sample": 2,
-    "required": "Both pre and post target gates pass with the updated checksums, all benchmark correctness passes, clean shutdown, and valid worker postflight.",
-    "timing_acceptance": "No timing sample is marked valid until the target gate and the existing full validation both pass."
+    "sample": 2,
+    "batch": "integrated-campaign-i009-batch-divrem-v1",
+    "pre_ratios": {"ratio2": 2.0221713256884994, "ratio4": 4.017339152104073},
+    "post_ratios": {"ratio2": 1.9956308535790648, "ratio4": 3.9663060045132137},
+    "both_gates_passed": true,
+    "correctness_passed": true,
+    "clean_shutdown": true,
+    "worker_postflight_idle": true,
+    "measurement_result": "divrem sample 2 passes the fixed generic-C adapter as target-measurements-valid; it covers four DIV/REM cases only and does not independently cross-validate rdcycle against another clock source.",
+    "timing_acceptance": "This revised gate sample is valid under the existing per-sample validation. The two earlier gate-failed samples remain invalid and are not retroactively accepted."
   }
 }

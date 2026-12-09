@@ -42,8 +42,12 @@ cycles added to the 65k work item. The known-work gate therefore now uses
 262k/524k/1,048k iterations, retaining the original 1.90 and 3.70 lower bounds
 while making that fixed term small relative to useful work. This gate change
 does not change benchmark inputs, benchmark binaries, compiler settings, or the
-model profile. Its first target execution is retained as a separate bounded
-validation; no failed-gate timings are accepted retroactively.
+model profile. On the first revised target run (DIV/REM batch sample 2), the
+pre-gate ratios were 2.022171/4.017339 and the post-gate ratios were
+1.995631/3.966306; checksums, all eight DIV/REM roles, clean shutdown, and
+worker postflight passed. That sample is valid under the existing adapter for
+its four DIV/REM cases only. The earlier two gate-failed sample timings remain
+invalid and are not imported into the performance results.
 
 No additional FireSim task or platform modification is required for this
 validation. An independent external clock source is not exposed by the accepted

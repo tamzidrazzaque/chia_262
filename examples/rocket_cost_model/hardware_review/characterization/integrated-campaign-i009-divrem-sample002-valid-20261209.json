@@ -1,0 +1,78 @@
+{
+  "schema": "rocket-saturn-integrated-campaign-sample-audit-v1",
+  "campaign": "integrated-campaign-i009",
+  "batch": "integrated-campaign-i009-batch-divrem-v1",
+  "sample": 2,
+  "status": "correctness-and-target-measurement-valid",
+  "measurement_valid": true,
+  "measurement_validity_basis": "Existing generic-C adapter accepted exact pre/post target known-work gates, correct guest outputs, clean FireSim shutdown, and idle postflight. Relative rdcycle semantics were not independently cross-validated against a separate clock.",
+  "model": {
+    "profile": "integrated-rocket-saturn-campaign-20261208/profiles/integrated-memory-joint-entry16-load2-store0-v1.json",
+    "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+    "batch_manifest_sha256": "7d995c208bc0595b83b26bbc7bf18626c5520b80d958310da546782fd3944702",
+    "stock_compiler_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "integrated_compiler_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "benchmark_elfs_identical_to_original_i009": true
+  },
+  "target": {
+    "worker_id": "i-06397d31ea48ce801",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "worker_idle_after_run": true,
+    "postflight_free_bytes": 2074714112
+  },
+  "stage": {
+    "name": "saturn-generic-c-c31ba89cbbf08e011c082dd5",
+    "image_id": "c31ba89cbbf08e011c082dd5aff0cd165f632aff7a2975708a48c3990dc785b8",
+    "plan_sha256": "fede02b79f3748f3dc7fae55b78aefd513ad9f184d967ea581baacef8431d286",
+    "rootfs_sha256": "efe5efff051688499473809315996553ba12f7b134eb5f081fcf768923b3fc56",
+    "manager_returncode": 0,
+    "fire_sim_target_cycles_emulated": 5468998922,
+    "fire_sim_wallclock_seconds": 121.3,
+    "worker_heartbeat_last": {"target_cycles": 5141271305, "seconds_since_start": 168},
+    "uart_sha256": "27e252cb2a98286484d1da6420dcd9b5c25fcb125fe57676de4055746aaae590"
+  },
+  "worker_cleanup": {
+    "procedure": "saturn_space exact generated image cleanup under rocket-runtime.lock",
+    "allow_modified": true,
+    "exact_copies_removed": 2,
+    "allocated_bytes_removed": 2147491840,
+    "free_bytes_before": 2074714112,
+    "free_bytes_after": 4222177280,
+    "manager_image_preserved": true
+  },
+  "counter_scale": {
+    "pre": {
+      "iterations": [262144, 524288, 1048576],
+      "cycles": [3670191, 7421755, 14744402],
+      "ratio2": 2.0221713256884994,
+      "ratio4": 4.017339152104073,
+      "status": "pass"
+    },
+    "post": {
+      "iterations": [262144, 524288, 1048576],
+      "cycles": [3713540, 7410855, 14729036],
+      "ratio2": 1.9956308535790648,
+      "ratio4": 3.9663060045132137,
+      "status": "pass"
+    }
+  },
+  "workloads": [
+    {"case": "divrem_bundle_positive_n12", "stock_cycles": 2663807, "integrated_cycles": 1141082, "speedup": 2.3344571205, "correctness": "pass", "generated_code_changed": true},
+    {"case": "divrem_bundle_wide_n24", "stock_cycles": 5657685, "integrated_cycles": 2776694, "speedup": 2.0375615750, "correctness": "pass", "generated_code_changed": true},
+    {"case": "divrem_bundle_fullwidth_n64", "stock_cycles": 15352201, "integrated_cycles": 7781771, "speedup": 1.9728415293, "correctness": "pass", "generated_code_changed": true},
+    {"case": "divrem_bundle_smalldivisor_n128", "stock_cycles": 30761950, "integrated_cycles": 15743607, "speedup": 1.9539327932, "correctness": "pass", "generated_code_changed": true}
+  ],
+  "role_completion": {
+    "counter_scale_start": "pass",
+    "counter_scale_end": "pass",
+    "all_eight_divrem_roles": "status-0-and-correctness-passed",
+    "guest_collection_status": 0,
+    "fire_sim_uart": "clean-powerdown-and-PASSED"
+  },
+  "evidence_directory": "/scratch/trazzaque/Corey/i009-batches-gatev2-20261209/results/sample002-divrem",
+  "optimization_feedback_eligible": true,
+  "scope_note": "Valid timing for the four DIV/REM cases only; this is not a 22-case campaign score or CHIA model-selection result."
+}
