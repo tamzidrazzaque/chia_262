@@ -1,30 +1,43 @@
-# Cycle-counter validation status
+# Target-cycle validation decision
 
-The proposed comparison against TracerV's beat `cycle` word cannot certify
-Rocket core cycles on the accepted FireSim platform. The pinned
-`TracerVBridge.scala` emits `trace_cycle_counter` in that word and increments
-it only when `hPort.toHost.fire` accepts a trace token. Its progression is
-therefore coupled to stream draining and backpressure, rather than to every
-Rocket clock. The existing `tracerv-transport-smoke-v1` also failed its exact
-retired-PC sequence check. We must not use either its beat counter or its
-partial capture as an independent timing reference.
+The proposed TraceRV comparison is rejected as a clock cross-check. In the
+accepted pinned `TracerVBridge.scala`, the transmitted `cycle` word is
+`trace_cycle_counter`, incremented only when `hPort.toHost.fire` accepts a
+trace beat. It counts accepted stream handoffs and is subject to drain and
+backpressure behavior. The existing transport smoke also failed its exact
+retired-PC path check. Neither result can validate Rocket core cycles.
 
-The pinned Rocket sources establish that `rdcycle` reads the active Rocket
-`reg_cycle` counter; `mcountinhibit` resets to zero, and the counter advances
-on active core clocks rather than retirement. Existing target results include
-correct output readback, `fence iorw,iorw` around the timed boundaries, and
-per-role 1x/2x/4x work-scaling passes. Those checks validate interval ordering,
-completion, and counter progression. They do not independently cross-check
-the counter's runtime enable state or compare it with an exposed target-clock
-reference. Accordingly, campaign records continue to label historical cycle
-rows exploratory and `hardware_cycle_semantics_verified=false`.
+The bounded validation uses the accepted platform's implementation and its
+existing target-side known-work scale gates. The pinned RocketChip audit at
+[`rdcycle-rocket-semantics-20261204.md`](../../examples/rocket_cost_model/hardware_review/characterization/rdcycle-rocket-semantics-20261204.md)
+shows that `rdcycle` reads Rocket's `reg_cycle` counter clocked by the active
+core clock, rather than the retirement counter. The reset value of
+`mcountinhibit` is zero. Runtime non-inhibition is checked empirically by
+requiring the counter to advance proportionally with completed work.
 
-An accepted-platform, software-only measurement can be certified from the
-counter's pinned RTL semantics plus the runtime ordering/completion/scale
-gates; it cannot be certified by the TracerV field. If the project requires an
-independent clock-source cross-check instead, the accepted platform exposes no
-such counter. The remaining prerequisite is either (a) an explicit decision
-that the source-grounded `rdcycle` definition and target gates satisfy the
-measurement contract, or (b) a separately approved target configuration that
-exposes an independent core-cycle reference. No accepted FireSim artifacts
-have been modified.
+Two existing accepted-FireSim datasets supply the bounded target check:
+
+- `comprehensive-v2-mixed-target-results-20261207.json`: all 14 role/sample
+  scale gates passed. For 8,192/16,384/32,768 units of known work, ratio2 was
+  1.9922–1.9976 and ratio4 was 3.9867–4.1901.
+- `comprehensive-structural-v2-threeway-target-two-boot-20261208.json`: all 8
+  role/boot scale gates passed. Ratio2 was 1.9919–1.9968 and ratio4 was
+  3.9831–4.1842.
+
+The timed kernels also use `fence iorw,iorw` at their boundaries, observable
+result readback, successful full-array correctness checks, and balanced role
+order. QEMU intentionally fails the target scaling gate and is excluded as a
+timing source. The bounded evidence therefore establishes that the accepted
+target exposes an advancing active Rocket cycle counter and that the timed
+intervals respect the expected work scaling. Relative target-cycle comparisons
+can be marked valid when those per-run gates pass; they are not calibrated
+GCC cost units or a cross-platform frequency claim.
+
+No additional FireSim task or platform modification is required for this
+validation. An independent external clock source is not exposed by the accepted
+platform and is unnecessary for identifying the `rdcycle` counter's semantics.
+TracerV is not used. Per-workload measurements still require fresh worker
+admission, exact ELF and input identities, ordered fences/readback, correctness,
+scaling, and balanced repeats. The historical data above remain exploratory
+for their own workload/model comparisons and are not imported into the current
+campaign performance table.
