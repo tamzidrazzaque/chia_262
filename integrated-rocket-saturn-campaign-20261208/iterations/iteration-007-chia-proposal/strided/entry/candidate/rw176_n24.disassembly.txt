@@ -1,0 +1,22 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/strided/entry/candidate/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+000000000001083e <rw176_n24>:
+   1083e:	6685                	lui	a3,0x1
+   10840:	08068693          	addi	a3,a3,128 # 1080 <__libc_dlerror_result+0x1038>
+   10844:	96ae                	add	a3,a3,a1
+   10846:	872a                	mv	a4,a0
+   10848:	419c                	lw	a5,0(a1)
+   1084a:	0b058593          	addi	a1,a1,176
+   1084e:	0b070713          	addi	a4,a4,176
+   10852:	9fb1                	addw	a5,a5,a2
+   10854:	f4f72823          	sw	a5,-176(a4)
+   10858:	fed598e3          	bne	a1,a3,10848 <rw176_n24+0xa>
+   1085c:	7ff50513          	addi	a0,a0,2047
+   10860:	7d152503          	lw	a0,2001(a0)
+   10864:	8082                	ret

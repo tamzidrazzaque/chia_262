@@ -1,0 +1,26 @@
+{
+  "mechanism": "Numeric change to the existing direct-strided load-request cost in the integrated V2 profile.",
+  "claim": "Increasing the direct-strided load-request charge will change the executable instructions of at least one existing ordinary-C strided-memory case while preserving correctness. A performance benefit is unproven.",
+  "evidence_indices": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"],
+  "falsification_conditions": [
+    "Reject the candidate as duplicate code if local compilation shows identical executable instruction streams to the seed across the existing ordinary-C strided cases.",
+    "Reject the mechanism claim if cost traces show no tested case reaches a profitability decision affected by direct_strided_load_request.",
+    "Reject the candidate if any tested case fails full-array correctness.",
+    "After hardware cycle semantics are certified, reject a performance claim unless the candidate improves the equal-family-weight geomean without an unacceptable family regression."
+  ],
+  "known_limits": "E8 establishes that this coefficient has reached compiler decisions, not that this integrated candidate changes executable code or improves performance. The FireSim cycles in E2 are uncertified, and E7 blocks an accepted hardware run. GCC costs are abstract units.",
+  "intervention": {
+    "kind": "numeric",
+    "parameters": [
+      {
+        "name": "direct_strided_load_request",
+        "baseline": 1,
+        "candidate": 2
+      }
+    ],
+    "scope": "Apply the change to the current integrated profile with the existing target, ISA, flags, workloads, and hardware dispatch.",
+    "first_experiment": "Compile the seed and candidate locally across the existing ordinary-C strided cases, record the direct-strided cost decisions, and compare final per-function instruction streams before any FireSim work. If code changes, run the existing full-array correctness checks and inspect effects across all six families."
+  },
+  "prediction": "A strided case with enough load requests near a vectorization profitability boundary will select different executable code. s2102 is a case to inspect, conditional on its cost trace reaching this consumer. This predicts code generation, not cycles.",
+  "rationale": "The entry-only 8→12 proposal produced duplicate executable code, so this tests a different coefficient that has previously reached compiler decisions. Keeping the store request nonzero avoids the known risk of the tested joint candidate. int_div_element remains 4, and direct_strided_scalar_backedge_control, direct_strided_scalar_control, and direct_strided_vector_control remain 0. Any eventual performance comparison must use certified timing and equal weight for each suite family."
+}

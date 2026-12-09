@@ -1,0 +1,123 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/composite-candidate/candidate/divrem_bundle_smalldivisor_n128/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010ba8 <u32_rem_single>:
+   10ba8:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   10bac:	cd047057          	vsetivli	zero,8,e32,m1,ta,ma
+   10bb0:	20078893          	addi	a7,a5,512
+   10bb4:	40078813          	addi	a6,a5,1024
+   10bb8:	22078513          	addi	a0,a5,544
+   10bbc:	24078593          	addi	a1,a5,576
+   10bc0:	44078613          	addi	a2,a5,1088
+   10bc4:	26078693          	addi	a3,a5,608
+   10bc8:	46078713          	addi	a4,a5,1120
+   10bcc:	0208e587          	vle32.v	v11,(a7)
+   10bd0:	02086b07          	vle32.v	v22,(a6)
+   10bd4:	02056507          	vle32.v	v10,(a0)
+   10bd8:	0205e487          	vle32.v	v9,(a1)
+   10bdc:	02066a07          	vle32.v	v20,(a2)
+   10be0:	0206e407          	vle32.v	v8,(a3)
+   10be4:	02076987          	vle32.v	v19,(a4)
+   10be8:	42078293          	addi	t0,a5,1056
+   10bec:	28078f93          	addi	t6,a5,640
+   10bf0:	48078f13          	addi	t5,a5,1152
+   10bf4:	2a078e93          	addi	t4,a5,672
+   10bf8:	4a078e13          	addi	t3,a5,1184
+   10bfc:	2c078313          	addi	t1,a5,704
+   10c00:	4c078893          	addi	a7,a5,1216
+   10c04:	2e078813          	addi	a6,a5,736
+   10c08:	4e078513          	addi	a0,a5,1248
+   10c0c:	30078593          	addi	a1,a5,768
+   10c10:	50078613          	addi	a2,a5,1280
+   10c14:	32078693          	addi	a3,a5,800
+   10c18:	52078713          	addi	a4,a5,1312
+   10c1c:	020e6887          	vle32.v	v17,(t3)
+   10c20:	02036287          	vle32.v	v5,(t1)
+   10c24:	0208e807          	vle32.v	v16,(a7)
+   10c28:	02086207          	vle32.v	v4,(a6)
+   10c2c:	02056787          	vle32.v	v15,(a0)
+   10c30:	0205e187          	vle32.v	v3,(a1)
+   10c34:	02066707          	vle32.v	v14,(a2)
+   10c38:	0206e107          	vle32.v	v2,(a3)
+   10c3c:	02076687          	vle32.v	v13,(a4)
+   10c40:	0202ea87          	vle32.v	v21,(t0)
+   10c44:	020fe387          	vle32.v	v7,(t6)
+   10c48:	020f6907          	vle32.v	v18,(t5)
+   10c4c:	020ee307          	vle32.v	v6,(t4)
+   10c50:	34078693          	addi	a3,a5,832
+   10c54:	54078713          	addi	a4,a5,1344
+   10c58:	0206e087          	vle32.v	v1,(a3)
+   10c5c:	02076607          	vle32.v	v12,(a4)
+   10c60:	8aaaa557          	vremu.vv	v10,v10,v21
+   10c64:	02078e13          	addi	t3,a5,32
+   10c68:	04078313          	addi	t1,a5,64
+   10c6c:	8a9a24d7          	vremu.vv	v9,v9,v20
+   10c70:	06078893          	addi	a7,a5,96
+   10c74:	08078813          	addi	a6,a5,128
+   10c78:	8a89a457          	vremu.vv	v8,v8,v19
+   10c7c:	0a078513          	addi	a0,a5,160
+   10c80:	0c078593          	addi	a1,a5,192
+   10c84:	8a7923d7          	vremu.vv	v7,v7,v18
+   10c88:	0e078713          	addi	a4,a5,224
+   10c8c:	10078613          	addi	a2,a5,256
+   10c90:	8a68a357          	vremu.vv	v6,v6,v17
+   10c94:	12078693          	addi	a3,a5,288
+   10c98:	14078393          	addi	t2,a5,320
+   10c9c:	8a5822d7          	vremu.vv	v5,v5,v16
+   10ca0:	020e6527          	vse32.v	v10,(t3)
+   10ca4:	36078293          	addi	t0,a5,864
+   10ca8:	8a47a257          	vremu.vv	v4,v4,v15
+   10cac:	020364a7          	vse32.v	v9,(t1)
+   10cb0:	56078f93          	addi	t6,a5,1376
+   10cb4:	8a3721d7          	vremu.vv	v3,v3,v14
+   10cb8:	0208e427          	vse32.v	v8,(a7)
+   10cbc:	38078f13          	addi	t5,a5,896
+   10cc0:	8a26a157          	vremu.vv	v2,v2,v13
+   10cc4:	020863a7          	vse32.v	v7,(a6)
+   10cc8:	58078e93          	addi	t4,a5,1408
+   10ccc:	8abb25d7          	vremu.vv	v11,v11,v22
+   10cd0:	02056327          	vse32.v	v6,(a0)
+   10cd4:	3a078e13          	addi	t3,a5,928
+   10cd8:	8a1620d7          	vremu.vv	v1,v1,v12
+   10cdc:	0205e2a7          	vse32.v	v5,(a1)
+   10ce0:	5a078313          	addi	t1,a5,1440
+   10ce4:	3c078893          	addi	a7,a5,960
+   10ce8:	02076227          	vse32.v	v4,(a4)
+   10cec:	5c078813          	addi	a6,a5,1472
+   10cf0:	5e078713          	addi	a4,a5,1504
+   10cf4:	020661a7          	vse32.v	v3,(a2)
+   10cf8:	3e078513          	addi	a0,a5,992
+   10cfc:	16078593          	addi	a1,a5,352
+   10d00:	0206e127          	vse32.v	v2,(a3)
+   10d04:	18078613          	addi	a2,a5,384
+   10d08:	1a078693          	addi	a3,a5,416
+   10d0c:	0207e5a7          	vse32.v	v11,(a5)
+   10d10:	0203e0a7          	vse32.v	v1,(t2)
+   10d14:	02076307          	vle32.v	v6,(a4)
+   10d18:	0202e287          	vle32.v	v5,(t0)
+   10d1c:	020fe507          	vle32.v	v10,(t6)
+   10d20:	020f6207          	vle32.v	v4,(t5)
+   10d24:	020ee487          	vle32.v	v9,(t4)
+   10d28:	020e6187          	vle32.v	v3,(t3)
+   10d2c:	02036407          	vle32.v	v8,(t1)
+   10d30:	0208e107          	vle32.v	v2,(a7)
+   10d34:	02086387          	vle32.v	v7,(a6)
+   10d38:	02056087          	vle32.v	v1,(a0)
+   10d3c:	8a5522d7          	vremu.vv	v5,v5,v10
+   10d40:	1c078713          	addi	a4,a5,448
+   10d44:	1e078793          	addi	a5,a5,480
+   10d48:	8a44a257          	vremu.vv	v4,v4,v9
+   10d4c:	8a3421d7          	vremu.vv	v3,v3,v8
+   10d50:	8a23a157          	vremu.vv	v2,v2,v7
+   10d54:	8a1320d7          	vremu.vv	v1,v1,v6
+   10d58:	0205e2a7          	vse32.v	v5,(a1)
+   10d5c:	02066227          	vse32.v	v4,(a2)
+   10d60:	0206e1a7          	vse32.v	v3,(a3)
+   10d64:	02076127          	vse32.v	v2,(a4)
+   10d68:	0207e0a7          	vse32.v	v1,(a5)
+   10d6c:	8082                	ret

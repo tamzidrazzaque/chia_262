@@ -1,0 +1,34 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/seed/candidate/divrem_bundle_fullwidth_n64/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000011446 <u64_div_pair_independent>:
+   11446:	84018593          	addi	a1,gp,-1984 # 7d8b0 <a32>
+   1144a:	0007f637          	lui	a2,0x7f
+   1144e:	50058513          	addi	a0,a1,1280
+   11452:	8b060613          	addi	a2,a2,-1872 # 7e8b0 <z64>
+   11456:	30058793          	addi	a5,a1,768
+   1145a:	8eaa                	mv	t4,a0
+   1145c:	70058593          	addi	a1,a1,1792
+   11460:	c0060893          	addi	a7,a2,-1024
+   11464:	e0060813          	addi	a6,a2,-512
+   11468:	6394                	ld	a3,0(a5)
+   1146a:	00053e03          	ld	t3,0(a0)
+   1146e:	0008b703          	ld	a4,0(a7)
+   11472:	00083303          	ld	t1,0(a6)
+   11476:	03c6d6b3          	divu	a3,a3,t3
+   1147a:	07a1                	addi	a5,a5,8
+   1147c:	0521                	addi	a0,a0,8
+   1147e:	08a1                	addi	a7,a7,8
+   11480:	0821                	addi	a6,a6,8
+   11482:	05a1                	addi	a1,a1,8
+   11484:	0621                	addi	a2,a2,8
+   11486:	02675733          	divu	a4,a4,t1
+   1148a:	fed5bc23          	sd	a3,-8(a1)
+   1148e:	fee63c23          	sd	a4,-8(a2)
+   11492:	fdd79be3          	bne	a5,t4,11468 <u64_div_pair_independent+0x22>
+   11496:	8082                	ret

@@ -1,0 +1,53 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/composite-candidate/candidate/divrem_bundle_wide_n24/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+000000000001127c <u32_div_pair_independent>:
+   1127c:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   11280:	cd047057          	vsetivli	zero,8,e32,m1,ta,ma
+   11284:	44078513          	addi	a0,a5,1088
+   11288:	0a078593          	addi	a1,a5,160
+   1128c:	10078613          	addi	a2,a5,256
+   11290:	40078693          	addi	a3,a5,1024
+   11294:	46078713          	addi	a4,a5,1120
+   11298:	06078f93          	addi	t6,a5,96
+   1129c:	0c078f13          	addi	t5,a5,192
+   112a0:	3c078e93          	addi	t4,a5,960
+   112a4:	42078e13          	addi	t3,a5,1056
+   112a8:	08078313          	addi	t1,a5,128
+   112ac:	0e078893          	addi	a7,a5,224
+   112b0:	3e078813          	addi	a6,a5,992
+   112b4:	02056487          	vle32.v	v9,(a0)
+   112b8:	0205e107          	vle32.v	v2,(a1)
+   112bc:	02066407          	vle32.v	v8,(a2)
+   112c0:	0206e087          	vle32.v	v1,(a3)
+   112c4:	02076387          	vle32.v	v7,(a4)
+   112c8:	020fe307          	vle32.v	v6,(t6)
+   112cc:	020f6607          	vle32.v	v12,(t5)
+   112d0:	020ee287          	vle32.v	v5,(t4)
+   112d4:	020e6587          	vle32.v	v11,(t3)
+   112d8:	02036207          	vle32.v	v4,(t1)
+   112dc:	0208e507          	vle32.v	v10,(a7)
+   112e0:	02086187          	vle32.v	v3,(a6)
+   112e4:	82662357          	vdivu.vv	v6,v6,v12
+   112e8:	36078513          	addi	a0,a5,864
+   112ec:	02078593          	addi	a1,a5,32
+   112f0:	8255a2d7          	vdivu.vv	v5,v5,v11
+   112f4:	38078613          	addi	a2,a5,896
+   112f8:	04078693          	addi	a3,a5,64
+   112fc:	82452257          	vdivu.vv	v4,v4,v10
+   11300:	3a078713          	addi	a4,a5,928
+   11304:	8234a1d7          	vdivu.vv	v3,v3,v9
+   11308:	82242157          	vdivu.vv	v2,v2,v8
+   1130c:	8213a0d7          	vdivu.vv	v1,v1,v7
+   11310:	0207e327          	vse32.v	v6,(a5)
+   11314:	020562a7          	vse32.v	v5,(a0)
+   11318:	0205e227          	vse32.v	v4,(a1)
+   1131c:	020661a7          	vse32.v	v3,(a2)
+   11320:	0206e127          	vse32.v	v2,(a3)
+   11324:	020760a7          	vse32.v	v1,(a4)
+   11328:	8082                	ret

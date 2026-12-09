@@ -1,0 +1,59 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/seed/candidate/divrem_bundle_positive_n12/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010d44 <u64_rem_single>:
+   10d44:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   10d48:	1507b583          	ld	a1,336(a5)
+   10d4c:	1587bf03          	ld	t5,344(a5)
+   10d50:	7bf0                	ld	a2,240(a5)
+   10d52:	7ff4                	ld	a3,248(a5)
+   10d54:	1607be83          	ld	t4,352(a5)
+   10d58:	1687be03          	ld	t3,360(a5)
+   10d5c:	1007b703          	ld	a4,256(a5)
+   10d60:	1087b303          	ld	t1,264(a5)
+   10d64:	02b67633          	remu	a2,a2,a1
+   10d68:	1107b883          	ld	a7,272(a5)
+   10d6c:	1707b383          	ld	t2,368(a5)
+   10d70:	1187b803          	ld	a6,280(a5)
+   10d74:	1787b283          	ld	t0,376(a5)
+   10d78:	1207b503          	ld	a0,288(a5)
+   10d7c:	1807bf83          	ld	t6,384(a5)
+   10d80:	1287b583          	ld	a1,296(a5)
+   10d84:	03e6f6b3          	remu	a3,a3,t5
+   10d88:	ebd0                	sd	a2,144(a5)
+   10d8a:	1887bf03          	ld	t5,392(a5)
+   10d8e:	1307b603          	ld	a2,304(a5)
+   10d92:	03d77733          	remu	a4,a4,t4
+   10d96:	efd4                	sd	a3,152(a5)
+   10d98:	1907be83          	ld	t4,400(a5)
+   10d9c:	1387b683          	ld	a3,312(a5)
+   10da0:	03c37333          	remu	t1,t1,t3
+   10da4:	1987be03          	ld	t3,408(a5)
+   10da8:	f3d8                	sd	a4,160(a5)
+   10daa:	1407b703          	ld	a4,320(a5)
+   10dae:	0a67b423          	sd	t1,168(a5)
+   10db2:	1a07b303          	ld	t1,416(a5)
+   10db6:	03c6f6b3          	remu	a3,a3,t3
+   10dba:	0278f8b3          	remu	a7,a7,t2
+   10dbe:	eff4                	sd	a3,216(a5)
+   10dc0:	02587833          	remu	a6,a6,t0
+   10dc4:	0b17b823          	sd	a7,176(a5)
+   10dc8:	03f57533          	remu	a0,a0,t6
+   10dcc:	0b07bc23          	sd	a6,184(a5)
+   10dd0:	03e5f5b3          	remu	a1,a1,t5
+   10dd4:	e3e8                	sd	a0,192(a5)
+   10dd6:	03d67633          	remu	a2,a2,t4
+   10dda:	e7ec                	sd	a1,200(a5)
+   10ddc:	02677733          	remu	a4,a4,t1
+   10de0:	ebf0                	sd	a2,208(a5)
+   10de2:	f3f8                	sd	a4,224(a5)
+   10de4:	1487b703          	ld	a4,328(a5)
+   10de8:	1a87b683          	ld	a3,424(a5)
+   10dec:	02d77733          	remu	a4,a4,a3
+   10df0:	f7f8                	sd	a4,232(a5)
+   10df2:	8082                	ret

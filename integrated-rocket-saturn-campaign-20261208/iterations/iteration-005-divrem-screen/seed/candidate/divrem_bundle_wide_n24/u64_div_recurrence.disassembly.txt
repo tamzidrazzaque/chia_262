@@ -1,0 +1,18 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/seed/candidate/divrem_bundle_wide_n24/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+000000000001096e <u64_div_recurrence>:
+   1096e:	84018693          	addi	a3,gp,-1984 # 7d8b0 <a32>
+   10972:	1206b503          	ld	a0,288(a3)
+   10976:	1e868793          	addi	a5,a3,488
+   1097a:	2a068693          	addi	a3,a3,672
+   1097e:	6398                	ld	a4,0(a5)
+   10980:	07a1                	addi	a5,a5,8
+   10982:	02e55533          	divu	a0,a0,a4
+   10986:	fed79ce3          	bne	a5,a3,1097e <u64_div_recurrence+0x10>
+   1098a:	8082                	ret

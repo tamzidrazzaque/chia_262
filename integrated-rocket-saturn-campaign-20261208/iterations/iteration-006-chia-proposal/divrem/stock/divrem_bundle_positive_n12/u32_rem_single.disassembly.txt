@@ -1,0 +1,30 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/divrem/stock/divrem_bundle_positive_n12/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000011052 <u32_rem_single>:
+   11052:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   11056:	cd047057          	vsetivli	zero,8,e32,m1,ta,ma
+   1105a:	03078593          	addi	a1,a5,48
+   1105e:	06078613          	addi	a2,a5,96
+   11062:	0205e107          	vle32.v	v2,(a1)
+   11066:	02066207          	vle32.v	v4,(a2)
+   1106a:	08078713          	addi	a4,a5,128
+   1106e:	cd727057          	vsetivli	zero,4,e32,mf2,ta,ma
+   11072:	05078693          	addi	a3,a5,80
+   11076:	02076187          	vle32.v	v3,(a4)
+   1107a:	0206e087          	vle32.v	v1,(a3)
+   1107e:	cd047057          	vsetivli	zero,8,e32,m1,ta,ma
+   11082:	8a222157          	vremu.vv	v2,v2,v4
+   11086:	cd727057          	vsetivli	zero,4,e32,mf2,ta,ma
+   1108a:	02078713          	addi	a4,a5,32
+   1108e:	8a11a0d7          	vremu.vv	v1,v1,v3
+   11092:	cd047057          	vsetivli	zero,8,e32,m1,ta,ma
+   11096:	0207e127          	vse32.v	v2,(a5)
+   1109a:	cd727057          	vsetivli	zero,4,e32,mf2,ta,ma
+   1109e:	020760a7          	vse32.v	v1,(a4)
+   110a2:	8082                	ret

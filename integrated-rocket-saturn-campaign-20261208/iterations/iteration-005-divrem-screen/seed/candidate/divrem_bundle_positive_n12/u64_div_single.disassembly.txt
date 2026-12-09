@@ -1,0 +1,59 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/seed/candidate/divrem_bundle_positive_n12/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010c94 <u64_div_single>:
+   10c94:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   10c98:	1507b583          	ld	a1,336(a5)
+   10c9c:	1587bf03          	ld	t5,344(a5)
+   10ca0:	7bf0                	ld	a2,240(a5)
+   10ca2:	7ff4                	ld	a3,248(a5)
+   10ca4:	1607be83          	ld	t4,352(a5)
+   10ca8:	1687be03          	ld	t3,360(a5)
+   10cac:	1007b703          	ld	a4,256(a5)
+   10cb0:	1087b303          	ld	t1,264(a5)
+   10cb4:	02b65633          	divu	a2,a2,a1
+   10cb8:	1107b883          	ld	a7,272(a5)
+   10cbc:	1707b383          	ld	t2,368(a5)
+   10cc0:	1187b803          	ld	a6,280(a5)
+   10cc4:	1787b283          	ld	t0,376(a5)
+   10cc8:	1207b503          	ld	a0,288(a5)
+   10ccc:	1807bf83          	ld	t6,384(a5)
+   10cd0:	1287b583          	ld	a1,296(a5)
+   10cd4:	03e6d6b3          	divu	a3,a3,t5
+   10cd8:	ebd0                	sd	a2,144(a5)
+   10cda:	1887bf03          	ld	t5,392(a5)
+   10cde:	1307b603          	ld	a2,304(a5)
+   10ce2:	03d75733          	divu	a4,a4,t4
+   10ce6:	efd4                	sd	a3,152(a5)
+   10ce8:	1907be83          	ld	t4,400(a5)
+   10cec:	1387b683          	ld	a3,312(a5)
+   10cf0:	03c35333          	divu	t1,t1,t3
+   10cf4:	1987be03          	ld	t3,408(a5)
+   10cf8:	f3d8                	sd	a4,160(a5)
+   10cfa:	1407b703          	ld	a4,320(a5)
+   10cfe:	0a67b423          	sd	t1,168(a5)
+   10d02:	1a07b303          	ld	t1,416(a5)
+   10d06:	03c6d6b3          	divu	a3,a3,t3
+   10d0a:	0278d8b3          	divu	a7,a7,t2
+   10d0e:	eff4                	sd	a3,216(a5)
+   10d10:	02585833          	divu	a6,a6,t0
+   10d14:	0b17b823          	sd	a7,176(a5)
+   10d18:	03f55533          	divu	a0,a0,t6
+   10d1c:	0b07bc23          	sd	a6,184(a5)
+   10d20:	03e5d5b3          	divu	a1,a1,t5
+   10d24:	e3e8                	sd	a0,192(a5)
+   10d26:	03d65633          	divu	a2,a2,t4
+   10d2a:	e7ec                	sd	a1,200(a5)
+   10d2c:	02675733          	divu	a4,a4,t1
+   10d30:	ebf0                	sd	a2,208(a5)
+   10d32:	f3f8                	sd	a4,224(a5)
+   10d34:	1487b703          	ld	a4,328(a5)
+   10d38:	1a87b683          	ld	a3,424(a5)
+   10d3c:	02d75733          	divu	a4,a4,a3
+   10d40:	f7f8                	sd	a4,232(a5)
+   10d42:	8082                	ret

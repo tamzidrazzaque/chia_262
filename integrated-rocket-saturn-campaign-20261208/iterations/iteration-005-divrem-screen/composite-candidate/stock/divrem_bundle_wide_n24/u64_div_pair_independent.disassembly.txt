@@ -1,0 +1,96 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/composite-candidate/stock/divrem_bundle_wide_n24/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+000000000001132a <u64_div_pair_independent>:
+   1132a:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   1132e:	cd827057          	vsetivli	zero,4,e64,m1,ta,ma
+   11332:	1e078893          	addi	a7,a5,480
+   11336:	54078813          	addi	a6,a5,1344
+   1133a:	60078513          	addi	a0,a5,1536
+   1133e:	20078593          	addi	a1,a5,512
+   11342:	2c078613          	addi	a2,a5,704
+   11346:	56078693          	addi	a3,a5,1376
+   1134a:	62078713          	addi	a4,a5,1568
+   1134e:	0208f587          	vle64.v	v11,(a7)
+   11352:	02087507          	vle64.v	v10,(a6)
+   11356:	02057a87          	vle64.v	v21,(a0)
+   1135a:	0205f487          	vle64.v	v9,(a1)
+   1135e:	02067a07          	vle64.v	v20,(a2)
+   11362:	0206f407          	vle64.v	v8,(a3)
+   11366:	02077987          	vle64.v	v19,(a4)
+   1136a:	58078e93          	addi	t4,a5,1408
+   1136e:	64078e13          	addi	t3,a5,1600
+   11372:	24078313          	addi	t1,a5,576
+   11376:	30078893          	addi	a7,a5,768
+   1137a:	5a078813          	addi	a6,a5,1440
+   1137e:	66078513          	addi	a0,a5,1632
+   11382:	26078593          	addi	a1,a5,608
+   11386:	32078613          	addi	a2,a5,800
+   1138a:	5c078693          	addi	a3,a5,1472
+   1138e:	68078713          	addi	a4,a5,1664
+   11392:	2a078293          	addi	t0,a5,672
+   11396:	22078f93          	addi	t6,a5,544
+   1139a:	2e078f13          	addi	t5,a5,736
+   1139e:	020ef307          	vle64.v	v6,(t4)
+   113a2:	020e7887          	vle64.v	v17,(t3)
+   113a6:	02037287          	vle64.v	v5,(t1)
+   113aa:	0208f807          	vle64.v	v16,(a7)
+   113ae:	02087207          	vle64.v	v4,(a6)
+   113b2:	02057787          	vle64.v	v15,(a0)
+   113b6:	0205f187          	vle64.v	v3,(a1)
+   113ba:	02067707          	vle64.v	v14,(a2)
+   113be:	0206f107          	vle64.v	v2,(a3)
+   113c2:	02077687          	vle64.v	v13,(a4)
+   113c6:	28078693          	addi	a3,a5,640
+   113ca:	34078713          	addi	a4,a5,832
+   113ce:	0202fb07          	vle64.v	v22,(t0)
+   113d2:	020ff387          	vle64.v	v7,(t6)
+   113d6:	020f7907          	vle64.v	v18,(t5)
+   113da:	0206f087          	vle64.v	v1,(a3)
+   113de:	02077607          	vle64.v	v12,(a4)
+   113e2:	8226a157          	vdivu.vv	v2,v2,v13
+   113e6:	12078613          	addi	a2,a5,288
+   113ea:	48078693          	addi	a3,a5,1152
+   113ee:	82bb25d7          	vdivu.vv	v11,v11,v22
+   113f2:	14078713          	addi	a4,a5,320
+   113f6:	4a078e93          	addi	t4,a5,1184
+   113fa:	82aaa557          	vdivu.vv	v10,v10,v21
+   113fe:	16078e13          	addi	t3,a5,352
+   11402:	4c078313          	addi	t1,a5,1216
+   11406:	829a24d7          	vdivu.vv	v9,v9,v20
+   1140a:	18078893          	addi	a7,a5,384
+   1140e:	4e078813          	addi	a6,a5,1248
+   11412:	8289a457          	vdivu.vv	v8,v8,v19
+   11416:	1a078513          	addi	a0,a5,416
+   1141a:	50078593          	addi	a1,a5,1280
+   1141e:	827923d7          	vdivu.vv	v7,v7,v18
+   11422:	0205f127          	vse64.v	v2,(a1)
+   11426:	8268a357          	vdivu.vv	v6,v6,v17
+   1142a:	020675a7          	vse64.v	v11,(a2)
+   1142e:	1c078613          	addi	a2,a5,448
+   11432:	825822d7          	vdivu.vv	v5,v5,v16
+   11436:	0206f527          	vse64.v	v10,(a3)
+   1143a:	5e078693          	addi	a3,a5,1504
+   1143e:	8247a257          	vdivu.vv	v4,v4,v15
+   11442:	020774a7          	vse64.v	v9,(a4)
+   11446:	6a078713          	addi	a4,a5,1696
+   1144a:	823721d7          	vdivu.vv	v3,v3,v14
+   1144e:	020ef427          	vse64.v	v8,(t4)
+   11452:	52078793          	addi	a5,a5,1312
+   11456:	821620d7          	vdivu.vv	v1,v1,v12
+   1145a:	020e73a7          	vse64.v	v7,(t3)
+   1145e:	02037327          	vse64.v	v6,(t1)
+   11462:	0208f2a7          	vse64.v	v5,(a7)
+   11466:	02087227          	vse64.v	v4,(a6)
+   1146a:	020571a7          	vse64.v	v3,(a0)
+   1146e:	020670a7          	vse64.v	v1,(a2)
+   11472:	0206f087          	vle64.v	v1,(a3)
+   11476:	02077107          	vle64.v	v2,(a4)
+   1147a:	821120d7          	vdivu.vv	v1,v1,v2
+   1147e:	0207f0a7          	vse64.v	v1,(a5)
+   11482:	8082                	ret

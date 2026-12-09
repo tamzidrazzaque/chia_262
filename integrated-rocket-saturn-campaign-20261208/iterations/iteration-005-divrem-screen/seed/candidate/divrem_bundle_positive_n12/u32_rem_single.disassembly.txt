@@ -1,0 +1,59 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/seed/candidate/divrem_bundle_positive_n12/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010bf4 <u32_rem_single>:
+   10bf4:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   10bf8:	53ac                	lw	a1,96(a5)
+   10bfa:	0647af03          	lw	t5,100(a5)
+   10bfe:	5b90                	lw	a2,48(a5)
+   10c00:	5bd4                	lw	a3,52(a5)
+   10c02:	0687ae83          	lw	t4,104(a5)
+   10c06:	06c7ae03          	lw	t3,108(a5)
+   10c0a:	5f98                	lw	a4,56(a5)
+   10c0c:	03c7a303          	lw	t1,60(a5)
+   10c10:	02b6763b          	remuw	a2,a2,a1
+   10c14:	0407a883          	lw	a7,64(a5)
+   10c18:	0707a383          	lw	t2,112(a5)
+   10c1c:	0447a803          	lw	a6,68(a5)
+   10c20:	0747a283          	lw	t0,116(a5)
+   10c24:	47a8                	lw	a0,72(a5)
+   10c26:	0787af83          	lw	t6,120(a5)
+   10c2a:	47ec                	lw	a1,76(a5)
+   10c2c:	03e6f6bb          	remuw	a3,a3,t5
+   10c30:	c390                	sw	a2,0(a5)
+   10c32:	07c7af03          	lw	t5,124(a5)
+   10c36:	4bb0                	lw	a2,80(a5)
+   10c38:	03d7773b          	remuw	a4,a4,t4
+   10c3c:	c3d4                	sw	a3,4(a5)
+   10c3e:	0807ae83          	lw	t4,128(a5)
+   10c42:	4bf4                	lw	a3,84(a5)
+   10c44:	03c3733b          	remuw	t1,t1,t3
+   10c48:	0847ae03          	lw	t3,132(a5)
+   10c4c:	c798                	sw	a4,8(a5)
+   10c4e:	4fb8                	lw	a4,88(a5)
+   10c50:	0067a623          	sw	t1,12(a5)
+   10c54:	0887a303          	lw	t1,136(a5)
+   10c58:	03c6f6bb          	remuw	a3,a3,t3
+   10c5c:	0278f8bb          	remuw	a7,a7,t2
+   10c60:	d3d4                	sw	a3,36(a5)
+   10c62:	0258783b          	remuw	a6,a6,t0
+   10c66:	0117a823          	sw	a7,16(a5)
+   10c6a:	03f5753b          	remuw	a0,a0,t6
+   10c6e:	0107aa23          	sw	a6,20(a5)
+   10c72:	03e5f5bb          	remuw	a1,a1,t5
+   10c76:	cf88                	sw	a0,24(a5)
+   10c78:	03d6763b          	remuw	a2,a2,t4
+   10c7c:	cfcc                	sw	a1,28(a5)
+   10c7e:	0267773b          	remuw	a4,a4,t1
+   10c82:	d390                	sw	a2,32(a5)
+   10c84:	d798                	sw	a4,40(a5)
+   10c86:	4ff8                	lw	a4,92(a5)
+   10c88:	08c7a683          	lw	a3,140(a5)
+   10c8c:	02d7773b          	remuw	a4,a4,a3
+   10c90:	d7d8                	sw	a4,44(a5)
+   10c92:	8082                	ret

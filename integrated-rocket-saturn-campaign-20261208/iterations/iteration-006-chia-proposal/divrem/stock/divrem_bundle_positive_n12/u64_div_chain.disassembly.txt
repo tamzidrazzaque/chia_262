@@ -1,0 +1,42 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/divrem/stock/divrem_bundle_positive_n12/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+000000000001130e <u64_div_chain>:
+   1130e:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   11312:	cd827057          	vsetivli	zero,4,e64,m1,ta,ma
+   11316:	17078613          	addi	a2,a5,368
+   1131a:	13078693          	addi	a3,a5,304
+   1131e:	19078713          	addi	a4,a5,400
+   11322:	0f078813          	addi	a6,a5,240
+   11326:	15078513          	addi	a0,a5,336
+   1132a:	11078593          	addi	a1,a5,272
+   1132e:	02077207          	vle64.v	v4,(a4)
+   11332:	02067287          	vle64.v	v5,(a2)
+   11336:	0206f087          	vle64.v	v1,(a3)
+   1133a:	02057307          	vle64.v	v6,(a0)
+   1133e:	02087187          	vle64.v	v3,(a6)
+   11342:	0205f107          	vle64.v	v2,(a1)
+   11346:	2c078693          	addi	a3,a5,704
+   1134a:	2e078713          	addi	a4,a5,736
+   1134e:	821220d7          	vdivu.vv	v1,v1,v4
+   11352:	2a078613          	addi	a2,a5,672
+   11356:	02077207          	vle64.v	v4,(a4)
+   1135a:	823321d7          	vdivu.vv	v3,v3,v6
+   1135e:	02067307          	vle64.v	v6,(a2)
+   11362:	0b078713          	addi	a4,a5,176
+   11366:	8222a157          	vdivu.vv	v2,v2,v5
+   1136a:	0206f287          	vle64.v	v5,(a3)
+   1136e:	09078693          	addi	a3,a5,144
+   11372:	0d078793          	addi	a5,a5,208
+   11376:	821220d7          	vdivu.vv	v1,v1,v4
+   1137a:	823321d7          	vdivu.vv	v3,v3,v6
+   1137e:	8222a157          	vdivu.vv	v2,v2,v5
+   11382:	0207f0a7          	vse64.v	v1,(a5)
+   11386:	0206f1a7          	vse64.v	v3,(a3)
+   1138a:	02077127          	vse64.v	v2,(a4)
+   1138e:	8082                	ret

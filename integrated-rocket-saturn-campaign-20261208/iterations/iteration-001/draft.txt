@@ -1,0 +1,27 @@
+{
+  "mechanism": "Numeric change to the existing direct-strided entry cost. The integrated V2 formulas and reachable consumers remain unchanged.",
+  "claim": "A modest increase in the fixed direct-strided entry cost will change a profitability decision in at least one existing ordinary-C strided-memory case, while preserving correctness. Any performance benefit remains unproven.",
+  "evidence_indices": ["E1", "E2", "E3", "E4", "E5", "E6", "E7"],
+  "falsification_conditions": [
+    "No existing strided-memory case reaches the direct-strided cost consumer and changes generated code under the candidate.",
+    "Any tested case fails full-array correctness against the baseline.",
+    "Once target timing is available with verified cycle semantics, the candidate's family-weighted geomean does not exceed the baseline's."
+  ],
+  "known_limits": "E3 establishes compilation and QEMU correctness for tested profiles, not a performance gain. E1 reports uncertified cycle semantics, and E7 currently blocks the accepted FireSim run. A codegen change alone cannot establish better runtime performance.",
+  "intervention": {
+    "kind": "numeric",
+    "description": "Increase only the fixed entry charge for direct-strided memory. Keep direct-strided request charges, indexed setup, loop-control coefficients, and integer DIV/REM costs unchanged.",
+    "scope": "The current integrated profile on the existing 20-case suite, with the same target, flags, and workloads.",
+    "controls": "Compare the seed profile and this one-parameter candidate using identical builds and inputs. Check which cases reach the direct-strided consumer, compare final instruction streams, and run full-array correctness checks. Evaluate performance by the supplied equal-family-weight geomean only after timing semantics are verified; inspect each family alongside that aggregate.",
+    "parameters": [
+      {
+        "name": "direct_strided_entry",
+        "baseline": 8,
+        "candidate": 12,
+        "justification": "E3 tested a joint increase to 16 with a store-request reduction, so it cannot isolate the entry charge. An intermediate entry value tests that charge independently while retaining the nonzero store request required by E5."
+      }
+    ]
+  },
+  "prediction": "In an existing ordinary-C direct-strided case near the vectorization profitability boundary, such as s2102 if its cost trace confirms that consumer, the candidate will reduce direct-strided vectorization or select a different lowering. Indexed-memory code should not change through this coefficient. This predicts code generation, not a cycle gain.",
+  "rationale": "The seed is roughly neutral overall in exploratory results (E1), while some portable TSVC instruction streams are profile-sensitive (E2). Isolating the entry charge tests the short-trip hypothesis behind E3 without repeating its joint candidate. Neutral loop-control coefficients avoid the regressions in E4, and preserving int_div_element=4 retains the targeted evidence in E6."
+}

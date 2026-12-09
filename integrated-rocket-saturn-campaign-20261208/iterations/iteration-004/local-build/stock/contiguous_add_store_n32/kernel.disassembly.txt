@@ -1,0 +1,42 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-004/local-build/stock/contiguous_add_store_n32/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+00000000000104ea <kernel>:
+   104ea:	84818793          	addi	a5,gp,-1976 # 7c8b8 <out>
+   104ee:	cd047057          	vsetivli	zero,8,e32,m1,ta,ma
+   104f2:	14078613          	addi	a2,a5,320
+   104f6:	0e078693          	addi	a3,a5,224
+   104fa:	16078713          	addi	a4,a5,352
+   104fe:	08078e13          	addi	t3,a5,128
+   10502:	10078313          	addi	t1,a5,256
+   10506:	0007d8b7          	lui	a7,0x7d
+   1050a:	0a078813          	addi	a6,a5,160
+   1050e:	12078513          	addi	a0,a5,288
+   10512:	0c078593          	addi	a1,a5,192
+   10516:	02066387          	vle32.v	v7,(a2)
+   1051a:	0206e107          	vle32.v	v2,(a3)
+   1051e:	02076307          	vle32.v	v6,(a4)
+   10522:	020e6287          	vle32.v	v5,(t3)
+   10526:	02036487          	vle32.v	v9,(t1)
+   1052a:	02086207          	vle32.v	v4,(a6)
+   1052e:	02056407          	vle32.v	v8,(a0)
+   10532:	0205e187          	vle32.v	v3,(a1)
+   10536:	8708a787          	flw	fa5,-1936(a7) # 7c870 <__TMC_END__>
+   1053a:	02078613          	addi	a2,a5,32
+   1053e:	04078693          	addi	a3,a5,64
+   10542:	5e07d0d7          	vfmv.v.f	v1,fa5
+   10546:	06078713          	addi	a4,a5,96
+   1054a:	a29092d7          	vfmadd.vv	v5,v1,v9
+   1054e:	a2809257          	vfmadd.vv	v4,v1,v8
+   10552:	a27091d7          	vfmadd.vv	v3,v1,v7
+   10556:	a2609157          	vfmadd.vv	v2,v1,v6
+   1055a:	0207e2a7          	vse32.v	v5,(a5)
+   1055e:	02066227          	vse32.v	v4,(a2)
+   10562:	0206e1a7          	vse32.v	v3,(a3)
+   10566:	02076127          	vse32.v	v2,(a4)
+   1056a:	8082                	ret

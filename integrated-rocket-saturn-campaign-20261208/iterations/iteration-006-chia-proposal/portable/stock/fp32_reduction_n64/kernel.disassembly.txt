@@ -1,0 +1,54 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/portable/stock/fp32_reduction_n64/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+000000000001056e <kernel>:
+   1056e:	85018793          	addi	a5,gp,-1968 # 7c8c0 <a>
+   10572:	cd047057          	vsetivli	zero,8,e32,m1,ta,ma
+   10576:	02078693          	addi	a3,a5,32
+   1057a:	12078713          	addi	a4,a5,288
+   1057e:	02076087          	vle32.v	v1,(a4)
+   10582:	0206e207          	vle32.v	v4,(a3)
+   10586:	10078713          	addi	a4,a5,256
+   1058a:	02076287          	vle32.v	v5,(a4)
+   1058e:	0207e187          	vle32.v	v3,(a5)
+   10592:	04078693          	addi	a3,a5,64
+   10596:	14078713          	addi	a4,a5,320
+   1059a:	92409257          	vfmul.vv	v4,v4,v1
+   1059e:	02076387          	vle32.v	v7,(a4)
+   105a2:	0206e107          	vle32.v	v2,(a3)
+   105a6:	16078713          	addi	a4,a5,352
+   105aa:	06078693          	addi	a3,a5,96
+   105ae:	02076307          	vle32.v	v6,(a4)
+   105b2:	a24291d7          	vfmadd.vv	v3,v5,v4
+   105b6:	0206e087          	vle32.v	v1,(a3)
+   105ba:	18078713          	addi	a4,a5,384
+   105be:	08078693          	addi	a3,a5,128
+   105c2:	02076287          	vle32.v	v5,(a4)
+   105c6:	0206e207          	vle32.v	v4,(a3)
+   105ca:	a2339157          	vfmadd.vv	v2,v7,v3
+   105ce:	0a078693          	addi	a3,a5,160
+   105d2:	1a078713          	addi	a4,a5,416
+   105d6:	0206e187          	vle32.v	v3,(a3)
+   105da:	02076407          	vle32.v	v8,(a4)
+   105de:	0c078693          	addi	a3,a5,192
+   105e2:	a22310d7          	vfmadd.vv	v1,v6,v2
+   105e6:	1c078713          	addi	a4,a5,448
+   105ea:	02076387          	vle32.v	v7,(a4)
+   105ee:	0206e107          	vle32.v	v2,(a3)
+   105f2:	1e078713          	addi	a4,a5,480
+   105f6:	0e078793          	addi	a5,a5,224
+   105fa:	a2129257          	vfmadd.vv	v4,v5,v1
+   105fe:	0207e307          	vle32.v	v6,(a5)
+   10602:	02076087          	vle32.v	v1,(a4)
+   10606:	420062d7          	vmv.s.x	v5,zero
+   1060a:	a24411d7          	vfmadd.vv	v3,v8,v4
+   1060e:	a2339157          	vfmadd.vv	v2,v7,v3
+   10612:	a22310d7          	vfmadd.vv	v1,v6,v2
+   10616:	061290d7          	vfredusum.vs	v1,v1,v5
+   1061a:	42101557          	vfmv.f.s	fa0,v1
+   1061e:	8082                	ret

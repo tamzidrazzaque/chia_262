@@ -1,0 +1,66 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/strided/generalization/candidate/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010b6c <stride512_one_n16>:
+   10b6c:	0007e7b7          	lui	a5,0x7e
+   10b70:	8847a787          	flw	fa5,-1916(a5) # 7d884 <__TMC_END__+0x14>
+   10b74:	6785                	lui	a5,0x1
+   10b76:	00f58733          	add	a4,a1,a5
+   10b7a:	0005ae07          	flw	ft8,0(a1)
+   10b7e:	2005a887          	flw	fa7,512(a1)
+   10b82:	4005a807          	flw	fa6,1024(a1)
+   10b86:	6005a387          	flw	ft7,1536(a1)
+   10b8a:	6689                	lui	a3,0x2
+   10b8c:	95b6                	add	a1,a1,a3
+   10b8e:	80072307          	flw	ft6,-2048(a4)
+   10b92:	a0072287          	flw	ft5,-1536(a4)
+   10b96:	c0072207          	flw	ft4,-1024(a4)
+   10b9a:	e0072187          	flw	ft3,-512(a4)
+   10b9e:	00072107          	flw	ft2,0(a4)
+   10ba2:	20072087          	flw	ft1,512(a4)
+   10ba6:	40072007          	flw	ft0,1024(a4)
+   10baa:	60072587          	flw	fa1,1536(a4)
+   10bae:	8005a607          	flw	fa2,-2048(a1)
+   10bb2:	a005a687          	flw	fa3,-1536(a1)
+   10bb6:	c005a707          	flw	fa4,-1024(a1)
+   10bba:	e005a507          	flw	fa0,-512(a1)
+   10bbe:	00fe7e53          	fadd.s	ft8,ft8,fa5
+   10bc2:	00f8f8d3          	fadd.s	fa7,fa7,fa5
+   10bc6:	00f87853          	fadd.s	fa6,fa6,fa5
+   10bca:	00f3f3d3          	fadd.s	ft7,ft7,fa5
+   10bce:	00f37353          	fadd.s	ft6,ft6,fa5
+   10bd2:	00f2f2d3          	fadd.s	ft5,ft5,fa5
+   10bd6:	00f27253          	fadd.s	ft4,ft4,fa5
+   10bda:	00f1f1d3          	fadd.s	ft3,ft3,fa5
+   10bde:	00f17153          	fadd.s	ft2,ft2,fa5
+   10be2:	00f0f0d3          	fadd.s	ft1,ft1,fa5
+   10be6:	00f07053          	fadd.s	ft0,ft0,fa5
+   10bea:	00f5f5d3          	fadd.s	fa1,fa1,fa5
+   10bee:	00f67653          	fadd.s	fa2,fa2,fa5
+   10bf2:	00f6f6d3          	fadd.s	fa3,fa3,fa5
+   10bf6:	00f77753          	fadd.s	fa4,fa4,fa5
+   10bfa:	00f57553          	fadd.s	fa0,fa0,fa5
+   10bfe:	01c52027          	fsw	ft8,0(a0)
+   10c02:	21152027          	fsw	fa7,512(a0)
+   10c06:	41052027          	fsw	fa6,1024(a0)
+   10c0a:	60752027          	fsw	ft7,1536(a0)
+   10c0e:	97aa                	add	a5,a5,a0
+   10c10:	8067a027          	fsw	ft6,-2048(a5) # 800 <__libc_dlerror_result+0x7b8>
+   10c14:	a057a027          	fsw	ft5,-1536(a5)
+   10c18:	c047a027          	fsw	ft4,-1024(a5)
+   10c1c:	e037a027          	fsw	ft3,-512(a5)
+   10c20:	0027a027          	fsw	ft2,0(a5)
+   10c24:	2017a027          	fsw	ft1,512(a5)
+   10c28:	4007a027          	fsw	ft0,1024(a5)
+   10c2c:	60b7a027          	fsw	fa1,1536(a5)
+   10c30:	9536                	add	a0,a0,a3
+   10c32:	80c52027          	fsw	fa2,-2048(a0)
+   10c36:	a0d52027          	fsw	fa3,-1536(a0)
+   10c3a:	c0e52027          	fsw	fa4,-1024(a0)
+   10c3e:	e0a52027          	fsw	fa0,-512(a0)
+   10c42:	8082                	ret

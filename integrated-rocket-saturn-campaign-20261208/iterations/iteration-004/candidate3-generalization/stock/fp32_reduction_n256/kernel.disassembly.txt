@@ -1,0 +1,28 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-004/candidate3-generalization/stock/fp32_reduction_n256/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010512 <kernel>:
+   10512:	0d0077d7          	vsetvli	a5,zero,e32,m1,ta,ma
+   10516:	5e0030d7          	vmv.v.i	v1,0
+   1051a:	85018693          	addi	a3,gp,-1968 # 7c8c0 <b>
+   1051e:	40068613          	addi	a2,a3,1024
+   10522:	10000713          	li	a4,256
+   10526:	090777d7          	vsetvli	a5,a4,e32,m1,tu,ma
+   1052a:	02066187          	vle32.v	v3,(a2)
+   1052e:	0206e107          	vle32.v	v2,(a3)
+   10532:	00279593          	slli	a1,a5,0x2
+   10536:	8f1d                	sub	a4,a4,a5
+   10538:	962e                	add	a2,a2,a1
+   1053a:	96ae                	add	a3,a3,a1
+   1053c:	b22190d7          	vfmacc.vv	v1,v3,v2
+   10540:	f37d                	bnez	a4,10526 <kernel+0x14>
+   10542:	0d0077d7          	vsetvli	a5,zero,e32,m1,ta,ma
+   10546:	42006157          	vmv.s.x	v2,zero
+   1054a:	061110d7          	vfredusum.vs	v1,v1,v2
+   1054e:	42101557          	vfmv.f.s	fa0,v1
+   10552:	8082                	ret

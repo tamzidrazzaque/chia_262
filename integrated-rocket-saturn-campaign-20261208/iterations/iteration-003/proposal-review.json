@@ -1,0 +1,8 @@
+{
+  "origin": "Tool-disabled CodexLLM-compatible proposal backend used by CHIA structural proposer",
+  "status": "accepted-for-local-compiler-screen",
+  "proposal_sha256": "4c517d56573cc889dc99961673a6f298b3a2640545eaf52ae0f1bdfe9f603315",
+  "schema_validation": "passed",
+  "duplicate_check": "not present among comprehensive V2 rounds 1-24 signatures captured in campaign evidence",
+  "next_gate": "Reject if executable code is identical; require independent correctness before target measurement."
+}

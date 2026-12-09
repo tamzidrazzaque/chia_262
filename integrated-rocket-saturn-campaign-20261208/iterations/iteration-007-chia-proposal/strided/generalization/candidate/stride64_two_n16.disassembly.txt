@@ -1,0 +1,92 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/strided/generalization/candidate/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010d2e <stride64_two_n16>:
+   10d2e:	0007e7b7          	lui	a5,0x7e
+   10d32:	8847a787          	flw	fa5,-1916(a5) # 7d884 <__TMC_END__+0x14>
+   10d36:	00062207          	flw	ft4,0(a2)
+   10d3a:	04062187          	flw	ft3,64(a2)
+   10d3e:	08062107          	flw	ft2,128(a2)
+   10d42:	0c062087          	flw	ft1,192(a2)
+   10d46:	10062007          	flw	ft0,256(a2)
+   10d4a:	14062507          	flw	fa0,320(a2)
+   10d4e:	18062587          	flw	fa1,384(a2)
+   10d52:	1c062607          	flw	fa2,448(a2)
+   10d56:	20062687          	flw	fa3,512(a2)
+   10d5a:	24062707          	flw	fa4,576(a2)
+   10d5e:	00f27253          	fadd.s	ft4,ft4,fa5
+   10d62:	0005a287          	flw	ft5,0(a1)
+   10d66:	00f1f1d3          	fadd.s	ft3,ft3,fa5
+   10d6a:	00f17153          	fadd.s	ft2,ft2,fa5
+   10d6e:	00f0f0d3          	fadd.s	ft1,ft1,fa5
+   10d72:	00f07053          	fadd.s	ft0,ft0,fa5
+   10d76:	00f57553          	fadd.s	fa0,fa0,fa5
+   10d7a:	00f5f5d3          	fadd.s	fa1,fa1,fa5
+   10d7e:	00f67653          	fadd.s	fa2,fa2,fa5
+   10d82:	00f6f6d3          	fadd.s	fa3,fa3,fa5
+   10d86:	00f77753          	fadd.s	fa4,fa4,fa5
+   10d8a:	00527253          	fadd.s	ft4,ft4,ft5
+   10d8e:	0405af87          	flw	ft11,64(a1)
+   10d92:	0805af07          	flw	ft10,128(a1)
+   10d96:	0c05ae87          	flw	ft9,192(a1)
+   10d9a:	1005ae07          	flw	ft8,256(a1)
+   10d9e:	1405a887          	flw	fa7,320(a1)
+   10da2:	1805a807          	flw	fa6,384(a1)
+   10da6:	1c05a387          	flw	ft7,448(a1)
+   10daa:	2005a307          	flw	ft6,512(a1)
+   10dae:	2405a287          	flw	ft5,576(a1)
+   10db2:	01f1f1d3          	fadd.s	ft3,ft3,ft11
+   10db6:	01e17153          	fadd.s	ft2,ft2,ft10
+   10dba:	01d0f0d3          	fadd.s	ft1,ft1,ft9
+   10dbe:	01c07053          	fadd.s	ft0,ft0,ft8
+   10dc2:	01157553          	fadd.s	fa0,fa0,fa7
+   10dc6:	0105f5d3          	fadd.s	fa1,fa1,fa6
+   10dca:	00767653          	fadd.s	fa2,fa2,ft7
+   10dce:	0066f6d3          	fadd.s	fa3,fa3,ft6
+   10dd2:	00577753          	fadd.s	fa4,fa4,ft5
+   10dd6:	00452027          	fsw	ft4,0(a0)
+   10dda:	04352027          	fsw	ft3,64(a0)
+   10dde:	08252027          	fsw	ft2,128(a0)
+   10de2:	0c152027          	fsw	ft1,192(a0)
+   10de6:	10052027          	fsw	ft0,256(a0)
+   10dea:	14a52027          	fsw	fa0,320(a0)
+   10dee:	28062007          	flw	ft0,640(a2)
+   10df2:	18b52027          	fsw	fa1,384(a0)
+   10df6:	1cc52027          	fsw	fa2,448(a0)
+   10dfa:	20d52027          	fsw	fa3,512(a0)
+   10dfe:	24e52027          	fsw	fa4,576(a0)
+   10e02:	2805a287          	flw	ft5,640(a1)
+   10e06:	2c062587          	flw	fa1,704(a2)
+   10e0a:	30062607          	flw	fa2,768(a2)
+   10e0e:	34062687          	flw	fa3,832(a2)
+   10e12:	38062707          	flw	fa4,896(a2)
+   10e16:	3c062507          	flw	fa0,960(a2)
+   10e1a:	00f07053          	fadd.s	ft0,ft0,fa5
+   10e1e:	00f77753          	fadd.s	fa4,fa4,fa5
+   10e22:	00f5f5d3          	fadd.s	fa1,fa1,fa5
+   10e26:	00f67653          	fadd.s	fa2,fa2,fa5
+   10e2a:	00f6f6d3          	fadd.s	fa3,fa3,fa5
+   10e2e:	00f57553          	fadd.s	fa0,fa0,fa5
+   10e32:	2c05a207          	flw	ft4,704(a1)
+   10e36:	3005a187          	flw	ft3,768(a1)
+   10e3a:	3405a107          	flw	ft2,832(a1)
+   10e3e:	3805a787          	flw	fa5,896(a1)
+   10e42:	3c05a087          	flw	ft1,960(a1)
+   10e46:	00507053          	fadd.s	ft0,ft0,ft5
+   10e4a:	0045f5d3          	fadd.s	fa1,fa1,ft4
+   10e4e:	00367653          	fadd.s	fa2,fa2,ft3
+   10e52:	0026f6d3          	fadd.s	fa3,fa3,ft2
+   10e56:	00f777d3          	fadd.s	fa5,fa4,fa5
+   10e5a:	00157553          	fadd.s	fa0,fa0,ft1
+   10e5e:	28052027          	fsw	ft0,640(a0)
+   10e62:	2cb52027          	fsw	fa1,704(a0)
+   10e66:	30c52027          	fsw	fa2,768(a0)
+   10e6a:	34d52027          	fsw	fa3,832(a0)
+   10e6e:	38f52027          	fsw	fa5,896(a0)
+   10e72:	3ca52027          	fsw	fa0,960(a0)
+   10e76:	8082                	ret

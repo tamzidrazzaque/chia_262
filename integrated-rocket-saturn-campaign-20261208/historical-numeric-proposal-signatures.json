@@ -1,0 +1,82 @@
+[
+  {
+    "proposal_id": "saturn-proposal-20261208t061206z-6e3c61e5",
+    "path": "chia-comprehensive-v2-round19-20261208/saturn-structural-proposals/saturn-proposal-20261208t061206z-6e3c61e5.json",
+    "name": "direct_strided_issue",
+    "baseline": 0,
+    "candidate": 1,
+    "description": "Test a one-unit increase in the existing per-body-operation issue charge against the complete integrated V2 parent. Treat it as an abstract GCC cost sensitivity, not a conversion from target cycles."
+  },
+  {
+    "proposal_id": "saturn-proposal-20261208t062937z-2bb0774c",
+    "path": "chia-comprehensive-v2-round20-20261208/saturn-structural-proposals/saturn-proposal-20261208t062937z-2bb0774c.json",
+    "name": "direct_strided_load_request",
+    "baseline": 1,
+    "candidate": 2,
+    "description": "Test one load-specific value change in the existing direct-strided request cost record against the complete integrated V2 parent. This tunes an existing coefficient; it does not change the cost representation."
+  },
+  {
+    "proposal_id": "saturn-proposal-20261208t073720z-33476808",
+    "path": "chia-comprehensive-v2-round21-20261208/saturn-structural-proposals/saturn-proposal-20261208t073720z-33476808.json",
+    "name": "direct_strided_load_request",
+    "baseline": 1,
+    "candidate": 2,
+    "description": "Evaluate the existing load request coefficient at 2 in the complete Integrated V2 profile. This changes an existing coefficient, not the cost representation."
+  },
+  {
+    "proposal_id": "saturn-proposal-20261208t101348z-79e2279d",
+    "path": "chia-comprehensive-v2-round23-20261208/saturn-structural-proposals/saturn-proposal-20261208t101348z-79e2279d.json",
+    "name": "direct_strided_load_request",
+    "baseline": 1,
+    "candidate": 2,
+    "description": "Evaluate a bounded load-only coefficient change against the complete Integrated V2 parent; retain it as experimental until the fixed-suite comparison is valid."
+  },
+  {
+    "proposal_id": "saturn-proposal-20261208t102052z-19c76b85",
+    "path": "chia-comprehensive-v2-round24-20261208/saturn-structural-proposals/saturn-proposal-20261208t102052z-19c76b85.json",
+    "name": "direct_strided_entry",
+    "baseline": 8,
+    "candidate": 16,
+    "description": "Evaluate one joint configuration in the existing direct-strided entry and store-request cost records of the complete V2 profile. Use a 2\u00d72 comparison of parent and candidate values to separate each main effect from their interaction."
+  },
+  {
+    "proposal_id": "saturn-proposal-20261208t102052z-19c76b85",
+    "path": "chia-comprehensive-v2-round24-20261208/saturn-structural-proposals/saturn-proposal-20261208t102052z-19c76b85.json",
+    "name": "direct_strided_store_request",
+    "baseline": 1,
+    "candidate": 0,
+    "description": "Evaluate one joint configuration in the existing direct-strided entry and store-request cost records of the complete V2 profile. Use a 2\u00d72 comparison of parent and candidate values to separate each main effect from their interaction."
+  },
+  {
+    "proposal_id": "saturn-proposal-20261207t105612z-67b5d0e0",
+    "path": "chia-comprehensive-v2-round4/saturn-structural-proposals/saturn-proposal-20261207t105612z-67b5d0e0.json",
+    "name": "indexed_setup_per_vector_op",
+    "baseline": 1,
+    "candidate": 2,
+    "description": "Increase only the existing indexed per-vector-operation setup coefficient in the complete integrated V2 profile."
+  },
+  {
+    "proposal_id": "saturn-proposal-20261207t161057z-dd571a5a",
+    "path": "chia-comprehensive-v2-round6-20261207/saturn-structural-proposals/saturn-proposal-20261207t161057z-dd571a5a.json",
+    "name": "contiguous_load_extra_beat",
+    "baseline": 0,
+    "candidate": 4,
+    "description": "Enable the existing extra-beat formula for ordinary aligned VMAT_CONTIGUOUS vector loads and stores in the complete V2 profile. Retain the generic load/store charge as the instruction and first-beat cost; charge only modeled beats beyond the first."
+  },
+  {
+    "proposal_id": "saturn-proposal-20261207t161057z-dd571a5a",
+    "path": "chia-comprehensive-v2-round6-20261207/saturn-structural-proposals/saturn-proposal-20261207t161057z-dd571a5a.json",
+    "name": "contiguous_store_extra_beat",
+    "baseline": 0,
+    "candidate": 4,
+    "description": "Enable the existing extra-beat formula for ordinary aligned VMAT_CONTIGUOUS vector loads and stores in the complete V2 profile. Retain the generic load/store charge as the instruction and first-beat cost; charge only modeled beats beyond the first."
+  },
+  {
+    "proposal_id": "saturn-proposal-20261207t162606z-570b14fd",
+    "path": "chia-comprehensive-v2-round7-20261207/saturn-structural-proposals/saturn-proposal-20261207t162606z-570b14fd.json",
+    "name": "contiguous_store_extra_beat",
+    "baseline": 0,
+    "candidate": 4,
+    "description": "Enable the existing extra-beat term only for ordinary contiguous vector stores with known nonnegative misalignment. Keep the generic store record as the instruction and first-beat charge, and add the candidate coefficient only for modeled beats beyond the first."
+  }
+]

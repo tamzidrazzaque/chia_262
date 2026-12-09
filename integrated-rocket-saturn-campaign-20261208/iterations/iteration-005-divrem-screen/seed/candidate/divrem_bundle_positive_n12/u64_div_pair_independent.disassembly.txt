@@ -1,0 +1,107 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/seed/candidate/divrem_bundle_positive_n12/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010f54 <u64_div_pair_independent>:
+   10f54:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   10f58:	1507b583          	ld	a1,336(a5)
+   10f5c:	3007bf03          	ld	t5,768(a5)
+   10f60:	7bf0                	ld	a2,240(a5)
+   10f62:	2a07b683          	ld	a3,672(a5)
+   10f66:	1587be83          	ld	t4,344(a5)
+   10f6a:	3087be03          	ld	t3,776(a5)
+   10f6e:	7ff8                	ld	a4,248(a5)
+   10f70:	2a87b303          	ld	t1,680(a5)
+   10f74:	02b65633          	divu	a2,a2,a1
+   10f78:	1607b383          	ld	t2,352(a5)
+   10f7c:	3107b283          	ld	t0,784(a5)
+   10f80:	1687bf83          	ld	t6,360(a5)
+   10f84:	1007b883          	ld	a7,256(a5)
+   10f88:	2b07b803          	ld	a6,688(a5)
+   10f8c:	1087b503          	ld	a0,264(a5)
+   10f90:	2b87b583          	ld	a1,696(a5)
+   10f94:	03e6d6b3          	divu	a3,a3,t5
+   10f98:	ebd0                	sd	a2,144(a5)
+   10f9a:	3187bf03          	ld	t5,792(a5)
+   10f9e:	1107b603          	ld	a2,272(a5)
+   10fa2:	03d75733          	divu	a4,a4,t4
+   10fa6:	24d7b023          	sd	a3,576(a5)
+   10faa:	1707be83          	ld	t4,368(a5)
+   10fae:	2c07b683          	ld	a3,704(a5)
+   10fb2:	03c35333          	divu	t1,t1,t3
+   10fb6:	3207be03          	ld	t3,800(a5)
+   10fba:	efd8                	sd	a4,152(a5)
+   10fbc:	1187b703          	ld	a4,280(a5)
+   10fc0:	2467b423          	sd	t1,584(a5)
+   10fc4:	1787b303          	ld	t1,376(a5)
+   10fc8:	0278d8b3          	divu	a7,a7,t2
+   10fcc:	02585833          	divu	a6,a6,t0
+   10fd0:	0b17b023          	sd	a7,160(a5)
+   10fd4:	03f55533          	divu	a0,a0,t6
+   10fd8:	2507b823          	sd	a6,592(a5)
+   10fdc:	03e5d5b3          	divu	a1,a1,t5
+   10fe0:	f7c8                	sd	a0,168(a5)
+   10fe2:	03d65633          	divu	a2,a2,t4
+   10fe6:	24b7bc23          	sd	a1,600(a5)
+   10fea:	03c6d6b3          	divu	a3,a3,t3
+   10fee:	fbd0                	sd	a2,176(a5)
+   10ff0:	02675733          	divu	a4,a4,t1
+   10ff4:	26d7b023          	sd	a3,608(a5)
+   10ff8:	ffd8                	sd	a4,184(a5)
+   10ffa:	3287b583          	ld	a1,808(a5)
+   10ffe:	1807bf03          	ld	t5,384(a5)
+   11002:	2c87b603          	ld	a2,712(a5)
+   11006:	1207b683          	ld	a3,288(a5)
+   1100a:	3307be83          	ld	t4,816(a5)
+   1100e:	1887be03          	ld	t3,392(a5)
+   11012:	2d07b703          	ld	a4,720(a5)
+   11016:	1287b303          	ld	t1,296(a5)
+   1101a:	02b65633          	divu	a2,a2,a1
+   1101e:	2d87b883          	ld	a7,728(a5)
+   11022:	3387b383          	ld	t2,824(a5)
+   11026:	1307b803          	ld	a6,304(a5)
+   1102a:	1907b283          	ld	t0,400(a5)
+   1102e:	2e07b503          	ld	a0,736(a5)
+   11032:	3407bf83          	ld	t6,832(a5)
+   11036:	1387b583          	ld	a1,312(a5)
+   1103a:	03e6d6b3          	divu	a3,a3,t5
+   1103e:	26c7b423          	sd	a2,616(a5)
+   11042:	1987bf03          	ld	t5,408(a5)
+   11046:	2e87b603          	ld	a2,744(a5)
+   1104a:	03d75733          	divu	a4,a4,t4
+   1104e:	e3f4                	sd	a3,192(a5)
+   11050:	3487be83          	ld	t4,840(a5)
+   11054:	1407b683          	ld	a3,320(a5)
+   11058:	03c35333          	divu	t1,t1,t3
+   1105c:	1a07be03          	ld	t3,416(a5)
+   11060:	26e7b823          	sd	a4,624(a5)
+   11064:	2f07b703          	ld	a4,752(a5)
+   11068:	0c67b423          	sd	t1,200(a5)
+   1106c:	3507b303          	ld	t1,848(a5)
+   11070:	03e5d5b3          	divu	a1,a1,t5
+   11074:	03d65633          	divu	a2,a2,t4
+   11078:	efec                	sd	a1,216(a5)
+   1107a:	03c6d6b3          	divu	a3,a3,t3
+   1107e:	28c7b423          	sd	a2,648(a5)
+   11082:	0278d8b3          	divu	a7,a7,t2
+   11086:	f3f4                	sd	a3,224(a5)
+   11088:	02585833          	divu	a6,a6,t0
+   1108c:	2717bc23          	sd	a7,632(a5)
+   11090:	03f55533          	divu	a0,a0,t6
+   11094:	0d07b823          	sd	a6,208(a5)
+   11098:	02675733          	divu	a4,a4,t1
+   1109c:	28a7b023          	sd	a0,640(a5)
+   110a0:	28e7b823          	sd	a4,656(a5)
+   110a4:	1487b683          	ld	a3,328(a5)
+   110a8:	1a87b583          	ld	a1,424(a5)
+   110ac:	2f87b703          	ld	a4,760(a5)
+   110b0:	3587b603          	ld	a2,856(a5)
+   110b4:	02b6d6b3          	divu	a3,a3,a1
+   110b8:	02c75733          	divu	a4,a4,a2
+   110bc:	f7f4                	sd	a3,232(a5)
+   110be:	28e7bc23          	sd	a4,664(a5)
+   110c2:	8082                	ret

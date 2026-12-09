@@ -1,0 +1,134 @@
+{
+  "iteration_id": "iteration-004-portable-kernel-generalization",
+  "status": "local_compile_and_correctness_complete; no hardware measurements",
+  "source": "benchmarks/portable_kernels.c",
+  "source_sha256": "efc37c482537306ffd5534189aa9c72d208aaa720c24493cb143af6204980b4e",
+  "stock_compiler": {
+    "path": "/home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc",
+    "sha256": "e46d71073c10417353a0718b8ff6bfadb818757b887da2622d353926a26700b0c"
+  },
+  "integrated_v2_compiler": {
+    "path": "../comprehensive-v2-beat-service-build-20261207/gcc/xgcc",
+    "sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929"
+  },
+  "profiles": {
+    "seed": "rocket-saturn-integrated-seed-20261208",
+    "iteration_003": "rocket-saturn-integrated-i003-store-service1"
+  },
+  "common_flags": [
+    "-march=rv64gcv_zvbb_zvl256b",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-O3",
+    "-ffast-math",
+    "-fno-lto",
+    "-static",
+    "-fopt-info-vec-all"
+  ],
+  "candidate_tune": "-mtune=saturn-refv256d128",
+  "qemu": "qemu-riscv64-static, rv64 v1.0 VLEN=256 ELEN=64 Zvbb enabled",
+  "correctness": "all seven suite configurations passed stock, seed and iteration-003 QEMU harness oracles",
+  "codegen": "all seven function instruction-byte streams identical across stock, seed and iteration-003",
+  "performance": "not measured; QEMU is used only for correctness and code-generation screening",
+  "cases": [
+    {
+      "name": "fp32_div_n257",
+      "correctness": "pass_stock_seed_iteration003",
+      "generated_code_changed_vs_stock": false,
+      "stock_kernel_sha256": "163a530e967e6ead409cf9b019d64d2aad05caaffb3366877e83e5a062f807b7",
+      "seed_kernel_sha256": "163a530e967e6ead409cf9b019d64d2aad05caaffb3366877e83e5a062f807b7",
+      "iteration_003_kernel_sha256": "163a530e967e6ead409cf9b019d64d2aad05caaffb3366877e83e5a062f807b7",
+      "stock_program_sha256": "3f12e03e9bb50a806275979b39654cce90add09403c51639047f522f6b9ebabd",
+      "seed_program_sha256": "56c0dc96750da7ab8028d28a1ad75aa9ce046350a7bb4678ed708439cf020591",
+      "iteration_003_program_sha256": "56c0dc96750da7ab8028d28a1ad75aa9ce046350a7bb4678ed708439cf020591",
+      "stock_output": "PORTABLE_KERNEL|case=1|n=257|pass=1",
+      "seed_output": "PORTABLE_KERNEL|case=1|n=257|pass=1",
+      "iteration_003_output": "PORTABLE_KERNEL|case=1|n=257|pass=1"
+    },
+    {
+      "name": "fp32_mul_add_n257",
+      "correctness": "pass_stock_seed_iteration003",
+      "generated_code_changed_vs_stock": false,
+      "stock_kernel_sha256": "88e03ae5513d1b2d8a66a39d91b7e0c3e808159fab8e25c08c88eeb158c3f0b1",
+      "seed_kernel_sha256": "88e03ae5513d1b2d8a66a39d91b7e0c3e808159fab8e25c08c88eeb158c3f0b1",
+      "iteration_003_kernel_sha256": "88e03ae5513d1b2d8a66a39d91b7e0c3e808159fab8e25c08c88eeb158c3f0b1",
+      "stock_program_sha256": "9ad9db4a722b92c5ccdd481a72351be34c16722e0ad3fe82b346873b521336cc",
+      "seed_program_sha256": "6b6e4d022e4a0173c5192458c592473fcb7b4d3b55dffd71ec2758c624f916f6",
+      "iteration_003_program_sha256": "6b6e4d022e4a0173c5192458c592473fcb7b4d3b55dffd71ec2758c624f916f6",
+      "stock_output": "PORTABLE_KERNEL|case=2|n=257|pass=1",
+      "seed_output": "PORTABLE_KERNEL|case=2|n=257|pass=1",
+      "iteration_003_output": "PORTABLE_KERNEL|case=2|n=257|pass=1"
+    },
+    {
+      "name": "fp32_reduction_n64",
+      "correctness": "pass_stock_seed_iteration003",
+      "generated_code_changed_vs_stock": false,
+      "stock_kernel_sha256": "8e09d9cbe1d6c9dd513b9cb007e4acf61e4d44b5f29542bde0eb8e2890034045",
+      "seed_kernel_sha256": "8e09d9cbe1d6c9dd513b9cb007e4acf61e4d44b5f29542bde0eb8e2890034045",
+      "iteration_003_kernel_sha256": "8e09d9cbe1d6c9dd513b9cb007e4acf61e4d44b5f29542bde0eb8e2890034045",
+      "stock_program_sha256": "9c389f3c069a275d131f804693f715fbf964b81f162ebde64a507d6ea2d8c2c5",
+      "seed_program_sha256": "f776dad4197f46cbef73ec60dc88144310653036cfc24728c6451361998cbe9c",
+      "iteration_003_program_sha256": "f776dad4197f46cbef73ec60dc88144310653036cfc24728c6451361998cbe9c",
+      "stock_output": "PORTABLE_KERNEL|case=3|n=64|actual=138904|expected=138904|pass=1",
+      "seed_output": "PORTABLE_KERNEL|case=3|n=64|actual=138904|expected=138904|pass=1",
+      "iteration_003_output": "PORTABLE_KERNEL|case=3|n=64|actual=138904|expected=138904|pass=1"
+    },
+    {
+      "name": "contiguous_add_store_n32",
+      "correctness": "pass_stock_seed_iteration003",
+      "generated_code_changed_vs_stock": false,
+      "stock_kernel_sha256": "ddac6b02460a086d6005e3d32975e59ac2ad53c9bc5075099584af21f10d1e7b",
+      "seed_kernel_sha256": "ddac6b02460a086d6005e3d32975e59ac2ad53c9bc5075099584af21f10d1e7b",
+      "iteration_003_kernel_sha256": "ddac6b02460a086d6005e3d32975e59ac2ad53c9bc5075099584af21f10d1e7b",
+      "stock_program_sha256": "20ef577b6a0c6d84bcac91b1c19c893c46735b6f42282c23951c1cf71154fda6",
+      "seed_program_sha256": "90f4ca26806f751d0085273c1a7860f47a91ae00328660a68c9785efc39eb814",
+      "iteration_003_program_sha256": "90f4ca26806f751d0085273c1a7860f47a91ae00328660a68c9785efc39eb814",
+      "stock_output": "PORTABLE_KERNEL|case=4|n=32|pass=1",
+      "seed_output": "PORTABLE_KERNEL|case=4|n=32|pass=1",
+      "iteration_003_output": "PORTABLE_KERNEL|case=4|n=32|pass=1"
+    },
+    {
+      "name": "indexed_gather_add_n64",
+      "correctness": "pass_stock_seed_iteration003",
+      "generated_code_changed_vs_stock": false,
+      "stock_kernel_sha256": "6c847458e99ae863efec6018d43ec33d74b83d1dca4447e2fa3d2c08196dec1c",
+      "seed_kernel_sha256": "6c847458e99ae863efec6018d43ec33d74b83d1dca4447e2fa3d2c08196dec1c",
+      "iteration_003_kernel_sha256": "6c847458e99ae863efec6018d43ec33d74b83d1dca4447e2fa3d2c08196dec1c",
+      "stock_program_sha256": "4d5e787d61303c8667b5d38e57360143e5672935320190944d23d1b6f0f099e6",
+      "seed_program_sha256": "e401015b9d63f81334c7dea7e8cb49292f36e669c71e24b1d12febbcdfdab1f6",
+      "iteration_003_program_sha256": "e401015b9d63f81334c7dea7e8cb49292f36e669c71e24b1d12febbcdfdab1f6",
+      "stock_output": "PORTABLE_KERNEL|case=5|n=64|pass=1",
+      "seed_output": "PORTABLE_KERNEL|case=5|n=64|pass=1",
+      "iteration_003_output": "PORTABLE_KERNEL|case=5|n=64|pass=1"
+    },
+    {
+      "name": "segmented_pair_store_n128",
+      "correctness": "pass_stock_seed_iteration003",
+      "generated_code_changed_vs_stock": false,
+      "stock_kernel_sha256": "d5854a6584c57d5ccadcb71fa6b548178a5a67b8ff58a13c36bb4966a089a5ca",
+      "seed_kernel_sha256": "d5854a6584c57d5ccadcb71fa6b548178a5a67b8ff58a13c36bb4966a089a5ca",
+      "iteration_003_kernel_sha256": "d5854a6584c57d5ccadcb71fa6b548178a5a67b8ff58a13c36bb4966a089a5ca",
+      "stock_program_sha256": "cda2e5743cd262894cc57b1c945e138f4e252ad5bb22cdcc6de660b845e1de7f",
+      "seed_program_sha256": "01b91b712b727cbb79353478fbe6ebbd3dd1a9ce515b1e1534ec2e39ad850492",
+      "iteration_003_program_sha256": "01b91b712b727cbb79353478fbe6ebbd3dd1a9ce515b1e1534ec2e39ad850492",
+      "stock_output": "PORTABLE_KERNEL|case=6|n=128|pass=1",
+      "seed_output": "PORTABLE_KERNEL|case=6|n=128|pass=1",
+      "iteration_003_output": "PORTABLE_KERNEL|case=6|n=128|pass=1"
+    },
+    {
+      "name": "fp32_reduction_n256",
+      "correctness": "pass_stock_seed_iteration003",
+      "generated_code_changed_vs_stock": false,
+      "stock_kernel_sha256": "fb38a4364b2db259e07d5753e2476ee98e06a410f8375aaa6c6516233c2bd69c",
+      "seed_kernel_sha256": "fb38a4364b2db259e07d5753e2476ee98e06a410f8375aaa6c6516233c2bd69c",
+      "iteration_003_kernel_sha256": "fb38a4364b2db259e07d5753e2476ee98e06a410f8375aaa6c6516233c2bd69c",
+      "stock_program_sha256": "e3a9060bc8c8f97ec32ca8103d8054e6a783e8b8fc06b61a2beb198fc8716a78",
+      "seed_program_sha256": "2164ebaa89726b28da678ac274acc38d14d318fe3616c3e8aa97fba625335e40",
+      "iteration_003_program_sha256": "2164ebaa89726b28da678ac274acc38d14d318fe3616c3e8aa97fba625335e40",
+      "stock_output": "PORTABLE_KERNEL|case=3|n=256|actual=592331|expected=592331|pass=1",
+      "seed_output": "PORTABLE_KERNEL|case=3|n=256|actual=592331|expected=592331|pass=1",
+      "iteration_003_output": "PORTABLE_KERNEL|case=3|n=256|actual=592331|expected=592331|pass=1"
+    }
+  ]
+}

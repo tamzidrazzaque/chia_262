@@ -1,0 +1,257 @@
+{
+  "schema": "rocket-saturn-autovec-suite-v1",
+  "suite_id": "rocket-saturn-diverse-22-v2",
+  "status": "fixed 22-case suite; matched stock/preferred-seed build and QEMU correctness pass; FireSim measurement pending",
+  "objective": "Compare external stock GCC -mtune=rocket with one frozen comprehensive Saturn structural profile using ordinary C compiler auto-vectorization.",
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb_zvl256b",
+    "abi": "lp64d",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "common_compile_flags": [
+    "-march=rv64gcv_zvbb_zvl256b",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-O3",
+    "-ffast-math",
+    "-fno-lto"
+  ],
+  "roles": {
+    "stock": {
+      "compiler": "external unmodified GCC",
+      "tune": "rocket"
+    },
+    "candidate": {
+      "compiler": "same frozen V2-capable GCC build for every candidate and final run",
+      "tune": "saturn-refv256d128",
+      "profile": "../profiles/integrated-seed-v1.json"
+    }
+  },
+  "score_policy": {
+    "primary": "geometric mean of per-family geometric means; each family contributes equal weight",
+    "families": [
+      "integer-divrem",
+      "strided-memory",
+      "portable-tsvc",
+      "floating-point",
+      "reductions",
+      "contiguous-indexed-segmented-memory"
+    ],
+    "divrem_cap": "No more than four DIV/REM configurations enter the primary score; additional variants are reported separately.",
+    "holdouts": "At least one trip-count or kernel variant from every family is reserved for final generalization and excluded from iterative candidate selection."
+  },
+  "cases": [
+    {
+      "id": "divrem_bundle_positive_n12",
+      "family": "integer-divrem",
+      "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+      "configuration": "-DN=12; all four widths/operations; small positive inputs and odd small divisors",
+      "status": "stock/seed/i005 QEMU checksums pass; i005 DIV/REM function streams match stock; no hardware measurement",
+      "holdout": false
+    },
+    {
+      "id": "divrem_bundle_wide_n24",
+      "family": "integer-divrem",
+      "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+      "configuration": "-DN=24; all four widths/operations; mixed 32/64-bit magnitudes",
+      "status": "stock/seed/i005 QEMU checksums pass; i005 DIV/REM function streams match stock; no hardware measurement",
+      "holdout": false
+    },
+    {
+      "id": "divrem_bundle_fullwidth_n64",
+      "family": "integer-divrem",
+      "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+      "configuration": "-DN=64; all four widths/operations; 64-bit full-width dividend and small divisors",
+      "status": "stock/seed/i005 QEMU checksums pass; i005 DIV/REM function streams match stock; no hardware measurement",
+      "holdout": false
+    },
+    {
+      "id": "divrem_bundle_smalldivisor_n128",
+      "family": "integer-divrem",
+      "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+      "configuration": "-DN=128; all four widths/operations; bounded odd divisors and longer trip count",
+      "status": "stock/seed/i005 QEMU checksums pass; i005 DIV/REM function streams match stock; no hardware measurement",
+      "holdout": true
+    },
+    {
+      "id": "stride176_store_n24",
+      "family": "strided-memory",
+      "source": "strided-memory-interaction-stage-input-a7a4c2405/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1",
+      "kernel": "direct_store_n24",
+      "status": "stock/seed/i003/i005 QEMU harness correctness passed; cycle output discarded; no performance measurement",
+      "holdout": false,
+      "codegen_status": "i005 direct_store_n24 matches stock and is unchanged from seed"
+    },
+    {
+      "id": "stride176_readwrite_n24",
+      "family": "strided-memory",
+      "source": "strided-memory-interaction-stage-input-a7a4c2405/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1",
+      "kernel": "rw176_n24",
+      "status": "stock/seed/i003/i005 QEMU harness correctness passed; cycle output discarded; no performance measurement",
+      "holdout": true,
+      "codegen_status": "i005 rw176_n24 differs from stock but is unchanged from seed"
+    },
+    {
+      "id": "stride64_load_n16",
+      "family": "strided-memory",
+      "source": "manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
+      "kernel": "stride64_one_n16",
+      "status": "stock/seed/i003/i005 QEMU harness correctness passed; cycle output discarded; no performance measurement",
+      "holdout": false,
+      "codegen_status": "i005 stride64_one_n16 differs from stock but is unchanged from seed"
+    },
+    {
+      "id": "stride512_load_n16",
+      "family": "strided-memory",
+      "source": "manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
+      "kernel": "stride512_one_n16",
+      "status": "stock/seed/i003/i005 QEMU harness correctness passed; cycle output discarded; no performance measurement",
+      "holdout": true,
+      "codegen_status": "i005 stride512_one_n16 differs from stock but is unchanged from seed"
+    },
+    {
+      "id": "stride64_two-stream_n16",
+      "family": "strided-memory",
+      "source": "manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
+      "kernel": "stride64_two_n16",
+      "status": "stock/seed/i003/i005 QEMU harness correctness passed; cycle output discarded; no performance measurement",
+      "holdout": false,
+      "codegen_status": "i005 stride64_two_n16 differs from stock but is unchanged from seed"
+    },
+    {
+      "id": "tsvc_s000_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s000",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "stock/preferred seed full-array oracle passed under QEMU; full-TU kernel instruction stream matches stock; no target performance measurement",
+      "holdout": false,
+      "codegen_status": "unchanged vs stock; unchanged across seed and iteration 003"
+    },
+    {
+      "id": "tsvc_s111_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s111",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "stock/preferred seed full-array oracle passed under QEMU; full-TU kernel instruction stream matches stock; no target performance measurement",
+      "holdout": false,
+      "codegen_status": "unchanged vs stock; unchanged across seed and iteration 003"
+    },
+    {
+      "id": "tsvc_s112_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s112",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "stock/preferred seed full-array oracle passed under QEMU; full-TU kernel instruction stream matches stock; no target performance measurement",
+      "holdout": false,
+      "codegen_status": "unchanged vs stock; unchanged across seed and iteration 003"
+    },
+    {
+      "id": "tsvc_s122_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s122",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "stock/preferred seed independent oracle passed under QEMU; no target performance measurement",
+      "holdout": true,
+      "codegen_status": "seed differs from stock; iteration 003 candidate returns these kernel streams to stock; iteration 008 confirms seed functional correctness"
+    },
+    {
+      "id": "tsvc_s2102_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s2102",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "stock/preferred seed independent oracle passed under QEMU; no target performance measurement",
+      "holdout": true,
+      "codegen_status": "seed differs from stock; iteration 003 candidate returns these kernel streams to stock; iteration 008 confirms seed functional correctness"
+    },
+    {
+      "id": "tsvc_s31111_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s31111",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "stock/preferred seed independent oracle passed under QEMU; no target performance measurement",
+      "holdout": false,
+      "codegen_status": "seed differs from stock; iteration 003 candidate returns these kernel streams to stock; iteration 008 confirms seed functional correctness"
+    },
+    {
+      "id": "fp32_div_n257",
+      "family": "floating-point",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=1,N=257",
+      "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+      "holdout": false
+    },
+    {
+      "id": "fp32_mul_add_n257",
+      "family": "floating-point",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=2,N=257",
+      "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+      "holdout": true
+    },
+    {
+      "id": "fp32_reduction_n64",
+      "family": "reductions",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=3,N=64",
+      "status": "stock/seed/i003 QEMU reduction oracle passed; all instruction streams identical",
+      "holdout": false
+    },
+    {
+      "id": "fp32_reduction_n256",
+      "family": "reductions",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=3,N=256",
+      "status": "stock/seed/i003 QEMU reduction oracle passed; all instruction streams identical",
+      "holdout": true
+    },
+    {
+      "id": "contiguous_add_store_n32",
+      "family": "contiguous-indexed-segmented-memory",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=4,N=32",
+      "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+      "holdout": false
+    },
+    {
+      "id": "indexed_gather_add_n64",
+      "family": "contiguous-indexed-segmented-memory",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=5,N=64",
+      "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+      "holdout": true
+    },
+    {
+      "id": "segmented_pair_store_n128",
+      "family": "contiguous-indexed-segmented-memory",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=6,N=128",
+      "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+      "holdout": false
+    }
+  ],
+  "measurement": {
+    "order": "balanced paired role order with reversed order across repeated runs",
+    "same_inputs": true,
+    "same_target_and_worker": true,
+    "repeats_per_role_per_case": 5,
+    "performance_claim_requires": [
+      "correctness_pass",
+      "fresh_admission_pass",
+      "counter_scaling_pass",
+      "rdcycle_semantics_cross-validated_against_independent_FireSim_cycle_trace",
+      "matched_compiler_flags",
+      "changed-or-identical-generated-code-recorded"
+    ],
+    "excluded_cases_must_be_reported_with_reason": true
+  }
+}

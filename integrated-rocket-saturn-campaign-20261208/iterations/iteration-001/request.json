@@ -1,0 +1,111 @@
+{
+  "campaign": "rocket-saturn-integrated-campaign-v1",
+  "current_profile": {
+    "coefficients": {
+      "contiguous_beat_bits": 128,
+      "contiguous_load_extra_beat": 0,
+      "contiguous_store_extra_beat": 0,
+      "cost_dlen_bits": 128,
+      "cost_vlen_bits": 256,
+      "direct_strided_entry": 8,
+      "direct_strided_issue": 0,
+      "direct_strided_load_request": 1,
+      "direct_strided_scalar_backedge_control": 0,
+      "direct_strided_scalar_control": 0,
+      "direct_strided_store_request": 1,
+      "direct_strided_vector_control": 0,
+      "fp_add_group": 1,
+      "fp_add_issue": 0,
+      "fp_compare_group": 1,
+      "fp_compare_issue": 1,
+      "fp_convert_group": 1,
+      "fp_convert_issue": 1,
+      "fp_div_element": 1,
+      "fp_div_issue": 1,
+      "fp_fma_group": 1,
+      "fp_fma_issue": 0,
+      "fp_mul_group": 1,
+      "fp_mul_issue": 0,
+      "fp_sqrt_element": 1,
+      "fp_sqrt_issue": 1,
+      "indexed_setup_per_vector_op": 1,
+      "int_alu_group": 1,
+      "int_alu_issue": 1,
+      "int_div_element": 4,
+      "int_div_issue": 1,
+      "int_mul_group": 1,
+      "int_mul_issue": 1,
+      "segmented_load_residual_service": 1,
+      "contiguous_load_beat_service": 1,
+      "contiguous_store_beat_service": 4
+    },
+    "profile_id": "rocket-saturn-integrated-seed-20261208",
+    "profile_rationale": {
+      "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final.",
+      "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.",
+      "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
+      "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
+    },
+    "schema": "saturn-gcc-comprehensive-cost-profile-v2",
+    "status": "campaign-seed-experimental-not-promoted",
+    "target_tune": "saturn-refv256d128"
+  },
+  "suite_summary": {
+    "suite_id": "rocket-saturn-diverse-20-v1",
+    "case_count": 20,
+    "families": [
+      "integer-divrem",
+      "strided-memory",
+      "portable-tsvc",
+      "floating-point",
+      "reductions",
+      "contiguous-indexed-segmented-memory"
+    ],
+    "family_weighted_geomean": "geometric mean of per-family geometric means; each family contributes equal weight"
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "target-result",
+      "ref": "comprehensive-structural-v2-threeway-target-sample000-20261208/validated-result.json",
+      "finding": "Stock and c62 Integrated V2 correctness passed on six ordinary-C kernels; c62 versus stock exploratory cycles were roughly neutral overall and hardware_cycle_semantics_verified=false, so no performance claim is valid."
+    },
+    {
+      "id": "E2",
+      "kind": "compiler-screen",
+      "ref": "integrated-rocket-saturn-campaign-20261208/compiler-screen",
+      "finding": "On original portable TSVC_2 full TU, stock-vs-c62 final instruction streams are identical for s000/s111/s112 but differ for s122/s2102/s31111 under matched -O3 scalable RVV flags; exact profile has int_div_element=4."
+    },
+    {
+      "id": "E3",
+      "kind": "CHIA-proposal-plus-local-validation",
+      "ref": "chia-comprehensive-v2-round24-20261208/saturn-structural-proposals/saturn-proposal-20261208t102052z-19c76b85.json and comprehensive-v2-round24-entry-store-local-20261208/build-summary.json",
+      "finding": "CHIA proposed joint direct_strided_entry 8->16 and direct_strided_store_request 1->0; the two resulting profiles compiled and passed QEMU full-array validation on tested kernels; no performance run; profile used another V2-capable GCC build."
+    },
+    {
+      "id": "E4",
+      "kind": "negative-evidence",
+      "ref": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+      "finding": "Scalar-IV and balanced loop-control corrections regressed N23/N24; keep all loop-control coefficients neutral unless a truly new integrated boundary evidence supports them."
+    },
+    {
+      "id": "E5",
+      "kind": "negative-evidence",
+      "ref": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "finding": "Store request zero is not a general setting and has a historical target correctness risk; do not promote without full-array correctness."
+    },
+    {
+      "id": "E6",
+      "kind": "mechanism-evidence",
+      "ref": "c62 profile rationale",
+      "finding": "V2 includes iterative vector integer DIV/REM element cost 4 with one issue cost and repeated N12 target gains on two boots versus stock, but cycle semantics were not certified. Preserve this coefficient."
+    },
+    {
+      "id": "E7",
+      "kind": "infrastructure-blocker",
+      "ref": "remote read-only preflight result 2026-12-08",
+      "finding": "FireSim platform preflight fails closed because accepted br-base-bin SHA dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8 is absent; current copies hash 83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66. No worker was contacted."
+    }
+  ],
+  "instructions": "Propose one substantive, testable integrated cost-model candidate as a genuine CHIA iteration. Avoid repeating prior candidate signatures or proposing measurement-only work. Preserve integer DIV/REM element cost=4 and keep all unrelated coefficients unchanged unless an evidence-based interaction justifies a joint change. Consider workload-family-balanced overall performance; avoid optimizing only DIV/REM. Do not claim a performance gain because the current cycle semantics are uncertified. Identify exact profile coefficient changes, formulas/consumer implications, predicted codegen in a reachable ordinary-C benchmark, required correctness/codegen tests, and a falsification rule. Return exactly JSON fields mechanism, claim, evidence_indices, falsification_conditions, known_limits, intervention, prediction, rationale. intervention fields kind, description, scope, controls, parameters; parameters list items with name, baseline, candidate, justification. Cite evidence only as IDs above."
+}

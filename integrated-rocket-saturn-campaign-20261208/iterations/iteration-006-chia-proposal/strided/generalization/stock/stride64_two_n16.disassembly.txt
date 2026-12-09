@@ -1,0 +1,36 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/strided/generalization/stock/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010bd6 <stride64_two_n16>:
+   10bd6:	cc6877d7          	vsetivli	a5,16,e8,mf4,ta,ma
+   10bda:	04000693          	li	a3,64
+   10bde:	0ad5e187          	vlse32.v	v3,(a1),a3
+   10be2:	0ad66087          	vlse32.v	v1,(a2),a3
+   10be6:	0007e737          	lui	a4,0x7e
+   10bea:	88472787          	flw	fa5,-1916(a4) # 7d884 <__TMC_END__+0x14>
+   10bee:	0d007757          	vsetvli	a4,zero,e32,m1,ta,ma
+   10bf2:	4741                	li	a4,16
+   10bf4:	5e07d157          	vfmv.v.f	v2,fa5
+   10bf8:	cd0877d7          	vsetivli	a5,16,e32,m1,ta,ma
+   10bfc:	021190d7          	vfadd.vv	v1,v1,v3
+   10c00:	021110d7          	vfadd.vv	v1,v1,v2
+   10c04:	0ad560a7          	vsse32.v	v1,(a0),a3
+   10c08:	02e78363          	beq	a5,a4,10c2e <stride64_two_n16+0x58>
+   10c0c:	8f1d                	sub	a4,a4,a5
+   10c0e:	079a                	slli	a5,a5,0x6
+   10c10:	0d077057          	vsetvli	zero,a4,e32,m1,ta,ma
+   10c14:	95be                	add	a1,a1,a5
+   10c16:	963e                	add	a2,a2,a5
+   10c18:	0ad5e187          	vlse32.v	v3,(a1),a3
+   10c1c:	0ad66087          	vlse32.v	v1,(a2),a3
+   10c20:	97aa                	add	a5,a5,a0
+   10c22:	021190d7          	vfadd.vv	v1,v1,v3
+   10c26:	021110d7          	vfadd.vv	v1,v1,v2
+   10c2a:	0ad7e0a7          	vsse32.v	v1,(a5),a3
+   10c2e:	3c052507          	flw	fa0,960(a0)
+   10c32:	8082                	ret

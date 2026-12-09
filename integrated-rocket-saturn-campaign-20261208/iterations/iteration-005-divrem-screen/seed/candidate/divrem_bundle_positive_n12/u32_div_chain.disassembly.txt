@@ -1,0 +1,83 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/seed/candidate/divrem_bundle_positive_n12/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+00000000000110c4 <u32_div_chain>:
+   110c4:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   110c8:	0607ae03          	lw	t3,96(a5)
+   110cc:	0307a303          	lw	t1,48(a5)
+   110d0:	53f8                	lw	a4,100(a5)
+   110d2:	0687ae83          	lw	t4,104(a5)
+   110d6:	03c3533b          	divuw	t1,t1,t3
+   110da:	0347a883          	lw	a7,52(a5)
+   110de:	1e07ae03          	lw	t3,480(a5)
+   110e2:	0387a803          	lw	a6,56(a5)
+   110e6:	06c7a383          	lw	t2,108(a5)
+   110ea:	0707a283          	lw	t0,112(a5)
+   110ee:	0747af83          	lw	t6,116(a5)
+   110f2:	0787af03          	lw	t5,120(a5)
+   110f6:	5fc8                	lw	a0,60(a5)
+   110f8:	43ac                	lw	a1,64(a5)
+   110fa:	43f0                	lw	a2,68(a5)
+   110fc:	47b4                	lw	a3,72(a5)
+   110fe:	03c3533b          	divuw	t1,t1,t3
+   11102:	1f87ae03          	lw	t3,504(a5)
+   11106:	02e8d8bb          	divuw	a7,a7,a4
+   1110a:	47f8                	lw	a4,76(a5)
+   1110c:	0067a023          	sw	t1,0(a5)
+   11110:	1fc7a303          	lw	t1,508(a5)
+   11114:	03d8583b          	divuw	a6,a6,t4
+   11118:	07c7ae83          	lw	t4,124(a5)
+   1111c:	0275553b          	divuw	a0,a0,t2
+   11120:	1e47a383          	lw	t2,484(a5)
+   11124:	0255d5bb          	divuw	a1,a1,t0
+   11128:	1e87a283          	lw	t0,488(a5)
+   1112c:	03f6563b          	divuw	a2,a2,t6
+   11130:	1ec7af83          	lw	t6,492(a5)
+   11134:	03e6d6bb          	divuw	a3,a3,t5
+   11138:	1f07af03          	lw	t5,496(a5)
+   1113c:	03d7573b          	divuw	a4,a4,t4
+   11140:	1f47ae83          	lw	t4,500(a5)
+   11144:	03e5d5bb          	divuw	a1,a1,t5
+   11148:	03d6563b          	divuw	a2,a2,t4
+   1114c:	cb8c                	sw	a1,16(a5)
+   1114e:	03c6d6bb          	divuw	a3,a3,t3
+   11152:	cbd0                	sw	a2,20(a5)
+   11154:	0267573b          	divuw	a4,a4,t1
+   11158:	cf94                	sw	a3,24(a5)
+   1115a:	0278d8bb          	divuw	a7,a7,t2
+   1115e:	cfd8                	sw	a4,28(a5)
+   11160:	0258583b          	divuw	a6,a6,t0
+   11164:	0117a223          	sw	a7,4(a5)
+   11168:	03f5553b          	divuw	a0,a0,t6
+   1116c:	0107a423          	sw	a6,8(a5)
+   11170:	c7c8                	sw	a0,12(a5)
+   11172:	4bac                	lw	a1,80(a5)
+   11174:	0807a503          	lw	a0,128(a5)
+   11178:	4bf0                	lw	a2,84(a5)
+   1117a:	0847af03          	lw	t5,132(a5)
+   1117e:	4fb4                	lw	a3,88(a5)
+   11180:	0887ae83          	lw	t4,136(a5)
+   11184:	4ff8                	lw	a4,92(a5)
+   11186:	08c7ae03          	lw	t3,140(a5)
+   1118a:	02a5d5bb          	divuw	a1,a1,a0
+   1118e:	2007a303          	lw	t1,512(a5)
+   11192:	2047a883          	lw	a7,516(a5)
+   11196:	2087a803          	lw	a6,520(a5)
+   1119a:	20c7a503          	lw	a0,524(a5)
+   1119e:	03e6563b          	divuw	a2,a2,t5
+   111a2:	03d6d6bb          	divuw	a3,a3,t4
+   111a6:	03c7573b          	divuw	a4,a4,t3
+   111aa:	0265d5bb          	divuw	a1,a1,t1
+   111ae:	0316563b          	divuw	a2,a2,a7
+   111b2:	d38c                	sw	a1,32(a5)
+   111b4:	0306d6bb          	divuw	a3,a3,a6
+   111b8:	d3d0                	sw	a2,36(a5)
+   111ba:	02a7573b          	divuw	a4,a4,a0
+   111be:	d794                	sw	a3,40(a5)
+   111c0:	d7d8                	sw	a4,44(a5)
+   111c2:	8082                	ret

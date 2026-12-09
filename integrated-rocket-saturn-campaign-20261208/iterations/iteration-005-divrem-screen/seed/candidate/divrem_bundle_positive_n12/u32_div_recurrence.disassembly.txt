@@ -1,0 +1,34 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/seed/candidate/divrem_bundle_positive_n12/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+00000000000112d8 <u32_div_recurrence>:
+   112d8:	84018713          	addi	a4,gp,-1984 # 7d8b0 <y32>
+   112dc:	5374                	lw	a3,100(a4)
+   112de:	5b1c                	lw	a5,48(a4)
+   112e0:	06872f03          	lw	t5,104(a4)
+   112e4:	06c72e83          	lw	t4,108(a4)
+   112e8:	02d7d7bb          	divuw	a5,a5,a3
+   112ec:	07072e03          	lw	t3,112(a4)
+   112f0:	07472303          	lw	t1,116(a4)
+   112f4:	07872883          	lw	a7,120(a4)
+   112f8:	07c72803          	lw	a6,124(a4)
+   112fc:	08072583          	lw	a1,128(a4)
+   11300:	08472603          	lw	a2,132(a4)
+   11304:	08872683          	lw	a3,136(a4)
+   11308:	08c72503          	lw	a0,140(a4)
+   1130c:	03e7d7bb          	divuw	a5,a5,t5
+   11310:	03d7d7bb          	divuw	a5,a5,t4
+   11314:	03c7d7bb          	divuw	a5,a5,t3
+   11318:	0267d7bb          	divuw	a5,a5,t1
+   1131c:	0317d7bb          	divuw	a5,a5,a7
+   11320:	0307d7bb          	divuw	a5,a5,a6
+   11324:	02b7d7bb          	divuw	a5,a5,a1
+   11328:	02c7d7bb          	divuw	a5,a5,a2
+   1132c:	02d7d7bb          	divuw	a5,a5,a3
+   11330:	02a7d53b          	divuw	a0,a5,a0
+   11334:	8082                	ret

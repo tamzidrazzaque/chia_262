@@ -1,0 +1,29 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-004/candidate3-generalization/candidate/indexed_gather_add_n64/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+000000000001061a <kernel>:
+   1061a:	84818813          	addi	a6,gp,-1976 # 7d8b8 <out>
+   1061e:	8742                	mv	a4,a6
+   10620:	10070513          	addi	a0,a4,256
+   10624:	30080813          	addi	a6,a6,768
+   10628:	20070593          	addi	a1,a4,512
+   1062c:	04000693          	li	a3,64
+   10630:	0d06f7d7          	vsetvli	a5,a3,e32,m1,ta,ma
+   10634:	0205e207          	vle32.v	v4,(a1)
+   10638:	02056087          	vle32.v	v1,(a0)
+   1063c:	00279613          	slli	a2,a5,0x2
+   10640:	8e9d                	sub	a3,a3,a5
+   10642:	95b2                	add	a1,a1,a2
+   10644:	9532                	add	a0,a0,a2
+   10646:	d6413157          	vwsll.vi	v2,v4,2
+   1064a:	06287107          	vluxei64.v	v2,(a6),v2
+   1064e:	021110d7          	vfadd.vv	v1,v1,v2
+   10652:	020760a7          	vse32.v	v1,(a4)
+   10656:	9732                	add	a4,a4,a2
+   10658:	fee1                	bnez	a3,10630 <kernel+0x16>
+   1065a:	8082                	ret

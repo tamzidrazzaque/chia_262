@@ -1,0 +1,59 @@
+
+/scratch/trazzaque/Corey/integrated-rocket-saturn-campaign-20261208/iterations/iteration-005-divrem-screen/seed/candidate/divrem_bundle_positive_n12/program:     file format elf64-littleriscv
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+0000000000010b54 <u32_div_single>:
+   10b54:	84018793          	addi	a5,gp,-1984 # 7d8b0 <y32>
+   10b58:	53ac                	lw	a1,96(a5)
+   10b5a:	0647af03          	lw	t5,100(a5)
+   10b5e:	5b90                	lw	a2,48(a5)
+   10b60:	5bd4                	lw	a3,52(a5)
+   10b62:	0687ae83          	lw	t4,104(a5)
+   10b66:	06c7ae03          	lw	t3,108(a5)
+   10b6a:	5f98                	lw	a4,56(a5)
+   10b6c:	03c7a303          	lw	t1,60(a5)
+   10b70:	02b6563b          	divuw	a2,a2,a1
+   10b74:	0407a883          	lw	a7,64(a5)
+   10b78:	0707a383          	lw	t2,112(a5)
+   10b7c:	0447a803          	lw	a6,68(a5)
+   10b80:	0747a283          	lw	t0,116(a5)
+   10b84:	47a8                	lw	a0,72(a5)
+   10b86:	0787af83          	lw	t6,120(a5)
+   10b8a:	47ec                	lw	a1,76(a5)
+   10b8c:	03e6d6bb          	divuw	a3,a3,t5
+   10b90:	c390                	sw	a2,0(a5)
+   10b92:	07c7af03          	lw	t5,124(a5)
+   10b96:	4bb0                	lw	a2,80(a5)
+   10b98:	03d7573b          	divuw	a4,a4,t4
+   10b9c:	c3d4                	sw	a3,4(a5)
+   10b9e:	0807ae83          	lw	t4,128(a5)
+   10ba2:	4bf4                	lw	a3,84(a5)
+   10ba4:	03c3533b          	divuw	t1,t1,t3
+   10ba8:	0847ae03          	lw	t3,132(a5)
+   10bac:	c798                	sw	a4,8(a5)
+   10bae:	4fb8                	lw	a4,88(a5)
+   10bb0:	0067a623          	sw	t1,12(a5)
+   10bb4:	0887a303          	lw	t1,136(a5)
+   10bb8:	03c6d6bb          	divuw	a3,a3,t3
+   10bbc:	0278d8bb          	divuw	a7,a7,t2
+   10bc0:	d3d4                	sw	a3,36(a5)
+   10bc2:	0258583b          	divuw	a6,a6,t0
+   10bc6:	0117a823          	sw	a7,16(a5)
+   10bca:	03f5553b          	divuw	a0,a0,t6
+   10bce:	0107aa23          	sw	a6,20(a5)
+   10bd2:	03e5d5bb          	divuw	a1,a1,t5
+   10bd6:	cf88                	sw	a0,24(a5)
+   10bd8:	03d6563b          	divuw	a2,a2,t4
+   10bdc:	cfcc                	sw	a1,28(a5)
+   10bde:	0267573b          	divuw	a4,a4,t1
+   10be2:	d390                	sw	a2,32(a5)
+   10be4:	d798                	sw	a4,40(a5)
+   10be6:	4ff8                	lw	a4,92(a5)
+   10be8:	08c7a683          	lw	a3,140(a5)
+   10bec:	02d7573b          	divuw	a4,a4,a3
+   10bf0:	d7d8                	sw	a4,44(a5)
+   10bf2:	8082                	ret

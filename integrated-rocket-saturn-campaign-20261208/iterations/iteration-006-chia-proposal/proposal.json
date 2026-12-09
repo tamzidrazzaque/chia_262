@@ -1,0 +1,11 @@
+{
+  "origin": "CHIA CodexLLM via Chia framework backend; tools disabled",
+  "model": "gpt-6-sol",
+  "parent_profile": "rocket-saturn-integrated-i005-div0-store1",
+  "changes": {
+    "indexed_setup_per_vector_op": 0,
+    "segmented_load_residual_service": 0
+  },
+  "rationale": "Test whether a one-step reduction in both indexed and segmented memory costs changes vectorization decisions in those workloads. Keep the DIV and store costs that produced the observed code generation, and keep loop-control costs at zero.",
+  "evidence_reasoning": "The current int_div_element=0 setting restored stock-equivalent vector DIV/REM streams in four configurations, while store service=1 moved three TSVC decisions toward stock. This proposal predicts those DIV/REM streams and TSVC decisions will remain unchanged. It predicts fewer scalar fallbacks in cost-sensitive indexed or segmented loops; identical streams would show no code-generation gain from these changes. Correctness and instruction streams must be checked separately. The supplied evidence contains no certified performance measurements, so this is a code-generation hypothesis, not a performance claim."
+}
