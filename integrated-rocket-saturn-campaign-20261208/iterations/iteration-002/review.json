@@ -1,0 +1,16 @@
+{
+  "iteration": 2,
+  "proposal_hash": "369851f58a8f62b904d82197e6a486af8d795eaa36ed8b1b4bd6883ff35b6687",
+  "origin": "Generated through the tool-disabled CodexLLM backend used by the existing CHIA structural proposal helper; draft only, no proposal receipt or CHIA campaign registry transaction.",
+  "status": "rejected-before-build",
+  "reasons": [
+    "Invalid proposal record: the numeric parameter omitted the required justification; intervention omitted description and controls required by the CHIA structural proposal schema.",
+    "Duplicate candidate signature: direct_strided_load_request 1->2 appears in CHIA comprehensive V2 rounds 20, 21, and 23 and had prior compiler decision-boundary evidence."
+  ],
+  "no_build_or_measurement": true,
+  "feedback_for_next_iteration": [
+    "Bind the full previously explored parameter signatures and outcomes into the proposal context.",
+    "Return schema-complete candidate records with exact parameter justifications and controls.",
+    "Select a new substantive integrated coefficient/formula interaction, preferably outside the already saturated direct-strided request/entry lane, and require local codegen change before target evaluation."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "mechanism": "The integrated model charges contiguous stores per full beat. Its store service is 4 abstract GCC cost units, while the load service is 1 [A, D].",
+  "claim": "Changing contiguous_store_beat_service from 4 to 1 will change at least one per-function executable instruction stream in the fixed ordinary-C suite under matched compiler flags.",
+  "evidence_indices": ["A", "B", "C", "D", "F"],
+  "falsification_conditions": [
+    "First, compile the fixed ordinary-C suite with the seed and candidate using the same frozen GCC build and matched flags. Compare per-function executable instruction streams. Reject the candidate if every stream is identical.",
+    "Run an independent correctness oracle for every workload whose executable stream changes. Reject the candidate if any changed workload fails.",
+    "Reserve holdout results for final generalization. Make no performance claim without valid hardware timing."
+  ],
+  "known_limits": "The value 4 is diagnostic, not calibrated to cycles [D]. Prior matched FireSim kernel bodies were identical, and correctness remains pending for changed TSVC kernels [B, C]. FireSim preflight currently lacks the accepted bootbinary, so hardware timing is unavailable [F].",
+  "intervention": {
+    "kind": "numeric",
+    "description": "Set contiguous store full-beat service equal to the seed's contiguous load full-beat service as a compiler-local test of the store-cost asymmetry.",
+    "scope": "The contiguous-store beat-service coefficient in the integrated profile.",
+    "controls": [
+      "Keep the same frozen GCC build, fixed ordinary-C suite, inputs, and compile flags for the seed and candidate.",
+      "Keep DIV/REM element cost at 4 and loop-control coefficients at zero.",
+      "Keep direct-strided load and store costs, indexed costs, and all other coefficients and formulas fixed."
+    ],
+    "parameters": [
+      {
+        "name": "contiguous_store_beat_service",
+        "baseline": 4,
+        "candidate": 1,
+        "justification": "The baseline 4 is an uncalibrated diagnostic cost. Using the existing load-service value of 1 provides a distinct, defined test of whether that asymmetry affects executable code across store-bearing workloads [D]."
+      }
+    ]
+  },
+  "prediction": "Store-bearing functions are the most likely to change; pure DIV/REM functions should remain unchanged. The instruction-stream comparison determines whether either prediction holds. No speedup is predicted.",
+  "rationale": "The active comprehensive model includes separate contiguous load and store service, and original TSVC compilation has already shown that some functions can change under the integrated profile [A, C]. Testing the active store-service coefficient can expose effects across workload families while preserving the established distinctions among memory cost families."
+}

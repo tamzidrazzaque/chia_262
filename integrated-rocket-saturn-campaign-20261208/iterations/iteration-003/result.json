@@ -1,0 +1,41 @@
+{
+  "iteration": 3,
+  "proposal_origin": "tool-disabled CodexLLM-compatible structural proposer; no live CHIA Ray workflow was available locally",
+  "proposal_sha256": "4c517d56573cc889dc99961673a6f298b3a2640545eaf52ae0f1bdfe9f603315",
+  "parent_profile": "../profiles/integrated-seed-v1.json",
+  "candidate_profile": "candidate-profile.json",
+  "changed_coefficients": {
+    "contiguous_store_beat_service": {"before": 4, "after": 1}
+  },
+  "build": {
+    "custom_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
+    "full_tsvc_translation_unit": "passed",
+    "candidate_object_sha256": "df74f332bc5022b7bb657d0607c2ae789d43c550df97c95af489b612a47a60ae",
+    "candidate_assembly_sha256": "872330bf3fe14167d041983bdad7892a6c1e7d6c52e0dee380bda78a7886a67e",
+    "candidate_vector_report_sha256": "ba66056e8954c0db031d46a40dcd8b52f64f51b95e39b21fa0c9912485f30c94"
+  },
+  "codegen": {
+    "method": "hash the mnemonic/operand instruction stream per named TSVC function; ignore assembly directives, labels, comments, and compiler metadata",
+    "changed_vs_seed": ["s122", "s2102", "s31111"],
+    "unchanged_vs_seed": ["s000", "s111", "s112"],
+    "candidate_matches_stock": ["s000", "s111", "s112", "s122", "s2102", "s31111"],
+    "meaningful_code_change": true
+  },
+  "correctness": {
+    "script": "scripts/check_changed_tsvc.sh",
+    "source": "TSVC_2-portable-20261204/src/tsvc.c; common.h iteration count set to 256 for bounded correctness; loop bodies unchanged",
+    "qemu_cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
+    "stock": {"s122": "full a[0..LEN_1D) oracle passed", "s2102": "full aa[0..LEN_2D)^2 identity oracle passed", "s31111": "observed reduction 32 matched independent sum oracle"},
+    "seed": {"s122": "full a[0..LEN_1D) oracle passed", "s2102": "full aa[0..LEN_2D)^2 identity oracle passed", "s31111": "observed reduction 32 matched independent sum oracle"},
+    "candidate": {"s122": "full a[0..LEN_1D) oracle passed", "s2102": "full aa[0..LEN_2D)^2 identity oracle passed", "s31111": "observed reduction 32 matched independent sum oracle"},
+    "overall": "pass for all three changed TSVC_2 kernels"
+  },
+  "firesim_performance": "not measured",
+  "decision": "retain as a distinct compiler-sensitivity result; do not promote",
+  "next_gates": [
+    "complete correctness oracles for changed s2102 and s31111 code",
+    "restore exact bootbinary SHA-256 dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8 and fresh admission",
+    "cross-validate rdcycle against identifiable TracerV simulated-cycle intervals before benchmark performance claims"
+  ]
+}

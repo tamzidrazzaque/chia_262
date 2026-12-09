@@ -1,0 +1,54 @@
+# Rocket + Saturn integrated auto-vectorization campaign
+
+This directory holds the recovered Integrated V2 seed, the fixed-candidate 20-case suite, proposal/code-generation checkpoints, and the status of the final evaluation. It does not claim final performance results: the current FireSim image preflight fails on a bootbinary digest mismatch, and target `rdcycle` intervals have not yet been cross-validated against an independent simulated-cycle source.
+
+## Model seed and toolchain
+
+`profiles/integrated-seed-v1.json` is a new campaign identity for the byte-recovered c62 comprehensive V2 model in `profiles/historical-c62-reference.json`. The source profile digest is `c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150`; its exact original object was recovered from Git object `e821589e1`. The new profile is a seed, not a selected winner. It carries the implemented integer DIV/REM, VLEN/DLEN, operation-class floating-point, contiguous and strided load/store, startup, loop-control, indexed, and segmented-memory terms. Disabled scalar/vector loop-control coefficients remain zero because previous enabled variants regressed vectorization on established workloads.
+
+The custom compiler used for campaign code-generation screening is the Integrated V2-capable GCC 15.1 tree at `../comprehensive-v2-beat-service-build-20261207/gcc/xgcc` (binary SHA-256 `b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022`; `cc1` SHA-256 `3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929`). The external stock compiler is `/home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc` (SHA-256 `e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c`). The matching target flags are recorded in `benchmark-suite-v1.json`; only the intended tuning/profile differs.
+
+Print the complete candidate `--param` list with:
+
+```sh
+python3 scripts/profile.py profiles/integrated-seed-v1.json --tune saturn-refv256d128
+python3 scripts/profile.py iterations/iteration-003/candidate-profile.json --tune saturn-refv256d128
+```
+
+## Iteration checkpoints
+
+Iteration 001 proposed `direct_strided_entry=12` from 8. It compiled and passed the mixed C QEMU oracle; executable hashes were identical to the seed and it was rejected as a duplicate. Iteration 002 proposed `direct_strided_load_request=2`, which duplicates comprehensive V2 rounds 20, 21, and 23 and was rejected before build. Iteration 003 proposed `contiguous_store_beat_service=1` from 4. It compiled the full original TSVC translation unit; s122, s2102, and s31111 streams changed and matched stock streams, while s000, s111, and s112 stayed the same. The exact changed TSVC_2 functions passed bounded QEMU oracles across stock, seed, and candidate: s122's full 32,000-element output, s2102's full 256×256 identity matrix, and s31111's recorded reduction value (32) against an independent sum. The loop bodies were unchanged; `iterations` was set to 256 for bounded checking. This is a code-generation/correctness candidate only: no performance result was collected and it is not promoted. See each `iterations/iteration-NNN/` directory for proposal and build records.
+
+The local proposer records are tool-disabled CodexLLM-compatible outputs; no claim is made that a live CHIA Ray graph generated iterations 001–003. The local environment has no Ray/CHIA runtime. Existing historical CHIA proposals and their evidence remain in the repository and are not counted again as new iterations.
+
+## Suite and reproducibility
+
+`benchmark-suite-v1.json` fixes 20 cases across integer DIV/REM, strided memory, portable TSVC, floating-point, reductions, and contiguous/indexed/segmented memory. It reserves cases from candidate selection and caps DIV/REM representation in the score. The source cases are drawn from existing bundles and the original portable TSVC checkout; explicit RVV assembly cases are excluded. A case is admitted to final measurement only after a matched-flags rebuild and correctness pass.
+
+The final paired runner must use the repository's existing FireSim manager staging/admission, correctness, resource ownership, and cleanup flow. Measure five balanced pairs on the same admitted worker and inputs, reversing role order between samples. Collect instruction/ELF identity for each role. Do not calculate a speedup unless correctness, fresh hardware admission, counter-scaling, matched flags, and independent cycle-semantic validation pass. The final model must be frozen before measuring every case. `performance-results.csv` is the consolidated output location; no rows are currently certified.
+
+The bounded correctness/codegen check for the three TSVC functions changed by iteration 003 can be reproduced with:
+
+```sh
+scripts/check_changed_tsvc.sh iterations/iteration-003/full-correctness \
+  /home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc \
+  ../comprehensive-v2-beat-service-build-20261207/gcc/xgcc \
+  profiles/integrated-seed-v1.json iterations/iteration-003/candidate-profile.json
+```
+
+After the fixed suite CSV has all 20 valid rows, render the per-workload normalized chart and equal-family GMean with:
+
+```sh
+python3 scripts/summarize_results.py performance-results.csv \
+  --suite benchmark-suite-v1.json --json summary.json --chart speedup.png
+```
+
+## Current external gates
+
+The FireSim gate accepts `base_bootbinary` SHA-256 `dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`, but the available local copies hash to `83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66`. Read-only preflight stops before worker admission; do not substitute the available image. The expected bytes were not found in the existing artifact-store records, and no retained manager-host SSH configuration is available in this workspace. The local AWS CLI is absent and the local default boto3 session has no credentials. Stop at the gate until the exact accepted artifact and authorized manager access are restored.
+
+Cycle validity is separately uncertified. Existing checks show `rdcycle` advances and scales plausibly, but do not identify its clock against an independent FireSim cycle trace. The targeted certification requires a fixed scalar/vector workload with trace-identifiable interval markers, pinned RTL/platform evidence that the TracerV field is an independent cycle reference, and two runs with section order reversed. Compare each long-section `rdcycle` delta against the trace interval while documenting marker-boundary uncertainty. No performance labels should be collected during certification.
+
+## Result status
+
+There is no frozen final candidate, no certified stock baseline, no valid per-workload speedup, no geometric mean, and no final chart yet. Historical workload measurements from different profiles are not merged into this campaign result.

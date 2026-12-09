@@ -1,0 +1,38 @@
+{
+  "source": {
+    "repository": "TSVC_2-portable-20261204",
+    "commit": "911fc639b933df38a7728477ce4b2e68e9c8eeff",
+    "tsvc_c_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
+    "common_h_sha256": "31020e3037f586617c2bf6c1e0e310285e2cbd0cdb7259eeaa9c464a45035d5f"
+  },
+  "compiler": {
+    "upstream_revision": "g1b306039a",
+    "custom_package_version": "g1b306039a-saturn-v2-beat-service",
+    "custom_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "custom_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
+    "external_stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "common_flags": ["-march=rv64gcv_zvbb_zvl256b", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-O3", "-ffast-math", "-fno-lto"],
+    "stock_tune": "rocket",
+    "custom_tune_and_profile": "saturn-refv256d128 with profiles/integrated-seed-v1.json"
+  },
+  "artifacts": {
+    "stock_object_sha256": "351902498c0ade63c2d4750f203ee00da33384939832a91ff1a243c61a946bfa",
+    "stock_assembly_sha256": "9857646ec5a33156477092b54f8590b2a49cd4ebecf57b3406a4d1e3a135ef1b",
+    "stock_vector_report_sha256": "9dcf9a9f9d7138afc341eff64fb887d4b44db298a4ae8b83fa04af4c40e984de",
+    "seed_object_sha256": "c94761336f57361f30fc20b5738a02c64617c0114696c31dc342901d76cbe1f0",
+    "seed_assembly_sha256": "268c9464571abcc6264c9c59dc0360cfc38586f6746004f325d72f9e96ae0507",
+    "seed_vector_report_sha256": "e7c829958fb5f278946eeecb4409ac4666a3bd5bb26b80b95d6d5de14fb77e17",
+    "candidate_object_sha256": "df74f332bc5022b7bb657d0607c2ae789d43c550df97c95af489b612a47a60ae",
+    "candidate_assembly_sha256": "872330bf3fe14167d041983bdad7892a6c1e7d6c52e0dee380bda78a7886a67e",
+    "candidate_vector_report_sha256": "ba66056e8954c0db031d46a40dcd8b52f64f51b95e39b21fa0c9912485f30c94"
+  },
+  "function_instruction_stream_sha256": {
+    "s000": {"stock": "98ff4c7d74d5f602434622b37905e62c30085cb6f3a4825c9977672eb95195c3", "seed": "98ff4c7d74d5f602434622b37905e62c30085cb6f3a4825c9977672eb95195c3", "candidate": "98ff4c7d74d5f602434622b37905e62c30085cb6f3a4825c9977672eb95195c3"},
+    "s111": {"stock": "bcd4ec4962a8ee21461869a4d221dfe60da57079c8dfad96548633bb7d857a28", "seed": "bcd4ec4962a8ee21461869a4d221dfe60da57079c8dfad96548633bb7d857a28", "candidate": "bcd4ec4962a8ee21461869a4d221dfe60da57079c8dfad96548633bb7d857a28"},
+    "s112": {"stock": "cd42629d80ff80c14db09cff9116eb6f100033cd411be915b9f5349a803f04bd", "seed": "cd42629d80ff80c14db09cff9116eb6f100033cd411be915b9f5349a803f04bd", "candidate": "cd42629d80ff80c14db09cff9116eb6f100033cd411be915b9f5349a803f04bd"},
+    "s122": {"stock": "e2f89a3e14f9022528d440f539e1e81d73c83011c4477b1f2edcd3122587ffa9", "seed": "53720a63f2e3f72723a3884551a5de6a594f429cb61c3daab3d8a1cc59bd8912", "candidate": "e2f89a3e14f9022528d440f539e1e81d73c83011c4477b1f2edcd3122587ffa9"},
+    "s2102": {"stock": "44ee6a8291f2c25c90201ce0f5f89c72fde5e767ee87ceb884623d11023f496d", "seed": "2db96b05f066f59858852422fa564a20ad60e7e8259228ccc7873e75139efde6", "candidate": "44ee6a8291f2c25c90201ce0f5f89c72fde5e767ee87ceb884623d11023f496d"},
+    "s31111": {"stock": "59bbf3e34f2461feb74f40729f5ec876f667904b28e440a02c6f23aaf95bd6c4", "seed": "fbd53a4834650adaf35964ea7431caa60e54d8dca5fee8029d18a339df1a2011", "candidate": "59bbf3e34f2461feb74f40729f5ec876f667904b28e440a02c6f23aaf95bd6c4"}
+  },
+  "screen_conclusion": "The candidate changes executable code in s122, s2102, and s31111; those streams become identical to external stock GCC. s000, s111, and s112 do not change. This is code-generation evidence, not a speedup measurement."
+}

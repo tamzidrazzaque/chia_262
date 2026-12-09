@@ -1,0 +1,172 @@
+{
+  "campaign": "rocket-saturn-integrated-campaign-v1",
+  "current_profile": {
+    "coefficients": {
+      "contiguous_beat_bits": 128,
+      "contiguous_load_extra_beat": 0,
+      "contiguous_store_extra_beat": 0,
+      "cost_dlen_bits": 128,
+      "cost_vlen_bits": 256,
+      "direct_strided_entry": 8,
+      "direct_strided_issue": 0,
+      "direct_strided_load_request": 1,
+      "direct_strided_scalar_backedge_control": 0,
+      "direct_strided_scalar_control": 0,
+      "direct_strided_store_request": 1,
+      "direct_strided_vector_control": 0,
+      "fp_add_group": 1,
+      "fp_add_issue": 0,
+      "fp_compare_group": 1,
+      "fp_compare_issue": 1,
+      "fp_convert_group": 1,
+      "fp_convert_issue": 1,
+      "fp_div_element": 1,
+      "fp_div_issue": 1,
+      "fp_fma_group": 1,
+      "fp_fma_issue": 0,
+      "fp_mul_group": 1,
+      "fp_mul_issue": 0,
+      "fp_sqrt_element": 1,
+      "fp_sqrt_issue": 1,
+      "indexed_setup_per_vector_op": 1,
+      "int_alu_group": 1,
+      "int_alu_issue": 1,
+      "int_div_element": 4,
+      "int_div_issue": 1,
+      "int_mul_group": 1,
+      "int_mul_issue": 1,
+      "segmented_load_residual_service": 1,
+      "contiguous_load_beat_service": 1,
+      "contiguous_store_beat_service": 4
+    },
+    "profile_id": "rocket-saturn-integrated-seed-20261208",
+    "profile_rationale": {
+      "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final.",
+      "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.",
+      "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
+      "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
+    },
+    "schema": "saturn-gcc-comprehensive-cost-profile-v2",
+    "status": "campaign-seed-experimental-not-promoted",
+    "target_tune": "saturn-refv256d128"
+  },
+  "rejected_previous_iteration": {
+    "iteration": 1,
+    "proposal": {
+      "mechanism": "Numeric change to the existing direct-strided entry cost. The integrated V2 formulas and reachable consumers remain unchanged.",
+      "claim": "A modest increase in the fixed direct-strided entry cost will change a profitability decision in at least one existing ordinary-C strided-memory case, while preserving correctness. Any performance benefit remains unproven.",
+      "evidence_indices": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7"
+      ],
+      "falsification_conditions": [
+        "No existing strided-memory case reaches the direct-strided cost consumer and changes generated code under the candidate.",
+        "Any tested case fails full-array correctness against the baseline.",
+        "Once target timing is available with verified cycle semantics, the candidate's family-weighted geomean does not exceed the baseline's."
+      ],
+      "known_limits": "E3 establishes compilation and QEMU correctness for tested profiles, not a performance gain. E1 reports uncertified cycle semantics, and E7 currently blocks the accepted FireSim run. A codegen change alone cannot establish better runtime performance.",
+      "intervention": {
+        "kind": "numeric",
+        "description": "Increase only the fixed entry charge for direct-strided memory. Keep direct-strided request charges, indexed setup, loop-control coefficients, and integer DIV/REM costs unchanged.",
+        "scope": "The current integrated profile on the existing 20-case suite, with the same target, flags, and workloads.",
+        "controls": "Compare the seed profile and this one-parameter candidate using identical builds and inputs. Check which cases reach the direct-strided consumer, compare final instruction streams, and run full-array correctness checks. Evaluate performance by the supplied equal-family-weight geomean only after timing semantics are verified; inspect each family alongside that aggregate.",
+        "parameters": [
+          {
+            "name": "direct_strided_entry",
+            "baseline": 8,
+            "candidate": 12,
+            "justification": "E3 tested a joint increase to 16 with a store-request reduction, so it cannot isolate the entry charge. An intermediate entry value tests that charge independently while retaining the nonzero store request required by E5."
+          }
+        ]
+      },
+      "prediction": "In an existing ordinary-C direct-strided case near the vectorization profitability boundary, such as s2102 if its cost trace confirms that consumer, the candidate will reduce direct-strided vectorization or select a different lowering. Indexed-memory code should not change through this coefficient. This predicts code generation, not a cycle gain.",
+      "rationale": "The seed is roughly neutral overall in exploratory results (E1), while some portable TSVC instruction streams are profile-sensitive (E2). Isolating the entry charge tests the short-trip hypothesis behind E3 without repeating its joint candidate. Neutral loop-control coefficients avoid the regressions in E4, and preserving int_div_element=4 retains the targeted evidence in E6."
+    },
+    "result": {
+      "status": "rejected-duplicate-executable-code",
+      "evidence": [
+        {
+          "artifact": "iteration-001/build/seed/program",
+          "sha256": "919e60d1c1d8eb62306129813505a2e74f17c55d34f53ecad7a0491e2e6ed633"
+        },
+        {
+          "artifact": "iteration-001/build/entry12/program",
+          "sha256": "919e60d1c1d8eb62306129813505a2e74f17c55d34f53ecad7a0491e2e6ed633"
+        },
+        {
+          "artifact": "iteration-001/build/seed/kernel.disassembly.txt",
+          "sha256": "5abbfdbb4bc94b8e6b0323dd6a33a032e4cf764079fbcd25e6e95337beb5de5c"
+        },
+        {
+          "artifact": "iteration-001/build/entry12/kernel.disassembly.txt",
+          "sha256": "b797be36420f73c7a789a84bdf9199cf01e7ec80ecf6b856ae9f995889f3e05e"
+        },
+        {
+          "artifact": "iteration-001/build/seed/qemu.stdout",
+          "sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b"
+        },
+        {
+          "artifact": "iteration-001/build/entry12/qemu.stdout",
+          "sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b"
+        },
+        {
+          "artifact": "iteration-001/function-codegen-comparison.json",
+          "finding": "The integrated entry 8->12 candidate emitted identical instruction streams to the seed on s000/s111/s112/s122/s2102/s31111 in original TSVC_2 full-TU compile."
+        }
+      ]
+    }
+  },
+  "suite_summary": {
+    "suite_id": "rocket-saturn-diverse-20-v1",
+    "case_count": 20,
+    "families": [
+      "integer-divrem",
+      "strided-memory",
+      "portable-tsvc",
+      "floating-point",
+      "reductions",
+      "contiguous-indexed-segmented-memory"
+    ],
+    "family_weighted_geomean": "equal per-family weight"
+  },
+  "historical_evidence": [
+    {
+      "id": "E1",
+      "finding": "c62 comprehensive seed includes the full requested architecture formulas and int_div_element=4; preserve this value."
+    },
+    {
+      "id": "E2",
+      "finding": "Six-kernel FireSim c62 versus stock correctness passed, but cycles are not valid performance evidence because independent hardware cycle semantics have not been verified."
+    },
+    {
+      "id": "E3",
+      "finding": "Integrated V2 full TU compiler screen changed s122, s2102, s31111 compared with stock; s000/s111/s112 unchanged."
+    },
+    {
+      "id": "E4",
+      "finding": "CHIA round24 joint direct-strided entry 8->16 plus store request 1->0 compiled and QEMU passed on its tested cases but had no valid target performance; store request zero has a known correctness risk."
+    },
+    {
+      "id": "E5",
+      "finding": "Previous scalar-IV and balanced loop-control corrections regressed N23/N24. Keep loop-control coefficients neutral."
+    },
+    {
+      "id": "E6",
+      "finding": "CHIA iteration-001 proposal direct_strided_entry=12 from baseline8 was compiled on representative mixed C and original TSVC kernels; QEMU passed, but every tested executable instruction stream was identical to seed. It is rejected and must not be repeated."
+    },
+    {
+      "id": "E7",
+      "finding": "The exact accepted FireSim platform artifact bootbinary hash is not available; preflight fails before worker admission."
+    },
+    {
+      "id": "E8",
+      "finding": "Direct-strided load request=2 and contiguous-store full-beat service have individually reached compiler decisions in prior experiments, but single-mechanism evidence did not establish suite-wide performance. Avoid treating GCC cost units as cycles."
+    }
+  ],
+  "instructions": "Make a new substantive CHIA proposal after incorporating the rejected duplicate result. Do not change direct_strided_entry alone (8->12 produced identical executable code on all tested suite cases), do not propose direct_strided_entry=16/store_request=0 again as that joint candidate is already tested, keep int_div_element=4 and all loop-control coefficients zero. Prefer a joint integrated candidate across different cost mechanisms only if the evidence predicts real executable instruction changes across at least one available ordinary-C case without neglecting other families; otherwise select one existing coefficient with a precise reachable decision boundary. State exact coefficient changes, and the first local compile/codegen experiment that will reject duplicate code before any FireSim work. Do not claim performance gain; performance must be compared across equal-weight families after cycle validation. Return exactly JSON fields mechanism, claim, evidence_indices, falsification_conditions, known_limits, intervention, prediction, rationale. Numeric params must give exact names and baseline/candidate values. No measurement-only proposal. Cite only IDs above."
+}

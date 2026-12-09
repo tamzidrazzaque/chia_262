@@ -1,0 +1,328 @@
+{
+  "campaign": "rocket-saturn-integrated-campaign-v1",
+  "seed_profile": {
+    "coefficients": {
+      "contiguous_beat_bits": 128,
+      "contiguous_load_extra_beat": 0,
+      "contiguous_store_extra_beat": 0,
+      "cost_dlen_bits": 128,
+      "cost_vlen_bits": 256,
+      "direct_strided_entry": 8,
+      "direct_strided_issue": 0,
+      "direct_strided_load_request": 1,
+      "direct_strided_scalar_backedge_control": 0,
+      "direct_strided_scalar_control": 0,
+      "direct_strided_store_request": 1,
+      "direct_strided_vector_control": 0,
+      "fp_add_group": 1,
+      "fp_add_issue": 0,
+      "fp_compare_group": 1,
+      "fp_compare_issue": 1,
+      "fp_convert_group": 1,
+      "fp_convert_issue": 1,
+      "fp_div_element": 1,
+      "fp_div_issue": 1,
+      "fp_fma_group": 1,
+      "fp_fma_issue": 0,
+      "fp_mul_group": 1,
+      "fp_mul_issue": 0,
+      "fp_sqrt_element": 1,
+      "fp_sqrt_issue": 1,
+      "indexed_setup_per_vector_op": 1,
+      "int_alu_group": 1,
+      "int_alu_issue": 1,
+      "int_div_element": 4,
+      "int_div_issue": 1,
+      "int_mul_group": 1,
+      "int_mul_issue": 1,
+      "segmented_load_residual_service": 1,
+      "contiguous_load_beat_service": 1,
+      "contiguous_store_beat_service": 4
+    },
+    "profile_id": "rocket-saturn-integrated-seed-20261208",
+    "profile_rationale": {
+      "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final.",
+      "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.",
+      "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
+      "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
+    },
+    "schema": "saturn-gcc-comprehensive-cost-profile-v2",
+    "status": "campaign-seed-experimental-not-promoted",
+    "target_tune": "saturn-refv256d128"
+  },
+  "suite": {
+    "schema": "rocket-saturn-autovec-suite-v1",
+    "suite_id": "rocket-saturn-diverse-20-v1",
+    "status": "fixed-candidate-suite-build-and-correctness-screen-pending",
+    "objective": "Compare external stock GCC -mtune=rocket with one frozen comprehensive Saturn structural profile using ordinary C compiler auto-vectorization.",
+    "target": {
+      "config": "FireSimREFV256D128RocketConfig",
+      "vlen_bits": 256,
+      "dlen_bits": 128,
+      "isa": "rv64gcv_zvbb_zvl256b",
+      "abi": "lp64d",
+      "agfi": "agfi-012e92467d7d2149a",
+      "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+    },
+    "common_compile_flags": [
+      "-march=rv64gcv_zvbb_zvl256b",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-O3",
+      "-ffast-math",
+      "-fno-lto"
+    ],
+    "roles": {
+      "stock": {
+        "compiler": "external unmodified GCC",
+        "tune": "rocket"
+      },
+      "candidate": {
+        "compiler": "same frozen V2-capable GCC build for every candidate and final run",
+        "tune": "saturn-refv256d128",
+        "profile": "../profiles/integrated-seed-v1.json"
+      }
+    },
+    "score_policy": {
+      "primary": "geometric mean of per-family geometric means; each family contributes equal weight",
+      "families": [
+        "integer-divrem",
+        "strided-memory",
+        "portable-tsvc",
+        "floating-point",
+        "reductions",
+        "contiguous-indexed-segmented-memory"
+      ],
+      "divrem_cap": "No more than four DIV/REM configurations enter the primary score; additional variants are reported separately.",
+      "holdouts": "At least one trip-count or kernel variant from every family is reserved for final generalization and excluded from iterative candidate selection."
+    },
+    "cases": [
+      {
+        "id": "u32_div_positive_n12",
+        "family": "integer-divrem",
+        "source": "integer-divrem-stock-integrated-n12-bundle-20261207",
+        "status": "rebuild-matched-flags",
+        "holdout": false
+      },
+      {
+        "id": "u32_rem_fullwidth_n12",
+        "family": "integer-divrem",
+        "source": "integer-divrem-stock-integrated-n12-bundle-20261207",
+        "status": "rebuild-matched-flags",
+        "holdout": false
+      },
+      {
+        "id": "u64_div_mixed_n12",
+        "family": "integer-divrem",
+        "source": "integer-divrem-stock-integrated-n12-bundle-20261207",
+        "status": "rebuild-matched-flags",
+        "holdout": false
+      },
+      {
+        "id": "u64_rem_small-divisor_n12",
+        "family": "integer-divrem",
+        "source": "integer-divrem-stock-integrated-n12-bundle-20261207",
+        "status": "rebuild-matched-flags",
+        "holdout": true
+      },
+      {
+        "id": "stride176_store_n24",
+        "family": "strided-memory",
+        "source": "direct-strided-entry-holdout-v1-bundle-20261204",
+        "status": "rebuild-matched-flags",
+        "holdout": false
+      },
+      {
+        "id": "stride176_readwrite_n24",
+        "family": "strided-memory",
+        "source": "round21-memory-interaction-screen-20261208",
+        "status": "rebuild-matched-flags",
+        "holdout": true
+      },
+      {
+        "id": "stride64_load_n16",
+        "family": "strided-memory",
+        "source": "direct-strided-generalization-v1",
+        "status": "rebuild-matched-flags",
+        "holdout": false
+      },
+      {
+        "id": "stride512_load_n16",
+        "family": "strided-memory",
+        "source": "direct-strided-generalization-v1",
+        "status": "rebuild-matched-flags",
+        "holdout": true
+      },
+      {
+        "id": "stride64_two-stream_n16",
+        "family": "strided-memory",
+        "source": "direct-strided-generalization-v1",
+        "status": "rebuild-matched-flags",
+        "holdout": false
+      },
+      {
+        "id": "tsvc_s000_original",
+        "family": "portable-tsvc",
+        "source": "TSVC_2-portable-20261204",
+        "status": "compiler-screen-then-correctness",
+        "holdout": false
+      },
+      {
+        "id": "tsvc_s111_original",
+        "family": "portable-tsvc",
+        "source": "tsvc-original-s111-bundle-20261204",
+        "status": "correctness-check-before-admission",
+        "holdout": false
+      },
+      {
+        "id": "tsvc_s112_original",
+        "family": "portable-tsvc",
+        "source": "comprehensive-v2-mixed-bundle-r1-20261207",
+        "status": "existing-bounded-correctness-passed-rebuild-matched-flags",
+        "holdout": false
+      },
+      {
+        "id": "tsvc_s122_original",
+        "family": "portable-tsvc",
+        "source": "tsvc-s122-mismatch-detail-bundle-v1",
+        "status": "correctness-check-before-admission",
+        "holdout": true
+      },
+      {
+        "id": "tsvc_s2102_original",
+        "family": "portable-tsvc",
+        "source": "tsvc-original-s2102-bundle-r4-20261205",
+        "status": "known-store-request-zero-target-correctness-risk; require full oracle",
+        "holdout": true
+      },
+      {
+        "id": "tsvc_s31111_original",
+        "family": "portable-tsvc",
+        "source": "tsvc-original-s31111-bundle-v1-20261205",
+        "status": "correctness-check-before-admission",
+        "holdout": false
+      },
+      {
+        "id": "fp32_div_n257",
+        "family": "floating-point",
+        "source": "comprehensive-v2-mixed-bundle-r1-20261207",
+        "status": "existing-bounded-correctness-passed-rebuild-matched-flags",
+        "holdout": false
+      },
+      {
+        "id": "fp32_reduction_n64",
+        "family": "reductions",
+        "source": "comprehensive-v2-mixed-bundle-r1-20261207",
+        "status": "existing-bounded-correctness-passed-rebuild-matched-flags",
+        "holdout": false
+      },
+      {
+        "id": "contiguous_add_store_n32",
+        "family": "contiguous-indexed-segmented-memory",
+        "source": "comprehensive-v2-mixed-bundle-r1-20261207",
+        "status": "existing-bounded-correctness-passed-rebuild-matched-flags",
+        "holdout": false
+      },
+      {
+        "id": "indexed_gather_add_n64",
+        "family": "contiguous-indexed-segmented-memory",
+        "source": "comprehensive-v2-mixed-bundle-r1-20261207",
+        "status": "existing-bounded-correctness-passed-rebuild-matched-flags",
+        "holdout": true
+      },
+      {
+        "id": "tsvc_s127_nf2_segment_store",
+        "family": "contiguous-indexed-segmented-memory",
+        "source": "segmented-group-cost-v1-20261206",
+        "status": "compiler-screen-and-correctness-check-before-admission",
+        "holdout": false
+      }
+    ],
+    "measurement": {
+      "order": "balanced paired role order with reversed order across repeated runs",
+      "same_inputs": true,
+      "same_target_and_worker": true,
+      "repeats_per_role_per_case": 5,
+      "performance_claim_requires": [
+        "correctness_pass",
+        "fresh_admission_pass",
+        "counter_scaling_pass",
+        "rdcycle_semantics_cross-validated_against_independent_FireSim_cycle_trace",
+        "matched_compiler_flags",
+        "changed-or-identical-generated-code-recorded"
+      ],
+      "excluded_cases_must_be_reported_with_reason": true
+    }
+  },
+  "prior_iteration_feedback": [
+    {
+      "iteration": 1,
+      "candidate": "direct_strided_entry 8->12",
+      "status": "rejected-identical-executable-code",
+      "detail": "No instruction changes on mixed ordinary-C integer DIV/REM plus stride44 case or any of s000/s111/s112/s122/s2102/s31111 full-TU TSVC screens."
+    },
+    {
+      "iteration": 2,
+      "candidate": "direct_strided_load_request 1->2",
+      "status": "rejected-before-build",
+      "detail": "Exact signature had been proposed in comprehensive V2 CHIA rounds 20, 21 and 23; draft also lacked mandatory schema fields description, controls, parameter justification."
+    }
+  ],
+  "candidate_exclusion_list": [
+    {
+      "signature": "direct_strided_entry 8->12",
+      "reason": "iteration1 executable code identical"
+    },
+    {
+      "signature": "direct_strided_entry 8->16 and direct_strided_store_request 1->0",
+      "reason": "CHIA round24 tested, store zero has correctness risk"
+    },
+    {
+      "signature": "direct_strided_load_request 1->2",
+      "reason": "CHIA rounds20/21/23 exact duplicate"
+    },
+    {
+      "signature": "indexed_setup_per_vector_op 1->2",
+      "reason": "CHIA round4 previously reached boundary"
+    },
+    {
+      "signature": "contiguous_store_extra_beat 0->4",
+      "reason": "CHIA round7 and local factorial/TSVC screens"
+    },
+    {
+      "signature": "nonzero scalar/vector loop-control coefficients",
+      "reason": "prior negative N23/N24 regressions"
+    },
+    {
+      "signature": "int_div_element !=4",
+      "reason": "preserve strongest DIV/REM evidence"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "A",
+      "finding": "c62 comprehensive seed implements Rocket scalar versus Saturn iterative vector DIV/REM, VLEN/DLEN, operation-specific FP, separate contiguous/strided load-store service, startup, loop-control slots, indexed and segmented costs. int_div_element=4 remains."
+    },
+    {
+      "id": "B",
+      "finding": "In the six-kernel matched FireSim bundle, primary c62 outputs are correct, but stock and c62 executable instructions were identical in all six kernel bodies; cycle semantics are uncertified."
+    },
+    {
+      "id": "C",
+      "finding": "Original TSVC_2 full translation unit compiled stock and c62 with same GCC base revision. Six selected original kernels yielded unchanged streams for s000/s111/s112 and changed streams for s122/s2102/s31111. Full correctness of changed TSVC kernels remains pending."
+    },
+    {
+      "id": "D",
+      "finding": "Contiguous load service=1/store service=4 are in c62. Store service=4 is diagnostic abstract GCC cost, not calibrated cycles. Historical contiguous-store extra-beat 4 changed some vectorization decisions but is a distinct formula and has no valid suite-wide performance proof."
+    },
+    {
+      "id": "E",
+      "finding": "Segmented-load residual=1 is represented in seed and local QEMU correctness exists, but no target timing. Indexed setup and direct-strided are separate cost families."
+    },
+    {
+      "id": "F",
+      "finding": "Current FireSim preflight unavailable: exact accepted base bootbinary SHA absent from manager copies and established archive. Worker not admitted."
+    }
+  ],
+  "instruction": "Generate one new substantive numeric or structural candidate for the integrated model after reviewing all prior feedback. Explore interactions across supported coefficients/formulas where evidence supports it; do not change candidates in the exclusion list. Focus on currently active comprehensive effects that can plausibly affect unrelated families or memory types. Preserve direct-strided load/store and indexed distinctions, iterative DIV element=4, and neutral loop control. The first test must compile the fixed ordinary-C suite and compare per-function executable instruction streams; reject if identical. Then run independent correctness oracles for every changed workload. Do not claim performance gains before valid hardware timing. If no candidate is defensible from evidence, state that explicitly and choose an exact compiler-local falsification experiment, but do not repeat completed work. Output exactly JSON with fields: mechanism, claim, evidence_indices, falsification_conditions, known_limits, intervention, prediction, rationale. intervention must contain exactly kind, description, scope, controls, parameters; parameters can be [] for structural, otherwise each entry requires name, baseline, candidate, justification. Cite only A-F."
+}

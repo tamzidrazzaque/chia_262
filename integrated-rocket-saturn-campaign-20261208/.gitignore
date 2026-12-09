@@ -1,0 +1,11 @@
+**/*.o
+**/*.elf
+**/program
+**/*.s
+**/*.vec
+**/*.dump
+**/disassembly.txt
+**/build/
+**/__pycache__/
+iterations/**/full-correctness/**
+iterations/**/correctness-s122/**
