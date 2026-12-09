@@ -1,0 +1,64 @@
+{
+  "schema": "rocket-saturn-integrated-campaign-sample-audit-v1",
+  "campaign": "integrated-campaign-i009",
+  "batch": "integrated-campaign-i009-batch-divrem-v1",
+  "sample": 1,
+  "status": "correctness-passed-measurement-invalid",
+  "measurement_valid": false,
+  "invalid_reason": "The pre-run counter-scale ratio2 was 1.891011, below the fixed 1.9 threshold. The post-run gate passed, but the fixed contract requires both gates; do not use the timing rows as performance feedback or claims.",
+  "model": {
+    "profile": "integrated-rocket-saturn-campaign-20261208/profiles/integrated-memory-joint-entry16-load2-store0-v1.json",
+    "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+    "stock_compiler_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "integrated_compiler_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022"
+  },
+  "target": {
+    "worker_id": "i-06397d31ea48ce801",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "worker_idle_after_run": true
+  },
+  "stage": {
+    "name": "saturn-generic-c-76185c74f9d819a17a24582b",
+    "image_id": "76185c74f9d819a17a24582b04f381a6acd85b429242c943f6e639db12ee41fe",
+    "plan_sha256": "5b188971b420b8aa00860945233715cca562896ad7f23445d2155624c11aa15a",
+    "rootfs_sha256": "485d5313e171c884a683de07c4f10079c6be8adb1fd05b2bb3f7a6877e3eb460",
+    "preflight_free_bytes": 4306509824,
+    "postflight_free_bytes": 2116919296,
+    "manager_returncode": 0,
+    "fire_sim_target_cycles_emulated": 5424894092,
+    "fire_sim_wallclock_seconds": 120.6,
+    "uart_sha256": "f7e84569d8fdb14015d24e78c4644396eb476445a633aae7c9c1736fafbd2352"
+  },
+  "counter_scale": {
+    "pre": {
+      "cycles": [970435, 1835103, 3708696],
+      "ratio2": 1.8910107323004632,
+      "ratio4": 3.8216840901245317,
+      "status": "fail"
+    },
+    "post": {
+      "cycles": [917681, 1835090, 3719991],
+      "ratio2": 1.9997036007065636,
+      "ratio4": 4.053686411726951,
+      "status": "pass"
+    }
+  },
+  "workloads": [
+    {"case": "divrem_bundle_positive_n12", "stock_cycles": 2715584, "integrated_cycles": 1192729, "exploratory_ratio": 2.277, "correctness": "pass"},
+    {"case": "divrem_bundle_wide_n24", "stock_cycles": 5654727, "integrated_cycles": 2776863, "exploratory_ratio": 2.036, "correctness": "pass"},
+    {"case": "divrem_bundle_fullwidth_n64", "stock_cycles": 15286629, "integrated_cycles": 7781499, "exploratory_ratio": 1.964, "correctness": "pass"},
+    {"case": "divrem_bundle_smalldivisor_n128", "stock_cycles": 30819784, "integrated_cycles": 15735069, "exploratory_ratio": 1.959, "correctness": "pass"}
+  ],
+  "role_completion": {
+    "counter_scale_start": "correctness-passed-gate-failed",
+    "counter_scale_end": "correctness-passed-gate-passed",
+    "all_eight_divrem_roles": "status-0-and-correctness-passed",
+    "guest_collection_status": 0,
+    "fire_sim_uart": "clean-powerdown-and-PASSED"
+  },
+  "evidence_directory": "/scratch/trazzaque/Corey/i009-batches-retry1/results/sample001-divrem",
+  "optimization_feedback_eligible": false
+}
