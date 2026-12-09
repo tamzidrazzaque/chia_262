@@ -1,0 +1,218 @@
+{
+  "source_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+  "profile_id": "rocket-saturn-integrated-seed-20261208",
+  "common_flags": [
+    "-march=rv64gcv_zvbb_zvl256b",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-O3",
+    "-ffast-math",
+    "-fno-lto",
+    "-static",
+    "-fopt-info-vec-all"
+  ],
+  "cases": {
+    "divrem_bundle_positive_n12": {
+      "stock": {
+        "program_sha256": "322a184e746fef5d35cd0317f840c7404bf6dd12a878992924766414aad8fd81",
+        "function_instruction_sha256": {
+          "u32_div_single": "44b3c3fc0e7b7e31f13ca35c52aa1e893cf7b768731f2965a8d40b653b89f855",
+          "u32_rem_single": "191c63be6c904e222012417e2b33d75787721b088344b9cb52a073748fbef496",
+          "u64_div_single": "ae868b03471aeb4c061eef90e9e77ade23997576af98c2e2da7bd7034309bef7",
+          "u64_rem_single": "b12ca420983c7e785d81a273c6025c1f9497c945d34bd79fee42fc6eaf531939",
+          "u32_div_pair_independent": "55e8214a029e7b7e24f7aacb78c4afcf7382513ba9a4a914e5f17c62a446afff",
+          "u64_div_pair_independent": "1e27c9043e4d33885471d96bed681e1563baa984f6428ce971490e69b223b4f4",
+          "u32_div_chain": "ab6a69b412bb54ce31b203847cd0ffc87819e1d7062a6d4da4a47cbd6eebf192",
+          "u64_div_chain": "430f90ade48d5c5fcefd4ed76860ac0a9732f043a24def6a73d4db19abe3c1c4",
+          "u32_div_recurrence": "522f04d12723dbb37e21280d40e15ac6ac778bdb29b3c858b2d0396c5b2c660e",
+          "u64_div_recurrence": "ad9d5bf0b4fa2b815cfeb486e98abe2e9c8c0a7b679e3a3c806b9ad505a4506a"
+        },
+        "qemu_exit": 0,
+        "qemu_stdout": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
+        "vectorizer_report_sha256": "bd791225f89265d2a0fd128e7ed219b39f9c3599bb2d425f701fcfce82e64d54"
+      },
+      "candidate": {
+        "program_sha256": "cad0a97cb60227010813a5299ce38ec5d290451e4b64925cb86b6ed3023ee334",
+        "function_instruction_sha256": {
+          "u32_div_single": "094227f9d51dd5c5d9148d9113c16ed604511796063a6534c950837a69639ecb",
+          "u32_rem_single": "a5c070f2d4b3462688262dbe8e5d09f9af4ff45b3792ecb77d53dbe1ede93c2b",
+          "u64_div_single": "defbbaf65bfed511e2210ba575b8b33fae5929de5ccc88adbdd2d9b840e2ad5f",
+          "u64_rem_single": "9d90d77a409b21cd27297839394866edac2a007da496cd36c3ff1cc12da9e460",
+          "u32_div_pair_independent": "c5939d0ae4f849ec526448025e79bb4e58ab9bb678c3e597601dbc6b4c3e246b",
+          "u64_div_pair_independent": "dc83a90b0fbe5f9b3db7dcb64dc2c6b8ec4328a8eb85a0aeaf9fcd0769007d83",
+          "u32_div_chain": "3bd2f9291b1fa855a8c63839711f678634a7e96dcc92b30c62c0703d851db29e",
+          "u64_div_chain": "27c42384f46b1a6d331defdc423ce773044511cdc94d38b3fb14abe4e0cb292d",
+          "u32_div_recurrence": "522f04d12723dbb37e21280d40e15ac6ac778bdb29b3c858b2d0396c5b2c660e",
+          "u64_div_recurrence": "ad9d5bf0b4fa2b815cfeb486e98abe2e9c8c0a7b679e3a3c806b9ad505a4506a"
+        },
+        "qemu_exit": 0,
+        "qemu_stdout": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
+        "vectorizer_report_sha256": "4933f96e7c3b02d1358cc1bca73d5e138454248572a92551f6c57274f844470d"
+      },
+      "generated_code_changed": true,
+      "changed_functions": [
+        "u32_div_single",
+        "u32_rem_single",
+        "u64_div_single",
+        "u64_rem_single",
+        "u32_div_pair_independent",
+        "u64_div_pair_independent",
+        "u32_div_chain",
+        "u64_div_chain"
+      ]
+    },
+    "divrem_bundle_wide_n24": {
+      "stock": {
+        "program_sha256": "8eeb0c38d433c0922e707342ee82aa0930196cf9b847941dbd719b5c75ad42ed",
+        "function_instruction_sha256": {
+          "u32_div_single": "80e01cdf46afcb1837f4050ea79c1906fcc3909bc71d87f430346d8163ef11cf",
+          "u32_rem_single": "b0f2d526246da6826d5fa127c13d511812c3014008329a868a9a51a6c8258661",
+          "u64_div_single": "fbd34341321a0d1acc986e66eb13747c46469c57e4c30738b5d07ace3466367b",
+          "u64_rem_single": "5e93c1737c941992630f0d30a350d44e2b364178b600bae7f748c3bd32c6f7d6",
+          "u32_div_pair_independent": "e3fda8f9175e9b25b30b0c5a16f25f319fb2f2a730cb51e94ac3f62f5c7bba75",
+          "u64_div_pair_independent": "1e36fef854e132a92a7763fd7d7cde96e0ffb2675d4ba024ff3a839589b20641",
+          "u32_div_chain": "08717d50a4b2a69be8db51ead73542e9e813b0cc90cd18cb9afc474bbd419759",
+          "u64_div_chain": "cc5fa9d2789e0f4dfd7f10fcb83108d20358727536b264abb441e3c321776e5f",
+          "u32_div_recurrence": "827085253304b346e073abc81e676c266109d8a2821872ace6f53bb011fe8dab",
+          "u64_div_recurrence": "d81c52fb465b7666323b296c823dd0fee99f3f99851ec6cc0713be24b03b63c2"
+        },
+        "qemu_exit": 0,
+        "qemu_stdout": "integer-divrem-cost: pass N=24 checksum=0000000794f35031",
+        "vectorizer_report_sha256": "91ea83224b346d9aaa60f3338c6f95a9dff524ed98d40f1e483a94de5d43bb34"
+      },
+      "candidate": {
+        "program_sha256": "dc5bf987e80cbd5227f6da3f479d26ef1366334776d53cbe5521f92c10d245f6",
+        "function_instruction_sha256": {
+          "u32_div_single": "0279365c334b120bacbd033e18e9a1fbbfff3dec74887835e0f0e670f4b34838",
+          "u32_rem_single": "d1608fa83601e3577efed54fdfa35323ae83b2479df872eca61a78082b545fb7",
+          "u64_div_single": "b52ef154e66c0f6b44643b6f373da5c0210441789a6d4ff25d38d327835aa612",
+          "u64_rem_single": "1b4da77833a1d0b82602bb7816740010a42a93f2dcc5170dae67bd85cc9fa785",
+          "u32_div_pair_independent": "77c596c420862af266e1c992497377b9a88911f77d0827489689970a7530d025",
+          "u64_div_pair_independent": "1545a9dd1bdc9f95e7eb5a882379125b422c2025ff307fdd9dcfd66788f2b55c",
+          "u32_div_chain": "a6bf25ac058e74773f64dd8566abc943642ff7902636150f12039c7bef3cdaae",
+          "u64_div_chain": "17c9fe657e5eb16eef96b2140ca870185491f772a19e85332fab61bc5a6d113d",
+          "u32_div_recurrence": "ae4be54103d394a5530d271136637776508a140d127ea5a70af6cf16dbe9c85d",
+          "u64_div_recurrence": "2ebf7456086f151a832460acccbfe1c1774e586e8c57310e56a6b998aefde47f"
+        },
+        "qemu_exit": 0,
+        "qemu_stdout": "integer-divrem-cost: pass N=24 checksum=0000000794f35031",
+        "vectorizer_report_sha256": "25d6c025c1d735e65b6e888087e042f8e10c80c05f91e5e1f16bcb560e92d90a"
+      },
+      "generated_code_changed": true,
+      "changed_functions": [
+        "u32_div_single",
+        "u32_rem_single",
+        "u64_div_single",
+        "u64_rem_single",
+        "u32_div_pair_independent",
+        "u64_div_pair_independent",
+        "u32_div_chain",
+        "u64_div_chain",
+        "u32_div_recurrence",
+        "u64_div_recurrence"
+      ]
+    },
+    "divrem_bundle_fullwidth_n64": {
+      "stock": {
+        "program_sha256": "7e881374feeb37575f1f023f6081d58c0d78f9b1e26f8e542d6faaed250a70b9",
+        "function_instruction_sha256": {
+          "u32_div_single": "94f12aad5a6028d1e715f878315d946cb4fb3e9f1dde08f2d0010af8eeca7b2c",
+          "u32_rem_single": "969537707badf695a38e43edeeaad1da8c0b3033d6f51e5f912bb3232c60000b",
+          "u64_div_single": "6eb9d77b10395a0fff1fe75b12bf43f0a787c3c1a1a14d07f9db5e5dc3de8b21",
+          "u64_rem_single": "696db8e72fde8991a28640803f6d3caf97f541c8a6f4fda12d8402c4cbada58a",
+          "u32_div_pair_independent": "11afae59a6866e36f3dde1ccaee3904f42c79c6ce6c6164ac4b3730e049350ba",
+          "u64_div_pair_independent": "53f9db77dbb1547c185c1264a09723cc19e3ecda3a6fa367599413712fd3e5cc",
+          "u32_div_chain": "397f1c11243c6d8396056d959fc06720116f2c5f41f012b87361f9d4c9a7d309",
+          "u64_div_chain": "1c141f842fcc4eda0f984927d9f4a604346eeff2bb4b07a4e9666be401e620e3",
+          "u32_div_recurrence": "b5759db420ef8f8d97efeec8acf4fb50711f666b2f0746eadedd154db0ef7b91",
+          "u64_div_recurrence": "8ba8ca0ce849318d610ffc14910bedfa2eb04cd4030c241c0cb5556be42fff79"
+        },
+        "qemu_exit": 0,
+        "qemu_stdout": "integer-divrem-cost: pass N=64 checksum=000000136722f6f2",
+        "vectorizer_report_sha256": "325d160bf77da0d1a386ce938379b8b74085b5436e2e9fd151b68e709b575d80"
+      },
+      "candidate": {
+        "program_sha256": "d1eb2c47dcfbcf3e0ac68215112d80f9290761efef2885abafecbf68322f2ac7",
+        "function_instruction_sha256": {
+          "u32_div_single": "70af438f826ae37e1dda76e99970effa1610642cdda5266c1328f79a44f1590b",
+          "u32_rem_single": "36b639a824152731aa2a4affa2f1e56d35dd3517edc1569fd84c5b9b21b954ac",
+          "u64_div_single": "fa19d4eb9c4525955b0001beb3e8f2425a3253562dfd8062c420a7c70a57e2e1",
+          "u64_rem_single": "784e33ca602812cb47149d8955b54ac33bf27c3363961386b7ec72ae586056c2",
+          "u32_div_pair_independent": "b75c9e4217298a4623669b34261eef8b1fdb8b79591e3dfdbf9736a6979d0d4f",
+          "u64_div_pair_independent": "7ca98b5ad4dcba87130d250f598c95ce42158981b2b7d17336f59a145981822e",
+          "u32_div_chain": "c9cb3370d3842d1b763a63296f2af7e1e317c23ba66759c0c65cc06a7689a854",
+          "u64_div_chain": "4c94355e491057f6fcaf00952379d02d5f60a4df14f3e9a9f1778c161cfc042b",
+          "u32_div_recurrence": "8ed183004320e8d909e645585e73ecdef17fc43aa39b7939aae687660c590916",
+          "u64_div_recurrence": "eb8e2e6b4654b901ebbc2b1fa9263a4ef783bacb259f80ce545c01d36dee00e5"
+        },
+        "qemu_exit": 0,
+        "qemu_stdout": "integer-divrem-cost: pass N=64 checksum=000000136722f6f2",
+        "vectorizer_report_sha256": "376a2271c5e9e88ba63a9d6008d046f9f95dc7776874762ef821245e0d1d52ef"
+      },
+      "generated_code_changed": true,
+      "changed_functions": [
+        "u32_div_single",
+        "u32_rem_single",
+        "u64_div_single",
+        "u64_rem_single",
+        "u32_div_pair_independent",
+        "u64_div_pair_independent",
+        "u32_div_chain",
+        "u64_div_chain",
+        "u32_div_recurrence",
+        "u64_div_recurrence"
+      ]
+    },
+    "divrem_bundle_smalldivisor_n128": {
+      "stock": {
+        "program_sha256": "8cd31eb222da3c5c93be447bf1cbd195a7968461dbf8003c9608eeef9008b16c",
+        "function_instruction_sha256": {
+          "u32_div_single": "3b2bff4c4dbf7f14753c21f977cba12305e8d7dc3e621412549ce2373397eb0d",
+          "u32_rem_single": "3236cdebd374fd859eeb77bc9543a70218a09409045518e0e39df8b01559cdab",
+          "u64_div_single": "dec63212b049fbea1f06a2e5015731b1a1471b20a508c0e58c461df7cb89de67",
+          "u64_rem_single": "cfca302bdad89b77b00d82b3e65b003f4ea428ff4cf73b3059c8129ffd1f9ce5",
+          "u32_div_pair_independent": "bf6b47be1f4cb762df34f876d60a1bddc8f5664f2b2258a59b3726249a0d4748",
+          "u64_div_pair_independent": "c40ba6e3d21474bfd529da3942ab6d5a51057cc8c8de63602954d21fa2a50296",
+          "u32_div_chain": "73f75b3586772fb4350e610bb976bb3d1c83d15d4e8c109118eab548499e2c5e",
+          "u64_div_chain": "48cec656108a960beedb743347da4cc39e39897cf652bb5a463feec89012f353",
+          "u32_div_recurrence": "8d7c13707f638d9d8a6a8ebddfe7a1888383cc173607ad65539c858d791a852a",
+          "u64_div_recurrence": "ca7fcaf6ccc034552dcccb52a2e4d1c727933182d9ed8daeb3b912c05e2e0b34"
+        },
+        "qemu_exit": 0,
+        "qemu_stdout": "integer-divrem-cost: pass N=128 checksum=00000026d222489d",
+        "vectorizer_report_sha256": "601447ae5cabd46e22b00b0f1f341953b21504228a74b2d24b06ee4ed54fc5b6"
+      },
+      "candidate": {
+        "program_sha256": "c68bb4f85c750a4e6465dfd8ffc2d848cddfa10cfa3aba10d935c6be7e45eafa",
+        "function_instruction_sha256": {
+          "u32_div_single": "88b8ec533c879252b257b51600562fc4bc14b04acbc6239256949e80a90fb24d",
+          "u32_rem_single": "8441aac68e184875956485bd55fd02b56274aaa55d2be6773ed5236724c348a6",
+          "u64_div_single": "f1b1b637da8d5b11a2ad11593ff19d28ef0dc84706cd7bbc925cfcb1b15214ec",
+          "u64_rem_single": "013309303b5a70c1ec43e094ad7b93967e5e48e5187e52164b9b3d743e51eb02",
+          "u32_div_pair_independent": "49f55f02df05195d5071c9b751f01ab7a74b3fc9c7a1b71188f4cb0b710821ed",
+          "u64_div_pair_independent": "25403603624e2dff4e2f2d4ef61453115791da461d0e798fc63e338142b939aa",
+          "u32_div_chain": "1c6cc817d4b9e46942f68ed64e89ecc5620681e1e3ded9fe54b966c63a78ff91",
+          "u64_div_chain": "f5efab83adaca6669c81934ae0dc31ef0f5c02b05532d06b4dc87b4d357774d3",
+          "u32_div_recurrence": "2038fec8cca4dce915d43be391d4551d8a9833d3b4a2d9fb4932bd54f415cbeb",
+          "u64_div_recurrence": "8079dfe327ca609488ee3dc0a43e11b07cfe353b20fc1ebe293c36e36cd78385"
+        },
+        "qemu_exit": 0,
+        "qemu_stdout": "integer-divrem-cost: pass N=128 checksum=00000026d222489d",
+        "vectorizer_report_sha256": "73ff9382833c23accbdf7d9ba3ab8ca54c2fbd60bedd68a233e934de8e57721d"
+      },
+      "generated_code_changed": true,
+      "changed_functions": [
+        "u32_div_single",
+        "u32_rem_single",
+        "u64_div_single",
+        "u64_rem_single",
+        "u32_div_pair_independent",
+        "u64_div_pair_independent",
+        "u32_div_chain",
+        "u64_div_chain",
+        "u32_div_recurrence",
+        "u64_div_recurrence"
+      ]
+    }
+  }
+}

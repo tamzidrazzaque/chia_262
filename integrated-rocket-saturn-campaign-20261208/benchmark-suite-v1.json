@@ -50,7 +50,7 @@
       "family": "integer-divrem",
       "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
       "configuration": "-DN=12; all four widths/operations; small positive inputs and odd small divisors",
-      "status": "matched-build-and-correctness-pending",
+      "status": "stock/seed/i005 QEMU checksums pass; i005 DIV/REM function streams match stock; no hardware measurement",
       "holdout": false
     },
     {
@@ -58,7 +58,7 @@
       "family": "integer-divrem",
       "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
       "configuration": "-DN=24; all four widths/operations; mixed 32/64-bit magnitudes",
-      "status": "matched-build-and-correctness-pending",
+      "status": "stock/seed/i005 QEMU checksums pass; i005 DIV/REM function streams match stock; no hardware measurement",
       "holdout": false
     },
     {
@@ -66,7 +66,7 @@
       "family": "integer-divrem",
       "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
       "configuration": "-DN=64; all four widths/operations; 64-bit full-width dividend and small divisors",
-      "status": "matched-build-and-correctness-pending",
+      "status": "stock/seed/i005 QEMU checksums pass; i005 DIV/REM function streams match stock; no hardware measurement",
       "holdout": false
     },
     {
@@ -74,7 +74,7 @@
       "family": "integer-divrem",
       "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
       "configuration": "-DN=128; all four widths/operations; bounded odd divisors and longer trip count",
-      "status": "matched-build-and-correctness-pending",
+      "status": "stock/seed/i005 QEMU checksums pass; i005 DIV/REM function streams match stock; no hardware measurement",
       "holdout": true
     },
     {
@@ -82,40 +82,45 @@
       "family": "strided-memory",
       "source": "strided-memory-interaction-stage-input-a7a4c2405/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1",
       "kernel": "direct_store_n24",
-      "status": "matched-build-and-correctness-pending",
-      "holdout": false
+      "status": "stock/seed/i003/i005 QEMU harness correctness passed; cycle output discarded; no performance measurement",
+      "holdout": false,
+      "codegen_status": "i005 direct_store_n24 matches stock and is unchanged from seed"
     },
     {
       "id": "stride176_readwrite_n24",
       "family": "strided-memory",
       "source": "strided-memory-interaction-stage-input-a7a4c2405/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1",
       "kernel": "rw176_n24",
-      "status": "matched-build-and-correctness-pending",
-      "holdout": true
+      "status": "stock/seed/i003/i005 QEMU harness correctness passed; cycle output discarded; no performance measurement",
+      "holdout": true,
+      "codegen_status": "i005 rw176_n24 differs from stock but is unchanged from seed"
     },
     {
       "id": "stride64_load_n16",
       "family": "strided-memory",
       "source": "manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
       "kernel": "stride64_one_n16",
-      "status": "matched-build-and-correctness-pending",
-      "holdout": false
+      "status": "stock/seed/i003/i005 QEMU harness correctness passed; cycle output discarded; no performance measurement",
+      "holdout": false,
+      "codegen_status": "i005 stride64_one_n16 differs from stock but is unchanged from seed"
     },
     {
       "id": "stride512_load_n16",
       "family": "strided-memory",
       "source": "manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
       "kernel": "stride512_one_n16",
-      "status": "matched-build-and-correctness-pending",
-      "holdout": true
+      "status": "stock/seed/i003/i005 QEMU harness correctness passed; cycle output discarded; no performance measurement",
+      "holdout": true,
+      "codegen_status": "i005 stride512_one_n16 differs from stock but is unchanged from seed"
     },
     {
       "id": "stride64_two-stream_n16",
       "family": "strided-memory",
       "source": "manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
       "kernel": "stride64_two_n16",
-      "status": "matched-build-and-correctness-pending",
-      "holdout": false
+      "status": "stock/seed/i003/i005 QEMU harness correctness passed; cycle output discarded; no performance measurement",
+      "holdout": false,
+      "codegen_status": "i005 stride64_two_n16 differs from stock but is unchanged from seed"
     },
     {
       "id": "tsvc_s000_original",

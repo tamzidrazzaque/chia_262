@@ -21,6 +21,8 @@ Iteration 001 proposed `direct_strided_entry=12` from 8. It compiled and passed 
 
 The local proposer records are tool-disabled CodexLLM-compatible outputs; no claim is made that a live CHIA Ray graph generated iterations 001–003. The local environment has no Ray/CHIA runtime. Existing historical CHIA proposals and their evidence remain in the repository and are not counted again as new iterations.
 
+Iteration 004 added portable ordinary-C kernels. Iteration 005 is an evidence-informed integration screen, not a CHIA proposal: it changes `int_div_element` from 4 to 0 while retaining `contiguous_store_beat_service=1`. This restores stock-equivalent Saturn vector `vdivu.vv` selection in the four variable DIV/REM configurations where the recovered seed selected scalar `divu` loops. All DIV/REM checksums pass. The seven portable floating-point, reduction, contiguous, indexed, and segmented cases pass and stay code-identical to stock. Existing strided harnesses also pass correctness; the i005 strided function streams are unchanged from the seed and iteration 003. Full TSVC vectorizer diagnostics match iteration 003, with bounded correctness passing for s122, s2102, and s31111. These are local code-generation and correctness results only; iteration 005 is not promoted or frozen without measured FireSim feedback.
+
 ## Suite and reproducibility
 
 `benchmark-suite-v1.json` inventories 22 cases across integer DIV/REM, strided memory, portable TSVC, floating-point, reductions, and contiguous/indexed/segmented memory. It reserves cases from candidate selection and caps DIV/REM representation in the score. The source cases are drawn from existing bundles, the original portable TSVC checkout, and `benchmarks/portable_kernels.c`; explicit RVV assembly cases are excluded. A case is admitted to final measurement only after a matched-flags rebuild and correctness pass. The six portable C kernels have passed local stock/seed and stock/iteration-003 QEMU oracle checks; their kernel instruction streams are identical across those roles. The second reduction trip count is listed as a distinct suite configuration but still needs its own matched screen.
@@ -45,6 +47,24 @@ python3 scripts/screen_portable_kernels.py \
   --profile profiles/integrated-seed-v1.json \
   --out iterations/iteration-004/local-build
 ```
+
+The DIV/REM and strided-memory build, function-codegen, and QEMU correctness screens can be reproduced with:
+
+```sh
+python3 scripts/screen_divrem_suite.py \
+  --stock /home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc \
+  --xgcc ../comprehensive-v2-beat-service-build-20261207/gcc/xgcc \
+  --profile iterations/iteration-005-divrem-screen/candidate-profile.json \
+  --out iterations/iteration-005-divrem-screen/composite-candidate
+
+python3 scripts/screen_strided_suite.py \
+  --stock /home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc \
+  --xgcc ../comprehensive-v2-beat-service-build-20261207/gcc/xgcc \
+  --profile iterations/iteration-005-divrem-screen/candidate-profile.json \
+  --out iterations/iteration-005-divrem-screen/strided-generalization
+```
+
+The strided source harnesses contain `rdcycle` loops. The screen discards their timing output and records only correctness markers and function hashes. These values are not performance measurements.
 
 After the fixed suite CSV has all 22 valid rows, render the per-workload normalized chart and equal-family GMean with:
 

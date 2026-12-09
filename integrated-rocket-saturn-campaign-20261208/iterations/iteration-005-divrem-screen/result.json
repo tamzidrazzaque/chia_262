@@ -1,0 +1,191 @@
+{
+  "iteration_id": "iteration-005-evidence-informed-composite-screen",
+  "proposal_origin": "manual integrated screening candidate derived from accumulated historical evidence; not a live CHIA proposal",
+  "status": "codegen_and_correctness_pass; no FireSim performance measurements; not promoted or frozen",
+  "profile_id": "rocket-saturn-integrated-i005-div0-store1",
+  "parent_profile": "rocket-saturn-integrated-seed-20261208",
+  "changed_coefficients": {
+    "int_div_element": {
+      "before": 4,
+      "after": 0,
+      "basis": "prior successful low iterative vector-DIV cost evidence"
+    },
+    "contiguous_store_beat_service": {
+      "before": 4,
+      "after": 1,
+      "basis": "iteration-003 TSVC codegen/correctness sensitivity; no target timing"
+    }
+  },
+  "compiler": {
+    "stock_sha256": "e46d71073c10417353a0718b8ff6bfadb818757b887da2622d353926a26700b0c",
+    "xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929"
+  },
+  "target_flags": [
+    "-march=rv64gcv_zvbb_zvl256b",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-O3",
+    "-ffast-math",
+    "-fno-lto"
+  ],
+  "divrem": {
+    "cases": [
+      "divrem_bundle_positive_n12",
+      "divrem_bundle_wide_n24",
+      "divrem_bundle_fullwidth_n64",
+      "divrem_bundle_smalldivisor_n128"
+    ],
+    "correctness": "all stock and candidate QEMU checks passed with matching checksums",
+    "codegen": "all ten named functions in each of four configurations match stock instruction streams; candidate recovers stock vdivu.vv selection at N=64",
+    "seed_comparison": "seed profile emitted scalar divu/divuw loops for variable DIV/REM while stock selected vector vdivu.vv; this is the main integration issue resolved by the candidate",
+    "i005_vs_seed_changed_functions": {
+      "divrem_bundle_positive_n12": [
+        "u32_div_single",
+        "u32_rem_single",
+        "u64_div_single",
+        "u64_rem_single",
+        "u32_div_pair_independent",
+        "u64_div_pair_independent",
+        "u32_div_chain",
+        "u64_div_chain"
+      ],
+      "divrem_bundle_wide_n24": [
+        "u32_div_single",
+        "u32_rem_single",
+        "u64_div_single",
+        "u64_rem_single",
+        "u32_div_pair_independent",
+        "u64_div_pair_independent",
+        "u32_div_chain",
+        "u64_div_chain",
+        "u32_div_recurrence",
+        "u64_div_recurrence"
+      ],
+      "divrem_bundle_fullwidth_n64": [
+        "u32_div_single",
+        "u32_rem_single",
+        "u64_div_single",
+        "u64_rem_single",
+        "u32_div_pair_independent",
+        "u64_div_pair_independent",
+        "u32_div_chain",
+        "u64_div_chain",
+        "u32_div_recurrence",
+        "u64_div_recurrence"
+      ],
+      "divrem_bundle_smalldivisor_n128": [
+        "u32_div_single",
+        "u32_rem_single",
+        "u64_div_single",
+        "u64_rem_single",
+        "u32_div_pair_independent",
+        "u64_div_pair_independent",
+        "u32_div_chain",
+        "u64_div_chain",
+        "u32_div_recurrence",
+        "u64_div_recurrence"
+      ]
+    }
+  },
+  "generalization": {
+    "cases": [
+      "fp32_div_n257",
+      "fp32_mul_add_n257",
+      "fp32_reduction_n64",
+      "contiguous_add_store_n32",
+      "indexed_gather_add_n64",
+      "segmented_pair_store_n128",
+      "fp32_reduction_n256"
+    ],
+    "correctness": "all stock and candidate QEMU oracles passed",
+    "codegen": "all seven function streams identical to stock"
+  },
+  "tsvc_correctness": "bounded s122, s2102, and s31111 oracles passed for stock, seed, and i005",
+  "performance": "not measured; QEMU provides correctness and code-generation evidence only",
+  "decision": "retain as a promising integrated compiler candidate for future CHIA feedback and matched FireSim measurement; do not claim speedup",
+  "strided_memory": {
+    "correctness": "existing stock/seed/i003/i005 harness cases passed under QEMU; rdcycle output discarded and not interpreted",
+    "suites": {
+      "entry": {
+        "all_harness_correctness": "pass_stock_seed_i003_i005",
+        "cases": [
+          "direct_store_n24",
+          "direct_store_n48",
+          "rw176_n24",
+          "rw176_n48"
+        ],
+        "selected_function_code_hashes": {
+          "direct_store_n24": {
+            "stock": "cd46b7e00375fb4e05fccabac2bebc6639fa114fe7244e6eac6b5b49edf5c3f2",
+            "seed": "cd46b7e00375fb4e05fccabac2bebc6639fa114fe7244e6eac6b5b49edf5c3f2",
+            "iteration_003": "cd46b7e00375fb4e05fccabac2bebc6639fa114fe7244e6eac6b5b49edf5c3f2",
+            "iteration_005": "cd46b7e00375fb4e05fccabac2bebc6639fa114fe7244e6eac6b5b49edf5c3f2"
+          },
+          "rw176_n24": {
+            "stock": "19fca0665cd23312732d6820157c4202b56bb120d29e55d769b8072c996a310b",
+            "seed": "10739a1703bfda2e5a32459a9e27a6ee357c390b62fee1fc4441dcd90ee42ea5",
+            "iteration_003": "10739a1703bfda2e5a32459a9e27a6ee357c390b62fee1fc4441dcd90ee42ea5",
+            "iteration_005": "10739a1703bfda2e5a32459a9e27a6ee357c390b62fee1fc4441dcd90ee42ea5"
+          }
+        },
+        "iteration_005_vs_stock_codegen_changed": [
+          "rw176_n24"
+        ],
+        "iteration_005_vs_seed_codegen_changed": []
+      },
+      "generalization": {
+        "all_harness_correctness": "pass_stock_seed_i003_i005",
+        "cases": [
+          "stride64-one-n8",
+          "stride64-one-n16",
+          "stride64-one-n32",
+          "stride512-one-n8",
+          "stride512-one-n16",
+          "stride512-one-n32",
+          "stride64-two-n8",
+          "stride64-two-n16",
+          "stride64-two-n32"
+        ],
+        "selected_function_code_hashes": {
+          "stride64_one_n16": {
+            "stock": "25aed118fa0ff5b87b18b10abbe103b0bc23e8a0995b695fda7af5d49082c217",
+            "seed": "98ea6b862763d360c71b0be756fe2f5d6aad4d35935580837440eaa7c9f7285c",
+            "iteration_003": "98ea6b862763d360c71b0be756fe2f5d6aad4d35935580837440eaa7c9f7285c",
+            "iteration_005": "98ea6b862763d360c71b0be756fe2f5d6aad4d35935580837440eaa7c9f7285c"
+          },
+          "stride512_one_n16": {
+            "stock": "f34bffc89428dfe545a4b3137183532259fe0bc70c9a3bd963b888e9d43320d4",
+            "seed": "16ae19d7a8a3e3f24ea33e08474badc5807cbba31c9f9cfae83af3548a397061",
+            "iteration_003": "16ae19d7a8a3e3f24ea33e08474badc5807cbba31c9f9cfae83af3548a397061",
+            "iteration_005": "16ae19d7a8a3e3f24ea33e08474badc5807cbba31c9f9cfae83af3548a397061"
+          },
+          "stride64_two_n16": {
+            "stock": "48b4abba5c4a0f399d3b746fd248f8bd940b02a6becb3d667f69b5b3e3638a22",
+            "seed": "8c6cb1fdcbfb599565c6955fd740e378673c273b56efbca2e8d9d4145d7505ad",
+            "iteration_003": "8c6cb1fdcbfb599565c6955fd740e378673c273b56efbca2e8d9d4145d7505ad",
+            "iteration_005": "8c6cb1fdcbfb599565c6955fd740e378673c273b56efbca2e8d9d4145d7505ad"
+          }
+        },
+        "iteration_005_vs_stock_codegen_changed": [
+          "stride64_one_n16",
+          "stride512_one_n16",
+          "stride64_two_n16"
+        ],
+        "iteration_005_vs_seed_codegen_changed": []
+      }
+    }
+  },
+  "tsvc_full_translation_unit_screen": "i005 vectorizer diagnostics are identical to iteration-003 with store-service=1; prior full-TU screen found codegen changes in s122, s2102, and s31111 relative to seed, matching stock decisions",
+  "candidate_profile_sha256": "8062a89b7fb6d28621d2d9692a8dcc75450973f193b9e5292c68260d7418d3fc",
+  "screen_report_sha256": {
+    "divrem_candidate": "766d182abb43b5a1398f1b82e41c1766de9aeed59b79f23ef30d9e944663245b",
+    "divrem_seed": "309b41a1477c5db1c45c3e1b8ada4d75341fde66ed9249b21f6e26c102adf7d4",
+    "portable": "50f730a0bab027d04f54c6e96386bf6a41a461c03d98db618771f6bbeb3b0d92",
+    "strided_i005": "870a14f42d0839ced479aca8cec0c03213082139c0c3c623904616bb65ee5571",
+    "strided_seed": "8b1f2a17cec41510460ee5e0f2101a5fe49a7358b213a754c12bfc5a108ac6d2",
+    "strided_i003": "d0f0c07f69f137418b6d13cff0b1cdb4628fe6a37c4844a3b0c0cd3391d6bfa3"
+  },
+  "tsvc_vectorizer_diagnostic_sha256_after_path_normalization": "065eb6346ee377f56359ebc01bade6c8c8f79797460150d8ffef25222a9ac10a",
+  "tsvc_vectorizer_diagnostic_matches_iteration_003": true
+}
