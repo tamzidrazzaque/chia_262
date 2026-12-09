@@ -565,6 +565,15 @@ class GenericCLaneTests(unittest.TestCase):
             adapter.stage_workload_allowlist("memory-stride176-cycle-v1"),
             [adapter.RETAINED_GENERIC_WORKLOAD,
              *adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS, *prior, *active])
+        audited = "saturn-generic-c-683a95e0f51db9a83506d48e"
+        self.assertEqual(
+            adapter.stage_workload_allowlist("integrated-campaign-i009-batch-divrem-v1",
+                                             prior_names=(audited,)),
+            [adapter.RETAINED_GENERIC_WORKLOAD,
+             *adapter.RETAINED_CONSUMED_GENERIC_STAGE_IDS, *prior, audited, *active])
+        with self.assertRaisesRegex(ValueError, "prior generated workload IDs"):
+            adapter.stage_workload_allowlist("integrated-campaign-i009-batch-divrem-v1",
+                                             prior_names=("saturn-generic-c-unreviewed",))
         with self.assertRaisesRegex(ValueError, "canonical generic workload"):
             adapter.stage_workload_allowlist("tsvc-s116-cycle-v1", "saturn-generic-c-anything")
         with self.assertRaisesRegex(ValueError, "not admitted"):

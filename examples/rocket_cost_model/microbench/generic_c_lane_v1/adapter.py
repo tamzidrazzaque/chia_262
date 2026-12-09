@@ -216,12 +216,17 @@ def _n12_comparison_summary(results: dict) -> dict:
     }
 
 
-def stage_workload_allowlist(workload_id: str, current_name: str | None = None) -> list[str]:
-    """Admit retained generic state and exact prior/current generic stage IDs."""
+def stage_workload_allowlist(workload_id: str, current_name: str | None = None,
+                             prior_names: tuple[str, ...] = ()) -> list[str]:
+    """Admit retained generic state and caller-audited prior/current stage IDs."""
     if workload_id not in MANIFEST_PATHS:
         raise ValueError("workload is not admitted by the generic C lane")
+    if (not isinstance(prior_names, (tuple, list))
+            or any(not isinstance(name, str) or not re.fullmatch(
+                r"saturn-generic-c-[0-9a-f]{24}", name) for name in prior_names)):
+        raise ValueError("prior generated workload IDs must be exact generic-C names")
     allowed = [RETAINED_GENERIC_WORKLOAD, *RETAINED_CONSUMED_GENERIC_STAGE_IDS,
-               *TSVC_RETRY_PRIOR_STAGE_IDS,
+               *TSVC_RETRY_PRIOR_STAGE_IDS, *prior_names,
                *TSVC_ACTIVE_STAGE_IDS]
     if current_name is not None:
         if not re.fullmatch(r"saturn-generic-c-[0-9a-f]{24}", current_name):
@@ -2574,7 +2579,8 @@ def _file_hashes(root: Path) -> dict[str, str]:
 
 def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
           progress_interval_seconds: int = 0,
-          image_build_mode: str = "marshal-inherited") -> dict:
+          image_build_mode: str = "marshal-inherited",
+          prior_generated_workloads: tuple[str, ...] = ()) -> dict:
     """Write a private FireMarshal stage; this function never builds or dispatches."""
     if type(sample) is not int or sample < 0:
         raise ValueError("sample must be a nonnegative integer")
@@ -2592,9 +2598,9 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
     if (manifest["workload_id"] == "tsvc-validation-batch-v1"
             and progress_interval_seconds != 0):
         raise ValueError("TSVC in-program progress markers replace the perturbing CPU monitor")
-    site = verify_platform(
-        platform_path,
-        allowed_workload=stage_workload_allowlist(manifest["workload_id"]))
+    stage_allowlist = stage_workload_allowlist(
+        manifest["workload_id"], prior_names=prior_generated_workloads)
+    site = verify_platform(platform_path, allowed_workload=stage_allowlist)
     if (site["artifacts"]["driver"]["sha256"] != DRIVER_SHA
             or site["worker_id"] not in {"i-06397d31ea48ce801", "i-004583aa06559da95"}):
         raise ValueError("platform is outside the accepted two-worker Saturn lane")
@@ -2624,7 +2630,8 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
     # still rejects arbitrary untracked files.
     verify_platform(
         platform_path,
-        allowed_workload=stage_workload_allowlist(manifest["workload_id"], name))
+        allowed_workload=stage_workload_allowlist(
+            manifest["workload_id"], name, prior_generated_workloads))
     overlay = output / "overlay/root/saturn-generic-c"
     (overlay / "bundle/programs").mkdir(parents=True)
     shutil.copyfile(Path(bundle) / "manifest.json", overlay / "bundle/manifest.json")
