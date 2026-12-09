@@ -1,0 +1,143 @@
+{
+  "batch_id": "divrem",
+  "case_observations": [
+    {
+      "benchmark": "divrem_bundle_positive_n12",
+      "configuration": "-DN=12; all four widths/operations; small positive inputs and odd small divisors",
+      "correctness_passed": true,
+      "exploratory_speedup": 2.269351948008442,
+      "generated_code_changed": true,
+      "included_in_claims": false,
+      "integrated_cycles_exploratory": 1194040,
+      "measurement_valid": false,
+      "stock_gcc_cycles_exploratory": 2709697
+    },
+    {
+      "benchmark": "divrem_bundle_wide_n24",
+      "configuration": "-DN=24; all four widths/operations; mixed 32/64-bit magnitudes",
+      "correctness_passed": true,
+      "exploratory_speedup": 2.0323430933561712,
+      "generated_code_changed": true,
+      "included_in_claims": false,
+      "integrated_cycles_exploratory": 2776667,
+      "measurement_valid": false,
+      "stock_gcc_cycles_exploratory": 5643140
+    },
+    {
+      "benchmark": "divrem_bundle_fullwidth_n64",
+      "configuration": "-DN=64; all four widths/operations; 64-bit full-width dividend and small divisors",
+      "correctness_passed": true,
+      "exploratory_speedup": 1.9646043555923545,
+      "generated_code_changed": true,
+      "included_in_claims": false,
+      "integrated_cycles_exploratory": 7782822,
+      "measurement_valid": false,
+      "stock_gcc_cycles_exploratory": 15290166
+    },
+    {
+      "benchmark": "divrem_bundle_smalldivisor_n128",
+      "configuration": "-DN=128; all four widths/operations; bounded odd divisors and longer trip count",
+      "correctness_passed": true,
+      "exploratory_speedup": 1.9499301902924755,
+      "generated_code_changed": true,
+      "included_in_claims": false,
+      "integrated_cycles_exploratory": 15772878,
+      "measurement_valid": false,
+      "stock_gcc_cycles_exploratory": 30756011
+    }
+  ],
+  "compiler": {
+    "common_compile_flags": [
+      "-march=rv64gcv_zvbb_zvl256b",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-O3",
+      "-ffast-math",
+      "-fno-lto"
+    ],
+    "compiler_profile": "integrated-rocket-saturn-campaign-20261208/profiles/integrated-memory-joint-entry16-load2-store0-v1.json",
+    "compiler_revision": "GCC 15.1.0 Integrated V2-capable build",
+    "integrated_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
+    "integrated_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "profile_id": "rocket-saturn-integrated-memory-joint-entry16-load2-store0-v1",
+    "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c"
+  },
+  "contract_manifest_sha256": "d5c7c8af15f827b8b86742efa8dbf092500d77194b42d4099899bd419c26cba8",
+  "correctness": {
+    "all_timed_roles_passed": true,
+    "clean_guest_shutdown": true,
+    "collection_status": 0,
+    "counter_gate_checksum_oracles_passed": true
+  },
+  "counter_scale_gates": {
+    "counter_scale_end": {
+      "cycles": [
+        917654,
+        1835097,
+        3714848
+      ],
+      "iterations": [
+        65536,
+        131072,
+        262144
+      ],
+      "ratio2": 1.9997700658418096,
+      "ratio4": 4.048201173862916,
+      "status": "pass"
+    },
+    "counter_scale_start": {
+      "cycles": [
+        970233,
+        1835118,
+        3708800
+      ],
+      "iterations": [
+        65536,
+        131072,
+        262144
+      ],
+      "ratio2": 1.891419896045589,
+      "ratio4": 3.822586945609972,
+      "status": "fail"
+    }
+  },
+  "date_utc": "2026-12-09",
+  "elapsed_manager_run_seconds": 197.8,
+  "evidence_note": "Full stage receipts, UART, and per-role stdout were retained on the manager under the stage path above; this checked-in record contains only sanitized summary data.",
+  "image_id": "4299477f8fb25788f3e4a7115841038fbda49c4c2b5393e3f8e313720ad92e5f",
+  "image_sha256": "0dcd559bb6847555174db3a22a0ba026f64644ed291d5e6e2aad54983753819a",
+  "invalid_reason": "pre-suite counter-scale gate failed; contract requires both pre- and post-suite gates to pass",
+  "measurement_semantics": "Benchmark rdcycle readings are exploratory because the pre-suite scale gate failed; whole-simulation cycles are not benchmark results.",
+  "measurement_valid": false,
+  "postflight": {
+    "free_bytes": 2159046656,
+    "idle": true
+  },
+  "raw_evidence_sha256": {
+    "uart": "981372a7cb3b64ad615333a25f29e77b610b5fd627e5aa83ca0a39edabb4a150"
+  },
+  "sample": 0,
+  "schema": "rocket-saturn-integrated-campaign-sample-audit-v1",
+  "stage": "/home/ubuntu/cs262_compiler/campaign-i009-f5efa61a8/stage-sample000-divrem-r6",
+  "status": "correctness-passed-measurement-invalid",
+  "suite_id": "rocket-saturn-diverse-22-v2",
+  "target": {
+    "abi": "lp64d",
+    "agfi": "agfi-012e92467d7d2149a",
+    "arch": "rv64gcv_zvbb_zvl256b",
+    "dlen_bits": 128,
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256
+  },
+  "whole_simulation_cycles_context_only": 5424894092,
+  "whole_simulation_fmr_context_only": 1.33,
+  "whole_simulation_wall_seconds_context_only": 120.6,
+  "worker_cleanup": {
+    "manager_image_preserved": true,
+    "removed_worker_copy_bytes": 2147491840,
+    "status": "completed"
+  },
+  "worker_id": "i-06397d31ea48ce801",
+  "workload_id": "integrated-campaign-i009-batch-divrem-v1"
+}
