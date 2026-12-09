@@ -10,7 +10,7 @@
 #error "define CASE_ID to select one ordinary-C kernel"
 #endif
 
-#define NOIPA __attribute__((noinline, noclone))
+#define NOIPA __attribute__((noinline, noclone, noipa))
 #define NOVEC __attribute__((optimize("no-tree-loop-vectorize", "no-tree-slp-vectorize")))
 
 static float a[N], b[N], c[N], d[N], out[N], out2[N];

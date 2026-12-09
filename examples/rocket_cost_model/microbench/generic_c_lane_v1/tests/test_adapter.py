@@ -11,6 +11,88 @@ from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter, loc
 
 
 class GenericCLaneTests(unittest.TestCase):
+    def test_integrated_campaign_contract_is_complete_and_balanced(self):
+        manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
+        self.assertEqual(manifest["correctness"]["expected_case_count"], 22)
+        self.assertEqual(len(manifest["campaign"]["cases"]), 22)
+        self.assertEqual(len(manifest["variants"]), 40)
+        for sample in range(5):
+            order = manifest["measurement"]["role_order_by_sample"][str(sample)]
+            self.assertEqual(len(order), len(manifest["variants"]))
+            self.assertEqual(set(order), set(manifest["variants"]))
+            for case in manifest["correctness"]["expected_case_ids"]:
+                roles = [manifest["variants"][name]["role"] for name in order
+                         if case in manifest["variants"][name]["suite_cases"]]
+                self.assertEqual(roles, ["stock", "integrated"] if sample % 2 == 0
+                                 else ["integrated", "stock"])
+        runner = adapter._runner({"workload_id": manifest["workload_id"], "sample": 0})
+        self.assertIn("SATURN_ROLE_BEGIN|stock_divrem_n12", runner)
+        self.assertIn("SATURN_PROGRESS_DEVICE=/proc/self/fd/2", runner)
+        self.assertEqual(runner.count("./program"), 40)
+
+    def test_integrated_campaign_stdout_parsers_reject_mismatches(self):
+        manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
+        divrem = manifest["variants"]["stock_divrem_n12"]
+        text = ("integer-divrem-cost: pass N=12 checksum=0000000000000001\n"
+                "CAMPAIGN_TIMING|family=integer-divrem|n=12|calls=256|cycles=9000|"
+                "observable=0000000000000001\n")
+        record = adapter._validate_integrated_campaign_stdout(
+            text, manifest, "stock_divrem_n12")
+        self.assertEqual(record["case_results"][0]["raw_cycles"], 9000)
+        with self.assertRaisesRegex(ValueError, "DIV/REM"):
+            adapter._validate_integrated_campaign_stdout(text.replace("n=12|calls", "n=24|calls"),
+                                                        manifest, "stock_divrem_n12")
+
+        tsvc = manifest["variants"]["stock_tsvc_s2102_original"]
+        tsvc_text = ("TSVC_ORIGINAL_RESULT|kernel=s2102|cycles=123|actual_fnv="
+                     f"{tsvc['expected_fnv1a64']}|expected_fnv={tsvc['expected_fnv1a64']}|"
+                     "mismatches=0\n")
+        self.assertTrue(adapter._validate_integrated_campaign_stdout(
+            tsvc_text, manifest, "stock_tsvc_s2102_original")["correctness_passed"])
+
+    def test_integrated_campaign_strided_parser_extracts_fixed_cases(self):
+        manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
+        text = ["SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|phase=main-entry",
+                "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|case=direct_store_n24|status=pass",
+                "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|case=direct_store_n48|status=pass",
+                "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|case=rw176_n24|status=pass",
+                "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|case=rw176_n48|status=pass",
+                "SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|result=complete|failed_cases=0",
+                "# calls=128,trials=5,ordered-fence=iorw",
+                "kernel,trial,order,repetitions,raw_cycles,control_cycles,adjusted_cycles,raw_cycles_per_call,control_cycles_per_call,adjusted_cycles_per_call"]
+        for trial in range(5):
+            for kernel in ("direct_store_n24", "direct_store_n48", "rw176_n24", "rw176_n48"):
+                cycles = 128000 + trial
+                text.append(f"{kernel},{trial},{trial % 2},128,{cycles},1000,{cycles-1000},"
+                            f"{cycles/128:.6f},7.812500,{(cycles-1000)/128:.6f}")
+        result = adapter._validate_integrated_campaign_stdout(
+            "\n".join(text), manifest, "stock_strided_entry")
+        self.assertEqual(result["row_count"], 2)
+        self.assertEqual(result["case_results"][0]["raw_cycles"], 128002)
+        with self.assertRaisesRegex(ValueError, "row count differs"):
+            adapter._validate_integrated_campaign_stdout(
+                "\n".join(text[:-1]), manifest, "stock_strided_entry")
+
+    def test_integrated_campaign_counter_scale_gate_is_checked_per_sample(self):
+        manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
+        checksums = manifest["measurement"]["counter_scale"]["expected_checksums"]
+        text = []
+        for n, cycles in zip((65536, 131072, 262144), (10000, 20000, 40000)):
+            text.append(f"CAMPAIGN_COUNTER_SCALE|iters={n}|cycles={cycles}|"
+                        f"checksum={checksums[str(n)]}")
+        text.append("CAMPAIGN_COUNTER_SCALE_SUMMARY|ratio2=2.000000|ratio4=4.000000|status=pass")
+        valid = adapter._validate_integrated_campaign_stdout(
+            "\n".join(text), manifest, "counter_scale_start")
+        self.assertEqual(valid["counter_scale"]["status"], "pass")
+        failed = [line.replace("cycles=20000", "cycles=10000")
+                  .replace("cycles=40000", "cycles=10000")
+                  for line in text]
+        failed[-1] = "CAMPAIGN_COUNTER_SCALE_SUMMARY|ratio2=1.000000|ratio4=1.000000|status=fail"
+        result = adapter._validate_integrated_campaign_stdout(
+            "\n".join(failed), manifest, "counter_scale_end")
+        self.assertEqual(result["counter_scale"]["status"], "fail")
+        self.assertFalse(result["timing_valid"])
+
     def test_locked_rootfs_image_graph_has_only_new_image_write_target(self):
         from pathlib import Path
         root = Path("/tmp/saturn-image-graph-test").resolve()

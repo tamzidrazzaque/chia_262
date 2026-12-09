@@ -84,6 +84,40 @@ The proposed TracerV cross-check has been audited and rejected as an independent
 
 For local reproducibility when the canonical repository lives outside the private scratch artifacts, set `SATURN_ARTIFACT_ROOT=/scratch/trazzaque/Corey` and `QEMU_RISCV64=/scratch/trazzaque/Corey/gcc-saturn-divrem-clean-20261202/qemu-user/usr/bin/qemu-riscv64-static` for the DIV/REM, strided, and portable screens. The scripts default to paths relative to the repository when these variables are unset.
 
+## Fixed generic-C intake for iteration 009
+
+`examples/rocket_cost_model/microbench/generic_c_lane_v1/integrated-campaign-i009-22case-v1.json` is the fixed 22-case, two-role stock-versus-iteration009 intake. It has 40 role executions across 39 unique ELF files: 38 benchmark role entries and the same known-work gate ELF at the start and end of each sample. The adapter pins every ELF, campaign source, suite, profile, and compiler identity, validates the per-case correctness oracle, and reverses each stock/integrated pair across five samples. Both target counter gates must pass in every sample before its cycles are admitted. Its status is intake/local-correctness validated; the target campaign has not yet run. QEMU `rdcycle` output is discarded.
+
+Rebuild and locally screen the fixed roles with:
+
+```sh
+python3 scripts/build_timed_screens.py \
+  --stock /home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc \
+  --xgcc /scratch/trazzaque/Corey/comprehensive-v2-beat-service-build-20261207/gcc/xgcc \
+  --profile profiles/integrated-memory-joint-entry16-load2-store0-v1.json \
+  --out /scratch/trazzaque/Corey/integrated-campaign-i009-timed-build
+
+python3 scripts/screen_strided_suite.py \
+  --stock /home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc \
+  --xgcc /scratch/trazzaque/Corey/comprehensive-v2-beat-service-build-20261207/gcc/xgcc \
+  --profile profiles/integrated-memory-joint-entry16-load2-store0-v1.json \
+  --out /scratch/trazzaque/Corey/integrated-campaign-i009-strided
+
+python3 scripts/build_tsvc_campaign.py \
+  --stock /home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc \
+  --xgcc /scratch/trazzaque/Corey/comprehensive-v2-beat-service-build-20261207/gcc/xgcc \
+  --profile profiles/integrated-memory-joint-entry16-load2-store0-v1.json \
+  --out /scratch/trazzaque/Corey/integrated-campaign-i009-tsvc
+
+python3 scripts/package_generic_campaign.py \
+  --timed /scratch/trazzaque/Corey/integrated-campaign-i009-timed-build \
+  --strided /scratch/trazzaque/Corey/integrated-campaign-i009-strided \
+  --tsvc /scratch/trazzaque/Corey/integrated-campaign-i009-tsvc \
+  --out /scratch/trazzaque/Corey/integrated-campaign-i009-bundle
+```
+
+The packaging command emits a hash-pinned manifest. The candidate keeps `int_div_element=4` and applies the joint direct-strided entry/load/store proposal. A different profile or binary set requires a newly reviewed manifest identity.
+
 ## Result status
 
 Iteration 009 applies the evidence-backed memory interaction to the comprehensive seed: direct-strided entry 8→16, load-request 1→2, store-request 1→0, with `int_div_element=4` unchanged. Stock, seed, and candidate pass all 22 local correctness cases. Against the seed, the only new selected-kernel decision is TSVC s2102, which moves from scalar stores to a vectorized strided-store loop (`vsse32.v`); the full-array oracle passes. See `profiles/integrated-memory-joint-entry16-load2-store0-v1.json` and `iterations/iteration-009-memory-joint-local/result.json`. This remains an experimental candidate pending FireSim results.

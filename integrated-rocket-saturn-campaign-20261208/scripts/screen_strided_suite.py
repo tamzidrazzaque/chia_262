@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Matched build, function codegen and QEMU oracle screen for the existing C strided suites.
 
-The source harnesses contain rdcycle timing loops. Their timing output is
-discarded: this script records only correctness markers and code hashes.
+The source harnesses contain ordered rdcycle timing loops. This local QEMU
+screen discards emulated cycles; the fixed target campaign consumes the same
+ELF protocol on FireSim after hardware admission.
 """
 import argparse
 import hashlib
@@ -14,12 +15,12 @@ from pathlib import Path
 
 CASES = {
     "entry": {
-        "source_dir": "strided-memory-interaction-stage-input-a7a4c2405/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1",
+        "source_dir": "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1",
         "functions": ["direct_store_n24", "rw176_n24"],
         "expected": ["direct_store_n24", "direct_store_n48", "rw176_n24", "rw176_n48"],
     },
     "generalization": {
-        "source_dir": "manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
+        "source_dir": "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
         "functions": ["stride64_one_n16", "stride512_one_n16", "stride64_two_n16"],
         "expected": ["stride64-one-n8", "stride64-one-n16", "stride64-one-n32",
                      "stride512-one-n8", "stride512-one-n16", "stride512-one-n32",
@@ -53,11 +54,13 @@ def main():
     parser.add_argument("--profile", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    root = Path(os.environ.get("SATURN_ARTIFACT_ROOT", Path(__file__).resolve().parents[2])).resolve()
     campaign = Path(__file__).resolve().parents[1]
+    repo = campaign.parents[0]
     output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    qemu = Path(os.environ.get("QEMU_RISCV64", root / "gcc-saturn-divrem-clean-20261202/qemu-user/usr/bin/qemu-riscv64-static")).resolve()
+    qemu = Path(os.environ.get("QEMU_RISCV64",
+                               "/scratch/trazzaque/Corey/gcc-saturn-divrem-clean-20261202"
+                               "/qemu-user/usr/bin/qemu-riscv64-static")).resolve()
     objdump = Path("/home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-objdump")
     common = ["-march=rv64gcv_zvbb_zvl256b", "-mabi=lp64d", "-mrvv-vector-bits=scalable",
               "-O3", "-ffast-math", "-fno-lto", "-static"]
@@ -74,7 +77,7 @@ def main():
                "common_flags": common, "measurements": "none; QEMU timing output intentionally discarded",
                "suites": {}}
     for suite_name, spec in CASES.items():
-        srcdir = root / spec["source_dir"]
+        srcdir = repo / spec["source_dir"]
         sources = [srcdir / "bench.c", srcdir / "kernels.c"]
         result = {}
         for role, (compiler, flags, model_params) in roles.items():

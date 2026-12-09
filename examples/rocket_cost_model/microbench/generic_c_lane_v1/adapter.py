@@ -92,6 +92,7 @@ MANIFEST_PATHS = {
     "tsvc-s116-cycle-v1": HERE / "tsvc-s116-cycle-v1.json",
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
+    "integrated-campaign-i009-22case-v1": HERE / "integrated-campaign-i009-22case-v1.json",
 }
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
@@ -138,6 +139,8 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     # This fixed N=64 DIV/REM mode-crosswalk uses the admitted compiler and
     # existing target base; only a leaf workload overlay may be constructed.
     "integer-divrem-cost-sensitivity-n64-v1",
+    # Fixed 22-case GCC auto-vectorization suite, two matched roles.
+    "integrated-campaign-i009-22case-v1",
     # Exact mixed-model bundle; only the leaf workload overlay is allowed.
     "comprehensive-v2-mixed-cycle-v1",
     # Frozen stock/numerical/comprehensive-profile comparison over the same
@@ -353,6 +356,14 @@ def verify_bundle(bundle: Path) -> dict:
     expected_names = {"manifest.json", *(item["path"] for item in manifest["variants"].values())}
     if names != expected_names:
         raise ValueError("bundle members differ from the fixed ELF allowlist")
+    if manifest["workload_id"] == "integrated-campaign-i009-22case-v1":
+        repo = HERE.parents[3]
+        for relative, expected in manifest["source"]["source_files"].items():
+            source = repo / relative
+            _reject_symlink_components(source)
+            if not source.is_file() or sha256(source) != expected:
+                raise ValueError("integrated campaign source differs from fixed contract: "
+                                 + relative)
     if manifest["workload_id"] == "tsvc-validation-batch-v1":
         patch = HERE.parents[3] / manifest["source"]["guest_progress_patch"]
         _reject_symlink_components(patch)
@@ -941,6 +952,8 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     if manifest is None:
         manifest = fixed_manifest()
     manifest = validate_manifest(manifest)
+    if manifest["workload_id"] == "integrated-campaign-i009-22case-v1":
+        return _validate_integrated_campaign_stdout(text, manifest, selector)
     if manifest["workload_id"] in COMPREHENSIVE_V2_MIXED_WORKLOADS:
         return _validate_comprehensive_v2_mixed_stdout(text, manifest, selector)
     if manifest["workload_id"] == "arithmetic-autovec-boundary-cycle-v2":
@@ -1141,6 +1154,195 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
                       oracle_protocol_sha256=hashlib.sha256(
                           "\n".join(prefix).encode()).hexdigest())
     return result
+
+
+def _validate_integrated_campaign_stdout(text: str, manifest: dict,
+                                         selector: str | None) -> dict:
+    """Validate one fixed compiler-role ELF from the 22-case campaign bundle."""
+    if selector not in manifest["variants"]:
+        raise ValueError("campaign output selector is outside the fixed suite")
+    variant = manifest["variants"][selector]
+    lines = text.splitlines()
+    records = []
+    kind = variant["kind"]
+    if kind == "integer-divrem":
+        n = variant["trip_count"]
+        correct = [line for line in lines if line.startswith("integer-divrem-cost: ")]
+        pattern = re.compile(
+            r"^CAMPAIGN_TIMING\|family=integer-divrem\|n=([0-9]+)"
+            r"\|calls=([0-9]+)\|cycles=([0-9]+)\|observable=([0-9a-f]{16})$")
+        rows = [pattern.fullmatch(line) for line in lines
+                if line.startswith("CAMPAIGN_TIMING|")]
+        if (len(correct) != 1 or not correct[0].startswith(
+                f"integer-divrem-cost: pass N={n} checksum=")
+                or len(rows) != 1 or rows[0] is None
+                or int(rows[0].group(1)) != n
+                or int(rows[0].group(2)) != variant["calls_per_sample"]
+                or int(rows[0].group(3)) <= 0):
+            raise ValueError("campaign DIV/REM oracle or timing differs from fixed contract")
+        records.append({"case": variant["suite_cases"][0],
+                        "raw_cycles": int(rows[0].group(3)),
+                        "calls": int(rows[0].group(2)),
+                        "observable": rows[0].group(4), "correctness_passed": True})
+    elif kind == "portable":
+        case_id, n = variant["case_id"], variant["trip_count"]
+        correctness = [line for line in lines if line.startswith("PORTABLE_KERNEL|")]
+        if (len(correctness) != 1 or f"case={case_id}|n={n}|" not in correctness[0]
+                or not correctness[0].endswith("pass=1")):
+            raise ValueError("campaign portable C oracle differs from fixed contract")
+        pattern = re.compile(
+            r"^CAMPAIGN_TIMING\|family=portable\|case=([0-9]+)\|n=([0-9]+)"
+            r"\|calls=([0-9]+)\|cycles=([0-9]+)\|observable=(.+)$")
+        rows = [pattern.fullmatch(line) for line in lines
+                if line.startswith("CAMPAIGN_TIMING|")]
+        if (len(rows) != 1 or rows[0] is None
+                or int(rows[0].group(1)) != case_id or int(rows[0].group(2)) != n
+                or int(rows[0].group(3)) != variant["calls_per_sample"]
+                or int(rows[0].group(4)) <= 0):
+            raise ValueError("campaign portable C timing differs from fixed contract")
+        records.append({"case": variant["suite_cases"][0],
+                        "raw_cycles": int(rows[0].group(4)),
+                        "calls": int(rows[0].group(3)),
+                        "observable": rows[0].group(5), "correctness_passed": True})
+    elif kind == "tsvc-original":
+        kernel = variant["kernel"]
+        if kernel == "s31111":
+            pattern = re.compile(
+                r"^TSVC_ORIGINAL_RESULT\|kernel=s31111\|cycles=([0-9]+)"
+                r"\|actual=(0x[0-9a-f.]+p[+-][0-9]+)"
+                r"\|expected=(0x[0-9a-f.]+p[+-][0-9]+)"
+                r"\|input_fnv=([0-9a-f]{16})\|mismatches=0$")
+            rows = [pattern.fullmatch(line) for line in lines]
+            rows = [row for row in rows if row is not None]
+            expected = variant["expected_reduction"]
+            if (len(rows) != 1 or int(rows[0].group(1)) <= 0
+                    or rows[0].group(2) != expected["actual"]
+                    or rows[0].group(3) != expected["expected"]
+                    or rows[0].group(4) != expected["input_fnv1a64"]):
+                raise ValueError("campaign TSVC reduction oracle or cycles differ from contract")
+            records.append({"case": variant["suite_cases"][0],
+                            "raw_cycles": int(rows[0].group(1)), "calls": 1,
+                            "observable": expected["input_fnv1a64"],
+                            "correctness_passed": True})
+            return {"status": "correct-exploratory-cycles", "timing_valid": True,
+                    "hardware_cycle_semantics_verified": False,
+                    "correctness_passed": True, "case_results": records,
+                    "rows": records, "row_count": len(records)}
+        pattern = re.compile(
+            rf"^TSVC_ORIGINAL_RESULT\|kernel={re.escape(kernel)}"
+            r"\|cycles=([0-9]+)\|actual_fnv=([0-9a-f]{16})"
+            r"\|expected_fnv=([0-9a-f]{16})\|mismatches=0$")
+        rows = [pattern.fullmatch(line) for line in lines]
+        rows = [row for row in rows if row is not None]
+        expected = variant["expected_fnv1a64"]
+        if (len(rows) != 1 or int(rows[0].group(1)) <= 0
+                or rows[0].group(2) != expected or rows[0].group(3) != expected):
+            raise ValueError("campaign TSVC full-array oracle or cycles differ from contract")
+        records.append({"case": variant["suite_cases"][0],
+                        "raw_cycles": int(rows[0].group(1)), "calls": 1,
+                        "observable": expected, "correctness_passed": True})
+    elif kind == "counter-scale":
+        contract = manifest["measurement"]["counter_scale"]
+        pattern = re.compile(
+            r"^CAMPAIGN_COUNTER_SCALE\|iters=([0-9]+)\|cycles=([0-9]+)"
+            r"\|checksum=([0-9a-f]{16})$")
+        scales = [pattern.fullmatch(line) for line in lines
+                  if line.startswith("CAMPAIGN_COUNTER_SCALE|")]
+        if (len(scales) != 3 or any(item is None for item in scales)
+                or [int(item.group(1)) for item in scales] != contract["iterations"]
+                or [item.group(3) for item in scales] != [
+                    contract["expected_checksums"][str(n)]
+                    for n in contract["iterations"]]):
+            raise ValueError("campaign counter-scale work/checksums differ from contract")
+        cycles = [int(item.group(2)) for item in scales]
+        ratio2 = cycles[1] / cycles[0] if cycles[0] else 0.0
+        ratio4 = cycles[2] / cycles[0] if cycles[0] else 0.0
+        summary_pattern = re.compile(
+            r"^CAMPAIGN_COUNTER_SCALE_SUMMARY\|ratio2=([0-9]+\.[0-9]{6})"
+            r"\|ratio4=([0-9]+\.[0-9]{6})\|status=(pass|fail)$")
+        summaries = [summary_pattern.fullmatch(line) for line in lines
+                     if line.startswith("CAMPAIGN_COUNTER_SCALE_SUMMARY|")]
+        passed = (all(cycle > 0 for cycle in cycles)
+                  and contract["ratio2_min"] <= ratio2 <= contract["ratio2_max"]
+                  and contract["ratio4_min"] <= ratio4 <= contract["ratio4_max"])
+        if (len(summaries) != 1 or summaries[0] is None
+                or abs(float(summaries[0].group(1)) - ratio2) > 0.000001
+                or abs(float(summaries[0].group(2)) - ratio4) > 0.000001
+                or (summaries[0].group(3) == "pass") != passed):
+            raise ValueError("campaign counter-scale summary disagrees with measured work")
+        return {"status": "counter-scale-pass" if passed else "counter-scale-fail",
+                "timing_valid": passed, "hardware_cycle_semantics_verified": False,
+                "counter_scale": {"iterations": contract["iterations"],
+                                  "cycles": cycles, "ratio2": ratio2,
+                                  "ratio4": ratio4,
+                                  "status": "pass" if passed else "fail"},
+                "case_results": [], "rows": [], "row_count": 0,
+                "correctness_passed": True}
+    elif kind == "strided":
+        protocol_cases = variant["expected_protocol_cases"]
+        result_prefix = ("SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT" if
+                         variant["strided_family"] == "entry" else "DIRECT_STRIDED_HOLDOUT")
+        correct_lines = [f"{result_prefix}|case={case}|status=pass"
+                         for case in protocol_cases]
+        result_line = (f"{result_prefix}|result=complete|failed_cases=0"
+                       if variant["strided_family"] == "entry" else
+                       f"{result_prefix}|result=complete|failed_cases=0|sink=")
+        if (not all(line in lines for line in correct_lines)
+                or not any(line.startswith(result_line) for line in lines)
+                or "ordered-fence=iorw" not in text):
+            raise ValueError("campaign strided correctness or timing boundary is absent")
+        header = ("kernel,trial,order,repetitions,raw_cycles,control_cycles,adjusted_cycles,"
+                  "raw_cycles_per_call,control_cycles_per_call,adjusted_cycles_per_call")
+        if header not in lines:
+            raise ValueError("campaign strided CSV header differs from fixed protocol")
+        parsed = []
+        for line in lines[lines.index(header) + 1:]:
+            fields = line.split(",")
+            if len(fields) != 10:
+                continue
+            try:
+                kernel, trial, order, reps = fields[:4]
+                raw, control, adjusted = map(int, fields[4:7])
+                raw_per_call, control_per_call, adjusted_per_call = map(float, fields[7:10])
+            except ValueError as exc:
+                raise ValueError("campaign strided CSV row is malformed") from exc
+            repetitions = manifest["measurement"]["strided_calls"]
+            if (raw <= 0 or control <= 0 or adjusted != raw - control
+                    or int(reps) != repetitions
+                    or any(not math.isfinite(value) for value in
+                           (raw_per_call, control_per_call, adjusted_per_call))
+                    or abs(raw_per_call - raw / repetitions) > 0.00051
+                    or abs(control_per_call - control / repetitions) > 0.00051
+                    or abs(adjusted_per_call - adjusted / repetitions) > 0.00051):
+                raise ValueError("campaign strided row has invalid cycles or repetitions")
+            parsed.append({"kernel": kernel, "trial": int(trial), "order": int(order),
+                           "repetitions": int(reps), "raw_cycles": raw,
+                           "control_cycles": control, "adjusted_cycles": adjusted,
+                           "raw_cycles_per_call": raw_per_call})
+        if len(parsed) != variant["expected_strided_rows"]:
+            raise ValueError("campaign strided row count differs from fixed protocol")
+        expected_rows = [(kernel, trial, trial & 1)
+                         for trial in range(5) for kernel in protocol_cases]
+        actual_rows = [(row["kernel"], row["trial"], row["order"]) for row in parsed]
+        if actual_rows != expected_rows:
+            raise ValueError("campaign strided CSV order differs from the fixed protocol")
+        for case, kernel in variant["suite_cases"].items():
+            selected = sorted((row for row in parsed if row["kernel"] == kernel),
+                              key=lambda row: row["trial"])
+            if len(selected) != 5 or [row["trial"] for row in selected] != list(range(5)):
+                raise ValueError("campaign strided case lacks five fixed internal trials")
+            cycles = sorted(row["raw_cycles"] for row in selected)
+            records.append({"case": case, "raw_cycles": cycles[2],
+                            "calls": selected[0]["repetitions"],
+                            "observable": "strided-correctness-pass",
+                            "correctness_passed": True, "trials": selected})
+    else:
+        raise ValueError("campaign variant kind is outside the fixed protocol")
+    if {row["case"] for row in records} != set(variant["suite_cases"]):
+        raise ValueError("campaign variant case set differs from fixed contract")
+    return {"status": "correct-exploratory-cycles", "timing_valid": True,
+            "hardware_cycle_semantics_verified": False, "correctness_passed": True,
+            "case_results": records, "rows": records, "row_count": len(records)}
 
 
 def validate_tracerv_test_output(text: str, manifest: dict) -> dict:
@@ -2196,6 +2398,13 @@ def _runner(identity: dict) -> str:
                 or len(order) != len(set(order))):
             raise ValueError("N12 DIV/REM sample has no fixed balanced role order")
         variant_items = [(name, manifest["variants"][name]) for name in order]
+    if identity["workload_id"] == "integrated-campaign-i009-22case-v1":
+        order_map = manifest["measurement"]["role_order_by_sample"]
+        order = order_map.get(str(identity.get("sample")))
+        if (order is None or len(order) != len(manifest["variants"])
+                or set(order) != set(manifest["variants"])):
+            raise ValueError("campaign sample has no fixed balanced case/role order")
+        variant_items = [(name, manifest["variants"][name]) for name in order]
     progress_interval = identity.get("progress_interval_seconds", 0)
     if (type(progress_interval) is not int
             or (progress_interval != 0 and not 1 <= progress_interval <= 600)):
@@ -2260,6 +2469,10 @@ def _runner(identity: dict) -> str:
                 "printf 'SATURN_PROGRESS_PROBE|device=/dev/console|stat=%s|writable=%s|open_fd=%s|open_errno_text=%s|open_error=%s\\n' \"$progress_stat\" \"$progress_writable\" \"$progress_open_fd\" \"$progress_open_errno_text\" \"$progress_open_error\"",
                 "printf 'SATURN_PROGRESS_CHANNEL|configured=/proc/self/fd/2|open_fd=%s|open_errno_text=%s|open_error=%s\\n' \"$inherited_open_fd\" \"$inherited_open_errno_text\" \"$inherited_open_error\"",
             ]
+        if (manifest["workload_id"] == "integrated-campaign-i009-22case-v1"
+                and item["kind"] == "tsvc-original"):
+            role_env = (f"SATURN_ROLE_NAME={shlex.quote(name)} "
+                        "SATURN_PROGRESS_DEVICE=/proc/self/fd/2 ")
         invocation = (f"(cd {shlex.quote(work)} && {role_env}exec ./program"
                       + (" " + " ".join(shlex.quote(arg) for arg in argv) if argv else "")
                       + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')}")
@@ -3166,8 +3379,11 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             results[name] = _validate_tsvc_original_reduction_stdout(
                 stdout, manifest, selector=variant.get("selector"))
         else:
+            selector = (name if manifest["workload_id"] ==
+                        "integrated-campaign-i009-22case-v1"
+                        else variant.get("selector"))
             results[name] = validate_cycle_stdout(stdout, manifest,
-                                                  selector=variant.get("selector"))
+                                                  selector=selector)
     trace_result = None
     if manifest["workload_id"] == "tracerv-transport-smoke-v1":
         trace_path = directory / "trace-test-output.txt"
@@ -3176,6 +3392,50 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         trace_result = validate_tracerv_test_output(trace_path.read_text(), manifest)
         trace_result["capture_file_sha256"] = sha256(trace_path)
     comparison_groups = {}
+    if manifest["workload_id"] == "integrated-campaign-i009-22case-v1":
+        gate_names = {name for name, variant in manifest["variants"].items()
+                      if variant["kind"] == "counter-scale"}
+        if gate_names != {"counter_scale_start", "counter_scale_end"}:
+            raise ValueError("campaign does not contain its fixed pre/post counter gates")
+        gates = {name: results[name]["counter_scale"] for name in gate_names}
+        if any(gate["status"] != "pass" for gate in gates.values()):
+            raise ValueError("campaign target counter-scale gate failed")
+        by_case = {}
+        for name, variant in manifest["variants"].items():
+            for record in results[name]["case_results"]:
+                by_case.setdefault(record["case"], {})[variant["role"]] = {
+                    "variant": name, **record}
+        if set(by_case) != set(manifest["correctness"]["expected_case_ids"]):
+            raise ValueError("campaign results do not cover the complete fixed 22-case suite")
+        case_config = {item["id"]: item for item in manifest["campaign"]["cases"]}
+        comparison = {}
+        for case, roles in by_case.items():
+            if (set(roles) != {"stock", "integrated"}
+                    or not all(row["correctness_passed"] and row["raw_cycles"] > 0
+                               for row in roles.values())):
+                raise ValueError("campaign case lacks matched correct timing and correctness roles")
+            comparison[case] = {
+                "family": case_config[case]["family"],
+                "stock_variant": roles["stock"]["variant"],
+                "integrated_variant": roles["integrated"]["variant"],
+                "stock_raw_cycles": roles["stock"]["raw_cycles"],
+                "integrated_raw_cycles": roles["integrated"]["raw_cycles"],
+                "stock_calls": roles["stock"]["calls"],
+                "integrated_calls": roles["integrated"]["calls"],
+                "correctness_passed": True,
+                "generated_code_changed": case_config[case]["generated_code_changed"],
+                "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
+            }
+        comparison_groups["integrated_campaign_i009_22case"] = {
+            "status": "target-measurements-valid",
+            "case_count": len(comparison),
+            "roles": ["stock", "integrated"],
+            "timing_valid": True,
+            "cycle_counter_basis": "pinned Rocket rdcycle source semantics plus passing per-sample pre/post known-work gates",
+            "hardware_cycle_semantics_independently_cross_validated": False,
+            "counter_scale_gates": gates,
+            "cases": comparison,
+        }
     if manifest["workload_id"] == "tsvc-s116-cycle-v1":
         if len({record["output_hash"] for record in results.values()}) != 1:
             raise ValueError("TSVC per-role full-array output hashes differ")
