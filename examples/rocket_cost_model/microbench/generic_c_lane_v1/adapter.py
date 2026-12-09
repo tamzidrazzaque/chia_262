@@ -2301,7 +2301,8 @@ def generic_guard(directory: Path, task: str):
     site = verify_platform(
         Path(plan["platform_path"]),
         allowed_workload=stage_workload_allowlist(
-            plan["identity"]["workload_id"], plan["name"]))
+            plan["identity"]["workload_id"], plan["name"],
+            plan.get("prior_generated_workloads", ())))
     image = _strict_json(out / "image-receipt.json")
     preflight = _strict_json(out / "preflight.json")
     if (image.get("image_id") != plan["image_id"]
@@ -2620,6 +2621,7 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
         "sample": sample, "nonce": uuid.uuid4().hex,
         "progress_interval_seconds": progress_interval_seconds,
         "image_build_mode": image_build_mode,
+        "prior_generated_workloads": list(prior_generated_workloads),
     }
     script = _runner(identity)
     image_id = hashlib.sha256((canonical(identity) + hashlib.sha256(script.encode()).hexdigest()).encode()).hexdigest()
@@ -2749,7 +2751,8 @@ def verify_stage(directory: Path) -> dict:
     site = verify_platform(
         Path(plan["platform_path"]),
         allowed_workload=stage_workload_allowlist(
-            plan["identity"]["workload_id"], plan["name"]))
+            plan["identity"]["workload_id"], plan["name"],
+            plan.get("prior_generated_workloads", ())))
     if plan.get("platform") != plan.get("platform_path"):
         raise ValueError("generic stage platform aliases differ")
     expected_firesim_dir = str(Path(site["chipyard_root"]).resolve() / "sims/firesim")
@@ -3009,7 +3012,8 @@ def bind_installed_generic_descriptor(directory: Path) -> dict:
     site = verify_platform(
         Path(plan["platform_path"]),
         allowed_workload=stage_workload_allowlist(
-            plan["identity"]["workload_id"], plan["name"]))
+            plan["identity"]["workload_id"], plan["name"],
+            plan.get("prior_generated_workloads", ())))
     validate_image_receipt_construction(image, verified, plan, directory, site)
     workload_dir = (Path(site["chipyard_root"]).resolve()
                     / "sims/firesim/deploy/workloads")
