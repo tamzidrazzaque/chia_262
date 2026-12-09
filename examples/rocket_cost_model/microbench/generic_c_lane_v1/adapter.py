@@ -2716,6 +2716,7 @@ def stage(bundle: Path, platform_path: Path, output: Path, sample: int = 0,
         "schema": "saturn-generic-c-stage-v1", "state": "staged-only-not-constructed",
         "image_id": image_id, "name": name, "identity": identity,
         "image_build_mode": image_build_mode,
+        "prior_generated_workloads": list(prior_generated_workloads),
         "execution_mode": ("progress-diagnostic" if progress_interval_seconds
                            else "performance-candidate"),
         "bundle": bundle_receipt, "platform_sha256": identity["platform_sha256"],
