@@ -30,6 +30,50 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn("SATURN_PROGRESS_DEVICE=/proc/self/fd/2", runner)
         self.assertEqual(runner.count("./program"), 40)
 
+    def test_integrated_campaign_batches_partition_fixed_suite_and_runner_is_bounded(self):
+        batch_ids = sorted(name for name in adapter.INTEGRATED_CAMPAIGN_WORKLOADS
+                           if "-batch-" in name)
+        self.assertEqual(len(batch_ids), 6)
+        all_cases = []
+        profile_hashes = set()
+        for workload_id in batch_ids:
+            manifest = adapter.validate_manifest(adapter.fixed_manifest(workload_id))
+            all_cases.extend(manifest["correctness"]["expected_case_ids"])
+            profile_hashes.add(manifest["campaign"]["profile_sha256"])
+            self.assertEqual(manifest["correctness"]["expected_case_count"],
+                             len(manifest["campaign"]["cases"]))
+            variant_cases = {case for item in manifest["variants"].values()
+                             for case in item["suite_cases"]}
+            self.assertEqual(variant_cases,
+                             set(manifest["correctness"]["expected_case_ids"]))
+            self.assertEqual({name for name, item in manifest["variants"].items()
+                              if item["kind"] == "counter-scale"},
+                             {"counter_scale_start", "counter_scale_end"})
+            for sample in range(manifest["measurement"]["sample_count"]):
+                order = manifest["measurement"]["role_order_by_sample"][str(sample)]
+                self.assertEqual(len(order), len(manifest["variants"]))
+                self.assertEqual(set(order), set(manifest["variants"]))
+            runner = adapter._runner({"workload_id": workload_id, "sample": 0,
+                                      "nonce": "batch-contract-test"})
+            self.assertIn("CAMPAIGN_OUTPUT_BEGIN", runner)
+            self.assertIn("CAMPAIGN_OUTPUT_END", runner)
+            self.assertNotIn("\nsync\n", runner)
+            self.assertEqual(runner.count("SATURN_ROLE_BEGIN|"),
+                             len(manifest["variants"]))
+            self.assertEqual(runner.count("SATURN_ROLE_END|"),
+                             len(manifest["variants"]))
+            import subprocess
+            parsed = subprocess.run(["bash", "-n"], input=runner, text=True,
+                                    capture_output=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            if "tsvc-" in workload_id:
+                self.assertNotRegex(runner, r"\./program[^\n]*2>[^\n]*\.stderr")
+        self.assertEqual(len(all_cases), 22)
+        self.assertEqual(len(set(all_cases)), 22)
+        full = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
+        self.assertEqual(set(all_cases), set(full["correctness"]["expected_case_ids"]))
+        self.assertEqual(len(profile_hashes), 1)
+
     def test_integrated_campaign_stdout_parsers_reject_mismatches(self):
         manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
         divrem = manifest["variants"]["stock_divrem_n12"]

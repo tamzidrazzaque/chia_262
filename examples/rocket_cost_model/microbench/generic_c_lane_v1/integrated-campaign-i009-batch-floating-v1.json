@@ -1,0 +1,423 @@
+{
+  "schema": "saturn-generic-c-bundle-v1",
+  "workload_id": "integrated-campaign-i009-batch-floating-v1",
+  "target": {
+    "arch": "rv64gcv_zvbb_zvl256b",
+    "abi": "lp64d",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "campaign": {
+    "suite_id": "rocket-saturn-diverse-22-v2",
+    "profile_id": "rocket-saturn-integrated-memory-joint-entry16-load2-store0-v1",
+    "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "integrated_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "integrated_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
+    "compiler_revision": "GCC 15.1.0 Integrated V2-capable build",
+    "compiler_profile": "integrated-rocket-saturn-campaign-20261208/profiles/integrated-memory-joint-entry16-load2-store0-v1.json",
+    "common_compile_flags": [
+      "-march=rv64gcv_zvbb_zvl256b",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-O3",
+      "-ffast-math",
+      "-fno-lto"
+    ],
+    "cases": [
+      {
+        "id": "fp32_div_n257",
+        "family": "floating-point",
+        "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+        "configuration": "CASE_ID=1,N=257",
+        "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+        "holdout": false,
+        "generated_code_changed": false
+      },
+      {
+        "id": "fp32_mul_add_n257",
+        "family": "floating-point",
+        "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+        "configuration": "CASE_ID=2,N=257",
+        "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+        "holdout": true,
+        "generated_code_changed": false
+      },
+      {
+        "id": "fp32_reduction_n64",
+        "family": "reductions",
+        "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+        "configuration": "CASE_ID=3,N=64",
+        "status": "stock/seed/i003 QEMU reduction oracle passed; all instruction streams identical",
+        "holdout": false,
+        "generated_code_changed": false
+      },
+      {
+        "id": "fp32_reduction_n256",
+        "family": "reductions",
+        "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+        "configuration": "CASE_ID=3,N=256",
+        "status": "stock/seed/i003 QEMU reduction oracle passed; all instruction streams identical",
+        "holdout": true,
+        "generated_code_changed": false
+      }
+    ],
+    "batch_id": "floating"
+  },
+  "source": {
+    "suite_path": "integrated-rocket-saturn-campaign-20261208/benchmark-suite-v1.json",
+    "suite_sha256": "e6417815452c7fc5fe2fbf8ebede8b837c0c37711feab18703517061ff39831c",
+    "profile_path": "integrated-rocket-saturn-campaign-20261208/profiles/integrated-memory-joint-entry16-load2-store0-v1.json",
+    "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+    "source_files": {
+      "integrated-rocket-saturn-campaign-20261208/benchmark-suite-v1.json": "e6417815452c7fc5fe2fbf8ebede8b837c0c37711feab18703517061ff39831c",
+      "integrated-rocket-saturn-campaign-20261208/profiles/integrated-memory-joint-entry16-load2-store0-v1.json": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+      "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c": "59999236a1e708ee9374da975091b445794053db8f0f799925e614cd07d46347",
+      "integrated-rocket-saturn-campaign-20261208/scripts/timed_benchmark_wrapper.h": "13243c186eea03db6c2daa994ee345f2b0a7118c62b58df3dcc9629d4a46c8b9",
+      "integrated-rocket-saturn-campaign-20261208/scripts/timed_divrem_wrapper.c": "5a3dce2d3d934a937108790f60d7b80ad2272a7de227eb0158b4abe38df620ae",
+      "integrated-rocket-saturn-campaign-20261208/scripts/timed_portable_wrapper.c": "2d50eab80b8217782fb16f8affea116b14baef52b2ee532be9641ecdab490cc2",
+      "integrated-rocket-saturn-campaign-20261208/scripts/counter_scale_gate.c": "f34a075ea12af0c48269b813c2e011e91e52d21b10ce8bcd81ab8cd6004e048c",
+      "integrated-rocket-saturn-campaign-20261208/scripts/build_timed_screens.py": "39462a4daf0545c759039672c52f81e48707a44959f7a8ea9c6715e9d4bd4457",
+      "integrated-rocket-saturn-campaign-20261208/scripts/build_tsvc_campaign.py": "9d287ac0da4fc7022580bfa67bcc08053126d7d8a48b0aa130c847eae04d1a3d",
+      "integrated-rocket-saturn-campaign-20261208/scripts/screen_strided_suite.py": "54102fdc83b3da6e323bac58460bf11feeb33e54397709ca339936ba8772a979",
+      "integrated-rocket-saturn-campaign-20261208/scripts/package_generic_campaign.py": "bba1b111d9bdea8707e2dabd5860b1b298370bfe35749e04a906f693db1ec347",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1/bench.c": "d6221a6a5be9d47270a61e972e7a43f9cec37a6468966d7e36fc0d5ecc772a12",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1/kernels.c": "56e9c4fb5194a03666b72a08265844996db856622b4352db61756993512977c4",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1/bench.c": "c147f2a12ae4b5c4da5f42219112ff4fab698a43193ed815ed6a5ba07bdcf5af",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1/kernels.c": "205727928897fe1d891a8dcd978c5d341c10eb4411756067147835f1b5d1f108",
+      "examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s000_v1/support.c": "3d74513785f2866936249e751b2afd5925016ecbbb58a6891345266bea29ea41",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s000_v1/driver.c": "b7e95bfade23938ba7d9549665dcb798c7d2a4050dacba7a013c46d7d28e5bf8",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s000_v1/build_roles.sh": "f5db49f2f14419b974d8dc13bfbd47bbfc0e185d91f1fbda770457f026b5a9c4",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s000_v1/kernel_s000.c": "62d4b475bf13933f48b5ed4f0055f93e1da3d329c9dcdb652f37644551216ea4",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s000_v1/README.md": "5492c8158a931fef4c78d03fd0643a8fd7c738930f6e332da85fe1b6b6e566b5",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s000_v1/dummy.c": "bc71cf7c86a70ec4a205e34058cd574f6ed9b7231a38677793ae8657511c3724",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s000_v1/LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s000_v1/common.h": "e7ce0aefca8dd3ce8b503ea8f715a0578c0aa2ac5e31d14919aed71c75131469",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s111_v1/support.c": "af6207981d8e8f18777621d620b1fe56fb5c08705c2d414d39e2dd212b00154e",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s111_v1/driver.c": "e90e7ea80ba2e0fb047d7416702087d4e94bc0034b44c50c380a816200c74e29",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s111_v1/build_roles.sh": "e8d5b5a21cd9fa1bfe28fbac70ccc97c1b3ce741cf84acfff758c467b15a4556",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s111_v1/kernel_s111.c": "65f732c2eb158cccee16d5524b5ea8538c0f6f3b83338c098fccc073aaeca4aa",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s111_v1/README.md": "6050eee9b7b0cbb70dff6aaef7f448353597207fac6f9030f6a721012b674ad3",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s111_v1/dummy.c": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s111_v1/LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s111_v1/common.h": "fcf70fffac8efbed22c458ff195ed5b7654c49c7d2500350c3f5fd5866a6a173",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s112_v1/support.c": "0d5657dde4d5c298584e3b1c490e6a42114c7ebf091887633ad9c280b80ea3aa",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s112_v1/driver.c": "5d5d115339c6abfe269bf9a432823f95e9a9e8147266533667d77b43525f5708",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s112_v1/build_roles.sh": "9f2a4b170365532512dcc8806fc7fa4bc59202b6d52c19fd364bb1e800c5e099",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s112_v1/README.md": "5dbd8086baa09413dea5e5c00454cdb87ecd142e4c3ddfdac0a9a680c6598a42",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s112_v1/kernel_s112.c": "ea3d58fdf7afefcf3fbb28099daf088777f8fc3e8892dd734419b08593ef829c",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s112_v1/dummy.c": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s112_v1/LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s112_v1/common.h": "cd80dea8948e0ea0ec2417575117108eb01e6838e7b1947ab3110148e3291919",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/support.c": "0bc4b623d43bc09fce06288013aa77378ddf10db1e8a478a7650c25db22288d5",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/driver.c": "7e9daba2fcacbfa75840e02a39e8231f7cd4c48267f6741cc72b8967b4fbd0fa",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/build_mismatch_detail_roles.sh": "5e700b9640242c697ab53e0f474c53018255e8ef3e13b77861937ff909cfbd16",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/build_roles.sh": "aa04d99e3fd26aa3e271fed854c98ff160c5effcd3fa7aadeb0caca9834ffa44",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/kernel_s122.c": "e9b439fdc46b109b3822ad6fc40b90e9da75b82224ab5dade79ca1872570ad65",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/driver_mismatch_detail.c": "12c296edb283a2977958620942f83748cf9d1ab0d0a5e8dc6d4587304487b14e",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/dummy.c": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/LICENSE.txt": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/common.h": "3b88a2ad419989d074a64300fd795e3df6ef5f7ce7bc9fa97be0271c282d1c79",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/support.c": "6b3bc40bf8631f6d2ba12ac5120d28e8e310bffffae33c498b7ad324ef5f3a45",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/kernel_s2102.c": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/driver.c": "a576061625c12def239d8d5c830b4da639087ce173207ddce4ba159f5430d30a",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/build_roles.sh": "29f18d86c3f402baad7b31cc4b4bfc137f969098bd5d1cfb64a8fd8140bee616",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/README.md": "282cfedc3d9a9e699541663614cec1aa22638a86d4b2ebce0a60e19924941dd4",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/build_roles_store_split.sh": "862c48c198e0945efecba9a2f0cc0774478399ef625dde6bf48a471b43163838",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/dummy.c": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s2102_v1/common.h": "bfec8f7abbe01226ffb79bb56adf412b064916b96f36766069ca953c5e25a0bc",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s31111_v1/support.c": "3312eea1e8b1b4a8a816c9e815761f377b85dfeb27c836262676d0d6c6fb8742",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s31111_v1/driver.c": "90f2a444dfc4c2618ccbfafe30436be215e6a83288b27fc2568cbef741e896d8",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s31111_v1/build_roles.sh": "f2a138004850c3e4ff75bc36d193024a013b21a49dbc9e7dee1c9d0677ddce5c",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s31111_v1/kernel_s31111.c": "7c485c42c66ed4d487eb4fb1b51bd3deed881f8d265b2312fd0b11006ec2d3b7",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s31111_v1/README.md": "0f64a45b4a9b4192f8eff3e45086b5ea81d6aa870fac8c1a4c679abb67e630d9",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s31111_v1/dummy.c": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s31111_v1/LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+      "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s31111_v1/common.h": "ad8e078ddfd0f89ada82da1f335beebb9c0461001e8e3de6f221b9d4473d002e"
+    }
+  },
+  "measurement": {
+    "sample_count": 5,
+    "role_order_by_sample": {
+      "0": [
+        "counter_scale_start",
+        "stock_fp32_div_n257",
+        "integrated_fp32_div_n257",
+        "stock_fp32_mul_add_n257",
+        "integrated_fp32_mul_add_n257",
+        "stock_fp32_reduction_n64",
+        "integrated_fp32_reduction_n64",
+        "stock_fp32_reduction_n256",
+        "integrated_fp32_reduction_n256",
+        "counter_scale_end"
+      ],
+      "1": [
+        "counter_scale_start",
+        "integrated_fp32_reduction_n256",
+        "stock_fp32_reduction_n256",
+        "integrated_fp32_reduction_n64",
+        "stock_fp32_reduction_n64",
+        "integrated_fp32_mul_add_n257",
+        "stock_fp32_mul_add_n257",
+        "integrated_fp32_div_n257",
+        "stock_fp32_div_n257",
+        "counter_scale_end"
+      ],
+      "2": [
+        "counter_scale_start",
+        "stock_fp32_div_n257",
+        "integrated_fp32_div_n257",
+        "stock_fp32_mul_add_n257",
+        "integrated_fp32_mul_add_n257",
+        "stock_fp32_reduction_n64",
+        "integrated_fp32_reduction_n64",
+        "stock_fp32_reduction_n256",
+        "integrated_fp32_reduction_n256",
+        "counter_scale_end"
+      ],
+      "3": [
+        "counter_scale_start",
+        "integrated_fp32_reduction_n256",
+        "stock_fp32_reduction_n256",
+        "integrated_fp32_reduction_n64",
+        "stock_fp32_reduction_n64",
+        "integrated_fp32_mul_add_n257",
+        "stock_fp32_mul_add_n257",
+        "integrated_fp32_div_n257",
+        "stock_fp32_div_n257",
+        "counter_scale_end"
+      ],
+      "4": [
+        "counter_scale_start",
+        "stock_fp32_div_n257",
+        "integrated_fp32_div_n257",
+        "stock_fp32_mul_add_n257",
+        "integrated_fp32_mul_add_n257",
+        "stock_fp32_reduction_n64",
+        "integrated_fp32_reduction_n64",
+        "stock_fp32_reduction_n256",
+        "integrated_fp32_reduction_n256",
+        "counter_scale_end"
+      ]
+    },
+    "strided_calls": 128,
+    "counter_scale": {
+      "iterations": [
+        65536,
+        131072,
+        262144
+      ],
+      "expected_checksums": {
+        "65536": "65f97ea32089edac",
+        "131072": "3b528421a6e06900",
+        "262144": "58f0abf60756f89c"
+      },
+      "ratio2_min": 1.9,
+      "ratio2_max": 2.15,
+      "ratio4_min": 3.7,
+      "ratio4_max": 4.35,
+      "must_pass_before_and_after_suite": true
+    },
+    "raw_cycles_primary": true,
+    "control_subtraction_diagnostic_only": true,
+    "hardware_cycle_semantics_verified": false,
+    "timing_valid_for_final_claim": false,
+    "cycle_basis": "pinned Rocket rdcycle source semantics plus both target known-work gates",
+    "independent_clock_trace": false,
+    "balanced_pairs": [
+      "fp32_div_n257",
+      "fp32_mul_add_n257",
+      "fp32_reduction_n64",
+      "fp32_reduction_n256"
+    ],
+    "claim_requires": [
+      "fresh worker admission",
+      "counter scaling gates",
+      "correctness pass",
+      "clean completion",
+      "matched repeated measurements"
+    ]
+  },
+  "correctness": {
+    "expected_case_ids": [
+      "fp32_div_n257",
+      "fp32_mul_add_n257",
+      "fp32_reduction_n64",
+      "fp32_reduction_n256"
+    ],
+    "expected_case_count": 4,
+    "expected_role_count": 10
+  },
+  "runner_contract": {
+    "fresh_process_per_variant": true,
+    "commands": {
+      "stock_divrem_n12": [],
+      "integrated_divrem_n12": [],
+      "stock_divrem_n24": [],
+      "integrated_divrem_n24": [],
+      "stock_divrem_n64": [],
+      "integrated_divrem_n64": [],
+      "stock_divrem_n128": [],
+      "integrated_divrem_n128": [],
+      "stock_fp32_div_n257": [],
+      "integrated_fp32_div_n257": [],
+      "stock_fp32_mul_add_n257": [],
+      "integrated_fp32_mul_add_n257": [],
+      "stock_fp32_reduction_n64": [],
+      "integrated_fp32_reduction_n64": [],
+      "stock_fp32_reduction_n256": [],
+      "integrated_fp32_reduction_n256": [],
+      "stock_contiguous_add_store_n32": [],
+      "integrated_contiguous_add_store_n32": [],
+      "stock_indexed_gather_add_n64": [],
+      "integrated_indexed_gather_add_n64": [],
+      "stock_segmented_pair_store_n128": [],
+      "integrated_segmented_pair_store_n128": [],
+      "stock_strided_entry": [],
+      "integrated_strided_entry": [],
+      "stock_strided_generalization": [],
+      "integrated_strided_generalization": [],
+      "stock_tsvc_s000_original": [],
+      "integrated_tsvc_s000_original": [],
+      "stock_tsvc_s111_original": [],
+      "integrated_tsvc_s111_original": [],
+      "stock_tsvc_s112_original": [],
+      "integrated_tsvc_s112_original": [],
+      "stock_tsvc_s122_original": [],
+      "integrated_tsvc_s122_original": [],
+      "stock_tsvc_s2102_original": [],
+      "integrated_tsvc_s2102_original": [],
+      "stock_tsvc_s31111_original": [],
+      "integrated_tsvc_s31111_original": [],
+      "counter_scale_start": [],
+      "counter_scale_end": []
+    },
+    "clean_shutdown_required": true
+  },
+  "variants": {
+    "stock_fp32_div_n257": {
+      "path": "programs/stock_fp32_div_n257/program",
+      "elf_sha256": "ef4ecbc0d1a56e7afbaa453db70249d21f4e2025a6daaad40eb95b433da7ffbb",
+      "role": "stock",
+      "kind": "portable",
+      "suite_cases": [
+        "fp32_div_n257"
+      ],
+      "case_id": 1,
+      "trip_count": 257,
+      "calls_per_sample": 1024
+    },
+    "integrated_fp32_div_n257": {
+      "path": "programs/integrated_fp32_div_n257/program",
+      "elf_sha256": "6b6e61145abeb10150e94a954af686f5ea2deab90122ec1f9ff6fe2551af0502",
+      "role": "integrated",
+      "kind": "portable",
+      "suite_cases": [
+        "fp32_div_n257"
+      ],
+      "case_id": 1,
+      "trip_count": 257,
+      "calls_per_sample": 1024
+    },
+    "stock_fp32_mul_add_n257": {
+      "path": "programs/stock_fp32_mul_add_n257/program",
+      "elf_sha256": "301d4f015f490c510f5d010328a637d4cd74568ffa539daa698ed7478299a619",
+      "role": "stock",
+      "kind": "portable",
+      "suite_cases": [
+        "fp32_mul_add_n257"
+      ],
+      "case_id": 2,
+      "trip_count": 257,
+      "calls_per_sample": 1024
+    },
+    "integrated_fp32_mul_add_n257": {
+      "path": "programs/integrated_fp32_mul_add_n257/program",
+      "elf_sha256": "3c13e0199d82c73b94810b970e1cf5c65c898985ead64fe6e67f98538ff4a069",
+      "role": "integrated",
+      "kind": "portable",
+      "suite_cases": [
+        "fp32_mul_add_n257"
+      ],
+      "case_id": 2,
+      "trip_count": 257,
+      "calls_per_sample": 1024
+    },
+    "stock_fp32_reduction_n64": {
+      "path": "programs/stock_fp32_reduction_n64/program",
+      "elf_sha256": "804edd20800a3abaa172d7ed58c3c03aa74ab4056c208ec377451fb40cd4a219",
+      "role": "stock",
+      "kind": "portable",
+      "suite_cases": [
+        "fp32_reduction_n64"
+      ],
+      "case_id": 3,
+      "trip_count": 64,
+      "calls_per_sample": 1024
+    },
+    "integrated_fp32_reduction_n64": {
+      "path": "programs/integrated_fp32_reduction_n64/program",
+      "elf_sha256": "99109e751b651e1c658bf054b598f841e8cbb389dc5cf4617e5086964d95bb3b",
+      "role": "integrated",
+      "kind": "portable",
+      "suite_cases": [
+        "fp32_reduction_n64"
+      ],
+      "case_id": 3,
+      "trip_count": 64,
+      "calls_per_sample": 1024
+    },
+    "stock_fp32_reduction_n256": {
+      "path": "programs/stock_fp32_reduction_n256/program",
+      "elf_sha256": "fff88cfe6d5a0bc66508b825d21ad061dd0d4d1ae9c25925106b03811c2ea516",
+      "role": "stock",
+      "kind": "portable",
+      "suite_cases": [
+        "fp32_reduction_n256"
+      ],
+      "case_id": 3,
+      "trip_count": 256,
+      "calls_per_sample": 1024
+    },
+    "integrated_fp32_reduction_n256": {
+      "path": "programs/integrated_fp32_reduction_n256/program",
+      "elf_sha256": "567d07bf499854ccbe38cc076fa2d83110bb67de8e4d20e75fa36ccd95229c1d",
+      "role": "integrated",
+      "kind": "portable",
+      "suite_cases": [
+        "fp32_reduction_n256"
+      ],
+      "case_id": 3,
+      "trip_count": 256,
+      "calls_per_sample": 1024
+    },
+    "counter_scale_start": {
+      "path": "programs/counter_scale_start/program",
+      "elf_sha256": "803bd318c4b7f043b3ea089f5e40c71361654fa4e49d3b721343168fc757da32",
+      "role": "gate",
+      "kind": "counter-scale",
+      "suite_cases": [],
+      "expected_scale_checksums": {
+        "65536": "65f97ea32089edac",
+        "131072": "3b528421a6e06900",
+        "262144": "58f0abf60756f89c"
+      }
+    },
+    "counter_scale_end": {
+      "path": "programs/counter_scale_end/program",
+      "elf_sha256": "803bd318c4b7f043b3ea089f5e40c71361654fa4e49d3b721343168fc757da32",
+      "role": "gate",
+      "kind": "counter-scale",
+      "suite_cases": [],
+      "expected_scale_checksums": {
+        "65536": "65f97ea32089edac",
+        "131072": "3b528421a6e06900",
+        "262144": "58f0abf60756f89c"
+      }
+    }
+  }
+}

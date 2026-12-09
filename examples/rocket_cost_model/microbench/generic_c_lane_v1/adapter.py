@@ -93,6 +93,15 @@ MANIFEST_PATHS = {
     "tsvc-s2102-cycle-v1": HERE / "tsvc-s2102-cycle-v1.json",
     "tsvc-s31111-cycle-v1": HERE / "tsvc-s31111-cycle-v1.json",
     "integrated-campaign-i009-22case-v1": HERE / "integrated-campaign-i009-22case-v1.json",
+    "integrated-campaign-i009-batch-divrem-v1": HERE / "integrated-campaign-i009-batch-divrem-v1.json",
+    "integrated-campaign-i009-batch-tsvc-a-v1": HERE / "integrated-campaign-i009-batch-tsvc-a-v1.json",
+    "integrated-campaign-i009-batch-tsvc-b-v1": HERE / "integrated-campaign-i009-batch-tsvc-b-v1.json",
+    "integrated-campaign-i009-batch-floating-v1": HERE / "integrated-campaign-i009-batch-floating-v1.json",
+    "integrated-campaign-i009-batch-strided-v1": HERE / "integrated-campaign-i009-batch-strided-v1.json",
+    "integrated-campaign-i009-batch-memory-v1": HERE / "integrated-campaign-i009-batch-memory-v1.json",
+}
+INTEGRATED_CAMPAIGN_WORKLOADS = {
+    name for name in MANIFEST_PATHS if name.startswith("integrated-campaign-i009-")
 }
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",
@@ -141,6 +150,7 @@ LOCKED_ROOTFS_OVERLAY_WORKLOADS = frozenset({
     "integer-divrem-cost-sensitivity-n64-v1",
     # Fixed 22-case GCC auto-vectorization suite, two matched roles.
     "integrated-campaign-i009-22case-v1",
+    *INTEGRATED_CAMPAIGN_WORKLOADS,
     # Exact mixed-model bundle; only the leaf workload overlay is allowed.
     "comprehensive-v2-mixed-cycle-v1",
     # Frozen stock/numerical/comprehensive-profile comparison over the same
@@ -356,7 +366,7 @@ def verify_bundle(bundle: Path) -> dict:
     expected_names = {"manifest.json", *(item["path"] for item in manifest["variants"].values())}
     if names != expected_names:
         raise ValueError("bundle members differ from the fixed ELF allowlist")
-    if manifest["workload_id"] == "integrated-campaign-i009-22case-v1":
+    if manifest["workload_id"] in INTEGRATED_CAMPAIGN_WORKLOADS:
         repo = HERE.parents[3]
         for relative, expected in manifest["source"]["source_files"].items():
             source = repo / relative
@@ -952,7 +962,7 @@ def validate_cycle_stdout(text: str, manifest: dict | None = None,
     if manifest is None:
         manifest = fixed_manifest()
     manifest = validate_manifest(manifest)
-    if manifest["workload_id"] == "integrated-campaign-i009-22case-v1":
+    if manifest["workload_id"] in INTEGRATED_CAMPAIGN_WORKLOADS:
         return _validate_integrated_campaign_stdout(text, manifest, selector)
     if manifest["workload_id"] in COMPREHENSIVE_V2_MIXED_WORKLOADS:
         return _validate_comprehensive_v2_mixed_stdout(text, manifest, selector)
@@ -2398,7 +2408,7 @@ def _runner(identity: dict) -> str:
                 or len(order) != len(set(order))):
             raise ValueError("N12 DIV/REM sample has no fixed balanced role order")
         variant_items = [(name, manifest["variants"][name]) for name in order]
-    if identity["workload_id"] == "integrated-campaign-i009-22case-v1":
+    if identity["workload_id"] in INTEGRATED_CAMPAIGN_WORKLOADS:
         order_map = manifest["measurement"]["role_order_by_sample"]
         order = order_map.get(str(identity.get("sample")))
         if (order is None or len(order) != len(manifest["variants"])
@@ -2469,7 +2479,7 @@ def _runner(identity: dict) -> str:
                 "printf 'SATURN_PROGRESS_PROBE|device=/dev/console|stat=%s|writable=%s|open_fd=%s|open_errno_text=%s|open_error=%s\\n' \"$progress_stat\" \"$progress_writable\" \"$progress_open_fd\" \"$progress_open_errno_text\" \"$progress_open_error\"",
                 "printf 'SATURN_PROGRESS_CHANNEL|configured=/proc/self/fd/2|open_fd=%s|open_errno_text=%s|open_error=%s\\n' \"$inherited_open_fd\" \"$inherited_open_errno_text\" \"$inherited_open_error\"",
             ]
-        if (manifest["workload_id"] == "integrated-campaign-i009-22case-v1"
+        if (manifest["workload_id"] in INTEGRATED_CAMPAIGN_WORKLOADS
                 and item["kind"] == "tsvc-original"):
             role_env = (f"SATURN_ROLE_NAME={shlex.quote(name)} "
                         "SATURN_PROGRESS_DEVICE=/proc/self/fd/2 ")
@@ -2478,7 +2488,8 @@ def _runner(identity: dict) -> str:
                       + f") > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stdout')}")
         live_stderr_workloads = (ORIGINAL_PORTABLE_TSVC_WORKLOADS
                                  | ORIGINAL_PORTABLE_TSVC_REDUCTION_WORKLOADS
-                                 | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS)
+                                 | ORIGINAL_PORTABLE_TSVC_BATCH_WORKLOADS
+                                 | INTEGRATED_CAMPAIGN_WORKLOADS)
         if manifest["workload_id"] not in live_stderr_workloads:
             invocation += (f" 2> {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.stderr')}")
         if progress_interval:
@@ -2525,6 +2536,14 @@ def _runner(identity: dict) -> str:
             f"printf '%s\\n' \"$status\" > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.status')}",
             f"sha256sum {shlex.quote(work + '/program')} > {shlex.quote(WORKLOAD_ROOT + '/result/variants/' + name + '.elf.sha256')}",
         ]
+        if manifest["workload_id"] in INTEGRATED_CAMPAIGN_WORKLOADS:
+            stdout_path = WORKLOAD_ROOT + "/result/variants/" + name + ".stdout"
+            lines += [
+                f"output_sha=$(sha256sum {shlex.quote(stdout_path)} | cut -d' ' -f1)",
+                f"printf 'CAMPAIGN_OUTPUT_BEGIN|role={name}|sha256=%s\\n' \"$output_sha\"",
+                f"cat {shlex.quote(stdout_path)}",
+                f"printf 'CAMPAIGN_OUTPUT_END|role={name}|sha256=%s\\n' \"$output_sha\"",
+            ]
         if manifest["workload_id"] in {
                 "integer-divrem-stock-numerical-integrated-v2-n12-capture-v1",
                 "integer-divrem-stock-numerical-integrated-v2-n12-poster-v1",
@@ -2541,8 +2560,9 @@ def _runner(identity: dict) -> str:
         ]
     lines += ['printf "%s\\n" "$failures" > "$RESULT/job.status"',
               'printf "%s\\n" "$failures" > "$RESULT/collection.status"',
-              'printf "SATURN_GENERIC_C_COLLECTION=%s\\n" "$failures"',
-              "sync"]
+              'printf "SATURN_GENERIC_C_COLLECTION=%s\\n" "$failures"']
+    if manifest["workload_id"] not in INTEGRATED_CAMPAIGN_WORKLOADS:
+        lines.append("sync")
     # FireMarshal's terminate_on_completion owns shutdown; no guest power/reset
     # command is added to the workload.
     return "\n".join(lines) + "\n"
@@ -3165,6 +3185,21 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
                                            "status": "entered" if phase == "main-entry"
                                            else "complete"})
                 index += 1
+        if (manifest["workload_id"] in INTEGRATED_CAMPAIGN_WORKLOADS
+                and variant.get("kind") == "tsvc-original"):
+            kernel = variant["kernel"]
+            role = variant["role"]
+            phases = ("main-entry", "init-complete", "kernel-start",
+                      "kernel-complete", "oracle-pass", "main-complete")
+            for phase in phases:
+                expected = (f"TSVC_ORIGINAL_PROGRESS|role={role}|"
+                            f"kernel={kernel}|phase={phase}")
+                if index >= len(markers) or markers[index] != expected:
+                    raise ValueError("campaign TSVC progress differs from its fixed role contract")
+                benchmark_progress.append({"phase": phase, "kernel": kernel,
+                                           "status": "entered" if phase == "main-entry"
+                                           else "complete"})
+                index += 1
         if manifest["workload_id"] in ORIGINAL_PORTABLE_TSVC_WORKLOADS:
             if manifest["workload_id"] in S2102_SCALE_WORKLOADS:
                 expected_phases = ["main-entry"]
@@ -3379,8 +3414,7 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
             results[name] = _validate_tsvc_original_reduction_stdout(
                 stdout, manifest, selector=variant.get("selector"))
         else:
-            selector = (name if manifest["workload_id"] ==
-                        "integrated-campaign-i009-22case-v1"
+            selector = (name if manifest["workload_id"] in INTEGRATED_CAMPAIGN_WORKLOADS
                         else variant.get("selector"))
             results[name] = validate_cycle_stdout(stdout, manifest,
                                                   selector=selector)
@@ -3392,7 +3426,7 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
         trace_result = validate_tracerv_test_output(trace_path.read_text(), manifest)
         trace_result["capture_file_sha256"] = sha256(trace_path)
     comparison_groups = {}
-    if manifest["workload_id"] == "integrated-campaign-i009-22case-v1":
+    if manifest["workload_id"] in INTEGRATED_CAMPAIGN_WORKLOADS:
         gate_names = {name for name, variant in manifest["variants"].items()
                       if variant["kind"] == "counter-scale"}
         if gate_names != {"counter_scale_start", "counter_scale_end"}:
@@ -3406,7 +3440,7 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                 by_case.setdefault(record["case"], {})[variant["role"]] = {
                     "variant": name, **record}
         if set(by_case) != set(manifest["correctness"]["expected_case_ids"]):
-            raise ValueError("campaign results do not cover the complete fixed 22-case suite")
+            raise ValueError("campaign batch results do not cover their fixed case set")
         case_config = {item["id"]: item for item in manifest["campaign"]["cases"]}
         comparison = {}
         for case, roles in by_case.items():
@@ -3426,8 +3460,10 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                 "generated_code_changed": case_config[case]["generated_code_changed"],
                 "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
             }
-        comparison_groups["integrated_campaign_i009_22case"] = {
+        batch_id = manifest["campaign"].get("batch_id", "22case")
+        comparison_groups["integrated_campaign_i009_" + batch_id] = {
             "status": "target-measurements-valid",
+            "batch_id": batch_id,
             "case_count": len(comparison),
             "roles": ["stock", "integrated"],
             "timing_valid": True,
