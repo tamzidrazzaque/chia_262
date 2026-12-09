@@ -44,7 +44,7 @@ build_role seed "$xgcc" -mtune=saturn-refv256d128 "$seed"
 build_role candidate "$xgcc" -mtune=saturn-refv256d128 "$candidate"
 for role in stock seed candidate; do
   for kernel in s122 s2102 s31111; do
-    "$qemu" -cpu rv64,v=true,vlen=256,elen=64,vext_spec=v1.0 "$out/$role/check" "$kernel" > "$out/$role/$kernel.stdout" 2> "$out/$role/$kernel.stderr"
+    "$qemu" -cpu rv64,v=true,zvbb=true,vlen=256,elen=64,vext_spec=v1.0 "$out/$role/check" "$kernel" > "$out/$role/$kernel.stdout" 2> "$out/$role/$kernel.stderr"
   done
 done
 printf 'Completed: %s\n' "$out"

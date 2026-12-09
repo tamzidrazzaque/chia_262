@@ -1,7 +1,7 @@
 {
   "schema": "rocket-saturn-autovec-suite-v1",
-  "suite_id": "rocket-saturn-diverse-20-v1",
-  "status": "fixed-candidate-suite-build-and-correctness-screen-pending",
+  "suite_id": "rocket-saturn-diverse-22-v2",
+  "status": "fixed-source-inventory-v2; full matched build/correctness screen pending",
   "objective": "Compare external stock GCC -mtune=rocket with one frozen comprehensive Saturn structural profile using ordinary C compiler auto-vectorization.",
   "target": {
     "config": "FireSimREFV256D128RocketConfig",
@@ -12,45 +12,235 @@
     "agfi": "agfi-012e92467d7d2149a",
     "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
   },
-  "common_compile_flags": ["-march=rv64gcv_zvbb_zvl256b", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-O3", "-ffast-math", "-fno-lto"],
+  "common_compile_flags": [
+    "-march=rv64gcv_zvbb_zvl256b",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-O3",
+    "-ffast-math",
+    "-fno-lto"
+  ],
   "roles": {
-    "stock": {"compiler": "external unmodified GCC", "tune": "rocket"},
-    "candidate": {"compiler": "same frozen V2-capable GCC build for every candidate and final run", "tune": "saturn-refv256d128", "profile": "../profiles/integrated-seed-v1.json"}
+    "stock": {
+      "compiler": "external unmodified GCC",
+      "tune": "rocket"
+    },
+    "candidate": {
+      "compiler": "same frozen V2-capable GCC build for every candidate and final run",
+      "tune": "saturn-refv256d128",
+      "profile": "../profiles/integrated-seed-v1.json"
+    }
   },
   "score_policy": {
     "primary": "geometric mean of per-family geometric means; each family contributes equal weight",
-    "families": ["integer-divrem", "strided-memory", "portable-tsvc", "floating-point", "reductions", "contiguous-indexed-segmented-memory"],
+    "families": [
+      "integer-divrem",
+      "strided-memory",
+      "portable-tsvc",
+      "floating-point",
+      "reductions",
+      "contiguous-indexed-segmented-memory"
+    ],
     "divrem_cap": "No more than four DIV/REM configurations enter the primary score; additional variants are reported separately.",
     "holdouts": "At least one trip-count or kernel variant from every family is reserved for final generalization and excluded from iterative candidate selection."
   },
   "cases": [
-    {"id":"u32_div_positive_n12","family":"integer-divrem","source":"integer-divrem-stock-integrated-n12-bundle-20261207","status":"rebuild-matched-flags","holdout":false},
-    {"id":"u32_rem_fullwidth_n12","family":"integer-divrem","source":"integer-divrem-stock-integrated-n12-bundle-20261207","status":"rebuild-matched-flags","holdout":false},
-    {"id":"u64_div_mixed_n12","family":"integer-divrem","source":"integer-divrem-stock-integrated-n12-bundle-20261207","status":"rebuild-matched-flags","holdout":false},
-    {"id":"u64_rem_small-divisor_n12","family":"integer-divrem","source":"integer-divrem-stock-integrated-n12-bundle-20261207","status":"rebuild-matched-flags","holdout":true},
-    {"id":"stride176_store_n24","family":"strided-memory","source":"direct-strided-entry-holdout-v1-bundle-20261204","status":"rebuild-matched-flags","holdout":false},
-    {"id":"stride176_readwrite_n24","family":"strided-memory","source":"round21-memory-interaction-screen-20261208","status":"rebuild-matched-flags","holdout":true},
-    {"id":"stride64_load_n16","family":"strided-memory","source":"manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1","status":"rebuild-matched-flags","holdout":false},
-    {"id":"stride512_load_n16","family":"strided-memory","source":"manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1","status":"rebuild-matched-flags","holdout":true},
-    {"id":"stride64_two-stream_n16","family":"strided-memory","source":"manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1","status":"rebuild-matched-flags","holdout":false},
-    {"id":"tsvc_s000_original","family":"portable-tsvc","source":"TSVC_2-portable-20261204","status":"compiler-screen-then-correctness","holdout":false},
-    {"id":"tsvc_s111_original","family":"portable-tsvc","source":"tsvc-original-s111-bundle-20261204","status":"correctness-check-before-admission","holdout":false},
-    {"id":"tsvc_s112_original","family":"portable-tsvc","source":"comprehensive-v2-mixed-bundle-r1-20261207","status":"existing-bounded-correctness-passed-rebuild-matched-flags","holdout":false},
-    {"id":"tsvc_s122_original","family":"portable-tsvc","source":"tsvc-s122-mismatch-detail-bundle-v1","status":"correctness-check-before-admission","holdout":true},
-    {"id":"tsvc_s2102_original","family":"portable-tsvc","source":"tsvc-original-s2102-bundle-r4-20261205","status":"known-store-request-zero-target-correctness-risk; require full oracle","holdout":true},
-    {"id":"tsvc_s31111_original","family":"portable-tsvc","source":"tsvc-original-s31111-bundle-v1-20261205","status":"correctness-check-before-admission","holdout":false},
-    {"id":"fp32_div_n257","family":"floating-point","source":"comprehensive-v2-mixed-bundle-r1-20261207","status":"existing-bounded-correctness-passed-rebuild-matched-flags","holdout":false},
-    {"id":"fp32_reduction_n64","family":"reductions","source":"comprehensive-v2-mixed-bundle-r1-20261207","status":"existing-bounded-correctness-passed-rebuild-matched-flags","holdout":false},
-    {"id":"contiguous_add_store_n32","family":"contiguous-indexed-segmented-memory","source":"comprehensive-v2-mixed-bundle-r1-20261207","status":"existing-bounded-correctness-passed-rebuild-matched-flags","holdout":false},
-    {"id":"indexed_gather_add_n64","family":"contiguous-indexed-segmented-memory","source":"comprehensive-v2-mixed-bundle-r1-20261207","status":"existing-bounded-correctness-passed-rebuild-matched-flags","holdout":true},
-    {"id":"tsvc_s127_nf2_segment_store","family":"contiguous-indexed-segmented-memory","source":"segmented-group-cost-v1-20261206","status":"compiler-screen-and-correctness-check-before-admission","holdout":false}
+    {
+      "id": "divrem_bundle_positive_n12",
+      "family": "integer-divrem",
+      "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+      "configuration": "-DN=12; all four widths/operations; small positive inputs and odd small divisors",
+      "status": "matched-build-and-correctness-pending",
+      "holdout": false
+    },
+    {
+      "id": "divrem_bundle_wide_n24",
+      "family": "integer-divrem",
+      "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+      "configuration": "-DN=24; all four widths/operations; mixed 32/64-bit magnitudes",
+      "status": "matched-build-and-correctness-pending",
+      "holdout": false
+    },
+    {
+      "id": "divrem_bundle_fullwidth_n64",
+      "family": "integer-divrem",
+      "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+      "configuration": "-DN=64; all four widths/operations; 64-bit full-width dividend and small divisors",
+      "status": "matched-build-and-correctness-pending",
+      "holdout": false
+    },
+    {
+      "id": "divrem_bundle_smalldivisor_n128",
+      "family": "integer-divrem",
+      "source": "n12-poster-primary-3role-v1-20261208/manager-stage-package/src/examples/rocket_cost_model/microbench/integer_divrem_cost_v1/bench.c",
+      "configuration": "-DN=128; all four widths/operations; bounded odd divisors and longer trip count",
+      "status": "matched-build-and-correctness-pending",
+      "holdout": true
+    },
+    {
+      "id": "stride176_store_n24",
+      "family": "strided-memory",
+      "source": "strided-memory-interaction-stage-input-a7a4c2405/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1",
+      "kernel": "direct_store_n24",
+      "status": "matched-build-and-correctness-pending",
+      "holdout": false
+    },
+    {
+      "id": "stride176_readwrite_n24",
+      "family": "strided-memory",
+      "source": "strided-memory-interaction-stage-input-a7a4c2405/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_entry_holdout_v1",
+      "kernel": "rw176_n24",
+      "status": "matched-build-and-correctness-pending",
+      "holdout": true
+    },
+    {
+      "id": "stride64_load_n16",
+      "family": "strided-memory",
+      "source": "manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
+      "kernel": "stride64_one_n16",
+      "status": "matched-build-and-correctness-pending",
+      "holdout": false
+    },
+    {
+      "id": "stride512_load_n16",
+      "family": "strided-memory",
+      "source": "manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
+      "kernel": "stride512_one_n16",
+      "status": "matched-build-and-correctness-pending",
+      "holdout": true
+    },
+    {
+      "id": "stride64_two-stream_n16",
+      "family": "strided-memory",
+      "source": "manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1",
+      "kernel": "stride64_two_n16",
+      "status": "matched-build-and-correctness-pending",
+      "holdout": false
+    },
+    {
+      "id": "tsvc_s000_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s000",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "compiler-screened; correctness-pending",
+      "holdout": false
+    },
+    {
+      "id": "tsvc_s111_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s111",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "compiler-screened; correctness-pending",
+      "holdout": false
+    },
+    {
+      "id": "tsvc_s112_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s112",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "compiler-screened; correctness-pending",
+      "holdout": false
+    },
+    {
+      "id": "tsvc_s122_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s122",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "seed/candidate full-output oracle passed",
+      "holdout": true
+    },
+    {
+      "id": "tsvc_s2102_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s2102",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "seed/candidate full-matrix oracle passed",
+      "holdout": true
+    },
+    {
+      "id": "tsvc_s31111_original",
+      "family": "portable-tsvc",
+      "source": "TSVC_2-portable-20261204/src/tsvc.c",
+      "kernel": "s31111",
+      "configuration": "original kernel; iterations=256 in bounded simulator harness",
+      "status": "seed/candidate reduction oracle passed",
+      "holdout": false
+    },
+    {
+      "id": "fp32_div_n257",
+      "family": "floating-point",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=1,N=257",
+      "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+      "holdout": false
+    },
+    {
+      "id": "fp32_mul_add_n257",
+      "family": "floating-point",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=2,N=257",
+      "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+      "holdout": true
+    },
+    {
+      "id": "fp32_reduction_n64",
+      "family": "reductions",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=3,N=64",
+      "status": "stock/seed/i003 QEMU reduction oracle passed; all instruction streams identical",
+      "holdout": false
+    },
+    {
+      "id": "fp32_reduction_n256",
+      "family": "reductions",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=3,N=256",
+      "status": "stock/seed/i003 QEMU reduction oracle passed; all instruction streams identical",
+      "holdout": true
+    },
+    {
+      "id": "contiguous_add_store_n32",
+      "family": "contiguous-indexed-segmented-memory",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=4,N=32",
+      "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+      "holdout": false
+    },
+    {
+      "id": "indexed_gather_add_n64",
+      "family": "contiguous-indexed-segmented-memory",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=5,N=64",
+      "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+      "holdout": true
+    },
+    {
+      "id": "segmented_pair_store_n128",
+      "family": "contiguous-indexed-segmented-memory",
+      "source": "integrated-rocket-saturn-campaign-20261208/benchmarks/portable_kernels.c",
+      "configuration": "CASE_ID=6,N=128",
+      "status": "stock/seed/i003 QEMU full-array oracle passed; all instruction streams identical",
+      "holdout": false
+    }
   ],
   "measurement": {
     "order": "balanced paired role order with reversed order across repeated runs",
     "same_inputs": true,
     "same_target_and_worker": true,
     "repeats_per_role_per_case": 5,
-    "performance_claim_requires": ["correctness_pass", "fresh_admission_pass", "counter_scaling_pass", "rdcycle_semantics_cross-validated_against_independent_FireSim_cycle_trace", "matched_compiler_flags", "changed-or-identical-generated-code-recorded"],
+    "performance_claim_requires": [
+      "correctness_pass",
+      "fresh_admission_pass",
+      "counter_scaling_pass",
+      "rdcycle_semantics_cross-validated_against_independent_FireSim_cycle_trace",
+      "matched_compiler_flags",
+      "changed-or-identical-generated-code-recorded"
+    ],
     "excluded_cases_must_be_reported_with_reason": true
   }
 }

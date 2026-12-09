@@ -1,6 +1,6 @@
 # Rocket + Saturn integrated auto-vectorization campaign
 
-This directory holds the recovered Integrated V2 seed, the fixed-candidate 20-case suite, proposal/code-generation checkpoints, and the status of the final evaluation. It does not claim final performance results: the current FireSim image preflight fails on a bootbinary digest mismatch, and target `rdcycle` intervals have not yet been cross-validated against an independent simulated-cycle source.
+This directory holds the recovered Integrated V2 seed, a 22-case candidate suite, proposal/code-generation checkpoints, and the status of the final evaluation. It does not claim final performance results: the current FireSim image preflight fails on a bootbinary digest mismatch, and target `rdcycle` intervals have not yet been cross-validated against an independent simulated-cycle source.
 
 ## Model seed and toolchain
 
@@ -23,7 +23,7 @@ The local proposer records are tool-disabled CodexLLM-compatible outputs; no cla
 
 ## Suite and reproducibility
 
-`benchmark-suite-v1.json` fixes 20 cases across integer DIV/REM, strided memory, portable TSVC, floating-point, reductions, and contiguous/indexed/segmented memory. It reserves cases from candidate selection and caps DIV/REM representation in the score. The source cases are drawn from existing bundles and the original portable TSVC checkout; explicit RVV assembly cases are excluded. A case is admitted to final measurement only after a matched-flags rebuild and correctness pass.
+`benchmark-suite-v1.json` inventories 22 cases across integer DIV/REM, strided memory, portable TSVC, floating-point, reductions, and contiguous/indexed/segmented memory. It reserves cases from candidate selection and caps DIV/REM representation in the score. The source cases are drawn from existing bundles, the original portable TSVC checkout, and `benchmarks/portable_kernels.c`; explicit RVV assembly cases are excluded. A case is admitted to final measurement only after a matched-flags rebuild and correctness pass. The six portable C kernels have passed local stock/seed and stock/iteration-003 QEMU oracle checks; their kernel instruction streams are identical across those roles. The second reduction trip count is listed as a distinct suite configuration but still needs its own matched screen.
 
 The final paired runner must use the repository's existing FireSim manager staging/admission, correctness, resource ownership, and cleanup flow. Measure five balanced pairs on the same admitted worker and inputs, reversing role order between samples. Collect instruction/ELF identity for each role. Do not calculate a speedup unless correctness, fresh hardware admission, counter-scaling, matched flags, and independent cycle-semantic validation pass. The final model must be frozen before measuring every case. `performance-results.csv` is the consolidated output location; no rows are currently certified.
 
@@ -36,7 +36,17 @@ scripts/check_changed_tsvc.sh iterations/iteration-003/full-correctness \
   profiles/integrated-seed-v1.json iterations/iteration-003/candidate-profile.json
 ```
 
-After the fixed suite CSV has all 20 valid rows, render the per-workload normalized chart and equal-family GMean with:
+The portable C kernel correctness/codegen screen can be reproduced with:
+
+```sh
+python3 scripts/screen_portable_kernels.py \
+  --stock /home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc \
+  --xgcc ../comprehensive-v2-beat-service-build-20261207/gcc/xgcc \
+  --profile profiles/integrated-seed-v1.json \
+  --out iterations/iteration-004/local-build
+```
+
+After the fixed suite CSV has all 22 valid rows, render the per-workload normalized chart and equal-family GMean with:
 
 ```sh
 python3 scripts/summarize_results.py performance-results.csv \
@@ -45,10 +55,10 @@ python3 scripts/summarize_results.py performance-results.csv \
 
 ## Current external gates
 
-The FireSim gate accepts `base_bootbinary` SHA-256 `dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`, but the available local copies hash to `83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66`. Read-only preflight stops before worker admission; do not substitute the available image. The expected bytes were not found in the existing artifact-store records, and no retained manager-host SSH configuration is available in this workspace. The local AWS CLI is absent and the local default boto3 session has no credentials. Stop at the gate until the exact accepted artifact and authorized manager access are restored.
+The FireSim gate accepts `base_bootbinary` SHA-256 `dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`, but the available local copies hash to `83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66`. A retained worker transfer manifest records the exact accepted bytes at manager-side path `/tmp/saturn-accepted-bootbinary-recovered-20261207/br-base-bin`; it also records the later cleanup check as absent and the worker idle. Read-only local preflight cannot access that manager-only path: the retained platform lock's key and known-host entries are likewise manager-side paths, and no manager endpoint/configuration or usable local AWS credentials are available. Do not substitute the available image. This is a concrete recovery lead, but the exact bytes and authorized manager route remain unavailable from this workspace.
 
 Cycle validity is separately uncertified. Existing checks show `rdcycle` advances and scales plausibly, but do not identify its clock against an independent FireSim cycle trace. The targeted certification requires a fixed scalar/vector workload with trace-identifiable interval markers, pinned RTL/platform evidence that the TracerV field is an independent cycle reference, and two runs with section order reversed. Compare each long-section `rdcycle` delta against the trace interval while documenting marker-boundary uncertainty. No performance labels should be collected during certification.
 
 ## Result status
 
-There is no frozen final candidate, no certified stock baseline, no valid per-workload speedup, no geometric mean, and no final chart yet. Historical workload measurements from different profiles are not merged into this campaign result.
+There is no frozen final candidate, no certified stock baseline, no valid per-workload speedup, no geometric mean, and no final chart yet. Historical workload measurements from different profiles are not merged into this campaign result. Iteration 004 adds six ordinary-C kernels and an unchanged-code generalization screen; see `iterations/iteration-004/` for hashes and correctness records. The 22-case inventory still has pending source-specific matched builds and correctness checks.
