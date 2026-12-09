@@ -2547,7 +2547,12 @@ def _runner(identity: dict) -> str:
             lines += [
                 f"output_sha=$(sha256sum {shlex.quote(stdout_path)} | cut -d' ' -f1)",
                 f"printf 'CAMPAIGN_OUTPUT_BEGIN|role={name}|sha256=%s\\n' \"$output_sha\"",
-                f"cat {shlex.quote(stdout_path)}",
+                # Use shell builtins to relay the small fixed result record.
+                # BusyBox cat has intermittently faulted in the FireSim guest
+                # after printing the last campaign result, truncating the
+                # completion markers and collection receipt even though the
+                # benchmark roles themselves returned success.
+                f"while IFS= read -r output_line || [ -n \"$output_line\" ]; do printf '%s\\n' \"$output_line\"; done < {shlex.quote(stdout_path)}",
                 f"printf 'CAMPAIGN_OUTPUT_END|role={name}|sha256=%s\\n' \"$output_sha\"",
             ]
         if manifest["workload_id"] in {

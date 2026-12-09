@@ -57,6 +57,7 @@ class GenericCLaneTests(unittest.TestCase):
                                       "nonce": "batch-contract-test"})
             self.assertIn("CAMPAIGN_OUTPUT_BEGIN", runner)
             self.assertIn("CAMPAIGN_OUTPUT_END", runner)
+            self.assertIn("while IFS= read -r output_line", runner)
             self.assertNotIn("\nsync\n", runner)
             self.assertEqual(runner.count("SATURN_ROLE_BEGIN|"),
                              len(manifest["variants"]))
