@@ -33,7 +33,9 @@ build_role() {
   fi
   "${cc[@]}" "${base[@]}" -O2 -mtune=rocket -fno-tree-vectorize -c "$out/source/common.c" -o "$dir/common.o"
   "${cc[@]}" "${base[@]}" -O2 -mtune=rocket -fno-tree-vectorize -c "$out/source/tsvc_changed_kernels_dummy.c" -o "$dir/dummy.o"
-  "${cc[@]}" "${base[@]}" -O3 -ffast-math "$tune" "${params[@]}" -Dmain=tsvc_original_main -c "$out/source/tsvc.c" -o "$dir/tsvc.o"
+  "${cc[@]}" "${base[@]}" -O3 -ffast-math "$tune" "${params[@]}" \
+    -fopt-info-vec-all="$dir/vectorizer.txt" -fdump-tree-vect-details="$dir/vect.dump" \
+    -Dmain=tsvc_original_main -c "$out/source/tsvc.c" -o "$dir/tsvc.o"
   "${cc[@]}" "${base[@]}" -O2 -mtune=rocket -fno-tree-vectorize -c "$out/source/tsvc_changed_kernels_oracle.c" -o "$dir/oracle.o"
   "${cc[@]}" -static "$dir/tsvc.o" "$dir/common.o" "$dir/dummy.o" "$dir/oracle.o" -lm -o "$dir/check"
   "$objdump" -d "$dir/check" > "$dir/disassembly.txt"

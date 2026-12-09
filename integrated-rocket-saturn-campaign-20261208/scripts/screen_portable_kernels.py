@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -46,13 +47,13 @@ def main():
     parser.add_argument("--profile", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[2]
+    root = Path(os.environ.get("SATURN_ARTIFACT_ROOT", Path(__file__).resolve().parents[2])).resolve()
     campaign = Path(__file__).resolve().parents[1]
     stock, xgcc = args.stock.resolve(), args.xgcc.resolve()
     output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)
     libgcc = Path("/home/eecs/trazzaque/spec2017-research/toolchain/lib/gcc/riscv64-unknown-linux-gnu/15.1.0")
-    qemu = root / "gcc-saturn-divrem-clean-20261202/qemu-user/usr/bin/qemu-riscv64-static"
+    qemu = Path(os.environ.get("QEMU_RISCV64", root / "gcc-saturn-divrem-clean-20261202/qemu-user/usr/bin/qemu-riscv64-static")).resolve()
     objdump = Path("/home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-objdump")
     source = campaign / "benchmarks/portable_kernels.c"
     common = ["-march=rv64gcv_zvbb_zvl256b", "-mabi=lp64d", "-mrvv-vector-bits=scalable",

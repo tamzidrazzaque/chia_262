@@ -7,8 +7,12 @@
 **/*.s
 **/*.vec
 **/*.dump
+**/vect.dump
+**/vectorizer.txt
 **/disassembly.txt
+**/*.disassembly.txt
 **/build/
 **/__pycache__/
 iterations/**/full-correctness/**
 iterations/**/correctness-s122/**
+iterations/**/source/**
