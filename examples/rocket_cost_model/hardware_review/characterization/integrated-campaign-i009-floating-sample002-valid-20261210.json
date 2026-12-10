@@ -1,0 +1,114 @@
+{
+  "batch": "integrated-campaign-i009-batch-floating-v1",
+  "campaign": "integrated-campaign-i009",
+  "counter_scale": {
+    "post": {
+      "cycles": [
+        3722172,
+        7422681,
+        14779662
+      ],
+      "iterations": [
+        262144,
+        524288,
+        1048576
+      ],
+      "ratio2": 1.994180011,
+      "ratio4": 3.9707090376,
+      "status": "pass"
+    },
+    "pre": {
+      "cycles": [
+        3670225,
+        7423474,
+        14745331
+      ],
+      "iterations": [
+        262144,
+        524288,
+        1048576
+      ],
+      "ratio2": 2.0226209565,
+      "ratio4": 4.0175550545,
+      "status": "pass"
+    }
+  },
+  "measurement_valid": true,
+  "measurement_validity_basis": "Generic-C adapter fixed-role validation; exact ELF hashes, correct case oracles, clean FireSim power-down, idle postflight, and passing pre/post target known-work scale gates. rdcycle semantics are not independently cross-validated against a separate clock.",
+  "model": {
+    "batch_elfs_match_fixed_i009_contract": true,
+    "batch_manifest_sha256": "bf04c2c84793c44cf037bd2c0cedb5e515108b0beec9a9ec19f0aea1a27bf4a5",
+    "integrated_compiler_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "profile": "integrated-rocket-saturn-campaign-20261208/profiles/integrated-memory-joint-entry16-load2-store0-v1.json",
+    "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+    "stock_compiler_sha256": "e46d71073c10417353a0718b8ff6bfadb818757b887da2622d353926a26700b0c"
+  },
+  "optimization_feedback_eligible": false,
+  "role_completion": {
+    "all_eight_benchmark_roles": "status-0-and-correctness-passed",
+    "counter_scale_end": "pass",
+    "counter_scale_start": "pass",
+    "fire_sim_uart": "clean-powerdown-and-PASSED",
+    "guest_collection_status": 0,
+    "worker_postflight": "idle-on-accepted-agfi-and-driver"
+  },
+  "sample": 2,
+  "schema": "rocket-saturn-integrated-campaign-sample-audit-v1",
+  "scope_note": "Final-evaluation-only; no CHIA feedback. This fills the four previously missing fixed i009 cases.",
+  "stage": {
+    "bootbinary_sha256": "dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8",
+    "fire_sim_wallclock_seconds": 119.2,
+    "image_id": "7db63638c4451785944e7b9c9bd25553c0c401a8c6200169f82459347cc8d3f4",
+    "manager_returncode": 0,
+    "name": "saturn-generic-c-7db63638c4451785944e7b9c",
+    "plan_sha256": "117d13cb85465e8d7c1192134ee9ca5e426c461268b657270fe0fa6c6b451d43",
+    "rootfs_sha256": "0ba9787b9af8bc2b70fffe5b11cb6a71778a5e9b8c96ccca26d7dec2f55fe765",
+    "runtime_sha256": "6226ecca5bc438d902beb23b0b915e500a37670543509b4bec43c5863b9fcb63",
+    "uart_sha256": "71d1f29b0cb644cd9ad84d0370cfe41b29761fd645618690bd5a14321783e859"
+  },
+  "status": "correctness-and-target-measurement-valid",
+  "target": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "dlen_bits": 128,
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "platform_sha256": "116b3ec3a3d1f339a562113b0c95d8f2432544ae8834eaac7bc907338f5edf93",
+    "postflight_free_bytes": 1821818880,
+    "vlen_bits": 256,
+    "worker_id": "i-004583aa06559da95",
+    "worker_idle_after_run": true
+  },
+  "workloads": [
+    {
+      "calls": 1024,
+      "case": "fp32_div_n257",
+      "correctness": "pass",
+      "generated_code_changed": false,
+      "integrated_cycles": 7717038,
+      "stock_cycles": 7700510
+    },
+    {
+      "calls": 1024,
+      "case": "fp32_mul_add_n257",
+      "correctness": "pass",
+      "generated_code_changed": false,
+      "integrated_cycles": 575701,
+      "stock_cycles": 575667
+    },
+    {
+      "calls": 1024,
+      "case": "fp32_reduction_n64",
+      "correctness": "pass",
+      "generated_code_changed": false,
+      "integrated_cycles": 85101,
+      "stock_cycles": 85111
+    },
+    {
+      "calls": 1024,
+      "case": "fp32_reduction_n256",
+      "correctness": "pass",
+      "generated_code_changed": false,
+      "integrated_cycles": 458863,
+      "stock_cycles": 458873
+    }
+  ]
+}

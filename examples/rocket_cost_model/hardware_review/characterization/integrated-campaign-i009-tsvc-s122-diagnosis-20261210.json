@@ -1,0 +1,37 @@
+{
+  "schema": "rocket-saturn-tsvc-correctness-diagnosis-v1",
+  "campaign": "integrated-campaign-i009",
+  "case": "tsvc_s122_original",
+  "status": "excluded-stock-target-only-correctness-anomaly",
+  "source_and_harness": {
+    "upstream_kernel_source": "examples/rocket_cost_model/microbench/compiler_kernels_c/tsvc_original_s122_v1/kernel_s122.c",
+    "kernel_mapping": "j=1 and k increments once per i, so each update reads b[LEN-(i+1)]; initialization sets b[x]=1/(x+1)^2, giving the oracle's 1/(LEN-i)^2 term.",
+    "initialization": "a[i]=1.0f; b[i]=1.0f/(i+1)^2",
+    "oracle": "After ten iterations, independently compute every expected FP32 element and require byte-for-byte equality plus full-array FNV-1a.",
+    "assessment": "Source indexing, initialization, and oracle formula are internally consistent. Prior local QEMU screening passed the stock role with the same source/harness family; that older compiler binary is not the exact i009 executable."
+  },
+  "target_observation": {
+    "worker_id": "i-06397d31ea48ce801",
+    "batch": "integrated-campaign-i009-batch-tsvc-b-v1",
+    "sample": 0,
+    "stock_elf_sha256": "f4eac46a9070abe7b19bacedada6864141b2f004746890dc369de8864ac96384",
+    "integrated_elf_sha256": "2cf1e462d2cc1e6a349a3db85fb16a8b3da2f0ec97ee596ed3f6e7655957c63c",
+    "stock_result": "8 mismatches; actual FNV 74821b36f5440249; expected FNV b0d10c9641df0f09",
+    "integrated_result": "0 mismatches; actual and expected FNV b0d10c9641df0f09",
+    "same_boot_and_rootfs": true
+  },
+  "binary_comparison": {
+    "method": "Recovered both exact i009 ELF files from the retained sample-000 rootfs and compared RISC-V disassembly.",
+    "kernel_function_identical": true,
+    "initializer_identical": true,
+    "main_oracle_and_driver_identical": true,
+    "all_disassembly_differences": "Only two frame-registration references to __EH_FRAME_BEGIN__ differ due to .eh_frame placement. No computational instruction difference was found.",
+    "interpretation": "The failure is not explained by i009 cost-model instruction selection or a changed s122 kernel/initializer/oracle path. The differing outcome arose in target execution/process state outside those functional instruction differences. This narrows the origin to target execution/runtime variability; available evidence does not isolate a lower-level hardware mechanism."
+  },
+  "disposition": {
+    "correctness_relaxed": false,
+    "performance_claim_allowed": false,
+    "included_in_geometric_means": false,
+    "reason": "Stock GCC failed the fixed full-array oracle. Without per-index target mismatch values, do not attribute the low-level cause more specifically or accept a timing result."
+  }
+}

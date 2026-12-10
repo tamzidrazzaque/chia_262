@@ -25,11 +25,12 @@ def load(name):
     return json.loads((EVID / name).read_text())
 
 
-def result(stock, integrated, changed, correctness='pass', validity='valid-target-single-sample', sample=0, notes=''):
+def result(stock, integrated, changed, correctness='pass', validity='valid-target-single-sample', sample=0, notes='', worker='i-06397d31ea48ce801'):
     return {'stock_cycles': int(stock), 'proposed_cycles': int(integrated),
             'speedup': float(stock) / float(integrated), 'correctness_status': correctness,
             'measurement_validity': validity, 'sample_count': 1, 'sample_id': sample,
-            'generated_code_changed': bool(changed), 'notes': notes}
+            'generated_code_changed': bool(changed), 'notes': notes,
+            'hardware_worker': worker}
 
 
 def evidence_rows():
@@ -64,6 +65,12 @@ def evidence_rows():
     rows['tsvc_s112_original'] = result(s112['measurement']['stock_cycles'], s112['measurement']['integrated_cycles'],
                                          s112['measurement']['generated_code_changed'], sample=2,
                                          notes='Accepted correctness retry; pre/post target scale gates passed; rdcycle not independently clock-cross-validated.')
+    floating = load('integrated-campaign-i009-floating-sample002-valid-20261210.json')
+    for case in floating['workloads']:
+        rows[case['case']] = result(
+            case['stock_cycles'], case['integrated_cycles'], case['generated_code_changed'],
+            sample=2, worker=floating['target']['worker_id'],
+            notes='Frozen i009 ELF pair measured on FireSim worker2; exact role hashes and correctness passed; pre/post target scale gates passed; clean shutdown and idle postflight. rdcycle not independently cross-validated.')
     return rows
 
 
@@ -95,14 +102,15 @@ def main():
             d.update(stock_cycles='', proposed_cycles='', speedup='', correctness_status='stock-fail; integrated-pass',
                      measurement_validity='excluded-correctness-mismatch', sample_count=0, sample_ids='',
                      generated_code_changed=False,
-                     notes='Stock output oracle failed (8 mismatches; actual FNV 74821b36f5440249 vs expected b0d10c9641df0f09); integrated passed. No matched performance claim.')
+                     notes='Stock output oracle failed (8 mismatches; actual FNV 74821b36f5440249 vs expected b0d10c9641df0f09); integrated passed. Source/index mapping and initialization match the full-array oracle; recovered i009 binaries have identical computational disassembly, with only frame-registration pointers differing. Target-only execution anomaly remains unresolved; no oracle tolerance was relaxed and no matched performance claim is made.')
         else:
             d.update(stock_cycles='', proposed_cycles='', speedup='', correctness_status='not-yet-measured',
                      measurement_validity='missing-valid-i009-hardware-result', sample_count=0, sample_ids='',
-                     generated_code_changed='', notes='No valid i009 timing; sample 000 guest kernel panic before role markers. Excluded pending fresh valid run.')
+                     generated_code_changed='', notes='No valid i009 timing was found in the accepted records.')
         d.update(stock_compiler_sha256=STOCK_SHA, proposed_xgcc_sha256=XGCC_SHA, proposed_cc1_sha256=CC1_SHA,
-                 profile_id=PROFILE, profile_sha256=PROFILE_SHA, hardware_worker='i-06397d31ea48ce801',
+                 profile_id=PROFILE, profile_sha256=PROFILE_SHA,
                  agfi=AGFI, driver_sha256=DRIVER_SHA, vlen_bits=256, dlen_bits=128)
+        d.setdefault('hardware_worker', 'i-06397d31ea48ce801')
         outrows.append(d)
     with OUT.open('w', newline='') as stream:
         w = csv.DictWriter(stream, fieldnames=fields, lineterminator='\n'); w.writeheader(); w.writerows(outrows)
@@ -114,7 +122,10 @@ def main():
     evaluated_category_gms = [x for x in category_gms.values() if x is not None]
     family_balanced_gm = math.exp(sum(math.log(x) for x in evaluated_category_gms) / len(evaluated_category_gms))
     raw_workload_gm = math.exp(sum(math.log(r['speedup']) for r in valid) / len(valid))
-    print(f'valid={len(valid)}/{len(cases)}; missing={sum(r["correctness_status"]=="not-yet-measured" for r in outrows)}; excluded={sum(r["measurement_validity"]=="excluded-correctness-mismatch" for r in outrows)}')
+    improved = sum(r['speedup'] > 1.01 for r in valid)
+    regressed = sum(r['speedup'] < .99 for r in valid)
+    unchanged = len(valid) - improved - regressed
+    print(f'valid={len(valid)}/{len(cases)}; missing={sum(r["correctness_status"]=="not-yet-measured" for r in outrows)}; excluded={sum(r["measurement_validity"]=="excluded-correctness-mismatch" for r in outrows)}; improved={improved}; unchanged={unchanged}; regressed={regressed}')
     print('category_geometric_means=' + json.dumps(category_gms, sort_keys=True))
     print(f'family_balanced_geometric_mean={family_balanced_gm:.6f}; raw_case_geometric_mean={raw_workload_gm:.6f}')
     try:
@@ -129,7 +140,7 @@ def main():
         for i, v in enumerate(vals):
             if math.isnan(v): ax.text(.03, i, 'N/A', va='center', fontsize=8)
         ax.set_yticks(y, labels); ax.invert_yaxis(); ax.set_xlabel('Speedup vs unmodified stock GCC (stock cycles / i009 cycles)')
-        ax.set_title('Frozen i009 vs stock GCC — 17 valid single-pair cases; 4 pending; s122 excluded')
+        ax.set_title('Frozen i009 vs stock GCC — 21 valid single-pair cases; s122 excluded')
         ax.grid(axis='x', alpha=.2); ax.legend(loc='lower right'); fig.tight_layout(); fig.savefig(CHART, dpi=180)
         print(f'chart={CHART}')
     except ImportError:
