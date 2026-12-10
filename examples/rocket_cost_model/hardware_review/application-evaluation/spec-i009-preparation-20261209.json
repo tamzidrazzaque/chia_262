@@ -34,6 +34,38 @@
     ]
   },
   "workloads": {
+    "519.lbm_r": {
+      "stock": {
+        "spec_test_validation": "pass",
+        "expected_outputs_sha256": {
+          "lbm.out": "7ab5463219d503a3cb54d5bd75b69c6620109b560058de7a20a719796433cdc5"
+        },
+        "elf_sha256": "144b44e4de5d6698a612a31f19dfb41b16537588de37d8282877dfc5d3b1040a",
+        "vectorizer_report": {
+          "function_records": 11,
+          "vectorized_loops": 3,
+          "functions_with_vectorized_loops": 2,
+          "vectorized_loop_locations": ["lbm.c:121", "lbm.c:150"]
+        }
+      },
+      "i009": {
+        "spec_test_validation": "pass",
+        "expected_outputs_sha256": {
+          "lbm.out": "7ab5463219d503a3cb54d5bd75b69c6620109b560058de7a20a719796433cdc5"
+        },
+        "elf_sha256": "42123ee5ce0276c261c64753c930828bf9092f04f4605ad57145db70fdd9d7fa",
+        "vectorizer_report": {
+          "function_records": 11,
+          "vectorized_loops": 3,
+          "functions_with_vectorized_loops": 2,
+          "vectorized_loop_locations": ["lbm.c:121", "lbm.c:150"]
+        }
+      },
+      "target_cycles": null,
+      "speedup": null,
+      "performance_status": "not-measured",
+      "local_validation_note": "Stock and i009 emitted byte-identical lbm.out results. Both compiler roles vectorized the same three loops; ELF hashes differ. QEMU wall time is correctness-only and is not performance evidence."
+    },
     "605.mcf_s": {
       "stock": {
         "spec_test_validation": "pass",
