@@ -101,10 +101,12 @@ MANIFEST_PATHS = {
     "integrated-campaign-i009-batch-memory-v1": HERE / "integrated-campaign-i009-batch-memory-v1.json",
     "integrated-campaign-i009-retry-tsvc-s112-v1": HERE / "integrated-campaign-i009-retry-tsvc-s112-v1.json",
     "integrated-campaign-i010-entry12-batch-strided-v1": HERE / "integrated-campaign-i010-entry12-batch-strided-v1.json",
+    "integrated-campaign-i014-batch-floating-v1": HERE / "integrated-campaign-i014-batch-floating-v1.json",
 }
 INTEGRATED_CAMPAIGN_WORKLOADS = {
     name for name in MANIFEST_PATHS
-    if name.startswith(("integrated-campaign-i009-", "integrated-campaign-i010-"))
+    if name.startswith(("integrated-campaign-i009-", "integrated-campaign-i010-",
+                        "integrated-campaign-i014-"))
 }
 ORIGINAL_PORTABLE_TSVC_WORKLOADS = {
     "tsvc-original-s000-v1", "tsvc-original-s111-v1",

@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261210t032133z-e080ffcd",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-10T03:21:33.951719Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "fp-arithmetic",
+  "hypothesis": {
+    "claim": "A bounded change to the existing FP division and contiguous store costs can alter decisions in two fixed-suite families while retaining i009\u2019s measured direct-strided and integer DIV/REM behavior. The store decision and any performance benefit remain hypotheses.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-divrem-sample002-valid-20261209.json",
+        "revision": "sha256:df64f5ab35b917269fca04e54268760a2116532d1ceb5396f3639af3732e0a61",
+        "observation": "At N=12,24,64,128 the retained int_div_element=4 model improved matched DIVREM cycles by about 1.95 to 2.33 times versus stock; correctness and known-work gates passed.",
+        "uncertainty": "Only the DIVREM family is covered here, counter semantics are not independently cross-validated, and larger balanced repetitions remain incomplete."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-tsvc-b-sample000-partial-20261210.json",
+        "revision": "sha256:347703308f7817bd9b51b04158251ff77ff7e190f7c033bcc2287d6141858668",
+        "observation": "Original portable s2102 improved about 5.23 times with changed code; s31111 was about 0.998 times stock and unchanged; stock s122 failed correctness and was excluded.",
+        "uncertainty": "One sample only, s122 is not a valid comparison, and cycles remain exploratory pending independent counter calibration."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-strided-sample000-valid-20261210.json",
+        "revision": "sha256:b397e6590f92c12ec617b63b8cfc19dce1725c20d6fa99021ebc239c50b0455d",
+        "observation": "One balanced sample showed four of five strided cases improved 1.31 to 2.95 times; the unchanged direct store was 0.999 times stock.",
+        "uncertainty": "One sample only. Target scale gates passed but cycle semantics lack independent clock cross-validation."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-memory-sample000-valid-20261210.json",
+        "revision": "sha256:7b650354f1c868fb1f5a0812ae53cea37814c04d2abfea321b6c653b72072b08",
+        "observation": "Contiguous add/store, indexed gather, and segmented pair store all passed correctness; code was identical to stock and speedups were 1.000, 1.003, and 1.000 times.",
+        "uncertainty": "Single sample and effectively no code or performance change; the result does not establish broader memory-cost behavior."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-floating-sample000-invalid-20261210.json",
+        "revision": "sha256:512585c382532b62a3a51ccae57880c167af507a80efce97a0064ed79b0ab70b",
+        "observation": "The floating batch reached a guest kernel panic before benchmark roles; the simulator later exited successfully but no timing was accepted.",
+        "uncertainty": "Invalid sample with no role results. Do not use its cycles or infer any floating-point coefficient effect."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i010-entry12-strided-sample001-result-20261210.json",
+        "revision": "sha256:0033341a6615607099ebe3bc591512c9f1f44d2812d305f29929a67a959b62b9",
+        "observation": "A balanced i010 entry12 sample confirmed strided-load generalization speedups 2.49-2.94x and read/write 1.314x, but direct_store_n24 regressed to 0.605x; all roles passed correctness and clean shutdown.",
+        "uncertainty": "One sample; direct_store_n24 included a 73k-cycle outlier among five trials, though median was 20,119 vs stock 12,181. Target counter scaling passed but absolute rdcycle semantics remain exploratory. This is negative feedback against entry12, not a coefficient estimate to extrapolate."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i011-entrymix-local-screen-20261210.json",
+        "revision": "sha256:55a4822aabb5195f035d585195c1e6fc41831e1d2c6248da2b7f78b7de782bd9",
+        "observation": "The CHIA i011 load-entry override candidate compiled and all fixed-suite QEMU correctness passed, but all 22 generated program hashes were identical to i009. It was rejected without FireSim measurement.",
+        "uncertainty": "Compiler-only duplicate evidence; it does not establish performance or behavior outside the fixed suite. It shows the proposed operation-mix entry split makes no executable change on this suite."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i012-fp-indexed-local-screen-20261210.json",
+        "revision": "sha256:82910ba40cce948d3e96cb5c79be6d4b67f4b837a2548589e5405cdff4e6924d",
+        "observation": "The i012 joint FP-divide/indexed-setup profile passed QEMU for all 22 fixed cases, but same-compiler comparison against i009 changed only fp32_div_n257; indexed gather, DIV/REM, strided and TSVC code stayed identical. The proposal required both FP and indexed families to change, so it was rejected before FireSim.",
+        "uncertainty": "Code-generation sensitivity only; no target timing was run and the result does not establish whether the FP-only executable improves performance."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i013-fp-store-proposal-20261210.json",
+        "revision": "sha256:2f9acf61c43f796bb3a3036e7e859d47f7cd2b361fea28ae70d37f700d0f17fd",
+        "observation": "CHIA proposed fp_div_element=8 plus contiguous_store_extra_beat=4, but i009 already has contiguous_store_beat_service=4 and V2 forbids enabling both terms. No compiler build or hardware timing was run.",
+        "uncertainty": "Changing the service coefficient to zero would be a materially different intervention and could undo i009 store modeling; this proposal was rejected at profile validation."
+      },
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i013-profile-conflict-20261210.json",
+        "revision": "sha256:4e7f30ddcb55e29a83affb74ab287bd3c8c465beeca4cd9da1052ed22d051c2a",
+        "observation": "The i013 proposal is unrepresentable under the validated V2 profile because contiguous_store_extra_beat and contiguous_store_beat_service are mutually exclusive; preserve the active i009 full-beat store service formula.",
+        "uncertainty": "No candidate instructions, correctness result, or hardware measurement exist; this is schema rejection evidence only."
+      }
+    ],
+    "falsification_conditions": [
+      "Against i009 on the same compiler and flags, the joint profile fails to change both fp32_div_n257 and contiguous_add_store_n32 code generation; reject it before target timing.",
+      "Either changed executable fails a full-array correctness check.",
+      "Matched target results regress the contiguous store case, the protected direct store case, or erase i009\u2019s direct-strided, s2102, or DIV/REM gains."
+    ],
+    "known_limits": [
+      "i012 establishes the FP code-generation change, but has no target timing; i009\u2019s floating batch produced no usable workload result [6, 9].",
+      "The proposed store reduction has no demonstrated fixed-suite decision boundary. The earlier narrower N32 store mode and its regression involved a different cost term, so they do not predict this candidate\u2019s benefit [10, 11].",
+      "i009 family timings are incomplete; stock s122 failed its oracle, and rdcycle semantics lack independent cross-validation [1, 3, 4, 5]."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "From the i009 integrated profile, raise the existing FP division element charge and reduce the active full-beat contiguous store service charge. Retain the full-beat formula and its profile-valid exclusion of the extra-beat store term.",
+    "scope": [
+      "Existing FP vector-statement division and ordinary contiguous vector-store consumers on the fixed Saturn tune."
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare i009, FP-only, store-only, and joint profiles with identical compiler, flags, inputs, and target; these four profiles separate both main effects and their interaction.",
+      "Check fixed-suite cost traces, decisions, and executable hashes before full-array QEMU checks and matched target comparison with i009 and stock.",
+      "Hold i009\u2019s direct-strided and integer DIV/REM settings fixed, and verify their protected executables and target results."
+    ],
+    "parameters": [
+      {
+        "name": "fp_div_element",
+        "baseline": 0,
+        "candidate": 8,
+        "justification": "This existing GCC cost value changed the fixed FP divide executable in i012; it is a decision-boundary probe, not a conversion from target cycles [9]."
+      },
+      {
+        "name": "contiguous_store_beat_service",
+        "baseline": 4,
+        "candidate": 2,
+        "justification": "A bounded reduction of i009\u2019s active full-beat charge tests whether its store cost suppresses a wider or more profitable vector choice, without disabling that formula [10, 11]."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The FP divide loop should scalarize as in i012. The lower store charge is predicted to change the contiguous N32 store\u2019s vector mode or profitability; if it does not, the required two-family gate fails. Protected direct-strided and DIV/REM executables should remain unchanged.",
+    "cost_records": [
+      "FP division receives the existing per-estimated-element replacement charge.",
+      "Eligible contiguous stores retain their base issue charge and receive a smaller full-beat service charge. This does not change indexed or direct-strided memory records."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Test one established FP scalarization boundary and one proposed contiguous-store mode or profitability boundary."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "integrated.comprehensive_v2_profile",
+    "novelty": "generalization",
+    "reason": "This combines a previously reached FP divide boundary with a bounded refinement of the existing full-beat store control in the i009 parent. It is a new joint fixed-suite test, not a new cost mechanism or a replay of the rejected FP/indexed pair.",
+    "related_registry_ids": [
+      "comprehensive-v2-modular-integrated-profile",
+      "comprehensive-v2-fp-div-cost-boundary-local-screen",
+      "comprehensive-v2-fp-div-boundary-qemu-validation-round13",
+      "chia-v2-round14-fp-div-measurement-review",
+      "chia-v2-round17-contiguous-full-beat-service-refinement",
+      "chia-v2-round18-contiguous-store-full-beat-repeat"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": [
+      "chia-v2-round14-fp-div-measurement-review",
+      "comprehensive-v2-fp-div-boundary-qemu-validation-round13",
+      "comprehensive-v2-fp-div-cost-boundary-local-screen"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "i009 has strong but still exploratory DIV/REM, direct-strided, and s2102 results to protect [1, 3, 4]. i010\u2019s direct-store regression rules out treating a lower strided entry charge as a safe general improvement [7]. i011 changed none of 22 executables, while i012 changed only FP divide; the next candidate therefore needs an independently checked second-family decision [8, 9]. i013 showed that adding the extra-beat store term conflicts with i009\u2019s active full-beat term, so this candidate changes the active coefficient within its existing formula [10, 11].",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"e118328ff7336cf6a7e83fd8393fe8ea341e111288c0c0a1eea1c13e20b49f5d\", \"model_sha256\": \"2a4c0f9a541d3103c68f2efbbc91c55beb4a8512ee347e07d53b9dd47d46f224\", \"proposal_engine_sha256\": \"7f990140998e7ad8bf0ab24e5367c50faa32861f7b5b759e679116c1aa21015e\", \"research_registry_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"research_registry_sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\", \"source_manifest_sha256\": \"9781de2aca59c1236850cf1ba164a7706bb31a574a38e23689f7ee0f72e8c1bd\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"model_pinned_research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\"}, \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v55.json\", \"sha256\": \"447de2cb72796d99d40e6216a13abddd31e11795e2802a3e88191344b532342f\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-divrem-sample002-valid-20261209.json\", \"sha256\": \"df64f5ab35b917269fca04e54268760a2116532d1ceb5396f3639af3732e0a61\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-tsvc-a-sample001-partial-20261210.json\", \"sha256\": \"49b50552127e9f8100c51b8fb09671f1b11bd3daf919bd633a4108aadc549888\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-tsvc-b-sample000-partial-20261210.json\", \"sha256\": \"347703308f7817bd9b51b04158251ff77ff7e190f7c033bcc2287d6141858668\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-strided-sample000-valid-20261210.json\", \"sha256\": \"b397e6590f92c12ec617b63b8cfc19dce1725c20d6fa99021ebc239c50b0455d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-memory-sample000-valid-20261210.json\", \"sha256\": \"7b650354f1c868fb1f5a0812ae53cea37814c04d2abfea321b6c653b72072b08\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-floating-sample000-invalid-20261210.json\", \"sha256\": \"512585c382532b62a3a51ccae57880c167af507a80efce97a0064ed79b0ab70b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i010-entry12-strided-sample001-result-20261210.json\", \"sha256\": \"0033341a6615607099ebe3bc591512c9f1f44d2812d305f29929a67a959b62b9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i011-entrymix-local-screen-20261210.json\", \"sha256\": \"55a4822aabb5195f035d585195c1e6fc41831e1d2c6248da2b7f78b7de782bd9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i012-fp-indexed-local-screen-20261210.json\", \"sha256\": \"82910ba40cce948d3e96cb5c79be6d4b67f4b837a2548589e5405cdff4e6924d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i013-fp-store-proposal-20261210.json\", \"sha256\": \"2f9acf61c43f796bb3a3036e7e859d47f7cd2b361fea28ae70d37f700d0f17fd\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i013-profile-conflict-20261210.json\", \"sha256\": \"4e7f30ddcb55e29a83affb74ab287bd3c8c465beeca4cd9da1052ed22d051c2a\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i011-hardware-feedback-manifest.json\", \"manifest_sha256\": \"1a0b54742df0da203e7e1fc06409c4c282d6c1ff432b2ce30fedbf6f192b4d8d\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

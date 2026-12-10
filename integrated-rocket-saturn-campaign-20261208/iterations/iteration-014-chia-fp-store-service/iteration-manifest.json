@@ -1,0 +1,18 @@
+{
+  "iteration": "iteration-014-chia-fp-store-service",
+  "proposal_id": "saturn-proposal-20261210t032133z-e080ffcd",
+  "proposal_sha256": "f87db45376f282f7ca020d2b53be29f9a8661975922cf79cb9b3a165a374e535",
+  "profile_id": "rocket-saturn-integrated-i014-fp8-storebeat2-v1",
+  "profile_path": "profiles/integrated-i014-fp8-storebeat2-v1.json",
+  "profile_sha256": "dfdc712c93901d28784fc2ffefb36f2b9dd5b5a08d883e2b7c5fa9986f342dda",
+  "parent_profile": "rocket-saturn-integrated-memory-joint-entry16-load2-store0-v1",
+  "compiler_source_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "compiler_xgcc_sha256": "0b9f9f6096c215a0c30a75110c127731a8abff9d86900d10e84c05adea3df4e8",
+  "compiler_cc1_sha256": "e2d6861bd5d0951ea0fa11da06c1de08b5cd3c8cc1a439f1247a66400836c373",
+  "local_screen_status": "QEMU pass; same-compiler same-flags i009 profile comparison",
+  "changed_hot_workloads": [
+    "fp32_div_n257"
+  ],
+  "hardware_status": "profile-bound floating batch bundle verified; target staging pending",
+  "fp_baseline_correction": "actual i009 fp_div_element is 1; candidate uses 1 to 8, despite stale CHIA raw proposal baseline 0"
+}

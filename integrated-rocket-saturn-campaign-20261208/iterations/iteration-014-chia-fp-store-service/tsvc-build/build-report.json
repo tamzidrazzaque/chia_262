@@ -1,0 +1,191 @@
+{
+  "suite_id": "rocket-saturn-diverse-22-v2",
+  "profile_id": "rocket-saturn-integrated-i014-fp8-storebeat2-v1",
+  "profile_sha256": "dfdc712c93901d28784fc2ffefb36f2b9dd5b5a08d883e2b7c5fa9986f342dda",
+  "cases": {
+    "tsvc_s000_original": {
+      "stock": {
+        "elf_sha256": "1902ae268edb71634c1b5673d5bfb85bf1ccf07d6ddf91d817031d935cadc2f6",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "3d74513785f2866936249e751b2afd5925016ecbbb58a6891345266bea29ea41",
+          "driver.c": "b7e95bfade23938ba7d9549665dcb798c7d2a4050dacba7a013c46d7d28e5bf8",
+          "build_roles.sh": "f5db49f2f14419b974d8dc13bfbd47bbfc0e185d91f1fbda770457f026b5a9c4",
+          "kernel_s000.c": "62d4b475bf13933f48b5ed4f0055f93e1da3d329c9dcdb652f37644551216ea4",
+          "README.md": "5492c8158a931fef4c78d03fd0643a8fd7c738930f6e332da85fe1b6b6e566b5",
+          "dummy.c": "bc71cf7c86a70ec4a205e34058cd574f6ed9b7231a38677793ae8657511c3724",
+          "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+          "common.h": "e7ce0aefca8dd3ce8b503ea8f715a0578c0aa2ac5e31d14919aed71c75131469"
+        }
+      },
+      "integrated": {
+        "elf_sha256": "6df21661d56b680ca21a14e675af370f7fcb01b2426a3ed81ee3c2e74e2c347b",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "3d74513785f2866936249e751b2afd5925016ecbbb58a6891345266bea29ea41",
+          "driver.c": "b7e95bfade23938ba7d9549665dcb798c7d2a4050dacba7a013c46d7d28e5bf8",
+          "build_roles.sh": "f5db49f2f14419b974d8dc13bfbd47bbfc0e185d91f1fbda770457f026b5a9c4",
+          "kernel_s000.c": "62d4b475bf13933f48b5ed4f0055f93e1da3d329c9dcdb652f37644551216ea4",
+          "README.md": "5492c8158a931fef4c78d03fd0643a8fd7c738930f6e332da85fe1b6b6e566b5",
+          "dummy.c": "bc71cf7c86a70ec4a205e34058cd574f6ed9b7231a38677793ae8657511c3724",
+          "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+          "common.h": "e7ce0aefca8dd3ce8b503ea8f715a0578c0aa2ac5e31d14919aed71c75131469"
+        }
+      }
+    },
+    "tsvc_s111_original": {
+      "stock": {
+        "elf_sha256": "c806f71d0cb34a74c2191533698a1e40a7204974c592df567ae05ddafe1e14f1",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "af6207981d8e8f18777621d620b1fe56fb5c08705c2d414d39e2dd212b00154e",
+          "driver.c": "e90e7ea80ba2e0fb047d7416702087d4e94bc0034b44c50c380a816200c74e29",
+          "build_roles.sh": "e8d5b5a21cd9fa1bfe28fbac70ccc97c1b3ce741cf84acfff758c467b15a4556",
+          "kernel_s111.c": "65f732c2eb158cccee16d5524b5ea8538c0f6f3b83338c098fccc073aaeca4aa",
+          "README.md": "6050eee9b7b0cbb70dff6aaef7f448353597207fac6f9030f6a721012b674ad3",
+          "dummy.c": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+          "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+          "common.h": "fcf70fffac8efbed22c458ff195ed5b7654c49c7d2500350c3f5fd5866a6a173"
+        }
+      },
+      "integrated": {
+        "elf_sha256": "07f7c1d732c098d6a1316da5efb1a5a223f589570273b97af760551ecd2b8af8",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "af6207981d8e8f18777621d620b1fe56fb5c08705c2d414d39e2dd212b00154e",
+          "driver.c": "e90e7ea80ba2e0fb047d7416702087d4e94bc0034b44c50c380a816200c74e29",
+          "build_roles.sh": "e8d5b5a21cd9fa1bfe28fbac70ccc97c1b3ce741cf84acfff758c467b15a4556",
+          "kernel_s111.c": "65f732c2eb158cccee16d5524b5ea8538c0f6f3b83338c098fccc073aaeca4aa",
+          "README.md": "6050eee9b7b0cbb70dff6aaef7f448353597207fac6f9030f6a721012b674ad3",
+          "dummy.c": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+          "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+          "common.h": "fcf70fffac8efbed22c458ff195ed5b7654c49c7d2500350c3f5fd5866a6a173"
+        }
+      }
+    },
+    "tsvc_s112_original": {
+      "stock": {
+        "elf_sha256": "cf1a6698a590f759b319ed35bf379cb094f5d78cafc6b204494252d9787b941d",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "0d5657dde4d5c298584e3b1c490e6a42114c7ebf091887633ad9c280b80ea3aa",
+          "driver.c": "5d5d115339c6abfe269bf9a432823f95e9a9e8147266533667d77b43525f5708",
+          "build_roles.sh": "9f2a4b170365532512dcc8806fc7fa4bc59202b6d52c19fd364bb1e800c5e099",
+          "README.md": "5dbd8086baa09413dea5e5c00454cdb87ecd142e4c3ddfdac0a9a680c6598a42",
+          "kernel_s112.c": "ea3d58fdf7afefcf3fbb28099daf088777f8fc3e8892dd734419b08593ef829c",
+          "dummy.c": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+          "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+          "common.h": "cd80dea8948e0ea0ec2417575117108eb01e6838e7b1947ab3110148e3291919"
+        }
+      },
+      "integrated": {
+        "elf_sha256": "631a1f35de1ab14e404eb2da05975e90a68a64f1a168ab4c1b7632d475976db6",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "0d5657dde4d5c298584e3b1c490e6a42114c7ebf091887633ad9c280b80ea3aa",
+          "driver.c": "5d5d115339c6abfe269bf9a432823f95e9a9e8147266533667d77b43525f5708",
+          "build_roles.sh": "9f2a4b170365532512dcc8806fc7fa4bc59202b6d52c19fd364bb1e800c5e099",
+          "README.md": "5dbd8086baa09413dea5e5c00454cdb87ecd142e4c3ddfdac0a9a680c6598a42",
+          "kernel_s112.c": "ea3d58fdf7afefcf3fbb28099daf088777f8fc3e8892dd734419b08593ef829c",
+          "dummy.c": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+          "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+          "common.h": "cd80dea8948e0ea0ec2417575117108eb01e6838e7b1947ab3110148e3291919"
+        }
+      }
+    },
+    "tsvc_s122_original": {
+      "stock": {
+        "elf_sha256": "f4eac46a9070abe7b19bacedada6864141b2f004746890dc369de8864ac96384",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "0bc4b623d43bc09fce06288013aa77378ddf10db1e8a478a7650c25db22288d5",
+          "driver.c": "7e9daba2fcacbfa75840e02a39e8231f7cd4c48267f6741cc72b8967b4fbd0fa",
+          "build_mismatch_detail_roles.sh": "5e700b9640242c697ab53e0f474c53018255e8ef3e13b77861937ff909cfbd16",
+          "build_roles.sh": "aa04d99e3fd26aa3e271fed854c98ff160c5effcd3fa7aadeb0caca9834ffa44",
+          "kernel_s122.c": "e9b439fdc46b109b3822ad6fc40b90e9da75b82224ab5dade79ca1872570ad65",
+          "driver_mismatch_detail.c": "12c296edb283a2977958620942f83748cf9d1ab0d0a5e8dc6d4587304487b14e",
+          "dummy.c": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+          "LICENSE.txt": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+          "common.h": "3b88a2ad419989d074a64300fd795e3df6ef5f7ce7bc9fa97be0271c282d1c79"
+        }
+      },
+      "integrated": {
+        "elf_sha256": "2cf1e462d2cc1e6a349a3db85fb16a8b3da2f0ec97ee596ed3f6e7655957c63c",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "0bc4b623d43bc09fce06288013aa77378ddf10db1e8a478a7650c25db22288d5",
+          "driver.c": "7e9daba2fcacbfa75840e02a39e8231f7cd4c48267f6741cc72b8967b4fbd0fa",
+          "build_mismatch_detail_roles.sh": "5e700b9640242c697ab53e0f474c53018255e8ef3e13b77861937ff909cfbd16",
+          "build_roles.sh": "aa04d99e3fd26aa3e271fed854c98ff160c5effcd3fa7aadeb0caca9834ffa44",
+          "kernel_s122.c": "e9b439fdc46b109b3822ad6fc40b90e9da75b82224ab5dade79ca1872570ad65",
+          "driver_mismatch_detail.c": "12c296edb283a2977958620942f83748cf9d1ab0d0a5e8dc6d4587304487b14e",
+          "dummy.c": "e482885e8768c90edf7f2e54e815c2dfa36e0a6179203b2cd6fcf9c1afe9318c",
+          "LICENSE.txt": "19a1ed5a00c18e907cedcaa7b89cf68b46711d039f49ad30136675656b466d78",
+          "common.h": "3b88a2ad419989d074a64300fd795e3df6ef5f7ce7bc9fa97be0271c282d1c79"
+        }
+      }
+    },
+    "tsvc_s2102_original": {
+      "stock": {
+        "elf_sha256": "7feb08bc4b522620ca1edf979c6e53bde0e309b3f3886d0ec40c0ec2c9ed81b6",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "6b3bc40bf8631f6d2ba12ac5120d28e8e310bffffae33c498b7ad324ef5f3a45",
+          "kernel_s2102.c": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+          "driver.c": "a576061625c12def239d8d5c830b4da639087ce173207ddce4ba159f5430d30a",
+          "build_roles.sh": "29f18d86c3f402baad7b31cc4b4bfc137f969098bd5d1cfb64a8fd8140bee616",
+          "README.md": "282cfedc3d9a9e699541663614cec1aa22638a86d4b2ebce0a60e19924941dd4",
+          "build_roles_store_split.sh": "862c48c198e0945efecba9a2f0cc0774478399ef625dde6bf48a471b43163838",
+          "dummy.c": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+          "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+          "common.h": "bfec8f7abbe01226ffb79bb56adf412b064916b96f36766069ca953c5e25a0bc"
+        }
+      },
+      "integrated": {
+        "elf_sha256": "c6f84e369f2967e1f16fe011cdb594cb8e2043e8ae3f8341914a813c956deec1",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "6b3bc40bf8631f6d2ba12ac5120d28e8e310bffffae33c498b7ad324ef5f3a45",
+          "kernel_s2102.c": "eca6b07e5091efa4e3e79a494afb9d41760de311b9897c719719041274c094b4",
+          "driver.c": "a576061625c12def239d8d5c830b4da639087ce173207ddce4ba159f5430d30a",
+          "build_roles.sh": "29f18d86c3f402baad7b31cc4b4bfc137f969098bd5d1cfb64a8fd8140bee616",
+          "README.md": "282cfedc3d9a9e699541663614cec1aa22638a86d4b2ebce0a60e19924941dd4",
+          "build_roles_store_split.sh": "862c48c198e0945efecba9a2f0cc0774478399ef625dde6bf48a471b43163838",
+          "dummy.c": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+          "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+          "common.h": "bfec8f7abbe01226ffb79bb56adf412b064916b96f36766069ca953c5e25a0bc"
+        }
+      }
+    },
+    "tsvc_s31111_original": {
+      "stock": {
+        "elf_sha256": "c5d74815ae43d135e122979854cd324744413b8e451961675cfb97d04fb05c8d",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "3312eea1e8b1b4a8a816c9e815761f377b85dfeb27c836262676d0d6c6fb8742",
+          "driver.c": "90f2a444dfc4c2618ccbfafe30436be215e6a83288b27fc2568cbef741e896d8",
+          "build_roles.sh": "f2a138004850c3e4ff75bc36d193024a013b21a49dbc9e7dee1c9d0677ddce5c",
+          "kernel_s31111.c": "7c485c42c66ed4d487eb4fb1b51bd3deed881f8d265b2312fd0b11006ec2d3b7",
+          "README.md": "0f64a45b4a9b4192f8eff3e45086b5ea81d6aa870fac8c1a4c679abb67e630d9",
+          "dummy.c": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+          "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+          "common.h": "ad8e078ddfd0f89ada82da1f335beebb9c0461001e8e3de6f221b9d4473d002e"
+        }
+      },
+      "integrated": {
+        "elf_sha256": "d462ce5e0d1b2609f8e7febdca39f067c7c2f10aeda03cce93f5d0162a838675",
+        "qemu_correctness_pass": true,
+        "source_sha256": {
+          "support.c": "3312eea1e8b1b4a8a816c9e815761f377b85dfeb27c836262676d0d6c6fb8742",
+          "driver.c": "90f2a444dfc4c2618ccbfafe30436be215e6a83288b27fc2568cbef741e896d8",
+          "build_roles.sh": "f2a138004850c3e4ff75bc36d193024a013b21a49dbc9e7dee1c9d0677ddce5c",
+          "kernel_s31111.c": "7c485c42c66ed4d487eb4fb1b51bd3deed881f8d265b2312fd0b11006ec2d3b7",
+          "README.md": "0f64a45b4a9b4192f8eff3e45086b5ea81d6aa870fac8c1a4c679abb67e630d9",
+          "dummy.c": "e2f96d506656a19c4e04e773b852a21e6e85ba83aa495d920799fc65b151ee3a",
+          "LICENSE.txt": "e10837dd27d87cc9ebd46a9f55bf2c8ad8a8322915654775614731df1d56cffd",
+          "common.h": "ad8e078ddfd0f89ada82da1f335beebb9c0461001e8e3de6f221b9d4473d002e"
+        }
+      }
+    }
+  }
+}

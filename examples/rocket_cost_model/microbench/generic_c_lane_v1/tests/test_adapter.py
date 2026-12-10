@@ -65,6 +65,25 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertIn("SATURN_GENERIC_C_BEGIN", runner)
         self.assertEqual(runner.count("SATURN_ROLE_BEGIN|"), len(manifest["variants"]))
 
+    def test_integrated_i014_fp_store_candidate_batch_is_profile_bound_and_bounded(self):
+        manifest = adapter.validate_manifest(adapter.fixed_manifest(
+            "integrated-campaign-i014-batch-floating-v1"))
+        self.assertEqual(manifest["campaign"]["profile_id"],
+                         "rocket-saturn-integrated-i014-fp8-storebeat2-v1")
+        self.assertEqual(manifest["campaign"]["profile_sha256"],
+                         manifest["source"]["profile_sha256"])
+        self.assertEqual(manifest["correctness"]["expected_case_count"], 4)
+        self.assertEqual(manifest["variants"]["integrated_fp32_div_n257"]["role"],
+                         "integrated")
+        for sample in range(manifest["measurement"]["sample_count"]):
+            order = manifest["measurement"]["role_order_by_sample"][str(sample)]
+            self.assertEqual(set(order), set(manifest["variants"]))
+            self.assertEqual(len(order), len(manifest["variants"]))
+        runner = adapter._runner({"workload_id": manifest["workload_id"],
+                                  "sample": 0, "nonce": "i014-contract-test"})
+        self.assertIn("SATURN_ROLE_BEGIN|stock_fp32_div_n257", runner)
+        self.assertEqual(runner.count("SATURN_ROLE_BEGIN|"), len(manifest["variants"]))
+
     def test_integrated_campaign_contract_is_complete_and_balanced(self):
         manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
         self.assertEqual(manifest["correctness"]["expected_case_count"], 22)

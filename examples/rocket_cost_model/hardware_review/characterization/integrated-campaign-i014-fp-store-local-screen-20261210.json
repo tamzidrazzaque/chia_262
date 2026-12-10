@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "iteration": "iteration-014-chia-fp-store-service",
+  "proposal_id": "saturn-proposal-20261210t032133z-e080ffcd",
+  "profile_id": "rocket-saturn-integrated-i014-fp8-storebeat2-v1",
+  "profile_sha256": "dfdc712c93901d28784fc2ffefb36f2b9dd5b5a08d883e2b7c5fa9986f342dda",
+  "parent_profile": "rocket-saturn-integrated-memory-joint-entry16-load2-store0-v1",
+  "candidate_changes_from_i009": {
+    "fp_div_element": "1 to 8 (CHIA raw proposal baseline 0 was stale)",
+    "contiguous_store_beat_service": "4 to 2",
+    "other_coefficients": "unchanged"
+  },
+  "correctness": "QEMU pass on 11 timed workloads, 6 original TSVC kernels, and all 5 strided suite cases; stock passed usable corresponding oracles",
+  "codegen_changed_hot_workloads": [
+    "fp32_div_n257"
+  ],
+  "codegen_unchanged": [
+    "all 4 DIV/REM timed hot kernels across 10 functions each",
+    "3 FP/reduction cases besides FP divide",
+    "contiguous/indexed/segmented kernels",
+    "all 6 TSVC kernels",
+    "all 5 strided kernels"
+  ],
+  "note": "Linked ELF hashes differ for some DIV/REM wrappers because code outside the timed kernels changed; measured kernel function instruction streams are byte-identical.",
+  "hardware": "not yet measured",
+  "decision": "run profile-bound floating batch on FireSim; exact same integrated profile used in all roles."
+}
