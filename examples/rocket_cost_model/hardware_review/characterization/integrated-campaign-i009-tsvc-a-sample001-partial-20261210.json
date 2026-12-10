@@ -1,0 +1,138 @@
+{
+  "batch_id": "tsvc-a",
+  "campaign": "integrated-campaign-i009",
+  "cases": {
+    "tsvc_s000_original": {
+      "correctness": "pass",
+      "generated_code_changed": false,
+      "integrated": {
+        "actual_fnv": "72cd2ffe2c0e38af",
+        "cycles": 1138742,
+        "expected_fnv": "72cd2ffe2c0e38af",
+        "mismatches": 0
+      },
+      "measurement_validity": "preliminary-case-level; both counter gates passed; collection incomplete because another workload role failed correctness; rdcycle lacks independent clock cross-validation",
+      "speedup_stock_over_integrated": 0.9805618832009357,
+      "stock": {
+        "actual_fnv": "72cd2ffe2c0e38af",
+        "cycles": 1116607,
+        "expected_fnv": "72cd2ffe2c0e38af",
+        "mismatches": 0
+      }
+    },
+    "tsvc_s111_original": {
+      "correctness": "pass",
+      "generated_code_changed": false,
+      "integrated": {
+        "actual_fnv": "d77eb7b9980f04fc",
+        "cycles": 2291853,
+        "expected_fnv": "d77eb7b9980f04fc",
+        "mismatches": 0
+      },
+      "measurement_validity": "preliminary-case-level; both counter gates passed; collection incomplete because another workload role failed correctness; rdcycle lacks independent clock cross-validation",
+      "speedup_stock_over_integrated": 1.0345742069844794,
+      "stock": {
+        "actual_fnv": "d77eb7b9980f04fc",
+        "cycles": 2371092,
+        "expected_fnv": "d77eb7b9980f04fc",
+        "mismatches": 0
+      }
+    },
+    "tsvc_s112_original": {
+      "correctness": "fail",
+      "generated_code_changed": false,
+      "integrated": {
+        "actual_fnv": "33a276f986fd51c8",
+        "cycles": 4130555,
+        "expected_fnv": "33a276f986fd51c8",
+        "mismatches": 0
+      },
+      "measurement_validity": "invalid: stock role failed full-array oracle; raw cycles retained for diagnosis only",
+      "speedup_stock_over_integrated": null,
+      "stock": {
+        "actual_fnv": "761905388cd47148",
+        "cycles": 4109861,
+        "expected_fnv": "33a276f986fd51c8",
+        "mismatches": 8
+      }
+    }
+  },
+  "collection": {
+    "guest_collection_status": "1",
+    "guest_job_status": "1",
+    "manager_returncode": 0,
+    "reason": "stock s112 role reports 8 mismatches; batch is not wholly correctness-valid"
+  },
+  "compiler_revision": "GCC 15.1.0 Integrated V2-capable build",
+  "counter_scale_gates": {
+    "post": {
+      "ratio2": 1.991292,
+      "ratio4": 3.956114,
+      "rows": [
+        {
+          "checksum": "58f0abf60756f89c",
+          "cycles": 3727440,
+          "iterations": 262144
+        },
+        {
+          "checksum": "82a0b2041ebbbc93",
+          "cycles": 7422422,
+          "iterations": 524288
+        },
+        {
+          "checksum": "6021d52c73c7845e",
+          "cycles": 14746179,
+          "iterations": 1048576
+        }
+      ],
+      "status": "pass"
+    },
+    "pre": {
+      "ratio2": 1.99354,
+      "ratio4": 3.961465,
+      "rows": [
+        {
+          "checksum": "58f0abf60756f89c",
+          "cycles": 3722396,
+          "iterations": 262144
+        },
+        {
+          "checksum": "82a0b2041ebbbc93",
+          "cycles": 7420744,
+          "iterations": 524288
+        },
+        {
+          "checksum": "6021d52c73c7845e",
+          "cycles": 14746142,
+          "iterations": 1048576
+        }
+      ],
+      "status": "pass"
+    }
+  },
+  "cycle_semantics": "target pre/post known-work gates passed; independent clock cross-validation remains uncertified; preliminary cycles only",
+  "fireSim": {
+    "completion": "*** PASSED *** and clean powerdown",
+    "postflight_idle": true,
+    "result_tree_sha256": "76b196c7a779c14449acbeedc653f6fe3378c48cbfcb3dbf9e806249159f22d8",
+    "target_cycles_emulated": 5204369942,
+    "uart_sha256": "5f1bb55285fbef934e94df017d835bdf9763cd69c5f19680ca805011763bda97"
+  },
+  "integrated_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
+  "integrated_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+  "profile_id": "rocket-saturn-integrated-memory-joint-entry16-load2-store0-v1",
+  "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+  "sample": 1,
+  "schema": "rocket-saturn-i009-partial-fireSim-sample-v1",
+  "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+  "suite_id": "rocket-saturn-diverse-22-v2",
+  "target": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "dlen_bits": 128,
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "image_id": "b50e9ffb129fab0ebbc98f8c798b9a4de5ac985012d8575a541a9452ef75a52e",
+    "runner_sha256": "d66e632c14092ab0865db1cdc702c922bf78b857b2ca0da9c29fb5362a44be7c",
+    "vlen_bits": 256,
+    "worker_id": "i-06397d31ea48ce801"
+  }
+}

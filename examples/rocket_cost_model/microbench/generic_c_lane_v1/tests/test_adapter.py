@@ -75,6 +75,28 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertEqual(set(all_cases), set(full["correctness"]["expected_case_ids"]))
         self.assertEqual(len(profile_hashes), 1)
 
+    def test_integrated_campaign_s112_retry_is_case_scoped_and_balanced(self):
+        retry = adapter.validate_manifest(adapter.fixed_manifest(
+            "integrated-campaign-i009-retry-tsvc-s112-v1"))
+        original = adapter.fixed_manifest("integrated-campaign-i009-batch-tsvc-a-v1")
+        self.assertEqual(retry["campaign"]["profile_sha256"],
+                         original["campaign"]["profile_sha256"])
+        self.assertEqual(retry["correctness"]["expected_case_ids"],
+                         ["tsvc_s112_original"])
+        self.assertEqual(set(retry["variants"]), {
+            "counter_scale_start", "counter_scale_end",
+            "stock_tsvc_s112_original", "integrated_tsvc_s112_original"})
+        for sample in range(retry["measurement"]["sample_count"]):
+            order = retry["measurement"]["role_order_by_sample"][str(sample)]
+            roles = [retry["variants"][name]["role"] for name in order
+                     if retry["variants"][name]["kind"] == "tsvc-original"]
+            self.assertEqual(roles, ["stock", "integrated"] if sample % 2 == 0
+                             else ["integrated", "stock"])
+        runner = adapter._runner({"workload_id": retry["workload_id"], "sample": 2})
+        self.assertIn("SATURN_ROLE_BEGIN|stock_tsvc_s112_original", runner)
+        self.assertNotIn("stock_tsvc_s000_original", runner)
+        self.assertNotIn("stock_tsvc_s111_original", runner)
+
     def test_integrated_campaign_stdout_parsers_reject_mismatches(self):
         manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
         divrem = manifest["variants"]["stock_divrem_n12"]
