@@ -26,7 +26,7 @@
       "method": "stop_failed_guest"
     },
     "kernel_init_time_seconds": 1.465292,
-    "uart_sha256": "95dce195debbbffd048829e5a76dbada2e957db7215bcf7ad295dce375251e63c"
+    "uart_sha256": "95dce195debbbffd0488295a76dbada2e957db7215bcf7ad295dce375251e63c"
   },
   "notes": [
     "The FireSim manager returned code 0 after the exact driver was stopped; this does not qualify the run as passed.",
