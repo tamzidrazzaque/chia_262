@@ -74,6 +74,36 @@ class GenericCLaneTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cleanup._check_completion(stage, plan, image)
 
+    def test_failed_cleanup_requires_hash_bound_fatal_uart_and_exact_run_start(self):
+        with tempfile.TemporaryDirectory() as directory:
+            stage = Path(directory)
+            plan = {"name": "saturn-generic-c-" + "a" * 24,
+                    "image_id": "a" * 64, "worker_id": "i-06397d31ea48ce801"}
+            image = {}
+            (stage / "guest-failure-evidence").mkdir()
+            uart = b"Kernel panic - not syncing: Fatal exception\n"
+            (stage / "guest-failure-evidence/uartlog").write_bytes(uart)
+            (stage / "guest-failure-evidence/failure.json").write_text(json.dumps({
+                "job": plan["name"], "diagnostic_stop": False,
+                "uart_sha256": hashlib.sha256(uart).hexdigest()}))
+            plan_hash = adapter.sha256(stage / "plan.json") if (stage / "plan.json").exists() else "p" * 64
+            image_hash = adapter.sha256(stage / "image-receipt.json") if (stage / "image-receipt.json").exists() else "i" * 64
+            started = {"task": "runworkload", "image_id": plan["image_id"],
+                       "worker_id": plan["worker_id"], "agfi": adapter.AGFI,
+                       "driver_sha256": adapter.DRIVER_SHA, "worker_lease_held": True,
+                       "plan_sha256": plan_hash, "image_receipt_sha256": image_hash}
+            (stage / "plan.json").write_text(json.dumps(plan))
+            (stage / "image-receipt.json").write_text(json.dumps(image))
+            started["plan_sha256"] = adapter.sha256(stage / "plan.json")
+            started["image_receipt_sha256"] = adapter.sha256(stage / "image-receipt.json")
+            (stage / "runworkload.started.json").write_text(json.dumps(started))
+            accepted = cleanup._check_failed_run(stage, plan, image)
+            self.assertEqual(accepted["uart_sha256"], hashlib.sha256(uart).hexdigest())
+            (stage / "collection").mkdir()
+            (stage / "collection/result.json").write_text(json.dumps({"status": "correct"}))
+            with self.assertRaises(ValueError):
+                cleanup._check_failed_run(stage, plan, image)
+
     def test_integrated_campaign_result_key_uses_the_actual_iteration(self):
         self.assertEqual(
             adapter.integrated_campaign_group_key("integrated-campaign-i009-batch-floating-v1"),

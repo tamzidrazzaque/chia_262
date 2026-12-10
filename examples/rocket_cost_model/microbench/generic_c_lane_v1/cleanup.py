@@ -92,6 +92,33 @@ def _check_completion(stage: Path, plan: dict, image: dict) -> None:
         raise ValueError("stage has no matching idle postflight")
 
 
+def _check_failed_run(stage: Path, plan: dict, image: dict) -> dict:
+    """Admit cleanup only for a watchdog-archived fatal guest from this stage."""
+    failure = _read(stage / "guest-failure-evidence/failure.json")
+    uart_path = stage / "guest-failure-evidence/uartlog"
+    if uart_path.is_symlink() or not uart_path.is_file():
+        raise ValueError("failed stage has no regular archived UART")
+    uart_hash = adapter.sha256(uart_path)
+    uart = uart_path.read_bytes()
+    if (failure.get("job") != plan.get("name") or failure.get("diagnostic_stop") is not False
+            or failure.get("uart_sha256") != uart_hash
+            or not any(marker in uart for marker in
+                       (b"Kernel panic", b"*** FAILED ***", b"Illegal instruction"))):
+        raise ValueError("fatal UART evidence does not bind this exact generic-C stage")
+    if (stage / "collection/result.json").exists() or (stage / "runworkload-completion.json").exists():
+        raise ValueError("failed cleanup is not admitted after a result/completion receipt exists")
+    started = _read(stage / "runworkload.started.json")
+    expected = {"task": "runworkload", "image_id": plan["image_id"],
+                "worker_id": plan["worker_id"], "agfi": AGFI,
+                "driver_sha256": DRIVER_SHA,
+                "plan_sha256": adapter.sha256(stage / "plan.json"),
+                "image_receipt_sha256": adapter.sha256(stage / "image-receipt.json")}
+    if (any(started.get(key) != value for key, value in expected.items())
+            or started.get("worker_lease_held") is not True):
+        raise ValueError("failed run start receipt does not bind this stage")
+    return {"failure": failure, "uart_sha256": uart_hash}
+
+
 def cleanup_completed_stage(stage: Path, receipt_out: Path) -> dict:
     stage = Path(stage).resolve(strict=True)
     if receipt_out.exists() or receipt_out.is_symlink():
@@ -162,12 +189,79 @@ def cleanup_completed_stage(stage: Path, receipt_out: Path) -> dict:
     return receipt
 
 
+def cleanup_failed_stage(stage: Path, receipt_out: Path) -> dict:
+    """Remove only worker copies from an archived fatal run after fresh idle checks."""
+    stage = Path(stage).resolve(strict=True)
+    if receipt_out.exists() or receipt_out.is_symlink():
+        raise FileExistsError("cleanup receipt path already exists")
+    plan = adapter.verify_stage(stage)
+    image = _read(stage / "image-receipt.json")
+    if (image.get("image_id") != plan["image_id"]
+            or image.get("plan_sha256") != adapter.sha256(stage / "plan.json")
+            or image.get("runtime_sha256") != plan["runtime_sha256"]):
+        raise ValueError("image receipt does not bind the failed stage")
+    for key in ("rootfs", "bootbinary"):
+        path = Path(image[key])
+        if path.is_symlink() or not path.is_file() or adapter.sha256(path) != image[key + "_sha256"]:
+            raise ValueError(f"manager image artifact changed: {key}")
+    if image["bootbinary_sha256"] != plan["expected_bootbinary_sha256"]:
+        raise ValueError("failed image does not use the accepted bootbinary")
+    failure = _check_failed_run(stage, plan, image)
+    allowed = _stage_allowlist(plan)
+    site = adapter.verify_platform(Path(plan["platform_path"]), allowed_workload=allowed)
+    before = preflight(Path(plan["platform_path"]), allowed_workload=allowed)
+    worker = before.get("worker", {})
+    if (before.get("read_only") is not True or before.get("reservation_held_after_check") is not False
+            or worker.get("idle") is not True or worker.get("instance_id") != plan["worker_id"]
+            or worker.get("agfi") != AGFI or worker.get("driver_sha256") != DRIVER_SHA):
+        raise ValueError("fresh failed-stage preflight is not idle on the exact accepted worker")
+    started = {"schema": "saturn-generic-c-cleanup-start-v1", "status": "started",
+               "classification": "fatal-guest", "image_id": plan["image_id"],
+               "worker_id": plan["worker_id"], "failure": failure,
+               "preflight": before, "started_at": time.time()}
+    with receipt_out.with_suffix(receipt_out.suffix + ".started").open("x") as stream:
+        stream.write(json.dumps(started, indent=2) + "\n")
+    request = cleanup_request(plan, image)
+    command = ("flock -n /home/ubuntu/rocket-runtime.lock python3 -c "
+               + shlex.quote(WORKER_REMOVE_SCRIPT) + " "
+               + shlex.quote(json.dumps(request)))
+    worker_output = subprocess.check_output(ssh_args(site) + [command], text=True, timeout=300)
+    worker_result = json.loads(worker_output)
+    if worker_result.get("status") != "worker_copies_removed":
+        raise RuntimeError("failed-stage worker cleanup did not return the expected result")
+    after = preflight(Path(plan["platform_path"]), allowed_workload=allowed)
+    after_worker = after.get("worker", {})
+    removed = sum(item.get("removed_bytes", 0) for item in worker_result.get("images", []))
+    if (removed <= 0 or after.get("read_only") is not True
+            or after.get("reservation_held_after_check") is not False
+            or after_worker.get("idle") is not True
+            or after_worker.get("instance_id") != plan["worker_id"]
+            or after_worker.get("agfi") != AGFI
+            or after_worker.get("driver_sha256") != DRIVER_SHA):
+        raise RuntimeError("failed-stage cleanup lacks exact byte-removal and idle postflight")
+    receipt = {"schema": "saturn-generic-c-exact-cleanup-v1", "status": "completed",
+               "classification": "fatal-guest", "failure": failure,
+               "image_id": plan["image_id"], "worker_id": plan["worker_id"],
+               "manager_image_preserved": True, "manager_image_sha256": image["rootfs_sha256"],
+               "worker_cleanup": worker_result, "worker_bytes_removed": removed,
+               "preflight_before": before, "preflight_after": after,
+               "plan_sha256": adapter.sha256(stage / "plan.json"),
+               "image_receipt_sha256": adapter.sha256(stage / "image-receipt.json"),
+               "cleaned_at": time.time()}
+    with receipt_out.open("x") as stream:
+        stream.write(json.dumps(receipt, indent=2) + "\n")
+    return receipt
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=Path, required=True)
     parser.add_argument("--receipt-out", type=Path, required=True)
+    parser.add_argument("--failed-run", action="store_true",
+                        help="clean worker copies only after hash-bound fatal guest evidence")
     args = parser.parse_args()
-    print(json.dumps(cleanup_completed_stage(args.stage, args.receipt_out), indent=2))
+    operation = cleanup_failed_stage if args.failed_run else cleanup_completed_stage
+    print(json.dumps(operation(args.stage, args.receipt_out), indent=2))
 
 
 if __name__ == "__main__":
