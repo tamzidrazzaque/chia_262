@@ -1,0 +1,57 @@
+{
+  "schema": "rocket-cost-model-integrated-campaign-sample-v1",
+  "campaign": "integrated-campaign-i009-batch-floating-v1",
+  "batch_id": "floating",
+  "sample": 0,
+  "batch_status": "invalid-guest-kernel-panic-no-role-results",
+  "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+  "compiler": {
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "integrated_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "integrated_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342d4e8f6fee417c99929"
+  },
+  "hardware": {
+    "worker_id": "i-06397d31ea48ce801",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "image_id": "8f9f6bd4a65e6b839b4c7fdbeab79f0de142880c2697c6d334ef7e1cc85a3fbe",
+    "image_sha256": "cc5cede27cdbfeb44b8856669b0d0b53aa306d7bae47607fb08543360c2dacb6",
+    "simulator_completed_successfully": true,
+    "guest_collection_status": "invalid_kernel_panic"
+  },
+  "measurement": {
+    "counter_semantics_independently_cross_validated": false,
+    "cases": [],
+    "strict_batch_adapter_status": "invalid: guest kernel panic at 0.781509 s; FireSim exited successfully after 3548434052 cycles, but no role markers, guest collection status, benchmark result, or post-run counter gate exist; no workload timing is accepted. Retry only this batch if the kernel issue is resolved."
+  },
+  "failure": {
+    "job": "saturn-generic-c-8f9f6bd4a65e6b839b4c7fdb",
+    "kernel_panic_seen": true,
+    "kernel_panic_uart_sha256": "641db286da3301e53592630e19bdab6e2a464f0e93987796eff84141678710dd",
+    "guest_failure_evidence_sha256": "641db286da3301e53592630e19bdab6e2a464f0e93987796eff84141678710dd",
+    "simulator_uart_sha256": "f9346a54e04db6988d63c823fa5c6b6542bff748b1ff4ac618dd218f839a478f",
+    "run_started_at": 1796865072.136585,
+    "run_finished_at": 1796865228.3719385,
+    "run_returncode": 0,
+    "infrasetup_returncode": 0
+  },
+  "artifacts": {
+    "image_receipt_sha256": "b1340ca90f8960a3200d4bc4bc1b7c94eb6f426eceb308622241bfe67a7443ae",
+    "runworkload_started_sha256": "37ff9c72fad84b724313245cb0734f12c4a6730e67fb93e81911a0cb0bca64a9",
+    "runworkload_completion_sha256": "688a39d2ee05c7530e48b770e73ace1c01d3d91f064260cac2087b2ffb45ff54",
+    "infrasetup_completion_sha256": "2539c8b55033838012bb5e7818d52b4e0386ad9696caef50acf909e639b6ec3c",
+    "preflight_before_runworkload_sha256": "ca633cd7dae10cb8f2679a61fdf07342dfb66e4f19ed182fd14eba615a92b243",
+    "postflight_sha256": "5f8523e95c2af874f02926d166a7362e5932c73e06e27bdbddb027ff733e562e",
+    "cleanup_receipt_sha256": "0f1d237a64394a211223307901e1c5f768dc56071588447b80e3930caf23e3c9",
+    "private_evidence_archive_sha256": "68c1b53fbde306ce2280b3caf442f29d2088c80556ec6248358887b67cb3fdcd"
+  },
+  "cleanup": {
+    "status": "completed",
+    "manager_image_preserved": true,
+    "worker_idle_after_cleanup": true,
+    "worker_free_bytes_after_cleanup": 4011028480,
+    "cleanup_receipt_sha256": "0f1d237a64394a211223307901e1c5f768dc56071588447b80e3930caf23e3c9"
+  }
+}
