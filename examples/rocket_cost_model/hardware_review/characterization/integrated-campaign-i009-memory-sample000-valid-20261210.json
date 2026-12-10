@@ -1,0 +1,150 @@
+{
+  "schema": "rocket-cost-model-integrated-campaign-sample-v1",
+  "campaign": "integrated-campaign-i009-batch-memory-v1",
+  "batch_id": "memory",
+  "sample": 0,
+  "batch_status": "valid-single-balanced-sample; repeated-samples-pending",
+  "suite_id": "rocket-saturn-diverse-22-v2",
+  "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+  "compiler": {
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "integrated_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "integrated_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
+    "compiler_revision": "GCC 15.1.0 Integrated V2-capable build",
+    "compile_flags": [
+      "-march=rv64gcv_zvbb_zvl256b",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-O3",
+      "-ffast-math",
+      "-fno-lto"
+    ]
+  },
+  "hardware": {
+    "worker_id": "i-06397d31ea48ce801",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "image_id": "4dc92f3e83778f9931447f7f5c2334401fa2264a1fe6c6457b681defe8aee538",
+    "image_sha256": "8388a5936d1578248a9697becb6a94baacce2c5de1ed50549a339e767f38aee2",
+    "simulator_completed_successfully": true,
+    "guest_collection_status": 0
+  },
+  "measurement": {
+    "balanced_order": [
+      "counter_scale_start",
+      "stock_contiguous_add_store_n32",
+      "integrated_contiguous_add_store_n32",
+      "stock_indexed_gather_add_n64",
+      "integrated_indexed_gather_add_n64",
+      "stock_segmented_pair_store_n128",
+      "integrated_segmented_pair_store_n128",
+      "counter_scale_end"
+    ],
+    "sample_count_required": 5,
+    "target_counter_scale_start": {
+      "iterations": [
+        262144,
+        524288,
+        1048576
+      ],
+      "cycles": [
+        3670153,
+        7424477,
+        14745177
+      ],
+      "ratio2": 2.0229339212833906,
+      "ratio4": 4.017591909656082,
+      "status": "pass"
+    },
+    "target_counter_scale_end": {
+      "iterations": [
+        262144,
+        524288,
+        1048576
+      ],
+      "cycles": [
+        3715556,
+        7421658,
+        14717813
+      ],
+      "ratio2": 1.9974555625053154,
+      "ratio4": 3.961133407759162,
+      "status": "pass"
+    },
+    "counter_semantics_independently_cross_validated": false,
+    "status": "target-measurements-valid",
+    "cases": [
+      {
+        "benchmark": "contiguous_add_store_n32",
+        "family": "contiguous-indexed-segmented-memory",
+        "configuration": {
+          "kernel": null,
+          "calls": 1024,
+          "sample": 0,
+          "holdout": false
+        },
+        "stock_execution_cycles": 63649,
+        "integrated_execution_cycles": 63642,
+        "speedup": 1.0001099902580057,
+        "correctness_status": "pass",
+        "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
+        "generated_code_changed": false
+      },
+      {
+        "benchmark": "indexed_gather_add_n64",
+        "family": "contiguous-indexed-segmented-memory",
+        "configuration": {
+          "kernel": null,
+          "calls": 1024,
+          "sample": 0,
+          "holdout": true
+        },
+        "stock_execution_cycles": 696418,
+        "integrated_execution_cycles": 694365,
+        "speedup": 1.0029566582417029,
+        "correctness_status": "pass",
+        "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
+        "generated_code_changed": false
+      },
+      {
+        "benchmark": "segmented_pair_store_n128",
+        "family": "contiguous-indexed-segmented-memory",
+        "configuration": {
+          "kernel": null,
+          "calls": 1024,
+          "sample": 0,
+          "holdout": false
+        },
+        "stock_execution_cycles": 827709,
+        "integrated_execution_cycles": 827766,
+        "speedup": 0.9999311399598437,
+        "correctness_status": "pass",
+        "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
+        "generated_code_changed": false
+      }
+    ],
+    "strict_batch_adapter_status": "correct-clean-shutdown"
+  },
+  "artifacts": {
+    "plan_sha256": "6779f9f84f63ab9d310595b8b9b0d2763027bd81b9a84227e70aa9236db400a2",
+    "image_receipt_sha256": "c89934c6a6f4706d3335b004cd9680583b069d3e22e1af5f9c96e6d4aefd2b03",
+    "preflight_before_runworkload_sha256": "4ebb03d71b5215439ca3b634bdd429e5e0656df926d80b51ba60ec5cb1ec7a39",
+    "postflight_sha256": "bda929d7da0cdc0ac833e6de55257fc3c052c0850ef88488661ad2e8c3f08f0f",
+    "runworkload_started_sha256": "3263f188af5a79da5da223078ac1b7713764fd4cc605b1c5db55fca725294d05",
+    "runworkload_completion_sha256": "cc85ac05944d46ac5515e88c6b6e54977f645876fd765ad5360b8d51fe2d671c",
+    "infrasetup_completion_sha256": "f9e91b89fca74c898fed343398856da93da8e14ae3e53d8b1d9107351e306736",
+    "worker_cleanup_receipt_sha256": "95b293224e83f3065f78d89f5825962a2233e48611254b095bd62b163632d0b6",
+    "guest_identity_sha256": "ecb5d5e9d726ab7e131c8fa04cf6e8d2ee29d64b3b32602f30170e9496987b84",
+    "guest_result_uart_sha256": "4b0f99e10f60225bbfda3c6cf1c5745cb60ee62c24c69b88887413644c8c0975",
+    "private_evidence_archive_sha256": "8c627f9809aaa3866f349d76ec7ac2d2eb5d553cb169bed4a504c62d421e595f"
+  },
+  "cleanup": {
+    "status": "completed",
+    "manager_image_preserved": true,
+    "worker_idle_after_cleanup": true,
+    "worker_free_bytes_after_cleanup": 3927572480,
+    "worker_image_removal_count": 2
+  }
+}
