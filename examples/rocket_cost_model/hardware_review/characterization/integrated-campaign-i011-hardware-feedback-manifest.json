@@ -60,7 +60,7 @@
     {
       "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i011-entrymix-local-screen-20261210.json",
       "sha256": "55a4822aabb5195f035d585195c1e6fc41831e1d2c6248da2b7f78b7de782bd9",
-      "kind": "compiler-local-result",
+      "kind": "compiler-dump",
       "observation": "The CHIA i011 load-entry override candidate compiled and all fixed-suite QEMU correctness passed, but all 22 generated program hashes were identical to i009. It was rejected without FireSim measurement.",
       "uncertainty": "Compiler-only duplicate evidence; it does not establish performance or behavior outside the fixed suite. It shows the proposed operation-mix entry split makes no executable change on this suite."
     }
