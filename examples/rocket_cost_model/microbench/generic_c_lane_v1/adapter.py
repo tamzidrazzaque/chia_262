@@ -3206,7 +3206,11 @@ def validate_guest_progress_markers(uart: str, identity: dict, manifest: dict) -
         if (manifest["workload_id"] in INTEGRATED_CAMPAIGN_WORKLOADS
                 and variant.get("kind") == "tsvc-original"):
             kernel = variant["kernel"]
-            role = variant["role"]
+            # The runner passes the manifest variant key through
+            # SATURN_ROLE_NAME, so campaign progress is bound to the exact
+            # executable role (e.g. stock_tsvc_s112_original), not the broad
+            # comparison category (stock/integrated).
+            role = name
             phases = ("main-entry", "init-complete", "kernel-start",
                       "kernel-complete", "oracle-pass", "main-complete")
             for phase in phases:

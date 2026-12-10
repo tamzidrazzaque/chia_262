@@ -11,6 +11,38 @@ from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter, loc
 
 
 class GenericCLaneTests(unittest.TestCase):
+    def test_integrated_campaign_tsvc_progress_binds_exact_variant_name(self):
+        manifest = adapter.fixed_manifest(
+            "integrated-campaign-i009-retry-tsvc-s112-v1")
+        identity = {"workload_id": manifest["workload_id"], "sample": 2,
+                    "nonce": "campaign-marker-test", "progress_interval_seconds": 0}
+        lines = [
+            "SATURN_GENERIC_C_BEGIN|workload=%s|sample=2|nonce=campaign-marker-test"
+            % manifest["workload_id"],
+            "SATURN_GENERIC_C_PROBE_PASS|sha=" + "a" * 64,
+        ]
+        order = manifest["measurement"]["role_order_by_sample"]["2"]
+        for name in order:
+            variant = manifest["variants"][name]
+            lines.append(f"SATURN_ROLE_BEGIN|{name}|elf={variant['elf_sha256']}")
+            if variant["kind"] == "tsvc-original":
+                for phase in ("main-entry", "init-complete", "kernel-start",
+                              "kernel-complete", "oracle-pass", "main-complete"):
+                    lines.append(
+                        f"TSVC_ORIGINAL_PROGRESS|role={name}|kernel=s112|phase={phase}")
+            lines.append(f"SATURN_ROLE_END|{name}|status=0")
+        lines.append("SATURN_GENERIC_C_COLLECTION=0")
+        parsed = adapter.validate_guest_progress_markers(
+            "\n".join(lines), identity, manifest)
+        self.assertEqual(set(parsed["roles"]), set(manifest["variants"]))
+        wrong = list(lines)
+        marker_index = next(i for i, line in enumerate(wrong)
+                            if line.startswith("TSVC_ORIGINAL_PROGRESS|role=stock_tsvc_"))
+        wrong[marker_index] = wrong[marker_index].replace(
+            "role=stock_tsvc_s112_original", "role=stock")
+        with self.assertRaises(ValueError):
+            adapter.validate_guest_progress_markers("\n".join(wrong), identity, manifest)
+
     def test_integrated_campaign_contract_is_complete_and_balanced(self):
         manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
         self.assertEqual(manifest["correctness"]["expected_case_count"], 22)

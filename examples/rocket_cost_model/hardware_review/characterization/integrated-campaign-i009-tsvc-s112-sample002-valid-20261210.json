@@ -1,0 +1,81 @@
+{
+  "schema": "rocket-cost-model-integrated-campaign-sample-v1",
+  "campaign": "integrated-campaign-i009-retry-tsvc-s112-v1",
+  "status": "valid-correct-clean-shutdown",
+  "sample": 2,
+  "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+  "compiler": {
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "integrated_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "integrated_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56d4e8f6fee417c99929"
+  },
+  "hardware": {
+    "worker_id": "i-06397d31ea48ce801",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "image_id": "b9e5e0016fdd465e079d33e651736e1b1ea7482689109029491f8df91dbd87b1",
+    "image_sha256": "7d0ad7ae751ed822cf25aafcafef8897eddc86910313bb681243c7884680aa30"
+  },
+  "measurement": {
+    "balanced_order": [
+      "counter_scale_start",
+      "stock_tsvc_s112_original",
+      "integrated_tsvc_s112_original",
+      "counter_scale_end"
+    ],
+    "correctness": "pass for both roles; full-array hashes match 33a276f986fd51c8; mismatches=0",
+    "stock_cycles": 4103783,
+    "integrated_cycles": 4115309,
+    "speedup": 0.9971992382589011,
+    "generated_code_changed": false,
+    "counter_scale_start": {
+      "iterations": [
+        262144,
+        524288,
+        1048576
+      ],
+      "cycles": [
+        3714868,
+        7411137,
+        14727690
+      ],
+      "ratio2": 1.9949933618098947,
+      "ratio4": 3.964525792033526,
+      "status": "pass"
+    },
+    "counter_scale_end": {
+      "iterations": [
+        262144,
+        524288,
+        1048576
+      ],
+      "cycles": [
+        3670215,
+        7428893,
+        14746306
+      ],
+      "ratio2": 2.024102947647481,
+      "ratio4": 4.017831652914066,
+      "status": "pass"
+    },
+    "counter_semantics_independently_cross_validated": false,
+    "validity": "accepted-source target run and pre/post known-work scale gates pass; exploratory rdcycle value pending independent counter validation"
+  },
+  "collection": {
+    "strict_adapter_validation": "correct-clean-shutdown",
+    "guest_role_output_mirror": "UART output blocks reassembled only after matching each CAMPAIGN_OUTPUT_BEGIN SHA-256; probe/cpuinfo/uname reused from same accepted platform sample001 because these are platform-identification artifacts",
+    "uart_sha256": "5dd260d4e8d0811d7a49b08284fa0257d56443992c097011601a481dacfaf2c9",
+    "plan_sha256": "35ad5d61d5885cf844e4584918ec17b069ad340f210d34ab62213536696c8d87",
+    "image_receipt_sha256": "46456f0d1bcae4c1d344052a8395ca02d566dc4307532a11ed07a31bdf8ed963",
+    "completion_sha256": "11cbf06412bbacb1f1ce297d432b41f107af666dbd4eff27a730475141d402b6",
+    "preflight_sha256": "bf4041948ac54fa2db61f8dd9c275f14d02ea0cf42f20264164bd25f1fab6675",
+    "postflight_sha256": "22693e7cbe6827a554a876c148f6266f0c2fa4c9c283e2d1d94bab6fcdeab09c",
+    "validation_sha256": "df223881752b39905e4b88d705ca2d4c98c926915eff7e36637ea9547c9fff14"
+  },
+  "notes": [
+    "The stock s112 kernel completed its full-array oracle in this retry. The earlier batch attempt was invalid because the stock role reported an oracle mismatch.",
+    "Generated instructions are unchanged for this workload; this is a correctness-recovered comparison and contributes no compiler codegen optimization signal."
+  ]
+}
