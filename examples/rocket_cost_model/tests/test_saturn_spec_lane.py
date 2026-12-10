@@ -441,6 +441,21 @@ def test_source_status_only_allows_named_runtime_installs():
         validate_source_status(
             '?? deploy/workloads/' + consumed_i010 + '.json\n'
             '?? deploy/workloads/' + consumed_i010 + '/README\n', 'sims/firesim')
+    for retained_worker1 in (
+            'saturn-generic-c-00ee209597d1fccf8ae46f85',
+            'saturn-generic-c-3fd5b3cc15620cac3620d8f8',
+            'saturn-generic-c-4299477f8fb25788f3e4a711',
+            'saturn-generic-c-4dc92f3e83778f9931447f7f',
+            'saturn-generic-c-5851b312935a4de88743d0eb',
+            'saturn-generic-c-76185c74f9d819a17a24582b',
+            'saturn-generic-c-8f9f6bd4a65e6b839b4c7fdb',
+            'saturn-generic-c-b50e9ffb129fab0ebbc98f8c',
+            'saturn-generic-c-b9e5e0016fdd465e079d33e6',
+            'saturn-generic-c-c31ba89cbbf08e011c082dd5',
+            'saturn-generic-c-d9a83f9ae6eb12dcc60cf61c'):
+        validate_source_status(
+            '?? deploy/workloads/' + retained_worker1 + '.json\n'
+            '?? deploy/workloads/' + retained_worker1 + '/README\n', 'sims/firesim')
     # These two exact descriptors are bound to preserved pre-workload panic
     # receipts for the portable TSVC v2 batch. Their retention is not retry
     # permission and must not admit a nearby or inferred descriptor ID.

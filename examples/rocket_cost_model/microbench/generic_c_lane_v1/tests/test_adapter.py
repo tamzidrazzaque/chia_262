@@ -7,10 +7,63 @@ import time
 import unittest
 from unittest import mock
 from pathlib import Path
-from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter, locked_rootfs_image
+from examples.rocket_cost_model.microbench.generic_c_lane_v1 import (
+    adapter, cleanup, locked_rootfs_image,
+)
 
 
 class GenericCLaneTests(unittest.TestCase):
+    def test_completed_cleanup_request_is_bound_to_exact_generic_image(self):
+        plan = {"name": "saturn-generic-c-" + "a" * 24,
+                "worker_id": "i-06397d31ea48ce801",
+                "identity": {"worker_id": "i-06397d31ea48ce801",
+                             "agfi": adapter.AGFI,
+                             "driver_sha256": adapter.DRIVER_SHA}}
+        image = {"rootfs": "/private/stage/image.img", "rootfs_sha256": "b" * 64}
+        request = cleanup.cleanup_request(plan, image)
+        self.assertEqual(request["mode"], "remove")
+        self.assertEqual(request["root"], "/home/ubuntu/sim_slot_0")
+        self.assertTrue(request["allow_modified"])
+        self.assertEqual(request["images"], [{
+            "name": plan["name"] + "0-image.img", "sha256": "b" * 64}])
+        self.assertEqual(request["worker"]["instance"], plan["worker_id"])
+
+    def test_completed_cleanup_request_rejects_wrong_target_identity(self):
+        plan = {"name": "saturn-generic-c-" + "a" * 24,
+                "worker_id": "i-wrong",
+                "identity": {"worker_id": "i-other", "agfi": adapter.AGFI,
+                             "driver_sha256": adapter.DRIVER_SHA}}
+        with self.assertRaises(ValueError):
+            cleanup.cleanup_request(plan, {"rootfs": "/private/stage/image.img",
+                                            "rootfs_sha256": "b" * 64})
+
+    def test_completed_cleanup_requires_bound_task_completions_and_idle_postflight(self):
+        with tempfile.TemporaryDirectory() as directory:
+            stage = Path(directory)
+            plan = {"image_id": "a" * 64, "worker_id": "i-06397d31ea48ce801"}
+            image = {"image_id": plan["image_id"]}
+            (stage / "plan.json").write_text(json.dumps(plan))
+            (stage / "image-receipt.json").write_text(json.dumps(image))
+            plan_hash = adapter.sha256(stage / "plan.json")
+            image_hash = adapter.sha256(stage / "image-receipt.json")
+            for task in ("infrasetup", "runworkload"):
+                record = {"task": task, "image_id": plan["image_id"],
+                          "worker_id": plan["worker_id"], "agfi": adapter.AGFI,
+                          "driver_sha256": adapter.DRIVER_SHA, "worker_lease_held": True,
+                          "plan_sha256": plan_hash, "image_receipt_sha256": image_hash,
+                          "returncode": 0}
+                (stage / f"{task}.started.json").write_text(json.dumps(record))
+                (stage / f"{task}-completion.json").write_text(json.dumps(record))
+            postflight = {"worker": {"idle": True, "instance_id": plan["worker_id"],
+                                     "agfi": adapter.AGFI,
+                                     "driver_sha256": adapter.DRIVER_SHA}}
+            (stage / "postflight.json").write_text(json.dumps(postflight))
+            cleanup._check_completion(stage, plan, image)
+            postflight["worker"]["idle"] = False
+            (stage / "postflight.json").write_text(json.dumps(postflight))
+            with self.assertRaises(ValueError):
+                cleanup._check_completion(stage, plan, image)
+
     def test_integrated_campaign_result_key_uses_the_actual_iteration(self):
         self.assertEqual(
             adapter.integrated_campaign_group_key("integrated-campaign-i009-batch-floating-v1"),
