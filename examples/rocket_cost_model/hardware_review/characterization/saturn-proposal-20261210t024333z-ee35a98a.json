@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261210t024333z-ee35a98a",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-10T02:43:33.987493Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A store-aware entry cost may preserve the i009 direct-store decision while exposing a different profitability boundary for direct-strided loops that contain loads. The i010 result shows that a global entry reduction to 12 changed the N24 store outcome and regressed its exploratory timing; it does not establish that load-bearing loops benefit from a lower entry cost.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-divrem-sample002-valid-20261209.json",
+        "revision": "sha256:df64f5ab35b917269fca04e54268760a2116532d1ceb5396f3639af3732e0a61",
+        "observation": "At N=12,24,64,128 the retained int_div_element=4 model improved matched DIVREM cycles by about 1.95 to 2.33 times versus stock; correctness and known-work gates passed.",
+        "uncertainty": "Only the DIVREM family is covered here, counter semantics are not independently cross-validated, and larger balanced repetitions remain incomplete."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-tsvc-b-sample000-partial-20261210.json",
+        "revision": "sha256:347703308f7817bd9b51b04158251ff77ff7e190f7c033bcc2287d6141858668",
+        "observation": "Original portable s2102 improved about 5.23 times with changed code; s31111 was about 0.998 times stock and unchanged; stock s122 failed correctness and was excluded.",
+        "uncertainty": "One sample only, s122 is not a valid comparison, and cycles remain exploratory pending independent counter calibration."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-strided-sample000-valid-20261210.json",
+        "revision": "sha256:b397e6590f92c12ec617b63b8cfc19dce1725c20d6fa99021ebc239c50b0455d",
+        "observation": "One balanced sample showed four of five strided cases improved 1.31 to 2.95 times; the unchanged direct store was 0.999 times stock.",
+        "uncertainty": "One sample only. Target scale gates passed but cycle semantics lack independent clock cross-validation."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-memory-sample000-valid-20261210.json",
+        "revision": "sha256:7b650354f1c868fb1f5a0812ae53cea37814c04d2abfea321b6c653b72072b08",
+        "observation": "Contiguous add/store, indexed gather, and segmented pair store all passed correctness; code was identical to stock and speedups were 1.000, 1.003, and 1.000 times.",
+        "uncertainty": "Single sample and effectively no code or performance change; the result does not establish broader memory-cost behavior."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-floating-sample000-invalid-20261210.json",
+        "revision": "sha256:512585c382532b62a3a51ccae57880c167af507a80efce97a0064ed79b0ab70b",
+        "observation": "The floating batch reached a guest kernel panic before benchmark roles; the simulator later exited successfully but no timing was accepted.",
+        "uncertainty": "Invalid sample with no role results. Do not use its cycles or infer any floating-point coefficient effect."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i010-entry12-strided-sample001-result-20261210.json",
+        "revision": "sha256:0033341a6615607099ebe3bc591512c9f1f44d2812d305f29929a67a959b62b9",
+        "observation": "A balanced i010 entry12 sample confirmed strided-load generalization speedups 2.49-2.94x and read/write 1.314x, but direct_store_n24 regressed to 0.605x; all roles passed correctness and clean shutdown.",
+        "uncertainty": "One sample; direct_store_n24 included a 73k-cycle outlier among five trials, though median was 20,119 vs stock 12,181. Target counter scaling passed but absolute rdcycle semantics remain exploratory. This is negative feedback against entry12, not a coefficient estimate to extrapolate."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate changes no executable code in the fixed 22-case suite.",
+      "The N24 direct-store or s2102 executable changes from i009, defeating the store safeguard.",
+      "Any changed load or read/write case fails correctness or loses enough target performance to worsen family-balanced results against i009."
+    ],
+    "known_limits": [
+      "The load-bearing value is a compiler decision probe, not a value calibrated from target cycles.",
+      "The i009 and i010 strided comparisons are single samples; independent rdcycle semantics remain unverified, and the i010 store trials include an outlier.",
+      "The floating batch produced no usable result. The unchanged contiguous, indexed, and segmented cases provide no evidence for changing those costs."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Split the reachable direct-strided entry record by loop operation mix: retain 16 abstract GCC cost units when a loop has native direct-strided stores only, and test 8 when it has a native direct-strided load. This changes which entry cost the consumer selects; issue and request records remain separate. Keep i009 as the default unless the split changes executable code and passes the safeguards.",
+    "scope": [
+      "Fixed Saturn tune and existing 22-case suite",
+      "Native direct-strided loops identified with the lowering predicate; indexed memory remains a separate category"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare the exact i009 profile, a global entry-8 ablation, and the split-entry candidate with identical compiler, flags, inputs, and target.",
+      "Hold the i009 load-request, store-request, and integer DIV/REM settings fixed to isolate the entry split.",
+      "Compare assembly and full-array correctness first; measure changed executables in balanced target order, including N24 direct store, N16 loads, N24 read/write, s2102, and DIV/REM controls."
+    ]
+  },
+  "prediction": {
+    "code_generation": "Pure-store code should match i009, including scalar N24 direct store. Load-bearing code may change only where its profitability boundary lies between entry 8 and 16; if none changes, reject the candidate.",
+    "cost_records": [
+      "Pure-store direct-strided entry remains 16; load-bearing direct-strided entry becomes 8.",
+      "Direct-strided request and issue records, indexed records, and DIV/REM statement costs retain their i009 values."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The lower load-bearing entry can admit marginal vector candidates. The store-only decision should remain at the i009 boundary; DIV/REM decisions should remain unchanged."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.direct_strided.entry_cost",
+    "novelty": "refinement",
+    "reason": "The new matched i010 store regression motivates an operation-mix-dependent entry consumer rather than another global coefficient sweep. Its load-bearing decision and target value remain unproved.",
+    "related_registry_ids": [
+      "direct-strided-entry-cost-boundary",
+      "chia-v2-round24-direct-strided-entry-store-joint"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new i010 result rules out a global entry-12 refinement: N24 direct store fell to 0.605 times stock while the measured load and read/write gains remained. A split entry tests whether the global charge is masking a useful load-bearing decision without repeating that store regression. i009's DIV/REM gains support holding its division setting fixed. The candidate is useful only if it changes executable code and improves the balanced suite; the supplied target results cannot predict that outcome.",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"e118328ff7336cf6a7e83fd8393fe8ea341e111288c0c0a1eea1c13e20b49f5d\", \"model_sha256\": \"2a4c0f9a541d3103c68f2efbbc91c55beb4a8512ee347e07d53b9dd47d46f224\", \"proposal_engine_sha256\": \"7f990140998e7ad8bf0ab24e5367c50faa32861f7b5b759e679116c1aa21015e\", \"research_registry_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"research_registry_sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\", \"source_manifest_sha256\": \"9781de2aca59c1236850cf1ba164a7706bb31a574a38e23689f7ee0f72e8c1bd\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"model_pinned_research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\"}, \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v55.json\", \"sha256\": \"447de2cb72796d99d40e6216a13abddd31e11795e2802a3e88191344b532342f\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-divrem-sample002-valid-20261209.json\", \"sha256\": \"df64f5ab35b917269fca04e54268760a2116532d1ceb5396f3639af3732e0a61\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-tsvc-a-sample001-partial-20261210.json\", \"sha256\": \"49b50552127e9f8100c51b8fb09671f1b11bd3daf919bd633a4108aadc549888\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-tsvc-b-sample000-partial-20261210.json\", \"sha256\": \"347703308f7817bd9b51b04158251ff77ff7e190f7c033bcc2287d6141858668\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-strided-sample000-valid-20261210.json\", \"sha256\": \"b397e6590f92c12ec617b63b8cfc19dce1725c20d6fa99021ebc239c50b0455d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-memory-sample000-valid-20261210.json\", \"sha256\": \"7b650354f1c868fb1f5a0812ae53cea37814c04d2abfea321b6c653b72072b08\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-floating-sample000-invalid-20261210.json\", \"sha256\": \"512585c382532b62a3a51ccae57880c167af507a80efce97a0064ed79b0ab70b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i010-entry12-strided-sample001-result-20261210.json\", \"sha256\": \"0033341a6615607099ebe3bc591512c9f1f44d2812d305f29929a67a959b62b9\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i010-hardware-feedback-manifest.json\", \"manifest_sha256\": \"2366a6d1b440cc334f1c5df99f68cdc1d28a3e52f24a82bc696070bc734d9728\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

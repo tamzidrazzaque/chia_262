@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+      "sha256": "21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+      "kind": "cost-model",
+      "observation": "This hash-bound context snapshot identifies the comprehensive V2 model and architectural evidence used to seed the current integrated CHIA proposal.",
+      "uncertainty": "It predates the current i009 profile and new measured batch evidence, which are provided as separate supplemental results."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-divrem-sample002-valid-20261209.json",
+      "sha256": "df64f5ab35b917269fca04e54268760a2116532d1ceb5396f3639af3732e0a61",
+      "kind": "hardware-result",
+      "observation": "At N=12,24,64,128 the retained int_div_element=4 model improved matched DIVREM cycles by about 1.95 to 2.33 times versus stock; correctness and known-work gates passed.",
+      "uncertainty": "Only the DIVREM family is covered here, counter semantics are not independently cross-validated, and larger balanced repetitions remain incomplete."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-tsvc-a-sample001-partial-20261210.json",
+      "sha256": "49b50552127e9f8100c51b8fb09671f1b11bd3daf919bd633a4108aadc549888",
+      "kind": "hardware-result",
+      "observation": "Original portable TSVC s000 was about 0.981 times stock and s111 about 1.035 times stock; both were correct in the usable partial sample.",
+      "uncertainty": "This was one partial sample; s112 required a separate retry and there is no balanced repeated result."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-tsvc-b-sample000-partial-20261210.json",
+      "sha256": "347703308f7817bd9b51b04158251ff77ff7e190f7c033bcc2287d6141858668",
+      "kind": "hardware-result",
+      "observation": "Original portable s2102 improved about 5.23 times with changed code; s31111 was about 0.998 times stock and unchanged; stock s122 failed correctness and was excluded.",
+      "uncertainty": "One sample only, s122 is not a valid comparison, and cycles remain exploratory pending independent counter calibration."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-strided-sample000-valid-20261210.json",
+      "sha256": "b397e6590f92c12ec617b63b8cfc19dce1725c20d6fa99021ebc239c50b0455d",
+      "kind": "hardware-result",
+      "observation": "One balanced sample showed four of five strided cases improved 1.31 to 2.95 times; the unchanged direct store was 0.999 times stock.",
+      "uncertainty": "One sample only. Target scale gates passed but cycle semantics lack independent clock cross-validation."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-memory-sample000-valid-20261210.json",
+      "sha256": "7b650354f1c868fb1f5a0812ae53cea37814c04d2abfea321b6c653b72072b08",
+      "kind": "hardware-result",
+      "observation": "Contiguous add/store, indexed gather, and segmented pair store all passed correctness; code was identical to stock and speedups were 1.000, 1.003, and 1.000 times.",
+      "uncertainty": "Single sample and effectively no code or performance change; the result does not establish broader memory-cost behavior."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i009-floating-sample000-invalid-20261210.json",
+      "sha256": "512585c382532b62a3a51ccae57880c167af507a80efce97a0064ed79b0ab70b",
+      "kind": "hardware-result",
+      "observation": "The floating batch reached a guest kernel panic before benchmark roles; the simulator later exited successfully but no timing was accepted.",
+      "uncertainty": "Invalid sample with no role results. Do not use its cycles or infer any floating-point coefficient effect."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i010-entry12-strided-sample001-result-20261210.json",
+      "sha256": "0033341a6615607099ebe3bc591512c9f1f44d2812d305f29929a67a959b62b9",
+      "kind": "hardware-result",
+      "observation": "A balanced i010 entry12 sample confirmed strided-load generalization speedups 2.49-2.94x and read/write 1.314x, but direct_store_n24 regressed to 0.605x; all roles passed correctness and clean shutdown.",
+      "uncertainty": "One sample; direct_store_n24 included a 73k-cycle outlier among five trials, though median was 20,119 vs stock 12,181. Target counter scaling passed but absolute rdcycle semantics remain exploratory. This is negative feedback against entry12, not a coefficient estimate to extrapolate."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "saturn-integrated-proposal-review-v1",
+  "proposal_id": "saturn-proposal-20261210t024333z-ee35a98a",
+  "proposal_sha256": "bdbb42e45da2b21c7aa2abbb4a024adb3db5c0fd7da0a123b2e9fe3f3d8325ac",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "origin": "CHIA CodexLLM via the existing /tmp/chia-autovec-runtime and saturn_structural_proposer.propose",
+  "generation_registry": "saturn-research-registry-v45.json",
+  "independent_novelty_check_registry": "saturn-research-registry-v55.json",
+  "independent_novelty_check": "passed as refinement; cites direct-strided-entry-cost-boundary and chia-v2-round24-direct-strided-entry-store-joint; no exact parameter match; distinct operation-mix consumer split",
+  "evidence_manifest": "integrated-campaign-i010-hardware-feedback-manifest.json",
+  "decision": "accept for implementation and full-suite compile/correctness/codegen screening only; not accepted as a model promotion or performance claim",
+  "technical_assessment": "Proposal keeps store-only direct-strided entry at 16 and tests load-bearing entry 8, leaving i009 division/load/store-request coefficients fixed. It is distinct from global entry12, but requires exposing existing load/store entry records through separate parameters. Hardware testing should include only newly changed roles after correctness and generated-code inspection; preserve i009 as fallback.",
+  "limitations": [
+    "CHIA proposal generation referenced registry v45; novelty was separately checked against existing uncommitted v55.",
+    "One i010 sample supplies exploratory cycles only; absolute rdcycle semantics remain uncertified.",
+    "No implementation or target result exists yet."
+  ]
+}
