@@ -12,6 +12,7 @@ import unittest
 
 from examples.rocket_cost_model.saturn_space import (
     SCRIPT, stage_workload_allowlist, verify_failed_cleanup_archive,
+    verify_historical_cleanup_stage,
 )
 
 
@@ -23,6 +24,17 @@ class SpaceTests(unittest.TestCase):
             {'name': current, 'prior_generated_workloads': [prior]}), [current, prior])
         with self.assertRaises(ValueError):
             stage_workload_allowlist({'name': current, 'prior_generated_workloads': 'unexpected'})
+
+    def test_historical_generic_cleanup_uses_generic_stage_verifier(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            stage = Path(directory)
+            plan = {'identity': {'manifest_sha256': 'a' * 64}}
+            (stage / 'plan.json').write_text(json.dumps(plan))
+            with patch('examples.rocket_cost_model.microbench.generic_c_lane_v1.adapter.verify_stage',
+                       return_value=plan) as verify:
+                self.assertEqual(verify_historical_cleanup_stage(stage), plan)
+                verify.assert_called_once_with(stage)
 
     def test_compaction_preserves_every_byte(self):
         with tempfile.TemporaryDirectory() as directory:
