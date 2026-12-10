@@ -105,8 +105,8 @@ def _check_failed_run(stage: Path, plan: dict, image: dict) -> dict:
             or not any(marker in uart for marker in
                        (b"Kernel panic", b"*** FAILED ***", b"Illegal instruction"))):
         raise ValueError("fatal UART evidence does not bind this exact generic-C stage")
-    if (stage / "collection/result.json").exists() or (stage / "runworkload-completion.json").exists():
-        raise ValueError("failed cleanup is not admitted after a result/completion receipt exists")
+    if (stage / "collection/result.json").exists():
+        raise ValueError("failed cleanup is not admitted after a collection result exists")
     started = _read(stage / "runworkload.started.json")
     expected = {"task": "runworkload", "image_id": plan["image_id"],
                 "worker_id": plan["worker_id"], "agfi": AGFI,
@@ -116,6 +116,11 @@ def _check_failed_run(stage: Path, plan: dict, image: dict) -> dict:
     if (any(started.get(key) != value for key, value in expected.items())
             or started.get("worker_lease_held") is not True):
         raise ValueError("failed run start receipt does not bind this stage")
+    completion_path = stage / "runworkload-completion.json"
+    if completion_path.exists():
+        completion = _read(completion_path)
+        if any(completion.get(key) != value for key, value in expected.items()):
+            raise ValueError("run completion does not bind this exact failed stage")
     return {"failure": failure, "uart_sha256": uart_hash}
 
 
