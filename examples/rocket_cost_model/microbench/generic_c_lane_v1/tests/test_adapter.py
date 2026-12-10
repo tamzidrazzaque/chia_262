@@ -149,6 +149,24 @@ class GenericCLaneTests(unittest.TestCase):
         self.assertTrue(adapter._validate_integrated_campaign_stdout(
             tsvc_text, manifest, "stock_tsvc_s2102_original")["correctness_passed"])
 
+    def test_integrated_campaign_reduction_uses_guest_oracle_tolerance(self):
+        manifest = adapter.fixed_manifest("integrated-campaign-i009-batch-tsvc-b-v1")
+        text = ("TSVC_ORIGINAL_RESULT|kernel=s31111|cycles=1348054|"
+                "actual=0x1.03be64p+2|expected=0x1.03be64p+2|"
+                "input_fnv=c93af0ff5bce7db6|mismatches=0\n")
+        result = adapter._validate_integrated_campaign_stdout(
+            text, manifest, "stock_tsvc_s31111_original")
+        self.assertTrue(result["correctness_passed"])
+        self.assertEqual(result["case_results"][0]["absolute_error"], 0.0)
+        for invalid in (
+                text.replace("expected=0x1.03be64p+2", "expected=0x1.03be62p+2"),
+                text.replace("actual=0x1.03be64p+2", "actual=0x1.04p+2"),
+                text.replace("input_fnv=c93af0ff5bce7db6", "input_fnv=0000000000000000"),
+                text.replace("mismatches=0", "mismatches=1")):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                adapter._validate_integrated_campaign_stdout(
+                    invalid, manifest, "stock_tsvc_s31111_original")
+
     def test_integrated_campaign_strided_parser_extracts_fixed_cases(self):
         manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
         text = ["SATURN_DIRECT_STRIDED_ENTRY_HOLDOUT|phase=main-entry",

@@ -1,0 +1,190 @@
+{
+  "schema": "rocket-cost-model-integrated-campaign-sample-v1",
+  "campaign": "integrated-campaign-i009-batch-tsvc-b-v1",
+  "batch_id": "tsvc-b",
+  "sample": 0,
+  "batch_status": "partial-invalid-stock-s122; usable-cases-recorded-individually",
+  "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+  "compiler": {
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "integrated_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "integrated_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56d4e8f6fee417c99929"
+  },
+  "hardware": {
+    "worker_id": "i-06397d31ea48ce801",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "image_id": "00ee209597d1fccf8ae46f85b6983d797ba60ad3473c35cfd2d2a9b564d648d7",
+    "image_sha256": "4d435d5d0cf596da9b4d6fee1e1dd83d1b22dd74fc80264126807b40a689dcf5",
+    "simulator_completed_successfully": true,
+    "guest_collection_status": 1
+  },
+  "measurement": {
+    "balanced_order": [
+      "counter_scale_start",
+      "stock_tsvc_s122_original",
+      "integrated_tsvc_s122_original",
+      "stock_tsvc_s2102_original",
+      "integrated_tsvc_s2102_original",
+      "stock_tsvc_s31111_original",
+      "integrated_tsvc_s31111_original",
+      "counter_scale_end"
+    ],
+    "counter_scale_start": {
+      "iterations": [
+        262144,
+        524288,
+        1048576
+      ],
+      "cycles": [
+        3723159,
+        7419376,
+        14745335
+      ],
+      "ratio2": 1.9927636719248358,
+      "ratio4": 3.960436554012332,
+      "status": "pass"
+    },
+    "counter_scale_end": {
+      "iterations": [
+        262144,
+        524288,
+        1048576
+      ],
+      "cycles": [
+        3734985,
+        7421823,
+        14793095
+      ],
+      "ratio2": 1.9871091851774505,
+      "ratio4": 3.9606839117158437,
+      "status": "pass"
+    },
+    "counter_semantics_independently_cross_validated": false,
+    "cases": [
+      {
+        "case": "tsvc_s122_original",
+        "family": "portable-tsvc",
+        "configuration": "original kernel; iterations=256 in bounded simulator harness",
+        "generated_code_changed": false,
+        "roles": {
+          "stock": {
+            "status": "invalid",
+            "reason": "campaign TSVC full-array oracle or cycles differ from contract",
+            "raw_result": "TSVC_ORIGINAL_RESULT|kernel=s122|cycles=565068|actual_fnv=74821b36f5440249|expected_fnv=b0d10c9641df0f09|mismatches=8"
+          },
+          "integrated": {
+            "case": "tsvc_s122_original",
+            "raw_cycles": 569159,
+            "calls": 1,
+            "observable": "b0d10c9641df0f09",
+            "correctness_passed": true,
+            "status": "valid"
+          }
+        },
+        "matched_correctness_and_timing": false
+      },
+      {
+        "case": "tsvc_s2102_original",
+        "family": "portable-tsvc",
+        "configuration": "original kernel; iterations=256 in bounded simulator harness",
+        "generated_code_changed": true,
+        "roles": {
+          "stock": {
+            "case": "tsvc_s2102_original",
+            "raw_cycles": 197074651,
+            "calls": 1,
+            "observable": "acd96c78c2c8fb25",
+            "correctness_passed": true,
+            "status": "valid"
+          },
+          "integrated": {
+            "case": "tsvc_s2102_original",
+            "raw_cycles": 37690897,
+            "calls": 1,
+            "observable": "acd96c78c2c8fb25",
+            "correctness_passed": true,
+            "status": "valid"
+          }
+        },
+        "matched_correctness_and_timing": true,
+        "stock_cycles": 197074651,
+        "integrated_cycles": 37690897,
+        "speedup": 5.228706841336251,
+        "measurement_validity": "per-sample pre/post scale gates passed; rdcycle semantics not independently calibrated"
+      },
+      {
+        "case": "tsvc_s31111_original",
+        "family": "portable-tsvc",
+        "configuration": "original kernel; iterations=256 in bounded simulator harness",
+        "generated_code_changed": false,
+        "roles": {
+          "stock": {
+            "case": "tsvc_s31111_original",
+            "raw_cycles": 1348054,
+            "calls": 1,
+            "observable": "c93af0ff5bce7db6",
+            "actual_reduction": "0x1.03be64p+2",
+            "reference_reduction": "0x1.03be64p+2",
+            "absolute_error": 0.0,
+            "oracle_tolerance": 4.058495521545411e-05,
+            "correctness_passed": true,
+            "status": "valid"
+          },
+          "integrated": {
+            "case": "tsvc_s31111_original",
+            "raw_cycles": 1351171,
+            "calls": 1,
+            "observable": "c93af0ff5bce7db6",
+            "actual_reduction": "0x1.03be64p+2",
+            "reference_reduction": "0x1.03be64p+2",
+            "absolute_error": 0.0,
+            "oracle_tolerance": 4.058495521545411e-05,
+            "correctness_passed": true,
+            "status": "valid"
+          }
+        },
+        "matched_correctness_and_timing": true,
+        "stock_cycles": 1348054,
+        "integrated_cycles": 1351171,
+        "speedup": 0.9976931121227439,
+        "measurement_validity": "per-sample pre/post scale gates passed; rdcycle semantics not independently calibrated"
+      }
+    ],
+    "excluded_case": "tsvc_s122_original: stock role failed full-array oracle (mismatches=8); its cycle value is not admitted",
+    "per_role_output_sha256": {
+      "counter_scale_start": "f3718d08d85b496492618c333a9b07945a7ea48a8b8e4732d08a73420ec80d5b",
+      "stock_tsvc_s122_original": "c32f05e0ca049bcf4ca94fa72e267fb5f4057e6558a24f0087fb29ee0427edb1",
+      "integrated_tsvc_s122_original": "d9ed1b08a95ce502cef0cd15f827287d3c17f8f0f915fbb95ed3de364164276d",
+      "stock_tsvc_s2102_original": "7e8fb0f045a94c378f1ceec2f4d7f69d0387a9f663c591ac854029f3cb7791fb",
+      "integrated_tsvc_s2102_original": "ae943cb552a4e3379e8b46237ad352f160b528ba0770e52a40382a385b34ca8a",
+      "stock_tsvc_s31111_original": "17393b304320a239a25b33fa69aad24a1b52c7ee845d46ea693b17080b9d1e34",
+      "integrated_tsvc_s31111_original": "7b423acb72d42de4d7c48dc70ddd3386315c66f9f3796dcbab3922225d7e15a9",
+      "counter_scale_end": "0033411298de9456d1030f87d3f200192c4cbba737c31a92824d440c1273bab3"
+    },
+    "uart_sha256": "5320e6a2eaf666dc69894fc869a26001619bae6e44c727954ab2a9324f037bc0",
+    "strict_batch_adapter_status": "batch invalid as a whole because stock s122 correctness failed; s2102 and s31111 rows pass case-level correctness and gate checks"
+  },
+  "artifacts": {
+    "plan.json": "edd08cd436ef6fda41ccd290b3ce3dbe0d56b7ac0691371bc982b7219e6c1e70",
+    "image-receipt.json": "87a5aada46b6a9beda5be299507d802ec2d492133f498417c9a28a374b548ba4",
+    "preflight.json": "fa9af9090054808cf6e12967121dadad90aa4057b3fa36a4ceacc41b6107d0ea",
+    "postflight.json": "3ec7cb3a7d62f442e952c1539bfce90cb83b9320f0dcad7866ba9ddc035e9dc3",
+    "runworkload.started.json": "eaab9f2a42b9c6ff103ac307c429c430f187e96fdf84c95576d36c6045518ee2",
+    "runworkload-completion.json": "de2024d4ef6e019af8f2392e4ee3ab5384e4969bb45883c83c642a8ccff7143a",
+    "infrasetup.started.json": "2327cdcf6b1e1d28cdfde10533ff6edaf79a74d124efd409d9dc1827a7df2ccb",
+    "infrasetup-completion.json": "126c41dfeb3e3504334d82624d3b1cf8be0f995341a227528390cfd1cdce5db8",
+    "descriptor-artifact-paths.json": "3911c09aee9afb62f6c5b4fc9feb074b2f934473abbb1183674116649443c94a"
+  },
+  "cleanup": {
+    "status": "completed",
+    "worker_image_copies_removed": 2,
+    "manager_image_preserved": true,
+    "worker_idle_after_cleanup": true,
+    "worker_free_bytes_after_cleanup": 4053061632,
+    "cleanup_receipt_sha256": "249584edcc52d0957f4ead07de4d46f4d7aec23e54c7000e99ec5b811ee90871",
+    "private_evidence_archive_sha256": "b7a5b66803a2a4f6d9db3d74191dcba61641cf976ccb0512a5f6c5cc22f4f63c"
+  }
+}

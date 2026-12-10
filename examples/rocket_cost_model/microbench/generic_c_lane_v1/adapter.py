@@ -1231,14 +1231,22 @@ def _validate_integrated_campaign_stdout(text: str, manifest: dict,
             rows = [pattern.fullmatch(line) for line in lines]
             rows = [row for row in rows if row is not None]
             expected = variant["expected_reduction"]
+            actual = float.fromhex(rows[0].group(2)) if len(rows) == 1 else float("nan")
+            reference = float.fromhex(rows[0].group(3)) if len(rows) == 1 else float("nan")
+            tolerance = 1e-5 * max(1.0, abs(reference))
             if (len(rows) != 1 or int(rows[0].group(1)) <= 0
-                    or rows[0].group(2) != expected["actual"]
                     or rows[0].group(3) != expected["expected"]
-                    or rows[0].group(4) != expected["input_fnv1a64"]):
+                    or rows[0].group(4) != expected["input_fnv1a64"]
+                    or not math.isfinite(actual) or not math.isfinite(reference)
+                    or abs(actual - reference) > tolerance):
                 raise ValueError("campaign TSVC reduction oracle or cycles differ from contract")
             records.append({"case": variant["suite_cases"][0],
                             "raw_cycles": int(rows[0].group(1)), "calls": 1,
                             "observable": expected["input_fnv1a64"],
+                            "actual_reduction": rows[0].group(2),
+                            "reference_reduction": rows[0].group(3),
+                            "absolute_error": abs(actual - reference),
+                            "oracle_tolerance": tolerance,
                             "correctness_passed": True})
             return {"status": "correct-exploratory-cycles", "timing_valid": True,
                     "hardware_cycle_semantics_verified": False,
