@@ -53,6 +53,27 @@ class WatchdogTests(unittest.TestCase):
                     h.stop_failed_guest(site, 'job', Path(directory) / 'evidence')
             self.assertEqual(calls.call_count, 1)
 
+    def test_kernel_oops_marker_is_accepted_by_exact_fatal_stop_guard(self):
+        with TemporaryDirectory() as directory:
+            destination = Path(directory) / 'evidence'
+            site = {'ssh_key': '/key', 'known_hosts': '/hosts', 'worker_ip': 'worker',
+                    'artifacts': {'driver': {'sha256': 'a' * 64}}}
+            uart = b'Unable to handle kernel access to user memory\nOops [#1]\n'
+            evidence = {'pid': 42, 'job': 'job', 'uart': base64.b64encode(uart).decode()}
+            commands = []
+
+            def ssh(args, **kwargs):
+                commands.append(args[-1])
+                if len(commands) == 1:
+                    return subprocess.CompletedProcess(args, 0, json.dumps(evidence))
+                return subprocess.CompletedProcess(args, 0, '')
+
+            with patch.object(h.subprocess, 'run', side_effect=ssh):
+                h.stop_failed_guest(site, 'job', destination)
+            self.assertEqual(len(commands), 2)
+            self.assertIn('Unable to handle kernel', commands[0])
+            self.assertEqual((destination / 'uartlog').read_bytes(), uart)
+
     def test_quiet_guest_not_stopped_and_panic_cannot_pass(self):
         for panic in (False, True):
             with self.subTest(panic=panic), TemporaryDirectory() as directory:

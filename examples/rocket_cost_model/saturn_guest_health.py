@@ -91,7 +91,8 @@ import base64,hashlib,subprocess
 expected=sys.argv[2]
 diagnostic=bool(int(sys.argv[3]))
 if len(matched)!=1: raise RuntimeError('exactly one admitted driver required')
-if not diagnostic and b'Kernel panic' not in data and b'*** FAILED ***' not in data:
+if (not diagnostic and b'Kernel panic' not in data and b'*** FAILED ***' not in data
+        and b'Unable to handle kernel' not in data and b'Internal error:' not in data):
     raise RuntimeError('no conclusive fatal guest evidence')
 pid=matched[0]
 if hashlib.sha256((Path('/proc')/str(pid)/'exe').read_bytes()).hexdigest()!=expected:
