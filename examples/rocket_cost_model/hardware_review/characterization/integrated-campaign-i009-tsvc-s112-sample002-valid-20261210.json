@@ -77,5 +77,13 @@
   "notes": [
     "The stock s112 kernel completed its full-array oracle in this retry. The earlier batch attempt was invalid because the stock role reported an oracle mismatch.",
     "Generated instructions are unchanged for this workload; this is a correctness-recovered comparison and contributes no compiler codegen optimization signal."
-  ]
+  ],
+  "cleanup": {
+    "status": "completed-exact-image-cleanup",
+    "worker_image_copies_removed": 2,
+    "manager_image_preserved": true,
+    "worker_idle_after_cleanup": true,
+    "worker_free_bytes_after_cleanup": 4095320064,
+    "cleanup_receipt_sha256": "353570979fd11b67dcde7e7649b89aed6fcfb6ac9ff7b258b465f919ccff387e"
+  }
 }
