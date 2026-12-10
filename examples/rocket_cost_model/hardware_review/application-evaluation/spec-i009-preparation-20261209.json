@@ -41,6 +41,7 @@
           "lbm.out": "7ab5463219d503a3cb54d5bd75b69c6620109b560058de7a20a719796433cdc5"
         },
         "elf_sha256": "144b44e4de5d6698a612a31f19dfb41b16537588de37d8282877dfc5d3b1040a",
+        "static_rvv_instruction_count": 18,
         "vectorizer_report": {
           "function_records": 11,
           "vectorized_loops": 3,
@@ -54,6 +55,7 @@
           "lbm.out": "7ab5463219d503a3cb54d5bd75b69c6620109b560058de7a20a719796433cdc5"
         },
         "elf_sha256": "42123ee5ce0276c261c64753c930828bf9092f04f4605ad57145db70fdd9d7fa",
+        "static_rvv_instruction_count": 18,
         "vectorizer_report": {
           "function_records": 11,
           "vectorized_loops": 3,
@@ -64,7 +66,7 @@
       "target_cycles": null,
       "speedup": null,
       "performance_status": "not-measured",
-      "local_validation_note": "Stock and i009 emitted byte-identical lbm.out results. Both compiler roles vectorized the same three loops; ELF hashes differ. QEMU wall time is correctness-only and is not performance evidence."
+      "local_validation_note": "Stock and i009 emitted byte-identical lbm.out results. Both compiler roles vectorized the same three loops and emitted 18 static RVV instructions; ELF hashes differ. QEMU wall time is correctness-only and is not performance evidence."
     },
     "605.mcf_s": {
       "stock": {
