@@ -1,0 +1,91 @@
+{
+  "campaign_id": "rocket-saturn-diverse-22-v2",
+  "compiler": {
+    "cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
+    "gcc_revision": "GCC 15.1.0 Integrated V2-capable build",
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022"
+  },
+  "evidence_archive": {
+    "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i010-entry12-strided-sample000-invalid-evidence-20261210.tar.gz",
+    "sha256": "8956f956308c7db1931f6fa152b2812f860a3d04e6fdf59d5e6b31bdb41db7f7"
+  },
+  "failure": {
+    "classification": "guest-kernel-oops-before-workload-dispatch",
+    "cleanup": {
+      "manager_image_preserved": true,
+      "status": "completed",
+      "worker_free_bytes_after_cleanup": 3885314048,
+      "worker_idle": true
+    },
+    "excerpt": "Unable to handle kernel access to user memory without uaccess routines; Oops [#1] while starting network.",
+    "guarded_termination": {
+      "code_commit": "4228e5aab",
+      "diagnostic_stop": false,
+      "driver_pid": 1388284,
+      "method": "stop_failed_guest"
+    },
+    "kernel_init_time_seconds": 1.465292,
+    "uart_sha256": "95dce195debbbffd048829e5a76dbada2e957db7215bcf7ad295dce375251e63c"
+  },
+  "notes": [
+    "The FireSim manager returned code 0 after the exact driver was stopped; this does not qualify the run as passed.",
+    "UART was unchanged for 154.8 seconds before the final fatal classification, and no SATURN role markers or timings appeared.",
+    "No target cycles or benchmark correctness rows are accepted from this attempt.",
+    "A fresh retry is limited to this failed strided batch and will use the same candidate profile."
+  ],
+  "outcome": {
+    "accepted_cycle_values": [],
+    "campaign_cycle_rows": 0,
+    "correctness_status": "not-reached-on-hardware",
+    "cycle_semantics_verified": false,
+    "generated_code_changed": {
+      "other_cases": false,
+      "stride176_store_n24": true
+    },
+    "measurement_validity": "invalid-no-role-results",
+    "roles_completed": 0,
+    "roles_started": 0,
+    "status": "invalid"
+  },
+  "profile": {
+    "direct_strided_entry": 12,
+    "direct_strided_load_request": 2,
+    "direct_strided_store_request": 0,
+    "int_div_element": 4,
+    "profile_id": "rocket-saturn-integrated-i010-entry12-load2-store0-v1",
+    "profile_sha256": "a4f536a3129a979a9cd3528a5a1ba8971e44c2117bbf2253802040fca507a3e3"
+  },
+  "proposal_id": "saturn-proposal-20261210t015104z-7d68fd73",
+  "schema": "saturn-integrated-campaign-invalid-sample-v1",
+  "stage": {
+    "host_finished_at_utc": "2026-12-10T02:21:12Z",
+    "host_runtime_seconds": 434.4,
+    "host_started_at_utc": "2026-12-10T02:13:58Z",
+    "image_id": "42096d9b6fdbdea683fae5acdd478db19caface110357046745c5b78ab6d9522",
+    "job": "saturn-generic-c-42096d9b6fdbdea683fae5ac",
+    "manager_returncode": 0,
+    "plan_sha256": "3e948a3fd7eaab8cfc3761eb605689576bfb53a12e94e76a61ad60e5ab099ca3",
+    "rootfs_sha256": "3f8c203bdc7351a67510bf9168b0a1629eaa67822419c155dd67bdb2e913087d"
+  },
+  "suite_batch": {
+    "cases": [
+      "stride176_store_n24",
+      "stride176_readwrite_n24",
+      "stride64_load_n16",
+      "stride512_load_n16",
+      "stride64_two-stream_n16"
+    ],
+    "manifest_sha256": "7ee216ee0dd315695ea3ba86e1626f8ca513cc9225e480da1c4670d4fe4544f3",
+    "sample": 0,
+    "workload_id": "integrated-campaign-i010-entry12-batch-strided-v1"
+  },
+  "target": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "dlen_bits": 128,
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "platform_sha256": "ebc2ef414aefac1f5842bebe2d012fcc2424d05b5639b7736ff8b86084c7de79",
+    "vlen_bits": 256,
+    "worker_id": "i-06397d31ea48ce801"
+  }
+}
