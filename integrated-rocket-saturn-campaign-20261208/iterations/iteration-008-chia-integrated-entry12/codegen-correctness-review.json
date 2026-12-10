@@ -1,0 +1,128 @@
+{
+  "candidate_vs_i009_different_variants": [
+    "integrated_strided_entry"
+  ],
+  "candidate_vs_i009_identical_variant_count": 18,
+  "candidate_vs_stock_codegen_changed": [
+    "divrem_bundle_positive_n12",
+    "divrem_bundle_wide_n24",
+    "divrem_bundle_fullwidth_n64",
+    "divrem_bundle_smalldivisor_n128",
+    "stride176_store_n24",
+    "stride176_readwrite_n24",
+    "stride64_load_n16",
+    "stride512_load_n16",
+    "stride64_two-stream_n16",
+    "tsvc_s2102_original"
+  ],
+  "case_count": 22,
+  "compiler_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
+  "compiler_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+  "full_case_build_report_sha256": "01bbed24c801177e0414a662e6b318bc596bf3f8650bbc3244a2c47c5529db86",
+  "note": "This candidate changes exactly one integrated ELF versus i009: the short direct-store strided case. It preserves int_div_element=4. No FireSim measurement is represented here.",
+  "profile_id": "rocket-saturn-integrated-i010-entry12-load2-store0-v1",
+  "profile_sha256": "a4f536a3129a979a9cd3528a5a1ba8971e44c2117bbf2253802040fca507a3e3",
+  "proposal_id": "saturn-proposal-20261210t015104z-7d68fd73",
+  "qemu_correctness": "passed for all 22 fixed cases and both roles; QEMU cycle output discarded",
+  "schema": "saturn-integrated-candidate-codegen-review-v1",
+  "strided_screen_report_sha256": "033f5c547c040122c2adc34b5e4c119f1fe502144d006f44ae0ec9dac44b591c",
+  "suite_id": "rocket-saturn-diverse-22-v2",
+  "tsvc_build_report_sha256": "7bd96aeb1a50c082d3b6a4c64242e0b33dab1d72cd978e8c3218674e8208e4bb",
+  "variant_comparison": {
+    "integrated_contiguous_add_store_n32": {
+      "candidate_sha256": "d3a8a2d20353a6ccc63fcc181884e989a7aa81d7bc80cfff9636ed8c43faf0fa",
+      "i009_sha256": "d3a8a2d20353a6ccc63fcc181884e989a7aa81d7bc80cfff9636ed8c43faf0fa",
+      "matches_i009_executable": true
+    },
+    "integrated_divrem_n12": {
+      "candidate_sha256": "52ae14ab96ce8da4888945e73cdf1ebb8d808df21f9a2c007f0d6b8a9caa66b6",
+      "i009_sha256": "52ae14ab96ce8da4888945e73cdf1ebb8d808df21f9a2c007f0d6b8a9caa66b6",
+      "matches_i009_executable": true
+    },
+    "integrated_divrem_n128": {
+      "candidate_sha256": "3b7109fe722e0a445a429cead68e06681b00f466bcfa2f120bdd4eb092941cd4",
+      "i009_sha256": "3b7109fe722e0a445a429cead68e06681b00f466bcfa2f120bdd4eb092941cd4",
+      "matches_i009_executable": true
+    },
+    "integrated_divrem_n24": {
+      "candidate_sha256": "d6bdcf4fb064fb1ddc3cbf98846e1ccc789d14d3aa844f93b54ca42ab4b61634",
+      "i009_sha256": "d6bdcf4fb064fb1ddc3cbf98846e1ccc789d14d3aa844f93b54ca42ab4b61634",
+      "matches_i009_executable": true
+    },
+    "integrated_divrem_n64": {
+      "candidate_sha256": "04f59e808b5758198ddb1551b6ea6e45defb836183e1d651d180abe9e872505e",
+      "i009_sha256": "04f59e808b5758198ddb1551b6ea6e45defb836183e1d651d180abe9e872505e",
+      "matches_i009_executable": true
+    },
+    "integrated_fp32_div_n257": {
+      "candidate_sha256": "6b6e61145abeb10150e94a954af686f5ea2deab90122ec1f9ff6fe2551af0502",
+      "i009_sha256": "6b6e61145abeb10150e94a954af686f5ea2deab90122ec1f9ff6fe2551af0502",
+      "matches_i009_executable": true
+    },
+    "integrated_fp32_mul_add_n257": {
+      "candidate_sha256": "3c13e0199d82c73b94810b970e1cf5c65c898985ead64fe6e67f98538ff4a069",
+      "i009_sha256": "3c13e0199d82c73b94810b970e1cf5c65c898985ead64fe6e67f98538ff4a069",
+      "matches_i009_executable": true
+    },
+    "integrated_fp32_reduction_n256": {
+      "candidate_sha256": "567d07bf499854ccbe38cc076fa2d83110bb67de8e4d20e75fa36ccd95229c1d",
+      "i009_sha256": "567d07bf499854ccbe38cc076fa2d83110bb67de8e4d20e75fa36ccd95229c1d",
+      "matches_i009_executable": true
+    },
+    "integrated_fp32_reduction_n64": {
+      "candidate_sha256": "99109e751b651e1c658bf054b598f841e8cbb389dc5cf4617e5086964d95bb3b",
+      "i009_sha256": "99109e751b651e1c658bf054b598f841e8cbb389dc5cf4617e5086964d95bb3b",
+      "matches_i009_executable": true
+    },
+    "integrated_indexed_gather_add_n64": {
+      "candidate_sha256": "ef91e13b42ba1e543670ecabd239a2f75e9e80f2d5eb6bceac3af4facbc57cd2",
+      "i009_sha256": "ef91e13b42ba1e543670ecabd239a2f75e9e80f2d5eb6bceac3af4facbc57cd2",
+      "matches_i009_executable": true
+    },
+    "integrated_segmented_pair_store_n128": {
+      "candidate_sha256": "61b07b45d0e42295bb3eeb70f0ad6d7b4abda344df33da13ed267a0d4c690341",
+      "i009_sha256": "61b07b45d0e42295bb3eeb70f0ad6d7b4abda344df33da13ed267a0d4c690341",
+      "matches_i009_executable": true
+    },
+    "integrated_strided_entry": {
+      "candidate_sha256": "b9997d0bfce62e1df72c588270cd2262e02da99dc48f6cb0df49cf48a4ac57c9",
+      "i009_sha256": "12b54fef50ab5596209dd7701850807b8dc439a5c162b5851235d8edb28af6a4",
+      "matches_i009_executable": false
+    },
+    "integrated_strided_generalization": {
+      "candidate_sha256": "39f5bae36472e86e510994ae6aa30e562d499002b044c57c03691b5eddb61fec",
+      "i009_sha256": "39f5bae36472e86e510994ae6aa30e562d499002b044c57c03691b5eddb61fec",
+      "matches_i009_executable": true
+    },
+    "integrated_tsvc_s000_original": {
+      "candidate_sha256": "6df21661d56b680ca21a14e675af370f7fcb01b2426a3ed81ee3c2e74e2c347b",
+      "i009_sha256": "6df21661d56b680ca21a14e675af370f7fcb01b2426a3ed81ee3c2e74e2c347b",
+      "matches_i009_executable": true
+    },
+    "integrated_tsvc_s111_original": {
+      "candidate_sha256": "07f7c1d732c098d6a1316da5efb1a5a223f589570273b97af760551ecd2b8af8",
+      "i009_sha256": "07f7c1d732c098d6a1316da5efb1a5a223f589570273b97af760551ecd2b8af8",
+      "matches_i009_executable": true
+    },
+    "integrated_tsvc_s112_original": {
+      "candidate_sha256": "631a1f35de1ab14e404eb2da05975e90a68a64f1a168ab4c1b7632d475976db6",
+      "i009_sha256": "631a1f35de1ab14e404eb2da05975e90a68a64f1a168ab4c1b7632d475976db6",
+      "matches_i009_executable": true
+    },
+    "integrated_tsvc_s122_original": {
+      "candidate_sha256": "2cf1e462d2cc1e6a349a3db85fb16a8b3da2f0ec97ee596ed3f6e7655957c63c",
+      "i009_sha256": "2cf1e462d2cc1e6a349a3db85fb16a8b3da2f0ec97ee596ed3f6e7655957c63c",
+      "matches_i009_executable": true
+    },
+    "integrated_tsvc_s2102_original": {
+      "candidate_sha256": "c6f84e369f2967e1f16fe011cdb594cb8e2043e8ae3f8341914a813c956deec1",
+      "i009_sha256": "c6f84e369f2967e1f16fe011cdb594cb8e2043e8ae3f8341914a813c956deec1",
+      "matches_i009_executable": true
+    },
+    "integrated_tsvc_s31111_original": {
+      "candidate_sha256": "d462ce5e0d1b2609f8e7febdca39f067c7c2f10aeda03cce93f5d0162a838675",
+      "i009_sha256": "d462ce5e0d1b2609f8e7febdca39f067c7c2f10aeda03cce93f5d0162a838675",
+      "matches_i009_executable": true
+    }
+  }
+}

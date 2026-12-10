@@ -1,0 +1,190 @@
+{
+  "suite_id": "rocket-saturn-diverse-22-v2",
+  "profile_id": "rocket-saturn-integrated-i010-entry12-load2-store0-v1",
+  "profile_sha256": "a4f536a3129a979a9cd3528a5a1ba8971e44c2117bbf2253802040fca507a3e3",
+  "common_flags": [
+    "-march=rv64gcv_zvbb_zvl256b",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-O3",
+    "-ffast-math",
+    "-fno-lto",
+    "-static"
+  ],
+  "roles": {
+    "stock": {
+      "gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+      "cc1_sha256": "76be8d48f8ac84864accea4310ca3acb911ff6ce6014607874c6570f6f1976ce",
+      "tune_flags": [
+        "-mtune=rocket"
+      ]
+    },
+    "integrated": {
+      "gcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+      "cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
+      "tune_flags": [
+        "-B/scratch/trazzaque/Corey/comprehensive-v2-beat-service-build-20261207/gcc/",
+        "-B/home/eecs/trazzaque/spec2017-research/toolchain/lib/gcc/riscv64-unknown-linux-gnu/15.1.0/",
+        "-B/home/eecs/trazzaque/spec2017-research/toolchain/bin/",
+        "-mtune=saturn-refv256d128"
+      ]
+    }
+  },
+  "cases": {
+    "divrem_n12": {
+      "n": 12,
+      "roles": {
+        "stock": {
+          "elf_sha256": "4088cf994a9326d429f1c502da38166a35992e214eca9bb77ed25e69f61516df",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "52ae14ab96ce8da4888945e73cdf1ebb8d808df21f9a2c007f0d6b8a9caa66b6",
+          "qemu_pass": true
+        }
+      }
+    },
+    "divrem_n24": {
+      "n": 24,
+      "roles": {
+        "stock": {
+          "elf_sha256": "372e8cb69bd3915c91b862c9c8ec1b95f2ec07ca0174f9c1b56bdf46062cfc2f",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "d6bdcf4fb064fb1ddc3cbf98846e1ccc789d14d3aa844f93b54ca42ab4b61634",
+          "qemu_pass": true
+        }
+      }
+    },
+    "divrem_n64": {
+      "n": 64,
+      "roles": {
+        "stock": {
+          "elf_sha256": "285762661101ed616660323d4a1e9d7faad1b0cc8ef2233fa6bacb9d429c3790",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "04f59e808b5758198ddb1551b6ea6e45defb836183e1d651d180abe9e872505e",
+          "qemu_pass": true
+        }
+      }
+    },
+    "divrem_n128": {
+      "n": 128,
+      "roles": {
+        "stock": {
+          "elf_sha256": "0d98f7f5ba122edd3baf6c6859c0e8f7c68bc96923d408a2a5a59da6ff36bf06",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "3b7109fe722e0a445a429cead68e06681b00f466bcfa2f120bdd4eb092941cd4",
+          "qemu_pass": true
+        }
+      }
+    },
+    "fp32_div_n257": {
+      "case_id": 1,
+      "n": 257,
+      "roles": {
+        "stock": {
+          "elf_sha256": "ef4ecbc0d1a56e7afbaa453db70249d21f4e2025a6daaad40eb95b433da7ffbb",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "6b6e61145abeb10150e94a954af686f5ea2deab90122ec1f9ff6fe2551af0502",
+          "qemu_pass": true
+        }
+      }
+    },
+    "fp32_mul_add_n257": {
+      "case_id": 2,
+      "n": 257,
+      "roles": {
+        "stock": {
+          "elf_sha256": "301d4f015f490c510f5d010328a637d4cd74568ffa539daa698ed7478299a619",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "3c13e0199d82c73b94810b970e1cf5c65c898985ead64fe6e67f98538ff4a069",
+          "qemu_pass": true
+        }
+      }
+    },
+    "fp32_reduction_n64": {
+      "case_id": 3,
+      "n": 64,
+      "roles": {
+        "stock": {
+          "elf_sha256": "804edd20800a3abaa172d7ed58c3c03aa74ab4056c208ec377451fb40cd4a219",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "99109e751b651e1c658bf054b598f841e8cbb389dc5cf4617e5086964d95bb3b",
+          "qemu_pass": true
+        }
+      }
+    },
+    "fp32_reduction_n256": {
+      "case_id": 3,
+      "n": 256,
+      "roles": {
+        "stock": {
+          "elf_sha256": "fff88cfe6d5a0bc66508b825d21ad061dd0d4d1ae9c25925106b03811c2ea516",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "567d07bf499854ccbe38cc076fa2d83110bb67de8e4d20e75fa36ccd95229c1d",
+          "qemu_pass": true
+        }
+      }
+    },
+    "contiguous_add_store_n32": {
+      "case_id": 4,
+      "n": 32,
+      "roles": {
+        "stock": {
+          "elf_sha256": "73c5c498b047aecbdc5a39a96947dbf0b389e3336ae67e136c7c678141309010",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "d3a8a2d20353a6ccc63fcc181884e989a7aa81d7bc80cfff9636ed8c43faf0fa",
+          "qemu_pass": true
+        }
+      }
+    },
+    "indexed_gather_add_n64": {
+      "case_id": 5,
+      "n": 64,
+      "roles": {
+        "stock": {
+          "elf_sha256": "4c39529a9f0b376de145933307b9afcc6907935d914e3ecb9114e264e794ca0c",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "ef91e13b42ba1e543670ecabd239a2f75e9e80f2d5eb6bceac3af4facbc57cd2",
+          "qemu_pass": true
+        }
+      }
+    },
+    "segmented_pair_store_n128": {
+      "case_id": 6,
+      "n": 128,
+      "roles": {
+        "stock": {
+          "elf_sha256": "4d422331c4f485e0ab64ab55bfe07b900daba2b6f7ebde1cbe360630e1d24602",
+          "qemu_pass": true
+        },
+        "integrated": {
+          "elf_sha256": "61b07b45d0e42295bb3eeb70f0ad6d7b4abda344df33da13ed267a0d4c690341",
+          "qemu_pass": true
+        }
+      }
+    }
+  },
+  "counter_scale_gate": {
+    "elf_sha256": "aea1de1dfc024bde67919daace465cb3097e7ce1cc54635f74d819e9d22af00c",
+    "qemu_functional_run": true,
+    "qemu_cycles_discarded": true
+  }
+}

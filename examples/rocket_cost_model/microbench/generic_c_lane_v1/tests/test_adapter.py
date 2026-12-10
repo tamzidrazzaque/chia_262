@@ -43,6 +43,28 @@ class GenericCLaneTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             adapter.validate_guest_progress_markers("\n".join(wrong), identity, manifest)
 
+    def test_integrated_i010_entry12_candidate_batch_is_profile_bound_and_bounded(self):
+        manifest = adapter.validate_manifest(adapter.fixed_manifest(
+            "integrated-campaign-i010-entry12-batch-strided-v1"))
+        self.assertEqual(manifest["campaign"]["profile_id"],
+                         "rocket-saturn-integrated-i010-entry12-load2-store0-v1")
+        self.assertEqual(manifest["correctness"]["expected_case_count"], 5)
+        self.assertEqual(manifest["campaign"]["profile_sha256"],
+                         manifest["source"]["profile_sha256"])
+        self.assertEqual(manifest["campaign"]["cases"][0]["id"],
+                         "stride176_store_n24")
+        self.assertTrue(manifest["campaign"]["cases"][0]["generated_code_changed"])
+        self.assertEqual(manifest["variants"]["integrated_strided_entry"]["role"],
+                         "integrated")
+        for sample in range(5):
+            order = manifest["measurement"]["role_order_by_sample"][str(sample)]
+            self.assertEqual(set(order), set(manifest["variants"]))
+            self.assertEqual(len(order), len(manifest["variants"]))
+        runner = adapter._runner({"workload_id": manifest["workload_id"],
+                                  "sample": 0, "nonce": "i010-contract-test"})
+        self.assertIn("SATURN_GENERIC_C_BEGIN", runner)
+        self.assertEqual(runner.count("SATURN_ROLE_BEGIN|"), len(manifest["variants"]))
+
     def test_integrated_campaign_contract_is_complete_and_balanced(self):
         manifest = adapter.fixed_manifest("integrated-campaign-i009-22case-v1")
         self.assertEqual(manifest["correctness"]["expected_case_count"], 22)
@@ -64,7 +86,8 @@ class GenericCLaneTests(unittest.TestCase):
 
     def test_integrated_campaign_batches_partition_fixed_suite_and_runner_is_bounded(self):
         batch_ids = sorted(name for name in adapter.INTEGRATED_CAMPAIGN_WORKLOADS
-                           if "-batch-" in name)
+                           if name.startswith("integrated-campaign-i009-")
+                           and "-batch-" in name)
         self.assertEqual(len(batch_ids), 6)
         all_cases = []
         profile_hashes = set()
