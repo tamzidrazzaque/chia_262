@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "iteration": "iteration-012-chia-fp-indexed",
+  "proposal_id": "saturn-proposal-20261210t031123z-2b11aa21",
+  "profile_id": "rocket-saturn-integrated-i012-fp8-indexed2-v1",
+  "profile_sha256": "390e7227691cbb2b0bdec86626655b1b6c294e65fdc0477826a046329625e581",
+  "compiler": "isolated GCC source 1b306039ac49f8ad91ca71d3de3150a3c9fa792a; /tmp/gcc-i011-build/gcc/xgcc and cc1",
+  "fixed_suite_id": "rocket-saturn-diverse-22-v2",
+  "correctness": "pass: 11 timed case binaries + 6 original TSVC + 5 strided cases; QEMU cycles discarded",
+  "comparison": "i012 profile versus i009 profile rebuilt with the exact same compiler and flags",
+  "codegen_changed_vs_i009": [
+    "fp32_div_n257"
+  ],
+  "codegen_unchanged_families": [
+    "all 4 DIV/REM",
+    "indexed_gather_add_n64",
+    "all 5 strided cases",
+    "other 6 timed cases",
+    "all 6 TSVC cases"
+  ],
+  "indexed_family_codegen_changed": false,
+  "fp_divide_codegen_changed": true,
+  "decision": "reject joint proposal without FireSim measurement: its declared gate required both FP-divide and indexed families to change; only FP-divide changed. Preserve as a codegen-only result, not a performance iteration.",
+  "hardware_measurement": "not run; rejected at explicit code-generation gate",
+  "measurement_validity": "no cycle claims; FireSim not run; independent rdcycle validation still pending"
+}

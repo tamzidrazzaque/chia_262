@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261210t031123z-2b11aa21",
+  "review_status": "rejected-at-codegen-gate",
+  "decision": "Do not run FireSim: fixed-suite QEMU correctness passed, but only FP divide changed. The proposal explicitly required both FP-divide and indexed families to change; indexed gather remained identical.",
+  "evidence_path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i012-fp-indexed-local-screen-20261210.json",
+  "evidence_sha256": "82910ba40cce948d3e96cb5c79be6d4b67f4b837a2548589e5405cdff4e6924d",
+  "proposal_record_sha256": "ce591adaa89ecaa3af66329f16b8c1fd790fa3e111670a00d90e1d9b83829ac1",
+  "notes": "This is a code-generation rejection, not a negative target performance result. Retain the FP-only code change as a possible candidate for later targeted measured comparison only if CHIA prioritizes it."
+}

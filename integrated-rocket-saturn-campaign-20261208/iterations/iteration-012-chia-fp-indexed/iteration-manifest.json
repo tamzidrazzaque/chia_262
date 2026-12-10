@@ -1,0 +1,19 @@
+{
+  "iteration": "iteration-012-chia-fp-indexed",
+  "proposal_id": "saturn-proposal-20261210t031123z-2b11aa21",
+  "proposal_sha256": "ce591adaa89ecaa3af66329f16b8c1fd790fa3e111670a00d90e1d9b83829ac1",
+  "profile_id": "rocket-saturn-integrated-i012-fp8-indexed2-v1",
+  "profile_path": "profiles/integrated-i012-fp8-indexed2-v1.json",
+  "profile_sha256": "390e7227691cbb2b0bdec86626655b1b6c294e65fdc0477826a046329625e581",
+  "parent_profile": "rocket-saturn-integrated-memory-joint-entry16-load2-store0-v1",
+  "candidate_parameters": {
+    "fp_div_element": 8,
+    "indexed_setup_per_vector_op": 2
+  },
+  "compiler_source": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "compiler_build": "/tmp/gcc-i011-build/gcc",
+  "validation": "QEMU pass on 22 fixed-suite cases; compared against i009 rebuilt with identical compiler",
+  "codegen": "only fp32_div_n257 differs; indexed gather, DIV/REM, strided and TSVC are unchanged",
+  "hardware": "not run because proposal required both FP and indexed families to change",
+  "decision": "reject at pre-FireSim codegen gate; codegen-only evidence, no target performance claim"
+}

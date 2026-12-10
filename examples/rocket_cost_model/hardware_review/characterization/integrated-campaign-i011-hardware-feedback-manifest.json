@@ -63,6 +63,13 @@
       "kind": "compiler-dump",
       "observation": "The CHIA i011 load-entry override candidate compiled and all fixed-suite QEMU correctness passed, but all 22 generated program hashes were identical to i009. It was rejected without FireSim measurement.",
       "uncertainty": "Compiler-only duplicate evidence; it does not establish performance or behavior outside the fixed suite. It shows the proposed operation-mix entry split makes no executable change on this suite."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i012-fp-indexed-local-screen-20261210.json",
+      "sha256": "82910ba40cce948d3e96cb5c79be6d4b67f4b837a2548589e5405cdff4e6924d",
+      "kind": "compiler-dump",
+      "observation": "The i012 joint FP-divide/indexed-setup profile passed QEMU for all 22 fixed cases, but same-compiler comparison against i009 changed only fp32_div_n257; indexed gather, DIV/REM, strided and TSVC code stayed identical. The proposal required both FP and indexed families to change, so it was rejected before FireSim.",
+      "uncertainty": "Code-generation sensitivity only; no target timing was run and the result does not establish whether the FP-only executable improves performance."
     }
   ]
 }

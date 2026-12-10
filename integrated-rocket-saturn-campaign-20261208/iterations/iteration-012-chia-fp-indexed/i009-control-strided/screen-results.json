@@ -1,0 +1,95 @@
+{
+  "profile_id": "rocket-saturn-integrated-memory-joint-entry16-load2-store0-v1",
+  "common_flags": [
+    "-march=rv64gcv_zvbb_zvl256b",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-O3",
+    "-ffast-math",
+    "-fno-lto",
+    "-static"
+  ],
+  "measurements": "none; QEMU timing output intentionally discarded",
+  "suites": {
+    "entry": {
+      "stock": {
+        "program_sha256": "bf09ae2a19561b4689e34c8b3305b5030d4df34ca96913930aaca2d350584591",
+        "function_instruction_sha256": {
+          "direct_store_n24": "cd46b7e00375fb4e05fccabac2bebc6639fa114fe7244e6eac6b5b49edf5c3f2",
+          "rw176_n24": "19fca0665cd23312732d6820157c4202b56bb120d29e55d769b8072c996a310b"
+        },
+        "correctness": "pass",
+        "passed_cases": [
+          "direct_store_n24",
+          "direct_store_n48",
+          "rw176_n24",
+          "rw176_n48"
+        ]
+      },
+      "candidate": {
+        "program_sha256": "12b54fef50ab5596209dd7701850807b8dc439a5c162b5851235d8edb28af6a4",
+        "function_instruction_sha256": {
+          "direct_store_n24": "cd46b7e00375fb4e05fccabac2bebc6639fa114fe7244e6eac6b5b49edf5c3f2",
+          "rw176_n24": "10739a1703bfda2e5a32459a9e27a6ee357c390b62fee1fc4441dcd90ee42ea5"
+        },
+        "correctness": "pass",
+        "passed_cases": [
+          "direct_store_n24",
+          "direct_store_n48",
+          "rw176_n24",
+          "rw176_n48"
+        ]
+      },
+      "codegen_changed": [
+        "rw176_n24"
+      ]
+    },
+    "generalization": {
+      "stock": {
+        "program_sha256": "d409a7b428550e2352a60b77ecd065d926705b3daaad04c6ff69e7ac5c274e6c",
+        "function_instruction_sha256": {
+          "stride64_one_n16": "25aed118fa0ff5b87b18b10abbe103b0bc23e8a0995b695fda7af5d49082c217",
+          "stride512_one_n16": "f34bffc89428dfe545a4b3137183532259fe0bc70c9a3bd963b888e9d43320d4",
+          "stride64_two_n16": "48b4abba5c4a0f399d3b746fd248f8bd940b02a6becb3d667f69b5b3e3638a22"
+        },
+        "correctness": "pass",
+        "passed_cases": [
+          "stride64-one-n8",
+          "stride64-one-n16",
+          "stride64-one-n32",
+          "stride512-one-n8",
+          "stride512-one-n16",
+          "stride512-one-n32",
+          "stride64-two-n8",
+          "stride64-two-n16",
+          "stride64-two-n32"
+        ]
+      },
+      "candidate": {
+        "program_sha256": "39f5bae36472e86e510994ae6aa30e562d499002b044c57c03691b5eddb61fec",
+        "function_instruction_sha256": {
+          "stride64_one_n16": "98ea6b862763d360c71b0be756fe2f5d6aad4d35935580837440eaa7c9f7285c",
+          "stride512_one_n16": "16ae19d7a8a3e3f24ea33e08474badc5807cbba31c9f9cfae83af3548a397061",
+          "stride64_two_n16": "8c6cb1fdcbfb599565c6955fd740e378673c273b56efbca2e8d9d4145d7505ad"
+        },
+        "correctness": "pass",
+        "passed_cases": [
+          "stride64-one-n8",
+          "stride64-one-n16",
+          "stride64-one-n32",
+          "stride512-one-n8",
+          "stride512-one-n16",
+          "stride512-one-n32",
+          "stride64-two-n8",
+          "stride64-two-n16",
+          "stride64-two-n32"
+        ]
+      },
+      "codegen_changed": [
+        "stride64_one_n16",
+        "stride512_one_n16",
+        "stride64_two_n16"
+      ]
+    }
+  }
+}
