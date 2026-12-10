@@ -1,0 +1,130 @@
+{
+  "schema": "rocket-saturn-integrated-campaign-hardware-result-v1",
+  "iteration": "i014",
+  "proposal_id": "saturn-proposal-20261210t032133z-e080ffcd",
+  "profile_id": "rocket-saturn-integrated-i014-fp8-storebeat2-v1",
+  "profile_sha256": "dfdc712c93901d28784fc2ffefb36f2b9dd5b5a08d883e2b7c5fa9986f342dda",
+  "profile_path": "integrated-rocket-saturn-campaign-20261208/profiles/integrated-i014-fp8-storebeat2-v1.json",
+  "compiler_revision": "GCC 15.1.0 Saturn Integrated V2 source 1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "compiler_binaries": {
+    "xgcc_sha256": "0b9f9f6096c215a0c30a75110c127731a8abff9d86900d10e84c05adea3df4e8",
+    "cc1_sha256": "e2d6861bd5d0951ea0fa11da06c1de08b5cd3c8cc1a439f1247a66400836c373",
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c"
+  },
+  "benchmark_id": "integrated-campaign-i014-batch-floating-v1",
+  "suite_id": "rocket-saturn-diverse-22-v2",
+  "batch_id": "floating",
+  "batch_profile_sha256": "dfdc712c93901d28784fc2ffefb36f2b9dd5b5a08d883e2b7c5fa9986f342dda",
+  "target": {
+    "agfi": "agfi-012e92467d7d2149a",
+    "worker_id": "i-06397d31ea48ce801",
+    "configuration": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb_zvl256b",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
+  },
+  "image_id": "5e513d0f5a46c8fcacf8a66f64bbfcb0c15016cf1d5cd26df00cbbb04b06d43c",
+  "sample": 0,
+  "manager_task": {
+    "started_at_utc": "2026-12-10T04:00:16Z",
+    "finished_at_utc": "2026-12-10T04:03:33Z",
+    "returncode": 0,
+    "worker_lease_held": true
+  },
+  "flags": [
+    "-march=rv64gcv_zvbb_zvl256b",
+    "-mabi=lp64d",
+    "-mrvv-vector-bits=scalable",
+    "-O3",
+    "-ffast-math",
+    "-fno-lto"
+  ],
+  "measurement": {
+    "repeats_per_role": 1,
+    "order": "stock then integrated for each case; one paired boot",
+    "same_inputs": true,
+    "counter_scale_start": {
+      "ratios": [
+        1.993391,
+        3.960927
+      ],
+      "status": "pass"
+    },
+    "counter_scale_end": {
+      "ratios": [
+        1.99758,
+        3.975586
+      ],
+      "status": "pass"
+    },
+    "hardware_cycle_semantics_independently_cross_validated": false,
+    "claim_status": "exploratory paired target measurement; not a final performance claim until balanced repeats and independent counter cross-validation"
+  },
+  "evidence": {
+    "image_id": "5e513d0f5a46c8fcacf8a66f64bbfcb0c15016cf1d5cd26df00cbbb04b06d43c",
+    "plan_sha256": "1bde0d4b3b46bcafa3647ad30b72a514f60aa65f70dc216b4c1abb005cd32c25",
+    "image_receipt_sha256": "2f18799515f9c7eeb47149f4850ef06c166466248b62cd99a1baf2ca711f09b7",
+    "guest_outputs_manifest_sha256": "ae710c23f09cc1527c5379d2daeebddd404c028c6778d48795a61f00c0646f57",
+    "uart_sha256": "5612c070415f7986fde7d5c562c3687bb8e374bff2e229ff0ced3ae2c4fee6a4",
+    "worker_private_raw_evidence": true
+  },
+  "cases": [
+    {
+      "benchmark": "fp32_div_n257",
+      "configuration": {
+        "trip_count": 257,
+        "calls": 1024
+      },
+      "family": "floating-point",
+      "stock_cycles": 7700562,
+      "integrated_cycles": 9771605,
+      "speedup": 0.7880549817558119,
+      "correctness": "pass",
+      "measurement_validity": "target-pre-post-scale-pass; single paired boot; exploratory cycles",
+      "generated_code_changed": true
+    },
+    {
+      "benchmark": "fp32_mul_add_n257",
+      "configuration": {
+        "trip_count": 257,
+        "calls": 1024
+      },
+      "family": "floating-point",
+      "stock_cycles": 575698,
+      "integrated_cycles": 575796,
+      "speedup": 0.9998298008322392,
+      "correctness": "pass",
+      "measurement_validity": "target-pre-post-scale-pass; single paired boot; exploratory cycles",
+      "generated_code_changed": false
+    },
+    {
+      "benchmark": "fp32_reduction_n64",
+      "configuration": {
+        "trip_count": 64,
+        "calls": 1024
+      },
+      "family": "reductions",
+      "stock_cycles": 85142,
+      "integrated_cycles": 85129,
+      "speedup": 1.0001527094174723,
+      "correctness": "pass",
+      "measurement_validity": "target-pre-post-scale-pass; single paired boot; exploratory cycles",
+      "generated_code_changed": false
+    },
+    {
+      "benchmark": "fp32_reduction_n256",
+      "configuration": {
+        "trip_count": 256,
+        "calls": 1024
+      },
+      "family": "reductions",
+      "stock_cycles": 458855,
+      "integrated_cycles": 458886,
+      "speedup": 0.999932445095296,
+      "correctness": "pass",
+      "measurement_validity": "target-pre-post-scale-pass; single paired boot; exploratory cycles",
+      "generated_code_changed": false
+    }
+  ]
+}

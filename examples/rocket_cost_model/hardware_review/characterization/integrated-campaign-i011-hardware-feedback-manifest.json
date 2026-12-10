@@ -58,13 +58,6 @@
       "uncertainty": "One sample; direct_store_n24 included a 73k-cycle outlier among five trials, though median was 20,119 vs stock 12,181. Target counter scaling passed but absolute rdcycle semantics remain exploratory. This is negative feedback against entry12, not a coefficient estimate to extrapolate."
     },
     {
-      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i011-entrymix-local-screen-20261210.json",
-      "sha256": "55a4822aabb5195f035d585195c1e6fc41831e1d2c6248da2b7f78b7de782bd9",
-      "kind": "compiler-dump",
-      "observation": "The CHIA i011 load-entry override candidate compiled and all fixed-suite QEMU correctness passed, but all 22 generated program hashes were identical to i009. It was rejected without FireSim measurement.",
-      "uncertainty": "Compiler-only duplicate evidence; it does not establish performance or behavior outside the fixed suite. It shows the proposed operation-mix entry split makes no executable change on this suite."
-    },
-    {
       "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i012-fp-indexed-local-screen-20261210.json",
       "sha256": "82910ba40cce948d3e96cb5c79be6d4b67f4b837a2548589e5405cdff4e6924d",
       "kind": "compiler-dump",
@@ -84,6 +77,13 @@
       "kind": "cost-model",
       "observation": "The i013 proposal is unrepresentable under the validated V2 profile because contiguous_store_extra_beat and contiguous_store_beat_service are mutually exclusive; preserve the active i009 full-beat store service formula.",
       "uncertainty": "No candidate instructions, correctness result, or hardware measurement exist; this is schema rejection evidence only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integrated-campaign-i014-floating-sample000-result-20261210.json",
+      "sha256": "beef034fdde2340caeda3b789828d79cb1e72cfba32d1c434e33e882c09560c8",
+      "kind": "hardware-result",
+      "observation": "One paired FireSim boot measured all four floating/reduction cases correctly with passing pre/post 1x/2x/4x counter gates. Raising fp_div_element changed only fp32_div_n257 and it measured 0.788x stock (9,771,605 vs 7,700,562 cycles); three unchanged-code cases were effectively tied.",
+      "uncertainty": "Single role measurement per case, fixed stock-before-integrated order, and no independent cycle-counter cross-validation. Use as negative candidate feedback, not a final performance claim; contiguous_store_beat_service=2 changed no executable code in this batch."
     }
   ]
 }

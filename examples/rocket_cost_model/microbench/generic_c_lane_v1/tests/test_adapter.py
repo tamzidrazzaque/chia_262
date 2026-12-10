@@ -11,6 +11,16 @@ from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter, loc
 
 
 class GenericCLaneTests(unittest.TestCase):
+    def test_integrated_campaign_result_key_uses_the_actual_iteration(self):
+        self.assertEqual(
+            adapter.integrated_campaign_group_key("integrated-campaign-i009-batch-floating-v1"),
+            "integrated_campaign_i009_floating")
+        self.assertEqual(
+            adapter.integrated_campaign_group_key("integrated-campaign-i014-batch-floating-v1"),
+            "integrated_campaign_i014_floating")
+        with self.assertRaises(ValueError):
+            adapter.integrated_campaign_group_key("not-a-campaign")
+
     def test_integrated_campaign_tsvc_progress_binds_exact_variant_name(self):
         manifest = adapter.fixed_manifest(
             "integrated-campaign-i009-retry-tsvc-s112-v1")

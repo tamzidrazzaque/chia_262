@@ -221,6 +221,15 @@ def _n12_comparison_summary(results: dict) -> dict:
     }
 
 
+def integrated_campaign_group_key(workload_id: str) -> str:
+    """Build a result-group key from the actual integrated campaign batch."""
+    prefix = "integrated-campaign-"
+    if not isinstance(workload_id, str) or not workload_id.startswith(prefix):
+        raise ValueError("not an integrated campaign workload")
+    suffix = workload_id.removeprefix(prefix).removesuffix("-v1")
+    return "integrated_campaign_" + suffix.replace("-batch-", "_").replace("-", "_")
+
+
 def stage_workload_allowlist(workload_id: str, current_name: str | None = None,
                              prior_names: tuple[str, ...] = ()) -> list[str]:
     """Admit retained generic state and caller-audited prior/current stage IDs."""
@@ -3495,7 +3504,7 @@ def validate_guest_result(directory: Path, identity: dict) -> dict:
                 "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
             }
         batch_id = manifest["campaign"].get("batch_id", "22case")
-        comparison_groups["integrated_campaign_i009_" + batch_id] = {
+        comparison_groups[integrated_campaign_group_key(manifest["workload_id"])] = {
             "status": "target-measurements-valid",
             "batch_id": batch_id,
             "case_count": len(comparison),
