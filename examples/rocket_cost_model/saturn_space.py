@@ -29,11 +29,6 @@ def verify_historical_cleanup_stage(directory, additional_allowlist=()):
     """Admit cleanup when only the mutable platform-lock snapshot has drifted."""
     out = Path(directory)
     plan = read_json(out / 'plan.json')
-    if isinstance(plan.get('identity'), dict) and 'manifest_sha256' in plan['identity']:
-        from examples.rocket_cost_model.microbench.generic_c_lane_v1.adapter import (
-            verify_stage as verify_generic_stage,
-        )
-        return verify_generic_stage(out)
     site = verify_platform(plan['platform'], allowed_workload=[
         *stage_workload_allowlist(plan), *additional_allowlist])
     identity = plan['identity']
@@ -270,6 +265,8 @@ def main():
     parser.add_argument('--evidence-archive', type=Path,
                         help='private gzip tar archive with evidence for the failed run')
     parser.add_argument('--evidence-sha256', help='expected SHA-256 for --evidence-archive')
+    parser.add_argument('--allowlist-stage', type=Path,
+                        help='verified prepared stage whose recorded prior workload IDs explain newer descriptors')
     parser.add_argument('--receipt-out', type=Path,
                         help='write a private cleanup receipt using exclusive creation')
     args = parser.parse_args()
@@ -280,7 +277,18 @@ def main():
     incomplete = args.prune_incomplete_worker_images
     failed = args.prune_failed_worker_images
     additional_allowlist = []
-    plan = (verify_historical_cleanup_stage(args.stage)
+    if args.allowlist_stage is not None:
+        if not args.prune_historical_worker_images:
+            parser.error('--allowlist-stage requires --prune-historical-worker-images')
+        from examples.rocket_cost_model.microbench.generic_c_lane_v1.adapter import (
+            stage_workload_allowlist as generic_stage_allowlist,
+            verify_stage as verify_generic_stage,
+        )
+        allow_plan = verify_generic_stage(args.allowlist_stage)
+        additional_allowlist = generic_stage_allowlist(
+            allow_plan['identity']['workload_id'], allow_plan['name'],
+            allow_plan.get('prior_generated_workloads', ()))
+    plan = (verify_historical_cleanup_stage(args.stage, additional_allowlist)
             if args.prune_historical_worker_images
             else verify_stage(args.stage))
     classification = None
