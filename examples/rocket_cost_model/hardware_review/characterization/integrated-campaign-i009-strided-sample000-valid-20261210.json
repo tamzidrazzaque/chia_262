@@ -1,0 +1,180 @@
+{
+  "schema": "rocket-cost-model-integrated-campaign-sample-v1",
+  "campaign": "integrated-campaign-i009-batch-strided-v1",
+  "batch_id": "strided",
+  "sample": 0,
+  "batch_status": "valid-single-balanced-sample; repeated-samples-pending",
+  "suite_id": "rocket-saturn-diverse-22-v2",
+  "profile_sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2",
+  "compiler": {
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
+    "integrated_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "integrated_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
+    "compiler_revision": "GCC 15.1.0 Integrated V2-capable build",
+    "compile_flags": [
+      "-march=rv64gcv_zvbb_zvl256b",
+      "-mabi=lp64d",
+      "-mrvv-vector-bits=scalable",
+      "-O3",
+      "-ffast-math",
+      "-fno-lto"
+    ]
+  },
+  "hardware": {
+    "worker_id": "i-06397d31ea48ce801",
+    "agfi": "agfi-012e92467d7d2149a",
+    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "image_id": "d9a83f9ae6eb12dcc60cf61c10112b819ae3b57adfa061b40c94cec79c66106d",
+    "image_sha256": "7eed08f483c919a9fe2d66bf0c45ee6ed4e2676cc7add3b354bb3015ce124f84",
+    "simulator_completed_successfully": true,
+    "guest_collection_status": 0
+  },
+  "measurement": {
+    "balanced_order": [
+      "counter_scale_start",
+      "stock_strided_entry",
+      "integrated_strided_entry",
+      "stock_strided_generalization",
+      "integrated_strided_generalization",
+      "counter_scale_end"
+    ],
+    "sample_count_required": 5,
+    "target_counter_scale_start": {
+      "iterations": [
+        262144,
+        524288,
+        1048576
+      ],
+      "cycles": [
+        3723215,
+        7419855,
+        14745368
+      ],
+      "ratio2": 1.9928623514892372,
+      "ratio4": 3.960385849326456,
+      "status": "pass"
+    },
+    "target_counter_scale_end": {
+      "iterations": [
+        262144,
+        524288,
+        1048576
+      ],
+      "cycles": [
+        3722353,
+        7422927,
+        14726885
+      ],
+      "ratio2": 1.994149130939489,
+      "ratio4": 3.956337563901113,
+      "status": "pass"
+    },
+    "counter_semantics_independently_cross_validated": false,
+    "status": "target-measurements-valid",
+    "cases": [
+      {
+        "benchmark": "stride176_store_n24",
+        "family": "strided-memory",
+        "configuration": {
+          "kernel": "direct_store_n24",
+          "calls": 128,
+          "sample": 0,
+          "holdout": false
+        },
+        "stock_execution_cycles": 12181,
+        "integrated_execution_cycles": 12190,
+        "speedup": 0.999261689909762,
+        "correctness_status": "pass",
+        "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
+        "generated_code_changed": false
+      },
+      {
+        "benchmark": "stride176_readwrite_n24",
+        "family": "strided-memory",
+        "configuration": {
+          "kernel": "rw176_n24",
+          "calls": 128,
+          "sample": 0,
+          "holdout": true
+        },
+        "stock_execution_cycles": 27600,
+        "integrated_execution_cycles": 21009,
+        "speedup": 1.313722690275596,
+        "correctness_status": "pass",
+        "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
+        "generated_code_changed": true
+      },
+      {
+        "benchmark": "stride64_load_n16",
+        "family": "strided-memory",
+        "configuration": {
+          "kernel": "stride64_one_n16",
+          "calls": 128,
+          "sample": 0,
+          "holdout": false
+        },
+        "stock_execution_cycles": 21953,
+        "integrated_execution_cycles": 7443,
+        "speedup": 2.9494827354561335,
+        "correctness_status": "pass",
+        "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
+        "generated_code_changed": true
+      },
+      {
+        "benchmark": "stride512_load_n16",
+        "family": "strided-memory",
+        "configuration": {
+          "kernel": "stride512_one_n16",
+          "calls": 128,
+          "sample": 0,
+          "holdout": true
+        },
+        "stock_execution_cycles": 22947,
+        "integrated_execution_cycles": 8211,
+        "speedup": 2.794665692363902,
+        "correctness_status": "pass",
+        "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
+        "generated_code_changed": true
+      },
+      {
+        "benchmark": "stride64_two-stream_n16",
+        "family": "strided-memory",
+        "configuration": {
+          "kernel": "stride64_two_n16",
+          "calls": 128,
+          "sample": 0,
+          "holdout": false
+        },
+        "stock_execution_cycles": 29110,
+        "integrated_execution_cycles": 11703,
+        "speedup": 2.487396394086986,
+        "correctness_status": "pass",
+        "measurement_validity": "valid-source-and-target-pre-post-scale-gates",
+        "generated_code_changed": true
+      }
+    ],
+    "strict_batch_adapter_status": "correct-clean-shutdown"
+  },
+  "artifacts": {
+    "plan_sha256": "7ed86a6bc9aa17bb5b0d36008146e452b80bdd6bbcf70dc4deb92381c066e70a",
+    "image_receipt_sha256": "07e6d793ebcb7851a6109c166d5f5d153062336d51902019f296071f38857776",
+    "preflight_before_runworkload_sha256": "3ffabd9cfca607ab28311dc42d59b118e8b9bebaf10a40d9ac47b09ed20ccf9e",
+    "postflight_sha256": "41ca094b45e0d68110563f2493d0bda1d2ad0b2e9525519133adedefb400e150",
+    "runworkload_started_sha256": "7505f1f52f35077f83e07bd8209b91f7f80f7a2c8e6cf9c7905e809f20d5616c",
+    "runworkload_completion_sha256": "1d870033be5da64d585c05c3a9a16f094d6347573c54e0d188f3a5cf427e07e0",
+    "infrasetup_completion_sha256": "284f64847fcf0681191d906c37d3150e1cb1ea02fb32f909364da1625670f58c",
+    "worker_cleanup_receipt_sha256": "9dc63084b7a9537c6b4a4fa615d7705aa5edd5463dac68e56deff933db8a268c",
+    "guest_identity_sha256": "cec415af82e9143af1e1eb1b2d71eccb011033314367e7b09e5fccf533202ee4",
+    "guest_result_uart_sha256": "4dfeb571f8d8fc8672a35e626b9522a9c4f5f4ebec04cde7ccae6c7be8abc529",
+    "private_evidence_archive_sha256": "882e225d09e42d572f76d86cfcde6cd558b3b1f6b4415841f80d0ba14a7a1d72"
+  },
+  "cleanup": {
+    "status": "completed",
+    "manager_image_preserved": true,
+    "worker_idle_after_cleanup": true,
+    "worker_free_bytes_after_cleanup": 3969798144,
+    "worker_image_removal_count": 2
+  }
+}
