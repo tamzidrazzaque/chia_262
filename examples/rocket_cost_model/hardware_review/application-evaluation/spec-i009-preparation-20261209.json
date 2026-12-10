@@ -81,6 +81,17 @@
       "target_cycles": null,
       "speedup": null,
       "performance_status": "not-measured"
+    },
+    "625.x264_s": {
+      "status": "not-admitted-to-target-evaluation",
+      "stock_build": "pass",
+      "local_correctness": "incomplete",
+      "diagnosis": "SPEC test-input generation under the standard local QEMU CPU model ended with status 132 (SIGILL). Retrying with QEMU max-feature CPU completed input generation, but the stock test run was stopped after 215.44 seconds without a completed SPEC correctness result. The i009 role was not run.",
+      "stock_elf_sha256": "7714f194a917ee602d924f55a8fd8b8a6d2b2a2642cbc2fdecb53e74764bbce1",
+      "target_cycles": null,
+      "speedup": null,
+      "performance_status": "not-measured",
+      "disposition": "defer; do not infer a compiler regression or waive the SPEC correctness gate"
     }
   },
   "measurement_gate": {
