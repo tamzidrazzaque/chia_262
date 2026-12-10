@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261210t031848z-c47b0842",
+  "status": "rejected-profile-schema-conflict",
+  "profile_id": "rocket-saturn-integrated-memory-joint-entry16-load2-store0-v1",
+  "active_contiguous_store_beat_service": 4,
+  "proposed_contiguous_store_extra_beat": 4,
+  "validator_rule": "contiguous_store_extra_beat and contiguous_store_beat_service are mutually exclusive in V2 profile validation",
+  "decision": "Do not compile or measure this candidate. Zeroing full-beat service to enable the proposed extra-beat term would change the intervention and discard the i009 integrated formula; no such rewrite was performed.",
+  "performance": "No codegen or hardware data; this is an invalid candidate attempt, not an optimization result.",
+  "proposal_sha256": "2f9acf61c43f796bb3a3036e7e859d47f7cd2b361fea28ae70d37f700d0f17fd"
+}
