@@ -28,6 +28,16 @@ class GenericCLaneTests(unittest.TestCase):
             "name": plan["name"] + "0-image.img", "sha256": "b" * 64}])
         self.assertEqual(request["worker"]["instance"], plan["worker_id"])
 
+    def test_cleanup_stage_allowlist_includes_recorded_prior_descriptors(self):
+        workload_id = "integrated-campaign-i009-batch-floating-v1"
+        current = "saturn-generic-c-" + "a" * 24
+        prior = "saturn-generic-c-" + "b" * 24
+        plan = {"name": current, "prior_generated_workloads": [prior],
+                "identity": {"workload_id": workload_id}}
+        allowed = cleanup._stage_allowlist(plan)
+        self.assertIn(current, allowed)
+        self.assertIn(prior, allowed)
+
     def test_completed_cleanup_request_rejects_wrong_target_identity(self):
         plan = {"name": "saturn-generic-c-" + "a" * 24,
                 "worker_id": "i-wrong",

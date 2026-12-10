@@ -6,6 +6,7 @@ maintenance command; it does not authorize a workload build or dispatch.
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 from pathlib import Path
 import re
@@ -19,6 +20,16 @@ from examples.rocket_cost_model.saturn_spec.execution import ssh_args
 from examples.rocket_cost_model.saturn_spec.platform import preflight
 from examples.rocket_cost_model.microbench.generic_c_lane_v1 import adapter
 from examples.rocket_cost_model.saturn_space import SCRIPT as WORKER_REMOVE_SCRIPT
+
+
+def _stage_allowlist(plan: dict) -> list[str]:
+    workload_id = plan["identity"]["workload_id"]
+    current_name = plan["name"]
+    prior = plan.get("prior_generated_workloads", ())
+    parameters = inspect.signature(adapter.stage_workload_allowlist).parameters
+    if "prior_names" in parameters:
+        return adapter.stage_workload_allowlist(workload_id, current_name, prior)
+    return [*adapter.stage_workload_allowlist(workload_id, current_name), *prior]
 
 
 def _read(path: Path) -> dict:
@@ -99,9 +110,7 @@ def cleanup_completed_stage(stage: Path, receipt_out: Path) -> dict:
         raise ValueError("image does not use the accepted bootbinary")
     _check_completion(stage, plan, image)
 
-    allowed = adapter.stage_workload_allowlist(
-        plan["identity"]["workload_id"], plan["name"],
-        plan.get("prior_generated_workloads", ()))
+    allowed = _stage_allowlist(plan)
     site = adapter.verify_platform(Path(plan["platform_path"]), allowed_workload=allowed)
     before = preflight(Path(plan["platform_path"]), allowed_workload=allowed)
     if (before.get("read_only") is not True
