@@ -28,6 +28,17 @@
     "all_disassembly_differences": "Only two frame-registration references to __EH_FRAME_BEGIN__ differ due to .eh_frame placement. No computational instruction difference was found.",
     "interpretation": "The failure is not explained by i009 cost-model instruction selection or a changed s122 kernel/initializer/oracle path. The differing outcome arose in target execution/process state outside those functional instruction differences. This narrows the origin to target execution/runtime variability; available evidence does not isolate a lower-level hardware mechanism."
   },
+  "prior_mismatch_detail_attempt": {
+    "workload_id": "tsvc-original-s122-mismatch-detail-v1",
+    "sample": 3,
+    "worker_id": "i-06397d31ea48ce801",
+    "outcome": "linux-kernel-panic-before-workload-entry",
+    "failure": "Illegal instruction in do_raw_spin_unlock+0x88/0x11e followed by fatal exception panic.",
+    "benchmark_role_started": false,
+    "mismatch_indices_collected": false,
+    "uart_sha256": "962f006137152e740bafe1a9396018b5c03e66beef1f1c8fe18595683405ead6",
+    "evidence": "Retained private diagnostic stage tsvc-s122-mismatch-detail-hardware-sample003-20261207; UART has no SATURN_GENERIC_C_BEGIN or role markers."
+  },
   "disposition": {
     "correctness_relaxed": false,
     "performance_claim_allowed": false,
