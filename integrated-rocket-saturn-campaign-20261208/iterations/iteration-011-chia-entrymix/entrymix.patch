@@ -1,0 +1,28 @@
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1301,6 +1301,10 @@
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_entry_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ One-time cost per direct-strided load or store in the vector-loop prologue, in GCC cost units.
+ 
++-param=riscv-saturn-direct-strided-load-entry-cost=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_load_entry_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Optional load-specific entry-cost override; zero uses the shared direct-strided entry cost.
++
+ -param=riscv-saturn-int-div-issue-cost=
+ Common Joined UInteger Var(param_riscv_saturn_int_div_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Replacement issue component for one Saturn vector integer DIV/REM statement, in GCC cost units.
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -12612,6 +12612,12 @@
+ 		* costs->scalar_store_cost : costs->scalar_store_cost);
+ 
+     case vector_strided_entry_load:
++      return (riscv_use_native_gather_scatter_cost ()
++	      ? (param_riscv_saturn_direct_strided_load_entry_cost
++		 ? param_riscv_saturn_direct_strided_load_entry_cost
++		 : param_riscv_saturn_direct_strided_entry_cost)
++	      : 0);
++
+     case vector_strided_entry_store:
+       return (riscv_use_native_gather_scatter_cost ()
+ 	      ? param_riscv_saturn_direct_strided_entry_cost : 0);

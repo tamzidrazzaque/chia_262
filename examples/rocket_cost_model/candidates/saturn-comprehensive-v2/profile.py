@@ -21,6 +21,7 @@ PARAMS = {
     "direct_strided_load_request": "riscv-saturn-direct-strided-request-cost",
     "direct_strided_store_request": "riscv-saturn-direct-strided-store-request-cost",
     "direct_strided_entry": "riscv-saturn-direct-strided-entry-cost",
+    "direct_strided_load_entry": "riscv-saturn-direct-strided-load-entry-cost",
     "direct_strided_scalar_control": "riscv-saturn-direct-strided-scalar-control",
     "direct_strided_vector_control": "riscv-saturn-direct-strided-vector-control",
     "direct_strided_scalar_backedge_control": "riscv-saturn-direct-strided-scalar-backedge-control",
@@ -39,7 +40,8 @@ for name, unit in (("add", "group"), ("mul", "group"), ("fma", "group"),
     PARAMS[f"fp_{name}_issue"] = f"riscv-saturn-fp-{name}-issue-cost"
     PARAMS[f"fp_{name}_{unit}"] = f"riscv-saturn-fp-{name}-{unit}-cost"
 LEGACY_PARAMS = set(PARAMS) - {
-    "contiguous_load_beat_service", "contiguous_store_beat_service"
+    "contiguous_load_beat_service", "contiguous_store_beat_service",
+    "direct_strided_load_entry"
 }
 
 
@@ -62,8 +64,12 @@ def validate(value: object) -> dict:
         coefficients["contiguous_store_beat_service"] = 0
         value = copy.deepcopy(value)
         value["coefficients"] = coefficients
+    elif set(coefficients) == set(PARAMS) - {"direct_strided_load_entry"}:
+        # Preserve compatibility with older compilers that do not accept the
+        # optional load-specific parameter; they retain the shared entry cost.
+        pass
     elif set(coefficients) != set(PARAMS):
-        raise ValueError("coefficients must use either the frozen 34-control V2 set or the complete 36-control candidate set")
+        raise ValueError("coefficients must use a supported frozen V2 set or the complete candidate set")
     for name, coefficient in coefficients.items():
         if type(coefficient) is not int:
             raise ValueError(f"{name} must be an integer")

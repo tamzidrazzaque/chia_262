@@ -14,7 +14,7 @@ class ComprehensiveProfileTests(unittest.TestCase):
 
     def test_renders_all_independent_parameters(self):
         args = profile.gcc_args(self.value, profile.TUNE)
-        self.assertEqual(len(args), len(profile.PARAMS))
+        self.assertEqual(len(args), len(self.value["coefficients"]))
         self.assertEqual(len(set(args)), len(args))
         self.assertIn("--param=riscv-saturn-cost-vlen-bits=256", args)
         self.assertIn("--param=riscv-saturn-contiguous-beat-bits=128", args)
@@ -167,7 +167,7 @@ class ComprehensiveProfileTests(unittest.TestCase):
         ):
             self.assertGreater(coefficients[name], 0, name)
         rendered = profile.gcc_args(diagnostic, profile.TUNE)
-        self.assertEqual(len(rendered), len(profile.PARAMS))
+        self.assertEqual(len(rendered), len(diagnostic["coefficients"]))
 
     def test_comprehensive_experimental_profile_integrates_active_formulas(self):
         integrated = profile.load(
@@ -197,7 +197,7 @@ class ComprehensiveProfileTests(unittest.TestCase):
                      "direct_strided_vector_control"):
             self.assertEqual(coefficients[name], 0, name)
         args = profile.gcc_args(integrated, profile.TUNE)
-        self.assertEqual(len(args), len(profile.PARAMS))
+        self.assertEqual(len(args), len(integrated["coefficients"]))
 
     def test_integrated_evaluation_manifest_binds_single_profile(self):
         import json
@@ -216,6 +216,17 @@ class ComprehensiveProfileTests(unittest.TestCase):
         bad["coefficients"].pop("fp_sqrt_element")
         with self.assertRaises(ValueError):
             profile.validate(bad)
+
+    def test_load_entry_override_is_independent_and_legacy_profiles_default_it(self):
+        self.assertNotIn("direct_strided_load_entry", self.value["coefficients"])
+        candidate = dict(self.value)
+        candidate["coefficients"] = dict(self.value["coefficients"])
+        candidate["coefficients"]["direct_strided_entry"] = 16
+        candidate["coefficients"]["direct_strided_load_entry"] = 8
+        normalized = profile.validate(candidate)
+        args = profile.gcc_args(normalized, profile.TUNE)
+        self.assertIn("--param=riscv-saturn-direct-strided-entry-cost=16", args)
+        self.assertIn("--param=riscv-saturn-direct-strided-load-entry-cost=8", args)
 
 
 if __name__ == "__main__":

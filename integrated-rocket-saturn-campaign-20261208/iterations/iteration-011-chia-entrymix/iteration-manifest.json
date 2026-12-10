@@ -1,0 +1,23 @@
+{
+  "iteration": "iteration-011-chia-entrymix",
+  "proposal_id": "saturn-proposal-20261210t024333z-ee35a98a",
+  "proposal_sha256": "bdbb42e45da2b21c7aa2abbb4a024adb3db5c0fd7da0a123b2e9fe3f3d8325ac",
+  "profile_id": "rocket-saturn-integrated-i011-entrymix-load8-store16-v1",
+  "profile_path": "profiles/integrated-i011-entrymix-load8-store16-v1.json",
+  "profile_sha256": "4869bac163e756a8a09e1f55dac616260824824456731ba547de42a980453c49",
+  "proposal_patch_path": "iterations/iteration-011-chia-entrymix/entrymix.patch",
+  "proposal_patch_sha256": "feb58cf28b67601217dc855aa17dcaabc87ef4067721e59bea0db692f7302552",
+  "parent_profile": "rocket-saturn-integrated-memory-joint-entry16-load2-store0-v1",
+  "mechanism": "split direct-strided entry consumer: global store entry remains 16; load-specific override 8; all other i009 coefficients unchanged",
+  "compiler_source_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "compiler_source_base_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+  "local_build_status": "passed",
+  "qemu_status": "pending",
+  "hardware_status": "not run; duplicate executable code",
+  "decision": "reject duplicate; not a performance optimization iteration",
+  "candidate_xgcc_sha256": "0b9f9f6096c215a0c30a75110c127731a8abff9d86900d10e84c05adea3df4e8",
+  "candidate_cc1_sha256": "e2d6861bd5d0951ea0fa11da06c1de08b5cd3c8cc1a439f1247a66400836c373",
+  "qemu_correctness": "passed all 22 fixed cases; cycles discarded",
+  "generated_code_vs_i009": "identical across all 22 fixed cases",
+  "local_screen_result_sha256": "55a4822aabb5195f035d585195c1e6fc41831e1d2c6248da2b7f78b7de782bd9"
+}

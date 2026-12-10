@@ -1,0 +1,204 @@
+{
+  "schema": "saturn-integrated-local-candidate-screen-v1",
+  "iteration": "iteration-011-chia-entrymix",
+  "proposal_id": "saturn-proposal-20261210t024333z-ee35a98a",
+  "profile_id": "rocket-saturn-integrated-i011-entrymix-load8-store16-v1",
+  "profile_sha256": "4869bac163e756a8a09e1f55dac616260824824456731ba547de42a980453c49",
+  "proposal_sha256": "bdbb42e45da2b21c7aa2abbb4a024adb3db5c0fd7da0a123b2e9fe3f3d8325ac",
+  "source_patch_sha256": "feb58cf28b67601217dc855aa17dcaabc87ef4067721e59bea0db692f7302552",
+  "compiler": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "xgcc_sha256": "0b9f9f6096c215a0c30a75110c127731a8abff9d86900d10e84c05adea3df4e8",
+    "cc1_sha256": "e2d6861bd5d0951ea0fa11da06c1de08b5cd3c8cc1a439f1247a66400836c373",
+    "stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c"
+  },
+  "build": {
+    "status": "passed",
+    "command": "make -C /tmp/gcc-i011-build -j8 all-gcc",
+    "source_copy": "/tmp/gcc-i011-source",
+    "build_copy": "/tmp/gcc-i011-build"
+  },
+  "suite": {
+    "id": "rocket-saturn-diverse-22-v2",
+    "case_count": 22,
+    "qemu_correctness": "all 22 candidate and stock roles passed; QEMU timing discarded",
+    "generated_code_vs_i009": "identical across all 22 cases; no meaningful optimization progress",
+    "hardware_measurement": "not run because exact executable code duplicates i009",
+    "cases": [
+      {
+        "benchmark": "divrem_bundle_positive_n12",
+        "i009_elf_sha256": "52ae14ab96ce8da4888945e73cdf1ebb8d808df21f9a2c007f0d6b8a9caa66b6",
+        "i011_elf_sha256": "52ae14ab96ce8da4888945e73cdf1ebb8d808df21f9a2c007f0d6b8a9caa66b6",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "divrem_bundle_wide_n24",
+        "i009_elf_sha256": "d6bdcf4fb064fb1ddc3cbf98846e1ccc789d14d3aa844f93b54ca42ab4b61634",
+        "i011_elf_sha256": "d6bdcf4fb064fb1ddc3cbf98846e1ccc789d14d3aa844f93b54ca42ab4b61634",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "divrem_bundle_fullwidth_n64",
+        "i009_elf_sha256": "04f59e808b5758198ddb1551b6ea6e45defb836183e1d651d180abe9e872505e",
+        "i011_elf_sha256": "04f59e808b5758198ddb1551b6ea6e45defb836183e1d651d180abe9e872505e",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "divrem_bundle_smalldivisor_n128",
+        "i009_elf_sha256": "3b7109fe722e0a445a429cead68e06681b00f466bcfa2f120bdd4eb092941cd4",
+        "i011_elf_sha256": "3b7109fe722e0a445a429cead68e06681b00f466bcfa2f120bdd4eb092941cd4",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "fp32_div_n257",
+        "i009_elf_sha256": "6b6e61145abeb10150e94a954af686f5ea2deab90122ec1f9ff6fe2551af0502",
+        "i011_elf_sha256": "6b6e61145abeb10150e94a954af686f5ea2deab90122ec1f9ff6fe2551af0502",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "fp32_mul_add_n257",
+        "i009_elf_sha256": "3c13e0199d82c73b94810b970e1cf5c65c898985ead64fe6e67f98538ff4a069",
+        "i011_elf_sha256": "3c13e0199d82c73b94810b970e1cf5c65c898985ead64fe6e67f98538ff4a069",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "fp32_reduction_n64",
+        "i009_elf_sha256": "99109e751b651e1c658bf054b598f841e8cbb389dc5cf4617e5086964d95bb3b",
+        "i011_elf_sha256": "99109e751b651e1c658bf054b598f841e8cbb389dc5cf4617e5086964d95bb3b",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "fp32_reduction_n256",
+        "i009_elf_sha256": "567d07bf499854ccbe38cc076fa2d83110bb67de8e4d20e75fa36ccd95229c1d",
+        "i011_elf_sha256": "567d07bf499854ccbe38cc076fa2d83110bb67de8e4d20e75fa36ccd95229c1d",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "contiguous_add_store_n32",
+        "i009_elf_sha256": "d3a8a2d20353a6ccc63fcc181884e989a7aa81d7bc80cfff9636ed8c43faf0fa",
+        "i011_elf_sha256": "d3a8a2d20353a6ccc63fcc181884e989a7aa81d7bc80cfff9636ed8c43faf0fa",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "indexed_gather_add_n64",
+        "i009_elf_sha256": "ef91e13b42ba1e543670ecabd239a2f75e9e80f2d5eb6bceac3af4facbc57cd2",
+        "i011_elf_sha256": "ef91e13b42ba1e543670ecabd239a2f75e9e80f2d5eb6bceac3af4facbc57cd2",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "segmented_pair_store_n128",
+        "i009_elf_sha256": "61b07b45d0e42295bb3eeb70f0ad6d7b4abda344df33da13ed267a0d4c690341",
+        "i011_elf_sha256": "61b07b45d0e42295bb3eeb70f0ad6d7b4abda344df33da13ed267a0d4c690341",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "tsvc_s000_original",
+        "i009_elf_sha256": "6df21661d56b680ca21a14e675af370f7fcb01b2426a3ed81ee3c2e74e2c347b",
+        "i011_elf_sha256": "6df21661d56b680ca21a14e675af370f7fcb01b2426a3ed81ee3c2e74e2c347b",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "tsvc_s111_original",
+        "i009_elf_sha256": "07f7c1d732c098d6a1316da5efb1a5a223f589570273b97af760551ecd2b8af8",
+        "i011_elf_sha256": "07f7c1d732c098d6a1316da5efb1a5a223f589570273b97af760551ecd2b8af8",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "tsvc_s112_original",
+        "i009_elf_sha256": "631a1f35de1ab14e404eb2da05975e90a68a64f1a168ab4c1b7632d475976db6",
+        "i011_elf_sha256": "631a1f35de1ab14e404eb2da05975e90a68a64f1a168ab4c1b7632d475976db6",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "tsvc_s122_original",
+        "i009_elf_sha256": "2cf1e462d2cc1e6a349a3db85fb16a8b3da2f0ec97ee596ed3f6e7655957c63c",
+        "i011_elf_sha256": "2cf1e462d2cc1e6a349a3db85fb16a8b3da2f0ec97ee596ed3f6e7655957c63c",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "tsvc_s2102_original",
+        "i009_elf_sha256": "c6f84e369f2967e1f16fe011cdb594cb8e2043e8ae3f8341914a813c956deec1",
+        "i011_elf_sha256": "c6f84e369f2967e1f16fe011cdb594cb8e2043e8ae3f8341914a813c956deec1",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "tsvc_s31111_original",
+        "i009_elf_sha256": "d462ce5e0d1b2609f8e7febdca39f067c7c2f10aeda03cce93f5d0162a838675",
+        "i011_elf_sha256": "d462ce5e0d1b2609f8e7febdca39f067c7c2f10aeda03cce93f5d0162a838675",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "stride176_store_n24",
+        "i009_elf_sha256": "12b54fef50ab5596209dd7701850807b8dc439a5c162b5851235d8edb28af6a4",
+        "i011_elf_sha256": "12b54fef50ab5596209dd7701850807b8dc439a5c162b5851235d8edb28af6a4",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "stride176_readwrite_n24",
+        "i009_elf_sha256": "12b54fef50ab5596209dd7701850807b8dc439a5c162b5851235d8edb28af6a4",
+        "i011_elf_sha256": "12b54fef50ab5596209dd7701850807b8dc439a5c162b5851235d8edb28af6a4",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "stride64_load_n16",
+        "i009_elf_sha256": "39f5bae36472e86e510994ae6aa30e562d499002b044c57c03691b5eddb61fec",
+        "i011_elf_sha256": "39f5bae36472e86e510994ae6aa30e562d499002b044c57c03691b5eddb61fec",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "stride512_load_n16",
+        "i009_elf_sha256": "39f5bae36472e86e510994ae6aa30e562d499002b044c57c03691b5eddb61fec",
+        "i011_elf_sha256": "39f5bae36472e86e510994ae6aa30e562d499002b044c57c03691b5eddb61fec",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      },
+      {
+        "benchmark": "stride64_two-stream_n16",
+        "i009_elf_sha256": "39f5bae36472e86e510994ae6aa30e562d499002b044c57c03691b5eddb61fec",
+        "i011_elf_sha256": "39f5bae36472e86e510994ae6aa30e562d499002b044c57c03691b5eddb61fec",
+        "code_changed_vs_i009": false,
+        "qemu_correctness_passed": true
+      }
+    ]
+  },
+  "additional_qemu_screen": {
+    "strided_suite_cases_each": [
+      "direct_store_n24",
+      "direct_store_n48",
+      "rw176_n24",
+      "rw176_n48",
+      "stride64_one_n8",
+      "stride64_one_n16",
+      "stride64_one_n32",
+      "stride512_one_n8",
+      "stride512_one_n16",
+      "stride512_one_n32",
+      "stride64_two_n8",
+      "stride64_two_n16",
+      "stride64_two_n32"
+    ],
+    "status": "pass for stock and candidate"
+  },
+  "decision": "reject as duplicate executable candidate; do not measure on FireSim or count as optimization iteration"
+}
