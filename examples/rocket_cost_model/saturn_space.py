@@ -17,19 +17,11 @@ from examples.rocket_cost_model.saturn_spec.platform import SDK, preflight, veri
 from examples.rocket_cost_model.saturn_spec.staging import files_hashes, read_json, verify_stage
 
 
-def stage_workload_allowlist(plan):
-    """Return the exact workload IDs already recorded by a generated stage."""
-    prior = plan.get('prior_generated_workloads', ())
-    if not isinstance(prior, (tuple, list)):
-        raise ValueError('invalid prior generated workload list')
-    return [plan['name'], *prior]
-
-
 def verify_historical_cleanup_stage(directory):
     """Admit cleanup when only the mutable platform-lock snapshot has drifted."""
     out = Path(directory)
     plan = read_json(out / 'plan.json')
-    site = verify_platform(plan['platform'], allowed_workload=stage_workload_allowlist(plan))
+    site = verify_platform(plan['platform'], allowed_workload=plan['name'])
     identity = plan['identity']
     if sha(plan['platform']) == identity['platform_sha256']:
         return verify_stage(out)
@@ -338,7 +330,7 @@ def main():
     else:
         manager = json.dumps({'status': 'manager_image_preserved',
                               'sha256': image['rootfs_sha256']})
-    site = verify_platform(plan['platform'], allowed_workload=stage_workload_allowlist(plan))
+    site = verify_platform(plan['platform'], allowed_workload=plan['name'])
     slot = '/home/ubuntu/sim_slot_0'
     name = plan['name'] + '0-' + rootfs.name
     pruning = args.prune_worker_images or args.prune_historical_worker_images or incomplete or failed

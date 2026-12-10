@@ -10,20 +10,10 @@ import tarfile
 import tempfile
 import unittest
 
-from examples.rocket_cost_model.saturn_space import (
-    SCRIPT, stage_workload_allowlist, verify_failed_cleanup_archive,
-)
+from examples.rocket_cost_model.saturn_space import SCRIPT, verify_failed_cleanup_archive
 
 
 class SpaceTests(unittest.TestCase):
-    def test_stage_cleanup_allowlist_uses_only_recorded_workload_ids(self):
-        current = 'saturn-generic-c-' + 'a' * 24
-        prior = 'saturn-generic-c-' + 'b' * 24
-        self.assertEqual(stage_workload_allowlist(
-            {'name': current, 'prior_generated_workloads': [prior]}), [current, prior])
-        with self.assertRaises(ValueError):
-            stage_workload_allowlist({'name': current, 'prior_generated_workloads': 'unexpected'})
-
     def test_compaction_preserves_every_byte(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
