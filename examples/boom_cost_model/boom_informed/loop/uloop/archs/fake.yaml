@@ -1,0 +1,44 @@
+schema: uloop.arch/1
+id: fake
+family: fake
+description: offline fake target for CORE tests (synthetic response surface, label model)
+gcc: {revision: fakegcc, tune_name: faketune}
+isa: {march: rv64gc, mabi: lp64d, base_flags: [-O3], stock_controls: {unroll_loops: [-funroll-loops], flto: [-flto]}}
+microarch_facts: {issue_width: 4, int_div: {latency_range: [3, 67], source: fake}}
+knobs: !include ../knobs/fake.yaml
+benchmarks:
+  suite: fake
+  list: [alpha, beta, gamma]
+  priority: [beta]
+  inputs: {search: [train], holdout: [train, ref], final: [train, ref]}
+  per_bench_contract: {alpha: {}, beta: {}, gamma: {}}
+evaluators:
+  - id: fake_search
+    kind: fake
+    label: model
+    role: search
+    opts:
+      noise_sd: 0.003
+      layout_sd: 0.002
+      holdout_shift: 0.01
+      hidden_by_bench:
+        alpha: {int_div: [6, 0.2], branch_cost: [8, 0.1], unroll: [4, 0.1]}
+        beta: {int_div: [20, 0.15], unroll: [8, 0.1]}
+        gamma: {branch_cost: [2, 0.1]}
+  - id: fake_final
+    kind: fake
+    label: model
+    role: final
+    opts:
+      noise_sd: 0.002
+      layout_sd: 0.004
+      holdout_shift: 0.01
+      hidden_by_bench:
+        alpha: {int_div: [6, 0.2], branch_cost: [8, 0.1], unroll: [4, 0.1]}
+        beta: {int_div: [20, 0.2], unroll: [8, 0.1]}
+        gamma: {branch_cost: [2, 0.05]}
+plugins: {base: fake, builder: fake, validator: fake, analyzers: [fake]}
+policy: {pairing: AB-BA, layout_seeds: {search: 1, final: 3}, ci: bootstrap95, min_effect: 0.03, promote_delta: 0.005, prune_ratio: 1.05,
+         single_binary_claim_floor: 0.03, single_binary_min_seeds: 3}
+budgets: {iterations_per_bench: 8, proposals_per_round: 3, null_control_n: 3, wall_hours: 2, max_inflight: 2,
+          disk: {stop_free_gb: 1, footprint_gb: 12}}

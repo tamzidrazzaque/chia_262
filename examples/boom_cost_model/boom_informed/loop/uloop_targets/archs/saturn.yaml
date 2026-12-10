@@ -1,0 +1,54 @@
+schema: uloop.arch/1
+id: saturn
+family: saturn
+description: Saturn (Rocket + RVV, VLEN 256 / DLEN 128; Corey's F2 image agfi-012e92467d7d2149a). GCC 15.1 + Corey's structural patches. QEMU/static only; lane external, disabled.
+extends: _base.yaml
+toolchain:
+  bin_dir: ${spec_research}/toolchain/bin
+  triple: riscv64-unknown-linux-gnu
+  qemu: {cpu: "rv64,v=true,vlen=256,zvbb=true"}
+gcc:
+  revision: 1b306039ac49f8ad91ca71d3de3150a3c9fa792a
+  version: "15.1.0"
+  source_archive_sha256: b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad
+  patch_stack:
+    - {name: saturn-memory-cost-profile-v1, file: "${targets_root}/.ref/examples/rocket_cost_model/candidates/saturn-memory-cost-profile-v1/flattened-saturn-memory-cost-profile-v1.patch", sha256: 41b804ec8ce47e095294299580441e0eeb757fcd1541bade02b1eeaae962b98c, strip: 1, note: "origin/codex/saturn-cost-model-implementation (fetch via tools/fetch_ref.sh)"}
+    - {name: saturn-int-divrem-cost-v1, file: "${targets_root}/.ref/examples/rocket_cost_model/candidates/saturn-int-divrem-cost-v1/saturn-int-divrem-cost-v1.patch", sha256: d3e0a869cdc393ac00cb8c952ee5e1c6291fbd5de557867acd8f98cf3f828617, strip: 1}
+  tune_name: saturn-refv256d128
+  tune_table: {file: gcc/config/riscv/riscv.cc, symbol: saturn_refv256d128_tune_info, registry: gcc/config/riscv/riscv-cores.def, comment_style: plain}
+  stock_control_tune: rocket
+  prebuilt:
+    available: false
+    source: ${boom}/p5-packaging/gcc/src-MB
+    baseline_prefix: ${spec_research}/toolchain
+    note: "No Saturn-patched compiler is built here (80 min build, params.opt change). Dry-run uses the stock driver as a DECLARED SUBSTITUTE; receipts carry tune_name_verified != saturn-refv256d128 and substitute=true."
+isa:
+  march: rv64gcv_zvbb
+  mabi: lp64d
+  base_flags: [-O3, -static, -mtune=saturn-refv256d128, -mrvv-vector-bits=scalable]
+  stock_control_flags: [-O3, -static, -mtune=rocket, -mrvv-vector-bits=scalable]
+  forbidden: {insn_classes: []}
+  required: {insn_classes: [vector]}
+microarch_facts:
+  vlen: {value: 256, source: "Corey saturn-refv256d128"}
+  dlen: {value: 128, source: "Corey saturn-refv256d128"}
+  issue_width: {value: 1, source: "Rocket scalar costs"}
+  notes: "isolated tune: wrong -mtune (rocket) never activates the Saturn hooks (Corey's MCF/NAB mistake); the tune gate is mandatory."
+benchmarks:
+  suite: custom
+  list: [tiny]
+  inputs: {search: test, holdout: [test], final: [test]}
+  per_bench_contract: ${boom}/p8-loop/code/targets/private/contracts.saturn.yaml
+  kernels:
+    tiny: {src: kernels/tiny.c, input: none, expect_stdout_sha256: auto}
+knobs:
+  include: [../knobs/saturn.yaml, ../knobs/_gcc_flags.yaml, ../knobs/_rvv_flags.yaml]
+evaluators:
+  - {id: qemu_icount, kind: qemu-icount, label: qemu-icount, role: prune, node_resource: riscv_build}
+  - {id: static_asm, kind: static, label: static-asm, role: analysis}
+  - {id: corey_lane, kind: f2-request, label: firesim-saturn-f2, role: final, enabled: false,
+     note: "EXTERNAL lane (Corey). Label firesim-saturn-f2 is NOT in the closed label set: lead must extend it first. Disabled."}
+chia:
+  hardware: external-lane
+sources: [corey, scripted]
+dryrun: {kernel: tiny, candidates: 6, substitute_compiler: true, scripted_only: [mrvv_max_lmul, fvect_cost_model, ftree_vectorize, mrvv_vector_bits]}

@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "uloop.knobs/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["knobs"],
+  "properties": {
+    "schema": {"const": "uloop.knobs/1"},
+    "knobs": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "group", "type", "default", "edit_backend"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
+        "group": {"enum": ["tune_field", "vector_field", "param", "flag", "policy_preset", "plugin", "decision_file", "tu_flags", "patch_hook"]},
+        "type": {"enum": ["int", "enum", "bool", "float", "vector", "map"]},
+        "range": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "choices": {"type": "array"},
+        "default": {},
+        "shape": {"enum": ["scalar", "pair"]},
+        "edit_backend": {"type": "string"},
+        "edit_args": {"type": "object"},
+        "cost": {"type": "object", "properties": {"builds_compiler": {"type": "boolean"}, "est_minutes": {"type": "number"}}},
+        "scope": {"enum": ["global", "per_function", "per_loop", "per_site", "per_tu"]},
+        "decision_schema": {"type": "object"},
+        "novelty_ref": {"type": "object"},
+        "source": {"enum": ["anish", "corey", "ours", "gcc"]},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "aware": {"type": "boolean", "description": "true => microarchitecture-aware knob (otherwise conventional)"},
+        "available": {"type": "boolean"},
+        "enabled": {"type": "boolean"},
+        "mode": {"enum": ["conventional", "aware"]}
+      }}},
+    "constraints": {"type": "array", "items": {"type": "string"}},
+    "groups_enabled_by_mode": {"type": "object"}
+  }
+}

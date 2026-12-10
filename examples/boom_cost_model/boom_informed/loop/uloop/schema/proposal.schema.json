@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "uloop.proposal/1 (LLM response contract)",
+  "type": "object",
+  "required": ["proposals"],
+  "additionalProperties": false,
+  "properties": {"proposals": {"type": "array", "maxItems": 16, "items": {
+    "type": "object", "additionalProperties": false,
+    "required": ["knob_assignment", "rationale", "prediction"],
+    "properties": {"knob_assignment": {"type": "object"}, "rationale": {"type": "string"},
+                   "prediction": {"$ref": "prediction.schema.json"}}}}}
+}

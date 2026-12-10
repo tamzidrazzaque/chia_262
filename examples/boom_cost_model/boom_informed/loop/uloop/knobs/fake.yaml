@@ -1,0 +1,18 @@
+schema: uloop.knobs/1
+knobs:
+  - {id: int_div, group: tune_field, type: int, range: [1, 64], default: 34, shape: scalar, edit_backend: fake_tune,
+     edit_args: {field: int_div}, cost: {builds_compiler: true, est_minutes: 7}, source: anish,
+     evidence: ["fake: divider latency 3..67"]}
+  - {id: branch_cost, group: flag, type: int, range: [1, 16], default: 3, edit_backend: fake_flags, edit_args: {flag: -mbranch-cost},
+     cost: {builds_compiler: false}, novelty_ref: {existing_mechanism: "-mbranch-cost=N", exact: true}, source: gcc}
+  - {id: unroll, group: param, type: enum, choices: [0, 2, 4, 8], default: 0, edit_backend: fake_flags, cost: {builds_compiler: false},
+     novelty_ref: {existing_mechanism: "-funroll-loops --param max-unroll-times", exact: true}, source: gcc}
+  - {id: peel, group: flag, type: bool, default: false, edit_backend: fake_flags, cost: {builds_compiler: false}, source: gcc}
+  - {id: div_plugin, group: plugin, type: enum, choices: ['off', 'on'], default: 'off', edit_backend: fake_flags, cost: {builds_compiler: false},
+     aware: true, scope: per_site, source: ours, evidence: ["fake: aware divide decision"]}
+  - {id: bad_flag, group: flag, type: bool, default: false, edit_backend: fake_flags, cost: {builds_compiler: false}, source: gcc}
+constraints:
+  - "branch_cost >= 1"
+groups_enabled_by_mode:
+  conventional: [tune_field, param, flag]
+  aware: [plugin]

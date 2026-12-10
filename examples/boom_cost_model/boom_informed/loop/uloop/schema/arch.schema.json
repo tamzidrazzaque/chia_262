@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "uloop.arch/1",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {"^x-": {}},
+  "required": ["schema", "id", "family", "gcc", "isa", "benchmarks", "evaluators", "policy", "budgets"],
+  "properties": {
+    "schema": {"const": "uloop.arch/1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$"},
+    "family": {"enum": ["boom", "rocket", "saturn", "fake", "toy"]},
+    "extends": {"type": "string"},
+    "description": {"type": "string"},
+    "paths": {"type": "object"},
+    "dryrun": {"type": "object"},
+    "sources": {"type": ["object", "array"]},
+    "final_plan": {"type": "array", "items": {"type": "object", "required": ["name", "split", "input", "execution", "roles"]}},
+    "generalized": {"type": "object"},
+    "toolchain": {"type": "object"},
+    "labels": {"type": "array", "items": {"type": "string"}, "description": "extra labels this arch wants; refused unless the global closed set already contains them"},
+    "gcc": {
+      "type": "object",
+      "required": ["tune_name"],
+      "properties": {
+        "revision": {"type": "string"},
+        "source_archive_sha256": {"type": "string"},
+        "patch_stack": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "file": {"type": "string"}, "sha256": {"type": "string"}}}},
+        "tune_name": {"type": "string"},
+        "tune_table": {"type": "object"},
+        "prebuilt": {"type": "object"},
+        "backend_hashes": {"type": "object"}
+      }
+    },
+    "isa": {
+      "type": "object",
+      "required": ["march", "mabi", "base_flags"],
+      "properties": {
+        "march": {"type": "string"}, "mabi": {"type": "string"},
+        "base_flags": {"type": "array", "items": {"type": "string"}},
+        "forbidden": {"type": "object"},
+        "control_flags_stock": {"type": "array", "items": {"type": "string"}},
+        "stock_controls": {"type": "object", "description": "name -> flag list used by novelty ablation (-flto, -funroll-loops, ...)"}
+      }
+    },
+    "microarch_facts": {"type": "object"},
+    "knobs": {"description": "inline knob document or {include: path}", "oneOf": [{"type": "object"}, {"type": "array"}]},
+    "benchmarks": {
+      "type": "object",
+      "required": ["suite", "list"],
+      "properties": {
+        "suite": {"type": "string"},
+        "list": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "inputs": {"type": "object"},
+        "per_bench_contract": {"type": ["object", "string"], "description": "private contract file {path, sha256} or inline mapping; never SPEC data in repo"}
+      }
+    },
+    "evaluators": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "label", "role"],
+        "properties": {
+          "id": {"type": "string"}, "kind": {"type": "string"}, "label": {"type": "string"},
+          "role": {"enum": ["prune", "search", "final", "reference", "holdout", "analysis"]},
+          "enabled": {"type": "boolean"},
+          "protocol": {"type": "string"}, "metric": {"type": "string"},
+          "calibration": {"type": "object"}, "windows": {"type": "object"}, "lane": {"type": "object"},
+          "node_resource": {"type": "string"}, "opts": {"type": "object"}
+        }
+      }
+    },
+    "chia": {"type": "object", "properties": {
+      "resources": {"type": "object"}, "docker_image": {"type": "string"},
+      "hardware": {"enum": ["owned", "external-lane", "none"]}}},
+    "plugins": {"type": "object", "additionalProperties": false, "properties": {
+      "modules": {"type": "array", "items": {"type": "string"}},
+      "edit": {"type": "string"}, "base": {"type": "string"}, "builder": {"type": "string"}, "validator": {"type": "string"},
+      "analyzers": {"type": "array", "items": {"type": "string"}},
+      "proposers": {"type": "array", "items": {"type": "object"}},
+      "sources": {"type": "array", "items": {"type": "object"}},
+      "final_plan": {"type": "string"}}},
+    "validation": {"type": "object"},
+    "policy": {
+      "type": "object",
+      "required": ["min_effect", "promote_delta"],
+      "properties": {
+        "pairing": {"enum": ["AB-BA", "none"]},
+        "layout_seeds": {"type": "object", "properties": {"search": {"type": "integer", "minimum": 1}, "final": {"type": "integer", "minimum": 1}}},
+        "ci": {"type": "string"},
+        "min_effect": {"type": "number", "minimum": 0}, "min_effect_note": {"type": "string"},
+        "promote_delta": {"type": "number", "minimum": 0},
+        "prune_ratio": {"type": "number", "description": "R1 icount ratio above which a candidate is pruned"},
+        "single_binary_claim_floor": {"type": "number"},
+        "single_binary_min_seeds": {"type": "integer"}
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "required": ["iterations_per_bench", "max_inflight"],
+      "properties": {
+        "iterations_per_bench": {"type": "integer", "minimum": 0},
+        "proposals_per_round": {"type": "integer", "minimum": 1},
+        "search_evals_per_bench": {"type": "integer"},
+        "rtl_evals_per_bench": {"type": "integer"},
+        "f2_final_per_bench": {"type": "integer"},
+        "null_control_n": {"type": "integer", "minimum": 0},
+        "wall_hours": {"type": "number"},
+        "max_inflight": {"type": "integer", "minimum": 1},
+        "disk": {"type": "object", "properties": {"stop_free_gb": {"type": "number"}, "footprint_gb": {"type": "number"}, "path": {"type": "string"}}}
+      }
+    },
+    "modes": {"type": "object", "description": "groups_enabled_by_mode: {conventional:[group..], aware:[group..]}"}
+  }
+}

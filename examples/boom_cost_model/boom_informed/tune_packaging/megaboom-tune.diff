@@ -1,0 +1,390 @@
+diff --git a/gcc/config/riscv/megaboom.md b/gcc/config/riscv/megaboom.md
+new file mode 100644
+--- /dev/null
++++ b/gcc/config/riscv/megaboom.md
+@@ -0,0 +1,112 @@
++;; Scheduling description for MegaBOOM (BOOM v3, MegaBoomV3Config).
++;; Copyright (C) 2026 Free Software Foundation, Inc.
++;;
++;; This file is part of GCC.
++;;
++;; GCC is free software; you can redistribute it and/or modify it
++;; under the terms of the GNU General Public License as published
++;; by the Free Software Foundation; either version 3, or (at your
++;; option) any later version.
++;;
++;; GCC is distributed in the hope that it will be useful, but WITHOUT
++;; ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
++;; or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public
++;; License for more details.
++;;
++;; You should have received a copy of the GNU General Public License
++;; along with GCC; see the file COPYING3.  If not see
++;; <http://www.gnu.org/licenses/>.
++;;
++;; Four integer ALUs, two memory pipes, two FP pipes, one pipelined
++;; multiplier and one iterative divider.  The latencies are those of the
++;; F2-measured variant this tune reproduces; boomhw emits RTL-derived ones.
++
++(define_automaton "megaboom_pipe")
++
++(define_cpu_unit "megaboom_alu0" "megaboom_pipe")
++
++(define_cpu_unit "megaboom_alu1" "megaboom_pipe")
++
++(define_cpu_unit "megaboom_alu2" "megaboom_pipe")
++
++(define_cpu_unit "megaboom_alu3" "megaboom_pipe")
++
++(define_cpu_unit "megaboom_mem0" "megaboom_pipe")
++
++(define_cpu_unit "megaboom_mem1" "megaboom_pipe")
++
++(define_cpu_unit "megaboom_fp0" "megaboom_pipe")
++
++(define_cpu_unit "megaboom_fp1" "megaboom_pipe")
++
++(define_cpu_unit "megaboom_mul" "megaboom_pipe")
++
++(define_cpu_unit "megaboom_div" "megaboom_pipe")
++
++(define_cpu_unit "megaboom_fdiv" "megaboom_pipe")
++
++(define_insn_reservation "megaboom_alu" 1
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "unknown,const,arith,shift,slt,multi,auipc,nop,logical,move"))
++  "(megaboom_alu0|megaboom_alu1|megaboom_alu2|megaboom_alu3)")
++
++(define_insn_reservation "megaboom_branch" 1
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "branch,jump,call"))
++  "megaboom_alu0")
++
++(define_insn_reservation "megaboom_load" 3
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "load,fpload"))
++  "(megaboom_mem0|megaboom_mem1)")
++
++(define_insn_reservation "megaboom_store" 1
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "store,fpstore"))
++  "(megaboom_mem0|megaboom_mem1)")
++
++(define_insn_reservation "megaboom_xfer" 3
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "mfc,mtc,fcvt,fmove,fcmp"))
++  "(megaboom_fp0|megaboom_fp1)")
++
++(define_insn_reservation "megaboom_imul" 3
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "imul"))
++  "(megaboom_alu0|megaboom_alu1|megaboom_alu2|megaboom_alu3)+megaboom_mul")
++
++(define_insn_reservation "megaboom_fp" 4
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "fadd,fmul,fmadd"))
++  "(megaboom_fp0|megaboom_fp1)")
++
++(define_insn_reservation "megaboom_fdiv" 20
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "fdiv"))
++  "(megaboom_fp0|megaboom_fp1)+megaboom_fdiv,megaboom_fdiv*19")
++
++(define_insn_reservation "megaboom_fsqrt" 25
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "fsqrt"))
++  "(megaboom_fp0|megaboom_fp1)+megaboom_fdiv,megaboom_fdiv*24")
++
++(define_insn_reservation "megaboom_idiv_si" 34
++  (and (eq_attr "tune" "megaboom") (and (eq_attr "type" "idiv") (eq_attr "mode" "SI")))
++  "(megaboom_alu0|megaboom_alu1|megaboom_alu2|megaboom_alu3)+megaboom_div,megaboom_div*33")
++
++(define_insn_reservation "megaboom_idiv_di" 66
++  (and (eq_attr "tune" "megaboom") (and (eq_attr "type" "idiv") (eq_attr "mode" "DI")))
++  "(megaboom_alu0|megaboom_alu1|megaboom_alu2|megaboom_alu3)+megaboom_div,megaboom_div*65")
++
++;; Types added in GCC 15 riscv.md; every non-ghost type needs a reservation.
++
++(define_insn_reservation "megaboom_g15_alu" 1
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "sfb_alu,bitmanip,rotate,clmul,min,max,minu,maxu,clz,ctz,cpop,condmove,crypto,mvpair,zicond,trap,rdvlenb,rdvl,wrvxrm,wrfrm,rdfrm"))
++  "(megaboom_alu0|megaboom_alu1|megaboom_alu2|megaboom_alu3)")
++
++(define_insn_reservation "megaboom_g15_branch" 1
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "jalr,ret"))
++  "megaboom_alu0")
++
++(define_insn_reservation "megaboom_g15_xfer" 3
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "fcvt_i2f,fcvt_f2i"))
++  "(megaboom_fp0|megaboom_fp1)")
++
++(define_insn_reservation "megaboom_g15_atomic" 3
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "atomic"))
++  "(megaboom_mem0|megaboom_mem1)")
++
++(define_insn_reservation "megaboom_g15_unsupported" 1
++  (and (eq_attr "tune" "megaboom") (eq_attr "type" "vsetvl,vsetvl_pre,vlde,vste,vldm,vstm,vlds,vsts,vldux,vldox,vstux,vstox,vldff,vldr,vstr,vlsegde,vssegte,vlsegds,vssegts,vlsegdux,vlsegdox,vssegtux,vssegtox,vlsegdff,vialu,viwalu,vext,vicalu,vshift,vnshift,vicmp,viminmax,vimul,vidiv,viwmul,vimuladd,sf_vqmacc,viwmuladd,vimerge,vimov,vsalu,vaalu,vsmul,vsshift,vnclip,sf_vfnrclip,vfalu,vfwalu,vfmul,vfdiv,vfwmul,vfmuladd,vfwmuladd,vfsqrt,vfrecp,vfcmp,vfminmax,vfsgnj,vfclass,vfmerge,vfmov,vfcvtitof,vfcvtftoi,vfwcvtitof,vfwcvtftoi,vfwcvtftof,vfncvtitof,vfncvtftoi,vfncvtftof,vired,viwred,vfredu,vfredo,vfwredu,vfwredo,vmalu,vmpop,vmffs,vmsfs,vmiota,vmidx,vimovvx,vimovxv,vfmovvf,vfmovfv,vslideup,vslidedown,vislide1up,vislide1down,vfslide1up,vfslide1down,vgather,vcompress,vmov,vector,vandn,vbrev,vbrev8,vrev8,vclz,vctz,vcpop,vrol,vror,vwsll,vclmul,vclmulh,vghsh,vgmul,vaesef,vaesem,vaesdf,vaesdm,vaeskf1,vaeskf2,vaesz,vsha2ms,vsha2ch,vsha2cl,vsm4k,vsm4r,vsm3me,vsm3c,vfncvtbf16,vfwcvtbf16,vfwmaccbf16"))
++  "megaboom_alu0")
+diff --git a/gcc/config/riscv/riscv.cc b/gcc/config/riscv/riscv.cc
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -302,6 +302,20 @@
+   const char *function_align;
+   const char *jump_align;
+   const char *loop_align;
++  /* Optional per-class, per-direction spill costs; NULL = memory_cost.  */
++  const struct riscv_memory_move_cost_table *memory_move_costs;
++};
++
++/* Spill/reload costs in the units of TARGET_MEMORY_MOVE_COST, split by
++   register file and direction.  An entry applies when the queried class is
++   a subset of GR_REGS (gpr_*) or FP_REGS (fpr_*); any other class (e.g.
++   ALL_REGS) falls back to riscv_tune_param::memory_cost.  */
++struct riscv_memory_move_cost_table
++{
++  unsigned short gpr_load;
++  unsigned short gpr_store;
++  unsigned short fpr_load;
++  unsigned short fpr_store;
+ };
+ 
+ 
+@@ -464,6 +478,7 @@
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
++  NULL,						/* memory_move_costs */
+ };
+ 
+ /* Costs to use when optimizing for Sifive 7 Series.  */
+@@ -486,6 +501,7 @@
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
++  NULL,						/* memory_move_costs */
+ };
+ 
+ /* Costs to use when optimizing for Sifive p400 Series.  */
+@@ -508,6 +524,7 @@
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
++  NULL,						/* memory_move_costs */
+ };
+ 
+ /* Costs to use when optimizing for Sifive p600 Series.  */
+@@ -530,6 +547,7 @@
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
++  NULL,						/* memory_move_costs */
+ };
+ 
+ /* Costs to use when optimizing for T-HEAD c906.  */
+@@ -552,6 +570,7 @@
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
++  NULL,						/* memory_move_costs */
+ };
+ 
+ /* Costs to use when optimizing for xiangshan nanhu.  */
+@@ -574,6 +593,7 @@
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
++  NULL,						/* memory_move_costs */
+ };
+ 
+ /* Costs to use when optimizing for a generic ooo profile.  */
+@@ -596,6 +616,7 @@
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
++  NULL,						/* memory_move_costs */
+ };
+ 
+ /* Costs to use when optimizing for Tenstorrent Ascalon 8 wide.  */
+@@ -618,6 +639,7 @@
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
++  NULL,						/* memory_move_costs */
+ };
+ 
+ /* Costs to use when optimizing for size.  */
+@@ -640,6 +662,53 @@
+   NULL,						/* function_align */
+   NULL,						/* jump_align */
+   NULL,						/* loop_align */
++  NULL,						/* memory_move_costs */
++};
++
++/* Spill costs for MegaBOOM (BOOM v3, MegaBoomV3Config).  A GPR or FPR
++   reload is a 3-4 cycle L1 hit on one of two memory pipes; the store is
++   fire-and-forget.  All four values stay below megaboom fmv_cost (16): a
++   GPR<->FPR round trip measures 12 cycles against a 5 cycle spill+reload,
++   so IRA must never prefer cross-file moves to spilling (otherwise it picks
++   ALL_REGS as the pressure class and spills more).  */
++static const struct riscv_memory_move_cost_table megaboom_memory_move_costs = {
++  8,						/* gpr_load */
++  6,						/* gpr_store */
++  10,						/* fpr_load */
++  8,						/* fpr_store */
++};
++
++/* Costs to use when optimizing for MegaBOOM (BOOM v3 MegaBoomV3Config:
++   4-wide decode/rename, 4 integer + 2 memory + 2 FP issue ports, one
++   iterative non-pipelined MulDiv unit, no macro-op fusion, misaligned
++   accesses trap).  Fields marked [rtl] follow from the RTL; [rule] marks a
++   value whose ordering against other fields the hardware requires; [tuned]
++   keeps the value of the F2-measured variant whose code this tune
++   reproduces.  */
++static const struct riscv_tune_param megaboom_tune_info = {
++  {COSTS_N_INSNS (4), COSTS_N_INSNS (4)},	/* fp_add [tuned] */
++  {COSTS_N_INSNS (4), COSTS_N_INSNS (4)},	/* fp_mul [tuned] */
++  {COSTS_N_INSNS (20), COSTS_N_INSNS (20)},	/* fp_div [tuned] */
++  {COSTS_N_INSNS (3), COSTS_N_INSNS (3)},	/* int_mul [tuned] */
++  /* [rtl] Rocket MulDiv with early-out on a 64-bit datapath (W forms too):
++     7+k cycles for a k-bit quotient but 62-69 cycles when the dividend is
++     below the divisor (quotient 0).  The cost must exceed GCC's expansion
++     threshold or x/const stays a hardware divide in that slow case.  */
++  {COSTS_N_INSNS (34), COSTS_N_INSNS (67)},	/* int_div [rtl] */
++  4,						/* issue_rate [rtl] */
++  12,						/* branch_cost [tuned] */
++  7,						/* memory_cost [tuned] */
++  16,						/* fmv_cost [rule] */
++  true,						/* slow_unaligned_access [rtl] */
++  false,					/* vector_unaligned_access */
++  true,						/* use_divmod_expansion [rtl] */
++  false,					/* overlap_op_by_pieces */
++  RISCV_FUSE_NOTHING,				/* fusible_ops [rtl] */
++  NULL,						/* vector cost */
++  NULL,						/* function_align */
++  NULL,						/* jump_align */
++  NULL,						/* loop_align */
++  &megaboom_memory_move_costs,			/* memory_move_costs */
+ };
+ 
+ static bool riscv_avoid_shrink_wrapping_separate ();
+@@ -9842,6 +9911,17 @@
+ static int
+ riscv_memory_move_cost (machine_mode mode, reg_class_t rclass, bool in)
+ {
++  if (const riscv_memory_move_cost_table *t = tune_param->memory_move_costs)
++    {
++      int cost = 0;
++      if (reg_class_subset_p (rclass, GR_REGS))
++	cost = in ? t->gpr_load : t->gpr_store;
++      else if (reg_class_subset_p (rclass, FP_REGS))
++	cost = in ? t->fpr_load : t->fpr_store;
++      if (cost)
++	return cost + memory_move_secondary_cost (mode, rclass, in);
++    }
++
+   return (tune_param->memory_cost
+ 	  + memory_move_secondary_cost (mode, rclass, in));
+ }
+@@ -10659,6 +10739,27 @@
+     }
+ }
+ 
++/* Loop-growth defaults for -mtune=megaboom; explicit options win.  The tune
++   table cannot express these.  Unrolling gives each copy of a data-dependent
++   branch its own predictor entries, which cuts mispredicts (about 15 cycles
++   each) in small search loops; the unroll budget is the F2-measured one.
++   Complete peeling up to 128 insns turns short fixed-trip loops (16-wide
++   byte SAD, 4x4 transforms) into straight-line code: rolled, they execute
++   ~40% more instructions (induction updates, compare and branch per element)
++   on a decode-bound 4-wide core.  */
++
++static void
++riscv_megaboom_option_defaults (struct gcc_options *opts,
++				struct gcc_options *opts_set)
++{
++  SET_OPTION_IF_UNSET (opts, opts_set, flag_ira_loop_pressure, 1);
++  SET_OPTION_IF_UNSET (opts, opts_set, flag_unroll_loops, 1);
++  SET_OPTION_IF_UNSET (opts, opts_set, param_max_unrolled_insns, 256);
++  SET_OPTION_IF_UNSET (opts, opts_set, param_max_average_unrolled_insns, 128);
++  SET_OPTION_IF_UNSET (opts, opts_set, param_max_completely_peeled_insns, 128);
++  SET_OPTION_IF_UNSET (opts, opts_set, param_unroll_jam_max_unroll, 1);
++}
++
+ /* Implement TARGET_OPTION_OVERRIDE.  */
+ 
+ void
+@@ -10847,6 +10948,9 @@
+ 
+   riscv_override_options_internal (&global_options);
+ 
++  if (tune_param == &megaboom_tune_info)
++    riscv_megaboom_option_defaults (&global_options, &global_options_set);
++
+   /* Save these options as the default ones in case we push and pop them later
+      while processing functions with potential target attributes.  */
+   target_option_default_node = target_option_current_node
+diff --git a/gcc/config/riscv/riscv-cores.def b/gcc/config/riscv/riscv-cores.def
+--- a/gcc/config/riscv/riscv-cores.def
++++ b/gcc/config/riscv/riscv-cores.def
+@@ -43,6 +43,7 @@
+ RISCV_TUNE("thead-c906", generic, thead_c906_tune_info)
+ RISCV_TUNE("xiangshan-nanhu", xiangshan, xiangshan_nanhu_tune_info)
+ RISCV_TUNE("generic-ooo", generic_ooo, generic_ooo_tune_info)
++RISCV_TUNE("megaboom", megaboom, megaboom_tune_info)
+ RISCV_TUNE("size", generic, optimize_size_tune_info)
+ 
+ #undef RISCV_TUNE
+@@ -104,4 +105,6 @@
+ 			      "zbkb_zbkc_zbkx_zknd_zkne_zknh_zksed_zksh_"
+ 			      "svinval_zicbom_zicboz",
+ 			      "xiangshan-nanhu")
++
++RISCV_CORE("megaboom",      "rv64imafdc_zicsr_zifencei", "megaboom")
+ #undef RISCV_CORE
+diff --git a/gcc/config/riscv/riscv.md b/gcc/config/riscv/riscv.md
+--- a/gcc/config/riscv/riscv.md
++++ b/gcc/config/riscv/riscv.md
+@@ -669,7 +669,7 @@
+ ;; Microarchitectures we know how to tune for.
+ ;; Keep this in sync with enum riscv_microarchitecture.
+ (define_attr "tune"
+-  "generic,sifive_7,sifive_p400,sifive_p600,xiangshan,generic_ooo"
++  "generic,sifive_7,sifive_p400,sifive_p600,xiangshan,generic_ooo,megaboom"
+   (const (symbol_ref "((enum attr_tune) riscv_microarchitecture)")))
+ 
+ ;; Describe a user's asm statement.
+@@ -4828,3 +4828,4 @@
+ (include "zc.md")
+ (include "corev.md")
+ (include "xiangshan.md")
++(include "megaboom.md")
+diff --git a/gcc/config/riscv/riscv-opts.h b/gcc/config/riscv/riscv-opts.h
+--- a/gcc/config/riscv/riscv-opts.h
++++ b/gcc/config/riscv/riscv-opts.h
+@@ -58,7 +58,8 @@
+   sifive_p400,
+   sifive_p600,
+   xiangshan,
+-  generic_ooo
++  generic_ooo,
++  megaboom
+ };
+ extern enum riscv_microarchitecture_type riscv_microarchitecture;
+ 
+diff --git a/gcc/doc/invoke.texi b/gcc/doc/invoke.texi
+--- a/gcc/doc/invoke.texi
++++ b/gcc/doc/invoke.texi
+@@ -31516,7 +31516,7 @@
+ @samp{sifive-s21}, @samp{sifive-s51}, @samp{sifive-s54}, @samp{sifive-s76},
+ @samp{sifive-u54}, @samp{sifive-u74}, @samp{sifive-x280}, @samp{sifive-xp450},
+ @samp{sifive-x670}, @samp{thead-c906}, @samp{tt-ascalon-d8},
+-@samp{xiangshan-nanhu}.
++@samp{xiangshan-nanhu}, @samp{megaboom}.
+ 
+ Note that @option{-mcpu} does not override @option{-march} or @option{-mtune}.
+ 
+@@ -31529,6 +31529,14 @@
+ @samp{sifive-p400-series}, @samp{sifive-p600-series}, and all valid options for
+ @option{-mcpu=}.
+ 
++@samp{megaboom} (the BOOM v3 MegaBoomV3Config core) also changes loop
++optimization defaults unless they are given explicitly: it enables
++@option{-funroll-loops} and @option{-fira-loop-pressure}, and sets
++@option{--param max-unrolled-insns=256},
++@option{--param max-average-unrolled-insns=128},
++@option{--param max-completely-peeled-insns=128} and
++@option{--param unroll-jam-max-unroll=1}.
++
+ When @option{-mtune=} is not specified, use the setting from @option{-mcpu},
+ the default is @samp{rocket} if both are not specified.
+ 

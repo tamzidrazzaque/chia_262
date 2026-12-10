@@ -1,0 +1,74 @@
+schema: uloop.arch/1
+id: megaboom
+family: boom
+description: MegaBOOM V3 (F2 image agfi-0f4582f3f39b9a8a4, 1 GHz target); GCC 15.1 + megaboom-tune.diff; sampled-RTL and F2 request-file evaluators.
+extends: _base.yaml
+gcc:
+  revision: 1b306039ac49f8ad91ca71d3de3150a3c9fa792a
+  version: "15.1.0"
+  source_archive_sha256: b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad
+  patch_stack:
+    - {name: megaboom-tune, file: "${boom}/p5-packaging/code/gcc_tune/megaboom-tune.diff", sha256: c1499d7b7f3be3dad47574650b8e3a80723fc51f1559a2207ae04ae37e8dc098, strip: 1}
+  tune_name: megaboom
+  tune_table: {file: gcc/config/riscv/riscv.cc, symbol: megaboom_tune_info, registry: gcc/config/riscv/riscv-cores.def, comment_style: annotated}
+  stock_control_tune: rocket
+  prebuilt:
+    available: true
+    source: ${boom}/p5-packaging/gcc/src-MB
+    tree: ${boom}/p5-packaging/gcc/build
+    baseline_prefix: ${boom}/p5-packaging/compilers/MB2
+    frontends: ${boom}/p5-packaging/compilers/MB2/frontends
+    build_script: ${boom}/p5-packaging/code/gcc_tune/build_megaboom.sh
+    note: "read-only: candidates are built in a COPY of tree+source under the p8 bulk dir, never in place"
+isa:
+  march: rv64gc
+  mabi: lp64d
+  base_flags: [-O3, -static, -mtune=megaboom]
+  stock_control_flags: [-O3, -static, -mtune=rocket]
+  forbidden: {insn_classes: [vector, bitmanip]}
+microarch_facts:
+  issue_width: {value: 4, source: "megaboom_tune_info issue_rate [rtl]"}
+  branch_cost: {value: 12, source: "megaboom_tune_info [tuned]"}
+  int_div: {latency_cycles: [34, 67], early_out: true, source: "megaboom.md / megaboom_tune_info comment"}
+  int_mul_cost: {value: 3, source: "megaboom_tune_info [tuned]"}
+  isa_ext: {zba_zbb: false, source: "FPGA image has no Zba/Zbb (verify per RTL config)"}
+  unaligned_access: {slow: true, traps: true}
+  predictor: {kind: TAGE, source: "p6-trip-unroll / HPM notes"}
+  notes: "scheduler automaton megaboom.md; scheduler latency knobs gave no measurable gain (OoO hides order)."
+benchmarks:
+  suite: intrate
+  list: [perlbench, gcc, mcf, omnetpp, xalancbmk, x264, deepsjeng, leela, exchange2, xz]
+  inputs: {search: train, holdout: [train-oddwindows, ref], final: [train, ref]}
+  per_bench_contract: ${boom}/p8-loop/code/targets/private/contracts.megaboom.yaml
+  kernels:
+    tiny: {src: kernels/tiny.c, input: none, expect_stdout_sha256: auto}
+knobs:
+  include: [../knobs/megaboom.yaml, ../knobs/_gcc_flags.yaml, ../knobs/_anish_policy.yaml, ../knobs/_boom_aware.yaml]
+evaluators:
+  - {id: qemu_icount, kind: qemu-icount, label: qemu-icount, role: prune, node_resource: riscv_build}
+  - id: rtl_sampled
+    kind: rtl-sampled
+    label: verilator-megaboom-rtl-sampled
+    role: search
+    recipe: ${p5s}/RECIPE.md
+    script: ${p5s}/code/rvs_ab.sh
+    groups_dir: ${p5s}/work/groups
+    calibration: {file: "${p5s}/results/calib_v1_A.json", rms: 0.011, pi95: [0.974, 1.035], valid_for: ratios_only}
+    windows: {k: [10, 16], split: even_odd}
+    cores: 8
+    resolution_floor: 0.03
+  - {id: rtl_hpm, kind: rtl-hpm, label: verilator-megaboom-rtl-hpm, role: analysis, script: "${p5s}/code/rvs_hpm.py"}
+  - id: f2_request
+    kind: f2-request
+    label: firesim-megaboom-f2
+    role: final
+    lane: {request_file: "run:fpga_requests.json", results: "${boom}/p4-fpga-spec/results/fpga_results.tsv", sweep_results: "${boom}/p7-sweep/results/p7_table.tsv", drop_dir: "${boom}/p7-sweep/configs/incoming"}
+    metric: real_s
+    controls: stock_p4stock_same_instance
+  - {id: chia_simrunner, kind: chia-simrunner, label: firesim-megaboom-f2, role: final, enabled: false, note: "ephemeral-F2 SimulationRunner config; unused unless asked; never run by this project"}
+  - {id: anish_import, kind: anish-import, label: anish-f2, role: reference, cache_glob: "measurements*.json"}
+  - {id: static_asm, kind: static, label: static-asm, role: analysis}
+chia:
+  hardware: owned
+sources: [anish, uarch, scripted]
+dryrun: {kernel: tiny, candidates: 8, qemu_cpu: "rv64", scripted_only: [funroll_loops, ftree_loop_if_convert, logical_op_non_short_circuit, mbranch_cost, max_completely_peeled_insns]}

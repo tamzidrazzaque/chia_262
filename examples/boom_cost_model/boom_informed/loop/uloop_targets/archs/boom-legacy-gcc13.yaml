@@ -1,0 +1,37 @@
+schema: uloop.arch/1
+id: boom-legacy-gcc13
+family: boom
+description: Anish's BOOM tune on GCC 13.2 (regex clone of rocket_tune_info). Used only to import/compare [anish-f2] numbers; not built here.
+extends: _base.yaml
+gcc:
+  revision: c891d8dc23e1a46ad9f3e757d09e57b500d40044
+  version: "13.2.0"
+  patch_stack: []
+  tune_name: boom
+  tune_table: {file: gcc/config/riscv/riscv.cc, symbol: boom_tune_info, registry: gcc/config/riscv/riscv-cores.def, comment_style: plain}
+  stock_control_tune: rocket
+  backend_hashes:
+    riscv-cores.def: 6be76e997d710efe580853d4364dfdeca3f086ef065727b98dd6e642762fceae
+    riscv-opts.h: c03036efe30a80b2ae09a0e4174f8f7b4b497ea1b06cfe6a43e94f1b79516acb
+    riscv.md: 79b7e8b15254098a60c8b737d1e482ea2c44032ae5b6c5b17906d1f11a46dfbf
+  prebuilt: {available: false, note: "Anish's tree lives on his hosts; only the import evaluator is active"}
+isa:
+  march: rv64imafdc
+  mabi: lp64d
+  base_flags: [-O3, -static, -mtune=boom]
+  stock_control_flags: [-O3, -static, -mtune=rocket]
+  forbidden: {insn_classes: [vector]}
+microarch_facts:
+  note: "Anish's headline: exchange2 +6.89% train / +6.16% ref [anish-f2] (his data, not reproduced here)."
+benchmarks:
+  suite: intrate
+  list: [mcf, exchange2]
+  inputs: {search: train, holdout: [ref], final: [train, ref]}
+  per_bench_contract: ${boom}/p8-loop/code/targets/private/contracts.legacy.yaml
+knobs:
+  include: [../knobs/boom-legacy.yaml, ../knobs/_anish_policy.yaml]
+evaluators:
+  - {id: anish_import, kind: anish-import, label: anish-f2, role: reference}
+chia:
+  hardware: none
+sources: [anish]

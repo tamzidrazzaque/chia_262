@@ -1,0 +1,8 @@
+schema: uloop.knobs/1
+knobs:
+  - {id: unroll, group: flag, type: bool, default: false, edit_backend: toy_flags, edit_args: {flag: -funroll-loops}, cost: {builds_compiler: false},
+     novelty_ref: {existing_mechanism: "-funroll-loops", exact: true}, source: gcc, evidence: ["toy: unrolling reduces loop-control insns"]}
+  - {id: peel, group: flag, type: bool, default: false, edit_backend: toy_flags, edit_args: {flag: -fpeel-loops}, cost: {builds_compiler: false}, source: gcc}
+  - {id: branch_cost, group: flag, type: int, range: [1, 12], default: 3, edit_backend: toy_flags, edit_args: {template: "-mbranch-cost={v}"},
+     cost: {builds_compiler: false}, novelty_ref: {existing_mechanism: "-mbranch-cost=N", exact: true}, source: gcc}
+  - {id: sched, group: flag, type: bool, default: false, edit_backend: toy_flags, edit_args: {flag: -fno-schedule-insns2}, cost: {builds_compiler: false}, source: gcc}

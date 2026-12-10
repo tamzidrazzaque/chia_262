@@ -1,0 +1,51 @@
+schema: uloop.arch/1
+id: rocket
+family: rocket
+description: Rocket scalar core (Corey's public single-core Rocket F2 image). GCC 15.1 pristine rocket tune. QEMU/static only here; hardware lane is external and disabled.
+extends: _base.yaml
+gcc:
+  revision: 1b306039ac49f8ad91ca71d3de3150a3c9fa792a
+  version: "15.1.0"
+  source_archive_sha256: b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96ad
+  patch_stack: []
+  tune_name: rocket
+  tune_table: {file: gcc/config/riscv/riscv.cc, symbol: rocket_tune_info, registry: gcc/config/riscv/riscv-cores.def, comment_style: plain}
+  stock_control_tune: rocket
+  backend_hashes:
+    riscv.cc: 9c1ba4428cf65b884ae5b19e7d267760f77d5f22db5eac02a85df3ce31304f4f
+  prebuilt:
+    available: true
+    source: ${boom}/p5-packaging/gcc/src-MB
+    pristine_ref: ${boom}/rtl-tune/pristine/gcc-1b306039ac49f8ad91ca71d3de3150a3c9fa792a
+    baseline_prefix: ${spec_research}/toolchain
+    note: "combined source tree (megaboom patch inert unless -mtune=megaboom); stock toolchain driver = pristine 15.1 incl. rocket tune; candidates need an incremental tune-table build in a copied tree (not run here)"
+isa:
+  march: rv64imafdc
+  mabi: lp64d
+  base_flags: [-O3, -static, -mtune=rocket, -fno-tree-loop-vectorize, -fno-tree-slp-vectorize]
+  stock_control_flags: [-O3, -static, -mtune=rocket, -fno-tree-loop-vectorize, -fno-tree-slp-vectorize]
+  forbidden: {insn_classes: [vector]}
+microarch_facts:
+  issue_width: {value: 1, source: "rocket_tune_info issue_rate"}
+  branch_cost: {value: 3, source: "rocket_tune_info"}
+  int_div: {latency_cycles: [33, 65], source: "rocket_tune_info"}
+  isa_ext: {zba_zbb: "enabled in Rocket source config but experiment fixes rv64imafdc", source: "survey2 sec 4"}
+  notes: "in-order scalar; Corey's lane has no measurements yet (HANDOFF)."
+benchmarks:
+  suite: custom
+  list: [tiny]
+  inputs: {search: test, holdout: [test], final: [test]}
+  per_bench_contract: ${boom}/p8-loop/code/targets/private/contracts.rocket.yaml
+  kernels:
+    tiny: {src: kernels/tiny.c, input: none, expect_stdout_sha256: auto}
+knobs:
+  include: [../knobs/rocket.yaml, ../knobs/_gcc_flags.yaml, ../knobs/_anish_policy.yaml]
+evaluators:
+  - {id: qemu_icount, kind: qemu-icount, label: qemu-icount, role: prune, node_resource: riscv_build}
+  - {id: static_asm, kind: static, label: static-asm, role: analysis}
+  - {id: corey_lane, kind: f2-request, label: firesim-rocket-f2, role: final, enabled: false,
+     note: "EXTERNAL lane (Corey). Label firesim-rocket-f2 is NOT in the closed label set: lead must extend it before ingesting. Disabled; never executed here."}
+chia:
+  hardware: external-lane
+sources: [anish, scripted]
+dryrun: {kernel: tiny, candidates: 6, scripted_only: [funroll_loops, ftree_loop_if_convert, mbranch_cost, max_completely_peeled_insns]}

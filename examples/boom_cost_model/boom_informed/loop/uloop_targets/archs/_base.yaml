@@ -1,0 +1,38 @@
+# Shared defaults for all targets (extends:). Everything target-specific lives in the child file; this file holds no arch names.
+schema: uloop.arch/1
+paths:
+  boom: /scratch/trazzaque/SLICE/boom-research
+  spec_research: /home/eecs/trazzaque/spec2017-research
+  targets_root: /scratch/trazzaque/SLICE/boom-research/p8-loop/code/targets
+  p5s: /scratch/trazzaque/SLICE/boom-research/p5-sampling
+  qemu94: /scratch/trazzaque/SLICE/boom-research/p3-rtl-spec-sampling/qemu/qemu-9.2.4/build
+toolchain:
+  bin_dir: ${spec_research}/toolchain/bin
+  triple: riscv64-unknown-linux-gnu
+  sysroot: ${spec_research}/toolchain/sysroot
+  qemu:
+    bin: ${qemu94}/qemu-riscv64
+    plugin: ${p5s}/code/qemu-plugin/librvckpt.so
+chia:
+  resources: {build: riscv_build, vm: firemarshal, fpga: firesim_fpga, llm: llm_cpu}
+  docker_image: trazzaque-spec-chia:local
+validation:
+  oracle: spec_compare
+  tolerance: specdiff
+  qemu: {memory_mb: 4096, timeout: 3600}
+  kernel_oracle: stdout_hash
+policy:
+  pairing: AB-BA
+  layout_seeds: {search: 1, final: 3}
+  ci: bootstrap95
+  min_effect: 0.03_single_binary
+  promote_delta: 0.005
+budgets:
+  iterations_per_bench: 12
+  rtl_evals_per_bench: 3
+  f2_final_per_bench: 1
+  wall_hours: 36
+  max_inflight: 3
+  disk: {stop_free_gb: 40, footprint_gb: 12}
+benchmarks:
+  per_bench_contract: private

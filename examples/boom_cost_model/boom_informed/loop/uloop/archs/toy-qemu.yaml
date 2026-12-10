@@ -1,0 +1,33 @@
+schema: uloop.arch/1
+id: toy-qemu
+family: toy
+description: toy kernel on the host riscv cross toolchain; qemu-icount prune + CPI=1 [model] search (end-to-end test only)
+gcc:
+  revision: host-cross-gcc
+  tune_name: rocket
+  prebuilt: {driver: /home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc}
+isa:
+  march: rv64gc
+  mabi: lp64d
+  base_flags: [-O2, -static, -march=rv64gc, -mabi=lp64d, -mtune=rocket]
+  objdump: /home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-objdump
+  forbidden: {insn_regex: "\\bv(add|load|le)[a-z0-9.]*\\b"}
+  stock_controls: {funroll: [-funroll-loops], fpeel: [-fpeel-loops]}
+microarch_facts: {note: "toy; no microarchitecture is modelled"}
+knobs: !include ../knobs/toy.yaml
+benchmarks:
+  suite: toy
+  list: [toykernel]
+  inputs: {search: [test], holdout: [test], final: [test]}
+  per_bench_contract: {toykernel: {source: toy/kernels/toy1.c, hot_functions: [main, dotp, branchy], args: []}}
+evaluators:
+  - {id: qemu_icount, kind: qemu_icount_core, label: qemu-icount, role: prune, opts: {input: test, execution: full}}
+  - {id: toy_model, kind: qemu_icount_toy_model, label: model, role: search, opts: {input: test, execution: full}}
+final_plan:
+  - {name: holdout_windows, split: holdout, input: test, execution: full, protocol: "", roles: [search], seeds: [0]}
+  - {name: full_train, split: final, input: test, execution: full, protocol: "", roles: [search], seeds: [0, 1]}
+plugins: {base: toy_base, builder: toy_c, validator: toy_qemu, analyzers: [static_asm_core]}
+validation: {timeout: 120, qemu: {binary: /home/eecs/trazzaque/spec2017-research/qemu/root/usr/bin/qemu-riscv64-static}}
+policy: {pairing: AB-BA, layout_seeds: {search: 1, final: 2}, ci: deterministic, min_effect: 0.01, promote_delta: 0.002, prune_ratio: 1.10,
+         single_binary_claim_floor: 0.01, single_binary_min_seeds: 2}
+budgets: {iterations_per_bench: 5, proposals_per_round: 3, null_control_n: 1, wall_hours: 1, max_inflight: 2, disk: {stop_free_gb: 20, footprint_gb: 2}}

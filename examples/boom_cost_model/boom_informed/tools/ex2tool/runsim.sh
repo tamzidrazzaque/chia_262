@@ -1,0 +1,7 @@
+#!/bin/bash
+# runsim.sh <elf> <log>: one window on the HPM-enabled MegaBoomV3 Verilator sim (timing bit-identical to MegaBoomV3Config), nice 15.
+S=/scratch/trazzaque/SLICE/boom-research/p3-rtl-spec-sampling/sim/hpm/simulator-chipyard.harness-MegaBoomV3HpmConfig
+export LD_LIBRARY_PATH=/scratch/trazzaque/megaboom-hw/verilator/lib
+e=$1; log=$2; mc=${3:-400000000}; t0=$(date +%s); mkdir -p $(dirname $log)
+nice -n 15 $S +permissive +max-cycles=$mc +loadmem=$e +permissive-off $e > $log 2> $log.err
+echo "rc=$? wall=$(( $(date +%s)-t0 )) sha=$(sha256sum $e | cut -c1-16)" >> $log

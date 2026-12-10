@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uloop.arch/1",
+  "title": "uloop architecture description (target-side validation; CORE owns the canonical copy)",
+  "type": "object",
+  "required": ["schema", "id", "family", "gcc", "isa", "knobs", "benchmarks", "evaluators", "chia", "validation", "policy", "budgets"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "uloop.arch/1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+    "family": {"enum": ["boom", "rocket", "saturn"]},
+    "description": {"type": "string"},
+    "extends": {"type": "string"},
+    "paths": {"type": "object", "additionalProperties": {"type": "string"}},
+    "toolchain": {
+      "type": "object", "additionalProperties": false, "required": ["bin_dir", "triple"],
+      "properties": {
+        "bin_dir": {"type": "string"}, "triple": {"type": "string"}, "sysroot": {"type": "string"},
+        "qemu": {"type": "object", "additionalProperties": false,
+          "properties": {"bin": {"type": "string"}, "plugin": {"type": "string"}, "cpu": {"type": "string"}, "extra": {"type": "array", "items": {"type": "string"}}}}
+      }
+    },
+    "gcc": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revision", "patch_stack", "tune_name", "tune_table"],
+      "properties": {
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{8,40}$"},
+        "version": {"type": "string"},
+        "source_archive_sha256": {"type": "string"},
+        "patch_stack": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+            "required": ["name", "file"], "properties": {"name": {"type": "string"}, "file": {"type": "string"}, "sha256": {"type": "string"}, "strip": {"type": "integer"}, "note": {"type": "string"}}}},
+        "tune_name": {"type": "string"},
+        "tune_table": {"type": "object", "additionalProperties": false, "required": ["file", "symbol"],
+            "properties": {"file": {"type": "string"}, "symbol": {"type": "string"}, "registry": {"type": "string"}, "comment_style": {"enum": ["plain", "annotated"]}}},
+        "prebuilt": {"type": "object", "additionalProperties": false,
+            "properties": {"available": {"type": "boolean"}, "tree": {"type": "string"}, "source": {"type": "string"}, "pristine_ref": {"type": "string"}, "baseline_prefix": {"type": "string"}, "frontends": {"type": "string"},
+                           "build_script": {"type": "string"}, "note": {"type": "string"}}},
+        "backend_hashes": {"type": "object", "additionalProperties": {"type": "string"}},
+        "stock_control_tune": {"type": "string"}
+      }
+    },
+    "isa": {
+      "type": "object", "additionalProperties": false, "required": ["march", "mabi", "base_flags"],
+      "properties": {
+        "march": {"type": "string"}, "mabi": {"type": "string"},
+        "base_flags": {"type": "array", "items": {"type": "string"}},
+        "stock_control_flags": {"type": "array", "items": {"type": "string"}},
+        "forbidden": {"type": "object", "additionalProperties": false,
+            "properties": {"insn_classes": {"type": "array", "items": {"type": "string"}}, "elf_attrs_must_equal": {"type": "object"}}},
+        "required": {"type": "object", "additionalProperties": false, "properties": {"insn_classes": {"type": "array", "items": {"type": "string"}}}}
+      }
+    },
+    "microarch_facts": {"type": "object"},
+    "knobs": {"type": "object", "required": ["knobs"], "properties": {"knobs": {"type": "array"}, "constraints": {"type": "array"}, "groups_enabled_by_mode": {"type": "object"}}},
+    "benchmarks": {"type": "object", "required": ["suite"], "properties": {
+        "suite": {"type": "string"}, "list": {"type": "array", "items": {"type": "string"}},
+        "inputs": {"type": "object"}, "per_bench_contract": {"type": "string"}, "kernels": {"type": "object"}}},
+    "evaluators": {"type": "array", "minItems": 1, "items": {
+        "type": "object", "required": ["id", "kind", "label", "role"],
+        "properties": {"id": {"type": "string"}, "kind": {"type": "string"}, "label": {"type": "string"},
+                       "role": {"enum": ["prune", "search", "final", "reference", "analysis"]}, "enabled": {"type": "boolean"}}}},
+    "chia": {"type": "object", "required": ["resources", "docker_image", "hardware"], "properties": {
+        "resources": {"type": "object"}, "docker_image": {"type": "string"}, "hardware": {"enum": ["owned", "external-lane", "none"]}}},
+    "validation": {"type": "object", "required": ["oracle"]},
+    "policy": {"type": "object", "required": ["pairing"]},
+    "budgets": {"type": "object", "required": ["iterations_per_bench"]},
+    "labels": {"type": "array", "items": {"type": "string"}},
+    "sources": {"type": "array", "items": {"type": "string"}},
+    "dryrun": {"type": "object"}
+  }
+}

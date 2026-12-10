@@ -1,0 +1,15 @@
+#!/bin/bash
+# cq.sh: command-queue worker (run exactly 2 = the CPU budget). Pops the first line of results/bq.txt and runs it with
+# bash -c in $D. All heavy work (Verilator sims, QEMU profiles/checkpoints, SPEC builds) goes through this queue.
+# Lines starting with '!' are pushed to the front by cqpush.sh -f. Stop: touch results/bq.stop
+D=/scratch/trazzaque/SLICE/boom-research/p6-branch-form; Q=$D/results/bq.txt; touch $Q
+while [ ! -f $D/results/bq.stop ]; do
+  exec 7>$D/locks/bq.lock; flock 7
+  line=$(grep -v '^#' $Q | grep -v '^$' | head -1)
+  if [ -n "$line" ]; then awk -v l="$line" 'BEGIN{d=0} {if(!d && $0==l){d=1; next} print}' $Q > $Q.tmp; mv $Q.tmp $Q; fi
+  flock -u 7; exec 7>&-
+  if [ -z "$line" ]; then sleep 20; continue; fi
+  echo "$(date +%F_%T) [$$] start $line" >> $D/results/bq.log
+  (cd $D && bash -c "$line") >> $D/logs/bq_$$.log 2>&1
+  echo "$(date +%F_%T) [$$] done rc=$? $line" >> $D/results/bq.log
+done
