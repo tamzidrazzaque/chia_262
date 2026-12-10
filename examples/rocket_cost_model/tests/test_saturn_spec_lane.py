@@ -433,6 +433,14 @@ def test_source_status_only_allows_named_runtime_installs():
     validate_source_status(
         '?? deploy/workloads/' + failed_divrem + '.json\n'
         '?? deploy/workloads/' + failed_divrem + '/README\n', 'sims/firesim')
+    # Consumed i010 descriptors are retained only to let the frozen i009
+    # cleanup validate the pinned checkout; they do not authorize dispatch.
+    for consumed_i010 in (
+            'saturn-generic-c-42096d9b6fdbdea683fae5ac',
+            'saturn-generic-c-5e095a866b3cad8e136036cf'):
+        validate_source_status(
+            '?? deploy/workloads/' + consumed_i010 + '.json\n'
+            '?? deploy/workloads/' + consumed_i010 + '/README\n', 'sims/firesim')
     # These two exact descriptors are bound to preserved pre-workload panic
     # receipts for the portable TSVC v2 batch. Their retention is not retry
     # permission and must not admit a nearby or inferred descriptor ID.

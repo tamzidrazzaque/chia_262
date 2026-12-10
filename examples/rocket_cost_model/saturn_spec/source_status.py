@@ -301,6 +301,11 @@ RETAINED_CONSUMED_GENERIC_STAGE_IDS = (
     # Retain only this exact descriptor/README for source-status checks; never
     # reuse or retry this consumed stage.
     "saturn-generic-c-5aabf46554292954ab51f82c",
+    # Frozen i009 evaluation workspace retains these two already-consumed i010
+    # entry12 descriptors. They are source-status metadata only; neither stage
+    # may be reused or dispatched as part of the frozen i009 evaluation.
+    "saturn-generic-c-42096d9b6fdbdea683fae5ac",
+    "saturn-generic-c-5e095a866b3cad8e136036cf",
 )
 TSVC_RETRY_PRIOR_STAGE_IDS = (
     "saturn-generic-c-94bde4a9e22932a054a016be",
