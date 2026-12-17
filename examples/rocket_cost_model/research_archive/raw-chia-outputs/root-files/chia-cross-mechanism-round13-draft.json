@@ -1,0 +1,42 @@
+{
+  "claim": "For the two supplied N=8 reduction kernels, test whether GCC's profitability decision at the reported threshold of 8 is sensitive to rejecting equality. This is a bounded structural candidate, not a calibrated reduction cost. [2]",
+  "evidence_indices": [
+    2,
+    4,
+    6,
+    7
+  ],
+  "falsification_conditions": [
+    "Either N=8 kernel remains vectorized after the guarded equality change.",
+    "A loop outside the reduction guard changes its vectorization decision.",
+    "The scalar alternative fails the existing functional oracle."
+  ],
+  "intervention": {
+    "controls": [
+      "Compare parent and candidate compiler decisions and assembly for both existing N=8 reduction kernels using identical sources and flags.",
+      "Check a non-reduction loop under the same build as a scope control."
+    ],
+    "description": "At the known-trip profitability check consuming the threshold computed by tree-vect-loop.cc::vect_estimate_min_profitable_iters, add a Saturn-only guard for loops with a reduction and scalar result extraction whose proven constant trip count is at most 8. Baseline: the observed N=8 loop is accepted at threshold T=8. Candidate: require N>T for this guard, so N=8 is rejected at equality; retain the computed cost totals and the existing decision rule everywhere else. Leave both legal scalar and RVV implementations available. [2]",
+    "kind": "structural",
+    "scope": [
+      "Fixed supplied GCC revision, Saturn tune, ISA, flags, target, and N=8 reduction kernels",
+      "Known-trip reduction profitability at the equality boundary"
+    ]
+  },
+  "known_limits": [
+    "The two successful N=8 boots reproduce the raw-cycle ranking, but role order is fixed, one separate boot panicked, and target counter semantics remain unverified. The timed kernels do not isolate reduction latency. [2]",
+    "The reduction dump contains a scalar-statement cost record of unknown origin; the proposal does not claim that a reduction operation is missing from the cost totals. [2]",
+    "The estimated VF of 2 is compile-time cost accounting. It establishes neither runtime active VL nor execution bandwidth. [2]",
+    "The standalone s31111 profitability bypass produced a byte-identical ELF, so it supplies no separate target candidate. [4]"
+  ],
+  "mechanism": "reduction",
+  "prediction": {
+    "code_generation": "Both N=8 kernels should emit scalar code under the candidate. Vector assembly in either kernel falsifies the proposed boundary.",
+    "cost_records": [
+      "tree-vect-loop.cc::vect_estimate_min_profitable_iters profitability totals for the N=8 reduction: reported scalar iteration cost 2, vector body cost 3, prologue cost 4, epilogue cost 4, and threshold 8 remain unchanged. [2]"
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The guarded N=8 equality case changes from vectorized to scalar; decisions outside the guard remain unchanged."
+  },
+  "rationale": "The reduction screen reports a reached profitability threshold of 8 and vector code for N=8, while two successful target boots rank the existing scalar implementations ahead in raw cycles. That supports testing the compiler decision boundary without converting cycles to GCC units. Prior duplicate coefficient proposals and the codegen-negative segmented surcharge argue for an observable assembly boundary before any broader tuning claim. [2, 6, 7]"
+}

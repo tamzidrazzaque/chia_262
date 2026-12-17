@@ -1,7 +1,9 @@
 # Preserved raw CHIA outputs
 
 These are the original, small CHIA proposal/request/review/feedback/event/result
-records recovered from the local research tree. The file-level SHA-256 manifest
+records recovered from the local research tree (120 files, including 22
+root-level records recovered in the final archive completeness pass). The
+file-level SHA-256 manifest
 records their source-relative path and exact bytes. They supplement curated and
 validated evidence in `hardware_review/characterization/` and the integrated
 campaign; they do not supersede the review status in those records.

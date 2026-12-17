@@ -18,10 +18,10 @@ The last command regenerates the CSV, chart and summary from checked-in evidence
 Install a host C/C++ compiler, GNU make, Git, Python 3, GMP, MPFR, MPC, ISL and
 Texinfo for the GCC build; install QEMU user-mode RISC-V support for local
 functional screening. The driver/platform receipts record Python 3.10.14 for
-the accepted build host. The CHIA proposal runtime was Python 3.12, but its
-dependency lock is not preserved. The research scripts use pytest in some test
-modules and Matplotlib for charts; the exact package versions were not captured.
-Use an isolated environment and record versions before reproducing.
+the accepted build host. The CHIA proposal runtime was Python 3.12. Its source
+dependency requirements are preserved in the root `pyproject.toml`; the exact
+resolved environment lock from the campaign is not preserved. Use an isolated
+environment and record versions before reproducing.
 
 Set paths for the local tools and out-of-tree artifacts instead of editing
 source scripts:
@@ -33,6 +33,27 @@ STOCK_GCC=/path/to/external/stock-riscv64-gcc
 XGCC=/path/to/rebuilt-i009/gcc/xgcc
 PROFILE="$PWD/integrated-rocket-saturn-campaign-20261208/profiles/integrated-memory-joint-entry16-load2-store0-v1.json"
 ```
+
+For the repository's CHIA runtime, a fresh Python environment can be prepared
+as follows. This resolves the minimum-version SDK dependencies at install time;
+it is not byte-for-byte recreation of the historical Python 3.12 environment.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[test]'
+chia --help
+```
+
+The campaign's original provider is Codex CLI. Authenticate it using the
+approved interactive procedure before starting workers, then set `CODEX_HOME`
+only if the authorized state directory is not `~/.codex`. The backend starts
+`codex exec`; see `chia/models/codex.py`. Bring up the site-specific cluster
+with `chia up /secure/path/to/cluster.yaml`, and tear it down with the matching
+`chia down` command after confirming no experiment owns it. Do not put provider
+state in this checkout. A generic cluster schema and examples are in
+`chia/models/tests/cluster/all_models.yaml`; the tiny Saturn resource fragment
+under `reproduction-templates/` is not a complete cluster file.
 
 The portable TSVC_2 source at upstream commit
 `911fc639b933df38a7728477ce4b2e68e9c8eeff` is preserved under
@@ -46,7 +67,30 @@ The preserved compiler source targets GCC 15.1.0 at commit `1b306039ac49f8ad91ca
 
 Local validation uses Python 3 and imports in the scripts/tests. QEMU correctness screens require a RISC-V Linux user emulator matching the ELF ABI. The historical local command used `qemu-riscv64-static`; QEMU cycles are never accepted as target performance.
 
-CHIA is external. Its workflow APIs and concepts are described in repository `docs/` and upstream CHIA docs. Model-provider credentials and the private inference endpoint are intentionally absent. Configure them through the provider's supported environment/config mechanism, initialize the CHIA agent environment, and use the committed request/proposal/feedback schemas and campaign records. Never put keys in profiles, logs or Git.
+CHIA is this repository (`chialoops` 1.0.1; Python >=3.10), not an external package that must be fetched separately. From the repository root, install the exact pinned runtime dependencies declared in `pyproject.toml` into a clean environment with `python -m pip install -e '.[test]'`; this pins Ray 2.54.0, MCP 1.27.1, Pydantic 2.12.4, FastAPI 0.121.0, PyYAML 6.0.3, Graphviz 0.21 and pytest 9.0.3, while several SDK dependencies use minimum versions. This is a requirements install, not a historical lockfile. Install the `codex` executable separately if using `CodexLLM`; it must be authenticated for the user running workers. The preserved cluster example installs `@openai/codex` through npm without a version pin and mounts the user's Codex state. `CodexLLM` reads `CODEX_HOME` or `~/.codex`; do not copy that private state into the repository. The actual CLI version was not recorded.
+
+For a different provider, use its `LLMCallBase` implementation and provider-specific credentials. The repository documents the supported provider configuration and agent initialization patterns in [the architectural discovery case study](../../docs/case-studies/architectural-discovery-basic.rst), [cluster configuration guide](../../docs/user_guides/cluster_config_reference.rst), and [ChiaFunction guide](../../docs/user_guides/chia_function.rst). The original campaign used an authenticated Codex CLI; credentials and private inference endpoint are intentionally absent. Initialize a local cluster only after editing a copy of the [all-models cluster example](../../chia/models/tests/cluster/all_models.yaml) to match your authorized provider and worker. The minimal Saturn resource names and environment contract are listed below. Never put keys in profiles, logs or Git.
+
+### Saturn task environment and portable templates
+
+The environment variables read by `saturn_chia_tasks.py` are shown in
+[`reproduction-templates/saturn.env.example`](reproduction-templates/saturn.env.example).
+The module requires local build paths during preparation and an authorized
+manager host, key file, and hash-pinned cycle wrapper for measurement. The
+task's CHIA resource requests are `riscv_build: 1` and `saturn_manager: 1`;
+resource names and worker setup are defined in `saturn_chia_tasks.py` and the
+manager handoff. The sanitized SSH template is
+[`reproduction-templates/ssh-config.example`](reproduction-templates/ssh-config.example).
+Replace placeholders using the organization's approved configuration store;
+do not commit the filled files. Preserve the exact lease, worker ownership,
+manager preflight, hash checks and guarded cleanup procedure in
+[`SATURN_MANAGER_HANDOFF.md`](SATURN_MANAGER_HANDOFF.md).
+
+Install a matching RISC-V Linux user-mode QEMU package from the OS distribution
+or QEMU's official source, then record `qemu-riscv64-static --version` and set
+`QEMU_RISCV64` to its executable. The historical exact QEMU version is unknown.
+QEMU is only a functional screen; its execution time is not a performance
+measurement.
 
 ### Version ledger
 
@@ -55,7 +99,7 @@ CHIA is external. Its workflow APIs and concepts are described in repository `do
 | GCC | 15.1.0, source commit `1b306039ac49f8ad91ca71d3de3150a3c9fa792a` |
 | External stock GCC | 15.1.0, package string `g1b306039a`; binary SHA-256 in final result report |
 | Python on accepted driver build host | 3.10.14 (`saturn-driver-acceptance.json`) |
-| CHIA proposal runtime | Python 3.12 in the preserved proposal-run record; exact dependency lock not preserved |
+| CHIA proposal runtime | Python 3.12 in preserved proposal-run record; repository requirements are in `pyproject.toml`, but resolved environment and Codex CLI versions were not preserved |
 | Chipyard image parent | `19a07f6b8d4d1db81f5561d9aeceb2cdc43407fe` |
 | FireSim image source | `b7927ea504c501194eaec3e993c415f2270170f8` |
 | Saturn | `dfe75de2a8868d51d42c20612821431a9fcf645e` |
@@ -63,7 +107,9 @@ CHIA is external. Its workflow APIs and concepts are described in repository `do
 | FireSim config | `FireSimREFV256D128RocketConfig`, VLEN 256, DLEN 128 |
 | FireSim image / driver | AGFI `agfi-012e92467d7d2149a`; driver SHA-256 `5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd` |
 | FireSim F2 platform | `WithAutoILA_FRFCFS16GBQuadRankLLC4MB_BaseF2Config`, target frequency 60 MHz |
-| QEMU, pytest, matplotlib, host packages | Versions not pinned in preserved manifests; local validation needs QEMU for RISC-V correctness, pytest for pytest-based tests, and matplotlib for chart regeneration |
+| CHIA declared dependencies | `pyproject.toml`: Ray 2.54.0, MCP 1.27.1, Pydantic 2.12.4, FastAPI 0.121.0, PyYAML 6.0.3, Graphviz 0.21; other SDKs are minimum-version constraints |
+| pytest | 9.0.3 in `.[test]` |
+| QEMU, Matplotlib, host packages | Historical QEMU and Matplotlib versions not pinned in preserved manifests; host package set is not a lockfile |
 
 The Chipyard image catalog publication commit is `f503763b0c702ac3c423e58d8cc9d0975796a8c2`; image provenance uses the parent revision in the table. `SATURN_FIRESIM.md`, `saturn-driver-acceptance.json`, `saturn-hardware-gate.json`, and `image-discovery.json` contain the underlying records.
 

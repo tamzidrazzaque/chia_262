@@ -8,9 +8,9 @@
 - Sanitized proposal/review/evidence JSON, iteration requests and feedback, registry v54/v55, valid i009 measurement receipts, final CSV and chart.
 - RTL, compiler-cost, cycle-validation, manager workflow, methodology, SPEC preparation and incident records.
 - Campaign iterations and final status. Negative results and source provenance are retained; generated binaries are represented by identity hashes rather than copied.
-- A SHA-256 indexed archive of 98 scratch-only CHIA proposal/request/review/feedback/event/result text records, plus a patch series preserving five relevant scratch-branch commits and the tracked uncommitted research diff.
+- A SHA-256 indexed archive of 120 scratch-only CHIA proposal/request/review/feedback/event/result text records, plus a patch series preserving five relevant scratch-branch commits and the tracked uncommitted research diff.
 
-This closeout adds previously untracked shareable profiles `entry16_store0.json` and `entry16_store1_control.json`, round23/24 proposal reviews/evidence, round23 two-boot evidence, registry v54/v55, and a valid i009 DIV/REM sample receipt to their canonical locations. It also archives 98 raw CHIA trace records in `research_archive/raw-chia-outputs/`, 27 untracked source scripts/patches in `research_archive/local-scripts/`, and a replayable patch series for the scratch branch's five commits plus its tracked uncommitted changes in `research_archive/scratch-branch-history/`.
+This closeout adds previously untracked shareable profiles `entry16_store0.json` and `entry16_store1_control.json`, round23/24 proposal reviews/evidence, round23 two-boot evidence, registry v54/v55, and a valid i009 DIV/REM sample receipt to their canonical locations. It also archives 120 raw CHIA trace records in `research_archive/raw-chia-outputs/` (including 22 root-level request/output/event/stderr records recovered during the final completeness pass), 27 untracked source scripts/patches in `research_archive/local-scripts/`, and a replayable patch series for the scratch branch's five commits plus its tracked uncommitted changes in `research_archive/scratch-branch-history/`.
 
 Validation outcomes and existing test-suite blockers are recorded in [SATURN_ARCHIVE_VALIDATION.md](SATURN_ARCHIVE_VALIDATION.md).
 

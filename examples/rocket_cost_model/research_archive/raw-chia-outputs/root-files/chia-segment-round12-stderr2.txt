@@ -1,0 +1,11 @@
+CodexLLM is experimental and has not been production-validated.
+Traceback (most recent call last):
+  File "/scratch/trazzaque/Corey/propose_segmented_round12.py", line 37, in <module>
+    rec=make_record(seed,{'status':'round11-duplicate-rejected; round10-segmented-codegen-hypothesis-not-confirmed'},bindings,{**draft,'prior_prediction_assessment':assessment,'outcome_reasoning':reasoning},model,evidence_catalog=supp,minimum_evidence_index=0,outcome={'packet':packet['prior_outcome'],'packet_sha256':hashlib.sha256(json.dumps(packet['prior_outcome'],sort_keys=True,separators=(',',':')).encode()).hexdigest(),'assessment':assessment,'reasoning':reasoning})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/saturn-canonical/examples/rocket_cost_model/saturn_structural_proposer.py", line 745, in make_record
+    draft = _validate_draft(draft, len(evidence_catalog), minimum_evidence_index)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/saturn-canonical/examples/rocket_cost_model/saturn_structural_proposer.py", line 259, in _validate_draft
+    raise ValueError('intervention parameters must be a nonempty array')
+ValueError: intervention parameters must be a nonempty array

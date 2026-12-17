@@ -1,0 +1,8 @@
+# Illustrative fragment only. Merge into a site-specific CHIA/Ray cluster file
+# using the schema in chia/models/tests/cluster/all_models.yaml. It intentionally
+# contains no host, image, SSH, cloud, or credential configuration.
+available_node_types:
+  riscv_builder:
+    resources: {"riscv_build": 1}
+  saturn_firesim_manager:
+    resources: {"saturn_manager": 1}

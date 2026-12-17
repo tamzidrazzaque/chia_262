@@ -589,6 +589,138 @@
       "archive_path": "raw-chia-outputs/chia-followup-integrated-20261204/request-003/saturn-structural-proposals/saturn-proposal-20261204t022535z-c6b0895f.json",
       "bytes": 8695,
       "sha256": "642e04b78b2e7297b12500978bb5c0ab580058af51e69c5c7fecdac1c023b09b"
+    },
+    {
+      "path": "chia-cross-mechanism-round13-draft.json",
+      "archive_path": "raw-chia-outputs/root-files/chia-cross-mechanism-round13-draft.json",
+      "bytes": 3404,
+      "sha256": "add5f30373be31707c14055cea57780bb41808454fa2fd6c3aa0051afb76df5d"
+    },
+    {
+      "path": "chia-cross-mechanism-round13-packet.json",
+      "archive_path": "raw-chia-outputs/root-files/chia-cross-mechanism-round13-packet.json",
+      "bytes": 137885,
+      "sha256": "6a15919ca82ae4d61b561ff5201dc0c572c2717f47e5372cd9e69b72cc01a45d"
+    },
+    {
+      "path": "chia-cross-mechanism-round13-record-candidate.json",
+      "archive_path": "raw-chia-outputs/root-files/chia-cross-mechanism-round13-record-candidate.json",
+      "bytes": 9379,
+      "sha256": "0f689f5d7a42c2a393b2da873b9065574e297d4ba2894498401efffbd4648dcb"
+    },
+    {
+      "path": "chia-cross-mechanism-round14-draft.json",
+      "archive_path": "raw-chia-outputs/root-files/chia-cross-mechanism-round14-draft.json",
+      "bytes": 2954,
+      "sha256": "4b6fb4bb4879f6af096767977ce9ff5f7b3513c7825c38496fbdc0dc777583ba"
+    },
+    {
+      "path": "chia-cross-mechanism-round14-packet.json",
+      "archive_path": "raw-chia-outputs/root-files/chia-cross-mechanism-round14-packet.json",
+      "bytes": 151527,
+      "sha256": "e1aab3d3eb1be500a3327fb4bd22dbc6611599b115fb81e62386c7cc707fe67a"
+    },
+    {
+      "path": "chia-cross-mechanism-round14-record-candidate.json",
+      "archive_path": "raw-chia-outputs/root-files/chia-cross-mechanism-round14-record-candidate.json",
+      "bytes": 9159,
+      "sha256": "b9d2b9efb7e1d436e72278af9e4846cd2dbbb0fd9807a99c5c44e02dffe16255"
+    },
+    {
+      "path": "chia-round10-reduction-path-feedback-events.jsonl",
+      "archive_path": "raw-chia-outputs/root-files/chia-round10-reduction-path-feedback-events.jsonl",
+      "bytes": 3085,
+      "sha256": "e439cdc6d4c887fe398f9130611aa23c70324720c2f641a862240f7b50533bfe"
+    },
+    {
+      "path": "chia-round10-reduction-path-feedback-request.txt",
+      "archive_path": "raw-chia-outputs/root-files/chia-round10-reduction-path-feedback-request.txt",
+      "bytes": 3678,
+      "sha256": "e101e7bf606665b7f444a209ebdc88423778d1448e90df9272d76751aa9fc5ee"
+    },
+    {
+      "path": "chia-round11-divrem-measurement-feedback-events.jsonl",
+      "archive_path": "raw-chia-outputs/root-files/chia-round11-divrem-measurement-feedback-events.jsonl",
+      "bytes": 2017978,
+      "sha256": "116ac13e00a81b1a92f07c388495be873a3aef29c6bf199615b7f927a16b758c"
+    },
+    {
+      "path": "chia-round11-divrem-measurement-feedback-request.txt",
+      "archive_path": "raw-chia-outputs/root-files/chia-round11-divrem-measurement-feedback-request.txt",
+      "bytes": 3815,
+      "sha256": "52a5c645435263408b46f96c9953e2778e78efb5aabf464993dd8a86865a6fb2"
+    },
+    {
+      "path": "chia-round8-events.jsonl",
+      "archive_path": "raw-chia-outputs/root-files/chia-round8-events.jsonl",
+      "bytes": 64706,
+      "sha256": "f50ffb6c73ac60e00dcdd8e56b20d4c6148e4c5d9b59a4c7f0356d1e80ba15f6"
+    },
+    {
+      "path": "chia-round8-request.txt",
+      "archive_path": "raw-chia-outputs/root-files/chia-round8-request.txt",
+      "bytes": 3672,
+      "sha256": "c771dd05c767b3b3150597785075438f069782d8053a671f31575133ede9e3f9"
+    },
+    {
+      "path": "chia-round9-reduction-slp-events.jsonl",
+      "archive_path": "raw-chia-outputs/root-files/chia-round9-reduction-slp-events.jsonl",
+      "bytes": 5145,
+      "sha256": "6a9dd2c466b23232efb9673c98e874434742aaa4d109c33de82b4b42b2cc3951"
+    },
+    {
+      "path": "chia-round9-reduction-slp-request.txt",
+      "archive_path": "raw-chia-outputs/root-files/chia-round9-reduction-slp-request.txt",
+      "bytes": 3664,
+      "sha256": "93d14ef15563ee5bd626dc4202a0cdab18ececfe30f6a9e95506130b8465bd8a"
+    },
+    {
+      "path": "chia-round9-reduction-slp-stderr.txt",
+      "archive_path": "raw-chia-outputs/root-files/chia-round9-reduction-slp-stderr.txt",
+      "bytes": 113,
+      "sha256": "b7f5d3f03c504e6c2532c2e35c352694886af6ee1f92a1a6a1350c3d692cbecd"
+    },
+    {
+      "path": "chia-segment-round10-output.json",
+      "archive_path": "raw-chia-outputs/root-files/chia-segment-round10-output.json",
+      "bytes": 8400,
+      "sha256": "ff5a3c20789e0dd16c7907fb416e01da3b21c4de808f3738e461cf8679d40925"
+    },
+    {
+      "path": "chia-segment-round10-stderr.txt",
+      "archive_path": "raw-chia-outputs/root-files/chia-segment-round10-stderr.txt",
+      "bytes": 64,
+      "sha256": "6a5ecf18c4e7cc998ed3842911e89a8750dd1eb1c3e056c68561abfe5ef2e681"
+    },
+    {
+      "path": "chia-segment-round11-output.json",
+      "archive_path": "raw-chia-outputs/root-files/chia-segment-round11-output.json",
+      "bytes": 9930,
+      "sha256": "d56eaecbd6fdaa6e8a4fa9025d44aa67533deea3d2555948625a39b8daff5d7a"
+    },
+    {
+      "path": "chia-segment-round11-stderr.txt",
+      "archive_path": "raw-chia-outputs/root-files/chia-segment-round11-stderr.txt",
+      "bytes": 64,
+      "sha256": "6a5ecf18c4e7cc998ed3842911e89a8750dd1eb1c3e056c68561abfe5ef2e681"
+    },
+    {
+      "path": "chia-segment-round12-raw-draft.json",
+      "archive_path": "raw-chia-outputs/root-files/chia-segment-round12-raw-draft.json",
+      "bytes": 3854,
+      "sha256": "b95f26de2efd7f6870f57d162a7ec632db2d36daf8c571d85712835ab5211eb5"
+    },
+    {
+      "path": "chia-segment-round12-stderr.txt",
+      "archive_path": "raw-chia-outputs/root-files/chia-segment-round12-stderr.txt",
+      "bytes": 1666,
+      "sha256": "c37ff90cc954b5012d0c762855da9590c6ebc79f02255b0325673e71cc559e36"
+    },
+    {
+      "path": "chia-segment-round12-stderr2.txt",
+      "archive_path": "raw-chia-outputs/root-files/chia-segment-round12-stderr2.txt",
+      "bytes": 1664,
+      "sha256": "5242ad6c37917621f79af1966224e20e3058646f4a336b43666292afa566a928"
     }
   ]
 }

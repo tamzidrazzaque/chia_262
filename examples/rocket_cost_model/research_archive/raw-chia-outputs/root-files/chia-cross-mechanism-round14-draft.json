@@ -1,0 +1,40 @@
+{
+  "claim": "The unresolved discriminator is which normal-flags GCC decision produces the N=8 reduce_sum vector code after the +4 extraction sensitivity changes the reported profitability threshold but leaves the ELF unchanged. Trace that decision before proposing another reduction cost change [2,7].",
+  "evidence_indices": [
+    0,
+    1,
+    2,
+    3,
+    7
+  ],
+  "falsification_conditions": [
+    "The trace cannot attribute the final N=8 vector code to a specific normal-flags vectorizer decision.",
+    "The trace contradicts the recorded threshold change or byte-identical final ELFs [7]."
+  ],
+  "intervention": {
+    "controls": [
+      "Compare the existing parent and +4 normal-flags cost records, pass decisions, and final ELF identities [7].",
+      "Keep loop-vectorizer analysis distinct from basic-block SLP [7]."
+    ],
+    "description": "Using the existing N=8 reduce_sum normal-flags parent and +4 outputs, make one source-to-dump provenance trace: identify the pass that produces the final vector code, the exact profitability check it reaches, and the origin of the unattributed scalar-statement cost record. Record whether the changed threshold is consumed at equality or belongs to a path that does not control the final ELF. Select no model value.",
+    "kind": "measurement-only",
+    "scope": [
+      "N=8 reduce_sum; fixed original C semantics, compiler, target, ISA, and flags"
+    ]
+  },
+  "known_limits": [
+    "The N=8 target rankings are exploratory whole-kernel results with fixed role order and uncertified counter semantics; they do not isolate reduction cost [2].",
+    "The reviewed GCC source snapshot is not established as identical to the hardware compiler source revision [7].",
+    "The full-TU screen supplies no valid reduction performance result [0]."
+  ],
+  "mechanism": "reduction",
+  "prediction": {
+    "code_generation": "No code-generation change is proposed. The existing parent and +4 N=8 ELFs should remain identical; a mismatch invalidates the provenance comparison [7].",
+    "cost_records": [
+      "gcc/tree-vect-loop.cc::vect_estimate_min_profitable_iters vector-inside, vector-outside, scalar-iteration, scalar-outside, and threshold records consumed by gcc/tree-vect-loop.cc::vect_analyze_loop on the normal-flags N=8 path [7]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Determine whether the N=8 reduce_sum loop is admitted at the reached threshold equality or whether another decision produces its final vector code; retain the current decision pending that trace."
+  },
+  "rationale": "The round13 guard bypasses GCC's cost equation, and the prior extraction sensitivity already changed trace costs without changing normal-flags code [7]. The repeated DIV/REM result concerns an already tested coefficient candidate and does not provide a new reduction cost value [1]. The direct-strided algebra likewise supplies no transferable reduction cost [3]."
+}

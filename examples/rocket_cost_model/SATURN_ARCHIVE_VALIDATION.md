@@ -4,6 +4,15 @@ Validation performed in the available Python 3.12 environment on 2026-12-17.
 No FireSim, GCC build, SPEC run or cost-model optimization was performed for
 archive validation.
 
+Final archive-completeness pass: the raw CHIA trace index now contains 120
+records, including 22 root-level request/output/event/stderr records recovered
+from scratch. All 120 archived files matched manifest byte counts and SHA-256.
+The portable setup templates were parsed with PyYAML; the three edited
+reproduction/architecture/methodology documents had no broken relative links.
+The comprehensive V2 profile tests passed again (19 tests), and the i009
+finalizer again reported the committed result totals. It was not run against a
+hardware target.
+
 ## Passed
 
 - Applied `i009-cumulative.patch` to a clean GCC checkout at
@@ -27,6 +36,8 @@ archive validation.
 - Secret-pattern scan of new documentation, patches, and preserved raw records
   found no AWS key, private key, embedded manager SSH endpoint or PEM path.
 - Raw CHIA and scratch-script archive file hashes are listed in their manifests.
+- Portable CHIA/SSH/environment templates contain placeholders only; no
+  private endpoint, account, identity file content, or credentials were added.
 
 ## Existing suite status
 

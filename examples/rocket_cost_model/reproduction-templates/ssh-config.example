@@ -1,0 +1,10 @@
+# Copy to ~/.ssh/config (or an Include file) and replace the placeholders
+# from the organization's authorized access documentation.
+Host saturn-manager
+    HostName manager.example.invalid
+    User authorized-user
+    IdentityFile ~/.ssh/saturn-manager-key
+    IdentitiesOnly yes
+    BatchMode yes
+    StrictHostKeyChecking yes
+    UserKnownHostsFile ~/.ssh/known_hosts

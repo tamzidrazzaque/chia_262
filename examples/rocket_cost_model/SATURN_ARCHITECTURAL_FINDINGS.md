@@ -39,3 +39,32 @@ Indexed operations receive an explicit setup/address-generation term; i009 uses 
 ## Evidence strength
 
 The final frozen profile combines prior successful DIV/REM and memory mechanisms. FP-class detail, indexed setup, segmented residual and contiguous beat service are supported by architectural/compiler evidence but did not improve performance in the measured cases. The final CSV and characterization records define each claim's scope.
+
+## Formula and source map
+
+The parent GCC/RISC-V cost tables provide generic issue, gather/scatter,
+segment-permute and scalar memory costs. The i009 changes add target-aware
+terms through `riscv.cc`, `riscv-vector-costs.cc`, and `params.opt`; all three
+are preserved in the cumulative patch. The model is enabled only when GCC's
+Saturn/native gather-scatter cost path is selected, and the numerical
+coefficients are abstract GCC cost units.
+
+| Mechanism | Baseline representation | i009 formula/condition and source hook | Evidence and measured scope |
+|---|---|---|---|
+| Integer vector DIV/REM | Parent Saturn vector statement has unit cost; scalar Rocket divide is separately modeled. | For `TRUNC_DIV_EXPR`/`TRUNC_MOD_EXPR` when the parent statement cost is 1: `issue + estimated_elements × element_cost`. `riscv-vector-costs.cc`; i009 issue=1, element=4. | Saturn iterative lane unit versus Rocket scalar early-out RTL analysis; N12 hardware exploratory GM ~4.57x and final DIV/REM family GM 2.069x. Neither is a universal cycle law. |
+| VLEN/DLEN | Parent generic records do not distinguish Saturn vector capacity from physical execution/service groups. | Group count `ceil(estimated_vector_type_bits / DLEN)` for streaming class costs; target-cost VLEN override and DLEN parameter are in `riscv.cc`/`riscv-vector-costs.cc`. i009 VLEN=256, DLEN=128. | Target config and RTL establish widths; this proxy does not model runtime VL, overlaps or all LMUL cases. |
+| FP classes | Parent generic vector statement cost. | Non-reduction FP classes, when non-neutral: `issue + service × ceil(vector_bits/DLEN)` for add/sub/mul/FMA/compare/convert; `issue + service × estimated_elements` for div/sqrt. This replaces the generic statement charge. `riscv-vector-costs.cc`. | Cost-hook and compile screens support reachability. FP/reduction result families were neutral; FMA contraction limited isolated attribution. |
+| Contiguous beats | Generic vector load/store record captures an instruction/issue cost, not every memory beat. | For `VMAT_CONTIGUOUS`, known nonnegative misalignment: `transfer_bits = estimated_payload_bits + 8×misalign`; `beats=ceil(transfer_bits/beat_bits)`. Add direction-specific full-beat service per beat, or legacy excess-beat service `max(0, beats−1)`; the two coefficient modes are mutually exclusive. Excludes separate residual NF2 path. `adjust_stmt_cost`. | 128-bit bus evidence; i009 load=1/store=4 full-beat units, legacy terms zero. No isolated general performance gain established. |
+| Strided request/service | Parent memory accounting does not model Saturn's direct-stride request channel separately. | Load request=`load_coeff × scalar_load_cost`; store request=`store_coeff × scalar_store_cost`; separate optional issue for 32-bit elements. `riscv.cc`, `vector_strided_*` records. i009 load=2/store=0/issue=0. | Separate load/store screening and hardware results; strided family GM 1.932x in final suite. |
+| One-time loop entry | No Saturn direct-stride entry charge in parent loop setup. | Add configured `direct_strided_entry` through the target cost hook on a strided loop path; it is not multiplied by vector iterations. `riscv.cc` and cost recording in `riscv-vector-costs.cc`. i009=16. | Selected from compiler/codegen and hardware feedback; cost unit is not cycle-equivalent. |
+| Loop control | Parent handles its ordinary scalar/vector loop-control terms. | Optional scalar IV, scalar backedge, and vector length-control corrections, guarded to direct-strided stores and fully-with-length loops. i009 disables all three. `riscv-vector-costs.cc`. | Earlier corrections crossed trip-count profitability boundaries and regressed some cases; retained as disabled parameters rather than asserted hardware facts. |
+| Indexed access | Generic gather/scatter request cost. | Adds `indexed_setup_coeff × parent gather/scatter cost` per vector op; request remains `2 × parent gather/scatter cost` on Saturn path. `riscv.cc`. i009 setup=1. | Compiler hook evidence; no indexed workload gain was established in final benchmark suite. |
+| Segmented/interleaved access | Parent segment-permute cost table for grouped records. | For aligned non-SLP NF2 contiguous loads only, residual=`max(0, estimated_elements−ceil(group_size×estimated_elements×element_bits/beat_bits))`; add residual coefficient once to first group field. Other groups retain parent table. `riscv-vector-costs.cc`. i009 residual=1. | NF2 hook reached while emitted `vlseg2e32.v` stayed unchanged. Expressiveness evidence only; field multiplicity and physical overlap remain limitations. |
+
+The exact conditionals and parameter defaults can be inspected in the
+[cumulative patch](candidates/saturn-comprehensive-v2/i009-cumulative.patch)
+and its postimage-hash [manifest](candidates/saturn-comprehensive-v2/i009-cumulative-patch-manifest.json).
+Relevant historical positive and negative records are retained in
+[`hardware_review/characterization/`](hardware_review/characterization/),
+the [optimization history](SATURN_OPTIMIZATION_HISTORY.md), the integrated
+campaign, and the [raw CHIA trace archive](research_archive/raw-chia-outputs/).

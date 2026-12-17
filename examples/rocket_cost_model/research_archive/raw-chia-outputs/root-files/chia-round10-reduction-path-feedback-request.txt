@@ -1,0 +1,19 @@
+You are CHIA's structural cost-model proposal agent. This is a follow-up in the existing Saturn GCC cost-model campaign. Use only the evidence below; do not re-propose measurement-only work, and do not claim an unmeasured performance improvement.
+
+Prior CHIA round-eight hypothesis: add +4 to the vector-to-scalar reduction extraction cost for unsigned u32 sum; predicted N8 would scalarize while N16/N256 remained vector. Falsified: matched standard-flags N8/N16/N256 binaries passed full QEMU oracles, but each base/+4 pair had identical ELF and assembly. N8 loop trace changed vec_to_scalar 3->7, vector outside 8->12 and threshold 6->8; normal output stayed RVV e32,m1. Coefficients 0..64 did not remove the reduction instruction under normal flags.
+
+Corrected pass-path evidence: a fresh N8 standard-flags build with loop extraction charge=0 and a separate BB-SLP-only extraction charge=64 had exactly the same ELF as baseline (SHA 486c365666c22f0c9b363d50b6a2a7ff3631639702b649a1f6d8e78fdcce33fe). The normal vector dump reports its loop vectorized. The “Loop contains only SLP stmts” note is from the loop vectorizer and must not be conflated with the separate basic-block SLP pass. Under -fno-tree-loop-vectorize diagnostic flags, the BB-SLP pass reaches the experimental hook: vec_to_scalar=67, vector cost=73, scalar cost=15, so that separate BB-SLP candidate is rejected and loopdone GIMPLE has scalar sum. This is a diagnostic only, not the standard-flags controlling decision. No timing was collected. The source changes/parameter are scratch-only and unmerged.
+
+Source: GCC tree-vect-loop.cc loop profitability path around vect_estimate_min_profitable_iters compares vector inside/outside vs scalar iteration costs. GCC tree-vect-slp.cc vectorizable_bb_reduc_epilogue records a basic-block extraction at vect_body. The exact normal-flags path is the loop-vectorizer (its selected mode may use SLP statements), and the standalone BB-SLP experiment does not affect it at the tested parameter value.
+
+Other campaign evidence: direct-strided store request coefficient zero produced an exploratory s2102 speedup but generalization/control evidence is still incomplete; scalar-control IV-only changes s2102 codegen, while the earlier four-unit treatment appears the same. There are separate DIV/REM and direct-strided N24 scaling concerns. Full portable TSVC scalar-control screen changed code only for s2102, despite cost trace changes at eight sites. The current priority is useful structural/numerical CHIA iterations across multiple compiler-sensitive kernels, not more tuning of this single reduction.
+
+Task: propose the next concrete structural or numerical revision, or explicitly decline if evidence is insufficient. It should address an actual GCC decision path and plausibly generalize beyond one kernel. State:
+1. what existing cost assumption is missing/wrong and the hardware mechanism;
+2. the exact GCC consumer/record to modify and the conditions guarding it;
+3. a falsifiable equation/record-level proposal, avoiding double-counting;
+4. specific local compile candidates and controls/held-outs drawn from the already-screened portable TSVC or existing custom kernels;
+5. predicted cost-trace and codegen changes, and rejection conditions;
+6. which additional evidence is truly needed before implementation.
+
+Do not assert that normal final reduction code is caused by a separate BB-SLP fallback. Do not choose coefficients from cycle ratios or GCC unit thresholds alone. Do not recommend hardware runs until matched compiler artifacts show meaningful code differences and correctness passes. Distinguish proposal provenance from coordinator changes.
