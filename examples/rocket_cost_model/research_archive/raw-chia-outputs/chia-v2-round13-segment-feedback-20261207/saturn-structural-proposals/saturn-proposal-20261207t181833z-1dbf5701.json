@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t181833z-1dbf5701",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T18:18:33.193604Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "fp-arithmetic",
+  "hypothesis": {
+    "claim": "The existing scalar division candidate may outperform the integrated parent on the fixed Saturn target for the screened runtime-trip float divide loop. A paired run can falsify that hypothesis [4].",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round13-segmented-proposal-feedback-20261207.json",
+        "revision": "sha256:3616e7bf500ca567a60007fd0dace5f69d07839fd797a5ac68b3480196df06ed",
+        "observation": "Complete V2 model snapshot with ten profiles, active registry v42, current compiler/source identity and evaluation history.",
+        "uncertainty": "Experimental; no V2 performance promotion."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-group-propagation-local-screen-20261207.json",
+        "revision": "sha256:f8f3f57766ed8872b55d33d1db2b3894e0d94cd8d2c66032a50d515409d1eb2b",
+        "observation": "Round12 implementation changes AoS vector-loop estimate 4->8; assembly unchanged; residual+beat case stays 8.",
+        "uncertainty": "Compiler-local only; no new target correctness or cycle measurement."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json",
+        "revision": "sha256:4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b",
+        "observation": "FP DIV element cost reaches GCC decision path; 1 keeps code, 8 crosses one loop to scalar; not hardware validated.",
+        "uncertainty": "One unknown-trip float loop, no QEMU or target cycles."
+      }
+    ],
+    "falsification_conditions": [
+      "The pinned comparison fails to reproduce vector vfdiv.vv in the parent and scalar fdiv.s in the candidate [4].",
+      "Both outputs pass the same correctness oracle, but valid paired target timing finds the scalar candidate no faster."
+    ],
+    "known_limits": [
+      "The code-generation contrast covers one float loop; its correctness and target performance have not been measured [4].",
+      "The latest grouped-load screen changed a GCC cost estimate without changing assembly and has no new target correctness or timing result [2].",
+      "One target pair cannot establish a fixed-suite gain over stock Rocket-tuned GCC [0]."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Compare the existing fp_div_element parent value 0 with its already screened candidate value 8 on the same runtime-trip float divide probe and input. First check full-array correctness and the recorded instruction contrast, then collect one balanced, paired Saturn target timing. Select no model value from this experiment alone.",
+    "scope": [
+      "Existing float divide probe",
+      "Fixed Saturn target and integrated parent"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold source, input, compiler artifact, ISA, flags, and all other integrated settings fixed.",
+      "Verify that the measured execution reaches the differing loop bodies.",
+      "Alternate run order and accept only valid counters; keep stock Rocket-tuned GCC as a separate reference for later fixed-suite evaluation."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The parent should retain its RVV divide loop and the existing candidate its scalar divide loop [4].",
+    "cost_records": [
+      "The candidate's existing vector DIV charge should continue to cross GCC's profitability boundary; measurement changes no cost record [4]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The recorded vector-versus-scalar decision should reproduce. Timing determines whether that decision favors the candidate on this probe, without promoting it for the fixed suite."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "arithmetic.fp.division.vector_profitability_cost",
+    "novelty": "revisit",
+    "reason": "Evaluate the existing code-generation-distinct candidate without repeating its coefficient proposal or selecting a value from compiler costs alone [4].",
+    "related_registry_ids": [
+      "comprehensive-v2-fp-div-cost-boundary-local-screen",
+      "comprehensive-v2-modular-integrated-profile",
+      "comprehensive-v2-segmented-nf2-group-propagation-implemented-local-screen"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The new division screen establishes a reachable GCC decision and distinct assembly, but neither correctness nor target timing establishes which output is faster [4]. The latest grouped-load result reaches a cost consumer yet leaves code unchanged [2]. Because the exact division coefficient candidate already exists, its missing vector-versus-scalar target comparison is the smallest useful next action; the integrated parent remains experimental [0].",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"3616e7bf500ca567a60007fd0dace5f69d07839fd797a5ac68b3480196df06ed\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round13-segmented-proposal-feedback-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"8912a687c0985c4056980ce80f841de99d818bd3516463ae9141e968eba02395\", \"model_sha256\": \"27866e00bbffe55a8e844e3641e807daa94abf2e313d097056af15e0d113abcf\", \"proposal_engine_sha256\": \"4be440df748da841bf6359767fd70bec43466cded7cad23e2279576f3856fc82\", \"research_registry_sha256\": \"ccc8d056e8d1aa6b55c2a48b20024d023be1d7c64a366ef50af7876eaf4922d5\", \"source_manifest_sha256\": \"96ecc773286b1cdcce69d7bf8a9e7acad7a6c70955cff895e6190530f36d5534\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v42.json\", \"sha256\": \"ccc8d056e8d1aa6b55c2a48b20024d023be1d7c64a366ef50af7876eaf4922d5\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round13-segmented-proposal-feedback-20261207.json\", \"sha256\": \"3616e7bf500ca567a60007fd0dace5f69d07839fd797a5ac68b3480196df06ed\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round12-segmented-group-propagation-proposal-20261207.json\", \"sha256\": \"5b0306abefa7f692b0a62bbc6be4e7d6a821663adfef76a930d72c29114307a1\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-group-propagation-local-screen-20261207.json\", \"sha256\": \"f8f3f57766ed8872b55d33d1db2b3894e0d94cd8d2c66032a50d515409d1eb2b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-load-hook-screen-20261207.json\", \"sha256\": \"f0d1205f3bae375b27d91d844cf6aa614edbc28ac4adce01fdc66268d122752f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json\", \"sha256\": \"4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json\", \"sha256\": \"a78a00cce3d7b709f1804ad9235d4d208df39e17dff3c972d8328d7ec98e88e4\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json\", \"sha256\": \"fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json\", \"sha256\": \"5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json\", \"sha256\": \"8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round13-segmented-proposal-feedback-20261207-manifest.json\", \"manifest_sha256\": \"ea69968341bf18138b73fab060808d5ffa0e6ae614d519a4abc732a22c291803\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

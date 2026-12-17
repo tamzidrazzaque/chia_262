@@ -1,0 +1,22 @@
+You are CHIA's Saturn GCC cost-model proposal agent. Propose the next falsifiable optimization experiment from the evidence below. Do not repeat the prior scalar-control proposal without revising it in light of the new full-translation-unit result. Do not claim performance from codegen, vectorized-loop count, or QEMU.
+
+Target: Rocket + Saturn FireSimREFV256D128RocketConfig, VLEN=256, DLEN=128; GCC 15.1 Saturn tune, scalable RVV, rv64gcv_zvbb/lp64d.
+
+New full original portable TSVC translation-unit screen, parameter off vs --param=riscv-saturn-direct-strided-scalar-control=1, same build-tree cc1 SHA 660c57948cfba1922299d3c7cff56bc62cc0b8d3d8b2a548d675f6998cbc0b10 and same flags: 32 four-unit adjustment records at 8 source functions (s111, s1111, s128, s171, s1232, s257, s2101, s2102). In 158 top-level text functions, only s2102's machine-code bytes changed; its inner clear changed from scalar sw to vsetvli/vsse32.v. The other seven adjusted functions have identical code. Vectorized-loop count changed 116 to 117. No link/run/timing for full TU. Evidence record SHA 12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446.
+
+GCC source caveat: at tree-vect-loop.cc:4715, the scalar estimate is `scalar_costs->total_cost()`. Saturn's fully-with-length adjustment adds active-length `scalar_stmt` cost to vector body in riscv-vector-costs.cc:1353-1396. Neither includes an explicit steady-state backedge branch at this comparison point. The experimental patch adds scalar IV and branch work only. Scalar branch frequency is once per scalar element, vector branch frequency once per vector chunk; the active-length operation must not be counted twice. The local evidence record includes inspected source hashes and this caveat. The full-TU screen itself identifies scope, not the right relative cost formula.
+
+Standalone s2102: cost vector 9 (8 direct-strided request units + 1 fully-with-length scalar_stmt), scalar body 1, assumed VF=8. The experimental adjustment adds a source IV update of 1 plus conditional exit cost of 3, making scalar comparison 5*8=40 and changing scalar sw to RVV vsse32.v. Full-array QEMU passes; no target timing for this exact ELF. Record SHA f222ddc4365476f20b1252467accd41064051b84527cedd772b35ca83e009ace.
+
+Controls: s111 receives the adjustment in four candidate mode analyses (e.g. threshold changes 5->3 for RVVM1SF) but final object is unchanged; s114 direct-strided-load/contiguous-store has no adjustment marker and identical object; s000 and reverse-affine s122 are byte-identical. Control record SHA 4b8d07fd24da71d12302630ae1852eed85559407589fc016e13f62a0a71e9852. The control scope is incomplete; no indexed-memory control yet.
+
+The earlier request-zero s2102 cycles are exploratory, include correctness/measurement limitations, and bind a different ELF. Shared per-element request terms cancel in the VF=8 s2102 decision algebra and cannot alone change that decision (algebra record SHA 4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87). The previous CHIA round-six proposal SHA is 56cc97fb52db60cf484e7cea22d2c68e224e0f6a64ebd31dc355adf99de0cd52 and predates this full-TU screen.
+
+Task:
+1. Explain how the 8-site/1-codegen-site result changes your previous hypothesis.
+2. Audit whether the adjustment is truly candidate-relative and whether scalar branch/IV work is absent from the compared scalar cost without double counting control shared with the vector candidate.
+3. Give ONE substantive, falsifiable next proposal. It may revise/reject scalar-control costing or move to arithmetic, reduction, vector-width/LMUL/DLEN, or another evidence-supported mechanism. Avoid making direct-strided memory the default answer.
+4. Name the exact GCC consumer and proposed equation/records; predict the compiler dump and assembly changes; identify negative controls and a held-out case; list falsification outcomes.
+5. Distinguish CHIA's proposal from manual reviewer decisions. Do not claim performance; target hardware measurement is not yet available for this candidate.
+
+Return concise JSON with fields: mechanism, prior_hypothesis_update, hypothesis {claim, evidence_indices, gcc_consumer, equation, prediction, falsification_conditions, controls_and_holdout, risks}, next_action. Evidence indices refer to: [0] full-TU screen, [1] standalone s2102 record, [2] controls record, [3] shared-demand algebra audit, [4] prior exploratory request-zero results, [5] prior CHIA round-six proposal.

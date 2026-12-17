@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t141213z-1467522c",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T14:12:13.700068Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "A single numeric DIV/REM element-cost candidate is reachable: in the supplied N=12 diagnostic, it changes profitability decisions for four divide and remainder loops. Whether those scalar choices improve Saturn performance remains unknown. [2]",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t141037z-05d4a9ba.json",
+        "revision": "sha256:ad324da8ad6460b41045b0ef5d9294e3a70803c4f33566f35eb3ac5dff7fceaf",
+        "observation": "The new CHIA response repeats the already screened trip-count<=16 request-cost branch and was rejected as duplicate.",
+        "uncertainty": "No patch was applied; it did not incorporate the DIV/REM/reduction/reachability feedback."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t141037z-05d4a9ba.json",
+        "revision": "sha256:a2dd08bbe97e364d6de2d7e8acfc0a456c79ab12e0f3c1a46281a02aab324bf7",
+        "observation": "Review explicitly requires the next response to address DIV/REM and reduction evidence and not repeat the shorttrip branch.",
+        "uncertainty": "This is a coordinator review criterion, not hardware or compiler evidence."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json",
+        "revision": "sha256:3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b",
+        "observation": "At N=12 the existing DIV/REM element-cost knob moves distinct dependent/independent and width cases across vector profitability boundaries, with QEMU correctness passing.",
+        "uncertainty": "No target timing for these exact compiler-generated loops; operand widths/distributions vary together in some cases."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+        "revision": "sha256:00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+        "observation": "Two successful boots reproduce raw N=8 reduction and scalar-transfer ordering, but the kernel combines memory, arithmetic, reduction and extraction.",
+        "uncertainty": "Cycle semantics remain uncertified; this does not isolate reduction cost or set GCC units."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json",
+        "revision": "sha256:b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f",
+        "observation": "The full-TU s31111 bypass lowering does not reproduce as a distinct standalone executable under either tested bypass flag set.",
+        "uncertainty": "No hardware run or performance result; preserve the different compiler context."
+      }
+    ],
+    "falsification_conditions": [
+      "Under the pinned compiler controls, the candidate fails to reproduce the reported cost records and scalar lowerings for the four N=12 kernels.",
+      "A correctness-checked target comparison of the matched baseline and candidate executables shows no favorable candidate result for the tested kernels."
+    ],
+    "known_limits": [
+      "The DIV/REM comparison has QEMU correctness and code-generation results, but no target timing; its compiler build is content-hash bound and came from a dirty source tree. [2]",
+      "Compile-time estimated elements are not runtime active VL, and target cycles cannot be converted directly into GCC cost units. [2]",
+      "The repeatable N=8 reduction ordering combines loads, arithmetic, reduction, and scalar transfer; counter semantics remain uncertified. It does not justify a separate reduction value. [3]",
+      "The standalone s31111 bypass produced no distinct lowering, so it supplies no target comparison for a reduction intervention. [4]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Evaluate one existing Saturn DIV/REM cost coefficient at the observed profitability boundary. Reproduce the two profiles with the pinned compiler controls, then compare the already defined matched N=12 executables on the fixed target with correctness and counter checks. This is a distinct candidate from the rejected, already screened direct-strided trip-count branch. [0, 1, 2]",
+    "scope": [
+      "Fixed Saturn target and native vector DIV/REM costing",
+      "The supplied N=12 unsigned 32-bit single divide, independent pair, dependent chain, and unsigned 64-bit remainder diagnostics"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Baseline and candidate use identical source, target, ISA flags, scalable-vector semantics, inputs, and correctness oracle.",
+      "Keep the issue term at 1 and change only the listed coefficient.",
+      "Report the four kernels separately so dependency shape and operand width are not pooled.",
+      "Check the hash-bound compiler result against the pinned GCC revision before interpreting target results."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 0,
+        "candidate": 4,
+        "justification": "The supplied single-value contrast crosses the vectorizer profitability boundary in all four N=12 kernels. Four is a bounded sensitivity value, not a conversion from hardware cycles. [2]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "If reproduced under pinned controls, the baseline uses vector divide or remainder instructions and the candidate uses scalar divuw or remu instructions for each of the four N=12 kernels. [2]",
+    "cost_records": [
+      "Reported vector body costs should reproduce as 5 to 37 for single u32 divide, 9 to 73 for the independent pair, 7 to 71 for the dependent chain, and 5 to 21 for u64 remainder. [2]"
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The baseline vectorizes all four N=12 loops; the candidate rejects vectorization for all four. [2]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The DIV/REM result supplies a reachable GCC decision and four concrete code-generation contrasts, making a bounded numeric candidate testable despite missing target timing. [2] The reduction result motivates caution but cannot isolate a reduction cost, while the s31111 extraction lacks a distinct executable for comparison. [3, 4]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261206t141037z-05d4a9ba.json\", \"sha256\": \"ad324da8ad6460b41045b0ef5d9294e3a70803c4f33566f35eb3ac5dff7fceaf\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/proposal-review-20261206t141037z-05d4a9ba.json\", \"sha256\": \"a2dd08bbe97e364d6de2d7e8acfc0a456c79ab12e0f3c1a46281a02aab324bf7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json\", \"sha256\": \"3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json\", \"sha256\": \"b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-followup-round2-20261206.json\", \"manifest_sha256\": \"583cba7f174e7fd0733f516d20f320fa1140cdd4981b23f949271f623407b833\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

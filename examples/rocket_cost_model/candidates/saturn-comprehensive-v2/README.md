@@ -1,9 +1,12 @@
 # Comprehensive Saturn GCC cost model V2
 
-This directory contains an executable, experimental V2 parameter profile and a
-GCC source patch on top of the preserved cost-model compiler source. Integrated
-CHIA V1 remains frozen. V2 is not promoted, and its profile must not be described
-as validated performance improvement.
+This directory contains the comprehensive Integrated V2 implementation and
+historical profiles/experiments. The final campaign selected the integrated
+i009 profile documented in `integrated-rocket-saturn-campaign-20261208/`.
+Statements below that say “pending” or “experimental” describe the status at
+the time of those individual V2 screens; they are not the final campaign
+status. See the repository-root `SATURN_RESEARCH_ARCHIVE.md` for the closeout
+entry point.
 
 ## Implemented model components
 
@@ -225,3 +228,16 @@ profile keeps the component neutral. The revised compiler passes the N64 full-ar
 evaluation remains pending.
 
 The revised NF2 probe's QEMU record is `hardware_review/characterization/comprehensive-v2-segmented-nf2-qemu-correctness-20261207.json`. Residual=0 and residual=1 binaries are byte-identical; the parameter changes only the profitability estimate in this case.
+
+## Frozen i009 source patch
+
+`i009-cumulative.patch` is a flattened patch from pristine GCC parent
+`1b306039ac49f8ad91ca71d3de3150a3c9fa792a` to the final measured i009 source
+snapshot. It removes the earlier scratch-tree patch prerequisite. Its SHA-256,
+all 13 source postimage hashes, and final xgcc/cc1 identities are in
+`i009-cumulative-patch-manifest.json`. The model/profile and result are described
+in `../../../../integrated-rocket-saturn-campaign-20261208/`.
+
+The patch modifies GCC source files under their existing upstream GPL terms;
+the patch does not change or replace GCC license notices. The complete GCC
+source tree provides `COPYING3` and per-file headers when applying/building it.

@@ -1,5 +1,10 @@
 # Saturn research charter
 
+> Historical research charter. The active campaign closed at frozen iteration
+> 009. This document preserves the original design intent; the closeout scope,
+> final results, and reproducibility status are indexed in the repository-root
+> `SATURN_RESEARCH_ARCHIVE.md`.
+
 ## 1. Research objective
 
 Develop and evaluate a generalizable, agent-assisted, microarchitecture-informed GCC cost model for the existing Rocket + Saturn target. Improve real workload performance by making better compiler profitability and cost-driven code-generation decisions, and explain why those improvements occur. Establish what CHIA contributes to model discovery and calibration, not merely whether a hardware-aware model beats stock GCC.

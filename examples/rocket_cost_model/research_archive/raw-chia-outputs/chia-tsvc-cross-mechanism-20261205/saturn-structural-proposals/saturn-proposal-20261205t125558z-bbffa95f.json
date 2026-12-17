@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t125558z-bbffa95f",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T12:55:58.058849Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "reduction",
+  "hypothesis": {
+    "claim": "Represent the lowered vector reduction finalization as a one-time cost in GCC's reachable loop-vectorizer profitability decision. This may move the N=8 single-stream FP64 reduction toward scalar code while preserving vectorization of the longer, eight-stream s31111 loop.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json",
+        "revision": "sha256:16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f",
+        "observation": "Cross-kernel evidence includes an exploratory positive s31111 vectorization control, repeated small reduction scalar advantage, direct-strided memory effects, and repeated N=8 DIV/REM feedback with explicit limits.",
+        "uncertainty": "The latest s31111 sample is single-boot; older custom kernel cycle protocol is still exploratory and no target cycles map directly to GCC costs."
+      }
+    ],
+    "falsification_conditions": [
+      "The N=8 cost trace already accounts for every lowered reduction-finalization operation once.",
+      "The added fixed cost leaves the N=8 profitability decision unchanged.",
+      "The change scalarizes the held-out s31111 loop or reverses its observed vector advantage in a repeatable target comparison."
+    ],
+    "known_limits": [
+      "The N=8 target ranking was reproduced across two boots, but rdcycle semantics remain uncertified.",
+      "The s31111 advantage comes from one target sample; stock and Saturn produced identical ELF, so it is not a measured model effect.",
+      "Neither result calibrates GCC cost units. The direct-strided and indexed-memory results provide separate evidence and are outside this change."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "In the loop-vectorizer reduction cost consumer, record each actual lowered reduction-finalization operation once as fixed vector-loop work, using existing target-cost primitives. Credit any existing record for the same operation to prevent double counting. Leave per-iteration arithmetic costs unchanged.",
+    "scope": [
+      "Fixed Saturn target and GCC revision",
+      "Reduction profitability costing for the N=8 FP64 calibration kernel and held-out original-C s31111 kernel"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare against the unchanged Saturn cost model with identical source, flags, inputs, and target.",
+      "Keep scalar builds of both kernels as target controls.",
+      "Check a non-reduction vector loop for unchanged cost records and assembly.",
+      "Use the N=8 single-stream reduction for calibration; reserve s31111 as the held-out kernel and input."
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "The N=8 vector alternative gains only any previously missing, once-per-loop reduction-finalization records.",
+      "Per-iteration arithmetic records and non-reduction records remain unchanged."
+    ],
+    "vectorizer_decision": "The N=8 threshold rises above 8 and selects scalar code; s31111 retains its vector path.",
+    "code_generation": "The N=8 calibration kernel loses its vector reduction path, while s31111 and the non-reduction control retain their existing paths.",
+    "performance_direction": "unknown"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "A fixed finalization cost matters most at small trip counts. The repeated N=8 scalar advantage and exploratory s31111 vector advantage can therefore coexist without a global reduction penalty. Cost traces and the held-out code-generation comparison test that explanation; target timing remains exploratory until the counter protocol is certified.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json\", \"sha256\": \"16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence-manifest.json\", \"manifest_sha256\": \"dbdd5cbbdc5aa3cd09e52f009b2cf2ce88952fa2fb9648e9d740fcf642150373\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

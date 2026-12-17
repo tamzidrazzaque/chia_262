@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t141037z-05d4a9ba",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T14:10:37.693849Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "For known short direct-strided loops on the fixed Saturn target, a trip-aware request-cost consumer can reject vectorization at trip counts 8 and 16 while retaining the parent decision at 32.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json",
+        "revision": "sha256:4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9",
+        "observation": "One exploratory boot shows a short-trip request candidate changing compiler output and lower raw cycles at short trip counts while N32 returns to parent.",
+        "uncertainty": "Single boot, fixed role order, no scale gate, and uncertified rdcycle semantics; the candidate is not a general coefficient."
+      }
+    ],
+    "falsification_conditions": [
+      "With pinned controls, the gated consumer does not change the intended vectorizer decisions at trip counts 8 and 16, or changes the parent decision at 32.",
+      "The affected cost records or lowerings are indexed memory rather than direct-strided memory."
+    ],
+    "known_limits": [
+      "The target contrast comes from one boot with fixed role order, outliers, no counter scale gate, and uncertified rdcycle semantics; it does not establish a performance improvement.",
+      "Trip counts outside 8, 16, and 32 and other direct-strided workloads are untested."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Add a known-trip-count branch to the reachable direct-strided profitability cost consumer: select the tested request-cost-2 treatment through trip count 16 and the parent request-cost-1 treatment otherwise. The structural change is the conditional selection of a cost treatment.",
+    "scope": [
+      "Fixed Saturn tune and pinned compiler controls",
+      "Direct-strided loops with known trip counts; first validate the supplied stride64 and stride512 one-output and two-output cases"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Parent request-cost-1 treatment at every trip count",
+      "Global request-cost-2 treatment at every trip count",
+      "Same source, target, ISA flags, scalable-vector semantics, inputs, and correctness oracle",
+      "Keep indexed-memory costing separate"
+    ]
+  },
+  "prediction": {
+    "code_generation": "The short-trip treatment should produce its observed alternate lowering at trip counts 8 and 16; trip count 32 should match the parent lowering.",
+    "cost_records": [
+      "Eligible direct-strided records at known trip counts through 16 select request cost 2.",
+      "Eligible direct-strided records above 16 select parent request cost 1; indexed records retain their separate treatment."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The gate should reproduce the short-trip candidate's decisions at 8 and 16 and the parent's decision at 32."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new result reports a code-generation contrast and lower raw cycles for the short-trip candidate at 8 and 16, while its 32-element cases return to the parent treatment. Its single-boot, fixed-order measurements and uncertified counter semantics make that a bounded decision-shape signal, not a confirmed speedup or a conversion from cycles to GCC cost units. [2]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-n12-cost-shape-20261206.json\", \"sha256\": \"3eb972d7b7b4a4652192e91d7573a11e3945e42b2692d11f8caea9214f018b5b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json\", \"sha256\": \"4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s31111-bypass-local-reach-20261206.json\", \"sha256\": \"b895a5555579b0b01ef431b0a0386d2b4e6abe49f15067af6644a93f99216c2f\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-followup-20261206.json\", \"manifest_sha256\": \"91ea5e1a0aa6d06beb9d9a5b2c4fb7800b7a52c96f6d68ab03a45ded5619bdfe\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

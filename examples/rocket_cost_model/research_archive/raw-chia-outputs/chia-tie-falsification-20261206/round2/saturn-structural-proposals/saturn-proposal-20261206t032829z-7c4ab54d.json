@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t032829z-7c4ab54d",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T03:28:29.908621Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "The s2102 direct-strided-store decision is a one-unit vector-cost surplus, not an exact tie [0]. A scoped comparison that accounts for scalar and vector loop control on the same basis could change that reachable decision without waiving the store-request cost [0,1].",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/local-codegen-correctness.json",
+        "revision": "sha256:8a0e5d448678cc4b4b5f956dfe9022e63c26d6e523f7207381b1f00739f9d054",
+        "observation": "Exact s2102 trace is vector body cost 9, scalar body cost 1, assumed VF 8; exact tie is falsified.",
+        "uncertainty": "Copied GCC source snapshot lacks .git metadata; QEMU correctness is not timing."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/chia-followup-proposal-review.json",
+        "revision": "sha256:d89df377a58a008c476a560ab52757e1cb8cd52270dc091d1f263952f7e7f538",
+        "observation": "The follow-up proposes waiving the one-unit recurring length-control charge but provides no hardware or calibrated scalar-control evidence; implementation is deferred.",
+        "uncertainty": "The control relative cost remains unknown; no hardware run admitted."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json",
+        "revision": "sha256:68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28",
+        "observation": "Independent reverse-order N24 attempt did not admit any vector parent/request2 timing comparison.",
+        "uncertainty": "Single boot per worker; target cycle protocol remains exploratory."
+      }
+    ],
+    "falsification_conditions": [
+      "A complete GCC trace shows scalar loop control is already included in the scalar alternative, or shows no comparable scalar control work to account for.",
+      "The scoped accounting leaves s2102's decision unchanged despite a verified omitted scalar-control cost sufficient to overcome the one-unit surplus.",
+      "The change alters indexed-memory or direct-strided-load costs or decisions."
+    ],
+    "known_limits": [
+      "The scalar-control accounting is unresolved [1]. The copied GCC source snapshot lacks commit metadata, and QEMU correctness supplies no hardware timing [0].",
+      "The N24 runs admitted no parent-versus-request2 timing comparison; counter semantics remain exploratory [3]."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Prototype a Saturn profitability comparison that records scalar-loop and vector-loop control separately from direct-strided-store request cost. Charge scalar control through existing GCC cost categories only where a complete trace establishes that comparable scalar work is omitted. Retain the vector length-control charge.",
+    "scope": [
+      "The fixed target and GCC revision",
+      "Native direct-strided-store loop profitability, initially the s2102 decision"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Trace every scalar and vector body-cost record before and after the change.",
+      "Hold source, flags, target, inputs, and store-request cost fixed.",
+      "Compare disabled and enabled decisions, assembly, and correctness.",
+      "Use direct-strided loads and indexed memory as separate no-change controls."
+    ]
+  },
+  "prediction": {
+    "code_generation": "If the trace establishes at least one omitted scalar-control cost unit per scalar iteration, s2102 selects a loop containing vsse32.v; otherwise its scalar sw loop remains.",
+    "cost_records": [
+      "Retain the eight-unit direct-strided-store request record and one-unit vector length-control record: vector body cost remains 9 [0].",
+      "Keep the observed scalar body cost of 1 identifiable; record any verified omitted scalar-loop control separately using existing GCC cost categories [0,1]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Change the s2102 decision only if verified scalar-control accounting makes the vector alternative profitable; an exact-tie policy alone cannot do so [0]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The complete trace falsifies the earlier tie premise: 9 exceeds 1 \u00d7 8 [0,2]. A request-cost-zero prototype changed scalar sw to vector vsse32.v, demonstrating a reachable code-generation contrast, but it removed real store cost [0,1]. Separately accounting for loop control tests the unresolved discriminator while preserving that cost. The failed N24 admission prevents a performance claim [3].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/local-codegen-correctness.json\", \"sha256\": \"8a0e5d448678cc4b4b5f956dfe9022e63c26d6e523f7207381b1f00739f9d054\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/chia-followup-proposal-review.json\", \"sha256\": \"d89df377a58a008c476a560ab52757e1cb8cd52270dc091d1f263952f7e7f538\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-n24-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t024432z-11fcf23f.json\", \"sha256\": \"9f86224d5a835267f9c5ae02534a6d77b21309a37db9091449cb0c435a1271d1\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json\", \"sha256\": \"68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/followup-evidence-manifest-round2.json\", \"manifest_sha256\": \"d27c75be4ff1ade530109fa8df1ca60c7a3a331912b6efdbdd7ed2a6f11ec052\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

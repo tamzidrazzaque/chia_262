@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t175717z-a8327d28",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T17:57:17.514882Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "segmented-memory",
+  "hypothesis": {
+    "claim": "An aligned NF2 AoS load can emit vlseg2e32.v while its GCC load costs appear as separate VMAT_CONTIGUOUS records with group_size=0. The existing segmented-load cost branch therefore cannot represent that load [2].",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round12-fp-div-20261207.json",
+        "revision": "sha256:9d8363f46ea9ac35b8bc9465aba704e4a98bb4e58c67e3ef20777dbe39503882",
+        "observation": "Complete modular V2 snapshot and exact source/profile/registry/inventory bindings.",
+        "uncertainty": "Experimental; not performance-promoted."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-load-hook-screen-20261207.json",
+        "revision": "sha256:f0d1205f3bae375b27d91d844cf6aa614edbc28ac4adce01fdc66268d122752f",
+        "observation": "Segmented NF2 AoS load hook reachability failure: separate contiguous cost records; 0/1/2/64 codegen invariant.",
+        "uncertainty": "Local codegen and QEMU correctness only; no target timing."
+      }
+    ],
+    "falsification_conditions": [
+      "The recognized AoS load group cannot be identified at cost collection without also classifying ordinary contiguous loads as segmented.",
+      "After the group reaches the consumer, enabling the existing residual term still leaves its normalized load-cost trace unchanged.",
+      "The grouped-load treatment duplicates a per-field base charge or an extra-beat charge."
+    ],
+    "known_limits": [
+      "The AoS result is a local cost and code-generation screen with QEMU correctness; it has no Saturn target timing [2].",
+      "Estimated lanes used for costing do not establish runtime active VL or calibrate GCC cost units from target cycles."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Carry recognized aligned, non-SLP NF2 load-group identity into the reachable RISC-V load-cost consumer. Apply the existing residual-service formula once at the group head, replacing any segment-permute group addition while retaining each ordinary vector-load base record. Exclude those tagged fields from the standalone contiguous extra-beat adjustment. Leave coefficient selection unchanged.",
+    "scope": [
+      "Aligned NF2 AoS load groups on the fixed Saturn GCC tune",
+      "Cost-record grouping and the existing segmented-load consumer"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare normalized cost traces with the existing residual term neutral and with its existing diagnostic setting enabled.",
+      "Check final vlseg lowering and full-array correctness for the AoS probe.",
+      "Use standalone contiguous loads, segmented stores, direct-strided memory, and indexed memory as separate negative controls.",
+      "Screen the fixed suite against the complete integrated parent for unintended decision or assembly changes."
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "The AoS field loads will carry one shared group identity; the existing residual term will affect one group-head record when enabled.",
+      "Per-field base loads remain, with no grouped-load contiguous extra-beat duplication."
+    ],
+    "vectorizer_decision": "The neutral setting should preserve the parent decision. A diagnostic setting should change the load-cost total; a profitability change depends on the loop's decision boundary.",
+    "code_generation": "The neutral setting should preserve the parent's vlseg2e32.v output. No assembly change is predicted from consumer reachability alone.",
+    "performance_direction": "unknown"
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.segmented.load_cost_consumer_reachability",
+    "novelty": "refinement",
+    "reason": "The negative AoS reachability result identifies the cost-record path that the existing segmented-load formula misses [2]. This proposal changes that path, rather than repeating a coefficient sweep.",
+    "related_registry_ids": [
+      "comprehensive-v2-segmented-nf2-load-cost-hook-unreachable-on-aos-probe"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new screen shows a specific representation failure: changing the existing residual coefficient across 0, 1, 2, and 64 changed neither trace nor code because the AoS loads never reached its branch [2]. Routing recognized group metadata repairs that consumer before any coefficient is selected. The integrated profile remains experimental and lacks target performance validation [0].",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"9d8363f46ea9ac35b8bc9465aba704e4a98bb4e58c67e3ef20777dbe39503882\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round12-fp-div-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"f0d1971d5f4cc376c2e83dbec1b970856d24612f3e949f7c1b5e453fb46ee350\", \"model_sha256\": \"5457cd9e92c8b74ce8d5393eb00c2a408045c001750880f630e7b5e8a5c8ef6f\", \"proposal_engine_sha256\": \"ddfc1c27b39e30fc8ca33c0a8446cebd0850cf8df9ca60079e45f5c4d4e51fb9\", \"research_registry_sha256\": \"29fdeb4cb5658c32fc1a837685612fc960d1def877eccf986eb546954be76781\", \"source_manifest_sha256\": \"6f2a939360c2d87d1df3120ccf2d7a12d8c81523f37bcfc85c9e01a71bfb87f0\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v41.json\", \"sha256\": \"29fdeb4cb5658c32fc1a837685612fc960d1def877eccf986eb546954be76781\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round12-fp-div-20261207.json\", \"sha256\": \"9d8363f46ea9ac35b8bc9465aba704e4a98bb4e58c67e3ef20777dbe39503882\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-div-cost-boundary-local-screen-20261207.json\", \"sha256\": \"4cb79de86ae3868f0cd74f3975f4ca71aab2a48ce9d5b73fa4eb7bca16b6ab1b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-segmented-nf2-load-hook-screen-20261207.json\", \"sha256\": \"f0d1205f3bae375b27d91d844cf6aa614edbc28ac4adce01fdc66268d122752f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round9-contiguous-store-target-discriminator-proposal-20261207.json\", \"sha256\": \"a78a00cce3d7b709f1804ad9235d4d208df39e17dff3c972d8328d7ec98e88e4\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json\", \"sha256\": \"fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json\", \"sha256\": \"5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json\", \"sha256\": \"8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round12-fp-div-20261207-manifest.json\", \"manifest_sha256\": \"56bb1acb3d22ece816f8dc217481e29ee621e66894df4eb95b2fb7038e0fc0ec\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

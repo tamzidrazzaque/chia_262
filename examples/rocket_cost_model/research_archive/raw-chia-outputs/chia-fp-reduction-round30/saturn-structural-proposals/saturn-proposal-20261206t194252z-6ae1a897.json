@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t194252z-6ae1a897",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T19:42:52.393089Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "reduction",
+  "hypothesis": {
+    "claim": "The final normal-flags N8 unsigned-32-bit reduction decision has not been attributed to a specific profitability comparison. Identify that consumer before proposing another reduction cost change.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+        "revision": "sha256:00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+        "observation": "The existing reduction pilot provides raw per-role target samples for short kernels and explicitly records one worker panic.",
+        "uncertainty": "Only one valid worker guest, exploratory cycles, incomplete target-cycle completion certification."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cost-repro-current-profile.json",
+        "revision": "sha256:9361deb4acbbaec9ad3d21ef0234d7dd34621862063d1693a4fae54645107d56",
+        "observation": "The active reduction path can accept an initial scalable candidate and later select a fixed VLS/SLP loop through a different heuristic.",
+        "uncertainty": "The prior scalar-extraction cost adjustment changed estimates without changing final assembly."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json",
+        "revision": "sha256:3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517",
+        "observation": "Prior scalar-extraction sensitivity changed the printed estimate but not output code in the tested cases.",
+        "uncertainty": "Do not repeat the same coefficient-only intervention; it did not reach a changed decision."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/followup-proposal-review.json",
+        "revision": "sha256:1ae30c8821731210946ed86490d2d933b35b1eae325c47bf9d9894d5bece505d",
+        "observation": "Review of the extraction experiment identified the actual need: trace the final decision consumer for recurrence, setup and extraction, rather than alter an unused estimate.",
+        "uncertainty": "This review is source/compile evidence only and does not settle the reduction model."
+      }
+    ],
+    "falsification_conditions": [
+      "The trace shows that the already measured loop extraction comparison directly controls the final N8 code.",
+      "The trace finds no later candidate or profitability comparison capable of changing the final N8 selection."
+    ],
+    "known_limits": [
+      "The repeatable exploratory N8 target ranking is for different reduction kernels; it does not establish the performance of the unsigned-32-bit probe [2]. Target cycle semantics remain uncertified [2].",
+      "The current-profile candidate-selection trace uses a different trip count [3].",
+      "The prior extraction surcharge changed costs but left normal-flags N8 assembly unchanged [4]."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "For the existing N8 unsigned-32-bit probe, collect one normal-flags compiler trace that links each reduction cost record and scalar/vector comparison to its pass, candidate, and final emitted loop. Record whether a later candidate supplies the RVV code. Do not select a coefficient.",
+    "scope": [
+      "Pinned GCC revision and Saturn tune",
+      "Existing N8 unsigned-32-bit PLUS reduction probe"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep the existing source, target, ISA, flags, and workload unchanged.",
+      "Match the trace to the already recorded baseline cost dump and final assembly [4]."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The trace-only run emits the existing N8 RVV sequence.",
+    "cost_records": [
+      "Attribute the loop vec_to_scalar record and every reduction record used by the candidate that supplies final code.",
+      "Record scalar and vector totals at the controlling comparison; no cost value changes."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Unchanged; the experiment identifies which comparison controls it."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "reduction.scalar_extraction_transfer_cost",
+    "novelty": "revisit",
+    "reason": "Revisit the prior extraction-cost mechanism to establish whether its cost reaches the final normal-flags decision. The unchanged N8 code and unresolved later consumer justify this focused trace [4, 5].",
+    "related_registry_ids": [
+      "reduction-scalar-extract-transfer"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The +4 extraction experiment raised the reported N8 threshold from 6 to 8 without changing final assembly [4]. A separate current-profile trace shows that GCC can select another vector candidate after an initial scalable candidate [3], but it does not identify the controlling path for this N8 probe. The review explicitly leaves that path unresolved [5]. This single trace distinguishes a reachable structural follow-up from another ineffective coefficient change; the exploratory target result cannot settle it because it measures different kernels and has uncertified counter semantics [2].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v3.json\", \"sha256\": \"b148dd5321b26913cf008db31a14da57f54b75a67cc62eb6edd56dc9233b345f\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/fp-v6/fp-multiply-subset-for-chia-20261207.json\", \"sha256\": \"9bf3a06d3c5110e95f47f7a7b1fea5407ec43fa32e28893bfdd11ab50a20c041\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json\", \"sha256\": \"2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cost-repro-current-profile.json\", \"sha256\": \"9361deb4acbbaec9ad3d21ef0234d7dd34621862063d1693a4fae54645107d56\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json\", \"sha256\": \"3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/followup-proposal-review.json\", \"sha256\": \"1ae30c8821731210946ed86490d2d933b35b1eae325c47bf9d9894d5bece505d\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-fp-reduction-width-round30-manifest-20261207.json\", \"manifest_sha256\": \"7be00fad7f0cc10c7dfac90e5c39f81db7678a836bec2edece9f3fb92bd119de\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

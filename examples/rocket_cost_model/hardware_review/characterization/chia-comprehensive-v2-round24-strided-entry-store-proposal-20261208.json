@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261208t102052z-19c76b85",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-08T10:20:52.829757Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A larger one-time entry charge combined with a lower recurring store-request charge may keep the short direct-strided store scalar while allowing the longer store to vectorize in the complete V2 model. This is a testable joint setting, not an established performance improvement. [0,2,5]",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+        "revision": "sha256:21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+        "observation": "Frozen V2 model and whole-model evaluation context.",
+        "uncertainty": "The snapshot predates the latest target outcomes."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-structural-v2-threeway-target-two-boot-20261208.json",
+        "revision": "sha256:bd237c62f343747fb436a06ee604ccfd49abaa30cf4bb5cc4f8a08121c2b0cc3",
+        "observation": "Four-role stock/numerical/V2/comprehensive comparison covers six mixed kernels across two boots.",
+        "uncertainty": "Exploratory cycles; the only material codegen difference is portable s112 versus stock, and timing validity remains limited."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json",
+        "revision": "sha256:f1c3819cb1311ebfbdff50e2780e36649601172fd7a4c54772ccf9e8ecaee700",
+        "observation": "The four memory profiles produce distinct short/long-trip compiler decisions and QEMU full-array checks.",
+        "uncertainty": "Local compiler evidence only."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round23-proposal-review-20261208.json",
+        "revision": "sha256:ab4acbbb145f0e499d75e2c4a4b4ad195cd001826050290a84980f14a81e5975",
+        "observation": "Independent review records the duplicate-action decision, measurement limits, and required next discriminator.",
+        "uncertainty": "Review is a research decision, not performance evidence."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/round23-memory-interaction-two-boot-evidence-20261208.json",
+        "revision": "sha256:89ca0ca29f289e4752188d84dd3fa9f9944d17cc6dc87a95a27e2870876d7b71",
+        "observation": "Two reversed-order independent boots reproduce the load/store/trip-count interaction across four profiles.",
+        "uncertainty": "All cycles exploratory; no per-kernel scaling or counter-completion certification."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+        "revision": "sha256:febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+        "observation": "Prior N256 s2102 request-zero result is preserved as a long-trip reference point.",
+        "uncertainty": "Does not justify a global store coefficient; separate correctness issue remains."
+      }
+    ],
+    "falsification_conditions": [
+      "The joint setting fails to keep direct_store_n24 scalar and make direct_store_n48 vector, or changes indexed-memory cost records. [2,5]",
+      "The joint setting fails full-array correctness, including a repeat of the worker2 case that previously failed. [6]",
+      "Valid paired target results show short-trip losses, no long-trip benefit, or material regressions across the fixed mixed suite. [1,5]"
+    ],
+    "known_limits": [
+      "The short/long-trip cycle contrast is repeatable across two reversed-order boots but remains exploratory: per-kernel scaling and rdcycle completion semantics are uncertified. [5]",
+      "The prior long-trip s2102 result includes a worker2 correctness failure; a successful local QEMU check does not resolve it. [2,6]",
+      "The four-role mixed-suite comparison found no incremental V2-versus-comprehensive code-generation change in its six kernel bodies and establishes no suite-wide benefit for this setting. [1]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Evaluate one joint configuration in the existing direct-strided entry and store-request cost records of the complete V2 profile. Use a 2\u00d72 comparison of parent and candidate values to separate each main effect from their interaction.",
+    "scope": [
+      "Existing direct-strided GCC cost records on the fixed Saturn target and unchanged workloads, ISA, flags, and compiler target.",
+      "One experimental joint profile; no per-kernel setting or hardware dispatch."
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare all four entry/store combinations with every other complete V2 setting fixed; record cost traces, vectorizer decisions, and assembly for each. [0,2]",
+      "Keep indexed memory separate. Use the fixed mixed suite with stock Rocket-tuned GCC as the primary reference and the frozen V2 profile as the direct parent. [0,1]",
+      "Require full-array correctness, the prior worker2 failure case, per-kernel 1\u00d7/2\u00d7/4\u00d7 counter checks, and paired reversed-order target comparisons before judging performance. [5,6]"
+    ],
+    "parameters": [
+      {
+        "name": "direct_strided_entry",
+        "baseline": 8,
+        "candidate": 16,
+        "justification": "A bounded doubling of the existing abstract entry charge tests whether fixed setup accounting can preserve the observed short-trip scalar decision; it is not derived from target cycles. [0,2,5]"
+      },
+      {
+        "name": "direct_strided_store_request",
+        "baseline": 1,
+        "candidate": 0,
+        "justification": "This previously screened value changes store code generation and gives opposing short- and longer-trip exploratory results, making the joint entry-cost hypothesis falsifiable. [2,5,6]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The intended boundary is scalar direct_store_n24 and vector direct_store_n48; assembly for both, s2102, and the fixed suite must be checked because the joint configuration has not been compiled. [2,5,6]",
+    "cost_records": [
+      "The one-time direct-strided entry charge rises while the recurring direct-strided store-request charge falls; the 2\u00d72 traces distinguish their main effects and interaction. [0,2]",
+      "Indexed-memory records should remain identical to the V2 parent. [0]"
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The candidate should retain the scalar short-trip store and select the vector longer-trip store; either missing boundary falsifies the proposed joint setting. [2,5]"
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.direct_strided.entry_store_request_joint",
+    "novelty": "refinement",
+    "reason": "The individual controls were previously explored; their joint configuration tests the new, repeatable short/long-trip contrast without repeating the earlier load-only coefficient action. [2,4,5,6]",
+    "related_registry_ids": [
+      "comprehensive-v2-modular-integrated-profile",
+      "direct-strided-entry-cost-boundary",
+      "direct-strided-store-request-zero",
+      "round21-store-request0-integrated-v2-local-ablation",
+      "round21-load2-store0-memory-interaction-screen",
+      "chia-v2-round23-load-request2-two-boot-evidence-revisit"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": [
+      "round21-load2-store0-memory-interaction-screen",
+      "round21-store-request0-integrated-v2-local-ablation"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The repeated target contrast favors different decisions at N24 and N48, while the existing store-only setting vectorizes both and loses at N24. The previously repeated load-only proposal was reviewed as an evidence update, so this proposal tests a distinct entry/store interaction in the active complete model. Counter and correctness limits prevent promotion on the supplied results. [2,4,5,6]",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"e118328ff7336cf6a7e83fd8393fe8ea341e111288c0c0a1eea1c13e20b49f5d\", \"model_sha256\": \"2a4c0f9a541d3103c68f2efbbc91c55beb4a8512ee347e07d53b9dd47d46f224\", \"proposal_engine_sha256\": \"7f990140998e7ad8bf0ab24e5367c50faa32861f7b5b759e679116c1aa21015e\", \"research_registry_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"research_registry_sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\", \"source_manifest_sha256\": \"9781de2aca59c1236850cf1ba164a7706bb31a574a38e23689f7ee0f72e8c1bd\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"916a36978f84ad00f6b68b1a6b138eaf612985012914e9977a65f4685fb0930d\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"model_pinned_research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v45.json\", \"sha256\": \"6417e9a19bc69c62f79427897adea20d84011e675d0e0df628890817b70bfc6e\"}, \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v54.json\", \"sha256\": \"c3323f87697b37ece49d72c20e192763d2103dde95eac585601b2f8ab15a8d9b\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json\", \"sha256\": \"21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-structural-v2-threeway-target-two-boot-20261208.json\", \"sha256\": \"bd237c62f343747fb436a06ee604ccfd49abaa30cf4bb5cc4f8a08121c2b0cc3\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json\", \"sha256\": \"f1c3819cb1311ebfbdff50e2780e36649601172fd7a4c54772ccf9e8ecaee700\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round23-load-request-revisit-proposal-20261208.json\", \"sha256\": \"4ac1e0ded54f661090cc87763ee8c4146609b8b8c8c157f6d53b7ce6281a75d7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round23-proposal-review-20261208.json\", \"sha256\": \"ab4acbbb145f0e499d75e2c4a4b4ad195cd001826050290a84980f14a81e5975\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/round23-memory-interaction-two-boot-evidence-20261208.json\", \"sha256\": \"89ca0ca29f289e4752188d84dd3fa9f9944d17cc6dc87a95a27e2870876d7b71\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json\", \"sha256\": \"febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round24-integrated-feedback-evidence-20261208.json\", \"manifest_sha256\": \"b461ab7dc46ef57c802d7bb6ae3526eb267bf9788862ea74301d7efe75210497\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t135140z-80f4c021",
+  "parent_proposal_id": "saturn-proposal-20261204t072345z-9feb85bf",
+  "created_at": "2026-12-04T13:51:40.039211Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A direct-strided entry cost of 8 should select scalar code for the tested short rw176 loops whose scalar implementations had lower exploratory raw-cycle medians, while retaining the observed N=32 vector decision [1][3].",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+        "revision": "sha256:a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+        "observation": "For N=8 unsigned DIV cases, the element=4 candidate changes selected vector DIV loops to scalar code and measured lower raw cycles/call than parent; selected rankings reproduced on a second boot.",
+        "uncertainty": "Counter semantics remain exploratory, N=256 is incomplete, and operand width/distribution effects are coupled."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json",
+        "revision": "sha256:70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc",
+        "observation": "Two independent boots reproduce large raw-cycle differences between scalar and vector implementations for short hot-cache stride-176 loops; correctness and raw medians are recorded.",
+        "uncertainty": "This varies request cost rather than entry cost; reused hot addresses do not establish streaming-memory or application behavior, and rdcycle semantics are not fully certified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-v1-local-screen-summary.json",
+        "revision": "sha256:94736d5851e4b9148af0c1105f5fef31ba60a052583dd460d4cc1d7aa2d6d306",
+        "observation": "Local matched GCC screening shows entry cost 1 is ELF-identical to parent, while entry cost 8 scalarizes N=8/16 and retains N=32 vector code; all screened outputs pass QEMU at VLEN128 and VLEN256.",
+        "uncertainty": "This is a compiler decision boundary, not target performance; the entry=8 hardware pilot did not produce valid timing."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-profile-v2-local-matrix-20261204.json",
+        "revision": "sha256:d6c1eb893b1e252c5f5376d3c5f62bfb25d0aa7f9aa44a59156d831f8d69467b",
+        "observation": "The four-profile local screen shows direct-strided entry=8 affects only the direct-strided ELF, DIV element=4 affects only the DIV/REM ELF, and integrated binaries alias the corresponding single-component ELF; reduction sentinel is unchanged.",
+        "uncertainty": "The kernels are independent. This demonstrates model composition but does not demonstrate a cross-mechanism interaction or integrated application speedup."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry-feedback-20261204.json",
+        "revision": "sha256:8f0a1cc9c61d0be8d04e1dbab4a5367c53486b9055a28eaeb54f38f91ab714b9",
+        "observation": "CHIA revised a below-boundary entry-cost suggestion to entry=8 after local evidence showed coefficient 1 was codegen-identical to parent.",
+        "uncertainty": "The entry=8 candidate remains unmeasured on target; its proposal is not evidence of a performance gain."
+      }
+    ],
+    "falsification_conditions": [
+      "The matched candidate does not move rw176 N=8 and N=16 to scalar code, or changes the predicted N=32 decision.",
+      "The affected code fails the existing correctness oracle.",
+      "A valid matched target comparison finds no lower raw-cycle median for either affected short loop."
+    ],
+    "known_limits": [
+      "The entry=8 candidate has no valid target timing; the repeated target contrast varied direct-strided request cost, not entry cost [1][2][4].",
+      "The target results use repeated hot-cache addresses, and rdcycle semantics remain uncertified [1].",
+      "Independent kernel ELFs show composition with the DIV candidate, not a cross-mechanism interaction or application-level gain [3].",
+      "This direct-strided evidence does not establish an indexed-memory cost."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Select the screened value for the existing direct-strided entry coefficient and compare it with the matched zero-entry profile on the supplied workloads.",
+    "scope": [
+      "Fixed GCC and Saturn target, ISA, flags, sources, and inputs",
+      "Direct-strided vectorizer profitability for the tested rw176 loops"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare entry 0 with entry 8 while holding direct-strided request at 1 and issue at 0.",
+      "Hold the DIV element candidate at 4 in both profiles; check the DIV and reduction sentinels for unchanged code generation [3].",
+      "Keep indexed-memory costs fixed and assess direct-strided results separately."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-entry-cost",
+        "baseline": 0,
+        "candidate": 8,
+        "justification": "The local screen crosses a reachable profitability boundary at 8 [2]; the integrated profile reproduces the intended rw176 code-generation changes [3], and two boots favor scalar implementations of the short hot-cache loops [1]."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "rw176 N=8 and N=16 become scalar; rw176 N=32 remains vector. DIV and reduction sentinels remain unchanged [3].",
+    "cost_records": [
+      "Each direct-strided load or store receives the candidate entry charge once in the vector prologue cost bucket [2].",
+      "Recurring direct-strided, indexed-memory, and integer DIV cost records stay fixed."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Reject vectorization for the tested rw176 N=8 and N=16 loops while retaining it at N=32 [3]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "This is a numeric selection of an existing coefficient, not a structural change. Entry 1 was code-generation identical to the parent; entry 8 changed the tested decisions [2][4]. The repeated scalar-versus-vector target contrast supports testing that bounded choice, while its different request-cost intervention and uncertified counter semantics leave the entry=8 performance prediction falsifiable [1].",
+      "feedback": "Prior evaluation sha256: bdad39681bd10864ea1d020baa907e68b46c465932eb60abb9574af92f99a51b; prediction assessed confirmed: The prior candidate changed N=8 u32_div_single from vector to scalar code, passed the correctness oracle, and lowered exploratory raw cycles per call from 536.195 to 163.148. Repeated N=8 rankings support the bounded prediction [0]. Uncertified counter semantics, coupled operand distributions, and incomplete N=256 results limit broader performance claims [0]. The next candidate targets a separate, reachable direct-strided profitability decision [2][3].",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

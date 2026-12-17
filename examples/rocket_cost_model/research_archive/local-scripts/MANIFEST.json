@@ -1,0 +1,148 @@
+{
+  "schema": "saturn-scratch-research-source-artifacts-v1",
+  "selection": "Untracked research scripts, proposal generators, experiment helpers and component patch files; no execution performed. SSH target-specific helpers and private configurations intentionally omitted.",
+  "files": [
+    {
+      "path": "arithmetic-vls-runner.sh",
+      "bytes": 2138,
+      "sha256": "2fbab631c54b4d3437494aa30f619528b841b2ec7d0bec0af1a34f1a5483c45c"
+    },
+    {
+      "path": "audit_manager_batch_image.py",
+      "bytes": 1521,
+      "sha256": "7b5f4d56a4854f0486d311d07f44b512e8724ccf7bf7ae5baddfa3d7500251b3"
+    },
+    {
+      "path": "build_lockedrootfs_image.sh",
+      "bytes": 1573,
+      "sha256": "15229ded6dcfb08147915c6a7d847da6fffe850eef34ba77bbc6a80f3157995f"
+    },
+    {
+      "path": "contiguous-memory-params.patch",
+      "bytes": 1374,
+      "sha256": "0af596d9efc40a370834c0570983fcd08e7cff087017400452a002c8d0565d36"
+    },
+    {
+      "path": "create_tsvc_s122_contract.py",
+      "bytes": 8086,
+      "sha256": "9307002055489db27d76996493a8cbc42c132d7cab066a2977fb8a015d6ba39a"
+    },
+    {
+      "path": "direct-strided-entry-holdout-v1-local-20261204-r7-sensitivity.py",
+      "bytes": 3370,
+      "sha256": "b3731bef1a0a36be939effc10aa161a82c2107869dbec8fb3107158c1f79a29a"
+    },
+    {
+      "path": "direct-strided-entry-holdout-v1-local-20261204-r8-sensitivity.py",
+      "bytes": 3357,
+      "sha256": "c564317bbee0a2886735c35e6f0bfd517514fcda94b81a528e81e532810a49ef"
+    },
+    {
+      "path": "inspect-entry16-stage-ab3ca59.py",
+      "bytes": 668,
+      "sha256": "f39f5b42c5df6400b79e1d03dcc091f6b58f55dce5c8a9ddc7ead810cbffbee0"
+    },
+    {
+      "path": "install_batch_descriptor_and_preflight.sh",
+      "bytes": 3407,
+      "sha256": "26f0e2ee22c28373bf1ddd230b75a358d5c7d29e2f8d9dc11a4cea0c61dbd3bf"
+    },
+    {
+      "path": "loop-control-params.patch",
+      "bytes": 1328,
+      "sha256": "bec97db31ce676e81cee7f6e178e7d2d5970f3375cfa3e22d0a73601c4125c50"
+    },
+    {
+      "path": "propose_cross_mechanism_round13.py",
+      "bytes": 5592,
+      "sha256": "cd4dd9ecbe569d60c0f2adddd0763e93cf33b7df65611dcafcb4d072616e7044"
+    },
+    {
+      "path": "propose_cross_mechanism_round14.py",
+      "bytes": 5599,
+      "sha256": "14ebb8826b034ee3e33a466207c7e9c47d1f9aa97b71bd6abe00ee4d594e893a"
+    },
+    {
+      "path": "propose_saturn_round25.py",
+      "bytes": 7172,
+      "sha256": "5c1aaec2474f40cf4f571f34efff28f99e5faa8e1e4e51aa22447f03fbff02b1"
+    },
+    {
+      "path": "propose_segmented_round10.py",
+      "bytes": 4749,
+      "sha256": "d7e7a67f0b832083be36c0e2468d6866344e9b99162e59e742bfeea61519a1d9"
+    },
+    {
+      "path": "propose_segmented_round11.py",
+      "bytes": 5485,
+      "sha256": "20208cf0b075cf85664ee965d0f266d1e460e18702dcdf3ac17a3636f99f428a"
+    },
+    {
+      "path": "propose_segmented_round12.py",
+      "bytes": 5596,
+      "sha256": "91d0db883be6431648675c3928ceea6e78b72edb6d518cf49f2f1f39fff82eb2"
+    },
+    {
+      "path": "run_batch_infrasetup.sh",
+      "bytes": 1051,
+      "sha256": "d7c7b7da4177792a9473ff8d4e1efd7df8a4a10794fcfdb15779b1d7d8ffa65a"
+    },
+    {
+      "path": "run_lockedrootfs_planonly.sh",
+      "bytes": 1585,
+      "sha256": "c420d5478e9ad7055d5babe06a71e3abb6a844dccc4e8fc4d940daa704f79c88"
+    },
+    {
+      "path": "run_manager_preflight.py",
+      "bytes": 343,
+      "sha256": "46f255891221d08890325f707005662ece3fb848fd622776bfb3408ec0be75d8"
+    },
+    {
+      "path": "s114-tail-sweep-build.sh",
+      "bytes": 1065,
+      "sha256": "49ee085ea9eaba2f6b76b65eb1e24383e8cc977960115f0983524217ae7a28ab"
+    },
+    {
+      "path": "segmented-memory-params.patch",
+      "bytes": 924,
+      "sha256": "2ed1af1451dc968581f95bf69c5c6101f8c91d22901e7ce4a45b1e2b57aad122"
+    },
+    {
+      "path": "source-params.patch",
+      "bytes": 5305,
+      "sha256": "4eb33c5271309f51f87af7004a296fd0b3ce79d9819a685e54e72a48bdbcb079"
+    },
+    {
+      "path": "stage-entry16-ab3ca59.py",
+      "bytes": 1156,
+      "sha256": "5927fbd1d951cf2ee0dd2537e489dd5df340ae213855c4eedf578f0921f30f4c"
+    },
+    {
+      "path": "stage-entry16-worker2-ab3ca59.py",
+      "bytes": 958,
+      "sha256": "bfdba333ef37dd16945097fc3adf1610760f226a2798504cf251a170d32e5c53"
+    },
+    {
+      "path": "stage_manager_batch.py",
+      "bytes": 1205,
+      "sha256": "4a26aa3dcd4408b3decff263fabe799e456c7a9d4d87c05a4deaf383a2686f5d"
+    },
+    {
+      "path": "validate_store_split_run_20261205.py",
+      "bytes": 3454,
+      "sha256": "e9cc8085c47e282cb4312853330c9756148e36e3a015e89289f820afb7d8ef57"
+    },
+    {
+      "path": "verify_manager_bundle.py",
+      "bytes": 265,
+      "sha256": "41139f788d900cb9f554ac9806508ad5a0636f9d0a4858451f7eb124f9607122"
+    }
+  ],
+  "omitted": [
+    "read_batch_progress.py",
+    "read_batch_uart.py",
+    "worker1-ro-status.py (worker SSH/key-specific operational helpers)",
+    "all credential/configuration files",
+    "manager/worker package tarballs and generated binaries"
+  ]
+}

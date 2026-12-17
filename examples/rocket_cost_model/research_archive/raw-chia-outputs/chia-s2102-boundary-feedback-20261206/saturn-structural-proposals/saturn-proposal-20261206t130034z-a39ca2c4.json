@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t130034z-a39ca2c4",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T13:00:34.764340Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "On the fixed Saturn target, raising the existing vector integer DIV/REM element cost is a bounded candidate for avoiding unprofitable N=8 vectorization. The evidence does not establish that it helps longer loops.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json",
+        "revision": "sha256:a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a",
+        "observation": "Repeated DIV/REM N=8 outcomes and incomplete N=256 subgroups bound arithmetic-cost hypotheses to tested widths/distributions.",
+        "uncertainty": "N=256 gate failures and multi-field operand-distribution changes prevent broad width-only conclusions."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-div-cost-reach-20261206.json",
+        "revision": "sha256:9347154a0d21fe8ffeaa4f399ead09d1da8c6d13fe8c6cbd8ca285ec5a16b6c9",
+        "observation": "Changing the target integer DIV/REM coefficient did not change this full portable TSVC object or normalized diagnostics; use a focused reachable kernel for that mechanism.",
+        "uncertainty": "This is a TSVC reachability negative, not a falsification of DIV/REM costing."
+      }
+    ],
+    "falsification_conditions": [
+      "With the pinned compiler controls, the candidate fails to reproduce the N=8 scalar code-generation choices.",
+      "A matched comparison of the existing N=256 cases shows a material loss from a changed decision.",
+      "The N=8 candidate advantage reverses under an order-balanced target repeat."
+    ],
+    "known_limits": [
+      "N=8 rankings repeated, but rdcycle semantics remain unverified; target cycles are not GCC cost units.",
+      "N=256 evidence is partial, and the operand distributions change several widths together.",
+      "The portable TSVC translation unit does not reach this cost hook, so its unchanged code cannot validate the candidate."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Evaluate the existing per-element vector DIV/REM coefficient as a Saturn-tune candidate using the same fixed kernels and compiler controls. Assess the available matched N=256 records before considering it as a default.",
+    "scope": [
+      "Saturn vector integer DIV/REM costing on the fixed target"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold the issue cost at 1 and keep source, ISA, flags, inputs, and target fixed.",
+      "Compare the baseline and candidate with the existing Saturn scalar control; retain the element-cost-3 result as a sensitivity check."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 0,
+        "candidate": 4,
+        "justification": "The value-4 trial changed reachable N=8 decisions toward scalar code, whose target ranking repeated for the tested cases. Four is an experimental GCC coefficient, not a conversion from measured cycles."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The candidate should reproduce scalar N=8 DIV/REM code in the tested forms; N=256 code-generation effects remain to be assessed.",
+    "cost_records": [
+      "Per-element vector integer DIV/REM records increase; unrelated memory and reduction records stay unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Expect fewer N=8 vector DIV/REM selections. The available evidence does not predict every N=256 decision."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "This numeric action uses a reachable cost hook and a repeated short-trip target contrast. It tests whether that result survives the existing longer-trip comparison while keeping the unresolved counter semantics and incomplete N=256 matrix visible.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json\", \"sha256\": \"d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/proposal-review-round21.json\", \"sha256\": \"0eecdad61ca9906892ddfa242ab09995203cfb834bd03bbc03ac4fd1f7942d1f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json\", \"sha256\": \"af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json\", \"sha256\": \"16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json\", \"sha256\": \"12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-div-cost-reach-20261206.json\", \"sha256\": \"9347154a0d21fe8ffeaa4f399ead09d1da8c6d13fe8c6cbd8ca285ec5a16b6c9\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/followup-evidence-manifest-round22.json\", \"manifest_sha256\": \"6c692247842254f3e03099408094f37b7bb385a3145193943a7925ed8440c902\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

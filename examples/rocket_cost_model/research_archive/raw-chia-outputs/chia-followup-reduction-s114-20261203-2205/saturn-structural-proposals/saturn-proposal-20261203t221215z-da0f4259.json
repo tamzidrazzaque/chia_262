@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261203t221215z-da0f4259",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-03T22:12:15.780969Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "The next direct-strided cost-model decision depends on valid s114 workload evidence. A process-level diagnostic can determine whether the existing s114 ELF starts and makes guest CPU progress.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json",
+        "revision": "sha256:70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc",
+        "observation": "The direct-strided request=1 parent versus request=2 candidate was exercised across two successful boots, with scalarization and timing direction matching for the tested stride-176 cases.",
+        "uncertainty": "Hot-cache fixed trip counts only; counter semantics remain uncertified and the result is not an application claim."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json",
+        "revision": "sha256:b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105",
+        "observation": "Final assembly and cost traces show request=2 changes the stride-176 decision while the direct-store controls distinguish the issue/request mechanisms.",
+        "uncertainty": "Alternative vectorizer records are not a per-instruction cycle model; use final ELF codegen and retain the held-out N=64 case."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1/chia-followup-proposal-20261203.json",
+        "revision": "sha256:835f0f06b37c35513914b2cc3dbe09569d7e0261d64e342f134af322d795337b",
+        "observation": "The successor CHIA proposal requested matched s114/s2102 evaluation before broadening the memory-cost conclusion.",
+        "uncertainty": "The current s114 diagnostic did not match its requested roles or produce valid timing; do not mark that prediction confirmed."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-progress-diagnostic-sample003-20261203.json",
+        "revision": "sha256:829b7e1aef24d0fa964bcc0d74d7da37711089dac3937d7b0b01595719f61a7d",
+        "observation": "A fresh s114 diagnostic crossed runner entry and RVV probe, reached the pre-exec scalar role-launch marker, then hit the 900-second watchdog with no ticks or result.",
+        "uncertainty": "Role-begin is pre-exec and does not prove ELF execution; no root cause or performance result is established."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json",
+        "revision": "sha256:951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0",
+        "observation": "The earlier multi-hour s114 and s2102 records ended at S99run launch without runner or role output.",
+        "uncertainty": "Simulator status/cycles are not guest workload progress evidence; the outcomes remain unknown."
+      }
+    ],
+    "falsification_conditions": [
+      "The collector cannot reliably identify the role process or confirm execution of the intended ELF.",
+      "The role executes and accumulates CPU time but still produces no validated result within the bounded run."
+    ],
+    "known_limits": [
+      "The prior s114 and s2102 attempts provide no benchmark timing.",
+      "The latest s114 marker was printed before ELF execution; its missing CPU ticks do not establish a cause.",
+      "The replicated direct-strided result covers fixed hot-cache kernels, not s114."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Repeat the existing s114 roles with an external collector that records the role process identity, executable identity, state, and guest CPU ticks through a bounded run. Require output validation before using any timing. Select no model value.",
+    "scope": [
+      "Pinned FireSimREFV256D128RocketConfig",
+      "Existing TSVC s114 workload and role builds"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Use the existing role ELFs, source, ISA, flags, workload, and fixed target.",
+      "Keep the existing direct-strided issue and request cost values associated with each role.",
+      "Treat simulator liveness and pre-exec markers as separate from guest process progress."
+    ]
+  },
+  "prediction": {
+    "code_generation": "No code-generation change; record executable identity and existing final ELF decisions.",
+    "cost_records": [
+      "No cost records change; retain the existing direct-strided records for each role."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "No vectorizer decision changes from this measurement."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "Request cost 2 changed the tested stride-176 decisions and timing direction in two boots, but the attempted broader workload runs yielded no usable results. The latest s114 diagnostic narrowed the gap to the role launch point without proving ELF execution. Verified process progress is the next discriminating measurement.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json\", \"sha256\": \"b74d75369d0fbcbfe814dd39a2dd78d724f7103644494188ee008cea3fe6244f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json\", \"sha256\": \"70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-local-codegen-20261203.json\", \"sha256\": \"b5d9a250f0b20e34aa7932b0b3fdf7beda04c0bf277cf7701aaeeab93ccc9105\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1/chia-followup-run-20261203/evaluation.json\", \"sha256\": \"50cf79065ebc9263f71f245d3a2edbecfb60b9241e6a8685c872a0ffd32b94dc\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1/chia-followup-proposal-20261203.json\", \"sha256\": \"835f0f06b37c35513914b2cc3dbe09569d7e0261d64e342f134af322d795337b\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-progress-diagnostic-sample003-20261203.json\", \"sha256\": \"829b7e1aef24d0fa964bcc0d74d7da37711089dac3937d7b0b01595719f61a7d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-s2102-sample002-timeouts-20261203.json\", \"sha256\": \"951fb2855b5cb2e1fc9d3d8ae7288f0a8f107aecf96bb7229e828ca95ade6ad0\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-evidence-reduction-repeat-s114-diagnostic-20261203.json\", \"manifest_sha256\": \"688475edd723af7d3b9160ce202e936196ba452826a3ab5fa097eeed58758a0b\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

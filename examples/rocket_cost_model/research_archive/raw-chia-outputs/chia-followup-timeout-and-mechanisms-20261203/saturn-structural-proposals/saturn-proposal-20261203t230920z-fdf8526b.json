@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261203t230920z-fdf8526b",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-03T23:09:20.532472Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "Native indexed memory needs a vector-versus-scalar cost representation that separates per-vector setup from demand for each active element. The current lane-scaled surrogate and exploratory V3 factor do not establish that crossover.",
+    "evidence": [
+      {
+        "kind": "rtl",
+        "locator": "hardware_review/memory.md; Saturn mem/AddrGen.scala:42-72 and mem/TLInterface.scala:39-51",
+        "revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+        "observation": "Unit-stride requests can consume up to 128 useful bits per request; ordinary indexed/non-unit accesses progress one element per ordinary request. This is a structural useful-payload distinction, not a cycle ratio.",
+        "uncertainty": "Cache/coherence, translation, outstanding requests, alignment, and backpressure affect service time; no dynamic workload frequency is inferred."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "GCC gcc/tree-vect-stmts.cc:9479-9485,11603-11612; gcc/config/riscv/riscv-vector-costs.cc:1255-1294",
+        "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+        "observation": "Native gather/strided IFN consumers currently record a lane-scaled scalar load/store surrogate; direct-strided lowering is selected later using direct_internal_fn_supported_p. V3 shares that predicate between cost classification and lowering.",
+        "uncertainty": "The shared vector gather/scatter category also receives generic remapped gather/scatter records; all such callers need lowering audit before a native-IFN-only claim."
+      },
+      {
+        "kind": "microbenchmark",
+        "locator": "hardware_review/characterization/memory-v1/summary.json",
+        "revision": "accepted AGFI agfi-012e92467d7d2149a",
+        "observation": "All 18 warmups and 126 target repeats passed. Adjusted indexed cycles/vector operation rose about 6/11/16 from VL1/2/4, while contiguous loads stayed near 1; measurements are hot, single-destination, with control-subtraction and fence limits.",
+        "uncertainty": "One boot with seven repeats per case; these target cycles are not GCC cost units and do not calibrate factor two."
+      },
+      {
+        "kind": "assembly",
+        "locator": "candidates/saturn-vlen256-indexed-memory-v3/local-validation.json; private full NAB test build comparison",
+        "revision": "V3 compiler sha256 cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906",
+        "observation": "The V3 and width-only builds differ in one instruction across 20 objects: an indexed-load scalar-fallback guard immediate changes from 6 to 12; the existing RVV indexed-load loop remains. The affected helper's dynamic importance is unknown.",
+        "uncertainty": "This is local code-generation evidence, not a target timing result."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "candidates/saturn-vlen256-indexed-memory-v3/path-scope-audit.md",
+        "revision": "V3 compiler cf81e3d308deff136eca6a774fc2662df128e95cdbbbe9cedc35bf1836398906; width-only compiler 75b8c7996abb97818220f316978f43996fc7b62c10d6ab20c2933943505fa7a3",
+        "observation": "Masked-tail indexed load/store retain gather/scatter costs and lower to vluxei64.v/vsuxei64.v. Runtime-stride load stays on the scalar-load surrogate and lowers to vlse32.v. Two-field load/store probes use segment/strided paths and do not enter the indexed category. Assembly is identical to width-only for all probes.",
+        "uncertainty": "Focused synthetic probes cover these common forms, not every SLP arrangement, mask, or target fallback; cost changes do not force a code-generation difference."
+      }
+    ],
+    "falsification_conditions": [
+      "The proposed records do not reach the indexed vectorizer profitability decision.",
+      "An affected record lowers to a non-indexed path, or direct-strided costs change.",
+      "Short-trip indexed decisions change, but matched target comparisons do not support the predicted scalar-versus-vector ranking."
+    ],
+    "known_limits": [
+      "No V3 target workload timing or indexed vector-versus-scalar crossover measurement is supplied.",
+      "The indexed measurements are hot, single-destination tests and cannot set GCC cost units.",
+      "Masked, partial-vector, and generic remapped gather/scatter callers need lowering checks."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "For native indexed gather/scatter IFNs, make the reachable vectorizer cost consumer record a fixed per-vector operation cost and a separate demand cost based on expected active elements, using existing cost units. Feed both into the existing profitability comparison. Keep supported direct-strided operations on their lowering-matched path and leave coefficients unchanged.",
+    "scope": [
+      "Pinned GCC revision and Saturn tune on the fixed target",
+      "Native indexed gather/scatter IFN profitability costing"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Width-only VLEN256 model as baseline; V3 as a sensitivity comparator",
+      "Identical source, ISA flags, scalable-vector semantics, inputs, and runtime",
+      "Supported direct-strided IFNs and non-Saturn Rocket tune as negative controls"
+    ]
+  },
+  "prediction": {
+    "code_generation": "Only indexed sites whose profitability crossover moves should change; the existing NAB indexed loop may remain unchanged.",
+    "cost_records": [
+      "Native indexed records show separate fixed-operation and active-element demand components.",
+      "Supported direct-strided records retain their existing classification and cost."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Some short indexed trips may select scalar code; the exact crossover must be established by compiler dumps and matched target measurements."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "Indexed requests progress by element while contiguous requests can carry wider useful payload [0]; measured indexed cost rises with VL [2]. V3 changed only one NAB fallback guard across 20 objects, without target timing [4]. A separate crossover representation makes the setup and active-element assumptions testable while preserving the audited direct-strided distinction [1,6].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json\", \"sha256\": \"70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-progress-diagnostic-sample003-20261203.json\", \"sha256\": \"829b7e1aef24d0fa964bcc0d74d7da37711089dac3937d7b0b01595719f61a7d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/vls-v2-worker1-sample002-boot-panic-20261203.json\", \"sha256\": \"f6c9c9b0dcdfd8ad2e4a43c2bd1870169391aacd5dc3ea94fa053714fc7439b4\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-evidence-timeout-and-mechanisms-20261203.json\", \"manifest_sha256\": \"a8e42941b3eb78b8c89b0ea4e88875a3fb99b2bf7d6271100b2cbd2ed64b364d\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

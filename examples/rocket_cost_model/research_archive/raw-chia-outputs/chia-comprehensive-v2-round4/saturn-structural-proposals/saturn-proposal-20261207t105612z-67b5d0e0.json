@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t105612z-67b5d0e0",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T10:56:12.447036Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "A one-unit increase in the existing per-vector-operation setup charge for indexed memory will raise the indexed scalar/vector crossover in a matched GCC probe. The effect is specific to indexed loads and stores; direct-strided operations use separate cost records.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-loop-control-20261207.json",
+        "revision": "sha256:3ad28249c7a4e3cc4d56c3422be532bf2f9a54c59facc7b7c4602108811e762d",
+        "observation": "Complete V2 model, profiles, source hashes and fixed suite after control-cost implementation.",
+        "uncertainty": "Candidate has only compiler-local evidence; no QEMU or target timing for the new patch."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
+        "revision": "sha256:8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d",
+        "observation": "Corrected compiler screen over seven trip counts and six profiles, with exact assembly hashes.",
+        "uncertainty": "Compiler-local only; no runtime correctness or hardware timing."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+        "revision": "sha256:758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8",
+        "observation": "Portable TSVC 158-function parent/V2 assembly screen.",
+        "uncertainty": "No target performance."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+        "revision": "sha256:ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+        "observation": "FP-add group ablation changed cost only, not threshold or assembly.",
+        "uncertainty": "No target performance."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+        "revision": "sha256:fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+        "observation": "FP-multiply group ablation changed cost only, not threshold or assembly.",
+        "uncertainty": "No target performance."
+      }
+    ],
+    "falsification_conditions": [
+      "The indexed setup record does not change by one GCC cost unit per affected vector operation.",
+      "A matched indexed crossover probe shows no profitability or code-generation boundary change.",
+      "Direct-strided cost records or the s2102 N17/N23/N24 assembly change with the indexed setting alone."
+    ],
+    "known_limits": [
+      "The historical indexed guard change used a different cost intervention and does not predict the size of this candidate's effect.",
+      "The new loop-control screen is compiler-local and has no runtime correctness or target timing; the 158-function TSVC screen also has no target performance result [2, 3].",
+      "The proposed GCC cost unit is a sensitivity step, not a conversion from measured cycles."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Increase only the existing indexed per-vector-operation setup coefficient in the complete integrated V2 profile.",
+    "scope": [
+      "Fixed Saturn tune and integrated V2 profile",
+      "Indexed vector load and store costing only"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold all other integrated V2 coefficients, source, flags, workload inputs, and compiler artifact fixed.",
+      "Compare indexed cost traces, profitability, and final assembly at a matched crossover; check direct-strided s2102 N17/N23/N24 and the fixed suite for unintended changes.",
+      "Keep stock Rocket-tuned GCC as the primary fixed-suite reference, with the supplied parent and ablation profiles as secondary controls."
+    ],
+    "parameters": [
+      {
+        "name": "indexed_setup_per_vector_op",
+        "baseline": 1,
+        "candidate": 2,
+        "justification": "One GCC cost unit is the smallest integer sensitivity step in this existing consumer; the supplied historical indexed guard contrast establishes a decision boundary but does not calibrate a larger value."
+      }
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "Each affected indexed vector operation gains one setup cost unit; existing indexed request multiplicity remains unchanged.",
+      "Direct-strided entry, issue, and request records remain unchanged."
+    ],
+    "vectorizer_decision": "The indexed crossover should require a larger trip count before vectorization. The previously observed direct-strided decisions should remain unchanged.",
+    "code_generation": "A matched indexed probe should move its scalar/vector guard toward larger trips while retaining the indexed RVV loop. On the fixed suite, changes should be confined to indexed sites near a profitability boundary; s2102 N17/N23/N24 should retain integrated V2 assembly.",
+    "performance_direction": "unknown"
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.indexed.setup_per_vector_op",
+    "novelty": "refinement",
+    "reason": "Tunes an existing indexed setup consumer in the active integrated profile. The new compiler screens rule out the proposed loop-control correction and show no code-generation effect from the tested FP ablations; the historical indexed contrast supplies a separate reachability hypothesis, with uncertain transfer to this coefficient.",
+    "related_registry_ids": [
+      "comprehensive-v2-modular-integrated-profile"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new integrated screen rejects the balanced loop-control candidate because it vectorizes N23/N24 as well as N17, without target validation [0, 2]. The full-TU TSVC screen and separate FP add and multiply ablations changed no final instructions [3, 4, 5]. The existing indexed setup consumer offers a distinct, bounded decision test. A changed indexed boundary would establish reach in the active integrated model; an unchanged boundary would reject this coefficient step without treating the historical seed as the baseline.",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"3ad28249c7a4e3cc4d56c3422be532bf2f9a54c59facc7b7c4602108811e762d\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-loop-control-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"b86340ab80c94560bf6f38a14c21d539dae51d05950607046b755c39dc0c34f9\", \"model_sha256\": \"f330113c16403cef1c950645ff5ebf1680d4cd9c9b893650a5fe10e01f5043b9\", \"source_manifest_sha256\": \"c1b2b83540caf1283fac01228a5a5bd937c9f0ae5791f8c3853bdc26c233d27d\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"4018d747bcf63ec54e959a4c34f82070a8391004df2ba3c1590b0a5ccd7b4db1\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v28.json\", \"sha256\": \"183d43c498cb37ab07317448ef4789b459bb6b543fa0c074d9c464db2ce04f14\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-loop-control-20261207.json\", \"sha256\": \"3ad28249c7a4e3cc4d56c3422be532bf2f9a54c59facc7b7c4602108811e762d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json\", \"sha256\": \"5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json\", \"sha256\": \"8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json\", \"sha256\": \"758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json\", \"sha256\": \"fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-round4-context-manifest-20261207.json\", \"manifest_sha256\": \"3d009f1175b41fbd8c53b52e2381243a7ca7c1e4f8897c20f894727cdc044df4\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

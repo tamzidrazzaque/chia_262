@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t095347z-5304518f",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T09:53:47.134106Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "For the supplied fixed-N12 DIV/REM kernels, the existing element-cost coefficient has a reachable GCC profitability effect at value 3. Keep it as a bounded numeric candidate; its performance on Saturn remains unknown. [1,2,3]",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element3-n12-boot-outcome-20261206.json",
+        "revision": "sha256:858ed24d551ea0d9fbbd04e93e5843c675bd54ba62022afcd02d72ad6396861a",
+        "observation": "The fixed N12 parent/element3 pilot panicked identically on both workers before guest dispatch; no correctness or timing result exists.",
+        "uncertainty": "This does not assess the coefficient's performance and does not establish the Linux panic cause."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t083939z-823c7b14.json",
+        "revision": "sha256:2bea6984576fccefe5d868041484f2174458a467ae2c66effca3f240b3d0abf7",
+        "observation": "Round 13 proposed element-cost 0-to-3 for a fixed N12 DIV/REM set, predicting retained vector code for two u32 loops and scalar code for a dependent u32 loop and u64 REM.",
+        "uncertainty": "The proposal predicted improvement before review corrected the direction to unknown; the hardware run failed before workload execution."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round13.json",
+        "revision": "sha256:00dfdd2b5aa3736458cd642bd1315b592e7065ad7e7a4e978049be0ffd8a3cb9",
+        "observation": "The review classifies the local element3 codegen prediction as exploratory and explicitly rejects a performance claim or held-out label.",
+        "uncertainty": "The review predates the two boot failures and contains no new target timing."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element3-timed-compiler-validation-20261206.json",
+        "revision": "sha256:bda26dad83179f34a660a631b580fc1ce79ff875e1bf3e29354da830ada87dba",
+        "observation": "Matched local GCC builds bind the N12 source, compiler, exact parent/candidate ELFs, cost-grid predictions, and QEMU full-array correctness.",
+        "uncertainty": "QEMU counter scaling fails and is not timing evidence; the two target attempts never dispatched the guest benchmark."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json",
+        "revision": "sha256:8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886",
+        "observation": "Earlier target DIV/REM microbenchmarks distinguish scalar and vector cases and preserve individual raw results and controls.",
+        "uncertainty": "These exploratory measurements have unresolved counter scaling and are not direct timing of the compiler-generated N12 kernels or GCC cost units."
+      }
+    ],
+    "falsification_conditions": [
+      "A source-bound compile fails to reproduce the recorded N12 vectorizer decisions or instruction forms. [1,3]",
+      "Any later correctness-passing, counter-validated comparison of the exact matched kernels shows a material regression in a retained-vector kernel or no benefit in either scalarized kernel; that would reject the candidate as an optimization for this set."
+    ],
+    "known_limits": [
+      "Both target attempts panicked before the benchmark launched. They provide no correctness or performance assessment of the coefficient, and the panic cause is unidentified. [0]",
+      "QEMU confirms functional results but its counter-scale gate failed; the earlier target DIV/REM measurements have unresolved scaling and do not time these compiled N12 kernels. [3,4]",
+      "The four cases share one fixed trip count. The u64 REM case changes width and operation together and is not held-out validation. [1,2]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Retain the already compiled value-3 candidate against value 0 for the four supplied N12 kernels. Treat the recorded code-generation contrast as the result established so far, without promoting the value as a global setting or repeating the completed local compile and QEMU checks. [0,2,3]",
+    "scope": [
+      "Supplied fixed-N12 single, independent-pair, and dependent-chain u32 DIV kernels",
+      "Supplied fixed-N12 u64 REM kernel, reported separately"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Keep the recorded source, inputs, flags, compiler and ELF identities fixed.",
+      "Report each kernel separately so the VLA transitions and scalar transitions remain distinguishable.",
+      "Require correctness, clean completion, counter progression, and work scaling before interpreting any later target-cycle comparison."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 0,
+        "candidate": 3,
+        "justification": "The local grid identifies 3 as a mixed decision boundary with correct, repeatable code-generation contrasts. Neither the earlier target cycles nor the failed boots calibrate this GCC cost value. [0,1,3,4]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "At 0, all four N12 kernels use fixed-VL unrolled vector code. At 3, the single and independent-pair u32 DIV kernels use runtime-VL vector loops, while the dependent u32 DIV chain and u64 REM use scalar code. These local forms are confirmed; target performance is unmeasured. [1,3]",
+    "cost_records": [
+      "At 3, recorded first-vector-inside costs for the single and independent-pair u32 DIV cases are 29 and 57, below their respective comparison boundaries of 4\u00d78 and 8\u00d78. [1]",
+      "At 3, the dependent u32 DIV cost is 55 against 6\u00d78, and u64 REM cost is 17 against 4\u00d74; both vector choices are rejected in the recorded comparison. [1]"
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Retain vectorization for the single and independent-pair u32 DIV cases; reject it for the dependent u32 DIV and u64 REM cases at N12. [1,3]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new timed-harness validation confirms the candidate reaches GCC decisions and preserves functional results, while the two identical pre-workload panics leave its target effect unresolved. The review corrected the earlier improvement prediction to unknown. That uncertainty limits the performance claim without erasing the established numeric contrast. [0,2,3]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element3-n12-boot-outcome-20261206.json\", \"sha256\": \"858ed24d551ea0d9fbbd04e93e5843c675bd54ba62022afcd02d72ad6396861a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t083939z-823c7b14.json\", \"sha256\": \"2bea6984576fccefe5d868041484f2174458a467ae2c66effca3f240b3d0abf7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round13.json\", \"sha256\": \"00dfdd2b5aa3736458cd642bd1315b592e7065ad7e7a4e978049be0ffd8a3cb9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-element3-timed-compiler-validation-20261206.json\", \"sha256\": \"bda26dad83179f34a660a631b580fc1ce79ff875e1bf3e29354da830ada87dba\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json\", \"sha256\": \"8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-extract-20261206/local-validation.json\", \"sha256\": \"3683c48f7680865715131676a847e0aecbbcb8e510c6d18aa3d3f0f3c6c20517\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json\", \"sha256\": \"a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json\", \"sha256\": \"febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-broad-feedback-20261206/followup-evidence-manifest-round14.json\", \"manifest_sha256\": \"4706355955d55859b861bbd9fdd83443a754850b149b1c5e05a3c398284109a1\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

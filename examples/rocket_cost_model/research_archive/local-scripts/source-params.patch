@@ -1,0 +1,89 @@
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1273,6 +1273,86 @@
+ Common Joined UInteger Var(param_riscv_saturn_int_div_element_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ Additional replacement cost per estimated element serviced by Saturn vector integer DIV/REM, in GCC cost units.
+ 
++-param=riscv-saturn-int-alu-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_int_alu_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for integer add, subtract, bitwise, shift, and unary ALU statements, in GCC cost units.
++
++-param=riscv-saturn-int-alu-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_int_alu_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per physical execution group service cost for integer ALU statements, in GCC cost units.
++
++-param=riscv-saturn-int-mul-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_int_mul_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for integer multiplication statements, in GCC cost units.
++
++-param=riscv-saturn-int-mul-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_int_mul_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per physical execution group service cost for integer multiplication, in GCC cost units.
++
++-param=riscv-saturn-cost-vlen-bits=
++Common Joined UInteger Var(param_riscv_saturn_cost_vlen_bits) Init(0) IntegerRange(0, 4096) Param Optimization
++Optional likely-width estimate used only by Saturn vectorizer cost consumers; zero preserves GCC's estimate.
++
++-param=riscv-saturn-cost-dlen-bits=
++Common Joined UInteger Var(param_riscv_saturn_cost_dlen_bits) Init(128) IntegerRange(64, 1024) Param Optimization
++Physical vector execution width used by experimental Saturn execution-group formulas, in bits.
++
++-param=riscv-saturn-fp-add-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_add_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP add, in GCC cost units.
++
++-param=riscv-saturn-fp-add-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_add_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-group service cost for FP add, in GCC cost units.
++
++-param=riscv-saturn-fp-mul-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_mul_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP mul, in GCC cost units.
++
++-param=riscv-saturn-fp-mul-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_mul_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-group service cost for FP mul, in GCC cost units.
++
++-param=riscv-saturn-fp-fma-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_fma_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP fma, in GCC cost units.
++
++-param=riscv-saturn-fp-fma-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_fma_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-group service cost for FP fma, in GCC cost units.
++
++-param=riscv-saturn-fp-div-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_div_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP div, in GCC cost units.
++
++-param=riscv-saturn-fp-div-element-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_div_element_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-element service cost for FP div, in GCC cost units.
++
++-param=riscv-saturn-fp-sqrt-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_sqrt_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP sqrt, in GCC cost units.
++
++-param=riscv-saturn-fp-sqrt-element-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_sqrt_element_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-element service cost for FP sqrt, in GCC cost units.
++
++-param=riscv-saturn-fp-compare-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_compare_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP compare, in GCC cost units.
++
++-param=riscv-saturn-fp-compare-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_compare_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-group service cost for FP compare, in GCC cost units.
++
++-param=riscv-saturn-fp-convert-issue-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_convert_issue_cost) Init(1) IntegerRange(0, 64) Param Optimization
++Replacement vector issue cost for FP convert, in GCC cost units.
++
++-param=riscv-saturn-fp-convert-group-cost=
++Common Joined UInteger Var(param_riscv_saturn_fp_convert_group_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Replacement per-group service cost for FP convert, in GCC cost units.
++
+ -param=vect-partial-vector-usage=
+ Common Joined UInteger Var(param_vect_partial_vector_usage) Init(2) IntegerRange(0, 2) Param Optimization
+ Controls how loop vectorizer uses partial vectors.  0 means never, 1 means only for loops whose need to iterate can be removed, 2 means for all loops.  The default value is 2.

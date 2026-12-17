@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t133139z-4854f908",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T13:31:39.464750Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "reduction",
+  "hypothesis": {
+    "claim": "A one-unit increase in Saturn's existing scalar extraction cost may move the N=8 reduction past its vectorization threshold while preserving vectorization of the longer s31111 reduction.",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/saturn-proposal-20261205t131527z-140593fb.json",
+        "revision": "sha256:783e39c9f5a32530ee67c1acd7e30648f892754e84cf6f0a242c8b2b6d2f4c7c",
+        "observation": "CHIA's latest numeric proposal raises vec_to_scalar from 1 to 2 for an N=8 reduction boundary test; it has not been implemented.",
+        "uncertainty": "Codegen, correctness, and target performance are untested for this proposal."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/numeric-proposal-review.json",
+        "revision": "sha256:87262da2ff7869e087819ef5fd1d069c9474f6982c364ab01f2a12c243abc58a",
+        "observation": "This coefficient was previously screened on MCF with a negative 1.889% paired reduction; review limits the proposal to an explicit TSVC sensitivity experiment.",
+        "uncertainty": "The MCF result is not a confirmed regression and does not predict the N=8 reduction decision."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/historical-vec-to-scalar-mcf.json",
+        "revision": "sha256:6a44dabfa6b72cbeb3ec9735c183dbe2166635488801676dc1c858b82f2097e7",
+        "observation": "Historical MCF screening shows vec_to_scalar=2 had 104,682,814,007 candidate cycles versus 102,742,201,487 control cycles, a -1.889% reduction (regression). Value 3 was also slower, by -1.780%.",
+        "uncertainty": "Historical single-screen evidence, not independent confirmation."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json",
+        "revision": "sha256:96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095",
+        "observation": "The exact N=8 trace has VF2, vector body cost 3, scalar iteration cost 2, prologue 4, epilogue 4, and explicit vector reduction/extraction records.",
+        "uncertainty": "GCC cost units are abstract and are not calibrated directly from target cycles."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+        "revision": "sha256:00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+        "observation": "Two successful boots reproduced an exploratory N=8 scalar advantage; a third guest panicked before result collection.",
+        "uncertainty": "Fixed role order and uncertified counter semantics prevent a final performance claim."
+      },
+      {
+        "kind": "workload",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json",
+        "revision": "sha256:16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f",
+        "observation": "The current cross-mechanism packet includes the bounded s2102 and s31111 outcomes plus memory, reduction, and DIV/REM evidence.",
+        "uncertainty": "The portable standalone harness changes scale and packaging; results are exploratory and not standardized full-suite metrics."
+      }
+    ],
+    "falsification_conditions": [
+      "The N=8 extraction cost record does not read the proposed coefficient.",
+      "The N=8 cost rises but its profitability decision and assembly do not change.",
+      "The held-out s31111 reduction loses vectorization or other transfer paths change materially."
+    ],
+    "known_limits": [
+      "The N=8 trace already includes reduction and extraction work; an additional fixed epilogue charge would risk double counting [3].",
+      "Two successful boots favor scalar code at N=8, but fixed role order and uncertified counter semantics prevent a performance claim [4].",
+      "The same candidate value had an unconfirmed negative MCF screening result, so an N=8 decision change would not justify adopting it globally [1, 2].",
+      "The s31111 positive result uses a different, longer multi-stream reduction and is exploratory [5]."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Run a bounded sensitivity comparison using the existing Saturn coefficient and its reachable vectorizer cost consumer.",
+    "scope": [
+      "Pinned GCC revision and Saturn tune",
+      "N=8 reduction decision, with s31111 and non-reduction transfer paths checked for broader effects"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare unchanged Saturn baseline, candidate, and scalar controls with identical source, inputs, ISA, flags, and target.",
+      "Compare N=8 cost traces and assembly; use s31111 as a held-out reduction and inspect non-reduction transfer paths.",
+      "Retain the historical MCF result as cross-workload evidence; require correctness and order-balanced target samples with a passing counter-scale gate before any performance claim."
+    ],
+    "parameters": [
+      {
+        "name": "vec_to_scalar",
+        "baseline": 1,
+        "candidate": 2,
+        "justification": "One GCC cost unit is the smallest integer change to test the reported N=8 profitability boundary; target cycle ratios do not determine the value [0, 3, 4]."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "If the candidate crosses the N=8 profitability boundary, its vector reduction sequence is replaced by scalar code. The s31111 sequence should remain vectorized only if its cost trace stays clear of a boundary.",
+    "cost_records": [
+      "The N=8 scalar extraction record rises by one GCC cost unit if it reads the coefficient; vector body and prologue records remain unchanged.",
+      "No new epilogue record appears."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Test whether the N=8 choice changes from vector to scalar; the existing trace establishes a reachable threshold, but does not establish that this one-unit change crosses it [0, 3]."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new review leaves the N=8 decision-boundary test open while identifying prior MCF downside [1, 2]. The repeated N=8 ranking motivates testing that specific choice, with its counter uncertainty retained [4]. The positive s31111 result checks whether a longer multi-stream reduction keeps its beneficial vector path [5].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/saturn-proposal-20261205t131527z-140593fb.json\", \"sha256\": \"783e39c9f5a32530ee67c1acd7e30648f892754e84cf6f0a242c8b2b6d2f4c7c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/numeric-proposal-review.json\", \"sha256\": \"87262da2ff7869e087819ef5fd1d069c9474f6982c364ab01f2a12c243abc58a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/historical-vec-to-scalar-mcf.json\", \"sha256\": \"6a44dabfa6b72cbeb3ec9735c183dbe2166635488801676dc1c858b82f2097e7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-local-record-20261203.json\", \"sha256\": \"96a4e90f800ad89f1ddfa580be3aa14398d2da497d9b26caacc29d471049b095\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-cross-mechanism-followup-20261205/evidence.json\", \"sha256\": \"16c4ce825dd87258398389d08316022942c81e4997058c386aa24a7e47c3fa3f\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/followup-evidence-manifest.json\", \"manifest_sha256\": \"0f36230ab3558f5d51cbcdc75500b79b1b6e0b41f464d2ca07eb30e6c7c888cb\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

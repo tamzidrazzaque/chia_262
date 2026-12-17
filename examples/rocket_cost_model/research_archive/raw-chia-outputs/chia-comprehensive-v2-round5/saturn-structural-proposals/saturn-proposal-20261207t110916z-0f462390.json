@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t110916z-0f462390",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T11:09:16.079252Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "The existing indexed setup comparison has crossed a GCC decision boundary; target timing of its N32 vector and scalar outputs can determine whether the scalarization is promising. The local result does not establish which output is faster [7].",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-loop-control-20261207.json",
+        "revision": "sha256:3ad28249c7a4e3cc4d56c3422be532bf2f9a54c59facc7b7c4602108811e762d",
+        "observation": "Complete V2 model, profiles, source hashes and fixed suite after control-cost implementation.",
+        "uncertainty": "Candidate has only compiler-local evidence; no QEMU or target timing for the new patch."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json",
+        "revision": "sha256:425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655",
+        "observation": "Matched setup=1/2 local sensitivity: N32/N64 vector versus scalar codegen boundary; QEMU full-array correctness passes.",
+        "uncertainty": "No target timing; scalarization may regress performance and the test is diagnostic, not held-out."
+      }
+    ],
+    "falsification_conditions": [
+      "The existing N32 outputs do not retain the recorded vector-versus-scalar instruction contrast.",
+      "The target comparison finds the setup=2 scalar output slower than the setup=1 vector output under valid, repeatable timing."
+    ],
+    "known_limits": [
+      "The N32 kernel is diagnostic rather than a held-out workload, so a favorable result would not justify promoting a suite-wide coefficient [7].",
+      "QEMU established full-array correctness, not target performance [7].",
+      "Indexed results do not establish a cost or performance effect for direct-strided memory."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Time the two existing, QEMU-correct N32 outputs on the fixed target: setup=1 emits two indexed vector loads and setup=2 emits scalar loads. The unresolved discriminator is which generated loop is faster. Keep both model values unchanged; use valid per-kernel timing and alternate run order. If scalar wins, evaluate the existing candidate on N64 and the fixed suite before selecting a value; if vector wins, reject its N32 scalarization [7].",
+    "scope": [
+      "Existing indexed setup=1 versus setup=2 N32 outputs on the fixed Saturn target"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Use the existing matched N32 source, inputs, compiler artifact, flags, and target for both outputs.",
+      "Check instruction identity and correctness before timing; retain the existing direct-strided N17/N23/N24 comparison as an unchanged-cost control [7].",
+      "Keep stock Rocket-tuned GCC as the primary reference for any later fixed-suite evaluation [0]."
+    ]
+  },
+  "prediction": {
+    "code_generation": "No new code generation is requested; the existing N32 comparison is vector at setup=1 and scalar at setup=2 [7].",
+    "cost_records": [
+      "No cost record changes. The existing comparison adds one GCC setup unit per indexed vector operation at setup=2 while retaining request multiplicity [7]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "No new decision is selected. The observed N32 decision contrast makes target timing informative, but its performance direction remains unresolved [7]."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.indexed.setup_per_vector_op",
+    "novelty": "refinement",
+    "reason": "Evaluate the previously proposed coefficient using the newly demonstrated N32 code-generation contrast; this action selects no new value [7].",
+    "related_registry_ids": [
+      "chia-round4-indexed-setup-coeff2-local-codegen",
+      "comprehensive-v2-modular-integrated-profile"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The complete V2 profile remains experimental [0]. The new local screen supplies a reachable, correctness-checked indexed decision contrast, while explicitly lacking target timing [7]. The exact setup=1 to setup=2 numeric candidate already exists, so repeating that coefficient proposal would add no model action. This single target pair tests its missing performance premise before broader evaluation.",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"3ad28249c7a4e3cc4d56c3422be532bf2f9a54c59facc7b7c4602108811e762d\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-loop-control-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"b86340ab80c94560bf6f38a14c21d539dae51d05950607046b755c39dc0c34f9\", \"model_sha256\": \"f330113c16403cef1c950645ff5ebf1680d4cd9c9b893650a5fe10e01f5043b9\", \"source_manifest_sha256\": \"c1b2b83540caf1283fac01228a5a5bd937c9f0ae5791f8c3853bdc26c233d27d\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"4018d747bcf63ec54e959a4c34f82070a8391004df2ba3c1590b0a5ccd7b4db1\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v29.json\", \"sha256\": \"ed41dc6f44a114ef3cd8a9f42b3bd048d5e7a5d51f09af03d2083526cc1637b9\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-loop-control-20261207.json\", \"sha256\": \"3ad28249c7a4e3cc4d56c3422be532bf2f9a54c59facc7b7c4602108811e762d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json\", \"sha256\": \"5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json\", \"sha256\": \"8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json\", \"sha256\": \"758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json\", \"sha256\": \"fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round4-indexed-setup-proposal-20261207.json\", \"sha256\": \"f4fdefde0ca8aad384270d307bccc4e6e1ea227cc4164b1451eb1a64277088ce\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json\", \"sha256\": \"425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-round5-context-manifest-20261207.json\", \"manifest_sha256\": \"e70f2176cbdeb0ab2838dc55e17d01d29b99f862c656c5810ec2c0762a28f7e1\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

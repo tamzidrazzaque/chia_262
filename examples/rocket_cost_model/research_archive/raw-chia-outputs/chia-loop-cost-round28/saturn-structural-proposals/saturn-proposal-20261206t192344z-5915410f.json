@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t192344z-5915410f",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T19:23:44.645071Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "Evaluate the existing balanced loop-control prototype as a bounded structural candidate for fully-with-length direct-strided-store loops. Charging the source scalar IV update together with matched scalar and vector backedges reaches the s2102 profitability decision while keeping the separate active-length selection and memory charges intact [0, 2, 3].",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-cost-round27/review.json",
+        "revision": "sha256:884bbb7b5f6ad3f1fbe8ffa84f53230d7f4e825d178dd421eb12c115e03449ce",
+        "observation": "Round27 was an exact re-proposal of the already built scalar-IV-only treatment. Its ablation usefully showed the IV term and scalar backedge each independently toggle s2102, but no new patch or hardware result follows.",
+        "uncertainty": "Do not reimplement or count round27 as an optimization iteration; the scalar-IV candidate also vectorizes short N23/N24."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json",
+        "revision": "sha256:af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749",
+        "observation": "The three control terms are independently toggled; scalar-IV and scalar-backedge treatments both trigger the same s2102 output, while vector-backedge alone does not.",
+        "uncertainty": "This is compile-only; neither cost unit is mapped to cycles."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json",
+        "revision": "sha256:8fa4a8b73b7734971bc5742c7776fe90bdeed5f61c9ac6b5a480469b006f9a24",
+        "observation": "The one-unit scalar-IV candidate selects vsse32.v for s2102 at N256 and is byte-identical to the previously built four-unit candidate; QEMU correctness passes.",
+        "uncertainty": "Invocation provenance is incomplete and no target timing exists for this treatment."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-20261206.json",
+        "revision": "sha256:6d98219331a23fd7a94bc7f75cc356a2a60029bed63813fe01a27ee3e01583e4",
+        "observation": "At N23 and N24, parent and stock remain scalar but the scalar-IV candidate emits a strided RVV store.",
+        "uncertainty": "No target timing is available for these scalar-IV role ELFs; this is a potentially unprofitable decision, not measured regression."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+        "revision": "sha256:a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+        "observation": "At N24, the parent scale gate failed for the stride64 one-stream case; request2 passed all four cases in that sample.",
+        "uncertainty": "No matched pair rows admitted because parent failed; not evidence for the scalar-IV treatment."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json",
+        "revision": "sha256:68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28",
+        "observation": "On another worker/boot, the parent and request2 each failed at least one per-kernel scale gate, while scalar passed.",
+        "uncertainty": "No comparison is admitted; preserve the failures and do not relax the gate."
+      }
+    ],
+    "falsification_conditions": [
+      "A provenance-bound comparison fails to reproduce the balanced prototype's s2102 cost records or scalar-to-vector code-generation change [2].",
+      "Source review shows that any added operation is already charged by the same profitability consumer.",
+      "Admitted, repeated target comparisons show that the selected vector code regresses at N23, N24, or N256 against the parent."
+    ],
+    "known_limits": [
+      "The balanced treatment has compile-only evidence; the one-unit IV-only recompile lacks a separate compiler invocation log, and neither treatment has target timing [2, 3].",
+      "The IV-only candidate also vectorizes N23 and N24, where its performance is unknown [4].",
+      "N24 request-cost counter-scale failures admit no paired comparison and concern a different intervention [6, 7].",
+      "The cost records are GCC estimates, not target cycles; compile-time VF does not establish runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Use the existing default-off balanced prototype as the candidate: represent the relevant source scalar IV update and scalar backedge in scalar-iteration cost, with the matched vector backedge in vector-loop cost. This changes the reachable profitability consumer beyond the duplicate IV-only proposal; it does not require reimplementing that proposal [0, 2].",
+    "scope": [
+      "Fixed Saturn target and scalable RVV semantics",
+      "Fully-with-length direct-strided-store profitability with a relevant source scalar IV"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Use the existing three-term factorial ablation to separate scalar-IV, scalar-backedge, and vector-backedge main effects and interactions [2].",
+      "Hold direct-strided request and entry costs, vector active-length selection, source, flags, and target fixed.",
+      "Compare N23, N24, and N256 against the parent; keep direct-strided loads and indexed memory as separate negative controls.",
+      "For target results, require correctness and independent per-kernel counter-scale admission before comparing roles [6, 7]."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The balanced prototype retains the observed vsse32.v s2102 code at N256; verify its short-trip output separately because N23/N24 code generation is established only for IV-only [2, 4].",
+    "cost_records": [
+      "At the observed N256 s2102 decision, the balanced ablation records scalar iteration cost 5 and vector body cost 12, versus parent costs 1 and 9 [2].",
+      "Keep active-length selection distinct from the source scalar IV update, and leave direct-strided memory charges fixed [3]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Select the N256 s2102 vector candidate as in the balanced ablation; test whether that decision remains profitable at the N23/N24 boundary [2, 4]."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "loop_control.balanced_scalar_vector_control",
+    "novelty": "refinement",
+    "reason": "This refines the registered scalar-IV hypothesis by pairing scalar and vector loop-control accounting and using the already isolated controls to test their interaction. It acknowledges the existing prototype and does not count the duplicate round27 proposal as a new implementation [0, 2].",
+    "related_registry_ids": [
+      "scalar-iv-profitability-surcharge"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "Round27 repeated the already built IV-only intervention and supplied no target result [0]. The three-term ablation provides a distinct, reachable structural candidate: scalar IV and scalar backedge independently toggle s2102, while vector backedge alone does not [2]. Short-trip vectorization and unresolved counter semantics limit the performance claim rather than erase the code-generation contrast [4, 6, 7].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v2.json\", \"sha256\": \"1cf071ad78ea72da69533e1e2482890691fd17d8eec82e31efe60544592952ef\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-cost-round27/review.json\", \"sha256\": \"884bbb7b5f6ad3f1fbe8ffa84f53230d7f4e825d178dd421eb12c115e03449ce\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-cost-round27/proposal.json\", \"sha256\": \"ce6a4792b82c4017b6f86924a6889a1247bd671038d82b8b328b236a2c3594d8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-control-balanced-20261206/local-ablation.json\", \"sha256\": \"af630eb72f5eb2e5d45aa2f75ef5bdcb8edd05018bec8a6b5d0ff77d0ee2e749\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json\", \"sha256\": \"8fa4a8b73b7734971bc5742c7776fe90bdeed5f61c9ac6b5a480469b006f9a24\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-20261206.json\", \"sha256\": \"6d98219331a23fd7a94bc7f75cc356a2a60029bed63813fe01a27ee3e01583e4\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/target-result.json\", \"sha256\": \"669d0a9fdc1862aaae21b7e0eebe6a374992d9a679fc526c7f224e7535de6d50\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json\", \"sha256\": \"a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json\", \"sha256\": \"68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-loop-cost-model-feedback-round28-manifest-20261207.json\", \"manifest_sha256\": \"6df56dcfba438e9cbfde42d32622fd782247691dba1254e4e8022639f7bfd582\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t161057z-dd571a5a",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T16:10:57.810072Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "contiguous-memory",
+  "hypothesis": {
+    "claim": "In the complete experimental V2 model, charging four GCC cost units per additional modeled 128-bit beat for aligned contiguous vector loads and stores is a bounded numeric candidate. The supplied local screen shows that this setting changes the selected vector mode; whether that change improves Saturn performance remains unknown.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-contiguous-memory-20261207.json",
+        "revision": "sha256:878dad03f67891a085f3dfb86c6e3143c90a8d4c1e34296fd636101b9866ef37",
+        "observation": "Complete V2 definition, profiles, ablations and source/build manifest, hash-bound in the context snapshot.",
+        "uncertainty": "Compiler-local only unless explicitly stated; no result here establishes target performance."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-local-screen-20261207.json",
+        "revision": "sha256:9939dbb4fce819f51a33735e0944d7e62f108926f855c288f97d4f61d92b3925",
+        "observation": "Contiguous extra-beat local screen at N=8/16/32/64 and coefficient 0/1/2/4; all QEMU full-array checks passed; no target cycles.",
+        "uncertainty": "Compiler-local only unless explicitly stated; no result here establishes target performance."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/contiguous-extra-beat-cost-hypothesis-context-v2-20261207.json",
+        "revision": "sha256:a221ce50080611af8c39d47ebddcad6fab36b7f1f1b57097fc7aea49d5f6705c",
+        "observation": "Source-grounded extra physical beat hypothesis with GCC consumer and explicit non-cycle units.",
+        "uncertainty": "Compiler-local only unless explicitly stated; no result here establishes target performance."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate fails to reproduce the m1-to-mf2 mode change at N8, N16, N32, or N64 under matched compiler settings.",
+      "Costs change for indexed or direct-strided memory records, which have separate consumers and evidence.",
+      "Matched target results show a regression against the complete V2 parent or stock Rocket-tuned GCC across the fixed suite."
+    ],
+    "known_limits": [
+      "The new screen is compiler-local and QEMU-correctness-only; it contains no target timing.",
+      "Four units is a decision-boundary candidate, not a conversion from request beats to cycles.",
+      "The screen covers aligned accesses; it does not validate misalignment handling or equate estimated payload width with runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Enable the existing extra-beat formula for ordinary aligned VMAT_CONTIGUOUS vector loads and stores in the complete V2 profile. Retain the generic load/store charge as the instruction and first-beat cost; charge only modeled beats beyond the first.",
+    "scope": [
+      "Fixed Saturn tune and target",
+      "Ordinary aligned contiguous vector load/store records with known nonnegative misalignment"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold all other complete V2 settings, source, flags, inputs, and compiler identity fixed.",
+      "Compare load/store settings (0,0), (4,0), (0,4), and (4,4) to separate each main effect and their interaction.",
+      "Check final assembly and correctness across the fixed suite; compare valid target results with stock Rocket-tuned GCC as the primary reference and complete V2 as the direct parent.",
+      "Verify indexed and direct-strided cost records independently remain unchanged."
+    ],
+    "parameters": [
+      {
+        "name": "contiguous_load_extra_beat",
+        "baseline": 0,
+        "candidate": 4,
+        "justification": "The matched local screen changes selected mode at four units, while zero through two leave assembly unchanged."
+      },
+      {
+        "name": "contiguous_store_extra_beat",
+        "baseline": 0,
+        "candidate": 4,
+        "justification": "Use the screened joint setting initially, then isolate its store contribution with independent controls."
+      }
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "For an estimated 256-bit aligned payload, each affected load or store receives one extra-beat charge of four GCC units; an estimated 128-bit payload receives none.",
+      "The generic first-beat record remains, and indexed and direct-strided records retain their separate costs."
+    ],
+    "vectorizer_decision": "The joint candidate should select e32,mf2 instead of e32,m1 in the screened N8\u2013N64 loop. Effects elsewhere in the fixed suite are unknown.",
+    "code_generation": "Reproduce the screened AVL4/mf2 rather than AVL8/m1 code shape for the joint setting; the two single-control outcomes will identify which charges cause the change.",
+    "performance_direction": "unknown"
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "memory.contiguous.extra_physical_beat_cost",
+    "novelty": "refinement",
+    "reason": "The existing default-off formula has now shown a mode-selection boundary at a distinct coefficient setting, with QEMU full-array correctness but no target performance result.",
+    "related_registry_ids": [
+      "contiguous-extra-physical-beat-cost-20261207"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The newly supplied result provides a repeatable GCC decision and assembly contrast, making a bounded numeric candidate testable now. Its missing target timing limits promotion and the predicted performance direction; the separate controls test whether the load charge, store charge, or their interaction drives the contrast.",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"878dad03f67891a085f3dfb86c6e3143c90a8d4c1e34296fd636101b9866ef37\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-contiguous-memory-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"feed7eaf19b5380953c12ce170c271db831a3521dd31f74fd357558c8c318a7c\", \"model_sha256\": \"90ad5d2a22fc6abf731bf8f75039a2e7e0c84a3f71eec101f7e6f29b1fc55b8c\", \"research_registry_sha256\": \"9e5a22dc9af0f736ef6e3ce7ba2684911128b046d19f060d7f20a3b14cfe05d9\", \"source_manifest_sha256\": \"abcf41083df523f07fdc57c2c9809397ec46537e8a4cea66774ba5ef69918447\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"459811611cc7c754adbf818173fc6ef17eb06210534b61127ec9f950f8c0eb1a\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v33.json\", \"sha256\": \"9e5a22dc9af0f736ef6e3ce7ba2684911128b046d19f060d7f20a3b14cfe05d9\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-contiguous-memory-20261207.json\", \"sha256\": \"878dad03f67891a085f3dfb86c6e3143c90a8d4c1e34296fd636101b9866ef37\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-contiguous-beat-local-screen-20261207.json\", \"sha256\": \"9939dbb4fce819f51a33735e0944d7e62f108926f855c288f97d4f61d92b3925\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/contiguous-extra-beat-cost-hypothesis-context-v2-20261207.json\", \"sha256\": \"a221ce50080611af8c39d47ebddcad6fab36b7f1f1b57097fc7aea49d5f6705c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-indexed-setup-local-screen-20261207.json\", \"sha256\": \"425eb76a700edf488b14f2a10beb8dfccd7af8936d9405b22436d9b354f7f655\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json\", \"sha256\": \"8784ab3cc32196972abe90817ba85e00007d0cb1419364ce3d0f404ba155d80d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json\", \"sha256\": \"fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round3-structural-proposal-20261207.json\", \"sha256\": \"5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-contiguous-memory-manifest-20261207.json\", \"manifest_sha256\": \"1ba624c68f7870b536c877eb53de599568033f15e2a04709db127975831de07c\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261205t152447z-208fcce2",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-05T15:24:47.854876Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Separating the direct-strided store request cost from the load request cost will make the pinned s2102 vectorizer decision independently tunable. A store-only sensitivity value of 0, against the current shared value of 1, is expected to select the vector store path.",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/saturn-proposal-20261205t152034z-c9a0f8f0.json",
+        "revision": "sha256:92cd1692dd25ffb63012d3f7914abb5bd1d27875c2b89b82aa7f0ef4bd230426",
+        "observation": "CHIA proposed a store-only direct-strided request coefficient, but used a name that is a cost-record enum rather than an existing GCC parameter.",
+        "uncertainty": "The candidate cannot be tested as a numeric-only change until a new parameter/cost-consumer representation exists."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/proposal-review.json",
+        "revision": "sha256:75ce5ff7327c6b79c641e065d2a760248d47faddc7b3afb9246ce47e11f44fdc",
+        "observation": "Pinned GCC source audit shows load and store request records are separate, but both multiply by the same direct-strided request parameter.",
+        "uncertainty": "A store-specific split is reachable but requires a structural GCC change; s2102 timing remains one-sample exploratory evidence."
+      }
+    ],
+    "falsification_conditions": [
+      "The split cannot isolate store request records under the pinned GCC revision.",
+      "The store-only candidate does not select the expected vsse32.v path for s2102.",
+      "Load or indexed cost records change, or the candidate fails correctness."
+    ],
+    "known_limits": [
+      "The s2102 target advantage comes from one ordered sample without certified rdcycle semantics, a scale gate, or independent-boot replication.",
+      "The evidence covers one 32-bit store case; it does not establish a gain across direct-strided stores.",
+      "The latest runs stopped before workload execution and provide no performance result."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Add a store-specific cost coefficient and route only vector_strided_request_store records through it. Give the new riscv-saturn-direct-strided-store-request-cost parameter a default of 1 for parity, then test 0 as a bounded local sensitivity candidate. Keep the existing riscv-saturn-direct-strided-request-cost parameter at 1 for loads.",
+    "scope": [
+      "Pinned Saturn GCC target",
+      "Supported direct-strided vector stores",
+      "s2102 at trip 256 and stride 1024 bytes as the decision probe"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Confirm that the split at default value 1 reproduces parent costs and code generation.",
+      "Compare the store-only candidate with the same source, flags, target, and input.",
+      "Hold direct-strided entry and per-body-iteration issue costs fixed; check direct-strided loads and indexed memory as negative controls.",
+      "Keep prior entry-cost and global request-cost candidates as separate comparisons."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The store-only candidate selects vsse32.v for s2102 where the parent selects scalar stores.",
+    "cost_records": [
+      "Only the direct-strided store request contribution changes from 1 to 0 in the sensitivity candidate.",
+      "Direct-strided load, indexed-memory, entry, and per-body-iteration issue records remain unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The pinned s2102 case selects the vector store path; the default-parity build and negative controls retain their parent decisions."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new source audit finds distinct load and store request records but one shared coefficient, so the proposed store-only change requires a structural cost-consumer split, not a numeric change to an existing parameter [0, 1]. The reported s2102 contrast motivates the bounded probe, while its counter and replication uncertainty prevents a general performance claim [1].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/saturn-proposal-20261205t152034z-c9a0f8f0.json\", \"sha256\": \"92cd1692dd25ffb63012d3f7914abb5bd1d27875c2b89b82aa7f0ef4bd230426\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/proposal-review.json\", \"sha256\": \"75ce5ff7327c6b79c641e065d2a760248d47faddc7b3afb9246ce47e11f44fdc\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-next-structural-feedback-20261205/followup-evidence-manifest.json\", \"manifest_sha256\": \"e735032264beb248572bc99915ac4298dec3aa569cb1ada499a7a64a9bd5bb68\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

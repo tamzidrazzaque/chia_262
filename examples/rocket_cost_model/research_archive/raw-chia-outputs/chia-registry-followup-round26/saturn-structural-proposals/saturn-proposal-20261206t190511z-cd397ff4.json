@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t190511z-cd397ff4",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T19:05:11.227044Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A compile-time short-trip gate on the existing direct-strided entry charge can retain the N8/N16 scalarization seen with a global entry charge while preserving the parent\u2019s vector loops at longer trip counts.",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-generalization-local-20261205.json",
+        "revision": "sha256:e8f8b626bfb6f61c0ed0cccb0aa736f2a810e872956c548acc17feb0c99868cb",
+        "observation": "Entry-cost boundary evidence does not support a universal threshold: N24 and N48 can select different scalar/vector strategies.",
+        "uncertainty": "Local compiler/QEMU evidence only; target timing not collected for every treatment."
+      }
+    ],
+    "falsification_conditions": [
+      "The gated model fails to reproduce the global entry-charge code generation at N8/N16 or the parent code generation at N32 in the supplied nine-kernel corpus.",
+      "It changes indexed-memory costs or code generation.",
+      "Correctness fails, or validated target measurements show no short-trip benefit."
+    ],
+    "known_limits": [
+      "Evidence 6 establishes local code-generation and QEMU-correctness contrasts, but provides no target timing; target counter semantics remain under audit.",
+      "The N<=16 boundary is a bounded sensitivity choice, not an established performance threshold. Compile-time trip count does not establish runtime active VL."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Change the direct-strided cost consumer to select the previously screened entry charge of 16 only when the trip count is compile-time known and N<=16. Keep riscv-saturn-direct-strided-entry-cost at its parent value of 0 for other loops. The change is the conditional cost rule, not a global coefficient sweep.",
+    "scope": [
+      "Fixed Saturn target and GCC revision",
+      "Supported direct-strided vector loads and stores with compile-time-known N<=16"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare the gated rule with the parent and previously screened global entry-16 treatment on the same nine kernels and compilation settings.",
+      "Hold direct-strided request cost at 1 and issue cost at 0.",
+      "Check N24/N32/N48 and indexed-memory records as unaffected controls; classify final code generation rather than a single vector-mode dump."
+    ]
+  },
+  "prediction": {
+    "code_generation": "The supplied N8/N16 direct-strided cases scalarize as under global entry-16; N32 cases retain parent code generation.",
+    "cost_records": [
+      "Eligible direct-strided entry records receive the existing 16-unit charge.",
+      "Other direct-strided and indexed records match the parent."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The gate moves short-trip profitability decisions while leaving longer-trip decisions at the parent setting."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "Evidence 6 shows a reachable decision contrast: global entry-16 scalarized all eight N8/N16 cases, but also scalarized one-load N32 cases that the parent vectorized. Its local-only result and unresolved target timing support testing a bounded rule without claiming a speedup.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v1.json\", \"sha256\": \"940dfae4a3ac9fd8ddf10bacb1c6540d175d2d33194c309be5a0d5e861f0266b\"}, \"research_registry_assessment\": {\"matched_alias_entries\": [\"direct-strided-entry-cost-boundary\"], \"matched_parameter_entries\": [], \"mechanism_key\": \"memory.direct_strided.short_trip_entry_cost\", \"novelty\": \"refinement\", \"reason\": \"The new held-out code-generation evidence motivates limiting the prior global entry-cost sensitivity to short, known-trip loops. This uses the established entry charge and a new selection rule; it is distinct from the registered short-trip request-cost override.\", \"related_registry_ids\": [\"direct-strided-entry-cost-boundary\", \"direct-strided-conditional-shorttrip-request-x2\"]}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-normalized-gap-source-followup-20261206.json\", \"sha256\": \"84a16d6c9d4f81386f9e8e27ae29933cad36e16b2700c3e273328b08d753465e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-20261206.json\", \"sha256\": \"6d98219331a23fd7a94bc7f75cc356a2a60029bed63813fe01a27ee3e01583e4\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json\", \"sha256\": \"4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round25-20261206/proposal-review.json\", \"sha256\": \"cb373a02980d5a7579aa5f85295f0b7829086a6b2a89afa8493e85870b23431a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-stock-saturn-config-screen-20261206.json\", \"sha256\": \"3f606f1713afa1cde8c359505975832e4edfd0ebb4d87d943b02537d4b749c9a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry16-generalization-local-20261205.json\", \"sha256\": \"e8f8b626bfb6f61c0ed0cccb0aa736f2a810e872956c548acc17feb0c99868cb\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/indexed-lowering-scope-20261206/segmented-group-cost-v1-local-screen-v2-20261206.json\", \"sha256\": \"e6c13c5bc40027c4801cff9ce83d9cfef521f7e033da6e92e75a6f49f9bbb6f5\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-registry-followup-round26-manifest.json\", \"manifest_sha256\": \"64c02ce6387ab4331e2eee0e54d890c9d1c988e574b574785adcb186c55f1006\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

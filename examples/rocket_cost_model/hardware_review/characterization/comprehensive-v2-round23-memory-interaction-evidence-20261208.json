@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+      "sha256": "21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+      "kind": "cost-model",
+      "observation": "Frozen V2 whole-model context required by the proposer; used as the active integrated parent.",
+      "uncertainty": "This snapshot predates the new round21 measurements."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json",
+      "sha256": "f1c3819cb1311ebfbdff50e2780e36649601172fd7a4c54772ccf9e8ecaee700",
+      "kind": "compiler-dump",
+      "observation": "Four request-cost profiles produce distinct profitability interactions on s2102 and N24/N48 kernels, with QEMU full-array correctness.",
+      "uncertainty": "Compiler-local decisions do not establish target performance."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round22-whole-model-proposal-20261208.json",
+      "sha256": "11542982c58a28436b924f24ed75c9614c2ec8e17d8e4109387104829cdeb663",
+      "kind": "prior-proposal",
+      "observation": "Prior CHIA proposal asks for fixed-suite evaluation of load-request=2; new evidence extends this with an order-reversed interaction screen.",
+      "uncertainty": "The new batch does not fulfill the proposed fixed-suite or scale-gate scope."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/round23-memory-interaction-two-boot-evidence-20261208.json",
+      "sha256": "89ca0ca29f289e4752188d84dd3fa9f9944d17cc6dc87a95a27e2870876d7b71",
+      "kind": "hardware-result",
+      "observation": "Two order-reversed independent boots reproduce a trip-count and access-pattern interaction across four roles.",
+      "uncertainty": "All target cycles remain exploratory and do not certify rdcycle completion."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/integer-divrem-n12-poster-threeway-two-boot-20261208.json",
+      "sha256": "94368c136fe975fbcf98d7f9f01a0d18e9dc779ba71b13f909904df70a3ab3d9",
+      "kind": "hardware-result",
+      "observation": "Two boots compare stock, numerical-only, and V2 on N12 DIV/REM; this remains the clearest three-way target comparison.",
+      "uncertainty": "Mechanism-specific and exploratory, not whole-suite evidence."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "Earlier N256 store-request=0 evidence motivates retaining the long-trip positive case.",
+      "uncertainty": "Do not infer a global coefficient from N256; separate historical worker correctness concern remains."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json",
+      "sha256": "8fa4a8b73b7734971bc5742c7776fe90bdeed5f61c9ac6b5a480469b006f9a24",
+      "kind": "correctness",
+      "observation": "Prior scalar-IV follow-up records short-trip profitability regressions relevant to competing relative-cost formulations.",
+      "uncertainty": "Distinct candidate; not interchangeable with request-cost variants."
+    }
+  ]
+}

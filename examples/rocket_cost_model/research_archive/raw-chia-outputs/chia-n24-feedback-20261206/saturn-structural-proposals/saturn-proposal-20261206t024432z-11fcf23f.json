@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t024432z-11fcf23f",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T02:44:32.695601Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "For native direct-strided stores on the fixed Saturn target, an exact tie in GCC's vector-versus-scalar profitability calculation may conceal a vector advantage. A local tie-break experiment can test that hypothesis without changing cost coefficients.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+        "revision": "sha256:a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+        "observation": "Independent worker2 sample000: full-array correctness and clean shutdown passed; parent scale gate failed on stride64-one, while request2/scalar gates passed. No admitted parent/request2 comparison; cycle semantics remain unverified.",
+        "uncertainty": "Single boot, role order parent/request2/scalar, no independent-role repeat yet; request2 has a large stride512-two timing outlier."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json",
+        "revision": "sha256:68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28",
+        "observation": "Independent worker1 sample001 repeated the exact ELFs in reverse order; correctness and clean shutdown passed. Parent failed the same stride64-one scale gate; request2 failed only stride512-two at a 4x ratio of 4.9298; scalar passed.",
+        "uncertainty": "No candidate/parent timing rows were admitted. Whole-boot cycles are not application performance; rdcycle semantics remain unverified."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json",
+        "revision": "sha256:4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87",
+        "observation": "GCC profitability uses scalar_iteration_cost*assumed_VF - vector_body_cost. For s2102 the parent is 1*8-8=0; subtracting the same eight units of common store demand from both sides gives 0-0 and cannot change vector profitability.",
+        "uncertainty": "The specific s2102 trace does not establish scalar/vector memory service equivalence or a general rule."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/proposal-review.json",
+        "revision": "sha256:00f09bf474db23eb5e2540fdcc9c7cef8235d9d01a6837b6a558b5ec5834b585",
+        "observation": "CHIA proposed common per-element store demand after the store-request0 pilot. Review allows a local prototype only and requires a distinct residual supported by hardware/source evidence, with no double-counting.",
+        "uncertainty": "Original s2102 timing was a small number of exploratory boots; a worker2 oracle failure remains unresolved and cycle semantics are not certified."
+      }
+    ],
+    "falsification_conditions": [
+      "The tie-break does not select the vector loop for s2102 when its computed saving is zero.",
+      "The guard changes indexed-memory or direct-strided-load decisions.",
+      "After valid per-kernel scale checks and independent, order-balanced runs, the selected vector loop does not outperform the scalar loop for the tested shape."
+    ],
+    "known_limits": [
+      "The two new n24 boots admit no parent-versus-request2 timing comparison: the parent repeatedly fails the stride64-one scale gate, and counter semantics remain unverified.",
+      "The s2102 trace establishes a decision at equality for one loop; it does not establish a general scalar/vector memory-service relationship.",
+      "The earlier s2102 target contrast is exploratory, so the performance direction remains unknown."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Prototype a Saturn-only profitability tie-break for a native direct-strided store when its final computed vector saving is exactly zero. Keep all cost records unchanged; disable the tie-break for the parent comparison.",
+    "scope": [
+      "Fixed GCC revision and Saturn tune",
+      "Final vectorizer profitability decision for native direct-strided stores at exact equality"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Disabled setting reproduces parent costs, decision, and assembly.",
+      "Hold source, target, flags, inputs, and compiler controls fixed.",
+      "Trace scalar and vector costs and assembly for s2102 and a different stride or trip count.",
+      "Check direct-strided loads and indexed memory as separate no-change controls.",
+      "For target falsification, use per-kernel warm-up and scale admission, independent boots, and balanced role order."
+    ]
+  },
+  "prediction": {
+    "code_generation": "If equality is the final veto, s2102 gains the vector store loop under the tie-break; the disabled setting reproduces scalar code generation.",
+    "cost_records": [
+      "The s2102 scalar iteration cost remains 1, assumed VF remains 8, and vector body cost remains 8.",
+      "Direct-strided-load and indexed-memory cost records remain unchanged."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Select the native direct-strided-store vector candidate only at exact profitability equality; leave other decisions unchanged."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new algebra audit shows that cancelling equal store demand leaves s2102 at the same rejected tie. Changing the reachable tie decision is therefore a distinct structural test. The two new n24 results limit any performance claim because neither admits a parent/candidate comparison.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json\", \"sha256\": \"a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json\", \"sha256\": \"68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/shared-demand-algebra-audit.json\", \"sha256\": \"4c93e72fa0280ca14ebdf6a6679884a56a40763cb0587d32fa5b4c0b1c4cff87\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/s2102-store-request-pilot-20261205/proposal-review.json\", \"sha256\": \"00f09bf474db23eb5e2540fdcc9c7cef8235d9d01a6837b6a558b5ec5834b585\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-n24-feedback-20261206/followup-evidence-manifest.json\", \"manifest_sha256\": \"503afbd33ab995e6e0fce2dd7633959f90916e9200e8e8fa6924dfc384bc816b\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

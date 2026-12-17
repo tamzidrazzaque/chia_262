@@ -1,0 +1,37 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "review_id": "comprehensive-v2-round24-entry-store-review-20261208",
+  "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round24-strided-entry-store-proposal-20261208.json",
+  "proposal_sha256": "ebc9066b2740595286145791420b50feb2ac75a81a91480c4f86dae593ddaf2e",
+  "decision": "accept-as-bounded-experimental-candidate; do-not-promote",
+  "reason": "This is a distinct joint configuration, not a repeat of the load-request numeric proposal. It combines two previously studied controls to test whether a fixed entry charge can prevent the short-trip vectorization regression while a lower recurring strided-store request charge retains long-trip vectorization.",
+  "candidate_profile_paths": [
+    "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/entry16_store1_control.json",
+    "examples/rocket_cost_model/candidates/saturn-comprehensive-v2/profiles/entry16_store0.json"
+  ],
+  "planned_controls": [
+    "V2 entry8/store1",
+    "entry8/store0 existing round21 role",
+    "entry16/store1",
+    "entry16/store0 candidate"
+  ],
+  "required_local_gates": [
+    "verify all four exact profile values and source/compiler identity",
+    "compile direct_store N24/N48, stride-176 N24/N48, and bounded s2102 N256 with same source/flags",
+    "compare profitability traces and assembly for 2x2 main effects and interaction",
+    "full-array QEMU oracle on VLEN128 and VLEN256 for distinct ELFs"
+  ],
+  "required_target_gates": [
+    "fresh worker preflight and exact new workload stage",
+    "per-kernel counter scale/completion checks",
+    "full-array correctness and clean shutdown",
+    "balanced/reversed order across independent boots",
+    "keep raw cycles exploratory until rdcycle completion semantics certified"
+  ],
+  "known_limits": [
+    "store-request=0 has an unresolved historical worker2 correctness failure",
+    "two-boot interaction timings from round21 lack per-kernel scaling and remain exploratory",
+    "entry16 target evidence was a separate older compiler/configuration and cannot be attributed to this joint V2 profile"
+  ],
+  "promotion": "No profile becomes accepted from local/QEMU evidence or this proposal; evaluate the entire fixed suite and retain failures."
+}

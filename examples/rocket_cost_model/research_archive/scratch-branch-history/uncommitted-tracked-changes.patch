@@ -1,0 +1,1278 @@
+diff --git a/examples/rocket_cost_model/BOOT_CAUSAL_AUDIT.md b/examples/rocket_cost_model/BOOT_CAUSAL_AUDIT.md
+index 66947b2d08c1804e9d6f9dfe9d8a9482dc843183..affe24b658f4153bbd26baa940a8b6f2057b8872 100644
+--- a/examples/rocket_cost_model/BOOT_CAUSAL_AUDIT.md
++++ b/examples/rocket_cost_model/BOOT_CAUSAL_AUDIT.md
+@@ -17,6 +17,75 @@ printed bytes agree with the corresponding kernel disassembly. This is a
+ shared symptom, not yet a root-cause attribution to Saturn, Rocket, Linux,
+ FireSim or the packaging code.
+ 
++## 2026-11-25: repeated PC+2 symptom and branch-path evidence
++
++The two reported PCs are exactly `branch_pc + 2`, while the instructions at
++those PCs are the second half of 32-bit branches:
++
++| Case | 32-bit branch and saved operand | Outcome | Correct next PC | Illegal PC | `mtval` |
++|---|---|---|---|---|
++| MCF `kobject_get` | `0xffffffff8078cc58: bltz a5, 0xffffffff8078cc80`; saved `a5=0x400` | Not taken | `0xffffffff8078cc5c` | `0xffffffff8078cc5a` | `0x60e20207` |
++| NAB `vfs_statx` | `0xffffffff801c4e4e: bgez a4, 0xffffffff801c4e56`; saved `a4=0` | Taken | `0xffffffff801c4e56` | `0xffffffff801c4e50` | `0x67110007` |
++
++The trap values match the bytes decoded starting at those bad PCs: MCF forms
++`0x60e20207` (`flw`), and NAB forms `0x67110007` (a reserved LOAD-FP
++encoding). Linux is not intentionally executing either instruction there;
++the trap is the expected result after control reaches the wrong halfword.
++
++In the pinned Rocket [`RocketCore.scala`](https://github.com/chipsalliance/rocket-chip/blob/55bcad0f59436de98ea510334121de8546b9e9d7/src/main/scala/rocket/RocketCore.scala), sequential next-PC selection for a not-taken branch uses `mem_reg_rvc ? 2 : 4`. That is a specific candidate for **MCF**: saved `a5=0x400` confirms its `bltz` was not taken, so a wrong compressed-length bit could produce `branch_pc + 2`. It remains unproven because `mem_reg_rvc`, the raw instruction at the Rocket pipeline boundary, and `mem_npc` were not captured.
++
++The same explanation does **not** account for **NAB**. Its saved `a4=0` means `bgez` should be taken to `branch_pc + 8`, while the trap PC is `branch_pc + 2`. For NAB, the evidence instead points to a bad speculative fetch/redirect or a failure to suppress an exception from a wrong-path instruction; the saved state does not show which. The shared symptom is entry at a 32-bit instruction's second halfword, but the two cases are not yet shown to share one RTL mechanism.
++
++This boot symptom is separate from the previously localized userspace
++MulDiv/vector-replay symptom. These panics occurred in Linux before a valid
++SPEC result, and the current evidence does not show that the workload's RVV
++probe or iterative multiply had run. Do not apply the MulDiv cancellation
++patch as a claimed fix for this boot panic.
++
++Two diagnostic replays of the exact MCF role-2 image used raw TracerV and the
++accepted AGFI/driver without rebuilding protected components. A 300-second
++capture ended with no panic or workload-start marker at 2.203 billion target
++cycles. A 600-second capture also ended without either marker at 2.336 billion
++cycles; its raw trace was about 983 MB and its effective target frequency was
++4.039 MHz. The worker passed read-only postflight and was idle. In that second
++trace, the `kobject_get` branch at `0xffffffff8078cc58` and its normal
++fall-through at `0xffffffff8078cc5c` appeared repeatedly; the fault PC
++`0xffffffff8078cc5a` did not. These attempts did not reproduce the panic and
++do not qualify as successful boots. The raw trace is a retired-PC trace; the
++illegal instruction that traps does not retire, so it cannot reveal the
++speculative fetch PC or which redirect/kill signal admitted it. Raw evidence
++stays private under the manager's `saturn-spec-lane/boot-diagnostics/`
++directory.
++
++An isolated synthesized pipeline probe was prepared because the failure occurs
++before retirement and the retained TracerV stream cannot show the faulting
++fetch or exception kill. The probe records instruction-buffer, EX, MEM, and WB
++PC/raw instruction, RVC/replay/valid state, branch operands/result, target and
++direction, redirects, kills, and exception state around both kernel locations.
++It compiled and elaborated at the recorded revisions; Golden Gate synthesized
++one printf instance and connected the FireSim PrintBridge.
++
++One separate F2 image build was attempted. Vivado synthesis completed with zero
++errors, but the FireSim build task failed during routing. The retained Vivado
++log ends during route iteration without a Vivado error or completed bitstream;
++no AGFI was created and no guest was run with the probe. The temporary build
++host is stopped with its build volume preserved. The accepted AGFI/driver and
++experiment workers were not modified. This diagnostic branch is parked; no
++further probe-image rebuild is needed to decide whether to retry workload
++measurements.
++
++The simple existing-image evidence does not support treating every panic as a
++one-off transient. In the preserved A/B/A replay, the same failed image A
++panicked twice on fresh boots, while image B reached the workload; traced A
++also panicked. NAB's role-2 control similarly failed on three fresh boots
++after earlier valid role-2 pairs. This is an image/boot-path-sensitive,
++repeatable trigger, though it does not identify an RTL or packaging root cause.
++The execution lane already retries a bounded number of fresh boots while
++preserving each attempt, and stops when the bound is exhausted. Keep that
++policy: count a panic as intermittent only when the same hash-bound workload
++and platform later passes a fresh boot with exact output and clean collection.
++Do not retry indefinitely or score failed attempts as performance samples.
++
+ Read-only filesystem checks passed for the retained failed MCF images, the
+ layout-matched MCF image, and the passed/failed NAB images. All use the same
+ accepted boot binary. Passed and failed NAB source images still match their
+diff --git a/examples/rocket_cost_model/ROLE2_FAULT_ANALYSIS.md b/examples/rocket_cost_model/ROLE2_FAULT_ANALYSIS.md
+index 3127ddbce05aac9c7e1a0bd7356093b5a97ef19d..8b18af9ef03cf2f2b8ed8a541e0e0d36e201ba4a 100644
+--- a/examples/rocket_cost_model/ROLE2_FAULT_ANALYSIS.md
++++ b/examples/rocket_cost_model/ROLE2_FAULT_ANALYSIS.md
+@@ -1,5 +1,11 @@
+ # Role-2 Saturn fault analysis
+ 
++This file's MulDiv diagnosis concerns the userspace SPEC failure at `0x11e84`.
++It is separate from the pre-workload Linux illegal-instruction panic at a
++kernel PC two bytes into a 32-bit branch. The boot panic's current evidence and
++unresolved RVC-length hypothesis are in `BOOT_CAUSAL_AUDIT.md`; do not treat
++the MulDiv patch as a fix for that panic.
++
+ ## Current diagnosis: scalar MulDiv replay side effects
+ 
+ Manager-side checkpoints localize the first observed address corruption to the
+diff --git a/examples/rocket_cost_model/SATURN_ADAPTIVE_RESULTS_2026-11-28.md b/examples/rocket_cost_model/SATURN_ADAPTIVE_RESULTS_2026-11-28.md
+index 148d852ee2d0df65af719ae12e4939df5c703376..6e556202537e46563687bc8138bf774a95612558 100644
+--- a/examples/rocket_cost_model/SATURN_ADAPTIVE_RESULTS_2026-11-28.md
++++ b/examples/rocket_cost_model/SATURN_ADAPTIVE_RESULTS_2026-11-28.md
+@@ -17,7 +17,14 @@ NAB has the clearest positive signal so far: 33 of 35 valid candidate pairs used
+ | `605.mcf_s` | 18 | 10 / 1 / 7 | `scalar_to_vec=4, scalar_store=4` | 102,918,620,807 | 101,793,947,642 | **1.093%** | Not triggered |
+ | `644.nab_s` | 35 | 33 / 0 / 2 | `align_load=16, align_store=2, int_stmt=2, scalar_store=2` | 37,665,524,822 | 36,959,847,542 | **1.874%** | Not triggered |
+ 
+-Reduction is `(role-2 cycles − role-3 cycles) / role-2 cycles`. Each candidate profile has one accepted fresh pair. The chart and [CSV](saturn_adaptive_screening_2026-11-28.csv) include every valid pair in this snapshot.
++Reduction is `(role-2 cycles − role-3 cycles) / role-2 cycles`. Each
++candidate profile has one accepted pair. All 35 NAB role-2 entries have the
++exact same cycle count (37,665,524,822); the sanitized records do not expose
++enough run identity to determine whether these are independent fresh controls
++or a reused deterministic control. Check private receipts before treating the
++33/35 direction count as independent evidence. The chart and
++[CSV](saturn_adaptive_screening_2026-11-28.csv) include every valid pair in
++this snapshot.
+ 
+ ## What the search has shown
+ 
+@@ -58,22 +65,35 @@ The earlier NAB `3.5614` attempt produced a correct role-3 sample but did not pr
+ 
+ ## Cost-model attribution and generated-code evidence
+ 
+-A source audit after this measurement snapshot found that the candidate builder
+-does not make isolated sparse changes relative to stock GCC. In
+-`vector_cost_model.py`, `render_costs()` starts from the hand-set `BASE_COSTS`,
+-rewrites the VLS, VLA, register-move, and generic CPU vector-cost initializers,
+-and changes Rocket's vector-cost pointer from `NULL` to the generic table. So
+-a profile recorded as one or two changed fields still activates a full custom
+-table. The current cycle results are exploratory comparisons of that table
+-substitution; they do not establish the effect of any named field alone.
+-
+-The search feedback also contains parameter profiles and cycle results, not
+-GCC vectorization remarks or a hash-bound hot-loop assembly diff. No sanitized,
+-verified generated-code delta is available to publish from these runs. Raw
+-SPEC ELFs and assembly remain private. Before another cost search, preserve the
+-effective role-2 table, change only a motivated field, and record compiler
+-remarks plus a relevant-code fingerprint/diff for role 2 and each role 3
+-candidate. This limitation is detailed in
++The pinned pristine GCC source hash matches the audited source. Its `BASE_COSTS`
++values match the generic table used when Rocket's vector-cost pointer is `NULL`:
++`get_vector_costs()` falls back to `&generic_vector_cost`. A stored candidate
++source diff confirms that the `NULL` to generic-pointer change is semantically
++neutral and only the explicitly listed cost values differ from the effective
++role-2 default. The search therefore does make source-level cost-value
++perturbations; the earlier claim that it substitutes a different full table
++was incorrect.
++
++There are still attribution gaps. Common vector fields are written to both
++VLS and VLA tables; the workload is built with scalable RVV flags and GCC
++selects VLA costs for scalable vector modes, but fixed-length vector use has
++not been audited per translation unit. Private SPEC `make.out` logs already
++contain GCC vectorizer remarks because the role flags include
++`-fopt-info-vec-all`, but those reports are not summarized and bound to each
++scored candidate in the campaign records. The best MCF and NAB profiles also
++change multiple values, so their individual effects are not identified.
++
++A separate static disassembly audit did bind one NAB codegen change to an ELF:
++role 2 has no RVV instructions in `NAB_mnext`/`NAB_rnext`, while profile
++`align_load=2, align_store=2` has 15 in each. This proves that profile changes
++those functions, but not that they are hot or that this change caused a timeout
++or a performance loss. The often-cited 30-minute timeout is not linked to that
++ELF or a completed role-3 run; its available campaign record shows the paired
++role-2 baseline blocked before workload execution. Treat the timeout as
++unverified. Raw SPEC ELFs, reports, and assembly remain private. Before the
++next F2 measurements, create a private provenance-bound compiler-report and
++function-fingerprint record for role 2 and each candidate, then publish only a
++sanitized summary. This limitation is detailed in
+ [`SATURN_METHODOLOGY_IMPLEMENTATION_PLAN.md`](SATURN_METHODOLOGY_IMPLEMENTATION_PLAN.md).
+ 
+ ## Follow-up: worker storage cleanup (November 29, 2026, 12:10 a.m. PST)
+diff --git a/examples/rocket_cost_model/SATURN_MANAGER_STATUS.md b/examples/rocket_cost_model/SATURN_MANAGER_STATUS.md
+index 8492366482ff6a03ee443c3e13277e09ba58cd02..ea78fb96fd0693ecbfce455bbc12d31a4725c775 100644
+--- a/examples/rocket_cost_model/SATURN_MANAGER_STATUS.md
++++ b/examples/rocket_cost_model/SATURN_MANAGER_STATUS.md
+@@ -1,4 +1,26 @@
+-## Current checkpoint: address corruption localized; credible replay cause isolated
++## Current campaign blocker: pre-workload Linux illegal-instruction panics
++
++Both MCF and NAB adaptive controllers are stopped on role-2 early-boot
++failures. The panic EPCs are two bytes into different 32-bit kernel branches.
++The MCF dump shows a not-taken branch, making Rocket's RVC-length fall-through
++path a testable hypothesis. NAB's saved operands say its branch was taken, so
++that same explanation is insufficient; its wrong-path fetch/redirect or
++exception suppression remains unresolved. No RTL fix is established. Exact
++image A panicked on repeated fresh replays while image B reached the workload;
++NAB's role-2 baseline also exhausted three fresh boot attempts after earlier
++valid pairs. This does not support an unlimited retry policy. The lane's
++bounded retries preserve each attempt and stop when exhausted.
++
++The optional synthesized pipeline probe compiled and elaborated, but its
++separate F2 build failed during routing after synthesis. No debug bitstream or
++AGFI was produced, and the probe is parked. The build-only host is stopped
++with its volume preserved. No production image or experiment worker was
++modified. See `BOOT_CAUSAL_AUDIT.md` for the panic and retry evidence.
++
++The userspace iterative-MulDiv replay diagnosis below is a separate symptom;
++it is not the demonstrated cause or fix for the Linux boot panic.
++
++## Workload-fault checkpoint: address corruption localized; credible replay cause isolated
+ 
+ The first observed address-chain mismatch is the first scalar multiply at
+ `0x11e84`: expected `a2=0x510`, observed `0x5100`, before the address add.
+diff --git a/examples/rocket_cost_model/SATURN_METHODOLOGY_IMPLEMENTATION_PLAN.md b/examples/rocket_cost_model/SATURN_METHODOLOGY_IMPLEMENTATION_PLAN.md
+index 396d575bf43c83f57a1a87db927765543679dac4..834822eebd104c8520b98499c6ae252105eac585 100644
+--- a/examples/rocket_cost_model/SATURN_METHODOLOGY_IMPLEMENTATION_PLAN.md
++++ b/examples/rocket_cost_model/SATURN_METHODOLOGY_IMPLEMENTATION_PLAN.md
+@@ -18,31 +18,46 @@ claim. Keep those claims separate.
+ As of November 28, 2026, both local adaptive controllers are inactive and both
+ manager campaigns are blocked. Their manager records retain stale active
+ role-2 requests, but the Ray clusters have no pending work and the F2 workers
+-were observed idle. Preserve those failed/incomplete attempt records. Do not
+-resume the search until the cost-table attribution issue below is resolved and
+-the code-generation evidence path is in place.
++were observed idle. Preserve those failed/incomplete attempt records. The
++source-level cost-table attribution has since been checked: candidate edits
++are sparse perturbations
++relative to role 2's effective generic fallback. Before resuming broad search,
++put the code-generation evidence path below in place and select one
++interpretable probe.
+ 
+ All SPEC payloads, executables, compiler reports containing licensed program
+ details, raw assembly, UART, and manager logs stay in the private experiment
+ area. Publish only sanitized summaries and hashes.
+ 
+-## Audit finding: current candidate fields are not isolated treatments
+-
+-`vector_cost_model.render_costs()` initializes the whole table from the
+-hand-authored `BASE_COSTS`, rewrites both VLS and VLA cost tables, rewrites the
+-register-move and generic CPU tables, and changes Rocket's vector-cost pointer
+-from `NULL` to the generic table. The recorded sparse `changes` therefore do
+-not mean “only this field changed from stock GCC.” The role-3 treatment is a
+-wholesale custom-table activation with those listed overrides. The hand-set
+-default values have not been demonstrated to match the effective role-2
+-fallback costs.
+-
+-Until this is repaired, interpret the MCF/NAB cycle comparisons as exploratory
+-results for different full-table profiles. Do not attribute an outcome to
+-`align_load`, `scalar_store`, or any other named field alone. First recover the
+-effective stock/Rocket costs, preserve them in role 2 and role 3, and prove the
+-generated source diff changes only the intended treatment. Confirm which table
+-the pinned GCC uses for this scalable RVV target before measuring candidates.
++## Audit finding: source treatments are isolated; compiler effects are not
++
++The pinned pristine GCC source and its effective Rocket default were checked.
++Rocket's vector-cost pointer is `NULL`, and GCC's `get_vector_costs()` falls
++back to `generic_vector_cost`. Every `BASE_COSTS` value matches that table.
++An audited candidate diff changes only the requested numeric cost fields plus
++the equivalent `NULL`-to-generic-pointer assignment. The earlier claim that a
++candidate silently activates a different full table was incorrect.
++
++There is one table-scope caveat: common vector fields are emitted to both VLS
++and VLA tables. The SPEC vector roles use scalable RVV flags, for which GCC
++selects VLA costs, but fixed-length vector use has not been excluded for every
++translation unit. More importantly, a sparse source diff does not prove a
++particular compiler decision changed. The search's result/proposal history is
++not yet bound to loop-level compiler remarks and normalized function code for
++each candidate. The best measured profiles are multi-field combinations, so
++their individual effects remain unknown. Treat current cycle data as screening
++evidence only; it does not establish which cost field caused an improvement.
++
++There is a concrete NAB lead with an important evidence limit. A private role-2
++ELF (SHA prefix `812bc05c`) has no RVV mnemonics in `NAB_mnext` or `NAB_rnext`;
++a private role-3 ELF (SHA prefix `3385d9a7`, profile `align_load=2,
++align_store=2`) has 15 RVV mnemonics in each. This is hash-bound static
++disassembly evidence that the profile vectorizes those pointer scans. It does
++not establish that the transformation is hot or faster. The often-repeated
++“30-minute timeout” is not bound to this candidate: the available campaign
++record shows its paired role-2 baseline blocked on a kernel panic before
++workload execution. The timeout claim is unverified and must not be used as a
++causal result.
+ 
+ ## Phase 1: make each proposal a falsifiable compiler hypothesis
+ 
+@@ -77,10 +92,46 @@ bound to the compiler build hash and ELF hash. Capture, where supported:
+ - a fingerprint of the relevant generated functions, so different cost
+   profiles that produce the same relevant code can be grouped.
+ 
+-Prefer compiler diagnostic/report output that does not affect code generation.
+-First verify that enabling report collection leaves the executable hash
+-unchanged for a fixed compiler, source, flags, and input. Keep raw artifacts
+-private; feed only sanitized summaries into the proposer.
++The SPEC role flags already request `-fopt-info-vec-all`, and private SPEC
++`make.out` logs contain GCC vectorizer remarks. These logs are not yet
++summarized and provenance-bound in the adaptive results. Prefer compiler
++diagnostic/report output that does not affect code generation. First verify
++that enabling report collection leaves the executable hash unchanged for a
++fixed compiler, source, flags, and input. Keep raw artifacts private; feed
++only sanitized summaries into the proposer.
++
++## Immediate direction from the existing workload evidence
++
++Do not queue another unconstrained proposer candidate yet. First mine the
++existing private compile logs and binaries without rebuilding or running F2:
++
++1. For NAB role 2 and the best screened profile, bind each compiler report,
++   ELF, cost profile, and pair receipt by hash. The best profile is a
++   multi-field combination (`align_load=16, align_store=2, int_stmt=2,
++   scalar_store=2`), so it does not identify which field helped. Several
++   nearby `align_load` values share the same cycle count; determine whether
++   those builds produce the same relevant function fingerprints before doing
++   any more boundary sweep. Then choose one-field ablations that can
++   distinguish `int_stmt` and `scalar_store` effects while checking that the
++   pointer scans remain scalar.
++2. Treat `align_load=2, align_store=2` as a codegen-risk case, not as a proven
++   timeout. It demonstrably vectorizes `NAB_mnext` and `NAB_rnext`, unlike role
++   2, but there is no bound valid run showing that this caused slow execution.
++3. For MCF, use the saved GCC remarks to select loops missed specifically for
++   profitability review. A large share of misses are legality/structure
++   blockers (for example, memory clobbers or unsupported control flow); cost
++   weights cannot fix those. Existing object-level RVV counts do not reveal
++   hotness, and no defensible MCF cost field can be selected until a concrete
++   candidate loop and predicted cost decision are identified.
++4. Let codegen evidence filter the search before hardware: if an isolated cost
++   change produces the same relevant ELF/function fingerprint, record it as a
++   duplicate and do not spend an F2 run. If code changes, validate correctness
++   and collect the normal paired pilot; then confirm only candidates whose
++   repeat data justify it.
++
++The current cost numbers are relative GCC heuristic weights, not measured
++Saturn instruction latencies. This loop can empirically tune those weights for
++these workloads, but it has not calibrated a general Saturn latency model.
+ 
+ Static RVV instruction counts alone are not sufficient: they do not identify
+ hot loops or dynamic execution. A new RVV instruction is not automatically a
+@@ -117,7 +168,9 @@ Keep fresh role-2/role-3 pairs, identity checks, correctness gates, and
+ order-balanced execution. Before raising performance claims:
+ 
+ - collect and report repeated role-2 controls on each worker/platform to
+-  estimate whole-boot repeatability;
++  estimate whole-boot repeatability; specifically audit why all 35 NAB role-2
++  entries in the current summary equal 37,665,524,822 cycles, and bind each
++  value to a distinct run/receipt before counting it as an independent pair;
+ - retain the 2% threshold as a minimum practical effect only if justified
+   against measured variability; document its basis;
+ - use the same confirmation policy for MCF and NAB (the active configs differ:
+diff --git a/examples/rocket_cost_model/saturn_adaptive_loop.py b/examples/rocket_cost_model/saturn_adaptive_loop.py
+index d01a259afb7cae6c973cb685552d0c95bcbe666f..3ad14b05ecdaafc9aae8d36fff85d30473f9141e 100644
+--- a/examples/rocket_cost_model/saturn_adaptive_loop.py
++++ b/examples/rocket_cost_model/saturn_adaptive_loop.py
+@@ -36,6 +36,8 @@ def queued_profiles(directory, signatures):
+     for path in paths:
+         item = json.loads(path.read_text())
+         selected = validate({key: item[key] for key in ('changes', 'rationale')})
++        if item.get('evidence_reasoning'):
++            selected['evidence_reasoning'] = item['evidence_reasoning']
+         signature = profile_signature(selected['changes'])
+         if signature not in signatures:
+             signatures.add(signature)
+@@ -43,7 +45,8 @@ def queued_profiles(directory, signatures):
+     return result
+ 
+ from examples.rocket_cost_model.saturn_feedback_proposer import (
+-    publish_json, profile_signature, measured_history, codex_proposal)
++    publish_json, profile_signature, measured_history, codex_proposal,
++    validate_feedback_proposal)
+ from examples.rocket_cost_model.vector_cost_model import BASE_COSTS, proposal as validate
+ 
+ 
+@@ -143,12 +146,18 @@ def choose_novel_proposal(generate, payload, signatures, rejected, attempts=3):
+     for attempt in range(attempts):
+         request = {**payload, 'proposal_requirements':
+             'Return one untested effective cost profile. Do not repeat any already_proposed profile. '
+-            'Changing only explicitly specified default values does not make a profile new.',
++            'Changing only explicitly specified default values does not make a profile new. '
++            'Use only supplied workload, compiler-decision, generated-code, and measured-cycle evidence. '
++            'Prefer one-field tests; use an interaction only when prior evidence motivates it. In rationale, '
++            'state the target loop/region (or label the test exploratory), predicted GCC decision, why the '
++            'selected cost field should affect that decision, expected performance direction, and a result '
++            'that would falsify the hypothesis. Costs are GCC heuristic weights, not measured Saturn '
++            'latencies. Avoid profiles associated with duplicate executable hashes.',
+             'rejected_proposals': list(rejected)}
+         value = None
+         try:
+             value = generate(request)
+-            selected = validate(value)
++            selected = validate_feedback_proposal(value)
+             if profile_signature(selected['changes']) in signatures:
+                 raise ValueError('repeated effective cost profile')
+         except (ValueError, KeyError, TypeError) as exc:
+@@ -159,6 +168,39 @@ def choose_novel_proposal(generate, payload, signatures, rejected, attempts=3):
+     raise ProposalExhausted(f'proposal agent exhausted {attempts} attempts without a novel valid profile')
+ 
+ 
++def candidate_codegen_history(state):
++    """Expose sanitized codegen digest plus validated invocation outcomes."""
++    output = []
++    for item in state.get('candidates', []):
++        executable = item.get('executable_sha256')
++        changes = item.get('proposal', {}).get('changes')
++        if not isinstance(executable, str) or not re.fullmatch(r'[0-9a-f]{64}', executable) \
++                or not isinstance(changes, dict):
++            continue
++        diagnostics = measured_history({'candidates': [item]})
++        record = {'changes': changes, 'executable_sha256': executable,
++                  'status': item.get('status')}
++        if diagnostics:
++            record.update(diagnostics[0])
++        output.append(record)
++    return output
++
++
++def proposal_payload(config, state, feedback, signatures):
++    """Build the model input from sanitized cost, codegen, and cycle evidence."""
++    return {
++        'goal': 'Improve Saturn ' + config.get('benchmark', '605.mcf_s') +
++                ' compiler decisions and measured cycles with bounded GCC vector costs',
++        'workload_context': config.get('proposal_context', {}),
++        'baseline_workload_invocation_cycles': state['baseline'].get('workload_invocation_cycles'),
++        'baseline_whole_boot_simulation_cycles': state['baseline'].get('whole_boot_simulation_cycles'),
++        'allowed_fields': sorted(BASE_COSTS), 'cost_bounds': [1, 64],
++        'measured_history': measured_history({'candidates': feedback}),
++        'candidate_codegen_history': candidate_codegen_history(state),
++        'already_proposed': [json.loads(s) for s in sorted(signatures)],
++    }
++
++
+ def wait_for_proposal(generate, payload, signatures, state, persist, stop,
+                       continuous, retry_seconds=300):
+     """Preserve evidence and wait for proposal/provider access without hardware replay."""
+@@ -222,7 +264,9 @@ def run(config, out, budget, preflight_only=False, stop=None):
+     # artifact/F2 tasks run on its separately admitted private Ray instance.
+     environment = {**config['compiler_env'], 'PYTHONPATH': str(Path(__file__).resolve().parents[2])}
+     for key, value in config['compiler_env'].items():
+-        if key not in ('SATURN_BUILD_JOBS', 'SATURN_SHARED_COMPILER', 'SATURN_BENCHMARK') and not Path(value).exists():
++        if key not in ('SATURN_BUILD_JOBS', 'SATURN_SHARED_COMPILER', 'SATURN_BENCHMARK',
++                       'SATURN_COMPILER_MIN_FREE_BYTES',
++                       'SATURN_COMPILER_BUILD_HEADROOM_BYTES') and not Path(value).exists():
+             raise ValueError('missing configured compiler path: ' + key)
+     ray.init(num_cpus=config.get('cpus', 8), resources={'riscv_build': 1, 'codex_creds': 1},
+         include_dashboard=False, runtime_env={'env_vars': environment},
+@@ -271,12 +315,7 @@ def run(config, out, budget, preflight_only=False, stop=None):
+         if config.get('queue_directory'):
+             queue.extend(queued_profiles(config['queue_directory'], signatures))
+         state['pending_proposals'] = len(queue)
+-        payload = {'goal': 'Reduce Saturn ' + config.get('benchmark', '605.mcf_s') + ' cycles with bounded GCC vector costs',
+-            'workload_context': config.get('proposal_context', {}),
+-            'baseline_cycles': state['baseline'].get('cycles'),
+-            'allowed_fields': sorted(BASE_COSTS), 'cost_bounds': [1, 64],
+-            'measured_history': measured_history({'candidates': feedback}),
+-            'already_proposed': [json.loads(s) for s in sorted(signatures)]}
++        payload = proposal_payload(config, state, feedback, signatures)
+         evidence_sha = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+         if budget is None and queue:
+             # Drain authorized queued work even when the proposal service is
+@@ -287,7 +326,7 @@ def run(config, out, budget, preflight_only=False, stop=None):
+             admission = json.loads(Path(config['proposal_admission']).read_text())
+             if admission.get('evidence_sha256') != evidence_sha or admission.get('status') != 'passed':
+                 raise ValueError('proposal admission does not match current measured history')
+-            admitted = validate(admission['proposal'])
++            admitted = validate_feedback_proposal(admission['proposal'])
+         else:
+             admitted = wait_for_proposal(lambda p: await_task(suggest.chia_remote(p), 600),
+                 payload, signatures, state, lambda: publish_json(out / 'state.json', state),
+@@ -321,12 +360,7 @@ def run(config, out, budget, preflight_only=False, stop=None):
+                 if not queue and config.get('queue_directory'):
+                     queue.extend(queued_profiles(config['queue_directory'], signatures))
+                 if not queue:
+-                    payload = {'goal': 'Reduce Saturn ' + config.get('benchmark', '605.mcf_s') + ' cycles with bounded GCC vector costs',
+-                        'workload_context': config.get('proposal_context', {}),
+-                        'baseline_cycles': state['baseline'].get('cycles'),
+-                        'allowed_fields': sorted(BASE_COSTS), 'cost_bounds': [1, 64],
+-                        'measured_history': measured_history({'candidates': feedback}),
+-                        'already_proposed': [json.loads(s) for s in sorted(signatures)]}
++                    payload = proposal_payload(config, state, feedback, signatures)
+                     selected = wait_for_proposal(lambda p: await_task(suggest.chia_remote(p), 600),
+                         payload, signatures, state, lambda: publish_json(out / 'state.json', state),
+                         stop, budget is None, config.get('proposal_retry_seconds', 300))
+diff --git a/examples/rocket_cost_model/saturn_feedback_proposer.py b/examples/rocket_cost_model/saturn_feedback_proposer.py
+index ee3c2e3bd6daa80cefd32e7df9dbe5b39db81281..2d417084b73c847311681e20ce81e49218987f0d 100644
+--- a/examples/rocket_cost_model/saturn_feedback_proposer.py
++++ b/examples/rocket_cost_model/saturn_feedback_proposer.py
+@@ -17,6 +17,7 @@ from pathlib import Path
+ import time
+ import tempfile
+ import hashlib
++import re
+ 
+ from examples.rocket_cost_model.vector_cost_model import BASE_COSTS, proposal as validate_proposal
+ 
+@@ -52,19 +53,98 @@ def next_id(ids: set[str]) -> str:
+     return f"3.{max(numbers, default=1) + 1}"
+ 
+ 
++def _safe_evidence(value, depth=0):
++    """Keep compact structured diagnostics; never pass paths, logs or raw outputs."""
++    if depth > 4:
++        raise ValueError('feedback evidence is nested too deeply')
++    if value is None or type(value) in (bool, int, float):
++        return value
++    if isinstance(value, str):
++        if len(value) > 500 or '\n' in value or '\r' in value or '/' in value or '\\' in value:
++            raise ValueError('feedback evidence contains an unsafe or oversized string')
++        return value
++    if isinstance(value, list) and len(value) <= 64:
++        return [_safe_evidence(item, depth + 1) for item in value]
++    if isinstance(value, dict) and len(value) <= 64:
++        result = {}
++        for key, item in value.items():
++            if not isinstance(key, str) or len(key) > 80 or re.search(r'path|file|log|stdout|stderr|output|credential|secret|license', key, re.I):
++                raise ValueError('feedback evidence contains a disallowed field')
++            result[key] = _safe_evidence(item, depth + 1)
++        return result
++    raise ValueError('feedback evidence must be bounded JSON data')
++
++
++def _safe_reasoning(value):
++    if not isinstance(value, str) or len(value) > 2000 or '\n' in value or '\r' in value \
++            or re.search(r'(?:^|\s)/(?:home|scratch|tmp|mnt|nscratch)/|[A-Za-z]:\\', value):
++        raise ValueError('proposal reasoning is not a bounded path-free summary')
++    return value
++
++
++def _append_evidence(entry, item):
++    """Copy only reviewed/sanitized, decision-relevant fields from state."""
++    for key in ('cost_trace', 'profitability_boundary', 'profile', 'correctness',
++                'review_feedback'):
++        if key in item:
++            entry[key] = _safe_evidence(item[key])
++    codegen = item.get('codegen')
++    if isinstance(codegen, dict):
++        digest = codegen.get('sha256')
++        summary = codegen.get('summary')
++        if isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest) \
++                and isinstance(summary, str) and len(summary) <= 500 \
++                and '\n' not in summary and '/' not in summary and '\\' not in summary:
++            entry['codegen'] = {'sha256': digest, 'summary': summary}
++    identity = item.get('identity', {})
++    if isinstance(identity, dict):
++        target = {key: identity[key] for key in ('agfi', 'platform_sha256', 'driver_sha256',
++            'vlen_bits', 'input_id', 'role') if key in identity}
++        if target:
++            entry['target_input_identity'] = _safe_evidence(target)
++
++
++def validate_feedback_proposal(value: dict) -> dict:
++    """Require a bounded causal link from old outcomes to the next probe."""
++    if not isinstance(value, dict) or set(value) != {'changes', 'rationale', 'evidence_reasoning'}:
++        raise ValueError('proposal must contain changes, rationale, and evidence_reasoning')
++    selected = validate_proposal({'changes': value['changes'], 'rationale': value['rationale']})
++    reasoning = value['evidence_reasoning']
++    if not isinstance(reasoning, str) or not reasoning.strip():
++        raise ValueError('evidence_reasoning must explain how prior evidence determines the next coefficient sensitivity')
++    _safe_reasoning(selected['rationale'])
++    _safe_reasoning(reasoning)
++    return {**selected, 'evidence_reasoning': reasoning}
++
++
+ def measured_history(state: dict) -> list[dict]:
+-    """Allowlist numeric measured evidence; never forward logs, paths or outputs."""
++    """Allowlist workload-cycle and sanitized diagnostic evidence for proposals."""
+     history = []
+     for item in state.get('candidates', []):
+-        if item.get('status') != 'complete' or type(item.get('cycles')) is not int or item['cycles'] <= 0:
++        cycles = item.get('workload_invocation_cycles')
++        if item.get('status') != 'complete' or type(cycles) is not int or cycles <= 0:
+             continue
+         changes = item.get('proposal', {}).get('changes')
+         if not isinstance(changes, dict):
+             continue
+         validated = validate_proposal({'changes': changes, 'rationale': 'Measured history'})
+-        entry = {'changes': validated['changes'], 'cycles': item['cycles']}
+-        if type(item.get('baseline_cycles')) is int and item['baseline_cycles'] > 0:
+-            entry['baseline_cycles'] = item['baseline_cycles']
++        entry = {'changes': validated['changes'],
++                 'workload_invocation_cycles': cycles}
++        proposal_record = item.get('proposal', {})
++        for field in ('rationale', 'evidence_reasoning'):
++            text = proposal_record.get(field)
++            if isinstance(text, str) and text.strip():
++                entry[field] = _safe_reasoning(text)
++        if type(item.get('baseline_workload_invocation_cycles')) is int and item['baseline_workload_invocation_cycles'] > 0:
++            entry['baseline_workload_invocation_cycles'] = item['baseline_workload_invocation_cycles']
++        if type(item.get('whole_boot_simulation_cycles')) is int and item['whole_boot_simulation_cycles'] > 0:
++            entry['whole_boot_simulation_cycles'] = item['whole_boot_simulation_cycles']
++        if type(item.get('baseline_whole_boot_simulation_cycles')) is int and item['baseline_whole_boot_simulation_cycles'] > 0:
++            entry['baseline_whole_boot_simulation_cycles'] = item['baseline_whole_boot_simulation_cycles']
++        _append_evidence(entry, item)
++        required_evidence = ('cost_trace', 'profitability_boundary', 'codegen',
++                             'correctness', 'review_feedback', 'target_input_identity')
++        entry['missing_evidence'] = [field for field in required_evidence if field not in entry]
+         history.append(entry)
+     return history
+ 
+@@ -96,8 +176,15 @@ def paired_feedback_state(root: Path, profiles: Path) -> dict:
+             checksum = hashlib.sha256(json.dumps(receipt, sort_keys=True).encode()).hexdigest()
+             if checksum != sample['receipt_sha256'] or receipt.get('status') != 'correct' or receipt.get('backend') != 'fpga':
+                 raise ValueError('paired receipt is altered or incorrect')
+-            if receipt.get('whole_boot_simulation_cycles') != sample['cycles']:
+-                raise ValueError('paired sample cycles differ from receipt')
++            invocation_cycles = receipt.get('workload_invocation_target_cycles')
++            whole_boot_cycles = receipt.get('whole_boot_simulation_cycles')
++            if type(invocation_cycles) is not int or invocation_cycles <= 0:
++                raise ValueError('paired receipt lacks validated workload_invocation_target_cycles; legacy receipts are rejected')
++            if type(whole_boot_cycles) is not int or whole_boot_cycles <= 0:
++                raise ValueError('paired receipt lacks whole_boot_simulation_cycles context')
++            if invocation_cycles != sample['workload_invocation_cycles'] or \
++                    whole_boot_cycles != sample['whole_boot_simulation_cycles']:
++                raise ValueError('paired sample cycle measures differ from receipt')
+             receipts.append(receipt)
+         roles = {r['identity']['role']: r for r in receipts}
+         if set(roles) != {'2-generic-vector', '3-saturn-aware'}:
+@@ -111,11 +198,24 @@ def paired_feedback_state(root: Path, profiles: Path) -> dict:
+         selected = by_bundle.get(candidate['identity']['bundle_sha256'])
+         if selected is None:
+             continue
+-        records.append({'candidate_id': selected['candidate_id'], 'status': 'complete',
+-            'proposal': {key: selected[key] for key in ('changes', 'rationale')},
+-            'cycles': candidate['whole_boot_simulation_cycles'],
+-            'baseline_cycles': baseline['whole_boot_simulation_cycles']})
+-    return {'baseline': {'cycles': records[-1]['baseline_cycles'] if records else None}, 'candidates': records}
++        proposal_record = {key: selected[key] for key in ('changes', 'rationale')}
++        if selected.get('evidence_reasoning'):
++            proposal_record['evidence_reasoning'] = selected['evidence_reasoning']
++        record = {'candidate_id': selected['candidate_id'], 'status': 'complete',
++            'proposal': proposal_record,
++            'workload_invocation_cycles': candidate['workload_invocation_target_cycles'],
++            'baseline_workload_invocation_cycles': baseline['workload_invocation_target_cycles'],
++            'whole_boot_simulation_cycles': candidate['whole_boot_simulation_cycles'],
++            'baseline_whole_boot_simulation_cycles': baseline['whole_boot_simulation_cycles'],
++            'correctness': {'status': candidate['status'], 'backend': candidate['backend']},
++            'identity': {key: candidate['identity'][key] for key in
++                ('agfi', 'platform_sha256', 'driver_sha256', 'vlen_bits', 'input_id', 'role')
++                if key in candidate['identity']}}
++        records.append(record)
++    return {'baseline': {
++        'workload_invocation_cycles': records[-1]['baseline_workload_invocation_cycles'] if records else None,
++        'whole_boot_simulation_cycles': records[-1]['baseline_whole_boot_simulation_cycles'] if records else None},
++        'candidates': records}
+ 
+ 
+ def codex_proposal(payload: dict, model: str | None = None) -> dict:
+@@ -131,13 +231,23 @@ def codex_proposal(payload: dict, model: str | None = None) -> dict:
+             dangerously_bypass_approvals_and_sandbox=False, approval_policy='never',
+             extra_cli_args=['--disable', 'shell_tool', '--disable', 'unified_exec'],
+             resume_session=False, ephemeral=True, retries=1,
+-            system_message='Propose GCC vector costs using only the supplied numeric evidence. '
++            system_message='Propose GCC vector costs using only supplied sanitized numeric and '
++                'generated-code summaries. '
+                 'Do not use tools, read files, run commands, or access network services. '
+-                'Return only changes and rationale as JSON. Keep ISA, flags and workloads fixed.')
++                'Return JSON with changes, rationale, and evidence_reasoning. In evidence_reasoning, '
++                'identify specific prior measurements/diagnostics and explain why they select the next '
++                'coefficient sensitivity (including what boundary or codegen response is expected). '
++                'Do not claim evidence absent from the payload. Keep ISA, flags and workloads fixed.')
+         result = llm.prompt(json.dumps(payload), tools=[])
+         if not result.success:
+             raise RuntimeError('CHIA Codex proposal failed')
+-        return validate_proposal(json.loads(result.result))
++        value = json.loads(result.result)
++        selected = validate_proposal({key: value[key] for key in ('changes', 'rationale')})
++        if set(value) != {'changes', 'rationale', 'evidence_reasoning'} or \
++                not isinstance(value['evidence_reasoning'], str) or \
++                not value['evidence_reasoning'].strip() or len(value['evidence_reasoning']) > 2000:
++            raise ValueError('proposal must include bounded evidence_reasoning explaining how prior results determine next coefficient sensitivity')
++        return {**selected, 'evidence_reasoning': value['evidence_reasoning']}
+ 
+ 
+ def publish_json(path: Path, value: dict) -> None:
+@@ -193,20 +303,24 @@ def _propose_locked(queue: Path, state: dict, memory: dict, max_pending: int,
+     handled = set(memory.get("feedback_proposals", [])) | {item['source_id'] for item in reservations}
+     completed = [item for item in state.get("candidates", [])
+                  if item.get("status") == "complete"
+-                 and type(item.get("cycles")) is int and item['cycles'] > 0
++                 and type(item.get("workload_invocation_cycles")) is int
++                 and item['workload_invocation_cycles'] > 0
+                  and isinstance(item.get('proposal', {}).get('changes'), dict)
+                  and item.get("candidate_id") not in handled]
+     if not completed:
+         return False
+     source = completed[-1]
+-    selected = validate_proposal(generate({
++    selected = validate_feedback_proposal(generate({
+         'goal': 'Reduce measured MCF cycles on the fixed Saturn RVV target',
+         'cost_bounds': [1, 64], 'allowed_fields': sorted(BASE_COSTS),
+-        'baseline_cycles': state.get('baseline', {}).get('cycles'),
++        'baseline_workload_invocation_cycles': state.get('baseline', {}).get('workload_invocation_cycles'),
++        'baseline_whole_boot_simulation_cycles': state.get('baseline', {}).get('whole_boot_simulation_cycles'),
+         'measured_history': measured_history(state),
+         'already_proposed': [json.loads(value) for value in sorted(signatures)],
+-        'instructions': 'Use measured outcomes to propose one untested profile. '
+-                        'Explain the expected code-generation effect and what would falsify it.'}, model))
++        'instructions': 'Use measured outcomes to propose one untested profile. Include evidence_reasoning '
++                        'that names prior measurements/diagnostics and explains why they select the next '
++                        'coefficient sensitivity and expected profitability-boundary/codegen response. '
++                        'Explain expected code generation and a falsifying result. Do not infer missing evidence.'}, model))
+     signature = profile_signature(selected['changes'])
+     if signature in signatures:
+         raise ValueError('model repeated an existing cost profile')
+diff --git a/examples/rocket_cost_model/saturn_paired_campaign.py b/examples/rocket_cost_model/saturn_paired_campaign.py
+index 26a525ed23fcc8607eff591567a9dc63b7a5290b..b864ecfbc7339f328ad07ab00be83dd3f7d4a13f 100644
+--- a/examples/rocket_cost_model/saturn_paired_campaign.py
++++ b/examples/rocket_cost_model/saturn_paired_campaign.py
+@@ -67,10 +67,14 @@ def validate_receipt(receipt, artifact, request, policy):
+         raise ValueError('paired receipt identity mismatch')
+     if receipt.get('executable_sha256') != artifact['executable_sha256']:
+         raise ValueError('paired receipt executable mismatch')
+-    cycles = receipt.get('whole_boot_simulation_cycles')
++    cycles = receipt.get('workload_invocation_target_cycles')
++    whole_boot = receipt.get('whole_boot_simulation_cycles')
+     if type(cycles) is not int or cycles <= 0:
+-        raise ValueError('positive target cycle count required')
+-    return cycles
++        raise ValueError('positive workload_invocation_target_cycles required; legacy whole-boot-only receipts are rejected')
++    if type(whole_boot) is not int or whole_boot <= 0:
++        raise ValueError('positive whole_boot_simulation_cycles context required')
++    return {'workload_invocation_cycles': cycles,
++            'whole_boot_simulation_cycles': whole_boot}
+ 
+ 
+ def run(root: Path, proposals: list[dict], policy: Policy, prepare, measure,
+@@ -166,14 +170,14 @@ def _run(root, proposals, policy, prepare, measure, stop):
+                     continue
+                 raise RuntimeError(f'early boot panic persisted after {policy.boot_retries} fresh retries')
+             break
+-        cycles = validate_receipt(receipt, artifact, request, policy)
++        measurement = validate_receipt(receipt, artifact, request, policy)
+         save(directory / 'receipt.json', receipt)
+         state['samples'].append({'measurement_key': key, 'request': request,
+-            'cycles': cycles, 'role': artifact['role'], 'receipt': directory.name + '/receipt.json',
++            **measurement, 'role': artifact['role'], 'receipt': directory.name + '/receipt.json',
+             'receipt_sha256': digest(receipt)})
+         state['active'] = None
+         save(state_path, state)
+-        return cycles
++        return measurement['workload_invocation_cycles']
+ 
+     def pair(baseline, candidate, phase, reverse=False):
+         if baseline['input_id'] != candidate['input_id']:
+diff --git a/examples/rocket_cost_model/saturn_search_loop.py b/examples/rocket_cost_model/saturn_search_loop.py
+index 028a61d80170a8a3deb3f8a95af87c043f00a1d1..6780304806f91b30701ad90224a28a96cf4bf9c6 100644
+--- a/examples/rocket_cost_model/saturn_search_loop.py
++++ b/examples/rocket_cost_model/saturn_search_loop.py
+@@ -94,18 +94,27 @@ def _validate_receipt(receipt: dict, baseline: dict, candidate_id: str) -> dict:
+     for key in ("platform_sha256", "agfi", "driver_sha256", "vlen_bits", "input_id"):
+         if identity.get(key) != baseline.get(key):
+             raise ValueError(f"candidate platform/input mismatch: {key}")
+-    cycles = receipt.get("whole_boot_simulation_cycles")
++    cycles = receipt.get("workload_invocation_target_cycles")
++    whole_boot = receipt.get("whole_boot_simulation_cycles")
+     if type(cycles) is not int or cycles <= 0:
+-        raise ValueError("candidate receipt lacks positive cycle count")
+-    return {"cycles": cycles, "guest_seconds": receipt.get("target_guest_elapsed_seconds"),
++        raise ValueError("candidate receipt lacks positive workload_invocation_target_cycles; legacy whole-boot-only receipts are rejected")
++    if type(whole_boot) is not int or whole_boot <= 0:
++        raise ValueError("candidate receipt lacks positive whole_boot_simulation_cycles context")
++    return {"workload_invocation_cycles": cycles,
++            "whole_boot_simulation_cycles": whole_boot,
++            "guest_seconds": receipt.get("target_guest_elapsed_seconds"),
+             "bundle_sha256": identity.get("bundle_sha256"),
+             "executable_sha256": receipt.get("executable_sha256")}
+ 
+ 
+ def _decision(candidate: dict, baseline: dict) -> dict:
+-    delta = baseline["cycles"] - candidate["cycles"]
+-    return {"candidate_cycles": candidate["cycles"], "baseline_cycles": baseline["cycles"],
+-            "cycle_delta": delta, "relative_improvement": delta / baseline["cycles"],
++    delta = baseline["workload_invocation_cycles"] - candidate["workload_invocation_cycles"]
++    return {"candidate_workload_invocation_cycles": candidate["workload_invocation_cycles"],
++            "baseline_workload_invocation_cycles": baseline["workload_invocation_cycles"],
++            "candidate_whole_boot_simulation_cycles": candidate["whole_boot_simulation_cycles"],
++            "baseline_whole_boot_simulation_cycles": baseline["whole_boot_simulation_cycles"],
++            "workload_invocation_cycle_delta": delta,
++            "relative_improvement": delta / baseline["workload_invocation_cycles"],
+             "accepted_provisionally": delta > 0}
+ 
+ 
+@@ -132,9 +141,14 @@ def _run_locked(args: argparse.Namespace) -> None:
+     work_root = Path(args.work_root).resolve()
+     work_root.mkdir(parents=True, exist_ok=True)
+     baseline = _read(Path(args.baseline))
+-    required = ("platform_sha256", "agfi", "driver_sha256", "vlen_bits", "input_id", "cycles")
+-    if any(key not in baseline for key in required) or type(baseline["cycles"]) is not int or baseline['cycles'] <= 0:
+-        raise ValueError("baseline must contain frozen platform identity and cycles")
++    required = ("platform_sha256", "agfi", "driver_sha256", "vlen_bits", "input_id",
++                "workload_invocation_target_cycles", "whole_boot_simulation_cycles")
++    if any(key not in baseline for key in required) or \
++            type(baseline["workload_invocation_target_cycles"]) is not int or baseline['workload_invocation_target_cycles'] <= 0 or \
++            type(baseline['whole_boot_simulation_cycles']) is not int or baseline['whole_boot_simulation_cycles'] <= 0:
++        raise ValueError("baseline must contain frozen platform identity, validated workload_invocation_target_cycles, and whole_boot_simulation_cycles; legacy baselines are rejected")
++    baseline = {**baseline,
++                "workload_invocation_cycles": baseline["workload_invocation_target_cycles"]}
+     state = _read(state_path) if state_path.exists() else {
+         "schema_version": 1, "baseline": baseline, "candidates": []}
+     if state.get("baseline") != baseline:
+diff --git a/examples/rocket_cost_model/tests/test_saturn_adaptive.py b/examples/rocket_cost_model/tests/test_saturn_adaptive.py
+index 4c80512d5ba687edcacccfe0e70b57ef2a46b07c..b0def2042dd5a04aad27c8b4230f112b99aaab88 100644
+--- a/examples/rocket_cost_model/tests/test_saturn_adaptive.py
++++ b/examples/rocket_cost_model/tests/test_saturn_adaptive.py
+@@ -23,7 +23,8 @@ class AdaptiveTests(unittest.TestCase):
+             'task_root': 'fixture', 'manager_repo': 'fixture', 'manager_python': 'fixture',
+             'policy': {'scope': 'test', 'worker_id': 'worker', 'platform_sha256': 'platform'},
+             'baseline': {}}
+-        self.proposal = {'candidate_id': '3.2000', 'changes': {'int_stmt': 4}, 'rationale': 'fixture'}
++        self.proposal = {'candidate_id': '3.2000', 'changes': {'int_stmt': 4}, 'rationale': 'fixture',
++                         'evidence_reasoning': 'Prior measured outcomes motivate a boundary sensitivity test.'}
+         self.artifact = SaturnBundle(b'fixture', 'archive', 'manifest', 'executable')
+         self.result = {'campaign_status': 'complete', 'proposal': self.proposal,
+             'artifact': {'archive_sha256': 'archive', 'manifest_sha256': 'manifest', 'executable_sha256': 'executable'},
+@@ -85,7 +86,8 @@ class AdaptiveTests(unittest.TestCase):
+         seen = []
+         def generate(payload):
+             seen.append(payload)
+-            return {'changes': {'int_stmt': 4 if len(seen) == 1 else 12}, 'rationale': 'fixture'}
++            return {'changes': {'int_stmt': 4 if len(seen) == 1 else 12}, 'rationale': 'fixture',
++                    'evidence_reasoning': 'Prior outcome motivates testing the adjacent coefficient.'}
+         rejections = []
+         result = loop.choose_novel_proposal(generate, {},
+             {loop.profile_signature({'int_stmt': 4})}, rejections)
+@@ -118,7 +120,8 @@ class AdaptiveTests(unittest.TestCase):
+             calls.append(payload)
+             if len(calls) == 1:
+                 raise ValueError('malformed model JSON')
+-            return {'changes': {'int_stmt': 12}, 'rationale': 'fixture'}
++            return {'changes': {'int_stmt': 12}, 'rationale': 'fixture',
++                    'evidence_reasoning': 'Prior outcome motivates testing the adjacent coefficient.'}
+         rejected = []
+         self.assertEqual(loop.choose_novel_proposal(generate, {}, set(), rejected)['changes'], {'int_stmt': 12})
+         self.assertEqual(len(rejected), 1)
+diff --git a/examples/rocket_cost_model/tests/test_saturn_feedback.py b/examples/rocket_cost_model/tests/test_saturn_feedback.py
+index a318d397141a3f0eb502a781b789242caba0d88f..7d36b83b1604e90611a8615074de27641a609797 100644
+--- a/examples/rocket_cost_model/tests/test_saturn_feedback.py
++++ b/examples/rocket_cost_model/tests/test_saturn_feedback.py
+@@ -18,9 +18,18 @@ class FeedbackTests(unittest.TestCase):
+         self.temp = TemporaryDirectory()
+         self.addCleanup(self.temp.cleanup)
+         self.queue = Path(self.temp.name)
+-        self.state = {'baseline': {'cycles': 100}, 'candidates': [
+-            {'candidate_id': '3.2', 'status': 'complete', 'cycles': 90,
++        self.state = {'baseline': {'workload_invocation_cycles': 100,
++                                   'whole_boot_simulation_cycles': 1000}, 'candidates': [
++            {'candidate_id': '3.2', 'status': 'complete', 'workload_invocation_cycles': 90,
++             'whole_boot_simulation_cycles': 990,
+              'proposal': {'changes': {'int_stmt': 4}},
++             'cost_trace': {'vf': 4, 'body_cost': 15, 'threshold': 14},
++             'profitability_boundary': {'cost_delta': 1, 'decision_changed': False},
++             'codegen': {'summary': 'same loop instructions', 'sha256': 'a' * 64},
++             'correctness': {'status': 'passed'},
++             'review_feedback': {'decision': 'try next boundary value'},
++             'identity': {'agfi': 'target', 'platform_sha256': 'b' * 64,
++                          'driver_sha256': 'c' * 64, 'vlen_bits': 256, 'input_id': 'mcf-test'},
+              'private_log': 'must never enter prompt'}]}
+ 
+     def test_proposer_pins_model_and_reasoning_without_global_cli_changes(self):
+@@ -30,35 +39,48 @@ class FeedbackTests(unittest.TestCase):
+                 selected.append(kwargs)
+             def prompt(self, *args, **kwargs):
+                 return types.SimpleNamespace(success=True,
+-                    result=json.dumps({'changes': {'int_stmt': 6}, 'rationale': 'fixture'}))
++                    result=json.dumps({'changes': {'int_stmt': 6}, 'rationale': 'fixture',
++                        'evidence_reasoning': 'The prior cost delta did not cross the traced threshold; test the boundary value.'}))
+         with patch.dict('sys.modules', {'chia.models.codex': types.SimpleNamespace(CodexLLM=FakeCodex)}), \
+                 patch('builtins.print'):
+-            feedback.codex_proposal({'measured_history': []})
+-        self.assertEqual(selected[0]['model'], 'gpt-5.6-sol')
++            result = feedback.codex_proposal({'measured_history': []})
++        self.assertEqual(selected[0]['model'], 'gpt-6-sol')
+         self.assertEqual(selected[0]['reasoning_effort'], 'high')
+         self.assertFalse(selected[0]['dangerously_bypass_approvals_and_sandbox'])
++        self.assertIn('evidence_reasoning', result)
+ 
+     def test_measured_feedback_reaches_model_and_is_bounded(self):
+         memory = {}
+         seen = []
+         def generate(payload, model):
+             seen.append(payload)
+-            return {'changes': {'int_stmt': 6}, 'rationale': 'Test measured threshold'}
++            return {'changes': {'int_stmt': 6}, 'rationale': 'Test measured threshold',
++                    'evidence_reasoning': 'The prior cost delta did not cross the traced threshold; test the next boundary value.'}
+         self.assertTrue(propose(self.queue, self.state, memory, 4, generate, budget=1))
+-        self.assertEqual(seen[0]['measured_history'], [{'changes': {'int_stmt': 4}, 'cycles': 90}])
++        self.assertEqual(seen[0]['measured_history'], [{
++            'changes': {'int_stmt': 4}, 'workload_invocation_cycles': 90,
++            'whole_boot_simulation_cycles': 990,
++            'cost_trace': {'vf': 4, 'body_cost': 15, 'threshold': 14},
++            'profitability_boundary': {'cost_delta': 1, 'decision_changed': False},
++            'codegen': {'summary': 'same loop instructions', 'sha256': 'a' * 64},
++            'correctness': {'status': 'passed'},
++            'review_feedback': {'decision': 'try next boundary value'},
++            'target_input_identity': {'agfi': 'target', 'platform_sha256': 'b' * 64,
++                'driver_sha256': 'c' * 64, 'vlen_bits': 256, 'input_id': 'mcf-test'},
++            'missing_evidence': []}])
+         self.assertNotIn('must never enter prompt', json.dumps(seen))
+         self.assertFalse(propose(self.queue, self.state, memory, 4, generate, budget=1))
+         self.assertEqual(len(seen), 1)
+ 
+     def test_incomplete_manual_record_never_calls_model(self):
+-        del self.state['candidates'][0]['cycles']
++        del self.state['candidates'][0]['workload_invocation_cycles']
+         def forbidden(*args):
+             self.fail('model called without measured cycles')
+         self.assertFalse(propose(self.queue, self.state, {}, 4, forbidden))
+ 
+     def test_invalid_model_output_never_publishes(self):
+         def generate(*args):
+-            return {'changes': {'int_stmt': 100}, 'rationale': 'invalid'}
++            return {'changes': {'int_stmt': 100}, 'rationale': 'invalid', 'evidence_reasoning': 'test'}
+         with self.assertRaises(ValueError):
+             propose(self.queue, self.state, {}, 4, generate)
+         self.assertEqual(list(self.queue.glob('*.json')), [])
+@@ -67,13 +89,13 @@ class FeedbackTests(unittest.TestCase):
+         (self.queue / '3.2.json').write_text(json.dumps({
+             'candidate_id': '3.2', 'changes': {'int_stmt': 4}}))
+         def generate(*args):
+-            return {'changes': {'int_stmt': 4}, 'rationale': 'duplicate'}
++            return {'changes': {'int_stmt': 4}, 'rationale': 'duplicate', 'evidence_reasoning': 'test'}
+         with self.assertRaisesRegex(ValueError, 'repeated'):
+             propose(self.queue, self.state, {}, 4, generate)
+ 
+     def test_crash_after_publication_does_not_republish_source(self):
+         def generate(*args):
+-            return {'changes': {'int_stmt': 6}, 'rationale': 'measured feedback'}
++            return {'changes': {'int_stmt': 6}, 'rationale': 'measured feedback', 'evidence_reasoning': 'Previous cycle evidence motivates the adjacent coefficient.'}
+         # Simulate loss of all in-memory state after queue publication, before
+         # main() persists its separate --memory file.
+         self.assertTrue(propose(self.queue, self.state, {}, 4, generate))
+@@ -89,7 +111,7 @@ class FeedbackTests(unittest.TestCase):
+                 raise RuntimeError('simulated crash before proposal publication')
+             real_publish(path, value)
+         def generate(*args):
+-            return {'changes': {'int_stmt': 6}, 'rationale': 'measured feedback'}
++            return {'changes': {'int_stmt': 6}, 'rationale': 'measured feedback', 'evidence_reasoning': 'Previous cycle evidence motivates the adjacent coefficient.'}
+         with patch.object(feedback, 'publish_json', crash_on_proposal):
+             with self.assertRaisesRegex(RuntimeError, 'simulated crash'):
+                 propose(self.queue, self.state, {}, 4, generate, budget=1)
+@@ -100,10 +122,10 @@ class FeedbackTests(unittest.TestCase):
+ 
+     def test_journal_reserves_budget_across_distinct_sources(self):
+         def generate(*args):
+-            return {'changes': {'int_stmt': 6}, 'rationale': 'measured feedback'}
++            return {'changes': {'int_stmt': 6}, 'rationale': 'measured feedback', 'evidence_reasoning': 'Previous cycle evidence motivates the adjacent coefficient.'}
+         self.assertTrue(propose(self.queue, self.state, {}, 4, generate, budget=1))
+         self.state['candidates'].append({'candidate_id': '3.4', 'status': 'complete',
+-            'cycles': 80, 'proposal': {'changes': {'int_stmt': 6}}})
++            'workload_invocation_cycles': 80, 'proposal': {'changes': {'int_stmt': 6}}})
+         with patch.object(feedback, 'codex_proposal') as model:
+             self.assertFalse(propose(self.queue, self.state, {}, 4, model, budget=1))
+             model.assert_not_called()
+@@ -113,7 +135,7 @@ class FeedbackTests(unittest.TestCase):
+         calls = []
+         def generate(*args):
+             calls.append(1)
+-            return {'changes': {'int_stmt': 6}, 'rationale': 'measured feedback'}
++            return {'changes': {'int_stmt': 6}, 'rationale': 'measured feedback', 'evidence_reasoning': 'Previous cycle evidence motivates the adjacent coefficient.'}
+         def worker():
+             start.wait(timeout=5)
+             return propose(self.queue, self.state, {}, 4, generate)
+@@ -136,7 +158,7 @@ class FeedbackTests(unittest.TestCase):
+             'candidate_id': '3.2', 'changes': {'int_stmt': 4}}))
+         def generate(*args):
+             return {'changes': {'int_stmt': 4, 'scalar_to_vec': feedback.BASE_COSTS['scalar_to_vec']},
+-                    'rationale': 'same effective costs'}
++                    'rationale': 'same effective costs', 'evidence_reasoning': 'Previous cycle evidence motivates this test.'}
+         with self.assertRaisesRegex(ValueError, 'repeated'):
+             propose(self.queue, self.state, {}, 4, generate)
+ 
+@@ -144,7 +166,7 @@ class FeedbackTests(unittest.TestCase):
+         (self.queue / '3.2.json').write_text(json.dumps({
+             'candidate_id': '3.2', 'changes': {'int_stmt': 4}}))
+         def generate(*args):
+-            return {'changes': {'int_stmt': 6}, 'rationale': 'different effective costs'}
++            return {'changes': {'int_stmt': 6}, 'rationale': 'different effective costs', 'evidence_reasoning': 'Previous cycle evidence motivates the adjacent coefficient.'}
+         self.assertTrue(propose(self.queue, self.state, {}, 1, generate))
+ 
+ 
+diff --git a/examples/rocket_cost_model/tests/test_saturn_paired_campaign.py b/examples/rocket_cost_model/tests/test_saturn_paired_campaign.py
+index c69fbcc02b0fcae55a2a1d554f0fd615a72487de..1f477eec094d778b5395613600883b65f61e93f2 100644
+--- a/examples/rocket_cost_model/tests/test_saturn_paired_campaign.py
++++ b/examples/rocket_cost_model/tests/test_saturn_paired_campaign.py
+@@ -6,6 +6,7 @@ import threading
+ import unittest
+ 
+ from examples.rocket_cost_model.saturn_paired_campaign import Policy, run
++from examples.rocket_cost_model.saturn_paired_campaign import validate_receipt
+ 
+ 
+ class CampaignTests(unittest.TestCase):
+@@ -32,13 +33,20 @@ class CampaignTests(unittest.TestCase):
+             'bundle_sha256': artifact['bundle_sha256'], 'input_id': artifact['input_id'],
+             'role': artifact['role'], 'phase': request['phase'], 'sample': request['sample']},
+             'executable_sha256': artifact['executable_sha256'],
+-            'whole_boot_simulation_cycles': 100 if artifact['role'] == '2-generic-vector' else 90}
++            # Deliberately opposite direction: boot cycles must remain context,
++            # while workload invocation cycles drive the search decision.
++            'workload_invocation_target_cycles': 100 if artifact['role'] == '2-generic-vector' else 90,
++            'whole_boot_simulation_cycles': 900 if artifact['role'] == '2-generic-vector' else 1000}
+ 
+     def test_fresh_pairs_confirmation_holdout_and_recovery(self):
+         state = run(self.root, [{'cost': 4}], self.policy, self.prepare, self.measure)
+         self.assertEqual(state['status'], 'complete')
+         self.assertEqual(len(state['samples']), 8)  # pilot, two confirmation pairs, ref
+         self.assertEqual(len({s['measurement_key'] for s in state['samples']}), 8)
++        self.assertEqual(state['samples'][0]['workload_invocation_cycles'], 100)
++        self.assertEqual(state['samples'][1]['workload_invocation_cycles'], 90)
++        self.assertEqual(state['samples'][0]['whole_boot_simulation_cycles'], 900)
++        self.assertEqual(state['samples'][1]['whole_boot_simulation_cycles'], 1000)
+         roles = [role for role, phase, scope in self.calls]
+         self.assertEqual(roles[:6], ['2-generic-vector', '3-saturn-aware',
+             '3-saturn-aware', '2-generic-vector', '2-generic-vector', '3-saturn-aware'])
+@@ -47,6 +55,17 @@ class CampaignTests(unittest.TestCase):
+         run(self.root, [{'cost': 4}], self.policy, self.prepare, self.measure)
+         self.assertEqual(len(self.calls), count)
+ 
++    def test_legacy_receipt_without_invocation_metric_is_rejected(self):
++        artifact = {'role': '2-generic-vector', 'bundle_sha256': 'bundle',
++                    'input_id': 'input', 'executable_sha256': 'elf'}
++        request = {'sample': 1, 'phase': 'search'}
++        receipt = {'status': 'correct', 'backend': 'fpga', 'identity': {
++            'worker_id': 'worker', 'platform_sha256': 'platform', 'bundle_sha256': 'bundle',
++            'input_id': 'input', 'role': '2-generic-vector', 'sample': 1, 'phase': 'search'},
++            'executable_sha256': 'elf', 'whole_boot_simulation_cycles': 100}
++        with self.assertRaisesRegex(ValueError, 'workload_invocation_target_cycles'):
++            validate_receipt(receipt, artifact, request, self.policy)
++
+     def test_next_preparation_overlaps_measurement(self):
+         next_ready = threading.Event()
+         def prepare(proposal, scope, directory):
+diff --git a/examples/rocket_cost_model/tests/test_saturn_paired_feedback.py b/examples/rocket_cost_model/tests/test_saturn_paired_feedback.py
+index 808112c216144c91030d595f10f7a623d4f88444..0291f9938270f8ee182ec1762265b005df2aacc2 100644
+--- a/examples/rocket_cost_model/tests/test_saturn_paired_feedback.py
++++ b/examples/rocket_cost_model/tests/test_saturn_paired_feedback.py
+@@ -20,13 +20,18 @@ class PairedFeedbackTests(unittest.TestCase):
+         samples = []
+         for number, (role, cycles, bundle) in enumerate([
+                 ('2-generic-vector', 100, 'baseline-bundle'), ('3-saturn-aware', 110, 'candidate-bundle')]):
+-            receipt = {'status': 'correct', 'backend': 'fpga', 'whole_boot_simulation_cycles': cycles,
++            receipt = {'status': 'correct', 'backend': 'fpga',
++                'workload_invocation_target_cycles': cycles,
++                'whole_boot_simulation_cycles': cycles * 10,
+                 'identity': {'role': role, 'bundle_sha256': bundle, 'worker_id': 'worker',
+-                             'platform_sha256': 'platform', 'input_id': 'input', 'phase': phase}}
++                             'platform_sha256': 'platform', 'input_id': 'input', 'phase': phase,
++                             'agfi': 'agfi', 'driver_sha256': 'd' * 64, 'vlen_bits': 256}}
+             name = f'receipt-{number}.json'
+             (root / name).write_text(json.dumps(receipt))
+             checksum = hashlib.sha256(json.dumps(receipt, sort_keys=True).encode()).hexdigest()
+-            samples.append({'receipt': name, 'receipt_sha256': checksum, 'cycles': cycles})
++            samples.append({'receipt': name, 'receipt_sha256': checksum,
++                'workload_invocation_cycles': cycles,
++                'whole_boot_simulation_cycles': cycles * 10})
+         (root / 'progress.json').write_text(json.dumps({'history': history, 'samples': samples}))
+         return profiles
+ 
+@@ -36,7 +41,32 @@ class PairedFeedbackTests(unittest.TestCase):
+             profiles = self.fixture(root)
+             state = paired_feedback_state(root, profiles)
+             self.assertEqual(measured_history(state), [
+-                {'changes': {'int_stmt': 8}, 'cycles': 110, 'baseline_cycles': 100}])
++                {'changes': {'int_stmt': 8}, 'rationale': 'fixture cost proposal',
++                 'workload_invocation_cycles': 110,
++                 'baseline_workload_invocation_cycles': 100,
++                 'whole_boot_simulation_cycles': 1100,
++                 'baseline_whole_boot_simulation_cycles': 1000,
++                 'correctness': {'status': 'correct', 'backend': 'fpga'},
++                 'target_input_identity': {'agfi': 'agfi', 'platform_sha256': 'platform',
++                     'driver_sha256': 'd' * 64, 'vlen_bits': 256, 'input_id': 'input',
++                     'role': '3-saturn-aware'},
++                 'missing_evidence': ['cost_trace', 'profitability_boundary', 'codegen',
++                     'review_feedback']}])
++
++    def test_legacy_receipt_is_rejected_instead_of_using_boot_cycles(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root = Path(directory)
++            profiles = self.fixture(root)
++            receipt = json.loads((root / 'receipt-1.json').read_text())
++            receipt.pop('workload_invocation_target_cycles')
++            (root / 'receipt-1.json').write_text(json.dumps(receipt))
++            # Update the digest so this specifically tests schema rejection.
++            progress = json.loads((root / 'progress.json').read_text())
++            progress['samples'][1]['receipt_sha256'] = hashlib.sha256(
++                json.dumps(receipt, sort_keys=True).encode()).hexdigest()
++            (root / 'progress.json').write_text(json.dumps(progress))
++            with self.assertRaisesRegex(ValueError, 'workload_invocation_target_cycles'):
++                paired_feedback_state(root, profiles)
+ 
+     def test_tampering_rejected(self):
+         with tempfile.TemporaryDirectory() as directory:
+diff --git a/examples/rocket_cost_model/tests/test_saturn_search_recovery.py b/examples/rocket_cost_model/tests/test_saturn_search_recovery.py
+index 0e1177a35cea33661efe35bf388698a40a55e5da..97578fba0bcf507498b1f9a58afae4dbd144cd66 100644
+--- a/examples/rocket_cost_model/tests/test_saturn_search_recovery.py
++++ b/examples/rocket_cost_model/tests/test_saturn_search_recovery.py
+@@ -21,7 +21,9 @@ class RecoveryTests(unittest.TestCase):
+         self.proposal = self.queue / '3.1.json'
+         self.proposal.write_text(json.dumps({'candidate_id': '3.1'}))
+         self.baseline = dict(platform_sha256='p', agfi='a', driver_sha256='d',
+-                             vlen_bits=256, input_id='mcf', cycles=100)
++                             vlen_bits=256, input_id='mcf',
++                             workload_invocation_target_cycles=100,
++                             whole_boot_simulation_cycles=1000)
+         baseline = root / 'baseline.json'
+         baseline.write_text(json.dumps(self.baseline))
+         self.state = root / 'state.json'
+@@ -43,7 +45,9 @@ class RecoveryTests(unittest.TestCase):
+         self.work.mkdir(parents=True)
+         record = {'candidate_id': '3.1', 'proposal_sha256': loop._digest(self.proposal),
+                   'status': 'measuring' if dispatch else 'preparing', 'dispatch_started': dispatch}
+-        self.state.write_text(json.dumps({'baseline': self.baseline, 'candidates': [record]}))
++        self.state.write_text(json.dumps({'baseline': {**self.baseline,
++            'workload_invocation_cycles': self.baseline['workload_invocation_target_cycles']},
++            'candidates': [record]}))
+ 
+     def test_active_state_is_visible_before_hook(self):
+         def hook(*args):
+@@ -82,7 +86,9 @@ class RecoveryTests(unittest.TestCase):
+         self.active(dispatch=True)
+         metadata = self.prepared()
+         receipt = {'status': 'correct', 'backend': 'fpga', 'identity': {**self.baseline, 'role': '3-saturn-aware',
+-                    'bundle_sha256': metadata['bundle_sha256']}, 'whole_boot_simulation_cycles': 90,
++                    'bundle_sha256': metadata['bundle_sha256']},
++                    'workload_invocation_target_cycles': 90,
++                    'whole_boot_simulation_cycles': 990,
+                     'executable_sha256': metadata['executable_sha256']}
+         (self.work / 'candidate-receipt.json').write_text(json.dumps(receipt))
+         with patch.object(loop, '_run_hook') as hook:
+@@ -91,6 +97,14 @@ class RecoveryTests(unittest.TestCase):
+         candidates = json.loads(self.state.read_text())['candidates']
+         self.assertEqual(len(candidates), 1)
+         self.assertEqual(candidates[0]['status'], 'complete')
++        self.assertEqual(candidates[0]['workload_invocation_cycles'], 90)
++        self.assertEqual(candidates[0]['whole_boot_simulation_cycles'], 990)
++
++    def test_legacy_whole_boot_only_receipt_is_rejected(self):
++        with self.assertRaisesRegex(ValueError, 'workload_invocation_target_cycles'):
++            loop._validate_receipt({'status': 'correct', 'backend': 'fpga',
++                'identity': {**self.baseline, 'role': '3-saturn-aware'},
++                'whole_boot_simulation_cycles': 1000}, self.baseline, '3.1')
+ 
+     def test_tampered_bundle_blocks_resume(self):
+         self.active()
+@@ -105,7 +119,9 @@ class RecoveryTests(unittest.TestCase):
+         metadata = self.prepared()
+         receipt = {'status': 'correct', 'backend': 'fpga',
+             'identity': {**self.baseline, 'role': '3-saturn-aware', 'bundle_sha256': 'f' * 64},
+-            'whole_boot_simulation_cycles': 90, 'executable_sha256': metadata['executable_sha256']}
++            'workload_invocation_target_cycles': 90,
++            'whole_boot_simulation_cycles': 990,
++            'executable_sha256': metadata['executable_sha256']}
+         (self.work / 'candidate-receipt.json').write_text(json.dumps(receipt))
+         with patch.object(loop, '_run_hook') as hook, self.assertRaises(ValueError):
+             loop.run(self.args)
+diff --git a/examples/rocket_cost_model/tests/test_saturn_search_retry.py b/examples/rocket_cost_model/tests/test_saturn_search_retry.py
+index 2193c468e8ea54e10c91aa268f2866f60e3b4e9e..ef62cb40a35f4c6968b31db2eaf506877f9099d2 100644
+--- a/examples/rocket_cost_model/tests/test_saturn_search_retry.py
++++ b/examples/rocket_cost_model/tests/test_saturn_search_retry.py
+@@ -10,7 +10,9 @@ from examples.rocket_cost_model import saturn_search_loop as loop
+ 
+ def test_failed_measurement_can_be_retried(tmp_path):
+     baseline = dict(platform_sha256="p", agfi="a", driver_sha256="d",
+-                    vlen_bits=256, input_id="mcf", cycles=100)
++                    vlen_bits=256, input_id="mcf",
++                    workload_invocation_target_cycles=100,
++                    whole_boot_simulation_cycles=1000)
+     queue = tmp_path / "queue"
+     queue.mkdir()
+     (queue / "3.24.json").write_text(json.dumps({"candidate_id": "3.24"}))
+@@ -18,7 +20,8 @@ def test_failed_measurement_can_be_retried(tmp_path):
+     baseline_path.write_text(json.dumps(baseline))
+     state = tmp_path / "state.json"
+     elf = hashlib.sha256(b'program fixture').hexdigest()
+-    state.write_text(json.dumps({"baseline": baseline, "candidates": [
++    state.write_text(json.dumps({"baseline": {**baseline,
++        "workload_invocation_cycles": baseline["workload_invocation_target_cycles"]}, "candidates": [
+         {"candidate_id": "3.10", "status": "rejected", "executable_sha256": elf}]}))
+     calls = []
+ 
+@@ -36,7 +39,8 @@ def test_failed_measurement_can_be_retried(tmp_path):
+             bundle_hash = loop._digest(work / 'bundle/3-saturn-aware/manifest.json')
+             (work / "candidate-receipt.json").write_text(json.dumps({
+                 "status": "correct", "backend": "fpga", "identity": {**baseline, "role": "3-saturn-aware", "bundle_sha256": bundle_hash},
+-                "whole_boot_simulation_cycles": 90,
++                "workload_invocation_target_cycles": 90,
++                "whole_boot_simulation_cycles": 990,
+                 "executable_sha256": elf,
+                 "collected_sha256": {"result/executable.sha256": elf}}))
+ 
+@@ -46,4 +50,6 @@ def test_failed_measurement_can_be_retried(tmp_path):
+     with patch.object(loop, "_run_hook", hook):
+         loop.run(args)
+     assert calls == ["prepare", "measure"]
+-    assert json.loads(state.read_text())["candidates"][-1]["cycles"] == 90
++    completed = json.loads(state.read_text())["candidates"][-1]
++    assert completed["workload_invocation_cycles"] == 90
++    assert completed["whole_boot_simulation_cycles"] == 990
+diff --git a/examples/rocket_cost_model/tests/test_vector_cost_model.py b/examples/rocket_cost_model/tests/test_vector_cost_model.py
+index 9051b609c693f47508327e7b4cab55c03cc5f0c3..40566262cf2cc3bf1e4d38a4f774e261fb188ed6 100644
+--- a/examples/rocket_cost_model/tests/test_vector_cost_model.py
++++ b/examples/rocket_cost_model/tests/test_vector_cost_model.py
+@@ -13,6 +13,7 @@ from examples.rocket_cost_model.vector_cost_model import (
+     _ensure_generated_lexer,
+     proposal,
+     render_costs,
++    require_compiler_build_space,
+     validate_changes,
+ )
+ 
+@@ -90,6 +91,32 @@ class VectorCostModelTests(unittest.TestCase):
+             self.assertTrue(lexer.read_text().startswith("#ifdef HOST_GENERATOR_FILE\n"))
+             self.assertFalse(stale.exists())
+ 
++    def test_compiler_build_requires_reserve_plus_snapshot_headroom(self):
++        gib = 1024 ** 3
++        with mock.patch.dict("os.environ", {
++                "SATURN_COMPILER_MIN_FREE_BYTES": str(5 * gib),
++                "SATURN_COMPILER_BUILD_HEADROOM_BYTES": str(3 * gib)}), \
++                mock.patch("examples.rocket_cost_model.vector_cost_model.shutil.disk_usage",
++                           return_value=mock.Mock(free=8 * gib - 1)):
++            with self.assertRaisesRegex(RuntimeError, "snapshot headroom"):
++                require_compiler_build_space(Path("/scratch"))
++
++        with mock.patch.dict("os.environ", {
++                "SATURN_COMPILER_MIN_FREE_BYTES": str(5 * gib),
++                "SATURN_COMPILER_BUILD_HEADROOM_BYTES": str(3 * gib)}), \
++                mock.patch("examples.rocket_cost_model.vector_cost_model.shutil.disk_usage",
++                           return_value=mock.Mock(free=8 * gib)):
++            self.assertEqual(require_compiler_build_space(Path("/scratch")), {
++                "free_bytes": 8 * gib, "reserve_bytes": 5 * gib,
++                "build_headroom_bytes": 3 * gib, "required_bytes": 8 * gib})
++
++    def test_compiler_build_space_settings_must_be_nonnegative_integers(self):
++        with mock.patch.dict("os.environ", {
++                "SATURN_COMPILER_MIN_FREE_BYTES": "5G",
++                "SATURN_COMPILER_BUILD_HEADROOM_BYTES": "1"}), \
++                self.assertRaisesRegex(ValueError, "nonnegative integers"):
++            require_compiler_build_space(Path("/scratch"))
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/examples/rocket_cost_model/vector_cost_model.py b/examples/rocket_cost_model/vector_cost_model.py
+index 78daa056d74d8e0d49727b6064a5637cc1fa3d78..e6ee9d1e3e4c8e3e39b5def3e9c67287ba14a344 100644
+--- a/examples/rocket_cost_model/vector_cost_model.py
++++ b/examples/rocket_cost_model/vector_cost_model.py
+@@ -25,6 +25,7 @@ ARCHIVE_SHA256 = "b45e06e72a265b129f0f68fc81b7be06c931e5ff7c2d47bafcd45c573eda96
+ BASELINE_GCC_SHA256 = "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c"
+ PRISTINE_RISCV_CC_SHA256 = "9c1ba4428cf65b884ae5b19e7d267760f77d5f22db5eac02a85df3ce31304f4f"
+ TARGET = "riscv64-unknown-linux-gnu-"
++DEFAULT_COMPILER_BUILD_HEADROOM_BYTES = 3 * 1024 ** 3
+ 
+ COMMON_COMMENTS = {
+     "int_stmt": "int_stmt_cost",
+@@ -191,6 +192,32 @@ def _ensure_generated_lexer(root: Path) -> None:
+         stale_object.unlink()
+ 
+ 
++def require_compiler_build_space(root: Path) -> dict[str, int]:
++    """Reserve both post-build scratch and space for a new compiler snapshot."""
++    minimum_free = os.environ.get("SATURN_COMPILER_MIN_FREE_BYTES", "0")
++    build_headroom = os.environ.get(
++        "SATURN_COMPILER_BUILD_HEADROOM_BYTES",
++        str(DEFAULT_COMPILER_BUILD_HEADROOM_BYTES),
++    )
++    if not minimum_free.isdigit() or not build_headroom.isdigit():
++        raise ValueError(
++            "SATURN_COMPILER_MIN_FREE_BYTES and "
++            "SATURN_COMPILER_BUILD_HEADROOM_BYTES must be nonnegative integers"
++        )
++    reserve = int(minimum_free)
++    headroom = int(build_headroom)
++    free_bytes = shutil.disk_usage(root).free
++    required = reserve + headroom
++    if free_bytes < required:
++        raise RuntimeError(
++            "refusing compiler build without both the configured scratch reserve "
++            "and compiler snapshot headroom "
++            f"(free={free_bytes}, reserve={reserve}, headroom={headroom}, required={required})"
++        )
++    return {"free_bytes": free_bytes, "reserve_bytes": reserve,
++            "build_headroom_bytes": headroom, "required_bytes": required}
++
++
+ def prepare(root: Path, baseline: Path) -> dict:
+     """Pin source and configure an isolated GCC frontend build directory."""
+     compiler = baseline / "bin" / (TARGET + "gcc")
+@@ -314,6 +341,7 @@ def build_candidate(root: Path, baseline: Path, selected: dict, jobs: int = 4) -
+         fcntl.flock(lock, fcntl.LOCK_EX)
+         if manifest.exists():
+             return _verify_snapshot(destination)
++        require_compiler_build_space(root)
+         backend = root / "source/gcc/config/riscv/riscv.cc"
+         patch = "".join(difflib.unified_diff(
+             original.splitlines(keepends=True), changed.splitlines(keepends=True),

@@ -1,0 +1,149 @@
+{
+  "created_at": "2026-12-06T18:03:30.969660Z",
+  "hypothesis": {
+    "claim": "For s112, GCC's Saturn width estimate yields seven modeled residual elements and a tail cost of 28, while the emitted code includes a vector epilogue [2]. A structural trial should cost each proposed epilogue according to its execution strategy, retaining the seven-element estimate but avoiding a scalar-iteration charge for a vector epilogue. This tests whether tail accounting affects the observed code-generation difference without changing the width estimate itself [2,3].",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round24-20261206/saturn-structural-proposals/saturn-proposal-20261206t175726z-72d3ebee.json",
+        "observation": "CHIA repeated the already measured DIV/REM element-cost 0-to-4 N12 comparison despite the supplied two-worker target outcome.",
+        "revision": "sha256:a33890c84fc48362150390957bba46c5a03b913423482ddb5e6e2ffa4fc4c3b4",
+        "uncertainty": "Proposal novelty and correctness do not establish new performance evidence."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-cross-mechanism-feedback-round24-20261206/proposal-review.json",
+        "observation": "Coordinator rejected round24 as duplicate and recorded that it omitted the s2102 regression and TSVC width evidence.",
+        "revision": "sha256:40e3e75d84aeff21ba06b7c2ed1294fe38a36fe43ea3918cc1e50fdf6fe3583c",
+        "uncertainty": "Review is not independent model evidence; use it to correct proposal process."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-s112-cost-trace-audit-20261206.json",
+        "observation": "s112 has unchanged body/scalar costs; tune-specific scalable width estimate changes modeled tail from 3 to 7.",
+        "revision": "sha256:2a93bf2a9cea451ea842a2798df93bd7b011c635f3bafb69aecb2bce6665dfd8",
+        "uncertainty": "No valid target execution/timing; local GCC snapshot only."
+      },
+      {
+        "kind": "assembly",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/portable-tsvc-full-function-asm-diff-screen-20261206.json",
+        "observation": "Only s1112/s112/s122 change RVV opcode sequences in the full portable TSVC screen; s114 retains RVV sequence and configuration.",
+        "revision": "sha256:8e2e57dcd5620bc16a35616e9f8d41c36ed51824f78be682f742cbc6e6e343e6",
+        "uncertainty": "Compile-time screen only; s122 correctness failed and s112 did not reach workload."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s2102-scalar-iv-boundary-worker1-sample001-20261206.json",
+        "observation": "The scalar-IV candidate changed s2102 to strided vector stores but was slower than stock and parent in all six N/scale rows of one target boot.",
+        "revision": "sha256:d30344911fe50b32eef52e35e3b98643de2bb012776627ecc5e967bfdde1d381",
+        "uncertainty": "Fixed order, one worker/boot; exploratory only."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-element4-n12-chia-feedback-20261206.json",
+        "observation": "The completed element4 N12 treatment passed correctness and scale gates on two workers, with exploratory raw-cycle medians favoring scalar element4.",
+        "revision": "sha256:2fba8f7e1cff0c208e4df5edbdbaa749af104b42403d79abed17d6d98a416e41",
+        "uncertainty": "One boot per worker; worker/order confounded and cycle semantics incomplete."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/mode-aware-vls-prototype-20261202.json",
+        "observation": "A mode-aware VLS iteration estimate changed N64 arithmetic code from fixed AVL2 to scalable AVL4 and matched the Rocket ELF; N2..N128 local builds/QEMU passed.",
+        "revision": "sha256:33536ca94c3db4b3729e3b905911bfb50ba941ad0477bd74f7a189fd1dcff44f",
+        "uncertainty": "No target cycle result; changes arithmetic kernel modes together and has separate source/provenance limitations."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json",
+        "observation": "Reduction results distinguish short setup-dominated cases from longer recurrence behavior and reject a blanket extraction charge.",
+        "revision": "sha256:00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c",
+        "uncertainty": "Custom kernel data, exploratory; do not equate target cycles with GCC cost units."
+      }
+    ],
+    "falsification_conditions": [
+      "Source-level tracing shows that the cost of 28 applies only to a scalar epilogue candidate and is never used to evaluate the emitted vector epilogue [2].",
+      "With the bound compiler and s112 source, strategy-aware accounting does not change any vector-epilogue cost record or profitability comparison [2].",
+      "The trial changes zero-tail s1112 through the proposed tail consumer, indicating that the intervention is not confined to residual-tail accounting [3]."
+    ],
+    "known_limits": [
+      "The s112 assembly contrast is between Saturn and Rocket tunes, so the width hook alone has not been shown to cause it; s112 has no valid target correctness or timing result [2,3].",
+      "The seven modeled residual elements do not establish runtime active VL or a fixed dynamic instruction count [2].",
+      "The s2102 result concerns direct-strided stores, not indexed memory, and argues against reopening its screened scalar-IV treatment [4].",
+      "The N=12 DIV/REM result remains exploratory [5]; the mode-aware VLS prototype lacks target timing [6]; N=8 reduction timing includes setup, loads, arithmetic, reduction, and transfer [7]. None supplies a tail-cost coefficient."
+    ]
+  },
+  "intervention": {
+    "controls": [
+      "Keep the existing Saturn likely-width estimate, s112 source, ISA flags, target, and all operation costs fixed [2].",
+      "Compare parent and structural-trial cost dumps and assembly for s112; use zero-tail s1112 to check scope [3].",
+      "Record scalar and vector epilogue candidates separately so a change in their ranking can be attributed to tail accounting.",
+      "Check correctness before treating any resulting assembly as a target-performance candidate."
+    ],
+    "description": "In the known-trip scalable-RVV profitability consumer, represent a residual tail by both its estimated element count and the epilogue strategy being evaluated. Charge a scalar epilogue by residual scalar iterations; charge a vector epilogue using its own vector-mode operations and setup. Evaluate each strategy separately before selection.",
+    "kind": "structural",
+    "patch_sha256": null,
+    "scope": [
+      "Fixed Saturn target and GCC revision",
+      "Known-trip scalable-RVV loops with a residual tail and a vector epilogue candidate",
+      "s112 as the first diagnostic case"
+    ]
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "codegen": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "correctness": {
+        "evidence": [],
+        "status": "not-run"
+      },
+      "hardware": {
+        "evidence": [],
+        "status": "not-run"
+      }
+    }
+  },
+  "mechanism": "expected-width",
+  "parent_proposal_id": "saturn-proposal-20261206t175726z-72d3ebee",
+  "prediction": {
+    "code_generation": "An s112 assembly change is conditional on the revised epilogue comparison crossing a decision boundary; the trial will identify that boundary. The tail consumer should leave zero-tail s1112 assembly unchanged [3].",
+    "cost_records": [
+      "The scalar-epilogue estimate for s112 retains seven residual elements at scalar iteration cost 4, giving 28 [2].",
+      "A vector-epilogue candidate receives a separate mode-specific tail record instead of inheriting that scalar charge; its exact cost is to be determined from the existing operation costs.",
+      "s1112 has no residual-tail charge through this consumer [3]."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The s112 epilogue ranking may change; the controlled cost dump must establish whether it does. No vectorization or speedup outcome is assumed."
+  },
+  "proposal_id": "saturn-proposal-20261206t180330z-2498c092",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "reasoning_history": [
+    {
+      "action": "drafted a structural cost-model proposal",
+      "agent_id": "chia-codex-cost-model",
+      "feedback": "Prior evaluation sha256: 3d71079abec9efe5fd8300474de530910c370365bbd70ef86d98c84bef64072f; prediction assessed refuted: Round24 repeated the completed N=12 DIV/REM cost comparison and predicted improvement despite unresolved worker/order effects and counter semantics [0,1,5]. It also omitted the s2102 direct-strided regression and the TSVC width and assembly evidence [1,2,3,4]. This proposal addresses a different, reachable vectorizer cost consumer: how a known-trip scalable tail is charged when evaluating a vector epilogue.",
+      "rationale": "The s112 audit locates a concrete tail-cost difference while showing identical body and scalar-iteration costs [2]. The full-function screen confines distinct RVV sequences to a few functions and supplies a zero-tail control [3]. Strategy-aware tail accounting is a structural change to a reachable cost representation, distinct from the completed DIV/REM coefficient trial [0,1,5], the regressing direct-strided treatment [4], and the evaluated VLS heuristic [6].",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "config": "FireSimREFV256D128RocketConfig",
+    "dlen_bits": 128,
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "isa": "rv64gcv_zvbb; scalable RVV semantics",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "vlen_bits": 256
+  }
+}

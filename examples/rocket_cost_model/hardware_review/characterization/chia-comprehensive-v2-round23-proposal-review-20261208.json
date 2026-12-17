@@ -1,0 +1,16 @@
+{
+  "schema": "saturn-chia-proposal-review-v1",
+  "review_id": "comprehensive-v2-round23-load-request-revisit-review-20261208",
+  "proposal_path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round23-load-request-revisit-proposal-20261208.json",
+  "proposal_sha256": "4ac1e0ded54f661090cc87763ee8c4146609b8b8c8c157f6d53b7ce6281a75d7",
+  "decision": "retain-as-evidence-update; reject-as-new-optimization-iteration",
+  "reason": "The numeric signature direct_strided_load_request 1-to-2 was already proposed in rounds 20-22. Two reversed-order boots add relevant evidence, so this is a valid revisit, but it does not change the integrated model or introduce a new optimization action. Do not count it as a distinct whole-model optimization iteration or promote the coefficient.",
+  "evidence_assessment": {
+    "new_information": "The load-only profile repeats the rw176 N48 raw-cycle advantage across independent reversed-order boots. The store-zero and combined profiles reproduce a different trip-count boundary: direct-store N48 improves while direct-store N24 regresses; the combined profile does not imply additive benefit.",
+    "limits": "Four kernels, two worker1 boots, five trials per kernel/profile/boot; all full-array oracles and clean shutdowns passed. No per-kernel 1x/2x/4x gate; rdcycle completion semantics remain uncertified; no fixed-suite timing was collected.",
+    "not_established": "A global load-request=2 setting, global store-request=0 setting, causal cycle-level request model, or suite-wide performance improvement."
+  },
+  "next_discriminator": "Use the existing V2 decision traces and entry16/store-zero evidence to propose a whole-model memory formula or joint configuration that predicts both short-trip losses and long-trip gains without a kernel-specific threshold. Then compile the complete fixed suite, preserve scalar and unchanged controls, and perform per-kernel correctness and target scaling gates before promotion.",
+  "registry_classification": "revisit",
+  "optimization_iteration_counted": false
+}

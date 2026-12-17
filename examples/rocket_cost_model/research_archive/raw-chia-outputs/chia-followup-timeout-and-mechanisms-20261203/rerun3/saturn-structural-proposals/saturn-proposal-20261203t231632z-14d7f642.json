@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261203t231632z-14d7f642",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-03T23:16:32.012222Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "The unchanged NAB test input exercises the indexed-load guard at lengths 8\u201313, where the supplied width-only and V3 builds select different paths.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json",
+        "revision": "sha256:70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc",
+        "observation": "Two independent worker boots reused the same five unique ELF hashes and passed role correctness, all 30 rows per role, clean shutdown, and idle postflight. In the hot-cache stride-176 kernel, request=2 scalar code was faster than request=1 vector code at N=8/16/32; request=0 vector direct stores lost to scalar at N=16/32.",
+        "uncertainty": "One small hot-cache workload; rdcycle semantics unverified; control subtraction diagnostic only; do not translate ratios into GCC cost units or generalize to streaming/application behavior."
+      }
+    ],
+    "falsification_conditions": [
+      "No indexed-load guard invocation has a length of 8\u201313.",
+      "An invocation in that range takes the same path in both builds."
+    ],
+    "known_limits": [
+      "The new direct-strided result is from one hot-cache kernel. Its scalar advantage cannot establish an indexed-memory crossover.",
+      "The direct-strided rdcycle semantics are unverified, and its cycle ratios cannot set GCC costs.",
+      "Guard coverage on the NAB test input would not establish application-wide benefit or scalar-versus-indexed-vector performance."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Trace invocation lengths and selected paths at the existing indexed-load guard in the supplied width-only and V3 NAB builds. Use the same test input and pinned target; collect no new model values.",
+    "scope": [
+      "Pinned Saturn target and GCC revision",
+      "Existing NAB indexed-load guard and test input"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Use the supplied width-only and V3 builds",
+      "Keep source, ISA flags, workload, input, and target fixed",
+      "Pair observations by guard invocation and element count"
+    ]
+  },
+  "prediction": {
+    "code_generation": "The existing builds retain their reported guard thresholds; this action generates no new code.",
+    "cost_records": [
+      "Existing width-only and V3 indexed costs remain unchanged.",
+      "No coefficient is selected or calibrated."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "No new decision is made; the trace reveals whether the existing V3 decision difference occurs on the test input."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The supplied V3 comparison identifies a guard change but leaves its dynamic use unknown. New evidence [0] shows a reproducible scalar advantage for a different memory path at short lengths, with hot-cache and counter-semantics uncertainty. Measuring this indexed guard determines whether NAB can expose the V3 change without transferring direct-strided timings to indexed costs.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-boundary-v1-hardware-repeat-20261203.json\", \"sha256\": \"70604fa74269d1148fa49b32a148db17a650227574af7bd35e0b12ec7f1aaedc\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-hardware-results-20261203.json\", \"sha256\": \"00e64cf7abf8e920e93a9bab6face532429e5b369cc5e5f5f9b2413063c7a87c\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v2-worker2-sample003-chia-summary-20261203.json\", \"sha256\": \"a140e603ebc220c33bf56569df00e1340f9ec370407bf075922d6df93bb3524a\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-progress-diagnostic-sample003-20261203.json\", \"sha256\": \"829b7e1aef24d0fa964bcc0d74d7da37711089dac3937d7b0b01595719f61a7d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/vls-v2-worker1-sample002-boot-panic-20261203.json\", \"sha256\": \"f6c9c9b0dcdfd8ad2e4a43c2bd1870169391aacd5dc3ea94fa053714fc7439b4\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-evidence-timeout-and-mechanisms-20261203.json\", \"manifest_sha256\": \"a8e42941b3eb78b8c89b0ea4e88875a3fb99b2bf7d6271100b2cbd2ed64b364d\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

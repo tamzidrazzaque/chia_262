@@ -1,0 +1,1798 @@
+From c395cd4c6819685b0641731f931fc6c52373343d Mon Sep 17 00:00:00 2001
+From: coreydipsy <coreydipsy@gmail.com>
+Date: Tue, 8 Dec 2026 23:22:29 -0800
+Subject: [PATCH 1/5] docs(rocket-cost-model): checkpoint integrated campaign
+ setup
+
+Recover the comprehensive V2 c62 seed, establish a 20-case candidate suite, and record toolchain, proposal, code-generation, and bounded TSVC correctness evidence. Keep uncertified performance results empty and document the current FireSim and cycle-validation gates.
+
+Assisted-by: Codex (GPT-6)
+---
+ .../.gitignore                                |  11 +
+ .../README.md                                 |  54 +++
+ .../benchmark-suite-v1.json                   |  56 +++
+ .../compiler-screen/summary.json              |  38 ++
+ ...istorical-numeric-proposal-signatures.json |  82 +++++
+ .../iteration-001/candidate-profile.json      |  50 +++
+ .../iterations/iteration-001/draft.txt        |  27 ++
+ .../iterations/iteration-001/prompt.txt       |   5 +
+ .../iterations/iteration-001/request.json     | 111 ++++++
+ .../iterations/iteration-002/draft.txt        |  26 ++
+ .../iterations/iteration-002/prompt.txt       |   5 +
+ .../iterations/iteration-002/request.json     | 172 +++++++++
+ .../iterations/iteration-002/review.json      |  16 +
+ .../iteration-003/candidate-profile.json      |  50 +++
+ .../iterations/iteration-003/draft.txt        |  31 ++
+ .../iterations/iteration-003/prompt.txt       |   5 +
+ .../iteration-003/proposal-review.json        |   8 +
+ .../iterations/iteration-003/request.json     | 328 ++++++++++++++++++
+ .../iterations/iteration-003/result.json      |  41 +++
+ .../performance-results.csv                   |   1 +
+ .../profiles/historical-c62-reference.json    |  50 +++
+ .../profiles/integrated-seed-v1.json          |  50 +++
+ .../scripts/check_changed_tsvc.sh             |  50 +++
+ .../scripts/profile.py                        | 130 +++++++
+ .../scripts/summarize_results.py              |  87 +++++
+ .../scripts/tsvc_changed_kernels_dummy.c      |  11 +
+ .../scripts/tsvc_changed_kernels_oracle.c     |  69 ++++
+ 27 files changed, 1564 insertions(+)
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/.gitignore
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/README.md
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/benchmark-suite-v1.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/compiler-screen/summary.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/historical-numeric-proposal-signatures.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/candidate-profile.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/draft.txt
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/prompt.txt
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/request.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/draft.txt
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/prompt.txt
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/request.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/review.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/candidate-profile.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/draft.txt
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/prompt.txt
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/proposal-review.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/request.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/result.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/performance-results.csv
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/profiles/historical-c62-reference.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/profiles/integrated-seed-v1.json
+ create mode 100755 integrated-rocket-saturn-campaign-20261208/scripts/check_changed_tsvc.sh
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/scripts/profile.py
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/scripts/summarize_results.py
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/scripts/tsvc_changed_kernels_dummy.c
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/scripts/tsvc_changed_kernels_oracle.c
+
+diff --git a/integrated-rocket-saturn-campaign-20261208/.gitignore b/integrated-rocket-saturn-campaign-20261208/.gitignore
+new file mode 100644
+index 0000000000000000000000000000000000000000..86021bd96304808e65c1043277ffc54d9676f183
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/.gitignore
+@@ -0,0 +1,11 @@
++**/*.o
++**/*.elf
++**/program
++**/*.s
++**/*.vec
++**/*.dump
++**/disassembly.txt
++**/build/
++**/__pycache__/
++iterations/**/full-correctness/**
++iterations/**/correctness-s122/**
+diff --git a/integrated-rocket-saturn-campaign-20261208/README.md b/integrated-rocket-saturn-campaign-20261208/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..92113de4ec5cd4785e78c086c65ae8dbbf8930cc
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/README.md
+@@ -0,0 +1,54 @@
++# Rocket + Saturn integrated auto-vectorization campaign
++
++This directory holds the recovered Integrated V2 seed, the fixed-candidate 20-case suite, proposal/code-generation checkpoints, and the status of the final evaluation. It does not claim final performance results: the current FireSim image preflight fails on a bootbinary digest mismatch, and target `rdcycle` intervals have not yet been cross-validated against an independent simulated-cycle source.
++
++## Model seed and toolchain
++
++`profiles/integrated-seed-v1.json` is a new campaign identity for the byte-recovered c62 comprehensive V2 model in `profiles/historical-c62-reference.json`. The source profile digest is `c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150`; its exact original object was recovered from Git object `e821589e1`. The new profile is a seed, not a selected winner. It carries the implemented integer DIV/REM, VLEN/DLEN, operation-class floating-point, contiguous and strided load/store, startup, loop-control, indexed, and segmented-memory terms. Disabled scalar/vector loop-control coefficients remain zero because previous enabled variants regressed vectorization on established workloads.
++
++The custom compiler used for campaign code-generation screening is the Integrated V2-capable GCC 15.1 tree at `../comprehensive-v2-beat-service-build-20261207/gcc/xgcc` (binary SHA-256 `b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022`; `cc1` SHA-256 `3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929`). The external stock compiler is `/home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc` (SHA-256 `e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c`). The matching target flags are recorded in `benchmark-suite-v1.json`; only the intended tuning/profile differs.
++
++Print the complete candidate `--param` list with:
++
++```sh
++python3 scripts/profile.py profiles/integrated-seed-v1.json --tune saturn-refv256d128
++python3 scripts/profile.py iterations/iteration-003/candidate-profile.json --tune saturn-refv256d128
++```
++
++## Iteration checkpoints
++
++Iteration 001 proposed `direct_strided_entry=12` from 8. It compiled and passed the mixed C QEMU oracle; executable hashes were identical to the seed and it was rejected as a duplicate. Iteration 002 proposed `direct_strided_load_request=2`, which duplicates comprehensive V2 rounds 20, 21, and 23 and was rejected before build. Iteration 003 proposed `contiguous_store_beat_service=1` from 4. It compiled the full original TSVC translation unit; s122, s2102, and s31111 streams changed and matched stock streams, while s000, s111, and s112 stayed the same. The exact changed TSVC_2 functions passed bounded QEMU oracles across stock, seed, and candidate: s122's full 32,000-element output, s2102's full 256×256 identity matrix, and s31111's recorded reduction value (32) against an independent sum. The loop bodies were unchanged; `iterations` was set to 256 for bounded checking. This is a code-generation/correctness candidate only: no performance result was collected and it is not promoted. See each `iterations/iteration-NNN/` directory for proposal and build records.
++
++The local proposer records are tool-disabled CodexLLM-compatible outputs; no claim is made that a live CHIA Ray graph generated iterations 001–003. The local environment has no Ray/CHIA runtime. Existing historical CHIA proposals and their evidence remain in the repository and are not counted again as new iterations.
++
++## Suite and reproducibility
++
++`benchmark-suite-v1.json` fixes 20 cases across integer DIV/REM, strided memory, portable TSVC, floating-point, reductions, and contiguous/indexed/segmented memory. It reserves cases from candidate selection and caps DIV/REM representation in the score. The source cases are drawn from existing bundles and the original portable TSVC checkout; explicit RVV assembly cases are excluded. A case is admitted to final measurement only after a matched-flags rebuild and correctness pass.
++
++The final paired runner must use the repository's existing FireSim manager staging/admission, correctness, resource ownership, and cleanup flow. Measure five balanced pairs on the same admitted worker and inputs, reversing role order between samples. Collect instruction/ELF identity for each role. Do not calculate a speedup unless correctness, fresh hardware admission, counter-scaling, matched flags, and independent cycle-semantic validation pass. The final model must be frozen before measuring every case. `performance-results.csv` is the consolidated output location; no rows are currently certified.
++
++The bounded correctness/codegen check for the three TSVC functions changed by iteration 003 can be reproduced with:
++
++```sh
++scripts/check_changed_tsvc.sh iterations/iteration-003/full-correctness \
++  /home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-gcc \
++  ../comprehensive-v2-beat-service-build-20261207/gcc/xgcc \
++  profiles/integrated-seed-v1.json iterations/iteration-003/candidate-profile.json
++```
++
++After the fixed suite CSV has all 20 valid rows, render the per-workload normalized chart and equal-family GMean with:
++
++```sh
++python3 scripts/summarize_results.py performance-results.csv \
++  --suite benchmark-suite-v1.json --json summary.json --chart speedup.png
++```
++
++## Current external gates
++
++The FireSim gate accepts `base_bootbinary` SHA-256 `dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8`, but the available local copies hash to `83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66`. Read-only preflight stops before worker admission; do not substitute the available image. The expected bytes were not found in the existing artifact-store records, and no retained manager-host SSH configuration is available in this workspace. The local AWS CLI is absent and the local default boto3 session has no credentials. Stop at the gate until the exact accepted artifact and authorized manager access are restored.
++
++Cycle validity is separately uncertified. Existing checks show `rdcycle` advances and scales plausibly, but do not identify its clock against an independent FireSim cycle trace. The targeted certification requires a fixed scalar/vector workload with trace-identifiable interval markers, pinned RTL/platform evidence that the TracerV field is an independent cycle reference, and two runs with section order reversed. Compare each long-section `rdcycle` delta against the trace interval while documenting marker-boundary uncertainty. No performance labels should be collected during certification.
++
++## Result status
++
++There is no frozen final candidate, no certified stock baseline, no valid per-workload speedup, no geometric mean, and no final chart yet. Historical workload measurements from different profiles are not merged into this campaign result.
+diff --git a/integrated-rocket-saturn-campaign-20261208/benchmark-suite-v1.json b/integrated-rocket-saturn-campaign-20261208/benchmark-suite-v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4881b0271ec78e09d6343945dc220964ce09a392
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/benchmark-suite-v1.json
+@@ -0,0 +1,56 @@
++{
++  "schema": "rocket-saturn-autovec-suite-v1",
++  "suite_id": "rocket-saturn-diverse-20-v1",
++  "status": "fixed-candidate-suite-build-and-correctness-screen-pending",
++  "objective": "Compare external stock GCC -mtune=rocket with one frozen comprehensive Saturn structural profile using ordinary C compiler auto-vectorization.",
++  "target": {
++    "config": "FireSimREFV256D128RocketConfig",
++    "vlen_bits": 256,
++    "dlen_bits": 128,
++    "isa": "rv64gcv_zvbb_zvl256b",
++    "abi": "lp64d",
++    "agfi": "agfi-012e92467d7d2149a",
++    "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
++  },
++  "common_compile_flags": ["-march=rv64gcv_zvbb_zvl256b", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-O3", "-ffast-math", "-fno-lto"],
++  "roles": {
++    "stock": {"compiler": "external unmodified GCC", "tune": "rocket"},
++    "candidate": {"compiler": "same frozen V2-capable GCC build for every candidate and final run", "tune": "saturn-refv256d128", "profile": "../profiles/integrated-seed-v1.json"}
++  },
++  "score_policy": {
++    "primary": "geometric mean of per-family geometric means; each family contributes equal weight",
++    "families": ["integer-divrem", "strided-memory", "portable-tsvc", "floating-point", "reductions", "contiguous-indexed-segmented-memory"],
++    "divrem_cap": "No more than four DIV/REM configurations enter the primary score; additional variants are reported separately.",
++    "holdouts": "At least one trip-count or kernel variant from every family is reserved for final generalization and excluded from iterative candidate selection."
++  },
++  "cases": [
++    {"id":"u32_div_positive_n12","family":"integer-divrem","source":"integer-divrem-stock-integrated-n12-bundle-20261207","status":"rebuild-matched-flags","holdout":false},
++    {"id":"u32_rem_fullwidth_n12","family":"integer-divrem","source":"integer-divrem-stock-integrated-n12-bundle-20261207","status":"rebuild-matched-flags","holdout":false},
++    {"id":"u64_div_mixed_n12","family":"integer-divrem","source":"integer-divrem-stock-integrated-n12-bundle-20261207","status":"rebuild-matched-flags","holdout":false},
++    {"id":"u64_rem_small-divisor_n12","family":"integer-divrem","source":"integer-divrem-stock-integrated-n12-bundle-20261207","status":"rebuild-matched-flags","holdout":true},
++    {"id":"stride176_store_n24","family":"strided-memory","source":"direct-strided-entry-holdout-v1-bundle-20261204","status":"rebuild-matched-flags","holdout":false},
++    {"id":"stride176_readwrite_n24","family":"strided-memory","source":"round21-memory-interaction-screen-20261208","status":"rebuild-matched-flags","holdout":true},
++    {"id":"stride64_load_n16","family":"strided-memory","source":"manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1","status":"rebuild-matched-flags","holdout":false},
++    {"id":"stride512_load_n16","family":"strided-memory","source":"manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1","status":"rebuild-matched-flags","holdout":true},
++    {"id":"stride64_two-stream_n16","family":"strided-memory","source":"manager-stage-pkg-direct-strided-worker2-20261205-clean/examples/rocket_cost_model/microbench/compiler_kernels_c/direct_strided_generalization_v1","status":"rebuild-matched-flags","holdout":false},
++    {"id":"tsvc_s000_original","family":"portable-tsvc","source":"TSVC_2-portable-20261204","status":"compiler-screen-then-correctness","holdout":false},
++    {"id":"tsvc_s111_original","family":"portable-tsvc","source":"tsvc-original-s111-bundle-20261204","status":"correctness-check-before-admission","holdout":false},
++    {"id":"tsvc_s112_original","family":"portable-tsvc","source":"comprehensive-v2-mixed-bundle-r1-20261207","status":"existing-bounded-correctness-passed-rebuild-matched-flags","holdout":false},
++    {"id":"tsvc_s122_original","family":"portable-tsvc","source":"tsvc-s122-mismatch-detail-bundle-v1","status":"correctness-check-before-admission","holdout":true},
++    {"id":"tsvc_s2102_original","family":"portable-tsvc","source":"tsvc-original-s2102-bundle-r4-20261205","status":"known-store-request-zero-target-correctness-risk; require full oracle","holdout":true},
++    {"id":"tsvc_s31111_original","family":"portable-tsvc","source":"tsvc-original-s31111-bundle-v1-20261205","status":"correctness-check-before-admission","holdout":false},
++    {"id":"fp32_div_n257","family":"floating-point","source":"comprehensive-v2-mixed-bundle-r1-20261207","status":"existing-bounded-correctness-passed-rebuild-matched-flags","holdout":false},
++    {"id":"fp32_reduction_n64","family":"reductions","source":"comprehensive-v2-mixed-bundle-r1-20261207","status":"existing-bounded-correctness-passed-rebuild-matched-flags","holdout":false},
++    {"id":"contiguous_add_store_n32","family":"contiguous-indexed-segmented-memory","source":"comprehensive-v2-mixed-bundle-r1-20261207","status":"existing-bounded-correctness-passed-rebuild-matched-flags","holdout":false},
++    {"id":"indexed_gather_add_n64","family":"contiguous-indexed-segmented-memory","source":"comprehensive-v2-mixed-bundle-r1-20261207","status":"existing-bounded-correctness-passed-rebuild-matched-flags","holdout":true},
++    {"id":"tsvc_s127_nf2_segment_store","family":"contiguous-indexed-segmented-memory","source":"segmented-group-cost-v1-20261206","status":"compiler-screen-and-correctness-check-before-admission","holdout":false}
++  ],
++  "measurement": {
++    "order": "balanced paired role order with reversed order across repeated runs",
++    "same_inputs": true,
++    "same_target_and_worker": true,
++    "repeats_per_role_per_case": 5,
++    "performance_claim_requires": ["correctness_pass", "fresh_admission_pass", "counter_scaling_pass", "rdcycle_semantics_cross-validated_against_independent_FireSim_cycle_trace", "matched_compiler_flags", "changed-or-identical-generated-code-recorded"],
++    "excluded_cases_must_be_reported_with_reason": true
++  }
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/compiler-screen/summary.json b/integrated-rocket-saturn-campaign-20261208/compiler-screen/summary.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c47ce7043b56a8d464ddcb08f28bbd04983d3c64
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/compiler-screen/summary.json
+@@ -0,0 +1,38 @@
++{
++  "source": {
++    "repository": "TSVC_2-portable-20261204",
++    "commit": "911fc639b933df38a7728477ce4b2e68e9c8eeff",
++    "tsvc_c_sha256": "d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af",
++    "common_h_sha256": "31020e3037f586617c2bf6c1e0e310285e2cbd0cdb7259eeaa9c464a45035d5f"
++  },
++  "compiler": {
++    "upstream_revision": "g1b306039a",
++    "custom_package_version": "g1b306039a-saturn-v2-beat-service",
++    "custom_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
++    "custom_cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
++    "external_stock_gcc_sha256": "e46d71073c10417353a0718bff6bfadb818757b887da2622d353926a26700b0c",
++    "common_flags": ["-march=rv64gcv_zvbb_zvl256b", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-O3", "-ffast-math", "-fno-lto"],
++    "stock_tune": "rocket",
++    "custom_tune_and_profile": "saturn-refv256d128 with profiles/integrated-seed-v1.json"
++  },
++  "artifacts": {
++    "stock_object_sha256": "351902498c0ade63c2d4750f203ee00da33384939832a91ff1a243c61a946bfa",
++    "stock_assembly_sha256": "9857646ec5a33156477092b54f8590b2a49cd4ebecf57b3406a4d1e3a135ef1b",
++    "stock_vector_report_sha256": "9dcf9a9f9d7138afc341eff64fb887d4b44db298a4ae8b83fa04af4c40e984de",
++    "seed_object_sha256": "c94761336f57361f30fc20b5738a02c64617c0114696c31dc342901d76cbe1f0",
++    "seed_assembly_sha256": "268c9464571abcc6264c9c59dc0360cfc38586f6746004f325d72f9e96ae0507",
++    "seed_vector_report_sha256": "e7c829958fb5f278946eeecb4409ac4666a3bd5bb26b80b95d6d5de14fb77e17",
++    "candidate_object_sha256": "df74f332bc5022b7bb657d0607c2ae789d43c550df97c95af489b612a47a60ae",
++    "candidate_assembly_sha256": "872330bf3fe14167d041983bdad7892a6c1e7d6c52e0dee380bda78a7886a67e",
++    "candidate_vector_report_sha256": "ba66056e8954c0db031d46a40dcd8b52f64f51b95e39b21fa0c9912485f30c94"
++  },
++  "function_instruction_stream_sha256": {
++    "s000": {"stock": "98ff4c7d74d5f602434622b37905e62c30085cb6f3a4825c9977672eb95195c3", "seed": "98ff4c7d74d5f602434622b37905e62c30085cb6f3a4825c9977672eb95195c3", "candidate": "98ff4c7d74d5f602434622b37905e62c30085cb6f3a4825c9977672eb95195c3"},
++    "s111": {"stock": "bcd4ec4962a8ee21461869a4d221dfe60da57079c8dfad96548633bb7d857a28", "seed": "bcd4ec4962a8ee21461869a4d221dfe60da57079c8dfad96548633bb7d857a28", "candidate": "bcd4ec4962a8ee21461869a4d221dfe60da57079c8dfad96548633bb7d857a28"},
++    "s112": {"stock": "cd42629d80ff80c14db09cff9116eb6f100033cd411be915b9f5349a803f04bd", "seed": "cd42629d80ff80c14db09cff9116eb6f100033cd411be915b9f5349a803f04bd", "candidate": "cd42629d80ff80c14db09cff9116eb6f100033cd411be915b9f5349a803f04bd"},
++    "s122": {"stock": "e2f89a3e14f9022528d440f539e1e81d73c83011c4477b1f2edcd3122587ffa9", "seed": "53720a63f2e3f72723a3884551a5de6a594f429cb61c3daab3d8a1cc59bd8912", "candidate": "e2f89a3e14f9022528d440f539e1e81d73c83011c4477b1f2edcd3122587ffa9"},
++    "s2102": {"stock": "44ee6a8291f2c25c90201ce0f5f89c72fde5e767ee87ceb884623d11023f496d", "seed": "2db96b05f066f59858852422fa564a20ad60e7e8259228ccc7873e75139efde6", "candidate": "44ee6a8291f2c25c90201ce0f5f89c72fde5e767ee87ceb884623d11023f496d"},
++    "s31111": {"stock": "59bbf3e34f2461feb74f40729f5ec876f667904b28e440a02c6f23aaf95bd6c4", "seed": "fbd53a4834650adaf35964ea7431caa60e54d8dca5fee8029d18a339df1a2011", "candidate": "59bbf3e34f2461feb74f40729f5ec876f667904b28e440a02c6f23aaf95bd6c4"}
++  },
++  "screen_conclusion": "The candidate changes executable code in s122, s2102, and s31111; those streams become identical to external stock GCC. s000, s111, and s112 do not change. This is code-generation evidence, not a speedup measurement."
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/historical-numeric-proposal-signatures.json b/integrated-rocket-saturn-campaign-20261208/historical-numeric-proposal-signatures.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ba93a3d08a37927e34e7acd9903f5d7b5847d0d
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/historical-numeric-proposal-signatures.json
+@@ -0,0 +1,82 @@
++[
++  {
++    "proposal_id": "saturn-proposal-20261208t061206z-6e3c61e5",
++    "path": "chia-comprehensive-v2-round19-20261208/saturn-structural-proposals/saturn-proposal-20261208t061206z-6e3c61e5.json",
++    "name": "direct_strided_issue",
++    "baseline": 0,
++    "candidate": 1,
++    "description": "Test a one-unit increase in the existing per-body-operation issue charge against the complete integrated V2 parent. Treat it as an abstract GCC cost sensitivity, not a conversion from target cycles."
++  },
++  {
++    "proposal_id": "saturn-proposal-20261208t062937z-2bb0774c",
++    "path": "chia-comprehensive-v2-round20-20261208/saturn-structural-proposals/saturn-proposal-20261208t062937z-2bb0774c.json",
++    "name": "direct_strided_load_request",
++    "baseline": 1,
++    "candidate": 2,
++    "description": "Test one load-specific value change in the existing direct-strided request cost record against the complete integrated V2 parent. This tunes an existing coefficient; it does not change the cost representation."
++  },
++  {
++    "proposal_id": "saturn-proposal-20261208t073720z-33476808",
++    "path": "chia-comprehensive-v2-round21-20261208/saturn-structural-proposals/saturn-proposal-20261208t073720z-33476808.json",
++    "name": "direct_strided_load_request",
++    "baseline": 1,
++    "candidate": 2,
++    "description": "Evaluate the existing load request coefficient at 2 in the complete Integrated V2 profile. This changes an existing coefficient, not the cost representation."
++  },
++  {
++    "proposal_id": "saturn-proposal-20261208t101348z-79e2279d",
++    "path": "chia-comprehensive-v2-round23-20261208/saturn-structural-proposals/saturn-proposal-20261208t101348z-79e2279d.json",
++    "name": "direct_strided_load_request",
++    "baseline": 1,
++    "candidate": 2,
++    "description": "Evaluate a bounded load-only coefficient change against the complete Integrated V2 parent; retain it as experimental until the fixed-suite comparison is valid."
++  },
++  {
++    "proposal_id": "saturn-proposal-20261208t102052z-19c76b85",
++    "path": "chia-comprehensive-v2-round24-20261208/saturn-structural-proposals/saturn-proposal-20261208t102052z-19c76b85.json",
++    "name": "direct_strided_entry",
++    "baseline": 8,
++    "candidate": 16,
++    "description": "Evaluate one joint configuration in the existing direct-strided entry and store-request cost records of the complete V2 profile. Use a 2\u00d72 comparison of parent and candidate values to separate each main effect from their interaction."
++  },
++  {
++    "proposal_id": "saturn-proposal-20261208t102052z-19c76b85",
++    "path": "chia-comprehensive-v2-round24-20261208/saturn-structural-proposals/saturn-proposal-20261208t102052z-19c76b85.json",
++    "name": "direct_strided_store_request",
++    "baseline": 1,
++    "candidate": 0,
++    "description": "Evaluate one joint configuration in the existing direct-strided entry and store-request cost records of the complete V2 profile. Use a 2\u00d72 comparison of parent and candidate values to separate each main effect from their interaction."
++  },
++  {
++    "proposal_id": "saturn-proposal-20261207t105612z-67b5d0e0",
++    "path": "chia-comprehensive-v2-round4/saturn-structural-proposals/saturn-proposal-20261207t105612z-67b5d0e0.json",
++    "name": "indexed_setup_per_vector_op",
++    "baseline": 1,
++    "candidate": 2,
++    "description": "Increase only the existing indexed per-vector-operation setup coefficient in the complete integrated V2 profile."
++  },
++  {
++    "proposal_id": "saturn-proposal-20261207t161057z-dd571a5a",
++    "path": "chia-comprehensive-v2-round6-20261207/saturn-structural-proposals/saturn-proposal-20261207t161057z-dd571a5a.json",
++    "name": "contiguous_load_extra_beat",
++    "baseline": 0,
++    "candidate": 4,
++    "description": "Enable the existing extra-beat formula for ordinary aligned VMAT_CONTIGUOUS vector loads and stores in the complete V2 profile. Retain the generic load/store charge as the instruction and first-beat cost; charge only modeled beats beyond the first."
++  },
++  {
++    "proposal_id": "saturn-proposal-20261207t161057z-dd571a5a",
++    "path": "chia-comprehensive-v2-round6-20261207/saturn-structural-proposals/saturn-proposal-20261207t161057z-dd571a5a.json",
++    "name": "contiguous_store_extra_beat",
++    "baseline": 0,
++    "candidate": 4,
++    "description": "Enable the existing extra-beat formula for ordinary aligned VMAT_CONTIGUOUS vector loads and stores in the complete V2 profile. Retain the generic load/store charge as the instruction and first-beat cost; charge only modeled beats beyond the first."
++  },
++  {
++    "proposal_id": "saturn-proposal-20261207t162606z-570b14fd",
++    "path": "chia-comprehensive-v2-round7-20261207/saturn-structural-proposals/saturn-proposal-20261207t162606z-570b14fd.json",
++    "name": "contiguous_store_extra_beat",
++    "baseline": 0,
++    "candidate": 4,
++    "description": "Enable the existing extra-beat term only for ordinary contiguous vector stores with known nonnegative misalignment. Keep the generic store record as the instruction and first-beat charge, and add the candidate coefficient only for modeled beats beyond the first."
++  }
++]
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/candidate-profile.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/candidate-profile.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0760f35155e62ae4af308bcc004d7140fb76f36d
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/candidate-profile.json
+@@ -0,0 +1,50 @@
++{
++  "coefficients": {
++    "contiguous_beat_bits": 128,
++    "contiguous_load_extra_beat": 0,
++    "contiguous_store_extra_beat": 0,
++    "cost_dlen_bits": 128,
++    "cost_vlen_bits": 256,
++    "direct_strided_entry": 12,
++    "direct_strided_issue": 0,
++    "direct_strided_load_request": 1,
++    "direct_strided_scalar_backedge_control": 0,
++    "direct_strided_scalar_control": 0,
++    "direct_strided_store_request": 1,
++    "direct_strided_vector_control": 0,
++    "fp_add_group": 1,
++    "fp_add_issue": 0,
++    "fp_compare_group": 1,
++    "fp_compare_issue": 1,
++    "fp_convert_group": 1,
++    "fp_convert_issue": 1,
++    "fp_div_element": 1,
++    "fp_div_issue": 1,
++    "fp_fma_group": 1,
++    "fp_fma_issue": 0,
++    "fp_mul_group": 1,
++    "fp_mul_issue": 0,
++    "fp_sqrt_element": 1,
++    "fp_sqrt_issue": 1,
++    "indexed_setup_per_vector_op": 1,
++    "int_alu_group": 1,
++    "int_alu_issue": 1,
++    "int_div_element": 4,
++    "int_div_issue": 1,
++    "int_mul_group": 1,
++    "int_mul_issue": 1,
++    "segmented_load_residual_service": 1,
++    "contiguous_load_beat_service": 1,
++    "contiguous_store_beat_service": 4
++  },
++  "profile_id": "rocket-saturn-integrated-i001-entry12",
++  "profile_rationale": {
++    "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final. Candidate iteration 001 changes only direct_strided_entry from the recovered V2 seed value 8 to 12.",
++    "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150. This intermediate value was proposed in earlier non-integrated profile work; here it is re-evaluated as one isolated coefficient in the comprehensive V2 profile. It has no current integrated-suite FireSim performance result.",
++    "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
++    "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
++  },
++  "schema": "saturn-gcc-comprehensive-cost-profile-v2",
++  "status": "compiler-screen-candidate-not-promoted",
++  "target_tune": "saturn-refv256d128"
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/draft.txt b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/draft.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..c20003619c1d9bd72cc5a4fe2c5c8b90db135874
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/draft.txt
+@@ -0,0 +1,27 @@
++{
++  "mechanism": "Numeric change to the existing direct-strided entry cost. The integrated V2 formulas and reachable consumers remain unchanged.",
++  "claim": "A modest increase in the fixed direct-strided entry cost will change a profitability decision in at least one existing ordinary-C strided-memory case, while preserving correctness. Any performance benefit remains unproven.",
++  "evidence_indices": ["E1", "E2", "E3", "E4", "E5", "E6", "E7"],
++  "falsification_conditions": [
++    "No existing strided-memory case reaches the direct-strided cost consumer and changes generated code under the candidate.",
++    "Any tested case fails full-array correctness against the baseline.",
++    "Once target timing is available with verified cycle semantics, the candidate's family-weighted geomean does not exceed the baseline's."
++  ],
++  "known_limits": "E3 establishes compilation and QEMU correctness for tested profiles, not a performance gain. E1 reports uncertified cycle semantics, and E7 currently blocks the accepted FireSim run. A codegen change alone cannot establish better runtime performance.",
++  "intervention": {
++    "kind": "numeric",
++    "description": "Increase only the fixed entry charge for direct-strided memory. Keep direct-strided request charges, indexed setup, loop-control coefficients, and integer DIV/REM costs unchanged.",
++    "scope": "The current integrated profile on the existing 20-case suite, with the same target, flags, and workloads.",
++    "controls": "Compare the seed profile and this one-parameter candidate using identical builds and inputs. Check which cases reach the direct-strided consumer, compare final instruction streams, and run full-array correctness checks. Evaluate performance by the supplied equal-family-weight geomean only after timing semantics are verified; inspect each family alongside that aggregate.",
++    "parameters": [
++      {
++        "name": "direct_strided_entry",
++        "baseline": 8,
++        "candidate": 12,
++        "justification": "E3 tested a joint increase to 16 with a store-request reduction, so it cannot isolate the entry charge. An intermediate entry value tests that charge independently while retaining the nonzero store request required by E5."
++      }
++    ]
++  },
++  "prediction": "In an existing ordinary-C direct-strided case near the vectorization profitability boundary, such as s2102 if its cost trace confirms that consumer, the candidate will reduce direct-strided vectorization or select a different lowering. Indexed-memory code should not change through this coefficient. This predicts code generation, not a cycle gain.",
++  "rationale": "The seed is roughly neutral overall in exploratory results (E1), while some portable TSVC instruction streams are profile-sensitive (E2). Isolating the entry charge tests the short-trip hypothesis behind E3 without repeating its joint candidate. Neutral loop-control coefficients avoid the regressions in E4, and preserving int_div_element=4 retains the targeted evidence in E6."
++}
+\ No newline at end of file
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/prompt.txt b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/prompt.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..f64c9b8da1a1ad4e1e90d549137ec9ac22538974
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/prompt.txt
+@@ -0,0 +1,5 @@
++[System Instructions]
++Propose one falsifiable Saturn GCC cost-model action using only supplied sanitized evidence. Do not use tools, read files, run commands, or access network services. Do not generate patches, edit compiler source, change ISA/flags/workloads/target, or recommend hardware dispatch. Classify correctly: structural changes cost representation/reachable consumer; numeric changes existing coefficients; measurement-only collects evidence only. Every numeric proposal must state exact parameter names and distinct baseline/candidate values with justifications. Distinguish direct-strided from indexed memory. Never map target cycles to GCC cost units or infer runtime active VL from compile-time lane counts. When combining mechanisms, state controls to separate main effects and interactions. Return only requested JSON fields and cite evidence only by supplied IDs.
++
++[User Request]
++{"campaign": "rocket-saturn-integrated-campaign-v1", "current_profile": {"coefficients": {"contiguous_beat_bits": 128, "contiguous_load_beat_service": 1, "contiguous_load_extra_beat": 0, "contiguous_store_beat_service": 4, "contiguous_store_extra_beat": 0, "cost_dlen_bits": 128, "cost_vlen_bits": 256, "direct_strided_entry": 8, "direct_strided_issue": 0, "direct_strided_load_request": 1, "direct_strided_scalar_backedge_control": 0, "direct_strided_scalar_control": 0, "direct_strided_store_request": 1, "direct_strided_vector_control": 0, "fp_add_group": 1, "fp_add_issue": 0, "fp_compare_group": 1, "fp_compare_issue": 1, "fp_convert_group": 1, "fp_convert_issue": 1, "fp_div_element": 1, "fp_div_issue": 1, "fp_fma_group": 1, "fp_fma_issue": 0, "fp_mul_group": 1, "fp_mul_issue": 0, "fp_sqrt_element": 1, "fp_sqrt_issue": 1, "indexed_setup_per_vector_op": 1, "int_alu_group": 1, "int_alu_issue": 1, "int_div_element": 4, "int_div_issue": 1, "int_mul_group": 1, "int_mul_issue": 1, "segmented_load_residual_service": 1}, "profile_id": "rocket-saturn-integrated-seed-20261208", "profile_rationale": {"double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service.", "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final.", "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.", "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions."}, "schema": "saturn-gcc-comprehensive-cost-profile-v2", "status": "campaign-seed-experimental-not-promoted", "target_tune": "saturn-refv256d128"}, "evidence": [{"finding": "Stock and c62 Integrated V2 correctness passed on six ordinary-C kernels; c62 versus stock exploratory cycles were roughly neutral overall and hardware_cycle_semantics_verified=false, so no performance claim is valid.", "id": "E1", "kind": "target-result", "ref": "comprehensive-structural-v2-threeway-target-sample000-20261208/validated-result.json"}, {"finding": "On original portable TSVC_2 full TU, stock-vs-c62 final instruction streams are identical for s000/s111/s112 but differ for s122/s2102/s31111 under matched -O3 scalable RVV flags; exact profile has int_div_element=4.", "id": "E2", "kind": "compiler-screen", "ref": "integrated-rocket-saturn-campaign-20261208/compiler-screen"}, {"finding": "CHIA proposed joint direct_strided_entry 8->16 and direct_strided_store_request 1->0; the two resulting profiles compiled and passed QEMU full-array validation on tested kernels; no performance run; profile used another V2-capable GCC build.", "id": "E3", "kind": "CHIA-proposal-plus-local-validation", "ref": "chia-comprehensive-v2-round24-20261208/saturn-structural-proposals/saturn-proposal-20261208t102052z-19c76b85.json and comprehensive-v2-round24-entry-store-local-20261208/build-summary.json"}, {"finding": "Scalar-IV and balanced loop-control corrections regressed N23/N24; keep all loop-control coefficients neutral unless a truly new integrated boundary evidence supports them.", "id": "E4", "kind": "negative-evidence", "ref": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json"}, {"finding": "Store request zero is not a general setting and has a historical target correctness risk; do not promote without full-array correctness.", "id": "E5", "kind": "negative-evidence", "ref": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json"}, {"finding": "V2 includes iterative vector integer DIV/REM element cost 4 with one issue cost and repeated N12 target gains on two boots versus stock, but cycle semantics were not certified. Preserve this coefficient.", "id": "E6", "kind": "mechanism-evidence", "ref": "c62 profile rationale"}, {"finding": "FireSim platform preflight fails closed because accepted br-base-bin SHA dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8 is absent; current copies hash 83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66. No worker was contacted.", "id": "E7", "kind": "infrastructure-blocker", "ref": "remote read-only preflight result 2026-12-08"}], "instructions": "Propose one substantive, testable integrated cost-model candidate as a genuine CHIA iteration. Avoid repeating prior candidate signatures or proposing measurement-only work. Preserve integer DIV/REM element cost=4 and keep all unrelated coefficients unchanged unless an evidence-based interaction justifies a joint change. Consider workload-family-balanced overall performance; avoid optimizing only DIV/REM. Do not claim a performance gain because the current cycle semantics are uncertified. Identify exact profile coefficient changes, formulas/consumer implications, predicted codegen in a reachable ordinary-C benchmark, required correctness/codegen tests, and a falsification rule. Return exactly JSON fields mechanism, claim, evidence_indices, falsification_conditions, known_limits, intervention, prediction, rationale. intervention fields kind, description, scope, controls, parameters; parameters list items with name, baseline, candidate, justification. Cite evidence only as IDs above.", "suite_summary": {"case_count": 20, "families": ["integer-divrem", "strided-memory", "portable-tsvc", "floating-point", "reductions", "contiguous-indexed-segmented-memory"], "family_weighted_geomean": "geometric mean of per-family geometric means; each family contributes equal weight", "suite_id": "rocket-saturn-diverse-20-v1"}}
+\ No newline at end of file
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/request.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/request.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..332de896af9fb7e6fa29f40ef61bf305e0698b97
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-001/request.json
+@@ -0,0 +1,111 @@
++{
++  "campaign": "rocket-saturn-integrated-campaign-v1",
++  "current_profile": {
++    "coefficients": {
++      "contiguous_beat_bits": 128,
++      "contiguous_load_extra_beat": 0,
++      "contiguous_store_extra_beat": 0,
++      "cost_dlen_bits": 128,
++      "cost_vlen_bits": 256,
++      "direct_strided_entry": 8,
++      "direct_strided_issue": 0,
++      "direct_strided_load_request": 1,
++      "direct_strided_scalar_backedge_control": 0,
++      "direct_strided_scalar_control": 0,
++      "direct_strided_store_request": 1,
++      "direct_strided_vector_control": 0,
++      "fp_add_group": 1,
++      "fp_add_issue": 0,
++      "fp_compare_group": 1,
++      "fp_compare_issue": 1,
++      "fp_convert_group": 1,
++      "fp_convert_issue": 1,
++      "fp_div_element": 1,
++      "fp_div_issue": 1,
++      "fp_fma_group": 1,
++      "fp_fma_issue": 0,
++      "fp_mul_group": 1,
++      "fp_mul_issue": 0,
++      "fp_sqrt_element": 1,
++      "fp_sqrt_issue": 1,
++      "indexed_setup_per_vector_op": 1,
++      "int_alu_group": 1,
++      "int_alu_issue": 1,
++      "int_div_element": 4,
++      "int_div_issue": 1,
++      "int_mul_group": 1,
++      "int_mul_issue": 1,
++      "segmented_load_residual_service": 1,
++      "contiguous_load_beat_service": 1,
++      "contiguous_store_beat_service": 4
++    },
++    "profile_id": "rocket-saturn-integrated-seed-20261208",
++    "profile_rationale": {
++      "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final.",
++      "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.",
++      "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
++      "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
++    },
++    "schema": "saturn-gcc-comprehensive-cost-profile-v2",
++    "status": "campaign-seed-experimental-not-promoted",
++    "target_tune": "saturn-refv256d128"
++  },
++  "suite_summary": {
++    "suite_id": "rocket-saturn-diverse-20-v1",
++    "case_count": 20,
++    "families": [
++      "integer-divrem",
++      "strided-memory",
++      "portable-tsvc",
++      "floating-point",
++      "reductions",
++      "contiguous-indexed-segmented-memory"
++    ],
++    "family_weighted_geomean": "geometric mean of per-family geometric means; each family contributes equal weight"
++  },
++  "evidence": [
++    {
++      "id": "E1",
++      "kind": "target-result",
++      "ref": "comprehensive-structural-v2-threeway-target-sample000-20261208/validated-result.json",
++      "finding": "Stock and c62 Integrated V2 correctness passed on six ordinary-C kernels; c62 versus stock exploratory cycles were roughly neutral overall and hardware_cycle_semantics_verified=false, so no performance claim is valid."
++    },
++    {
++      "id": "E2",
++      "kind": "compiler-screen",
++      "ref": "integrated-rocket-saturn-campaign-20261208/compiler-screen",
++      "finding": "On original portable TSVC_2 full TU, stock-vs-c62 final instruction streams are identical for s000/s111/s112 but differ for s122/s2102/s31111 under matched -O3 scalable RVV flags; exact profile has int_div_element=4."
++    },
++    {
++      "id": "E3",
++      "kind": "CHIA-proposal-plus-local-validation",
++      "ref": "chia-comprehensive-v2-round24-20261208/saturn-structural-proposals/saturn-proposal-20261208t102052z-19c76b85.json and comprehensive-v2-round24-entry-store-local-20261208/build-summary.json",
++      "finding": "CHIA proposed joint direct_strided_entry 8->16 and direct_strided_store_request 1->0; the two resulting profiles compiled and passed QEMU full-array validation on tested kernels; no performance run; profile used another V2-capable GCC build."
++    },
++    {
++      "id": "E4",
++      "kind": "negative-evidence",
++      "ref": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-balanced-loop-control-local-screen-20261207.json",
++      "finding": "Scalar-IV and balanced loop-control corrections regressed N23/N24; keep all loop-control coefficients neutral unless a truly new integrated boundary evidence supports them."
++    },
++    {
++      "id": "E5",
++      "kind": "negative-evidence",
++      "ref": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
++      "finding": "Store request zero is not a general setting and has a historical target correctness risk; do not promote without full-array correctness."
++    },
++    {
++      "id": "E6",
++      "kind": "mechanism-evidence",
++      "ref": "c62 profile rationale",
++      "finding": "V2 includes iterative vector integer DIV/REM element cost 4 with one issue cost and repeated N12 target gains on two boots versus stock, but cycle semantics were not certified. Preserve this coefficient."
++    },
++    {
++      "id": "E7",
++      "kind": "infrastructure-blocker",
++      "ref": "remote read-only preflight result 2026-12-08",
++      "finding": "FireSim platform preflight fails closed because accepted br-base-bin SHA dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8 is absent; current copies hash 83f55a08277e814e86e823dedce257ff76309a989d225aeba65f41b3ff0f4e66. No worker was contacted."
++    }
++  ],
++  "instructions": "Propose one substantive, testable integrated cost-model candidate as a genuine CHIA iteration. Avoid repeating prior candidate signatures or proposing measurement-only work. Preserve integer DIV/REM element cost=4 and keep all unrelated coefficients unchanged unless an evidence-based interaction justifies a joint change. Consider workload-family-balanced overall performance; avoid optimizing only DIV/REM. Do not claim a performance gain because the current cycle semantics are uncertified. Identify exact profile coefficient changes, formulas/consumer implications, predicted codegen in a reachable ordinary-C benchmark, required correctness/codegen tests, and a falsification rule. Return exactly JSON fields mechanism, claim, evidence_indices, falsification_conditions, known_limits, intervention, prediction, rationale. intervention fields kind, description, scope, controls, parameters; parameters list items with name, baseline, candidate, justification. Cite evidence only as IDs above."
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/draft.txt b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/draft.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..24a2cb525dcf9284fbe7728d07e1b25390ad8647
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/draft.txt
+@@ -0,0 +1,26 @@
++{
++  "mechanism": "Numeric change to the existing direct-strided load-request cost in the integrated V2 profile.",
++  "claim": "Increasing the direct-strided load-request charge will change the executable instructions of at least one existing ordinary-C strided-memory case while preserving correctness. A performance benefit is unproven.",
++  "evidence_indices": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"],
++  "falsification_conditions": [
++    "Reject the candidate as duplicate code if local compilation shows identical executable instruction streams to the seed across the existing ordinary-C strided cases.",
++    "Reject the mechanism claim if cost traces show no tested case reaches a profitability decision affected by direct_strided_load_request.",
++    "Reject the candidate if any tested case fails full-array correctness.",
++    "After hardware cycle semantics are certified, reject a performance claim unless the candidate improves the equal-family-weight geomean without an unacceptable family regression."
++  ],
++  "known_limits": "E8 establishes that this coefficient has reached compiler decisions, not that this integrated candidate changes executable code or improves performance. The FireSim cycles in E2 are uncertified, and E7 blocks an accepted hardware run. GCC costs are abstract units.",
++  "intervention": {
++    "kind": "numeric",
++    "parameters": [
++      {
++        "name": "direct_strided_load_request",
++        "baseline": 1,
++        "candidate": 2
++      }
++    ],
++    "scope": "Apply the change to the current integrated profile with the existing target, ISA, flags, workloads, and hardware dispatch.",
++    "first_experiment": "Compile the seed and candidate locally across the existing ordinary-C strided cases, record the direct-strided cost decisions, and compare final per-function instruction streams before any FireSim work. If code changes, run the existing full-array correctness checks and inspect effects across all six families."
++  },
++  "prediction": "A strided case with enough load requests near a vectorization profitability boundary will select different executable code. s2102 is a case to inspect, conditional on its cost trace reaching this consumer. This predicts code generation, not cycles.",
++  "rationale": "The entry-only 8→12 proposal produced duplicate executable code, so this tests a different coefficient that has previously reached compiler decisions. Keeping the store request nonzero avoids the known risk of the tested joint candidate. int_div_element remains 4, and direct_strided_scalar_backedge_control, direct_strided_scalar_control, and direct_strided_vector_control remain 0. Any eventual performance comparison must use certified timing and equal weight for each suite family."
++}
+\ No newline at end of file
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/prompt.txt b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/prompt.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee91b49e31482f5d947da2b58515cec3b8d6d772
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/prompt.txt
+@@ -0,0 +1,5 @@
++[System Instructions]
++Propose one falsifiable integrated Saturn GCC cost-model action using only supplied sanitized evidence. Do not use tools, read files, run commands, or access network services. Do not edit compiler source or change target, ISA, flags, workloads, or hardware dispatch. Classify structural vs numeric accurately. Every numeric proposal must give exact coefficient names and distinct baseline/candidate values. Preserve int_div_element=4 and loop-control zeros. Do not repeat rejected candidate signatures. Do not claim cycles from abstract GCC costs or performance gains without certified hardware timing. Consider interactions and equal-family-weight generalization. Return only the requested JSON fields and cite evidence only by the supplied IDs.
++
++[User Request]
++{"campaign": "rocket-saturn-integrated-campaign-v1", "current_profile": {"coefficients": {"contiguous_beat_bits": 128, "contiguous_load_beat_service": 1, "contiguous_load_extra_beat": 0, "contiguous_store_beat_service": 4, "contiguous_store_extra_beat": 0, "cost_dlen_bits": 128, "cost_vlen_bits": 256, "direct_strided_entry": 8, "direct_strided_issue": 0, "direct_strided_load_request": 1, "direct_strided_scalar_backedge_control": 0, "direct_strided_scalar_control": 0, "direct_strided_store_request": 1, "direct_strided_vector_control": 0, "fp_add_group": 1, "fp_add_issue": 0, "fp_compare_group": 1, "fp_compare_issue": 1, "fp_convert_group": 1, "fp_convert_issue": 1, "fp_div_element": 1, "fp_div_issue": 1, "fp_fma_group": 1, "fp_fma_issue": 0, "fp_mul_group": 1, "fp_mul_issue": 0, "fp_sqrt_element": 1, "fp_sqrt_issue": 1, "indexed_setup_per_vector_op": 1, "int_alu_group": 1, "int_alu_issue": 1, "int_div_element": 4, "int_div_issue": 1, "int_mul_group": 1, "int_mul_issue": 1, "segmented_load_residual_service": 1}, "profile_id": "rocket-saturn-integrated-seed-20261208", "profile_rationale": {"double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service.", "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final.", "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.", "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions."}, "schema": "saturn-gcc-comprehensive-cost-profile-v2", "status": "campaign-seed-experimental-not-promoted", "target_tune": "saturn-refv256d128"}, "historical_evidence": [{"finding": "c62 comprehensive seed includes the full requested architecture formulas and int_div_element=4; preserve this value.", "id": "E1"}, {"finding": "Six-kernel FireSim c62 versus stock correctness passed, but cycles are not valid performance evidence because independent hardware cycle semantics have not been verified.", "id": "E2"}, {"finding": "Integrated V2 full TU compiler screen changed s122, s2102, s31111 compared with stock; s000/s111/s112 unchanged.", "id": "E3"}, {"finding": "CHIA round24 joint direct-strided entry 8->16 plus store request 1->0 compiled and QEMU passed on its tested cases but had no valid target performance; store request zero has a known correctness risk.", "id": "E4"}, {"finding": "Previous scalar-IV and balanced loop-control corrections regressed N23/N24. Keep loop-control coefficients neutral.", "id": "E5"}, {"finding": "CHIA iteration-001 proposal direct_strided_entry=12 from baseline8 was compiled on representative mixed C and original TSVC kernels; QEMU passed, but every tested executable instruction stream was identical to seed. It is rejected and must not be repeated.", "id": "E6"}, {"finding": "The exact accepted FireSim platform artifact bootbinary hash is not available; preflight fails before worker admission.", "id": "E7"}, {"finding": "Direct-strided load request=2 and contiguous-store full-beat service have individually reached compiler decisions in prior experiments, but single-mechanism evidence did not establish suite-wide performance. Avoid treating GCC cost units as cycles.", "id": "E8"}], "instructions": "Make a new substantive CHIA proposal after incorporating the rejected duplicate result. Do not change direct_strided_entry alone (8->12 produced identical executable code on all tested suite cases), do not propose direct_strided_entry=16/store_request=0 again as that joint candidate is already tested, keep int_div_element=4 and all loop-control coefficients zero. Prefer a joint integrated candidate across different cost mechanisms only if the evidence predicts real executable instruction changes across at least one available ordinary-C case without neglecting other families; otherwise select one existing coefficient with a precise reachable decision boundary. State exact coefficient changes, and the first local compile/codegen experiment that will reject duplicate code before any FireSim work. Do not claim performance gain; performance must be compared across equal-weight families after cycle validation. Return exactly JSON fields mechanism, claim, evidence_indices, falsification_conditions, known_limits, intervention, prediction, rationale. Numeric params must give exact names and baseline/candidate values. No measurement-only proposal. Cite only IDs above.", "rejected_previous_iteration": {"iteration": 1, "proposal": {"claim": "A modest increase in the fixed direct-strided entry cost will change a profitability decision in at least one existing ordinary-C strided-memory case, while preserving correctness. Any performance benefit remains unproven.", "evidence_indices": ["E1", "E2", "E3", "E4", "E5", "E6", "E7"], "falsification_conditions": ["No existing strided-memory case reaches the direct-strided cost consumer and changes generated code under the candidate.", "Any tested case fails full-array correctness against the baseline.", "Once target timing is available with verified cycle semantics, the candidate's family-weighted geomean does not exceed the baseline's."], "intervention": {"controls": "Compare the seed profile and this one-parameter candidate using identical builds and inputs. Check which cases reach the direct-strided consumer, compare final instruction streams, and run full-array correctness checks. Evaluate performance by the supplied equal-family-weight geomean only after timing semantics are verified; inspect each family alongside that aggregate.", "description": "Increase only the fixed entry charge for direct-strided memory. Keep direct-strided request charges, indexed setup, loop-control coefficients, and integer DIV/REM costs unchanged.", "kind": "numeric", "parameters": [{"baseline": 8, "candidate": 12, "justification": "E3 tested a joint increase to 16 with a store-request reduction, so it cannot isolate the entry charge. An intermediate entry value tests that charge independently while retaining the nonzero store request required by E5.", "name": "direct_strided_entry"}], "scope": "The current integrated profile on the existing 20-case suite, with the same target, flags, and workloads."}, "known_limits": "E3 establishes compilation and QEMU correctness for tested profiles, not a performance gain. E1 reports uncertified cycle semantics, and E7 currently blocks the accepted FireSim run. A codegen change alone cannot establish better runtime performance.", "mechanism": "Numeric change to the existing direct-strided entry cost. The integrated V2 formulas and reachable consumers remain unchanged.", "prediction": "In an existing ordinary-C direct-strided case near the vectorization profitability boundary, such as s2102 if its cost trace confirms that consumer, the candidate will reduce direct-strided vectorization or select a different lowering. Indexed-memory code should not change through this coefficient. This predicts code generation, not a cycle gain.", "rationale": "The seed is roughly neutral overall in exploratory results (E1), while some portable TSVC instruction streams are profile-sensitive (E2). Isolating the entry charge tests the short-trip hypothesis behind E3 without repeating its joint candidate. Neutral loop-control coefficients avoid the regressions in E4, and preserving int_div_element=4 retains the targeted evidence in E6."}, "result": {"evidence": [{"artifact": "iteration-001/build/seed/program", "sha256": "919e60d1c1d8eb62306129813505a2e74f17c55d34f53ecad7a0491e2e6ed633"}, {"artifact": "iteration-001/build/entry12/program", "sha256": "919e60d1c1d8eb62306129813505a2e74f17c55d34f53ecad7a0491e2e6ed633"}, {"artifact": "iteration-001/build/seed/kernel.disassembly.txt", "sha256": "5abbfdbb4bc94b8e6b0323dd6a33a032e4cf764079fbcd25e6e95337beb5de5c"}, {"artifact": "iteration-001/build/entry12/kernel.disassembly.txt", "sha256": "b797be36420f73c7a789a84bdf9199cf01e7ec80ecf6b856ae9f995889f3e05e"}, {"artifact": "iteration-001/build/seed/qemu.stdout", "sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b"}, {"artifact": "iteration-001/build/entry12/qemu.stdout", "sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b"}, {"artifact": "iteration-001/function-codegen-comparison.json", "finding": "The integrated entry 8->12 candidate emitted identical instruction streams to the seed on s000/s111/s112/s122/s2102/s31111 in original TSVC_2 full-TU compile."}], "status": "rejected-duplicate-executable-code"}}, "suite_summary": {"case_count": 20, "families": ["integer-divrem", "strided-memory", "portable-tsvc", "floating-point", "reductions", "contiguous-indexed-segmented-memory"], "family_weighted_geomean": "equal per-family weight", "suite_id": "rocket-saturn-diverse-20-v1"}}
+\ No newline at end of file
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/request.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/request.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d38fc683b0fa881c905bd14626d9a6a7ad3805e3
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/request.json
+@@ -0,0 +1,172 @@
++{
++  "campaign": "rocket-saturn-integrated-campaign-v1",
++  "current_profile": {
++    "coefficients": {
++      "contiguous_beat_bits": 128,
++      "contiguous_load_extra_beat": 0,
++      "contiguous_store_extra_beat": 0,
++      "cost_dlen_bits": 128,
++      "cost_vlen_bits": 256,
++      "direct_strided_entry": 8,
++      "direct_strided_issue": 0,
++      "direct_strided_load_request": 1,
++      "direct_strided_scalar_backedge_control": 0,
++      "direct_strided_scalar_control": 0,
++      "direct_strided_store_request": 1,
++      "direct_strided_vector_control": 0,
++      "fp_add_group": 1,
++      "fp_add_issue": 0,
++      "fp_compare_group": 1,
++      "fp_compare_issue": 1,
++      "fp_convert_group": 1,
++      "fp_convert_issue": 1,
++      "fp_div_element": 1,
++      "fp_div_issue": 1,
++      "fp_fma_group": 1,
++      "fp_fma_issue": 0,
++      "fp_mul_group": 1,
++      "fp_mul_issue": 0,
++      "fp_sqrt_element": 1,
++      "fp_sqrt_issue": 1,
++      "indexed_setup_per_vector_op": 1,
++      "int_alu_group": 1,
++      "int_alu_issue": 1,
++      "int_div_element": 4,
++      "int_div_issue": 1,
++      "int_mul_group": 1,
++      "int_mul_issue": 1,
++      "segmented_load_residual_service": 1,
++      "contiguous_load_beat_service": 1,
++      "contiguous_store_beat_service": 4
++    },
++    "profile_id": "rocket-saturn-integrated-seed-20261208",
++    "profile_rationale": {
++      "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final.",
++      "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.",
++      "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
++      "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
++    },
++    "schema": "saturn-gcc-comprehensive-cost-profile-v2",
++    "status": "campaign-seed-experimental-not-promoted",
++    "target_tune": "saturn-refv256d128"
++  },
++  "rejected_previous_iteration": {
++    "iteration": 1,
++    "proposal": {
++      "mechanism": "Numeric change to the existing direct-strided entry cost. The integrated V2 formulas and reachable consumers remain unchanged.",
++      "claim": "A modest increase in the fixed direct-strided entry cost will change a profitability decision in at least one existing ordinary-C strided-memory case, while preserving correctness. Any performance benefit remains unproven.",
++      "evidence_indices": [
++        "E1",
++        "E2",
++        "E3",
++        "E4",
++        "E5",
++        "E6",
++        "E7"
++      ],
++      "falsification_conditions": [
++        "No existing strided-memory case reaches the direct-strided cost consumer and changes generated code under the candidate.",
++        "Any tested case fails full-array correctness against the baseline.",
++        "Once target timing is available with verified cycle semantics, the candidate's family-weighted geomean does not exceed the baseline's."
++      ],
++      "known_limits": "E3 establishes compilation and QEMU correctness for tested profiles, not a performance gain. E1 reports uncertified cycle semantics, and E7 currently blocks the accepted FireSim run. A codegen change alone cannot establish better runtime performance.",
++      "intervention": {
++        "kind": "numeric",
++        "description": "Increase only the fixed entry charge for direct-strided memory. Keep direct-strided request charges, indexed setup, loop-control coefficients, and integer DIV/REM costs unchanged.",
++        "scope": "The current integrated profile on the existing 20-case suite, with the same target, flags, and workloads.",
++        "controls": "Compare the seed profile and this one-parameter candidate using identical builds and inputs. Check which cases reach the direct-strided consumer, compare final instruction streams, and run full-array correctness checks. Evaluate performance by the supplied equal-family-weight geomean only after timing semantics are verified; inspect each family alongside that aggregate.",
++        "parameters": [
++          {
++            "name": "direct_strided_entry",
++            "baseline": 8,
++            "candidate": 12,
++            "justification": "E3 tested a joint increase to 16 with a store-request reduction, so it cannot isolate the entry charge. An intermediate entry value tests that charge independently while retaining the nonzero store request required by E5."
++          }
++        ]
++      },
++      "prediction": "In an existing ordinary-C direct-strided case near the vectorization profitability boundary, such as s2102 if its cost trace confirms that consumer, the candidate will reduce direct-strided vectorization or select a different lowering. Indexed-memory code should not change through this coefficient. This predicts code generation, not a cycle gain.",
++      "rationale": "The seed is roughly neutral overall in exploratory results (E1), while some portable TSVC instruction streams are profile-sensitive (E2). Isolating the entry charge tests the short-trip hypothesis behind E3 without repeating its joint candidate. Neutral loop-control coefficients avoid the regressions in E4, and preserving int_div_element=4 retains the targeted evidence in E6."
++    },
++    "result": {
++      "status": "rejected-duplicate-executable-code",
++      "evidence": [
++        {
++          "artifact": "iteration-001/build/seed/program",
++          "sha256": "919e60d1c1d8eb62306129813505a2e74f17c55d34f53ecad7a0491e2e6ed633"
++        },
++        {
++          "artifact": "iteration-001/build/entry12/program",
++          "sha256": "919e60d1c1d8eb62306129813505a2e74f17c55d34f53ecad7a0491e2e6ed633"
++        },
++        {
++          "artifact": "iteration-001/build/seed/kernel.disassembly.txt",
++          "sha256": "5abbfdbb4bc94b8e6b0323dd6a33a032e4cf764079fbcd25e6e95337beb5de5c"
++        },
++        {
++          "artifact": "iteration-001/build/entry12/kernel.disassembly.txt",
++          "sha256": "b797be36420f73c7a789a84bdf9199cf01e7ec80ecf6b856ae9f995889f3e05e"
++        },
++        {
++          "artifact": "iteration-001/build/seed/qemu.stdout",
++          "sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b"
++        },
++        {
++          "artifact": "iteration-001/build/entry12/qemu.stdout",
++          "sha256": "1229b67cb76450ebaadca1c7b1dd7db3ad0cbaf98e8d6c6b453ded491780678b"
++        },
++        {
++          "artifact": "iteration-001/function-codegen-comparison.json",
++          "finding": "The integrated entry 8->12 candidate emitted identical instruction streams to the seed on s000/s111/s112/s122/s2102/s31111 in original TSVC_2 full-TU compile."
++        }
++      ]
++    }
++  },
++  "suite_summary": {
++    "suite_id": "rocket-saturn-diverse-20-v1",
++    "case_count": 20,
++    "families": [
++      "integer-divrem",
++      "strided-memory",
++      "portable-tsvc",
++      "floating-point",
++      "reductions",
++      "contiguous-indexed-segmented-memory"
++    ],
++    "family_weighted_geomean": "equal per-family weight"
++  },
++  "historical_evidence": [
++    {
++      "id": "E1",
++      "finding": "c62 comprehensive seed includes the full requested architecture formulas and int_div_element=4; preserve this value."
++    },
++    {
++      "id": "E2",
++      "finding": "Six-kernel FireSim c62 versus stock correctness passed, but cycles are not valid performance evidence because independent hardware cycle semantics have not been verified."
++    },
++    {
++      "id": "E3",
++      "finding": "Integrated V2 full TU compiler screen changed s122, s2102, s31111 compared with stock; s000/s111/s112 unchanged."
++    },
++    {
++      "id": "E4",
++      "finding": "CHIA round24 joint direct-strided entry 8->16 plus store request 1->0 compiled and QEMU passed on its tested cases but had no valid target performance; store request zero has a known correctness risk."
++    },
++    {
++      "id": "E5",
++      "finding": "Previous scalar-IV and balanced loop-control corrections regressed N23/N24. Keep loop-control coefficients neutral."
++    },
++    {
++      "id": "E6",
++      "finding": "CHIA iteration-001 proposal direct_strided_entry=12 from baseline8 was compiled on representative mixed C and original TSVC kernels; QEMU passed, but every tested executable instruction stream was identical to seed. It is rejected and must not be repeated."
++    },
++    {
++      "id": "E7",
++      "finding": "The exact accepted FireSim platform artifact bootbinary hash is not available; preflight fails before worker admission."
++    },
++    {
++      "id": "E8",
++      "finding": "Direct-strided load request=2 and contiguous-store full-beat service have individually reached compiler decisions in prior experiments, but single-mechanism evidence did not establish suite-wide performance. Avoid treating GCC cost units as cycles."
++    }
++  ],
++  "instructions": "Make a new substantive CHIA proposal after incorporating the rejected duplicate result. Do not change direct_strided_entry alone (8->12 produced identical executable code on all tested suite cases), do not propose direct_strided_entry=16/store_request=0 again as that joint candidate is already tested, keep int_div_element=4 and all loop-control coefficients zero. Prefer a joint integrated candidate across different cost mechanisms only if the evidence predicts real executable instruction changes across at least one available ordinary-C case without neglecting other families; otherwise select one existing coefficient with a precise reachable decision boundary. State exact coefficient changes, and the first local compile/codegen experiment that will reject duplicate code before any FireSim work. Do not claim performance gain; performance must be compared across equal-weight families after cycle validation. Return exactly JSON fields mechanism, claim, evidence_indices, falsification_conditions, known_limits, intervention, prediction, rationale. Numeric params must give exact names and baseline/candidate values. No measurement-only proposal. Cite only IDs above."
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/review.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/review.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c07668bc92f183086f2f42561e83a2ac7ffa9a3b
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-002/review.json
+@@ -0,0 +1,16 @@
++{
++  "iteration": 2,
++  "proposal_hash": "369851f58a8f62b904d82197e6a486af8d795eaa36ed8b1b4bd6883ff35b6687",
++  "origin": "Generated through the tool-disabled CodexLLM backend used by the existing CHIA structural proposal helper; draft only, no proposal receipt or CHIA campaign registry transaction.",
++  "status": "rejected-before-build",
++  "reasons": [
++    "Invalid proposal record: the numeric parameter omitted the required justification; intervention omitted description and controls required by the CHIA structural proposal schema.",
++    "Duplicate candidate signature: direct_strided_load_request 1->2 appears in CHIA comprehensive V2 rounds 20, 21, and 23 and had prior compiler decision-boundary evidence."
++  ],
++  "no_build_or_measurement": true,
++  "feedback_for_next_iteration": [
++    "Bind the full previously explored parameter signatures and outcomes into the proposal context.",
++    "Return schema-complete candidate records with exact parameter justifications and controls.",
++    "Select a new substantive integrated coefficient/formula interaction, preferably outside the already saturated direct-strided request/entry lane, and require local codegen change before target evaluation."
++  ]
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/candidate-profile.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/candidate-profile.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..75b27007235d9ae154145988b10e13aa2904ff7c
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/candidate-profile.json
+@@ -0,0 +1,50 @@
++{
++  "coefficients": {
++    "contiguous_beat_bits": 128,
++    "contiguous_load_extra_beat": 0,
++    "contiguous_store_extra_beat": 0,
++    "cost_dlen_bits": 128,
++    "cost_vlen_bits": 256,
++    "direct_strided_entry": 8,
++    "direct_strided_issue": 0,
++    "direct_strided_load_request": 1,
++    "direct_strided_scalar_backedge_control": 0,
++    "direct_strided_scalar_control": 0,
++    "direct_strided_store_request": 1,
++    "direct_strided_vector_control": 0,
++    "fp_add_group": 1,
++    "fp_add_issue": 0,
++    "fp_compare_group": 1,
++    "fp_compare_issue": 1,
++    "fp_convert_group": 1,
++    "fp_convert_issue": 1,
++    "fp_div_element": 1,
++    "fp_div_issue": 1,
++    "fp_fma_group": 1,
++    "fp_fma_issue": 0,
++    "fp_mul_group": 1,
++    "fp_mul_issue": 0,
++    "fp_sqrt_element": 1,
++    "fp_sqrt_issue": 1,
++    "indexed_setup_per_vector_op": 1,
++    "int_alu_group": 1,
++    "int_alu_issue": 1,
++    "int_div_element": 4,
++    "int_div_issue": 1,
++    "int_mul_group": 1,
++    "int_mul_issue": 1,
++    "segmented_load_residual_service": 1,
++    "contiguous_load_beat_service": 1,
++    "contiguous_store_beat_service": 1
++  },
++  "profile_id": "rocket-saturn-integrated-i003-store-service1",
++  "profile_rationale": {
++    "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final. CHIA iteration 003 tests contiguous_store_beat_service 4->1; all other integrated seed coefficients are held fixed.",
++    "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150. This is a new compiler-local integrated sensitivity candidate, not a performance promotion; no hardware-cycle claim is allowed until cycle semantics are verified and FireSim preflight passes.",
++    "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
++    "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
++  },
++  "schema": "saturn-gcc-comprehensive-cost-profile-v2",
++  "status": "compiler-screen-candidate-not-promoted",
++  "target_tune": "saturn-refv256d128"
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/draft.txt b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/draft.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba1246be7435fc85393585b30ce2fbfa28f52110
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/draft.txt
+@@ -0,0 +1,31 @@
++{
++  "mechanism": "The integrated model charges contiguous stores per full beat. Its store service is 4 abstract GCC cost units, while the load service is 1 [A, D].",
++  "claim": "Changing contiguous_store_beat_service from 4 to 1 will change at least one per-function executable instruction stream in the fixed ordinary-C suite under matched compiler flags.",
++  "evidence_indices": ["A", "B", "C", "D", "F"],
++  "falsification_conditions": [
++    "First, compile the fixed ordinary-C suite with the seed and candidate using the same frozen GCC build and matched flags. Compare per-function executable instruction streams. Reject the candidate if every stream is identical.",
++    "Run an independent correctness oracle for every workload whose executable stream changes. Reject the candidate if any changed workload fails.",
++    "Reserve holdout results for final generalization. Make no performance claim without valid hardware timing."
++  ],
++  "known_limits": "The value 4 is diagnostic, not calibrated to cycles [D]. Prior matched FireSim kernel bodies were identical, and correctness remains pending for changed TSVC kernels [B, C]. FireSim preflight currently lacks the accepted bootbinary, so hardware timing is unavailable [F].",
++  "intervention": {
++    "kind": "numeric",
++    "description": "Set contiguous store full-beat service equal to the seed's contiguous load full-beat service as a compiler-local test of the store-cost asymmetry.",
++    "scope": "The contiguous-store beat-service coefficient in the integrated profile.",
++    "controls": [
++      "Keep the same frozen GCC build, fixed ordinary-C suite, inputs, and compile flags for the seed and candidate.",
++      "Keep DIV/REM element cost at 4 and loop-control coefficients at zero.",
++      "Keep direct-strided load and store costs, indexed costs, and all other coefficients and formulas fixed."
++    ],
++    "parameters": [
++      {
++        "name": "contiguous_store_beat_service",
++        "baseline": 4,
++        "candidate": 1,
++        "justification": "The baseline 4 is an uncalibrated diagnostic cost. Using the existing load-service value of 1 provides a distinct, defined test of whether that asymmetry affects executable code across store-bearing workloads [D]."
++      }
++    ]
++  },
++  "prediction": "Store-bearing functions are the most likely to change; pure DIV/REM functions should remain unchanged. The instruction-stream comparison determines whether either prediction holds. No speedup is predicted.",
++  "rationale": "The active comprehensive model includes separate contiguous load and store service, and original TSVC compilation has already shown that some functions can change under the integrated profile [A, C]. Testing the active store-service coefficient can expose effects across workload families while preserving the established distinctions among memory cost families."
++}
+\ No newline at end of file
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/prompt.txt b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/prompt.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..2acc03af181143cf3a4708330112a30e9edb19b5
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/prompt.txt
+@@ -0,0 +1,5 @@
++[System Instructions]
++Propose one falsifiable integrated Saturn GCC cost-model action using only the supplied sanitized evidence. Do not use tools, files, commands, network, or modify source. Follow the requested JSON schema exactly. Numeric proposals must provide a distinct baseline and candidate plus justification for every changed coefficient; intervention must include description, scope, controls, parameters. Do not repeat the explicit exclusion list. Never convert abstract GCC costs into cycles or claim unmeasured speedups. Preserve DIV/REM element=4 and neutral loop-control settings. Return only the requested JSON fields and cite only the given evidence indices.
++
++[User Request]
++{"campaign": "rocket-saturn-integrated-campaign-v1", "candidate_exclusion_list": [{"reason": "iteration1 executable code identical", "signature": "direct_strided_entry 8->12"}, {"reason": "CHIA round24 tested, store zero has correctness risk", "signature": "direct_strided_entry 8->16 and direct_strided_store_request 1->0"}, {"reason": "CHIA rounds20/21/23 exact duplicate", "signature": "direct_strided_load_request 1->2"}, {"reason": "CHIA round4 previously reached boundary", "signature": "indexed_setup_per_vector_op 1->2"}, {"reason": "CHIA round7 and local factorial/TSVC screens", "signature": "contiguous_store_extra_beat 0->4"}, {"reason": "prior negative N23/N24 regressions", "signature": "nonzero scalar/vector loop-control coefficients"}, {"reason": "preserve strongest DIV/REM evidence", "signature": "int_div_element !=4"}], "evidence": [{"finding": "c62 comprehensive seed implements Rocket scalar versus Saturn iterative vector DIV/REM, VLEN/DLEN, operation-specific FP, separate contiguous/strided load-store service, startup, loop-control slots, indexed and segmented costs. int_div_element=4 remains.", "id": "A"}, {"finding": "In the six-kernel matched FireSim bundle, primary c62 outputs are correct, but stock and c62 executable instructions were identical in all six kernel bodies; cycle semantics are uncertified.", "id": "B"}, {"finding": "Original TSVC_2 full translation unit compiled stock and c62 with same GCC base revision. Six selected original kernels yielded unchanged streams for s000/s111/s112 and changed streams for s122/s2102/s31111. Full correctness of changed TSVC kernels remains pending.", "id": "C"}, {"finding": "Contiguous load service=1/store service=4 are in c62. Store service=4 is diagnostic abstract GCC cost, not calibrated cycles. Historical contiguous-store extra-beat 4 changed some vectorization decisions but is a distinct formula and has no valid suite-wide performance proof.", "id": "D"}, {"finding": "Segmented-load residual=1 is represented in seed and local QEMU correctness exists, but no target timing. Indexed setup and direct-strided are separate cost families.", "id": "E"}, {"finding": "Current FireSim preflight unavailable: exact accepted base bootbinary SHA absent from manager copies and established archive. Worker not admitted.", "id": "F"}], "instruction": "Generate one new substantive numeric or structural candidate for the integrated model after reviewing all prior feedback. Explore interactions across supported coefficients/formulas where evidence supports it; do not change candidates in the exclusion list. Focus on currently active comprehensive effects that can plausibly affect unrelated families or memory types. Preserve direct-strided load/store and indexed distinctions, iterative DIV element=4, and neutral loop control. The first test must compile the fixed ordinary-C suite and compare per-function executable instruction streams; reject if identical. Then run independent correctness oracles for every changed workload. Do not claim performance gains before valid hardware timing. If no candidate is defensible from evidence, state that explicitly and choose an exact compiler-local falsification experiment, but do not repeat completed work. Output exactly JSON with fields: mechanism, claim, evidence_indices, falsification_conditions, known_limits, intervention, prediction, rationale. intervention must contain exactly kind, description, scope, controls, parameters; parameters can be [] for structural, otherwise each entry requires name, baseline, candidate, justification. Cite only A-F.", "prior_iteration_feedback": [{"candidate": "direct_strided_entry 8->12", "detail": "No instruction changes on mixed ordinary-C integer DIV/REM plus stride44 case or any of s000/s111/s112/s122/s2102/s31111 full-TU TSVC screens.", "iteration": 1, "status": "rejected-identical-executable-code"}, {"candidate": "direct_strided_load_request 1->2", "detail": "Exact signature had been proposed in comprehensive V2 CHIA rounds 20, 21 and 23; draft also lacked mandatory schema fields description, controls, parameter justification.", "iteration": 2, "status": "rejected-before-build"}], "seed_profile": {"coefficients": {"contiguous_beat_bits": 128, "contiguous_load_beat_service": 1, "contiguous_load_extra_beat": 0, "contiguous_store_beat_service": 4, "contiguous_store_extra_beat": 0, "cost_dlen_bits": 128, "cost_vlen_bits": 256, "direct_strided_entry": 8, "direct_strided_issue": 0, "direct_strided_load_request": 1, "direct_strided_scalar_backedge_control": 0, "direct_strided_scalar_control": 0, "direct_strided_store_request": 1, "direct_strided_vector_control": 0, "fp_add_group": 1, "fp_add_issue": 0, "fp_compare_group": 1, "fp_compare_issue": 1, "fp_convert_group": 1, "fp_convert_issue": 1, "fp_div_element": 1, "fp_div_issue": 1, "fp_fma_group": 1, "fp_fma_issue": 0, "fp_mul_group": 1, "fp_mul_issue": 0, "fp_sqrt_element": 1, "fp_sqrt_issue": 1, "indexed_setup_per_vector_op": 1, "int_alu_group": 1, "int_alu_issue": 1, "int_div_element": 4, "int_div_issue": 1, "int_mul_group": 1, "int_mul_issue": 1, "segmented_load_residual_service": 1}, "profile_id": "rocket-saturn-integrated-seed-20261208", "profile_rationale": {"double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service.", "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final.", "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.", "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions."}, "schema": "saturn-gcc-comprehensive-cost-profile-v2", "status": "campaign-seed-experimental-not-promoted", "target_tune": "saturn-refv256d128"}, "suite": {"cases": [{"family": "integer-divrem", "holdout": false, "id": "u32_div_positive_n12", "source": "integer-divrem-stock-integrated-n12-bundle-20261207", "status": "rebuild-matched-flags"}, {"family": "integer-divrem", "holdout": false, "id": "u32_rem_fullwidth_n12", "source": "integer-divrem-stock-integrated-n12-bundle-20261207", "status": "rebuild-matched-flags"}, {"family": "integer-divrem", "holdout": false, "id": "u64_div_mixed_n12", "source": "integer-divrem-stock-integrated-n12-bundle-20261207", "status": "rebuild-matched-flags"}, {"family": "integer-divrem", "holdout": true, "id": "u64_rem_small-divisor_n12", "source": "integer-divrem-stock-integrated-n12-bundle-20261207", "status": "rebuild-matched-flags"}, {"family": "strided-memory", "holdout": false, "id": "stride176_store_n24", "source": "direct-strided-entry-holdout-v1-bundle-20261204", "status": "rebuild-matched-flags"}, {"family": "strided-memory", "holdout": true, "id": "stride176_readwrite_n24", "source": "round21-memory-interaction-screen-20261208", "status": "rebuild-matched-flags"}, {"family": "strided-memory", "holdout": false, "id": "stride64_load_n16", "source": "direct-strided-generalization-v1", "status": "rebuild-matched-flags"}, {"family": "strided-memory", "holdout": true, "id": "stride512_load_n16", "source": "direct-strided-generalization-v1", "status": "rebuild-matched-flags"}, {"family": "strided-memory", "holdout": false, "id": "stride64_two-stream_n16", "source": "direct-strided-generalization-v1", "status": "rebuild-matched-flags"}, {"family": "portable-tsvc", "holdout": false, "id": "tsvc_s000_original", "source": "TSVC_2-portable-20261204", "status": "compiler-screen-then-correctness"}, {"family": "portable-tsvc", "holdout": false, "id": "tsvc_s111_original", "source": "tsvc-original-s111-bundle-20261204", "status": "correctness-check-before-admission"}, {"family": "portable-tsvc", "holdout": false, "id": "tsvc_s112_original", "source": "comprehensive-v2-mixed-bundle-r1-20261207", "status": "existing-bounded-correctness-passed-rebuild-matched-flags"}, {"family": "portable-tsvc", "holdout": true, "id": "tsvc_s122_original", "source": "tsvc-s122-mismatch-detail-bundle-v1", "status": "correctness-check-before-admission"}, {"family": "portable-tsvc", "holdout": true, "id": "tsvc_s2102_original", "source": "tsvc-original-s2102-bundle-r4-20261205", "status": "known-store-request-zero-target-correctness-risk; require full oracle"}, {"family": "portable-tsvc", "holdout": false, "id": "tsvc_s31111_original", "source": "tsvc-original-s31111-bundle-v1-20261205", "status": "correctness-check-before-admission"}, {"family": "floating-point", "holdout": false, "id": "fp32_div_n257", "source": "comprehensive-v2-mixed-bundle-r1-20261207", "status": "existing-bounded-correctness-passed-rebuild-matched-flags"}, {"family": "reductions", "holdout": false, "id": "fp32_reduction_n64", "source": "comprehensive-v2-mixed-bundle-r1-20261207", "status": "existing-bounded-correctness-passed-rebuild-matched-flags"}, {"family": "contiguous-indexed-segmented-memory", "holdout": false, "id": "contiguous_add_store_n32", "source": "comprehensive-v2-mixed-bundle-r1-20261207", "status": "existing-bounded-correctness-passed-rebuild-matched-flags"}, {"family": "contiguous-indexed-segmented-memory", "holdout": true, "id": "indexed_gather_add_n64", "source": "comprehensive-v2-mixed-bundle-r1-20261207", "status": "existing-bounded-correctness-passed-rebuild-matched-flags"}, {"family": "contiguous-indexed-segmented-memory", "holdout": false, "id": "tsvc_s127_nf2_segment_store", "source": "segmented-group-cost-v1-20261206", "status": "compiler-screen-and-correctness-check-before-admission"}], "common_compile_flags": ["-march=rv64gcv_zvbb_zvl256b", "-mabi=lp64d", "-mrvv-vector-bits=scalable", "-O3", "-ffast-math", "-fno-lto"], "measurement": {"excluded_cases_must_be_reported_with_reason": true, "order": "balanced paired role order with reversed order across repeated runs", "performance_claim_requires": ["correctness_pass", "fresh_admission_pass", "counter_scaling_pass", "rdcycle_semantics_cross-validated_against_independent_FireSim_cycle_trace", "matched_compiler_flags", "changed-or-identical-generated-code-recorded"], "repeats_per_role_per_case": 5, "same_inputs": true, "same_target_and_worker": true}, "objective": "Compare external stock GCC -mtune=rocket with one frozen comprehensive Saturn structural profile using ordinary C compiler auto-vectorization.", "roles": {"candidate": {"compiler": "same frozen V2-capable GCC build for every candidate and final run", "profile": "../profiles/integrated-seed-v1.json", "tune": "saturn-refv256d128"}, "stock": {"compiler": "external unmodified GCC", "tune": "rocket"}}, "schema": "rocket-saturn-autovec-suite-v1", "score_policy": {"divrem_cap": "No more than four DIV/REM configurations enter the primary score; additional variants are reported separately.", "families": ["integer-divrem", "strided-memory", "portable-tsvc", "floating-point", "reductions", "contiguous-indexed-segmented-memory"], "holdouts": "At least one trip-count or kernel variant from every family is reserved for final generalization and excluded from iterative candidate selection.", "primary": "geometric mean of per-family geometric means; each family contributes equal weight"}, "status": "fixed-candidate-suite-build-and-correctness-screen-pending", "suite_id": "rocket-saturn-diverse-20-v1", "target": {"abi": "lp64d", "agfi": "agfi-012e92467d7d2149a", "config": "FireSimREFV256D128RocketConfig", "dlen_bits": 128, "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd", "isa": "rv64gcv_zvbb_zvl256b", "vlen_bits": 256}}}
+\ No newline at end of file
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/proposal-review.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/proposal-review.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..efbc0a4ad04c7f48ee70599fbd37566520d7dc0c
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/proposal-review.json
+@@ -0,0 +1,8 @@
++{
++  "origin": "Tool-disabled CodexLLM-compatible proposal backend used by CHIA structural proposer",
++  "status": "accepted-for-local-compiler-screen",
++  "proposal_sha256": "4c517d56573cc889dc99961673a6f298b3a2640545eaf52ae0f1bdfe9f603315",
++  "schema_validation": "passed",
++  "duplicate_check": "not present among comprehensive V2 rounds 1-24 signatures captured in campaign evidence",
++  "next_gate": "Reject if executable code is identical; require independent correctness before target measurement."
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/request.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/request.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c4f658a8d51228803983b59a0181e03d97c99aff
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/request.json
+@@ -0,0 +1,328 @@
++{
++  "campaign": "rocket-saturn-integrated-campaign-v1",
++  "seed_profile": {
++    "coefficients": {
++      "contiguous_beat_bits": 128,
++      "contiguous_load_extra_beat": 0,
++      "contiguous_store_extra_beat": 0,
++      "cost_dlen_bits": 128,
++      "cost_vlen_bits": 256,
++      "direct_strided_entry": 8,
++      "direct_strided_issue": 0,
++      "direct_strided_load_request": 1,
++      "direct_strided_scalar_backedge_control": 0,
++      "direct_strided_scalar_control": 0,
++      "direct_strided_store_request": 1,
++      "direct_strided_vector_control": 0,
++      "fp_add_group": 1,
++      "fp_add_issue": 0,
++      "fp_compare_group": 1,
++      "fp_compare_issue": 1,
++      "fp_convert_group": 1,
++      "fp_convert_issue": 1,
++      "fp_div_element": 1,
++      "fp_div_issue": 1,
++      "fp_fma_group": 1,
++      "fp_fma_issue": 0,
++      "fp_mul_group": 1,
++      "fp_mul_issue": 0,
++      "fp_sqrt_element": 1,
++      "fp_sqrt_issue": 1,
++      "indexed_setup_per_vector_op": 1,
++      "int_alu_group": 1,
++      "int_alu_issue": 1,
++      "int_div_element": 4,
++      "int_div_issue": 1,
++      "int_mul_group": 1,
++      "int_mul_issue": 1,
++      "segmented_load_residual_service": 1,
++      "contiguous_load_beat_service": 1,
++      "contiguous_store_beat_service": 4
++    },
++    "profile_id": "rocket-saturn-integrated-seed-20261208",
++    "profile_rationale": {
++      "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final.",
++      "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.",
++      "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
++      "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
++    },
++    "schema": "saturn-gcc-comprehensive-cost-profile-v2",
++    "status": "campaign-seed-experimental-not-promoted",
++    "target_tune": "saturn-refv256d128"
++  },
++  "suite": {
++    "schema": "rocket-saturn-autovec-suite-v1",
++    "suite_id": "rocket-saturn-diverse-20-v1",
++    "status": "fixed-candidate-suite-build-and-correctness-screen-pending",
++    "objective": "Compare external stock GCC -mtune=rocket with one frozen comprehensive Saturn structural profile using ordinary C compiler auto-vectorization.",
++    "target": {
++      "config": "FireSimREFV256D128RocketConfig",
++      "vlen_bits": 256,
++      "dlen_bits": 128,
++      "isa": "rv64gcv_zvbb_zvl256b",
++      "abi": "lp64d",
++      "agfi": "agfi-012e92467d7d2149a",
++      "driver_sha256": "5d3353ea8e6bf2891555da3d7b29122b1143a2e3d8c61a2a55741f1fd0bc94bd"
++    },
++    "common_compile_flags": [
++      "-march=rv64gcv_zvbb_zvl256b",
++      "-mabi=lp64d",
++      "-mrvv-vector-bits=scalable",
++      "-O3",
++      "-ffast-math",
++      "-fno-lto"
++    ],
++    "roles": {
++      "stock": {
++        "compiler": "external unmodified GCC",
++        "tune": "rocket"
++      },
++      "candidate": {
++        "compiler": "same frozen V2-capable GCC build for every candidate and final run",
++        "tune": "saturn-refv256d128",
++        "profile": "../profiles/integrated-seed-v1.json"
++      }
++    },
++    "score_policy": {
++      "primary": "geometric mean of per-family geometric means; each family contributes equal weight",
++      "families": [
++        "integer-divrem",
++        "strided-memory",
++        "portable-tsvc",
++        "floating-point",
++        "reductions",
++        "contiguous-indexed-segmented-memory"
++      ],
++      "divrem_cap": "No more than four DIV/REM configurations enter the primary score; additional variants are reported separately.",
++      "holdouts": "At least one trip-count or kernel variant from every family is reserved for final generalization and excluded from iterative candidate selection."
++    },
++    "cases": [
++      {
++        "id": "u32_div_positive_n12",
++        "family": "integer-divrem",
++        "source": "integer-divrem-stock-integrated-n12-bundle-20261207",
++        "status": "rebuild-matched-flags",
++        "holdout": false
++      },
++      {
++        "id": "u32_rem_fullwidth_n12",
++        "family": "integer-divrem",
++        "source": "integer-divrem-stock-integrated-n12-bundle-20261207",
++        "status": "rebuild-matched-flags",
++        "holdout": false
++      },
++      {
++        "id": "u64_div_mixed_n12",
++        "family": "integer-divrem",
++        "source": "integer-divrem-stock-integrated-n12-bundle-20261207",
++        "status": "rebuild-matched-flags",
++        "holdout": false
++      },
++      {
++        "id": "u64_rem_small-divisor_n12",
++        "family": "integer-divrem",
++        "source": "integer-divrem-stock-integrated-n12-bundle-20261207",
++        "status": "rebuild-matched-flags",
++        "holdout": true
++      },
++      {
++        "id": "stride176_store_n24",
++        "family": "strided-memory",
++        "source": "direct-strided-entry-holdout-v1-bundle-20261204",
++        "status": "rebuild-matched-flags",
++        "holdout": false
++      },
++      {
++        "id": "stride176_readwrite_n24",
++        "family": "strided-memory",
++        "source": "round21-memory-interaction-screen-20261208",
++        "status": "rebuild-matched-flags",
++        "holdout": true
++      },
++      {
++        "id": "stride64_load_n16",
++        "family": "strided-memory",
++        "source": "direct-strided-generalization-v1",
++        "status": "rebuild-matched-flags",
++        "holdout": false
++      },
++      {
++        "id": "stride512_load_n16",
++        "family": "strided-memory",
++        "source": "direct-strided-generalization-v1",
++        "status": "rebuild-matched-flags",
++        "holdout": true
++      },
++      {
++        "id": "stride64_two-stream_n16",
++        "family": "strided-memory",
++        "source": "direct-strided-generalization-v1",
++        "status": "rebuild-matched-flags",
++        "holdout": false
++      },
++      {
++        "id": "tsvc_s000_original",
++        "family": "portable-tsvc",
++        "source": "TSVC_2-portable-20261204",
++        "status": "compiler-screen-then-correctness",
++        "holdout": false
++      },
++      {
++        "id": "tsvc_s111_original",
++        "family": "portable-tsvc",
++        "source": "tsvc-original-s111-bundle-20261204",
++        "status": "correctness-check-before-admission",
++        "holdout": false
++      },
++      {
++        "id": "tsvc_s112_original",
++        "family": "portable-tsvc",
++        "source": "comprehensive-v2-mixed-bundle-r1-20261207",
++        "status": "existing-bounded-correctness-passed-rebuild-matched-flags",
++        "holdout": false
++      },
++      {
++        "id": "tsvc_s122_original",
++        "family": "portable-tsvc",
++        "source": "tsvc-s122-mismatch-detail-bundle-v1",
++        "status": "correctness-check-before-admission",
++        "holdout": true
++      },
++      {
++        "id": "tsvc_s2102_original",
++        "family": "portable-tsvc",
++        "source": "tsvc-original-s2102-bundle-r4-20261205",
++        "status": "known-store-request-zero-target-correctness-risk; require full oracle",
++        "holdout": true
++      },
++      {
++        "id": "tsvc_s31111_original",
++        "family": "portable-tsvc",
++        "source": "tsvc-original-s31111-bundle-v1-20261205",
++        "status": "correctness-check-before-admission",
++        "holdout": false
++      },
++      {
++        "id": "fp32_div_n257",
++        "family": "floating-point",
++        "source": "comprehensive-v2-mixed-bundle-r1-20261207",
++        "status": "existing-bounded-correctness-passed-rebuild-matched-flags",
++        "holdout": false
++      },
++      {
++        "id": "fp32_reduction_n64",
++        "family": "reductions",
++        "source": "comprehensive-v2-mixed-bundle-r1-20261207",
++        "status": "existing-bounded-correctness-passed-rebuild-matched-flags",
++        "holdout": false
++      },
++      {
++        "id": "contiguous_add_store_n32",
++        "family": "contiguous-indexed-segmented-memory",
++        "source": "comprehensive-v2-mixed-bundle-r1-20261207",
++        "status": "existing-bounded-correctness-passed-rebuild-matched-flags",
++        "holdout": false
++      },
++      {
++        "id": "indexed_gather_add_n64",
++        "family": "contiguous-indexed-segmented-memory",
++        "source": "comprehensive-v2-mixed-bundle-r1-20261207",
++        "status": "existing-bounded-correctness-passed-rebuild-matched-flags",
++        "holdout": true
++      },
++      {
++        "id": "tsvc_s127_nf2_segment_store",
++        "family": "contiguous-indexed-segmented-memory",
++        "source": "segmented-group-cost-v1-20261206",
++        "status": "compiler-screen-and-correctness-check-before-admission",
++        "holdout": false
++      }
++    ],
++    "measurement": {
++      "order": "balanced paired role order with reversed order across repeated runs",
++      "same_inputs": true,
++      "same_target_and_worker": true,
++      "repeats_per_role_per_case": 5,
++      "performance_claim_requires": [
++        "correctness_pass",
++        "fresh_admission_pass",
++        "counter_scaling_pass",
++        "rdcycle_semantics_cross-validated_against_independent_FireSim_cycle_trace",
++        "matched_compiler_flags",
++        "changed-or-identical-generated-code-recorded"
++      ],
++      "excluded_cases_must_be_reported_with_reason": true
++    }
++  },
++  "prior_iteration_feedback": [
++    {
++      "iteration": 1,
++      "candidate": "direct_strided_entry 8->12",
++      "status": "rejected-identical-executable-code",
++      "detail": "No instruction changes on mixed ordinary-C integer DIV/REM plus stride44 case or any of s000/s111/s112/s122/s2102/s31111 full-TU TSVC screens."
++    },
++    {
++      "iteration": 2,
++      "candidate": "direct_strided_load_request 1->2",
++      "status": "rejected-before-build",
++      "detail": "Exact signature had been proposed in comprehensive V2 CHIA rounds 20, 21 and 23; draft also lacked mandatory schema fields description, controls, parameter justification."
++    }
++  ],
++  "candidate_exclusion_list": [
++    {
++      "signature": "direct_strided_entry 8->12",
++      "reason": "iteration1 executable code identical"
++    },
++    {
++      "signature": "direct_strided_entry 8->16 and direct_strided_store_request 1->0",
++      "reason": "CHIA round24 tested, store zero has correctness risk"
++    },
++    {
++      "signature": "direct_strided_load_request 1->2",
++      "reason": "CHIA rounds20/21/23 exact duplicate"
++    },
++    {
++      "signature": "indexed_setup_per_vector_op 1->2",
++      "reason": "CHIA round4 previously reached boundary"
++    },
++    {
++      "signature": "contiguous_store_extra_beat 0->4",
++      "reason": "CHIA round7 and local factorial/TSVC screens"
++    },
++    {
++      "signature": "nonzero scalar/vector loop-control coefficients",
++      "reason": "prior negative N23/N24 regressions"
++    },
++    {
++      "signature": "int_div_element !=4",
++      "reason": "preserve strongest DIV/REM evidence"
++    }
++  ],
++  "evidence": [
++    {
++      "id": "A",
++      "finding": "c62 comprehensive seed implements Rocket scalar versus Saturn iterative vector DIV/REM, VLEN/DLEN, operation-specific FP, separate contiguous/strided load-store service, startup, loop-control slots, indexed and segmented costs. int_div_element=4 remains."
++    },
++    {
++      "id": "B",
++      "finding": "In the six-kernel matched FireSim bundle, primary c62 outputs are correct, but stock and c62 executable instructions were identical in all six kernel bodies; cycle semantics are uncertified."
++    },
++    {
++      "id": "C",
++      "finding": "Original TSVC_2 full translation unit compiled stock and c62 with same GCC base revision. Six selected original kernels yielded unchanged streams for s000/s111/s112 and changed streams for s122/s2102/s31111. Full correctness of changed TSVC kernels remains pending."
++    },
++    {
++      "id": "D",
++      "finding": "Contiguous load service=1/store service=4 are in c62. Store service=4 is diagnostic abstract GCC cost, not calibrated cycles. Historical contiguous-store extra-beat 4 changed some vectorization decisions but is a distinct formula and has no valid suite-wide performance proof."
++    },
++    {
++      "id": "E",
++      "finding": "Segmented-load residual=1 is represented in seed and local QEMU correctness exists, but no target timing. Indexed setup and direct-strided are separate cost families."
++    },
++    {
++      "id": "F",
++      "finding": "Current FireSim preflight unavailable: exact accepted base bootbinary SHA absent from manager copies and established archive. Worker not admitted."
++    }
++  ],
++  "instruction": "Generate one new substantive numeric or structural candidate for the integrated model after reviewing all prior feedback. Explore interactions across supported coefficients/formulas where evidence supports it; do not change candidates in the exclusion list. Focus on currently active comprehensive effects that can plausibly affect unrelated families or memory types. Preserve direct-strided load/store and indexed distinctions, iterative DIV element=4, and neutral loop control. The first test must compile the fixed ordinary-C suite and compare per-function executable instruction streams; reject if identical. Then run independent correctness oracles for every changed workload. Do not claim performance gains before valid hardware timing. If no candidate is defensible from evidence, state that explicitly and choose an exact compiler-local falsification experiment, but do not repeat completed work. Output exactly JSON with fields: mechanism, claim, evidence_indices, falsification_conditions, known_limits, intervention, prediction, rationale. intervention must contain exactly kind, description, scope, controls, parameters; parameters can be [] for structural, otherwise each entry requires name, baseline, candidate, justification. Cite only A-F."
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/result.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/result.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ea03d575f2ebba4ceb41ec94a12a6e9e7ed29e7
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-003/result.json
+@@ -0,0 +1,41 @@
++{
++  "iteration": 3,
++  "proposal_origin": "tool-disabled CodexLLM-compatible structural proposer; no live CHIA Ray workflow was available locally",
++  "proposal_sha256": "4c517d56573cc889dc99961673a6f298b3a2640545eaf52ae0f1bdfe9f603315",
++  "parent_profile": "../profiles/integrated-seed-v1.json",
++  "candidate_profile": "candidate-profile.json",
++  "changed_coefficients": {
++    "contiguous_store_beat_service": {"before": 4, "after": 1}
++  },
++  "build": {
++    "custom_xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
++    "cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929",
++    "full_tsvc_translation_unit": "passed",
++    "candidate_object_sha256": "df74f332bc5022b7bb657d0607c2ae789d43c550df97c95af489b612a47a60ae",
++    "candidate_assembly_sha256": "872330bf3fe14167d041983bdad7892a6c1e7d6c52e0dee380bda78a7886a67e",
++    "candidate_vector_report_sha256": "ba66056e8954c0db031d46a40dcd8b52f64f51b95e39b21fa0c9912485f30c94"
++  },
++  "codegen": {
++    "method": "hash the mnemonic/operand instruction stream per named TSVC function; ignore assembly directives, labels, comments, and compiler metadata",
++    "changed_vs_seed": ["s122", "s2102", "s31111"],
++    "unchanged_vs_seed": ["s000", "s111", "s112"],
++    "candidate_matches_stock": ["s000", "s111", "s112", "s122", "s2102", "s31111"],
++    "meaningful_code_change": true
++  },
++  "correctness": {
++    "script": "scripts/check_changed_tsvc.sh",
++    "source": "TSVC_2-portable-20261204/src/tsvc.c; common.h iteration count set to 256 for bounded correctness; loop bodies unchanged",
++    "qemu_cpu": "rv64,v=true,vlen=256,elen=64,vext_spec=v1.0",
++    "stock": {"s122": "full a[0..LEN_1D) oracle passed", "s2102": "full aa[0..LEN_2D)^2 identity oracle passed", "s31111": "observed reduction 32 matched independent sum oracle"},
++    "seed": {"s122": "full a[0..LEN_1D) oracle passed", "s2102": "full aa[0..LEN_2D)^2 identity oracle passed", "s31111": "observed reduction 32 matched independent sum oracle"},
++    "candidate": {"s122": "full a[0..LEN_1D) oracle passed", "s2102": "full aa[0..LEN_2D)^2 identity oracle passed", "s31111": "observed reduction 32 matched independent sum oracle"},
++    "overall": "pass for all three changed TSVC_2 kernels"
++  },
++  "firesim_performance": "not measured",
++  "decision": "retain as a distinct compiler-sensitivity result; do not promote",
++  "next_gates": [
++    "complete correctness oracles for changed s2102 and s31111 code",
++    "restore exact bootbinary SHA-256 dbdf30cae7e8c88d3242c24a97591582686a0dbcc985b8b9cf34a72739673eb8 and fresh admission",
++    "cross-validate rdcycle against identifiable TracerV simulated-cycle intervals before benchmark performance claims"
++  ]
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/performance-results.csv b/integrated-rocket-saturn-campaign-20261208/performance-results.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a5cec6902967d028e6c85e57385c1512d7f4a58
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/performance-results.csv
+@@ -0,0 +1 @@
++benchmark_id,family,configuration,stock_cycles,proposed_cycles,speedup,correctness_status,measurement_valid,generated_code_changed,stock_elf_sha256,proposed_elf_sha256,compiler_revision,profile_id,hardware_config,measurement_notes
+diff --git a/integrated-rocket-saturn-campaign-20261208/profiles/historical-c62-reference.json b/integrated-rocket-saturn-campaign-20261208/profiles/historical-c62-reference.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2559aa0f1ccfe75e357a2176ffa75c6cbc8c41ed
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/profiles/historical-c62-reference.json
+@@ -0,0 +1,50 @@
++{
++  "coefficients": {
++    "contiguous_beat_bits": 128,
++    "contiguous_load_extra_beat": 0,
++    "contiguous_store_extra_beat": 0,
++    "cost_dlen_bits": 128,
++    "cost_vlen_bits": 256,
++    "direct_strided_entry": 8,
++    "direct_strided_issue": 0,
++    "direct_strided_load_request": 1,
++    "direct_strided_scalar_backedge_control": 0,
++    "direct_strided_scalar_control": 0,
++    "direct_strided_store_request": 1,
++    "direct_strided_vector_control": 0,
++    "fp_add_group": 1,
++    "fp_add_issue": 0,
++    "fp_compare_group": 1,
++    "fp_compare_issue": 1,
++    "fp_convert_group": 1,
++    "fp_convert_issue": 1,
++    "fp_div_element": 1,
++    "fp_div_issue": 1,
++    "fp_fma_group": 1,
++    "fp_fma_issue": 0,
++    "fp_mul_group": 1,
++    "fp_mul_issue": 0,
++    "fp_sqrt_element": 1,
++    "fp_sqrt_issue": 1,
++    "indexed_setup_per_vector_op": 1,
++    "int_alu_group": 1,
++    "int_alu_issue": 1,
++    "int_div_element": 4,
++    "int_div_issue": 1,
++    "int_mul_group": 1,
++    "int_mul_issue": 1,
++    "segmented_load_residual_service": 1,
++    "contiguous_load_beat_service": 1,
++    "contiguous_store_beat_service": 4
++  },
++  "profile_id": "comprehensive-structural-v2-experimental",
++  "profile_rationale": {
++    "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero.",
++    "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone.",
++    "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
++    "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
++  },
++  "schema": "saturn-gcc-comprehensive-cost-profile-v2",
++  "status": "frozen-experimental-integrated-profile-not-promoted",
++  "target_tune": "saturn-refv256d128"
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/profiles/integrated-seed-v1.json b/integrated-rocket-saturn-campaign-20261208/profiles/integrated-seed-v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..498cb9810926ec066205bc70a1c3c1b2c6fdf5c9
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/profiles/integrated-seed-v1.json
+@@ -0,0 +1,50 @@
++{
++  "coefficients": {
++    "contiguous_beat_bits": 128,
++    "contiguous_load_extra_beat": 0,
++    "contiguous_store_extra_beat": 0,
++    "cost_dlen_bits": 128,
++    "cost_vlen_bits": 256,
++    "direct_strided_entry": 8,
++    "direct_strided_issue": 0,
++    "direct_strided_load_request": 1,
++    "direct_strided_scalar_backedge_control": 0,
++    "direct_strided_scalar_control": 0,
++    "direct_strided_store_request": 1,
++    "direct_strided_vector_control": 0,
++    "fp_add_group": 1,
++    "fp_add_issue": 0,
++    "fp_compare_group": 1,
++    "fp_compare_issue": 1,
++    "fp_convert_group": 1,
++    "fp_convert_issue": 1,
++    "fp_div_element": 1,
++    "fp_div_issue": 1,
++    "fp_fma_group": 1,
++    "fp_fma_issue": 0,
++    "fp_mul_group": 1,
++    "fp_mul_issue": 0,
++    "fp_sqrt_element": 1,
++    "fp_sqrt_issue": 1,
++    "indexed_setup_per_vector_op": 1,
++    "int_alu_group": 1,
++    "int_alu_issue": 1,
++    "int_div_element": 4,
++    "int_div_issue": 1,
++    "int_mul_group": 1,
++    "int_mul_issue": 1,
++    "segmented_load_residual_service": 1,
++    "contiguous_load_beat_service": 1,
++    "contiguous_store_beat_service": 4
++  },
++  "profile_id": "rocket-saturn-integrated-seed-20261208",
++  "profile_rationale": {
++    "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final.",
++    "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.",
++    "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
++    "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
++  },
++  "schema": "saturn-gcc-comprehensive-cost-profile-v2",
++  "status": "campaign-seed-experimental-not-promoted",
++  "target_tune": "saturn-refv256d128"
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/scripts/check_changed_tsvc.sh b/integrated-rocket-saturn-campaign-20261208/scripts/check_changed_tsvc.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..1b009ad6f12c3f080de4ce6c8cd9b4ccd6eb0789
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/scripts/check_changed_tsvc.sh
+@@ -0,0 +1,50 @@
++#!/usr/bin/env bash
++set -euo pipefail
++if [[ $# -ne 5 ]]; then
++  echo "usage: $0 OUT_DIR STOCK_GCC V2_XGCC SEED_PROFILE CANDIDATE_PROFILE" >&2
++  exit 2
++fi
++root=$(cd "$(dirname "$0")/../.." && pwd)
++campaign="$root/integrated-rocket-saturn-campaign-20261208"
++out=$(mkdir -p "$1" && cd "$1" && pwd)
++stock=$(realpath "$2")
++xgcc=$(realpath "$3")
++seed=$(realpath "$4")
++candidate=$(realpath "$5")
++src="$root/TSVC_2-portable-20261204/src"
++libgcc=/home/eecs/trazzaque/spec2017-research/toolchain/lib/gcc/riscv64-unknown-linux-gnu/15.1.0
++qemu="$root/gcc-saturn-divrem-clean-20261202/qemu-user/usr/bin/qemu-riscv64-static"
++objdump=/home/eecs/trazzaque/spec2017-research/toolchain/bin/riscv64-unknown-linux-gnu-objdump
++mkdir -p "$out/source"
++cp "$src/tsvc.c" "$src/common.c" "$src/array_defs.h" "$out/source/"
++sed 's/^#define iterations 100000$/#define iterations 256/' "$src/common.h" > "$out/source/common.h"
++cp "$campaign/scripts/tsvc_changed_kernels_oracle.c" "$campaign/scripts/tsvc_changed_kernels_dummy.c" "$out/source/"
++base=(-march=rv64gcv_zvbb_zvl256b -mabi=lp64d -mrvv-vector-bits=scalable -fno-lto -static -I"$out/source")
++
++build_role() {
++  local role=$1 compiler=$2 tune=$3 profile=${4:-}
++  local dir="$out/$role"
++  mkdir -p "$dir"
++  local cc=("$compiler")
++  if [[ "$compiler" == "$xgcc" ]]; then cc+=(-B"$(dirname "$xgcc")/" -B"$libgcc/" -B/home/eecs/trazzaque/spec2017-research/toolchain/bin/); fi
++  local params=()
++  if [[ -n "$profile" ]]; then
++    mapfile -t params < <(python3 "$campaign/scripts/profile.py" "$profile" --tune saturn-refv256d128 | tr ' ' '\n')
++  fi
++  "${cc[@]}" "${base[@]}" -O2 -mtune=rocket -fno-tree-vectorize -c "$out/source/common.c" -o "$dir/common.o"
++  "${cc[@]}" "${base[@]}" -O2 -mtune=rocket -fno-tree-vectorize -c "$out/source/tsvc_changed_kernels_dummy.c" -o "$dir/dummy.o"
++  "${cc[@]}" "${base[@]}" -O3 -ffast-math "$tune" "${params[@]}" -Dmain=tsvc_original_main -c "$out/source/tsvc.c" -o "$dir/tsvc.o"
++  "${cc[@]}" "${base[@]}" -O2 -mtune=rocket -fno-tree-vectorize -c "$out/source/tsvc_changed_kernels_oracle.c" -o "$dir/oracle.o"
++  "${cc[@]}" -static "$dir/tsvc.o" "$dir/common.o" "$dir/dummy.o" "$dir/oracle.o" -lm -o "$dir/check"
++  "$objdump" -d "$dir/check" > "$dir/disassembly.txt"
++}
++
++build_role stock "$stock" -mtune=rocket
++build_role seed "$xgcc" -mtune=saturn-refv256d128 "$seed"
++build_role candidate "$xgcc" -mtune=saturn-refv256d128 "$candidate"
++for role in stock seed candidate; do
++  for kernel in s122 s2102 s31111; do
++    "$qemu" -cpu rv64,v=true,vlen=256,elen=64,vext_spec=v1.0 "$out/$role/check" "$kernel" > "$out/$role/$kernel.stdout" 2> "$out/$role/$kernel.stderr"
++  done
++done
++printf 'Completed: %s\n' "$out"
+diff --git a/integrated-rocket-saturn-campaign-20261208/scripts/profile.py b/integrated-rocket-saturn-campaign-20261208/scripts/profile.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..caa459c2654ae7397e4dc40dee1c4ac93d2a8d3a
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/scripts/profile.py
+@@ -0,0 +1,130 @@
++"""Validate and render modular Saturn comprehensive V2 GCC profiles."""
++from __future__ import annotations
++
++import argparse
++import copy
++import json
++import re
++from pathlib import Path
++
++SCHEMA = "saturn-gcc-comprehensive-cost-profile-v2"
++TUNE = "saturn-refv256d128"
++PARAMS = {
++    "contiguous_beat_bits": "riscv-saturn-contiguous-beat-bits",
++    "contiguous_load_extra_beat": "riscv-saturn-contiguous-load-extra-beat-cost",
++    "contiguous_store_extra_beat": "riscv-saturn-contiguous-store-extra-beat-cost",
++    "contiguous_load_beat_service": "riscv-saturn-contiguous-load-beat-service-cost",
++    "contiguous_store_beat_service": "riscv-saturn-contiguous-store-beat-service-cost",
++    "segmented_load_residual_service": "riscv-saturn-segmented-load-residual-service-cost",
++    "indexed_setup_per_vector_op": "riscv-saturn-indexed-setup-per-vector-op-cost",
++    "direct_strided_issue": "riscv-saturn-direct-strided-issue-cost",
++    "direct_strided_load_request": "riscv-saturn-direct-strided-request-cost",
++    "direct_strided_store_request": "riscv-saturn-direct-strided-store-request-cost",
++    "direct_strided_entry": "riscv-saturn-direct-strided-entry-cost",
++    "direct_strided_scalar_control": "riscv-saturn-direct-strided-scalar-control",
++    "direct_strided_vector_control": "riscv-saturn-direct-strided-vector-control",
++    "direct_strided_scalar_backedge_control": "riscv-saturn-direct-strided-scalar-backedge-control",
++    "int_div_issue": "riscv-saturn-int-div-issue-cost",
++    "int_div_element": "riscv-saturn-int-div-element-cost",
++    "int_alu_issue": "riscv-saturn-int-alu-issue-cost",
++    "int_alu_group": "riscv-saturn-int-alu-group-cost",
++    "int_mul_issue": "riscv-saturn-int-mul-issue-cost",
++    "int_mul_group": "riscv-saturn-int-mul-group-cost",
++    "cost_vlen_bits": "riscv-saturn-cost-vlen-bits",
++    "cost_dlen_bits": "riscv-saturn-cost-dlen-bits",
++}
++for name, unit in (("add", "group"), ("mul", "group"), ("fma", "group"),
++                    ("div", "element"), ("sqrt", "element"),
++                    ("compare", "group"), ("convert", "group")):
++    PARAMS[f"fp_{name}_issue"] = f"riscv-saturn-fp-{name}-issue-cost"
++    PARAMS[f"fp_{name}_{unit}"] = f"riscv-saturn-fp-{name}-{unit}-cost"
++LEGACY_PARAMS = set(PARAMS) - {
++    "contiguous_load_beat_service", "contiguous_store_beat_service"
++}
++
++
++def validate(value: object) -> dict:
++    expected_top = {"schema", "profile_id", "target_tune", "status", "coefficients", "profile_rationale"}
++    if not isinstance(value, dict) or set(value) != expected_top:
++        raise ValueError("profile must contain exactly the six documented top-level fields")
++    if value["schema"] != SCHEMA or value["target_tune"] != TUNE:
++        raise ValueError("unsupported profile schema or target tune")
++    if not isinstance(value["profile_id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", value["profile_id"]):
++        raise ValueError("profile_id must be a lowercase slug")
++    coefficients = value["coefficients"]
++    if not isinstance(coefficients, dict):
++        raise ValueError("coefficients must be an object")
++    if set(coefficients) == LEGACY_PARAMS:
++        # Preserve immutable historical V2 profile files. New controls are
++        # absent from those files and receive their documented neutral default.
++        coefficients = dict(coefficients)
++        coefficients["contiguous_load_beat_service"] = 0
++        coefficients["contiguous_store_beat_service"] = 0
++        value = copy.deepcopy(value)
++        value["coefficients"] = coefficients
++    elif set(coefficients) != set(PARAMS):
++        raise ValueError("coefficients must use either the frozen 34-control V2 set or the complete 36-control candidate set")
++    for name, coefficient in coefficients.items():
++        if type(coefficient) is not int:
++            raise ValueError(f"{name} must be an integer")
++        if name == "cost_vlen_bits":
++            if not 0 <= coefficient <= 4096:
++                raise ValueError("cost_vlen_bits must be zero or 1..4096")
++        elif name in ("cost_dlen_bits", "contiguous_beat_bits"):
++            if not 64 <= coefficient <= 1024:
++                raise ValueError(f"{name} must be 64..1024")
++        elif not 0 <= coefficient <= 64:
++            raise ValueError(f"{name} must be 0..64 GCC cost units")
++    for direction in ("load", "store"):
++        if (coefficients[f"contiguous_{direction}_extra_beat"]
++                and coefficients[f"contiguous_{direction}_beat_service"]):
++            raise ValueError(
++                f"contiguous {direction} legacy extra-beat and full-beat service "
++                "terms are mutually exclusive")
++    return copy.deepcopy(value)
++
++
++def load(path: str | Path) -> dict:
++    return validate(json.loads(Path(path).read_text()))
++
++
++def apply_ablation(profile: dict, ablations_path: str | Path, name: str) -> dict:
++    result = validate(profile)
++    ablations = json.loads(Path(ablations_path).read_text())
++    if ablations.get("schema") not in (
++            "saturn-gcc-comprehensive-ablation-set-v1",
++            "saturn-gcc-comprehensive-ablation-set-v2"):
++        raise ValueError("unsupported ablation schema")
++    changes = ablations.get("ablations", {}).get(name)
++    if not isinstance(changes, dict):
++        raise ValueError(f"unknown ablation: {name}")
++    for key, value in changes.items():
++        if key not in PARAMS:
++            raise ValueError(f"ablation references unknown component: {key}")
++        result["coefficients"][key] = value
++    return validate(result)
++
++
++def gcc_args(profile: dict, tune: str) -> list[str]:
++    profile = validate(profile)
++    if tune != TUNE:
++        raise ValueError(f"V2 profile requires -mtune={TUNE}")
++    return [f"--param={PARAMS[name]}={value}"
++            for name, value in profile["coefficients"].items()]
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("profile", type=Path)
++    parser.add_argument("--tune", required=True)
++    parser.add_argument("--ablation", help="named ablation in ablation-profiles.json")
++    args = parser.parse_args()
++    profile = load(args.profile)
++    if args.ablation:
++        profile = apply_ablation(profile, args.profile.with_name("ablation-profiles.json"), args.ablation)
++    print(" ".join(gcc_args(profile, args.tune)))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/integrated-rocket-saturn-campaign-20261208/scripts/summarize_results.py b/integrated-rocket-saturn-campaign-20261208/scripts/summarize_results.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..11fda76c9eea653d08dc837c55a71838ee027e0b
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/scripts/summarize_results.py
+@@ -0,0 +1,87 @@
++#!/usr/bin/env python3
++"""Summarize a completed, measurement-valid campaign CSV and draw its chart."""
++import argparse
++import csv
++import json
++import math
++from pathlib import Path
++
++
++def summarize(path: Path, suite_path: Path):
++    with path.open(newline="") as stream:
++        rows = list(csv.DictReader(stream))
++    if not rows:
++        raise ValueError("result CSV contains no workload rows")
++    suite = json.loads(suite_path.read_text())
++    expected = {case["id"] for case in suite["cases"]}
++    observed = [row.get("benchmark_id") for row in rows]
++    if len(observed) != len(set(observed)):
++        raise ValueError("result CSV contains duplicate benchmark IDs")
++    if set(observed) != expected:
++        raise ValueError(f"result CSV must contain the fixed suite exactly; missing={sorted(expected-set(observed))}, extra={sorted(set(observed)-expected)}")
++    for field in ("profile_id", "compiler_revision", "hardware_config"):
++        values = {row.get(field, "") for row in rows}
++        if len(values) != 1 or "" in values:
++            raise ValueError(f"result CSV must use one non-empty {field} for the frozen comparison")
++    included = []
++    for row in rows:
++        if row.get("measurement_valid", "").lower() != "true":
++            raise ValueError(f"{row.get('benchmark_id')}: measurement_valid is not true")
++        if row.get("correctness_status", "").lower() != "pass":
++            raise ValueError(f"{row.get('benchmark_id')}: correctness_status is not pass")
++        stock, proposed = int(row["stock_cycles"]), int(row["proposed_cycles"])
++        if stock <= 0 or proposed <= 0:
++            raise ValueError(f"{row.get('benchmark_id')}: cycle counts must be positive")
++        speedup = stock / proposed
++        if not math.isclose(speedup, float(row["speedup"]), rel_tol=1e-4):
++            raise ValueError(f"{row.get('benchmark_id')}: recorded speedup does not match cycles")
++        included.append({**row, "speedup": speedup})
++    families = {}
++    for row in included:
++        families.setdefault(row["family"], []).append(row["speedup"])
++    family_gmeans = {family: math.exp(sum(math.log(x) for x in values) / len(values))
++                     for family, values in families.items()}
++    overall = math.exp(sum(math.log(x) for x in family_gmeans.values()) / len(family_gmeans))
++    classes = {name: [] for name in ("improved", "unchanged", "regressed")}
++    cases = []
++    for row in included:
++        speedup = row["speedup"]
++        label = "improved" if speedup > 1.005 else "regressed" if speedup < 0.995 else "unchanged"
++        classes[label].append(row["benchmark_id"])
++        cases.append({"benchmark_id": row["benchmark_id"], "family": row["family"],
++                      "speedup": speedup,
++                      "generated_code_changed": row["generated_code_changed"].lower() == "true"})
++    return {"workloads": len(included), "family_geometric_means": family_gmeans,
++            "equal_family_geometric_mean_speedup": overall, "classification": classes,
++            "cases": cases}
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("csv", type=Path)
++    parser.add_argument("--suite", type=Path, required=True, help="fixed benchmark suite manifest")
++    parser.add_argument("--json", type=Path, default=Path("summary.json"))
++    parser.add_argument("--chart", type=Path, default=Path("speedup.png"))
++    args = parser.parse_args()
++    result = summarize(args.csv, args.suite)
++    args.json.write_text(json.dumps(result, indent=2) + "\n")
++    try:
++        import matplotlib.pyplot as plt
++    except ImportError as exc:
++        raise SystemExit("matplotlib is required to render the chart") from exc
++    cases = result["cases"]
++    colors = ["#247a56" if c["speedup"] > 1.005 else "#a64242" if c["speedup"] < 0.995 else "#667085" for c in cases]
++    fig, ax = plt.subplots(figsize=(max(12, len(cases) * 0.58), 6))
++    ax.bar([c["benchmark_id"] for c in cases], [c["speedup"] for c in cases], color=colors)
++    ax.axhline(1.0, color="black", linewidth=1)
++    ax.set_ylabel("Speedup (stock GCC / proposed cycles)")
++    ax.set_title(f"Rocket + Saturn integrated model: family-balanced GMean {result['equal_family_geometric_mean_speedup']:.3f}×")
++    ax.tick_params(axis="x", rotation=65)
++    fig.tight_layout()
++    fig.savefig(args.chart, dpi=180)
++    print(json.dumps({"equal_family_geometric_mean_speedup": result["equal_family_geometric_mean_speedup"],
++                      "classification": result["classification"], "json": str(args.json), "chart": str(args.chart)}, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/integrated-rocket-saturn-campaign-20261208/scripts/tsvc_changed_kernels_dummy.c b/integrated-rocket-saturn-campaign-20261208/scripts/tsvc_changed_kernels_dummy.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b4ae81791f22deb8fec39a27e9eaf80d016d191
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/scripts/tsvc_changed_kernels_dummy.c
+@@ -0,0 +1,11 @@
++#include "common.h"
++volatile real_t tsvc_last_dummy_value;
++int dummy(real_t a[LEN_1D], real_t b[LEN_1D], real_t c[LEN_1D],
++          real_t d[LEN_1D], real_t e[LEN_1D],
++          real_t aa[LEN_2D][LEN_2D], real_t bb[LEN_2D][LEN_2D],
++          real_t cc[LEN_2D][LEN_2D], real_t value) {
++    (void)a; (void)b; (void)c; (void)d; (void)e;
++    (void)aa; (void)bb; (void)cc;
++    tsvc_last_dummy_value = value;
++    return 0;
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/scripts/tsvc_changed_kernels_oracle.c b/integrated-rocket-saturn-campaign-20261208/scripts/tsvc_changed_kernels_oracle.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..04624d49bc5dbe930fc516d986493eac8e1b46e1
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/scripts/tsvc_changed_kernels_oracle.c
+@@ -0,0 +1,69 @@
++#include <math.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include "common.h"
++#include "array_defs.h"
++
++extern volatile real_t tsvc_last_dummy_value;
++extern real_t s122(struct args_t *);
++extern real_t s2102(struct args_t *);
++extern real_t s31111(struct args_t *);
++
++int main(int argc, char **argv) {
++    int *ip = NULL;
++    real_t s1 = 0, s2 = 0;
++    if (argc != 2) return 2;
++    init(&ip, &s1, &s2);
++    struct args_t args = {0};
++    if (strcmp(argv[1], "s122") == 0) {
++        struct { int a; int b; } bounds = {1, 1};
++        args.arg_info = &bounds;
++        (void)initialise_arrays("s122");
++        real_t *expected = malloc(sizeof(real_t) * LEN_1D);
++        if (!expected) return 3;
++        for (int i = 0; i < LEN_1D; ++i) expected[i] = a[i];
++        for (int nl = 0; nl < iterations; ++nl) {
++            int k = 0;
++            for (int i = 0; i < LEN_1D; ++i) {
++                ++k;
++                expected[i] += b[LEN_1D - k];
++            }
++        }
++        (void)s122(&args);
++        int errors = 0;
++        for (int i = 0; i < LEN_1D; ++i)
++            if (a[i] != expected[i]) ++errors;
++        printf("TSVC_ORACLE|kernel=s122|errors=%d\n", errors);
++        free(expected);
++        free(ip);
++        return errors != 0;
++    }
++    if (strcmp(argv[1], "s2102") == 0) {
++        (void)s2102(&args);
++        int errors = 0;
++        for (int i = 0; i < LEN_2D; ++i)
++            for (int j = 0; j < LEN_2D; ++j)
++                if (aa[i][j] != (i == j ? 1.0f : 0.0f)) ++errors;
++        printf("TSVC_ORACLE|kernel=s2102|errors=%d\n", errors);
++        free(ip);
++        return errors != 0;
++    }
++    if (strcmp(argv[1], "s31111") == 0) {
++        (void)s31111(&args);
++        real_t expected = 0;
++        for (int offset = 0; offset < 32; offset += 4) {
++            real_t partial = 0;
++            for (int i = 0; i < 4; ++i) partial += a[offset + i];
++            expected += partial;
++        }
++        real_t observed = tsvc_last_dummy_value;
++        int passed = isfinite(observed) && fabsf(observed - expected) < 0.001f;
++        printf("TSVC_ORACLE|kernel=s31111|expected=%.9g|observed=%.9g|pass=%d\n",
++               (double)expected, (double)observed, passed);
++        free(ip);
++        return !passed;
++    }
++    free(ip);
++    return 2;
++}

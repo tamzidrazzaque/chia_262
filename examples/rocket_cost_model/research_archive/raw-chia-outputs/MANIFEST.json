@@ -1,0 +1,594 @@
+{
+  "schema": "saturn-raw-chia-research-archive-v1",
+  "selection": "Non-empty JSON/JSONL/TXT/MD files named as proposals, requests, feedback, evidence, reviews, outputs, results, registries, drafts, events or checkpoints, plus proposal directory contents; private/runtime/venv trees and generated binaries excluded.",
+  "files": [
+    {
+      "path": "chia-comprehensive-v2-round23-20261208/saturn-structural-proposals/saturn-proposal-20261208t101348z-79e2279d.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round23-20261208/saturn-structural-proposals/saturn-proposal-20261208t101348z-79e2279d.json",
+      "bytes": 11735,
+      "sha256": "4ac1e0ded54f661090cc87763ee8c4146609b8b8c8c157f6d53b7ce6281a75d7"
+    },
+    {
+      "path": "chia-registry-followup-round26/saturn-structural-proposals/saturn-proposal-20261206t190511z-cd397ff4.json",
+      "archive_path": "raw-chia-outputs/chia-registry-followup-round26/saturn-structural-proposals/saturn-proposal-20261206t190511z-cd397ff4.json",
+      "bytes": 7909,
+      "sha256": "95a170c045b8f2c7af0d2146129024d9e9c1a6fc2495d9cd5cc5b85dac3ee581"
+    },
+    {
+      "path": "chia-cross-mechanism-round29/saturn-structural-proposals/saturn-proposal-20261206t193706z-5ec66b5f.json",
+      "archive_path": "raw-chia-outputs/chia-cross-mechanism-round29/saturn-structural-proposals/saturn-proposal-20261206t193706z-5ec66b5f.json",
+      "bytes": 9375,
+      "sha256": "2cc71b69baa95326159c6265418d6a50879f940f42b0a71a0b141f72566f2982"
+    },
+    {
+      "path": "chia-comprehensive-v2-round7-20261207/saturn-structural-proposals/saturn-proposal-20261207t162606z-570b14fd.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round7-20261207/saturn-structural-proposals/saturn-proposal-20261207t162606z-570b14fd.json",
+      "bytes": 16397,
+      "sha256": "1be6c6e06c015bec929f013711ae8e74c89116a14e4dc21719f66103f0252e32"
+    },
+    {
+      "path": "chia-tie-falsification-20261206/round7-codex-events.jsonl",
+      "archive_path": "raw-chia-outputs/chia-tie-falsification-20261206/round7-codex-events.jsonl",
+      "bytes": 30981,
+      "sha256": "40d428eb743eb4b6df69b0d1f472225a941189769e6b71f5d2c0a60c616bf8c1"
+    },
+    {
+      "path": "chia-tie-falsification-20261206/round7-codex-stderr.txt",
+      "archive_path": "raw-chia-outputs/chia-tie-falsification-20261206/round7-codex-stderr.txt",
+      "bytes": 84,
+      "sha256": "6e992b39520b5852902b1194a57794c548e2635add8b9592f05d2f2262d3809b"
+    },
+    {
+      "path": "chia-tie-falsification-20261206/round7-request.txt",
+      "archive_path": "raw-chia-outputs/chia-tie-falsification-20261206/round7-request.txt",
+      "bytes": 4464,
+      "sha256": "2e5278cecd8e71f258153300bd6522b25d83b0a816c053d122e4f26818fd750f"
+    },
+    {
+      "path": "chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t032516z-30aa229a.json",
+      "archive_path": "raw-chia-outputs/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t032516z-30aa229a.json",
+      "bytes": 8232,
+      "sha256": "5a9ac556a4cf9a5c9999e2797ff3ac02ab53186b8f3da979ff7c23faeef70a9d"
+    },
+    {
+      "path": "chia-tie-falsification-20261206/round5/saturn-structural-proposals/saturn-proposal-20261206t041851z-492bea71.json",
+      "archive_path": "raw-chia-outputs/chia-tie-falsification-20261206/round5/saturn-structural-proposals/saturn-proposal-20261206t041851z-492bea71.json",
+      "bytes": 9706,
+      "sha256": "5085d4bdf5e73b00bc566295a59ff0f3c73b125d7345558ec6593252af7ada79"
+    },
+    {
+      "path": "chia-tie-falsification-20261206/round3/saturn-structural-proposals/saturn-proposal-20261206t033329z-b7ed6012.json",
+      "archive_path": "raw-chia-outputs/chia-tie-falsification-20261206/round3/saturn-structural-proposals/saturn-proposal-20261206t033329z-b7ed6012.json",
+      "bytes": 7963,
+      "sha256": "0d31e7bc58374fb96397d37538635fb0e6dd79e14d6c6d02eb81526086f2573c"
+    },
+    {
+      "path": "chia-tie-falsification-20261206/round4/saturn-structural-proposals/saturn-proposal-20261206t041218z-37d9a165.json",
+      "archive_path": "raw-chia-outputs/chia-tie-falsification-20261206/round4/saturn-structural-proposals/saturn-proposal-20261206t041218z-37d9a165.json",
+      "bytes": 9985,
+      "sha256": "0369cdea6bd904ad95d2cded8654bd77082bf67fe9e636f2b83fc9ae7617257a"
+    },
+    {
+      "path": "chia-tie-falsification-20261206/round6/saturn-structural-proposals/saturn-proposal-20261206t042647z-fbe658b8.json",
+      "archive_path": "raw-chia-outputs/chia-tie-falsification-20261206/round6/saturn-structural-proposals/saturn-proposal-20261206t042647z-fbe658b8.json",
+      "bytes": 8961,
+      "sha256": "56cc97fb52db60cf484e7cea22d2c68e224e0f6a64ebd31dc355adf99de0cd52"
+    },
+    {
+      "path": "chia-tie-falsification-20261206/round2/saturn-structural-proposals/saturn-proposal-20261206t032829z-7c4ab54d.json",
+      "archive_path": "raw-chia-outputs/chia-tie-falsification-20261206/round2/saturn-structural-proposals/saturn-proposal-20261206t032829z-7c4ab54d.json",
+      "bytes": 7742,
+      "sha256": "a2edf0185e3ceeaeb37d767c8625f1f9e8aab94e4919065f8a5af9ddb6c00f89"
+    },
+    {
+      "path": "chia-followup-reduction-s114-20261203-2205/saturn-structural-proposals/saturn-proposal-20261203t221215z-da0f4259.json",
+      "archive_path": "raw-chia-outputs/chia-followup-reduction-s114-20261203-2205/saturn-structural-proposals/saturn-proposal-20261203t221215z-da0f4259.json",
+      "bytes": 9025,
+      "sha256": "0316329d934be4ab8caf5079c1ec8adce53330d495deaef64606fbcaded91359"
+    },
+    {
+      "path": "chia-direct-strided-feedback-20261205/saturn-structural-proposals/saturn-proposal-20261205t224548z-844917d6.json",
+      "archive_path": "raw-chia-outputs/chia-direct-strided-feedback-20261205/saturn-structural-proposals/saturn-proposal-20261205t224548z-844917d6.json",
+      "bytes": 10481,
+      "sha256": "ade67d9dab96e4d8861fc20673cabcfbc65c430ef09d4b3834d7d03ba7e4e3a3"
+    },
+    {
+      "path": "chia-comprehensive-v2-round20-20261208/saturn-structural-proposals/saturn-proposal-20261208t062937z-2bb0774c.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round20-20261208/saturn-structural-proposals/saturn-proposal-20261208t062937z-2bb0774c.json",
+      "bytes": 12863,
+      "sha256": "534ab362edc1ec97f199fb58b4b7886ac7dc619e48f732bae6c0e8b7a360363e"
+    },
+    {
+      "path": "chia-shorttrip-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t010729z-5e06a4fe.json",
+      "archive_path": "raw-chia-outputs/chia-shorttrip-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t010729z-5e06a4fe.json",
+      "bytes": 5929,
+      "sha256": "c0559ddf242f09d6c7d11c92dd35332cb94a574599a1607ba9b9ee875456823d"
+    },
+    {
+      "path": "chia-shorttrip-feedback-20261206/round2/saturn-structural-proposals/saturn-proposal-20261206t011022z-596f3e2a.json",
+      "archive_path": "raw-chia-outputs/chia-shorttrip-feedback-20261206/round2/saturn-structural-proposals/saturn-proposal-20261206t011022z-596f3e2a.json",
+      "bytes": 7648,
+      "sha256": "d1d20a9434be29a6581dcdf051cab7a62e088c29bae1bb952f87ba30012cfc0a"
+    },
+    {
+      "path": "chia-fp-reduction-round30/saturn-structural-proposals/saturn-proposal-20261206t194252z-6ae1a897.json",
+      "archive_path": "raw-chia-outputs/chia-fp-reduction-round30/saturn-structural-proposals/saturn-proposal-20261206t194252z-6ae1a897.json",
+      "bytes": 8976,
+      "sha256": "b74fa2e0752c1e51f6c7f4ea8f12ab70401e2c95ee33369f40b29cdb57f7bf1a"
+    },
+    {
+      "path": "chia-integrated-v1-round3-20261207/saturn-structural-proposals/saturn-proposal-20261207t062611z-4d3eae1b.json",
+      "archive_path": "raw-chia-outputs/chia-integrated-v1-round3-20261207/saturn-structural-proposals/saturn-proposal-20261207t062611z-4d3eae1b.json",
+      "bytes": 8446,
+      "sha256": "ba9618042f69afd56c8c56752a6f92ecf07a58bdbb69463cf0f8f4b7ccc00e9c"
+    },
+    {
+      "path": "chia-divrem-architecture-round32-20261207/saturn-structural-proposals/saturn-proposal-20261206t201121z-28059239.json",
+      "archive_path": "raw-chia-outputs/chia-divrem-architecture-round32-20261207/saturn-structural-proposals/saturn-proposal-20261206t201121z-28059239.json",
+      "bytes": 9834,
+      "sha256": "1d3c6cdb2b6965a1f89be780ef07367b1541954e559525875fb6f4e22ed9cf78"
+    },
+    {
+      "path": "chia-cross-mechanism-round24-20261206/saturn-structural-proposals/saturn-proposal-20261206t175726z-72d3ebee.json",
+      "archive_path": "raw-chia-outputs/chia-cross-mechanism-round24-20261206/saturn-structural-proposals/saturn-proposal-20261206t175726z-72d3ebee.json",
+      "bytes": 8361,
+      "sha256": "a33890c84fc48362150390957bba46c5a03b913423482ddb5e6e2ffa4fc4c3b4"
+    },
+    {
+      "path": "chia-s2102-reverse-chia-followup-20261205/saturn-structural-proposals/saturn-proposal-20261205t212132z-3859bb58.json",
+      "archive_path": "raw-chia-outputs/chia-s2102-reverse-chia-followup-20261205/saturn-structural-proposals/saturn-proposal-20261205t212132z-3859bb58.json",
+      "bytes": 8393,
+      "sha256": "d849859091092a5f9459ad16d22a8ac32b8a1573245b41acdb7e1b6b716eabb2"
+    },
+    {
+      "path": "chia-integrated-20261204/saturn-structural-proposals/saturn-proposal-20261204t072345z-9feb85bf.json",
+      "archive_path": "raw-chia-outputs/chia-integrated-20261204/saturn-structural-proposals/saturn-proposal-20261204t072345z-9feb85bf.json",
+      "bytes": 8163,
+      "sha256": "3294a94b0b23f3e74b35a3aaac65cff74d67565ac860b09d2389949cb220db7f"
+    },
+    {
+      "path": "chia-integrated-20261204/divrem-followup/sample003-validated-result.json",
+      "archive_path": "raw-chia-outputs/chia-integrated-20261204/divrem-followup/sample003-validated-result.json",
+      "bytes": 197369,
+      "sha256": "9d4f129371ca1de14039f7e811d21116c854c595488aecbb14c06dd40d4d2b25"
+    },
+    {
+      "path": "chia-integrated-20261204/divrem-followup/saturn-structural-proposals/saturn-proposal-20261204t073559z-f3ea9b6f.json",
+      "archive_path": "raw-chia-outputs/chia-integrated-20261204/divrem-followup/saturn-structural-proposals/saturn-proposal-20261204t073559z-f3ea9b6f.json",
+      "bytes": 7724,
+      "sha256": "74c82a973f9db1e20b09d57e57717b868c4cd44140db85af95b7285461b350ef"
+    },
+    {
+      "path": "chia-comprehensive-v2-round5/saturn-structural-proposals/saturn-proposal-20261207t110916z-0f462390.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round5/saturn-structural-proposals/saturn-proposal-20261207t110916z-0f462390.json",
+      "bytes": 9517,
+      "sha256": "f7694279c45f0dd31e3ed975a5d123974fe755b8869db4fbe5a2a86fd467e1b5"
+    },
+    {
+      "path": "chia-followup-integrated-feedback-20261204/saturn-structural-proposals/saturn-proposal-20261204t060519z-a4c424a4.json",
+      "archive_path": "raw-chia-outputs/chia-followup-integrated-feedback-20261204/saturn-structural-proposals/saturn-proposal-20261204t060519z-a4c424a4.json",
+      "bytes": 7021,
+      "sha256": "93c31db6b9711ee34bd3660e28e62162d679c6d390a18a1070824d27aa69624f"
+    },
+    {
+      "path": "chia-round16-loop-control-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t103535z-970707d4.json",
+      "archive_path": "raw-chia-outputs/chia-round16-loop-control-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t103535z-970707d4.json",
+      "bytes": 9226,
+      "sha256": "8bc4812ec1db56e1a6373641fbaff89f52347d51e114f8f704700beae95e1f3b"
+    },
+    {
+      "path": "chia-integrated-followup-20261204/saturn-structural-proposals/saturn-proposal-20261204t135140z-80f4c021.json",
+      "archive_path": "raw-chia-outputs/chia-integrated-followup-20261204/saturn-structural-proposals/saturn-proposal-20261204t135140z-80f4c021.json",
+      "bytes": 8489,
+      "sha256": "fad6dd69dc232d1f1c64a99ff2970af69c7788741bb760855950df2b88c60876"
+    },
+    {
+      "path": "chia-integrated-v1-round1/saturn-structural-proposals/saturn-proposal-20261207t055212z-84e3fa2b.json",
+      "archive_path": "raw-chia-outputs/chia-integrated-v1-round1/saturn-structural-proposals/saturn-proposal-20261207t055212z-84e3fa2b.json",
+      "bytes": 7581,
+      "sha256": "e0cea88e75857e64fe665725e472bc32e0ff2aac3626f4dca06564649bc7b497"
+    },
+    {
+      "path": "chia-integrated-v1-round1/saturn-structural-proposals/rejected-draft-a51e9d3a92fbdf00-38575ff6.json",
+      "archive_path": "raw-chia-outputs/chia-integrated-v1-round1/saturn-structural-proposals/rejected-draft-a51e9d3a92fbdf00-38575ff6.json",
+      "bytes": 5997,
+      "sha256": "dda0002ac21628b511c69b8566f2de58167a757ea6e2d786da31530adc9716a1"
+    },
+    {
+      "path": "chia-round9-vla-iv-screen-20261207/chia-round10-stderr.txt",
+      "archive_path": "raw-chia-outputs/chia-round9-vla-iv-screen-20261207/chia-round10-stderr.txt",
+      "bytes": 64,
+      "sha256": "6a5ecf18c4e7cc998ed3842911e89a8750dd1eb1c3e056c68561abfe5ef2e681"
+    },
+    {
+      "path": "chia-round9-vla-iv-screen-20261207/chia-round10-output.json",
+      "archive_path": "raw-chia-outputs/chia-round9-vla-iv-screen-20261207/chia-round10-output.json",
+      "bytes": 8111,
+      "sha256": "93f908a815e9effd7d49e041de23e73c1346af402f6678c750f5322057415929"
+    },
+    {
+      "path": "chia-round9-vla-iv-screen-20261207/chia-round11-stderr.txt",
+      "archive_path": "raw-chia-outputs/chia-round9-vla-iv-screen-20261207/chia-round11-stderr.txt",
+      "bytes": 64,
+      "sha256": "6a5ecf18c4e7cc998ed3842911e89a8750dd1eb1c3e056c68561abfe5ef2e681"
+    },
+    {
+      "path": "chia-round9-vla-iv-screen-20261207/chia-round12-output.json",
+      "archive_path": "raw-chia-outputs/chia-round9-vla-iv-screen-20261207/chia-round12-output.json",
+      "bytes": 8054,
+      "sha256": "45013c1f80c1e41ec217c05458e1d965bbc9be8459dad2674b88db5ceaed5900"
+    },
+    {
+      "path": "chia-round9-vla-iv-screen-20261207/chia-round13-stderr.txt",
+      "archive_path": "raw-chia-outputs/chia-round9-vla-iv-screen-20261207/chia-round13-stderr.txt",
+      "bytes": 64,
+      "sha256": "6a5ecf18c4e7cc998ed3842911e89a8750dd1eb1c3e056c68561abfe5ef2e681"
+    },
+    {
+      "path": "chia-round9-vla-iv-screen-20261207/chia-round12-stderr.txt",
+      "archive_path": "raw-chia-outputs/chia-round9-vla-iv-screen-20261207/chia-round12-stderr.txt",
+      "bytes": 64,
+      "sha256": "6a5ecf18c4e7cc998ed3842911e89a8750dd1eb1c3e056c68561abfe5ef2e681"
+    },
+    {
+      "path": "chia-round9-vla-iv-screen-20261207/chia-round13-output.json",
+      "archive_path": "raw-chia-outputs/chia-round9-vla-iv-screen-20261207/chia-round13-output.json",
+      "bytes": 8593,
+      "sha256": "92f2b4e1e8ec9232f7f20a5a0ed71353da9e37ab0773c2155650715f015c6b22"
+    },
+    {
+      "path": "chia-round9-vla-iv-screen-20261207/chia-round11-output.json",
+      "archive_path": "raw-chia-outputs/chia-round9-vla-iv-screen-20261207/chia-round11-output.json",
+      "bytes": 9743,
+      "sha256": "e35d563c150885b75dafaea3f97061cdec3da345695c5821fbba682d1dfd08c9"
+    },
+    {
+      "path": "chia-tsvc-cross-mechanism-20261205/saturn-structural-proposals/saturn-proposal-20261205t125558z-bbffa95f.json",
+      "archive_path": "raw-chia-outputs/chia-tsvc-cross-mechanism-20261205/saturn-structural-proposals/saturn-proposal-20261205t125558z-bbffa95f.json",
+      "bytes": 5935,
+      "sha256": "5c92c926796e839abe22b0569b06354a3e2d8afd6bf65a29a2b0587cc15496ba"
+    },
+    {
+      "path": "chia-cross-mechanism-20261206/saturn-structural-proposals/saturn-proposal-20261206t141037z-05d4a9ba.json",
+      "archive_path": "raw-chia-outputs/chia-cross-mechanism-20261206/saturn-structural-proposals/saturn-proposal-20261206t141037z-05d4a9ba.json",
+      "bytes": 6182,
+      "sha256": "ad324da8ad6460b41045b0ef5d9294e3a70803c4f33566f35eb3ac5dff7fceaf"
+    },
+    {
+      "path": "chia-cross-mechanism-20261206/round2/saturn-structural-proposals/saturn-proposal-20261206t141213z-1467522c.json",
+      "archive_path": "raw-chia-outputs/chia-cross-mechanism-20261206/round2/saturn-structural-proposals/saturn-proposal-20261206t141213z-1467522c.json",
+      "bytes": 9594,
+      "sha256": "03deec77e22002bb85c08f8cfd93ef46a3dab733c9056bafe0e63a116fb314ba"
+    },
+    {
+      "path": "chia-integrated-v1-round2-20261207/saturn-structural-proposals/saturn-proposal-20261207t061946z-0774b2a2.json",
+      "archive_path": "raw-chia-outputs/chia-integrated-v1-round2-20261207/saturn-structural-proposals/saturn-proposal-20261207t061946z-0774b2a2.json",
+      "bytes": 8382,
+      "sha256": "4dc646107a1f0b794db4d7a50b7c76e17e67bb5d762072b10384d12332483ce4"
+    },
+    {
+      "path": "chia-comprehensive-v2-round9-20261207/saturn-structural-proposals/saturn-proposal-20261207t165000z-fecc08ab.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round9-20261207/saturn-structural-proposals/saturn-proposal-20261207t165000z-fecc08ab.json",
+      "bytes": 12733,
+      "sha256": "a78a00cce3d7b709f1804ad9235d4d208df39e17dff3c972d8328d7ec98e88e4"
+    },
+    {
+      "path": "chia-s2102-feedback-20261205/saturn-structural-proposals/saturn-proposal-20261205t170636z-2be54b8e.json",
+      "archive_path": "raw-chia-outputs/chia-s2102-feedback-20261205/saturn-structural-proposals/saturn-proposal-20261205t170636z-2be54b8e.json",
+      "bytes": 9513,
+      "sha256": "6a6ee08940efc7181f1ec5a5eede1ccae1e37b49a5fbcabd312d266da206c9ff"
+    },
+    {
+      "path": "chia-comprehensive-v2-round17-20261208/saturn-structural-proposals/saturn-proposal-20261208t052950z-0a553230.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round17-20261208/saturn-structural-proposals/saturn-proposal-20261208t052950z-0a553230.json",
+      "bytes": 11926,
+      "sha256": "9132a9b6815d88c9311f33291500a7d6a08a903b1fa67b3e70c004ed13463bfa"
+    },
+    {
+      "path": "chia-followup-20261202-v2/saturn-structural-proposals/saturn-struct-20261202t114112z-f8595722.json",
+      "archive_path": "raw-chia-outputs/chia-followup-20261202-v2/saturn-structural-proposals/saturn-struct-20261202t114112z-f8595722.json",
+      "bytes": 8655,
+      "sha256": "f887ea9624f5407b2efd25d6f4fe7bd364c9a2a246f404600b5207ced9f0c200"
+    },
+    {
+      "path": "chia-followup-broad-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t095347z-5304518f.json",
+      "archive_path": "raw-chia-outputs/chia-followup-broad-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t095347z-5304518f.json",
+      "bytes": 10596,
+      "sha256": "528530b632d241232cce00cc02c3e694963622e359635fd8fe51b25db50c15e3"
+    },
+    {
+      "path": "chia-followup-broad-feedback-20261206/round15/saturn-structural-proposals/saturn-proposal-20261206t095731z-399c440b.json",
+      "archive_path": "raw-chia-outputs/chia-followup-broad-feedback-20261206/round15/saturn-structural-proposals/saturn-proposal-20261206t095731z-399c440b.json",
+      "bytes": 9128,
+      "sha256": "fe00e34295a39be5cdb5fc42d0ecc4aff3afc0d217416af60a48eb3b029f950d"
+    },
+    {
+      "path": "chia-comprehensive-v2-round1/saturn-structural-proposals/saturn-proposal-20261207t101624z-9b66d97e.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round1/saturn-structural-proposals/saturn-proposal-20261207t101624z-9b66d97e.json",
+      "bytes": 8557,
+      "sha256": "b46c6df361d230e16a8ad2a11975cca75ee0001f6c6e403b4e90ad565009b694"
+    },
+    {
+      "path": "chia-v2-mixed-feedback-round17-20261207/saturn-structural-proposals/rejected-draft-bbce0bbbb63b9372-7a5cb2a0.json",
+      "archive_path": "raw-chia-outputs/chia-v2-mixed-feedback-round17-20261207/saturn-structural-proposals/rejected-draft-bbce0bbbb63b9372-7a5cb2a0.json",
+      "bytes": 8284,
+      "sha256": "f13f1fdc213e386f0bf633099585c08fb8e2ea83da23e225c24366205b27fcbf"
+    },
+    {
+      "path": "chia-v2-mixed-feedback-round17-20261207/saturn-structural-proposals/saturn-proposal-20261207t231210z-2f595189.json",
+      "archive_path": "raw-chia-outputs/chia-v2-mixed-feedback-round17-20261207/saturn-structural-proposals/saturn-proposal-20261207t231210z-2f595189.json",
+      "bytes": 10333,
+      "sha256": "5fac92d03b5485f711017b204cade4877c0c4359f0f4e692273ac068c974de7b"
+    },
+    {
+      "path": "chia-comprehensive-v2-round22-20261208/saturn-structural-proposals/saturn-proposal-20261208t075531z-0cbe5736.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round22-20261208/saturn-structural-proposals/saturn-proposal-20261208t075531z-0cbe5736.json",
+      "bytes": 13763,
+      "sha256": "11542982c58a28436b924f24ed75c9614c2ec8e17d8e4109387104829cdeb663"
+    },
+    {
+      "path": "chia-followup-20261202/request-packet.json",
+      "archive_path": "raw-chia-outputs/chia-followup-20261202/request-packet.json",
+      "bytes": 87174,
+      "sha256": "5990afafb441ce32cdaa8f7b12149bf38263dcb8841d0e2646fa64fd88815eb1"
+    },
+    {
+      "path": "chia-followup-20261202/raw-model-output.txt",
+      "archive_path": "raw-chia-outputs/chia-followup-20261202/raw-model-output.txt",
+      "bytes": 4471,
+      "sha256": "6061de7a62d1264214df1bd43ea26dd8e30d6a751544854c575c6bc0b246bf3d"
+    },
+    {
+      "path": "chia-v2-round13-segment-feedback-20261207/saturn-structural-proposals/saturn-proposal-20261207t181833z-1dbf5701.json",
+      "archive_path": "raw-chia-outputs/chia-v2-round13-segment-feedback-20261207/saturn-structural-proposals/saturn-proposal-20261207t181833z-1dbf5701.json",
+      "bytes": 10795,
+      "sha256": "f52be67c969af545c64941b393c6f175493a83dd4792c26c9a8ad6584bdf105d"
+    },
+    {
+      "path": "chia-comprehensive-v2-round6-20261207/saturn-structural-proposals/saturn-proposal-20261207t161057z-dd571a5a.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round6-20261207/saturn-structural-proposals/saturn-proposal-20261207t161057z-dd571a5a.json",
+      "bytes": 10980,
+      "sha256": "954f3dfedf3ad708742ba5d4b7e3d61f1fd8e551e0e2e70b747e7b6d34c9ade7"
+    },
+    {
+      "path": "chia-comprehensive-v2-round24-20261208/saturn-structural-proposals/saturn-proposal-20261208t102052z-19c76b85.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round24-20261208/saturn-structural-proposals/saturn-proposal-20261208t102052z-19c76b85.json",
+      "bytes": 13653,
+      "sha256": "ebc9066b2740595286145791420b50feb2ac75a81a91480c4f86dae593ddaf2e"
+    },
+    {
+      "path": "chia-n24-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t024432z-11fcf23f.json",
+      "archive_path": "raw-chia-outputs/chia-n24-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t024432z-11fcf23f.json",
+      "bytes": 8672,
+      "sha256": "9f86224d5a835267f9c5ae02534a6d77b21309a37db9091449cb0c435a1271d1"
+    },
+    {
+      "path": "chia-s2102-boundary-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t130347z-1e9c3a1d.json",
+      "archive_path": "raw-chia-outputs/chia-s2102-boundary-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t130347z-1e9c3a1d.json",
+      "bytes": 8540,
+      "sha256": "df86ff622bc534827aebf1cfd54a6b7bd378dff51b86670ef11f59ee75722239"
+    },
+    {
+      "path": "chia-s2102-boundary-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t130034z-a39ca2c4.json",
+      "archive_path": "raw-chia-outputs/chia-s2102-boundary-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t130034z-a39ca2c4.json",
+      "bytes": 7669,
+      "sha256": "511c5a7b4e3e8896d16e21c99b9cda7ef5e74971b8afb1f6c8068de87421e3bf"
+    },
+    {
+      "path": "chia-s2102-boundary-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t124112z-361fa074.json",
+      "archive_path": "raw-chia-outputs/chia-s2102-boundary-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t124112z-361fa074.json",
+      "bytes": 8803,
+      "sha256": "4d4b56d042f125cbba9550f29521904120886c644697ccef9498fc39d846377d"
+    },
+    {
+      "path": "chia-comprehensive-v2-round3/saturn-structural-proposals/saturn-proposal-20261207t102514z-647ff883.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round3/saturn-structural-proposals/saturn-proposal-20261207t102514z-647ff883.json",
+      "bytes": 10421,
+      "sha256": "5eb21b569f76b1ca00b99682d09633a8b65f77c85d46178ce4944b715242497e"
+    },
+    {
+      "path": "chia-comprehensive-v2-round8-20261207/saturn-structural-proposals/saturn-proposal-20261207t163946z-401ea532.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round8-20261207/saturn-structural-proposals/saturn-proposal-20261207t163946z-401ea532.json",
+      "bytes": 12786,
+      "sha256": "c8b18660fd05360f4f6d2a03d7f29b187f4eb6b77dc02f7a62b3117f3706f773"
+    },
+    {
+      "path": "chia-comprehensive-v2-round19-20261208/saturn-structural-proposals/saturn-proposal-20261208t061206z-6e3c61e5.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round19-20261208/saturn-structural-proposals/saturn-proposal-20261208t061206z-6e3c61e5.json",
+      "bytes": 11428,
+      "sha256": "4b113468a1775abfa7791f48919dfe4c6d39caf03214f6842b51b9350708b0be"
+    },
+    {
+      "path": "chia-cross-mechanism-round25-20261206/saturn-structural-proposals/saturn-proposal-20261206t180330z-2498c092.json",
+      "archive_path": "raw-chia-outputs/chia-cross-mechanism-round25-20261206/saturn-structural-proposals/saturn-proposal-20261206t180330z-2498c092.json",
+      "bytes": 10594,
+      "sha256": "0f824062e354529ff9af0596b7fd719ebed59eb674dbc503f1049a0ca09f3df2"
+    },
+    {
+      "path": "chia-round17-loop-control-followup-20261206/saturn-structural-proposals/saturn-proposal-20261206t103918z-c197aa1e.json",
+      "archive_path": "raw-chia-outputs/chia-round17-loop-control-followup-20261206/saturn-structural-proposals/saturn-proposal-20261206t103918z-c197aa1e.json",
+      "bytes": 8719,
+      "sha256": "e0a2269b5a2b046fb527b06fcb1f4ed2d77f9e7c6a8cf2c5360e7012a1bede74"
+    },
+    {
+      "path": "chia-tsvc-cross-mechanism-20261205r3/saturn-structural-proposals/saturn-proposal-20261205t133139z-4854f908.json",
+      "archive_path": "raw-chia-outputs/chia-tsvc-cross-mechanism-20261205r3/saturn-structural-proposals/saturn-proposal-20261205t133139z-4854f908.json",
+      "bytes": 10110,
+      "sha256": "54ceee5c124f7516012422b2e3546afca77d231ec9e717a522df8ea350f989a0"
+    },
+    {
+      "path": "chia-followup-cross-mech-20261207/saturn-structural-proposals/saturn-proposal-20261206t073716z-8bfcc850.json",
+      "archive_path": "raw-chia-outputs/chia-followup-cross-mech-20261207/saturn-structural-proposals/saturn-proposal-20261206t073716z-8bfcc850.json",
+      "bytes": 10024,
+      "sha256": "9a174396ecc3b9ff3c0506672ad66916f254d5415d69b09b5de58ab57ab84246"
+    },
+    {
+      "path": "chia-loop-cost-round28/saturn-structural-proposals/saturn-proposal-20261206t192344z-5915410f.json",
+      "archive_path": "raw-chia-outputs/chia-loop-cost-round28/saturn-structural-proposals/saturn-proposal-20261206t192344z-5915410f.json",
+      "bytes": 11687,
+      "sha256": "33bfdb6c5ba1baec1caca8dadae95ba23a034b08dad2f22dac6b01f97eaf0aaa"
+    },
+    {
+      "path": "chia-v2-round12-fpdiv-20261207/attempt2/saturn-structural-proposals/saturn-proposal-20261207t175717z-a8327d28.json",
+      "archive_path": "raw-chia-outputs/chia-v2-round12-fpdiv-20261207/attempt2/saturn-structural-proposals/saturn-proposal-20261207t175717z-a8327d28.json",
+      "bytes": 9911,
+      "sha256": "5b0306abefa7f692b0a62bbc6be4e7d6a821663adfef76a930d72c29114307a1"
+    },
+    {
+      "path": "chia-followup-timeout-and-mechanisms-20261203/saturn-structural-proposals/saturn-proposal-20261203t230920z-fdf8526b.json",
+      "archive_path": "raw-chia-outputs/chia-followup-timeout-and-mechanisms-20261203/saturn-structural-proposals/saturn-proposal-20261203t230920z-fdf8526b.json",
+      "bytes": 9353,
+      "sha256": "da77630fc775298326bd56f62349606ee7cbe22096e935d923308b78fb7571ee"
+    },
+    {
+      "path": "chia-followup-timeout-and-mechanisms-20261203/rerun3/saturn-structural-proposals/saturn-proposal-20261203t231632z-14d7f642.json",
+      "archive_path": "raw-chia-outputs/chia-followup-timeout-and-mechanisms-20261203/rerun3/saturn-structural-proposals/saturn-proposal-20261203t231632z-14d7f642.json",
+      "bytes": 6233,
+      "sha256": "64826f9ab1dd1103bf5cb6cbf6fca922d4a3af01e9bbfd4df08114d183e70e63"
+    },
+    {
+      "path": "chia-comprehensive-v2-round4/saturn-structural-proposals/saturn-proposal-20261207t105612z-67b5d0e0.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round4/saturn-structural-proposals/saturn-proposal-20261207t105612z-67b5d0e0.json",
+      "bytes": 11042,
+      "sha256": "f4fdefde0ca8aad384270d307bccc4e6e1ea227cc4164b1451eb1a64277088ce"
+    },
+    {
+      "path": "chia-integrated-v1-round5-20261207/saturn-structural-proposals/saturn-proposal-20261207t071400z-ffdec3ed.json",
+      "archive_path": "raw-chia-outputs/chia-integrated-v1-round5-20261207/saturn-structural-proposals/saturn-proposal-20261207t071400z-ffdec3ed.json",
+      "bytes": 10647,
+      "sha256": "020d068990ec4d9056165a19d3e3c1da1517b4ebabd4034232e91a11ca8dcf58"
+    },
+    {
+      "path": "chia-followup-entry-holdout-20261204/saturn-structural-proposals/saturn-proposal-20261204t151230z-0b26afa0.json",
+      "archive_path": "raw-chia-outputs/chia-followup-entry-holdout-20261204/saturn-structural-proposals/saturn-proposal-20261204t151230z-0b26afa0.json",
+      "bytes": 8157,
+      "sha256": "880c0839964121a63fc0e2acbff22358d98bed22d5b73424fb6c62baaaed7481"
+    },
+    {
+      "path": "chia-integrated-v1-round4-20261207/saturn-structural-proposals/saturn-proposal-20261207t065848z-29a52782.json",
+      "archive_path": "raw-chia-outputs/chia-integrated-v1-round4-20261207/saturn-structural-proposals/saturn-proposal-20261207t065848z-29a52782.json",
+      "bytes": 10605,
+      "sha256": "2dbaf525101c235d25e2abe322df38888547c00801aaab8edf363cd35a3d4467"
+    },
+    {
+      "path": "chia-comprehensive-v2-round21-20261208/saturn-structural-proposals/saturn-proposal-20261208t073720z-33476808.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round21-20261208/saturn-structural-proposals/saturn-proposal-20261208t073720z-33476808.json",
+      "bytes": 12926,
+      "sha256": "6dd36543753c22135a7b9de9ac0857b311b7f76f657130ffa14098437472cfd2"
+    },
+    {
+      "path": "chia-s114-20261202/saturn-structural-proposals/saturn-struct-20261202t104237z-012babdb.json",
+      "archive_path": "raw-chia-outputs/chia-s114-20261202/saturn-structural-proposals/saturn-struct-20261202t104237z-012babdb.json",
+      "bytes": 8859,
+      "sha256": "b637eae740fa13c1d6414567335b8b078fa5a11a41fdc9bf00ef053a72433bb2"
+    },
+    {
+      "path": "chia-round18-control-generalization-20261206/saturn-structural-proposals/saturn-proposal-20261206t105107z-71a7df18.json",
+      "archive_path": "raw-chia-outputs/chia-round18-control-generalization-20261206/saturn-structural-proposals/saturn-proposal-20261206t105107z-71a7df18.json",
+      "bytes": 8751,
+      "sha256": "dd65387b984444e1462a3ad2bc8f3b611f0a5277f71968f5b807db33dd6add72"
+    },
+    {
+      "path": "chia-loop-cost-round27/saturn-structural-proposals/saturn-proposal-20261206t191835z-c9a54de2.json",
+      "archive_path": "raw-chia-outputs/chia-loop-cost-round27/saturn-structural-proposals/saturn-proposal-20261206t191835z-c9a54de2.json",
+      "bytes": 10763,
+      "sha256": "ce6a4792b82c4017b6f86924a6889a1247bd671038d82b8b328b236a2c3594d8"
+    },
+    {
+      "path": "chia-tsvc-cross-mechanism-20261205r2/saturn-structural-proposals/saturn-proposal-20261205t131527z-140593fb.json",
+      "archive_path": "raw-chia-outputs/chia-tsvc-cross-mechanism-20261205r2/saturn-structural-proposals/saturn-proposal-20261205t131527z-140593fb.json",
+      "bytes": 9071,
+      "sha256": "783e39c9f5a32530ee67c1acd7e30648f892754e84cf6f0a242c8b2b6d2f4c7c"
+    },
+    {
+      "path": "chia-followup-iv-only-20261207/saturn-structural-proposals/saturn-proposal-20261206t073224z-d436d10b.json",
+      "archive_path": "raw-chia-outputs/chia-followup-iv-only-20261207/saturn-structural-proposals/saturn-proposal-20261206t073224z-d436d10b.json",
+      "bytes": 7965,
+      "sha256": "f4bc40a66f40bc1cd689ae2f72531f38ce2dfcc4075dd7ce4b889b792023649d"
+    },
+    {
+      "path": "chia-v2-round14-segmented-qemu-feedback-20261207/saturn-structural-proposals/saturn-proposal-20261207t183150z-4181b5ca.json",
+      "archive_path": "raw-chia-outputs/chia-v2-round14-segmented-qemu-feedback-20261207/saturn-structural-proposals/saturn-proposal-20261207t183150z-4181b5ca.json",
+      "bytes": 11352,
+      "sha256": "e2b043efec5145f863e2b5ad946ec3e9dd45107cb1feab205eb62ed50c87a7bb"
+    },
+    {
+      "path": "chia-round35-retry-20261207/saturn-structural-proposals/saturn-proposal-20261207t033837z-d51955bd.json",
+      "archive_path": "raw-chia-outputs/chia-round35-retry-20261207/saturn-structural-proposals/saturn-proposal-20261207t033837z-d51955bd.json",
+      "bytes": 10081,
+      "sha256": "1aac74a115696f735254a93846b59370ccac3c3425dcbcc0218700e1d08a622e"
+    },
+    {
+      "path": "chia-s2102-followup-20261205/saturn-structural-proposals/saturn-proposal-20261205t170435z-8b2ade84.json",
+      "archive_path": "raw-chia-outputs/chia-s2102-followup-20261205/saturn-structural-proposals/saturn-proposal-20261205t170435z-8b2ade84.json",
+      "bytes": 7540,
+      "sha256": "80e105c1a65eb869021b0d065026d890bdfa2803b003e6fe7c6c90db8e2a4144"
+    },
+    {
+      "path": "chia-followup-entry16-n32-20261204/saturn-structural-proposals/saturn-proposal-20261204t153244z-5afbdd06.json",
+      "archive_path": "raw-chia-outputs/chia-followup-entry16-n32-20261204/saturn-structural-proposals/saturn-proposal-20261204t153244z-5afbdd06.json",
+      "bytes": 7688,
+      "sha256": "40c75704de7771627abdb8a791d1c1f8fc250e9323d23f1e37c396d79022adf2"
+    },
+    {
+      "path": "chia-followup-20261202-v3/saturn-structural-proposals/saturn-struct-20261202t130218z-bbe1aad9.json",
+      "archive_path": "raw-chia-outputs/chia-followup-20261202-v3/saturn-structural-proposals/saturn-struct-20261202t130218z-bbe1aad9.json",
+      "bytes": 10030,
+      "sha256": "fa64be36e8b25c65cec069312650c3a6c072a707f5984bb9ef03d4e0c7564ce8"
+    },
+    {
+      "path": "chia-width-lmul-round31/saturn-structural-proposals/saturn-proposal-20261206t194927z-d4eff74c.json",
+      "archive_path": "raw-chia-outputs/chia-width-lmul-round31/saturn-structural-proposals/saturn-proposal-20261206t194927z-d4eff74c.json",
+      "bytes": 8628,
+      "sha256": "fd5e7096bedcc6e57538a3dda2a1e317e28e4dddd67a04469eb13996119d0556"
+    },
+    {
+      "path": "chia-round19-control-boundary-20261206/saturn-structural-proposals/saturn-proposal-20261206t105715z-e2982346.json",
+      "archive_path": "raw-chia-outputs/chia-round19-control-boundary-20261206/saturn-structural-proposals/saturn-proposal-20261206t105715z-e2982346.json",
+      "bytes": 10364,
+      "sha256": "b7c6c8f1f59b6cca6fbaa6745077ccf5ef1f905380d09c0b4664eb3ba3a5b019"
+    },
+    {
+      "path": "chia-next-structural-20261205/saturn-structural-proposals/saturn-proposal-20261205t152447z-208fcce2.json",
+      "archive_path": "raw-chia-outputs/chia-next-structural-20261205/saturn-structural-proposals/saturn-proposal-20261205t152447z-208fcce2.json",
+      "bytes": 6759,
+      "sha256": "3eb8c0a12bad9a3f52609277220865bfc7e6c76489e6a2753842c26c2b313069"
+    },
+    {
+      "path": "chia-next-structural-20261205/saturn-structural-proposals/saturn-proposal-20261205t152034z-c9a0f8f0.json",
+      "archive_path": "raw-chia-outputs/chia-next-structural-20261205/saturn-structural-proposals/saturn-proposal-20261205t152034z-c9a0f8f0.json",
+      "bytes": 6204,
+      "sha256": "92cd1692dd25ffb63012d3f7914abb5bd1d27875c2b89b82aa7f0ef4bd230426"
+    },
+    {
+      "path": "chia-round20-loop-control-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t112734z-edab6680.json",
+      "archive_path": "raw-chia-outputs/chia-round20-loop-control-feedback-20261206/saturn-structural-proposals/saturn-proposal-20261206t112734z-edab6680.json",
+      "bytes": 10175,
+      "sha256": "8cb76c5b66a6d3421c4aee00f4f16b7e3a2cd8d2cc79a8758f9dc98d517216b5"
+    },
+    {
+      "path": "chia-comprehensive-v2-round2/saturn-structural-proposals/saturn-proposal-20261207t102201z-c56f251d.json",
+      "archive_path": "raw-chia-outputs/chia-comprehensive-v2-round2/saturn-structural-proposals/saturn-proposal-20261207t102201z-c56f251d.json",
+      "bytes": 8682,
+      "sha256": "202647891ad1c41430334d8f696f508a9883e474a228e835c8a29d1b3c841f3d"
+    },
+    {
+      "path": "chia-followup-integrated-20261204/saturn-structural-proposals/saturn-proposal-20261204t005803z-4576b39a.json",
+      "archive_path": "raw-chia-outputs/chia-followup-integrated-20261204/saturn-structural-proposals/saturn-proposal-20261204t005803z-4576b39a.json",
+      "bytes": 5929,
+      "sha256": "607fbb9b1d9906e2cb8a5dd1f5cfcc5f90f3b264cb5725bb7620ad74e9c0bd42"
+    },
+    {
+      "path": "chia-followup-integrated-20261204/request-002/saturn-structural-proposals/saturn-proposal-20261204t014448z-4bbc93ad.json",
+      "archive_path": "raw-chia-outputs/chia-followup-integrated-20261204/request-002/saturn-structural-proposals/saturn-proposal-20261204t014448z-4bbc93ad.json",
+      "bytes": 7004,
+      "sha256": "df654761a26f97c27131ee1eedaebcd9c071453013ed94b4fe884700298cb84f"
+    },
+    {
+      "path": "chia-followup-integrated-20261204/request-003/saturn-structural-proposals/saturn-proposal-20261204t022535z-c6b0895f.json",
+      "archive_path": "raw-chia-outputs/chia-followup-integrated-20261204/request-003/saturn-structural-proposals/saturn-proposal-20261204t022535z-c6b0895f.json",
+      "bytes": 8695,
+      "sha256": "642e04b78b2e7297b12500978bb5c0ab580058af51e69c5c7fecdac1c023b09b"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t073716z-8bfcc850",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T07:37:16.925294Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "Broaden the existing Saturn scalar source-IV cost consumer from direct-strided fully-with-length stores to fully-with-length loops only where a relevant source-IV update is demonstrably absent from scalar_costs. The next result should show whether this reaches a distinct loop decision or emitted function beyond s2102. [0,1,2]",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json",
+        "revision": "sha256:8fa4a8b73b7734971bc5742c7776fe90bdeed5f61c9ac6b5a480469b006f9a24",
+        "observation": "The direct-strided/full-length prototype already implements the s2102 one-unit scalar-IV update adjustment. It changes s2102 profitability and ELF, but the emitted candidate is byte-identical to the four-unit candidate. This is local codegen/QEMU evidence only.",
+        "uncertainty": "No target timing; recompile invocation is not independently bound; one loop does not calibrate the adjustment."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t073224z-d436d10b.json",
+        "revision": "sha256:f4bc40a66f40bc1cd689ae2f72531f38ce2dfcc4075dd7ce4b889b792023649d",
+        "observation": "Round 8 proposed adding the same scalar-IV adjustment already present in the restricted prototype, with a possible scope broadening to fully-with-length loops generally. This exact s2102 mechanism must not be proposed as a fresh implementation again.",
+        "uncertainty": "Round 8 created no patch/build/performance result. The broader scope remains untested."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round8.json",
+        "revision": "sha256:e28ed01304d89e9fca7e9679d6f1733c70364a0988d960f054e16657fd6207da",
+        "observation": "Coordinator review defers the repeated core proposal and requires any broader generic loop-control candidate to prove per-loop missing-IV cost records and pass indexed/load/contiguous/reduction/arithmetic controls.",
+        "uncertainty": "The broader rule has not been implemented or codegen-screened."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json",
+        "revision": "sha256:12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446",
+        "observation": "The prior scalar-control screen records cost adjustments at eight functions, but only s2102 changed final function code; seven codegen controls remained identical.",
+        "uncertainty": "Full TU was compiled but not linked or run; results are specific to this GCC snapshot and flags."
+      }
+    ],
+    "falsification_conditions": [
+      "No newly eligible loop has a documented missing source-IV update and a distinct final code-generation result.",
+      "The broader rule charges an IV update already present in scalar_costs.",
+      "The change alters indexed-memory or other negative-control functions without an identified missing IV cost."
+    ],
+    "known_limits": [
+      "The one-unit s2102 decision and ELF already exist in the restricted prototype; repeating that result would add no evidence. Its recompile invocation is not independently bound, and it has no target timing. [0,1]",
+      "The broader eligibility rule has not been implemented or screened. The prior full-TU screen changed final code only for s2102 and did not run the executable. [2,7]"
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Change the reachable scalar profitability cost consumer's eligibility rule, charging the existing scalar_stmt cost once for each proven missing relevant source-IV update. Retain the separate vector SELECT_VL cost. Screen for a newly affected loop before considering target performance.",
+    "scope": [
+      "Saturn tune on the fixed target",
+      "Fully-with-length loops with a proven missing scalar source-IV update"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare baseline, the existing direct-strided-only prototype, and the broader rule with identical compiler, source, flags, and inputs.",
+      "Keep direct-strided memory costs fixed; check direct-strided loads separately from indexed-memory cases.",
+      "Check contiguous-memory, reduction, and ordinary arithmetic loops for unintended cost or code-generation changes.",
+      "Trace each newly charged IV through scalar_costs, then compare vectorizer dumps, final function code, and correctness."
+    ]
+  },
+  "prediction": {
+    "code_generation": "s2102 remains identical to the existing one-unit prototype. A newly eligible loop may change final code only if the added cost crosses its profitability decision; that distinct result is the test. [0,2]",
+    "cost_records": [
+      "s2102 retains the prototype's scalar iteration cost of 2 and vector inside cost of 9; the broader rule adds no second s2102 charge. [0]",
+      "A newly eligible loop gains one existing scalar_stmt charge per proven missing relevant source-IV update; direct-strided and indexed memory cost records remain independently fixed."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "s2102 remains selected under the supplied fixed-loop comparison. Record whether any newly eligible loop changes its scalar-versus-vector decision; no runtime active VL is inferred from the assumed VF. [0]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The supplied s2102 contrast establishes a reachable GCC decision, but round 8 already proposed its core correction. Broadening only to loops with a traced omission makes the next structural action distinct and falsifiable. The existing screen supplies seven unchanged function-code controls; its unrun full TU and the missing target timing limit any performance claim. [0,1,2,7]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json\", \"sha256\": \"8fa4a8b73b7734971bc5742c7776fe90bdeed5f61c9ac6b5a480469b006f9a24\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/saturn-structural-proposals/saturn-proposal-20261206t073224z-d436d10b.json\", \"sha256\": \"f4bc40a66f40bc1cd689ae2f72531f38ce2dfcc4075dd7ce4b889b792023649d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/proposal-review-round8.json\", \"sha256\": \"e28ed01304d89e9fca7e9679d6f1733c70364a0988d960f054e16657fd6207da\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json\", \"sha256\": \"8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json\", \"sha256\": \"b74d75369d0fbcbfe814dd39a2dd78d724f7103644494188ee008cea3fe6244f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-worker2-sample001-20261206.json\", \"sha256\": \"8676351be8eca6bae3d4b8c67fc20a99ab5843b5c8e78b08cc7703dec7c885d7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-reduction-followup-20261205/proposal-round3-review.json\", \"sha256\": \"fdf8cadbac2c208f4bf570450ed0473f7096959fb4fc8c8b7e99d58ea1c711c5\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/original-portable-tsvc-full-tu-scalar-control-screen.json\", \"sha256\": \"12906a7e4621c04aae97343a1600ffc8c8d894728eb19057f27bfcc39062d446\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/followup-evidence-manifest-round9.json\", \"manifest_sha256\": \"06efb344e7c5796c85a7f4e7f7f3b5f34c05c8c159458eca404b37b2c383124f\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

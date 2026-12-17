@@ -1,0 +1,1188 @@
+From d8d7a5e9fa30a5d3acaa5e7134d15a2e1cfc284b Mon Sep 17 00:00:00 2001
+From: coreydipsy <coreydipsy@gmail.com>
+Date: Wed, 9 Dec 2026 00:03:31 -0800
+Subject: [PATCH 5/5] docs(rocket-cost-model): record CHIA duplicate screens
+
+Record two integrated CHIA CodexLLM proposals, their validated profiles, matched local correctness/codegen screens, and rejected duplicate outcomes. Keep both negative results available for later proposal feedback; no hardware performance claims are made.
+
+Assisted-by: Codex GPT-6
+---
+ .../README.md                                 |   4 +-
+ .../candidate-profile.json                    |  50 +++++
+ .../divrem/screen-results.json                | 176 ++++++++++++++++++
+ .../portable/screen-results.json              | 135 ++++++++++++++
+ .../iteration-006-chia-proposal/proposal.json |  11 ++
+ .../iteration-006-chia-proposal/result.json   |  60 ++++++
+ .../strided/screen-results.json               |  95 ++++++++++
+ .../candidate-profile.json                    |  50 +++++
+ .../divrem/screen-results.json                | 176 ++++++++++++++++++
+ .../portable/screen-results.json              | 135 ++++++++++++++
+ .../iteration-007-chia-proposal/proposal.json |  11 ++
+ .../iteration-007-chia-proposal/result.json   |  68 +++++++
+ .../strided/screen-results.json               |  95 ++++++++++
+ 13 files changed, 1065 insertions(+), 1 deletion(-)
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/candidate-profile.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/divrem/screen-results.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/portable/screen-results.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/proposal.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/result.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/strided/screen-results.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/candidate-profile.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/divrem/screen-results.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/portable/screen-results.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/proposal.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/result.json
+ create mode 100644 integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/strided/screen-results.json
+
+diff --git a/integrated-rocket-saturn-campaign-20261208/README.md b/integrated-rocket-saturn-campaign-20261208/README.md
+index c60f5a002f2499919e704a0e24848c857c6d3763..bae2be8f1e0e3f8288c14c33b39b4f68be9edd21 100644
+--- a/integrated-rocket-saturn-campaign-20261208/README.md
++++ b/integrated-rocket-saturn-campaign-20261208/README.md
+@@ -19,10 +19,12 @@ python3 scripts/profile.py iterations/iteration-003/candidate-profile.json --tun
+ 
+ Iteration 001 proposed `direct_strided_entry=12` from 8. It compiled and passed the mixed C QEMU oracle; executable hashes were identical to the seed and it was rejected as a duplicate. Iteration 002 proposed `direct_strided_load_request=2`, which duplicates comprehensive V2 rounds 20, 21, and 23 and was rejected before build. Iteration 003 proposed `contiguous_store_beat_service=1` from 4. It compiled the full original TSVC translation unit; s122, s2102, and s31111 streams changed and matched stock streams, while s000, s111, and s112 stayed the same. The exact changed TSVC_2 functions passed bounded QEMU oracles across stock, seed, and candidate: s122's full 32,000-element output, s2102's full 256×256 identity matrix, and s31111's recorded reduction value (32) against an independent sum. The loop bodies were unchanged; `iterations` was set to 256 for bounded checking. This is a code-generation/correctness candidate only: no performance result was collected and it is not promoted. See each `iterations/iteration-NNN/` directory for proposal and build records.
+ 
+-The local proposer records are tool-disabled CodexLLM-compatible outputs; no claim is made that a live CHIA Ray graph generated iterations 001–003. The local environment has no Ray/CHIA runtime. Existing historical CHIA proposals and their evidence remain in the repository and are not counted again as new iterations.
++Iterations 001–003 are tool-disabled CodexLLM-compatible proposal records, not outputs from a live CHIA Ray graph. Iterations 006–007 were generated through CHIA's existing `CodexLLM` backend in a temporary environment with tools disabled, then validated against the campaign V2 profile schema. They are proposal/codegen screens, not complete measured optimization iterations; no candidate performance data was available to feed back.
+ 
+ Iteration 004 added portable ordinary-C kernels. Iteration 005 is an evidence-informed integration screen, not a CHIA proposal: it changes `int_div_element` from 4 to 0 while retaining `contiguous_store_beat_service=1`. This restores stock-equivalent Saturn vector `vdivu.vv` selection in the four variable DIV/REM configurations where the recovered seed selected scalar `divu` loops. All DIV/REM checksums pass. The seven portable floating-point, reduction, contiguous, indexed, and segmented cases pass and stay code-identical to stock. Existing strided harnesses also pass correctness; the i005 strided function streams are unchanged from the seed and iteration 003. Full TSVC vectorizer diagnostics match iteration 003, with bounded correctness passing for s122, s2102, and s31111. These are local code-generation and correctness results only; iteration 005 is not promoted or frozen without measured FireSim feedback.
+ 
++CHIA iteration 006 jointly reduced indexed setup and segmented residual costs to zero; the candidate passed the tested correctness checks but emitted identical code across all benchmark-family screens and byte-identical full TSVC assembly, so it was rejected. CHIA iteration 007 jointly raised contiguous-load service to 2 and lowered FP-compare issue cost to 0. It also passed the tested correctness checks but produced the same code as iteration 006 across DIV/REM, portable C, selected strided functions, and the full TSVC translation unit; its predicted cross-family code changes did not occur, so it was rejected. Both negative results are retained in their iteration records and must remain available to the next CHIA proposal.
++
+ ## Suite and reproducibility
+ 
+ `benchmark-suite-v1.json` inventories 22 cases across integer DIV/REM, strided memory, portable TSVC, floating-point, reductions, and contiguous/indexed/segmented memory. It reserves cases from candidate selection and caps DIV/REM representation in the score. The source cases are drawn from existing bundles, the original portable TSVC checkout, and `benchmarks/portable_kernels.c`; explicit RVV assembly cases are excluded. A case is admitted to final measurement only after a matched-flags rebuild and correctness pass. The six portable C kernels have passed local stock/seed and stock/iteration-003 QEMU oracle checks; their kernel instruction streams are identical across those roles. The second reduction trip count is listed as a distinct suite configuration but still needs its own matched screen.
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/candidate-profile.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/candidate-profile.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..123e3f2a08bcfd22412fc8e50cce9067a8f43251
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/candidate-profile.json
+@@ -0,0 +1,50 @@
++{
++  "coefficients": {
++    "contiguous_beat_bits": 128,
++    "contiguous_load_extra_beat": 0,
++    "contiguous_store_extra_beat": 0,
++    "cost_dlen_bits": 128,
++    "cost_vlen_bits": 256,
++    "direct_strided_entry": 8,
++    "direct_strided_issue": 0,
++    "direct_strided_load_request": 1,
++    "direct_strided_scalar_backedge_control": 0,
++    "direct_strided_scalar_control": 0,
++    "direct_strided_store_request": 1,
++    "direct_strided_vector_control": 0,
++    "fp_add_group": 1,
++    "fp_add_issue": 0,
++    "fp_compare_group": 1,
++    "fp_compare_issue": 1,
++    "fp_convert_group": 1,
++    "fp_convert_issue": 1,
++    "fp_div_element": 1,
++    "fp_div_issue": 1,
++    "fp_fma_group": 1,
++    "fp_fma_issue": 0,
++    "fp_mul_group": 1,
++    "fp_mul_issue": 0,
++    "fp_sqrt_element": 1,
++    "fp_sqrt_issue": 1,
++    "indexed_setup_per_vector_op": 0,
++    "int_alu_group": 1,
++    "int_alu_issue": 1,
++    "int_div_element": 0,
++    "int_div_issue": 1,
++    "int_mul_group": 1,
++    "int_mul_issue": 1,
++    "segmented_load_residual_service": 0,
++    "contiguous_load_beat_service": 1,
++    "contiguous_store_beat_service": 1
++  },
++  "profile_id": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
++  "profile_rationale": {
++    "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final. Iteration 005 is an evidence-informed interaction screen: int_div_element is set to 0 to retest the prior successful vector DIV behavior while contiguous_store_beat_service remains 1 from iteration 003. This is not a CHIA proposal or performance winner. CHIA iteration 006 tests the joint indexed-setup and segmented-load residual sensitivity while preserving iteration-005 DIV and contiguous-store settings. The proposal is codegen-only until certified FireSim feedback is available.",
++    "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.",
++    "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
++    "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
++  },
++  "schema": "saturn-gcc-comprehensive-cost-profile-v2",
++  "status": "compiler-screen-candidate-not-promoted",
++  "target_tune": "saturn-refv256d128"
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/divrem/screen-results.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/divrem/screen-results.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..67e9dc9c900570cb22174c2e0b2efc9fc1dcef0b
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/divrem/screen-results.json
+@@ -0,0 +1,176 @@
++{
++  "source_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
++  "profile_id": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
++  "common_flags": [
++    "-march=rv64gcv_zvbb_zvl256b",
++    "-mabi=lp64d",
++    "-mrvv-vector-bits=scalable",
++    "-O3",
++    "-ffast-math",
++    "-fno-lto",
++    "-static",
++    "-fopt-info-vec-all"
++  ],
++  "cases": {
++    "divrem_bundle_positive_n12": {
++      "stock": {
++        "program_sha256": "322a184e746fef5d35cd0317f840c7404bf6dd12a878992924766414aad8fd81",
++        "function_instruction_sha256": {
++          "u32_div_single": "44b3c3fc0e7b7e31f13ca35c52aa1e893cf7b768731f2965a8d40b653b89f855",
++          "u32_rem_single": "191c63be6c904e222012417e2b33d75787721b088344b9cb52a073748fbef496",
++          "u64_div_single": "ae868b03471aeb4c061eef90e9e77ade23997576af98c2e2da7bd7034309bef7",
++          "u64_rem_single": "b12ca420983c7e785d81a273c6025c1f9497c945d34bd79fee42fc6eaf531939",
++          "u32_div_pair_independent": "55e8214a029e7b7e24f7aacb78c4afcf7382513ba9a4a914e5f17c62a446afff",
++          "u64_div_pair_independent": "1e27c9043e4d33885471d96bed681e1563baa984f6428ce971490e69b223b4f4",
++          "u32_div_chain": "ab6a69b412bb54ce31b203847cd0ffc87819e1d7062a6d4da4a47cbd6eebf192",
++          "u64_div_chain": "430f90ade48d5c5fcefd4ed76860ac0a9732f043a24def6a73d4db19abe3c1c4",
++          "u32_div_recurrence": "522f04d12723dbb37e21280d40e15ac6ac778bdb29b3c858b2d0396c5b2c660e",
++          "u64_div_recurrence": "ad9d5bf0b4fa2b815cfeb486e98abe2e9c8c0a7b679e3a3c806b9ad505a4506a"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
++        "vectorizer_report_sha256": "3cffdf681aa982f531b4a7921089a57b705fadb09b9ca0f11c29a4e5e1095b11"
++      },
++      "candidate": {
++        "program_sha256": "383b4931f4bf3f976db02d127b807af7faedeb19cd9bec30fed4b0d4ab4873ba",
++        "function_instruction_sha256": {
++          "u32_div_single": "44b3c3fc0e7b7e31f13ca35c52aa1e893cf7b768731f2965a8d40b653b89f855",
++          "u32_rem_single": "191c63be6c904e222012417e2b33d75787721b088344b9cb52a073748fbef496",
++          "u64_div_single": "ae868b03471aeb4c061eef90e9e77ade23997576af98c2e2da7bd7034309bef7",
++          "u64_rem_single": "b12ca420983c7e785d81a273c6025c1f9497c945d34bd79fee42fc6eaf531939",
++          "u32_div_pair_independent": "55e8214a029e7b7e24f7aacb78c4afcf7382513ba9a4a914e5f17c62a446afff",
++          "u64_div_pair_independent": "1e27c9043e4d33885471d96bed681e1563baa984f6428ce971490e69b223b4f4",
++          "u32_div_chain": "ab6a69b412bb54ce31b203847cd0ffc87819e1d7062a6d4da4a47cbd6eebf192",
++          "u64_div_chain": "430f90ade48d5c5fcefd4ed76860ac0a9732f043a24def6a73d4db19abe3c1c4",
++          "u32_div_recurrence": "522f04d12723dbb37e21280d40e15ac6ac778bdb29b3c858b2d0396c5b2c660e",
++          "u64_div_recurrence": "ad9d5bf0b4fa2b815cfeb486e98abe2e9c8c0a7b679e3a3c806b9ad505a4506a"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
++        "vectorizer_report_sha256": "417ebd598722102f6366fde23ccb8e8c0aab51f59f49eade51d2f390ddba8af6"
++      },
++      "generated_code_changed": false,
++      "changed_functions": []
++    },
++    "divrem_bundle_wide_n24": {
++      "stock": {
++        "program_sha256": "8eeb0c38d433c0922e707342ee82aa0930196cf9b847941dbd719b5c75ad42ed",
++        "function_instruction_sha256": {
++          "u32_div_single": "80e01cdf46afcb1837f4050ea79c1906fcc3909bc71d87f430346d8163ef11cf",
++          "u32_rem_single": "b0f2d526246da6826d5fa127c13d511812c3014008329a868a9a51a6c8258661",
++          "u64_div_single": "fbd34341321a0d1acc986e66eb13747c46469c57e4c30738b5d07ace3466367b",
++          "u64_rem_single": "5e93c1737c941992630f0d30a350d44e2b364178b600bae7f748c3bd32c6f7d6",
++          "u32_div_pair_independent": "e3fda8f9175e9b25b30b0c5a16f25f319fb2f2a730cb51e94ac3f62f5c7bba75",
++          "u64_div_pair_independent": "1e36fef854e132a92a7763fd7d7cde96e0ffb2675d4ba024ff3a839589b20641",
++          "u32_div_chain": "08717d50a4b2a69be8db51ead73542e9e813b0cc90cd18cb9afc474bbd419759",
++          "u64_div_chain": "cc5fa9d2789e0f4dfd7f10fcb83108d20358727536b264abb441e3c321776e5f",
++          "u32_div_recurrence": "827085253304b346e073abc81e676c266109d8a2821872ace6f53bb011fe8dab",
++          "u64_div_recurrence": "d81c52fb465b7666323b296c823dd0fee99f3f99851ec6cc0713be24b03b63c2"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=24 checksum=0000000794f35031",
++        "vectorizer_report_sha256": "d8bad781253d389428c7d0df019bf4fc59db08378d05db56a2cfd5b3c30effc8"
++      },
++      "candidate": {
++        "program_sha256": "9a5f8bd6eb2f010b09f08e0af3c93765b72babc9adece3f549fea4dc293371b1",
++        "function_instruction_sha256": {
++          "u32_div_single": "80e01cdf46afcb1837f4050ea79c1906fcc3909bc71d87f430346d8163ef11cf",
++          "u32_rem_single": "b0f2d526246da6826d5fa127c13d511812c3014008329a868a9a51a6c8258661",
++          "u64_div_single": "fbd34341321a0d1acc986e66eb13747c46469c57e4c30738b5d07ace3466367b",
++          "u64_rem_single": "5e93c1737c941992630f0d30a350d44e2b364178b600bae7f748c3bd32c6f7d6",
++          "u32_div_pair_independent": "e3fda8f9175e9b25b30b0c5a16f25f319fb2f2a730cb51e94ac3f62f5c7bba75",
++          "u64_div_pair_independent": "1e36fef854e132a92a7763fd7d7cde96e0ffb2675d4ba024ff3a839589b20641",
++          "u32_div_chain": "08717d50a4b2a69be8db51ead73542e9e813b0cc90cd18cb9afc474bbd419759",
++          "u64_div_chain": "cc5fa9d2789e0f4dfd7f10fcb83108d20358727536b264abb441e3c321776e5f",
++          "u32_div_recurrence": "827085253304b346e073abc81e676c266109d8a2821872ace6f53bb011fe8dab",
++          "u64_div_recurrence": "d81c52fb465b7666323b296c823dd0fee99f3f99851ec6cc0713be24b03b63c2"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=24 checksum=0000000794f35031",
++        "vectorizer_report_sha256": "4208f72cdc2a29c7360bedf4046d2ee4df190d37a2114f1ebb77f9c9238077f0"
++      },
++      "generated_code_changed": false,
++      "changed_functions": []
++    },
++    "divrem_bundle_fullwidth_n64": {
++      "stock": {
++        "program_sha256": "7e881374feeb37575f1f023f6081d58c0d78f9b1e26f8e542d6faaed250a70b9",
++        "function_instruction_sha256": {
++          "u32_div_single": "94f12aad5a6028d1e715f878315d946cb4fb3e9f1dde08f2d0010af8eeca7b2c",
++          "u32_rem_single": "969537707badf695a38e43edeeaad1da8c0b3033d6f51e5f912bb3232c60000b",
++          "u64_div_single": "6eb9d77b10395a0fff1fe75b12bf43f0a787c3c1a1a14d07f9db5e5dc3de8b21",
++          "u64_rem_single": "696db8e72fde8991a28640803f6d3caf97f541c8a6f4fda12d8402c4cbada58a",
++          "u32_div_pair_independent": "11afae59a6866e36f3dde1ccaee3904f42c79c6ce6c6164ac4b3730e049350ba",
++          "u64_div_pair_independent": "53f9db77dbb1547c185c1264a09723cc19e3ecda3a6fa367599413712fd3e5cc",
++          "u32_div_chain": "397f1c11243c6d8396056d959fc06720116f2c5f41f012b87361f9d4c9a7d309",
++          "u64_div_chain": "1c141f842fcc4eda0f984927d9f4a604346eeff2bb4b07a4e9666be401e620e3",
++          "u32_div_recurrence": "b5759db420ef8f8d97efeec8acf4fb50711f666b2f0746eadedd154db0ef7b91",
++          "u64_div_recurrence": "8ba8ca0ce849318d610ffc14910bedfa2eb04cd4030c241c0cb5556be42fff79"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=64 checksum=000000136722f6f2",
++        "vectorizer_report_sha256": "0d2bb9a5df24b55f70aa5b3ca7a10ad86a200dd6d9f066d568d06fc2ccb21740"
++      },
++      "candidate": {
++        "program_sha256": "4290187326b28f20caa8a513f1c026070f9daa8885020ab4253988ec1cce8cdc",
++        "function_instruction_sha256": {
++          "u32_div_single": "94f12aad5a6028d1e715f878315d946cb4fb3e9f1dde08f2d0010af8eeca7b2c",
++          "u32_rem_single": "969537707badf695a38e43edeeaad1da8c0b3033d6f51e5f912bb3232c60000b",
++          "u64_div_single": "6eb9d77b10395a0fff1fe75b12bf43f0a787c3c1a1a14d07f9db5e5dc3de8b21",
++          "u64_rem_single": "696db8e72fde8991a28640803f6d3caf97f541c8a6f4fda12d8402c4cbada58a",
++          "u32_div_pair_independent": "11afae59a6866e36f3dde1ccaee3904f42c79c6ce6c6164ac4b3730e049350ba",
++          "u64_div_pair_independent": "53f9db77dbb1547c185c1264a09723cc19e3ecda3a6fa367599413712fd3e5cc",
++          "u32_div_chain": "397f1c11243c6d8396056d959fc06720116f2c5f41f012b87361f9d4c9a7d309",
++          "u64_div_chain": "1c141f842fcc4eda0f984927d9f4a604346eeff2bb4b07a4e9666be401e620e3",
++          "u32_div_recurrence": "b5759db420ef8f8d97efeec8acf4fb50711f666b2f0746eadedd154db0ef7b91",
++          "u64_div_recurrence": "8ba8ca0ce849318d610ffc14910bedfa2eb04cd4030c241c0cb5556be42fff79"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=64 checksum=000000136722f6f2",
++        "vectorizer_report_sha256": "d458d12ec39b39f81097b016cee52ef4862c06f9323d9ea8aebd91be230002e3"
++      },
++      "generated_code_changed": false,
++      "changed_functions": []
++    },
++    "divrem_bundle_smalldivisor_n128": {
++      "stock": {
++        "program_sha256": "8cd31eb222da3c5c93be447bf1cbd195a7968461dbf8003c9608eeef9008b16c",
++        "function_instruction_sha256": {
++          "u32_div_single": "3b2bff4c4dbf7f14753c21f977cba12305e8d7dc3e621412549ce2373397eb0d",
++          "u32_rem_single": "3236cdebd374fd859eeb77bc9543a70218a09409045518e0e39df8b01559cdab",
++          "u64_div_single": "dec63212b049fbea1f06a2e5015731b1a1471b20a508c0e58c461df7cb89de67",
++          "u64_rem_single": "cfca302bdad89b77b00d82b3e65b003f4ea428ff4cf73b3059c8129ffd1f9ce5",
++          "u32_div_pair_independent": "bf6b47be1f4cb762df34f876d60a1bddc8f5664f2b2258a59b3726249a0d4748",
++          "u64_div_pair_independent": "c40ba6e3d21474bfd529da3942ab6d5a51057cc8c8de63602954d21fa2a50296",
++          "u32_div_chain": "73f75b3586772fb4350e610bb976bb3d1c83d15d4e8c109118eab548499e2c5e",
++          "u64_div_chain": "48cec656108a960beedb743347da4cc39e39897cf652bb5a463feec89012f353",
++          "u32_div_recurrence": "8d7c13707f638d9d8a6a8ebddfe7a1888383cc173607ad65539c858d791a852a",
++          "u64_div_recurrence": "ca7fcaf6ccc034552dcccb52a2e4d1c727933182d9ed8daeb3b912c05e2e0b34"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=128 checksum=00000026d222489d",
++        "vectorizer_report_sha256": "601447ae5cabd46e22b00b0f1f341953b21504228a74b2d24b06ee4ed54fc5b6"
++      },
++      "candidate": {
++        "program_sha256": "3ac2effdffb2a0ea5123305fc82594d5fd37b567417c7ae928bca1da15b2f16a",
++        "function_instruction_sha256": {
++          "u32_div_single": "3b2bff4c4dbf7f14753c21f977cba12305e8d7dc3e621412549ce2373397eb0d",
++          "u32_rem_single": "3236cdebd374fd859eeb77bc9543a70218a09409045518e0e39df8b01559cdab",
++          "u64_div_single": "dec63212b049fbea1f06a2e5015731b1a1471b20a508c0e58c461df7cb89de67",
++          "u64_rem_single": "cfca302bdad89b77b00d82b3e65b003f4ea428ff4cf73b3059c8129ffd1f9ce5",
++          "u32_div_pair_independent": "bf6b47be1f4cb762df34f876d60a1bddc8f5664f2b2258a59b3726249a0d4748",
++          "u64_div_pair_independent": "c40ba6e3d21474bfd529da3942ab6d5a51057cc8c8de63602954d21fa2a50296",
++          "u32_div_chain": "73f75b3586772fb4350e610bb976bb3d1c83d15d4e8c109118eab548499e2c5e",
++          "u64_div_chain": "48cec656108a960beedb743347da4cc39e39897cf652bb5a463feec89012f353",
++          "u32_div_recurrence": "8d7c13707f638d9d8a6a8ebddfe7a1888383cc173607ad65539c858d791a852a",
++          "u64_div_recurrence": "ca7fcaf6ccc034552dcccb52a2e4d1c727933182d9ed8daeb3b912c05e2e0b34"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=128 checksum=00000026d222489d",
++        "vectorizer_report_sha256": "601447ae5cabd46e22b00b0f1f341953b21504228a74b2d24b06ee4ed54fc5b6"
++      },
++      "generated_code_changed": false,
++      "changed_functions": []
++    }
++  }
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/portable/screen-results.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/portable/screen-results.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..39abee902aeff060a857115ee1b28799737c3fbb
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/portable/screen-results.json
+@@ -0,0 +1,135 @@
++{
++  "source_sha256": "efc37c482537306ffd5534189aa9c72d208aaa720c24493cb143af6204980b4e",
++  "profile_id": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
++  "common_flags": [
++    "-march=rv64gcv_zvbb_zvl256b",
++    "-mabi=lp64d",
++    "-mrvv-vector-bits=scalable",
++    "-O3",
++    "-ffast-math",
++    "-fno-lto",
++    "-static",
++    "-fopt-info-vec-all"
++  ],
++  "cases": {
++    "fp32_div_n257": {
++      "stock": {
++        "program_sha256": "3f12e03e9bb50a806275979b39654cce90add09403c51639047f522f6b9ebabd",
++        "kernel_instruction_bytes_sha256": "163a530e967e6ead409cf9b019d64d2aad05caaffb3366877e83e5a062f807b7",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=1|n=257|pass=1",
++        "vectorizer_report_sha256": "3ff099a575684b7d4fef2540dcd755642a63fff08d63f33e0e09979833ef60e1"
++      },
++      "candidate": {
++        "program_sha256": "56c0dc96750da7ab8028d28a1ad75aa9ce046350a7bb4678ed708439cf020591",
++        "kernel_instruction_bytes_sha256": "163a530e967e6ead409cf9b019d64d2aad05caaffb3366877e83e5a062f807b7",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=1|n=257|pass=1",
++        "vectorizer_report_sha256": "3ff099a575684b7d4fef2540dcd755642a63fff08d63f33e0e09979833ef60e1"
++      },
++      "generated_code_changed": false
++    },
++    "fp32_mul_add_n257": {
++      "stock": {
++        "program_sha256": "9ad9db4a722b92c5ccdd481a72351be34c16722e0ad3fe82b346873b521336cc",
++        "kernel_instruction_bytes_sha256": "88e03ae5513d1b2d8a66a39d91b7e0c3e808159fab8e25c08c88eeb158c3f0b1",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=2|n=257|pass=1",
++        "vectorizer_report_sha256": "49ab56c2f17fcbfa665042edcadb9949e43095b97c1a50502aa74e2b4e426392"
++      },
++      "candidate": {
++        "program_sha256": "6b6e4d022e4a0173c5192458c592473fcb7b4d3b55dffd71ec2758c624f916f6",
++        "kernel_instruction_bytes_sha256": "88e03ae5513d1b2d8a66a39d91b7e0c3e808159fab8e25c08c88eeb158c3f0b1",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=2|n=257|pass=1",
++        "vectorizer_report_sha256": "49ab56c2f17fcbfa665042edcadb9949e43095b97c1a50502aa74e2b4e426392"
++      },
++      "generated_code_changed": false
++    },
++    "fp32_reduction_n64": {
++      "stock": {
++        "program_sha256": "9c389f3c069a275d131f804693f715fbf964b81f162ebde64a507d6ea2d8c2c5",
++        "kernel_instruction_bytes_sha256": "8e09d9cbe1d6c9dd513b9cb007e4acf61e4d44b5f29542bde0eb8e2890034045",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=3|n=64|actual=138904|expected=138904|pass=1",
++        "vectorizer_report_sha256": "084a57d0d0b70dcca9e2f4f525a57731663fc197638a1559eca5fb6ee818ca24"
++      },
++      "candidate": {
++        "program_sha256": "f776dad4197f46cbef73ec60dc88144310653036cfc24728c6451361998cbe9c",
++        "kernel_instruction_bytes_sha256": "8e09d9cbe1d6c9dd513b9cb007e4acf61e4d44b5f29542bde0eb8e2890034045",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=3|n=64|actual=138904|expected=138904|pass=1",
++        "vectorizer_report_sha256": "084a57d0d0b70dcca9e2f4f525a57731663fc197638a1559eca5fb6ee818ca24"
++      },
++      "generated_code_changed": false
++    },
++    "contiguous_add_store_n32": {
++      "stock": {
++        "program_sha256": "20ef577b6a0c6d84bcac91b1c19c893c46735b6f42282c23951c1cf71154fda6",
++        "kernel_instruction_bytes_sha256": "ddac6b02460a086d6005e3d32975e59ac2ad53c9bc5075099584af21f10d1e7b",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=4|n=32|pass=1",
++        "vectorizer_report_sha256": "2c016192a7ce854533593060668121ad8a28d909894dcedc7c9fddc25942c5be"
++      },
++      "candidate": {
++        "program_sha256": "90f4ca26806f751d0085273c1a7860f47a91ae00328660a68c9785efc39eb814",
++        "kernel_instruction_bytes_sha256": "ddac6b02460a086d6005e3d32975e59ac2ad53c9bc5075099584af21f10d1e7b",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=4|n=32|pass=1",
++        "vectorizer_report_sha256": "2c016192a7ce854533593060668121ad8a28d909894dcedc7c9fddc25942c5be"
++      },
++      "generated_code_changed": false
++    },
++    "indexed_gather_add_n64": {
++      "stock": {
++        "program_sha256": "4d5e787d61303c8667b5d38e57360143e5672935320190944d23d1b6f0f099e6",
++        "kernel_instruction_bytes_sha256": "6c847458e99ae863efec6018d43ec33d74b83d1dca4447e2fa3d2c08196dec1c",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=5|n=64|pass=1",
++        "vectorizer_report_sha256": "1f25d02c4b2cbddad72018ad8b56ed0a27ee3af5c2ffd82ec3b77ec737628c0f"
++      },
++      "candidate": {
++        "program_sha256": "e401015b9d63f81334c7dea7e8cb49292f36e669c71e24b1d12febbcdfdab1f6",
++        "kernel_instruction_bytes_sha256": "6c847458e99ae863efec6018d43ec33d74b83d1dca4447e2fa3d2c08196dec1c",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=5|n=64|pass=1",
++        "vectorizer_report_sha256": "1f25d02c4b2cbddad72018ad8b56ed0a27ee3af5c2ffd82ec3b77ec737628c0f"
++      },
++      "generated_code_changed": false
++    },
++    "segmented_pair_store_n128": {
++      "stock": {
++        "program_sha256": "cda2e5743cd262894cc57b1c945e138f4e252ad5bb22cdcc6de660b845e1de7f",
++        "kernel_instruction_bytes_sha256": "d5854a6584c57d5ccadcb71fa6b548178a5a67b8ff58a13c36bb4966a089a5ca",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=6|n=128|pass=1",
++        "vectorizer_report_sha256": "359e75ae4152740322ca2909049db0bd25186a1dbc8b58eb648040181a9ca835"
++      },
++      "candidate": {
++        "program_sha256": "01b91b712b727cbb79353478fbe6ebbd3dd1a9ce515b1e1534ec2e39ad850492",
++        "kernel_instruction_bytes_sha256": "d5854a6584c57d5ccadcb71fa6b548178a5a67b8ff58a13c36bb4966a089a5ca",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=6|n=128|pass=1",
++        "vectorizer_report_sha256": "359e75ae4152740322ca2909049db0bd25186a1dbc8b58eb648040181a9ca835"
++      },
++      "generated_code_changed": false
++    },
++    "fp32_reduction_n256": {
++      "stock": {
++        "program_sha256": "e3a9060bc8c8f97ec32ca8103d8054e6a783e8b8fc06b61a2beb198fc8716a78",
++        "kernel_instruction_bytes_sha256": "fb38a4364b2db259e07d5753e2476ee98e06a410f8375aaa6c6516233c2bd69c",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=3|n=256|actual=592331|expected=592331|pass=1",
++        "vectorizer_report_sha256": "44f1aeb5e6f6e8f2014c5cb9ed33a018040173d9302cb7587dc70dbe5a985d38"
++      },
++      "candidate": {
++        "program_sha256": "2164ebaa89726b28da678ac274acc38d14d318fe3616c3e8aa97fba625335e40",
++        "kernel_instruction_bytes_sha256": "fb38a4364b2db259e07d5753e2476ee98e06a410f8375aaa6c6516233c2bd69c",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=3|n=256|actual=592331|expected=592331|pass=1",
++        "vectorizer_report_sha256": "44f1aeb5e6f6e8f2014c5cb9ed33a018040173d9302cb7587dc70dbe5a985d38"
++      },
++      "generated_code_changed": false
++    }
++  }
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/proposal.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/proposal.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0cffa5e6aa7b6c1a2faac0e6a4e1b8d207456a18
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/proposal.json
+@@ -0,0 +1,11 @@
++{
++  "origin": "CHIA CodexLLM via Chia framework backend; tools disabled",
++  "model": "gpt-6-sol",
++  "parent_profile": "rocket-saturn-integrated-i005-div0-store1",
++  "changes": {
++    "indexed_setup_per_vector_op": 0,
++    "segmented_load_residual_service": 0
++  },
++  "rationale": "Test whether a one-step reduction in both indexed and segmented memory costs changes vectorization decisions in those workloads. Keep the DIV and store costs that produced the observed code generation, and keep loop-control costs at zero.",
++  "evidence_reasoning": "The current int_div_element=0 setting restored stock-equivalent vector DIV/REM streams in four configurations, while store service=1 moved three TSVC decisions toward stock. This proposal predicts those DIV/REM streams and TSVC decisions will remain unchanged. It predicts fewer scalar fallbacks in cost-sensitive indexed or segmented loops; identical streams would show no code-generation gain from these changes. Correctness and instruction streams must be checked separately. The supplied evidence contains no certified performance measurements, so this is a code-generation hypothesis, not a performance claim."
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/result.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/result.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..14912ecaa6402c13ef63e6f6c6e6cf7320df1bbd
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/result.json
+@@ -0,0 +1,60 @@
++{
++  "iteration_id": "iteration-006-chia-indexed-segmented-interaction",
++  "proposal_origin": "CHIA CodexLLM backend, gpt-6-sol; tools disabled; profile passed campaign V2 validator",
++  "proposal": {
++    "origin": "CHIA CodexLLM via Chia framework backend; tools disabled",
++    "model": "gpt-6-sol",
++    "parent_profile": "rocket-saturn-integrated-i005-div0-store1",
++    "changes": {
++      "indexed_setup_per_vector_op": 0,
++      "segmented_load_residual_service": 0
++    },
++    "rationale": "Test whether a one-step reduction in both indexed and segmented memory costs changes vectorization decisions in those workloads. Keep the DIV and store costs that produced the observed code generation, and keep loop-control costs at zero.",
++    "evidence_reasoning": "The current int_div_element=0 setting restored stock-equivalent vector DIV/REM streams in four configurations, while store service=1 moved three TSVC decisions toward stock. This proposal predicts those DIV/REM streams and TSVC decisions will remain unchanged. It predicts fewer scalar fallbacks in cost-sensitive indexed or segmented loops; identical streams would show no code-generation gain from these changes. Correctness and instruction streams must be checked separately. The supplied evidence contains no certified performance measurements, so this is a code-generation hypothesis, not a performance claim."
++  },
++  "candidate_profile_id": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
++  "changed_coefficients": {
++    "indexed_setup_per_vector_op": {
++      "before": 1,
++      "after": 0
++    },
++    "segmented_load_residual_service": {
++      "before": 1,
++      "after": 0
++    }
++  },
++  "build": "passed stock and candidate builds for DIV/REM, portable C and strided suites; full TSVC TU assembly built",
++  "correctness": "all tested stock and candidate QEMU checks passed; DIV checksums pass; full-array/oracle cases pass; full TSVC bounded oracles pass for s122/s2102/s31111",
++  "codegen": {
++    "candidate_vs_iteration_005": "identical for all 4 DIV/REM cases, all 7 portable cases, all selected strided functions, and the entire TSVC translation-unit assembly",
++    "portable_vectors_and_TU_diagnostics": "unchanged; full TSVC vectorizer diagnostics identical",
++    "tested_function_groups_identical_to_i005": [
++      "divrem:divrem_bundle_positive_n12",
++      "divrem:divrem_bundle_wide_n24",
++      "divrem:divrem_bundle_fullwidth_n64",
++      "divrem:divrem_bundle_smalldivisor_n128",
++      "portable:fp32_div_n257",
++      "portable:fp32_mul_add_n257",
++      "portable:fp32_reduction_n64",
++      "portable:contiguous_add_store_n32",
++      "portable:indexed_gather_add_n64",
++      "portable:segmented_pair_store_n128",
++      "portable:fp32_reduction_n256",
++      "strided:direct_store_n24",
++      "strided:rw176_n24",
++      "strided:stride64_one_n16",
++      "strided:stride512_one_n16",
++      "strided:stride64_two_n16"
++    ],
++    "whole_tsvc_assembly_sha256": "872330bf3fe14167d041983bdad7892a6c1e7d6c52e0dee380bda78a7886a67e",
++    "whole_tsvc_assembly_sha256_i005": "872330bf3fe14167d041983bdad7892a6c1e7d6c52e0dee380bda78a7886a67e"
++  },
++  "performance": "not measured; no FireSim admission/cycle certification",
++  "decision": "reject as duplicate executable code under the fixed suite; do not count as meaningful optimization progress",
++  "candidate_profile_sha256": "7fc579b728646b10889a79dd7dad7e335391a09251136fbb018211b3a7227853",
++  "screen_report_sha256": {
++    "divrem": "b6dd6a9ccbc49205dbbd53571cd226959124082cc8bcfb0b35558a2aefeaf8f8",
++    "portable": "52a41d3bbe508af187427c9fe642d71d4639850f392766e2ebedb6db310e385c",
++    "strided": "43a8ccb2cc7bea84fe594091b5bf54edb67fa61d5525d39a09a84df29b9dfa30"
++  }
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/strided/screen-results.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/strided/screen-results.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..64e463eaad19fecde74aedd8b73fa80b0fdbb1c1
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-006-chia-proposal/strided/screen-results.json
+@@ -0,0 +1,95 @@
++{
++  "profile_id": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
++  "common_flags": [
++    "-march=rv64gcv_zvbb_zvl256b",
++    "-mabi=lp64d",
++    "-mrvv-vector-bits=scalable",
++    "-O3",
++    "-ffast-math",
++    "-fno-lto",
++    "-static"
++  ],
++  "measurements": "none; QEMU timing output intentionally discarded",
++  "suites": {
++    "entry": {
++      "stock": {
++        "program_sha256": "bf09ae2a19561b4689e34c8b3305b5030d4df34ca96913930aaca2d350584591",
++        "function_instruction_sha256": {
++          "direct_store_n24": "cd46b7e00375fb4e05fccabac2bebc6639fa114fe7244e6eac6b5b49edf5c3f2",
++          "rw176_n24": "19fca0665cd23312732d6820157c4202b56bb120d29e55d769b8072c996a310b"
++        },
++        "correctness": "pass",
++        "passed_cases": [
++          "direct_store_n24",
++          "direct_store_n48",
++          "rw176_n24",
++          "rw176_n48"
++        ]
++      },
++      "candidate": {
++        "program_sha256": "e58d474f38b61d82decddd645165eb2b953e1cce9ae3ac47553aae9c97ee1044",
++        "function_instruction_sha256": {
++          "direct_store_n24": "cd46b7e00375fb4e05fccabac2bebc6639fa114fe7244e6eac6b5b49edf5c3f2",
++          "rw176_n24": "10739a1703bfda2e5a32459a9e27a6ee357c390b62fee1fc4441dcd90ee42ea5"
++        },
++        "correctness": "pass",
++        "passed_cases": [
++          "direct_store_n24",
++          "direct_store_n48",
++          "rw176_n24",
++          "rw176_n48"
++        ]
++      },
++      "codegen_changed": [
++        "rw176_n24"
++      ]
++    },
++    "generalization": {
++      "stock": {
++        "program_sha256": "d409a7b428550e2352a60b77ecd065d926705b3daaad04c6ff69e7ac5c274e6c",
++        "function_instruction_sha256": {
++          "stride64_one_n16": "25aed118fa0ff5b87b18b10abbe103b0bc23e8a0995b695fda7af5d49082c217",
++          "stride512_one_n16": "f34bffc89428dfe545a4b3137183532259fe0bc70c9a3bd963b888e9d43320d4",
++          "stride64_two_n16": "48b4abba5c4a0f399d3b746fd248f8bd940b02a6becb3d667f69b5b3e3638a22"
++        },
++        "correctness": "pass",
++        "passed_cases": [
++          "stride64-one-n8",
++          "stride64-one-n16",
++          "stride64-one-n32",
++          "stride512-one-n8",
++          "stride512-one-n16",
++          "stride512-one-n32",
++          "stride64-two-n8",
++          "stride64-two-n16",
++          "stride64-two-n32"
++        ]
++      },
++      "candidate": {
++        "program_sha256": "d3e25498608129ca042839548470518947980b52e120856b6824ece955aae838",
++        "function_instruction_sha256": {
++          "stride64_one_n16": "98ea6b862763d360c71b0be756fe2f5d6aad4d35935580837440eaa7c9f7285c",
++          "stride512_one_n16": "16ae19d7a8a3e3f24ea33e08474badc5807cbba31c9f9cfae83af3548a397061",
++          "stride64_two_n16": "8c6cb1fdcbfb599565c6955fd740e378673c273b56efbca2e8d9d4145d7505ad"
++        },
++        "correctness": "pass",
++        "passed_cases": [
++          "stride64-one-n8",
++          "stride64-one-n16",
++          "stride64-one-n32",
++          "stride512-one-n8",
++          "stride512-one-n16",
++          "stride512-one-n32",
++          "stride64-two-n8",
++          "stride64-two-n16",
++          "stride64-two-n32"
++        ]
++      },
++      "codegen_changed": [
++        "stride64_one_n16",
++        "stride512_one_n16",
++        "stride64_two_n16"
++      ]
++    }
++  }
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/candidate-profile.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/candidate-profile.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..90de81d79d0ff30b04f1c87fc7514f3da05311a1
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/candidate-profile.json
+@@ -0,0 +1,50 @@
++{
++  "coefficients": {
++    "contiguous_beat_bits": 128,
++    "contiguous_load_extra_beat": 0,
++    "contiguous_store_extra_beat": 0,
++    "cost_dlen_bits": 128,
++    "cost_vlen_bits": 256,
++    "direct_strided_entry": 8,
++    "direct_strided_issue": 0,
++    "direct_strided_load_request": 1,
++    "direct_strided_scalar_backedge_control": 0,
++    "direct_strided_scalar_control": 0,
++    "direct_strided_store_request": 1,
++    "direct_strided_vector_control": 0,
++    "fp_add_group": 1,
++    "fp_add_issue": 0,
++    "fp_compare_group": 1,
++    "fp_compare_issue": 0,
++    "fp_convert_group": 1,
++    "fp_convert_issue": 1,
++    "fp_div_element": 1,
++    "fp_div_issue": 1,
++    "fp_fma_group": 1,
++    "fp_fma_issue": 0,
++    "fp_mul_group": 1,
++    "fp_mul_issue": 0,
++    "fp_sqrt_element": 1,
++    "fp_sqrt_issue": 1,
++    "indexed_setup_per_vector_op": 0,
++    "int_alu_group": 1,
++    "int_alu_issue": 1,
++    "int_div_element": 0,
++    "int_div_issue": 1,
++    "int_mul_group": 1,
++    "int_mul_issue": 1,
++    "segmented_load_residual_service": 0,
++    "contiguous_load_beat_service": 2,
++    "contiguous_store_beat_service": 1
++  },
++  "profile_id": "rocket-saturn-integrated-i007-chia-load2-fpcmp0",
++  "profile_rationale": {
++    "enablement": "Integrated experimental V2 activates all implemented operation-class and access-class formulas: integer DIV/REM and ALU/multiply physical groups; FP ADD/MUL/FMA/DIV/SQRT/compare/convert classes; VLEN/DLEN group estimation; contiguous load/store beat service; direct-strided entry/issue/load/store request; indexed setup; and segmented-load residual service. Direct-strided entry=8 carries the short-trip hypothesis while per-request costs remain nonzero. This byte-recovered c62 profile is used as a campaign seed; it is not selected as final. Iteration 005 is an evidence-informed interaction screen: int_div_element is set to 0 to retest the prior successful vector DIV behavior while contiguous_store_beat_service remains 1 from iteration 003. This is not a CHIA proposal or performance winner. CHIA iteration 006 tests the joint indexed-setup and segmented-load residual sensitivity while preserving iteration-005 DIV and contiguous-store settings. The proposal is codegen-only until certified FireSim feedback is available. CHIA iteration 007 jointly adjusts contiguous load service and FP compare issue cost while preserving i005 DIV/store behavior. This is a codegen sensitivity, not a performance claim.",
++    "evidence_and_limits": "DIV/REM element=4 repeats on two N12 boots against stock and numerical-only, but only for this targeted family and with uncertified rdcycle completion semantics. Direct-strided entry=8 and request=1 are retained as the integrated hypothesis; store-request=0 is not globally enabled. The contiguous beat-service formula comes from CHIA round17; store service=4 is a diagnostic GCC cost, not cycles, and load service=1 is an initial independent control. Segmented residual=1 reaches a QEMU-correct consumer but has no target timing. FP/ALU/multiply group terms are active diagnostic units, not hardware latency claims. Scalar/vector loop-control controls remain available but are zero here because scalar-IV and balanced candidates reproduced N23/N24 vectorization regressions. No mechanism is promoted by this profile alone. Recovered from Git object e821589e1; source profile SHA-256 c62f0f497b0fbfe2ca21001928af9527daeb0f7f21763e7655275b5d6a5d6150.",
++    "units": "GCC abstract cost units and architectural bit widths; coefficients are not measured cycle conversions.",
++    "double_counting": "For each direction, full-beat service replaces legacy extra-beat service. FP and ALU class terms replace the generic statement charge. DIV/REM remains separate. Segmented residual replaces the grouped segment permutation sum once at the group head and skips overlapping contiguous service."
++  },
++  "schema": "saturn-gcc-comprehensive-cost-profile-v2",
++  "status": "compiler-screen-candidate-not-promoted",
++  "target_tune": "saturn-refv256d128"
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/divrem/screen-results.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/divrem/screen-results.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f3c68133575cc1675d189e45834b9f29fb0b414
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/divrem/screen-results.json
+@@ -0,0 +1,176 @@
++{
++  "source_sha256": "3ddb5bb25239168d3bc736dc4455d3e1929cbf1672af8941b6aadbb6599aac85",
++  "profile_id": "rocket-saturn-integrated-i007-chia-load2-fpcmp0",
++  "common_flags": [
++    "-march=rv64gcv_zvbb_zvl256b",
++    "-mabi=lp64d",
++    "-mrvv-vector-bits=scalable",
++    "-O3",
++    "-ffast-math",
++    "-fno-lto",
++    "-static",
++    "-fopt-info-vec-all"
++  ],
++  "cases": {
++    "divrem_bundle_positive_n12": {
++      "stock": {
++        "program_sha256": "322a184e746fef5d35cd0317f840c7404bf6dd12a878992924766414aad8fd81",
++        "function_instruction_sha256": {
++          "u32_div_single": "44b3c3fc0e7b7e31f13ca35c52aa1e893cf7b768731f2965a8d40b653b89f855",
++          "u32_rem_single": "191c63be6c904e222012417e2b33d75787721b088344b9cb52a073748fbef496",
++          "u64_div_single": "ae868b03471aeb4c061eef90e9e77ade23997576af98c2e2da7bd7034309bef7",
++          "u64_rem_single": "b12ca420983c7e785d81a273c6025c1f9497c945d34bd79fee42fc6eaf531939",
++          "u32_div_pair_independent": "55e8214a029e7b7e24f7aacb78c4afcf7382513ba9a4a914e5f17c62a446afff",
++          "u64_div_pair_independent": "1e27c9043e4d33885471d96bed681e1563baa984f6428ce971490e69b223b4f4",
++          "u32_div_chain": "ab6a69b412bb54ce31b203847cd0ffc87819e1d7062a6d4da4a47cbd6eebf192",
++          "u64_div_chain": "430f90ade48d5c5fcefd4ed76860ac0a9732f043a24def6a73d4db19abe3c1c4",
++          "u32_div_recurrence": "522f04d12723dbb37e21280d40e15ac6ac778bdb29b3c858b2d0396c5b2c660e",
++          "u64_div_recurrence": "ad9d5bf0b4fa2b815cfeb486e98abe2e9c8c0a7b679e3a3c806b9ad505a4506a"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
++        "vectorizer_report_sha256": "14e9cd171ee7474c677d5dc48e10fe5bf591664b35c80b36f5bf6771e0bfdc9b"
++      },
++      "candidate": {
++        "program_sha256": "383b4931f4bf3f976db02d127b807af7faedeb19cd9bec30fed4b0d4ab4873ba",
++        "function_instruction_sha256": {
++          "u32_div_single": "44b3c3fc0e7b7e31f13ca35c52aa1e893cf7b768731f2965a8d40b653b89f855",
++          "u32_rem_single": "191c63be6c904e222012417e2b33d75787721b088344b9cb52a073748fbef496",
++          "u64_div_single": "ae868b03471aeb4c061eef90e9e77ade23997576af98c2e2da7bd7034309bef7",
++          "u64_rem_single": "b12ca420983c7e785d81a273c6025c1f9497c945d34bd79fee42fc6eaf531939",
++          "u32_div_pair_independent": "55e8214a029e7b7e24f7aacb78c4afcf7382513ba9a4a914e5f17c62a446afff",
++          "u64_div_pair_independent": "1e27c9043e4d33885471d96bed681e1563baa984f6428ce971490e69b223b4f4",
++          "u32_div_chain": "ab6a69b412bb54ce31b203847cd0ffc87819e1d7062a6d4da4a47cbd6eebf192",
++          "u64_div_chain": "430f90ade48d5c5fcefd4ed76860ac0a9732f043a24def6a73d4db19abe3c1c4",
++          "u32_div_recurrence": "522f04d12723dbb37e21280d40e15ac6ac778bdb29b3c858b2d0396c5b2c660e",
++          "u64_div_recurrence": "ad9d5bf0b4fa2b815cfeb486e98abe2e9c8c0a7b679e3a3c806b9ad505a4506a"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=12 checksum=00000003d8808035",
++        "vectorizer_report_sha256": "1e0f99221a6a759904ff62b15c0dea186c9d4d0d124f37f03f3a8077ae8ea892"
++      },
++      "generated_code_changed": false,
++      "changed_functions": []
++    },
++    "divrem_bundle_wide_n24": {
++      "stock": {
++        "program_sha256": "8eeb0c38d433c0922e707342ee82aa0930196cf9b847941dbd719b5c75ad42ed",
++        "function_instruction_sha256": {
++          "u32_div_single": "80e01cdf46afcb1837f4050ea79c1906fcc3909bc71d87f430346d8163ef11cf",
++          "u32_rem_single": "b0f2d526246da6826d5fa127c13d511812c3014008329a868a9a51a6c8258661",
++          "u64_div_single": "fbd34341321a0d1acc986e66eb13747c46469c57e4c30738b5d07ace3466367b",
++          "u64_rem_single": "5e93c1737c941992630f0d30a350d44e2b364178b600bae7f748c3bd32c6f7d6",
++          "u32_div_pair_independent": "e3fda8f9175e9b25b30b0c5a16f25f319fb2f2a730cb51e94ac3f62f5c7bba75",
++          "u64_div_pair_independent": "1e36fef854e132a92a7763fd7d7cde96e0ffb2675d4ba024ff3a839589b20641",
++          "u32_div_chain": "08717d50a4b2a69be8db51ead73542e9e813b0cc90cd18cb9afc474bbd419759",
++          "u64_div_chain": "cc5fa9d2789e0f4dfd7f10fcb83108d20358727536b264abb441e3c321776e5f",
++          "u32_div_recurrence": "827085253304b346e073abc81e676c266109d8a2821872ace6f53bb011fe8dab",
++          "u64_div_recurrence": "d81c52fb465b7666323b296c823dd0fee99f3f99851ec6cc0713be24b03b63c2"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=24 checksum=0000000794f35031",
++        "vectorizer_report_sha256": "a4b1a9d494aa0b3666a53c10d9bc104f5ee5753fd9958fbbfcd9af59ad0b1a8b"
++      },
++      "candidate": {
++        "program_sha256": "9a5f8bd6eb2f010b09f08e0af3c93765b72babc9adece3f549fea4dc293371b1",
++        "function_instruction_sha256": {
++          "u32_div_single": "80e01cdf46afcb1837f4050ea79c1906fcc3909bc71d87f430346d8163ef11cf",
++          "u32_rem_single": "b0f2d526246da6826d5fa127c13d511812c3014008329a868a9a51a6c8258661",
++          "u64_div_single": "fbd34341321a0d1acc986e66eb13747c46469c57e4c30738b5d07ace3466367b",
++          "u64_rem_single": "5e93c1737c941992630f0d30a350d44e2b364178b600bae7f748c3bd32c6f7d6",
++          "u32_div_pair_independent": "e3fda8f9175e9b25b30b0c5a16f25f319fb2f2a730cb51e94ac3f62f5c7bba75",
++          "u64_div_pair_independent": "1e36fef854e132a92a7763fd7d7cde96e0ffb2675d4ba024ff3a839589b20641",
++          "u32_div_chain": "08717d50a4b2a69be8db51ead73542e9e813b0cc90cd18cb9afc474bbd419759",
++          "u64_div_chain": "cc5fa9d2789e0f4dfd7f10fcb83108d20358727536b264abb441e3c321776e5f",
++          "u32_div_recurrence": "827085253304b346e073abc81e676c266109d8a2821872ace6f53bb011fe8dab",
++          "u64_div_recurrence": "d81c52fb465b7666323b296c823dd0fee99f3f99851ec6cc0713be24b03b63c2"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=24 checksum=0000000794f35031",
++        "vectorizer_report_sha256": "fb19497d4ec24f86b471e3517ba084e68f1dcea219011c576e07fe1145b27804"
++      },
++      "generated_code_changed": false,
++      "changed_functions": []
++    },
++    "divrem_bundle_fullwidth_n64": {
++      "stock": {
++        "program_sha256": "7e881374feeb37575f1f023f6081d58c0d78f9b1e26f8e542d6faaed250a70b9",
++        "function_instruction_sha256": {
++          "u32_div_single": "94f12aad5a6028d1e715f878315d946cb4fb3e9f1dde08f2d0010af8eeca7b2c",
++          "u32_rem_single": "969537707badf695a38e43edeeaad1da8c0b3033d6f51e5f912bb3232c60000b",
++          "u64_div_single": "6eb9d77b10395a0fff1fe75b12bf43f0a787c3c1a1a14d07f9db5e5dc3de8b21",
++          "u64_rem_single": "696db8e72fde8991a28640803f6d3caf97f541c8a6f4fda12d8402c4cbada58a",
++          "u32_div_pair_independent": "11afae59a6866e36f3dde1ccaee3904f42c79c6ce6c6164ac4b3730e049350ba",
++          "u64_div_pair_independent": "53f9db77dbb1547c185c1264a09723cc19e3ecda3a6fa367599413712fd3e5cc",
++          "u32_div_chain": "397f1c11243c6d8396056d959fc06720116f2c5f41f012b87361f9d4c9a7d309",
++          "u64_div_chain": "1c141f842fcc4eda0f984927d9f4a604346eeff2bb4b07a4e9666be401e620e3",
++          "u32_div_recurrence": "b5759db420ef8f8d97efeec8acf4fb50711f666b2f0746eadedd154db0ef7b91",
++          "u64_div_recurrence": "8ba8ca0ce849318d610ffc14910bedfa2eb04cd4030c241c0cb5556be42fff79"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=64 checksum=000000136722f6f2",
++        "vectorizer_report_sha256": "63c12e3163a2abe351013485fbc9bc1f0fb659419dc029f460d38dcf25c178aa"
++      },
++      "candidate": {
++        "program_sha256": "4290187326b28f20caa8a513f1c026070f9daa8885020ab4253988ec1cce8cdc",
++        "function_instruction_sha256": {
++          "u32_div_single": "94f12aad5a6028d1e715f878315d946cb4fb3e9f1dde08f2d0010af8eeca7b2c",
++          "u32_rem_single": "969537707badf695a38e43edeeaad1da8c0b3033d6f51e5f912bb3232c60000b",
++          "u64_div_single": "6eb9d77b10395a0fff1fe75b12bf43f0a787c3c1a1a14d07f9db5e5dc3de8b21",
++          "u64_rem_single": "696db8e72fde8991a28640803f6d3caf97f541c8a6f4fda12d8402c4cbada58a",
++          "u32_div_pair_independent": "11afae59a6866e36f3dde1ccaee3904f42c79c6ce6c6164ac4b3730e049350ba",
++          "u64_div_pair_independent": "53f9db77dbb1547c185c1264a09723cc19e3ecda3a6fa367599413712fd3e5cc",
++          "u32_div_chain": "397f1c11243c6d8396056d959fc06720116f2c5f41f012b87361f9d4c9a7d309",
++          "u64_div_chain": "1c141f842fcc4eda0f984927d9f4a604346eeff2bb4b07a4e9666be401e620e3",
++          "u32_div_recurrence": "b5759db420ef8f8d97efeec8acf4fb50711f666b2f0746eadedd154db0ef7b91",
++          "u64_div_recurrence": "8ba8ca0ce849318d610ffc14910bedfa2eb04cd4030c241c0cb5556be42fff79"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=64 checksum=000000136722f6f2",
++        "vectorizer_report_sha256": "3325112e843ec14448c9db5e0011b1d8da7c9348af38d5fb163e578b12acfa51"
++      },
++      "generated_code_changed": false,
++      "changed_functions": []
++    },
++    "divrem_bundle_smalldivisor_n128": {
++      "stock": {
++        "program_sha256": "8cd31eb222da3c5c93be447bf1cbd195a7968461dbf8003c9608eeef9008b16c",
++        "function_instruction_sha256": {
++          "u32_div_single": "3b2bff4c4dbf7f14753c21f977cba12305e8d7dc3e621412549ce2373397eb0d",
++          "u32_rem_single": "3236cdebd374fd859eeb77bc9543a70218a09409045518e0e39df8b01559cdab",
++          "u64_div_single": "dec63212b049fbea1f06a2e5015731b1a1471b20a508c0e58c461df7cb89de67",
++          "u64_rem_single": "cfca302bdad89b77b00d82b3e65b003f4ea428ff4cf73b3059c8129ffd1f9ce5",
++          "u32_div_pair_independent": "bf6b47be1f4cb762df34f876d60a1bddc8f5664f2b2258a59b3726249a0d4748",
++          "u64_div_pair_independent": "c40ba6e3d21474bfd529da3942ab6d5a51057cc8c8de63602954d21fa2a50296",
++          "u32_div_chain": "73f75b3586772fb4350e610bb976bb3d1c83d15d4e8c109118eab548499e2c5e",
++          "u64_div_chain": "48cec656108a960beedb743347da4cc39e39897cf652bb5a463feec89012f353",
++          "u32_div_recurrence": "8d7c13707f638d9d8a6a8ebddfe7a1888383cc173607ad65539c858d791a852a",
++          "u64_div_recurrence": "ca7fcaf6ccc034552dcccb52a2e4d1c727933182d9ed8daeb3b912c05e2e0b34"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=128 checksum=00000026d222489d",
++        "vectorizer_report_sha256": "601447ae5cabd46e22b00b0f1f341953b21504228a74b2d24b06ee4ed54fc5b6"
++      },
++      "candidate": {
++        "program_sha256": "3ac2effdffb2a0ea5123305fc82594d5fd37b567417c7ae928bca1da15b2f16a",
++        "function_instruction_sha256": {
++          "u32_div_single": "3b2bff4c4dbf7f14753c21f977cba12305e8d7dc3e621412549ce2373397eb0d",
++          "u32_rem_single": "3236cdebd374fd859eeb77bc9543a70218a09409045518e0e39df8b01559cdab",
++          "u64_div_single": "dec63212b049fbea1f06a2e5015731b1a1471b20a508c0e58c461df7cb89de67",
++          "u64_rem_single": "cfca302bdad89b77b00d82b3e65b003f4ea428ff4cf73b3059c8129ffd1f9ce5",
++          "u32_div_pair_independent": "bf6b47be1f4cb762df34f876d60a1bddc8f5664f2b2258a59b3726249a0d4748",
++          "u64_div_pair_independent": "c40ba6e3d21474bfd529da3942ab6d5a51057cc8c8de63602954d21fa2a50296",
++          "u32_div_chain": "73f75b3586772fb4350e610bb976bb3d1c83d15d4e8c109118eab548499e2c5e",
++          "u64_div_chain": "48cec656108a960beedb743347da4cc39e39897cf652bb5a463feec89012f353",
++          "u32_div_recurrence": "8d7c13707f638d9d8a6a8ebddfe7a1888383cc173607ad65539c858d791a852a",
++          "u64_div_recurrence": "ca7fcaf6ccc034552dcccb52a2e4d1c727933182d9ed8daeb3b912c05e2e0b34"
++        },
++        "qemu_exit": 0,
++        "qemu_stdout": "integer-divrem-cost: pass N=128 checksum=00000026d222489d",
++        "vectorizer_report_sha256": "601447ae5cabd46e22b00b0f1f341953b21504228a74b2d24b06ee4ed54fc5b6"
++      },
++      "generated_code_changed": false,
++      "changed_functions": []
++    }
++  }
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/portable/screen-results.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/portable/screen-results.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ba3c875a0aae702bf018989908ff154ecb9e4b1
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/portable/screen-results.json
+@@ -0,0 +1,135 @@
++{
++  "source_sha256": "efc37c482537306ffd5534189aa9c72d208aaa720c24493cb143af6204980b4e",
++  "profile_id": "rocket-saturn-integrated-i007-chia-load2-fpcmp0",
++  "common_flags": [
++    "-march=rv64gcv_zvbb_zvl256b",
++    "-mabi=lp64d",
++    "-mrvv-vector-bits=scalable",
++    "-O3",
++    "-ffast-math",
++    "-fno-lto",
++    "-static",
++    "-fopt-info-vec-all"
++  ],
++  "cases": {
++    "fp32_div_n257": {
++      "stock": {
++        "program_sha256": "3f12e03e9bb50a806275979b39654cce90add09403c51639047f522f6b9ebabd",
++        "kernel_instruction_bytes_sha256": "163a530e967e6ead409cf9b019d64d2aad05caaffb3366877e83e5a062f807b7",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=1|n=257|pass=1",
++        "vectorizer_report_sha256": "3ff099a575684b7d4fef2540dcd755642a63fff08d63f33e0e09979833ef60e1"
++      },
++      "candidate": {
++        "program_sha256": "56c0dc96750da7ab8028d28a1ad75aa9ce046350a7bb4678ed708439cf020591",
++        "kernel_instruction_bytes_sha256": "163a530e967e6ead409cf9b019d64d2aad05caaffb3366877e83e5a062f807b7",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=1|n=257|pass=1",
++        "vectorizer_report_sha256": "3ff099a575684b7d4fef2540dcd755642a63fff08d63f33e0e09979833ef60e1"
++      },
++      "generated_code_changed": false
++    },
++    "fp32_mul_add_n257": {
++      "stock": {
++        "program_sha256": "9ad9db4a722b92c5ccdd481a72351be34c16722e0ad3fe82b346873b521336cc",
++        "kernel_instruction_bytes_sha256": "88e03ae5513d1b2d8a66a39d91b7e0c3e808159fab8e25c08c88eeb158c3f0b1",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=2|n=257|pass=1",
++        "vectorizer_report_sha256": "49ab56c2f17fcbfa665042edcadb9949e43095b97c1a50502aa74e2b4e426392"
++      },
++      "candidate": {
++        "program_sha256": "6b6e4d022e4a0173c5192458c592473fcb7b4d3b55dffd71ec2758c624f916f6",
++        "kernel_instruction_bytes_sha256": "88e03ae5513d1b2d8a66a39d91b7e0c3e808159fab8e25c08c88eeb158c3f0b1",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=2|n=257|pass=1",
++        "vectorizer_report_sha256": "49ab56c2f17fcbfa665042edcadb9949e43095b97c1a50502aa74e2b4e426392"
++      },
++      "generated_code_changed": false
++    },
++    "fp32_reduction_n64": {
++      "stock": {
++        "program_sha256": "9c389f3c069a275d131f804693f715fbf964b81f162ebde64a507d6ea2d8c2c5",
++        "kernel_instruction_bytes_sha256": "8e09d9cbe1d6c9dd513b9cb007e4acf61e4d44b5f29542bde0eb8e2890034045",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=3|n=64|actual=138904|expected=138904|pass=1",
++        "vectorizer_report_sha256": "084a57d0d0b70dcca9e2f4f525a57731663fc197638a1559eca5fb6ee818ca24"
++      },
++      "candidate": {
++        "program_sha256": "f776dad4197f46cbef73ec60dc88144310653036cfc24728c6451361998cbe9c",
++        "kernel_instruction_bytes_sha256": "8e09d9cbe1d6c9dd513b9cb007e4acf61e4d44b5f29542bde0eb8e2890034045",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=3|n=64|actual=138904|expected=138904|pass=1",
++        "vectorizer_report_sha256": "084a57d0d0b70dcca9e2f4f525a57731663fc197638a1559eca5fb6ee818ca24"
++      },
++      "generated_code_changed": false
++    },
++    "contiguous_add_store_n32": {
++      "stock": {
++        "program_sha256": "20ef577b6a0c6d84bcac91b1c19c893c46735b6f42282c23951c1cf71154fda6",
++        "kernel_instruction_bytes_sha256": "ddac6b02460a086d6005e3d32975e59ac2ad53c9bc5075099584af21f10d1e7b",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=4|n=32|pass=1",
++        "vectorizer_report_sha256": "2c016192a7ce854533593060668121ad8a28d909894dcedc7c9fddc25942c5be"
++      },
++      "candidate": {
++        "program_sha256": "90f4ca26806f751d0085273c1a7860f47a91ae00328660a68c9785efc39eb814",
++        "kernel_instruction_bytes_sha256": "ddac6b02460a086d6005e3d32975e59ac2ad53c9bc5075099584af21f10d1e7b",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=4|n=32|pass=1",
++        "vectorizer_report_sha256": "2c016192a7ce854533593060668121ad8a28d909894dcedc7c9fddc25942c5be"
++      },
++      "generated_code_changed": false
++    },
++    "indexed_gather_add_n64": {
++      "stock": {
++        "program_sha256": "4d5e787d61303c8667b5d38e57360143e5672935320190944d23d1b6f0f099e6",
++        "kernel_instruction_bytes_sha256": "6c847458e99ae863efec6018d43ec33d74b83d1dca4447e2fa3d2c08196dec1c",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=5|n=64|pass=1",
++        "vectorizer_report_sha256": "1f25d02c4b2cbddad72018ad8b56ed0a27ee3af5c2ffd82ec3b77ec737628c0f"
++      },
++      "candidate": {
++        "program_sha256": "e401015b9d63f81334c7dea7e8cb49292f36e669c71e24b1d12febbcdfdab1f6",
++        "kernel_instruction_bytes_sha256": "6c847458e99ae863efec6018d43ec33d74b83d1dca4447e2fa3d2c08196dec1c",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=5|n=64|pass=1",
++        "vectorizer_report_sha256": "1f25d02c4b2cbddad72018ad8b56ed0a27ee3af5c2ffd82ec3b77ec737628c0f"
++      },
++      "generated_code_changed": false
++    },
++    "segmented_pair_store_n128": {
++      "stock": {
++        "program_sha256": "cda2e5743cd262894cc57b1c945e138f4e252ad5bb22cdcc6de660b845e1de7f",
++        "kernel_instruction_bytes_sha256": "d5854a6584c57d5ccadcb71fa6b548178a5a67b8ff58a13c36bb4966a089a5ca",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=6|n=128|pass=1",
++        "vectorizer_report_sha256": "359e75ae4152740322ca2909049db0bd25186a1dbc8b58eb648040181a9ca835"
++      },
++      "candidate": {
++        "program_sha256": "01b91b712b727cbb79353478fbe6ebbd3dd1a9ce515b1e1534ec2e39ad850492",
++        "kernel_instruction_bytes_sha256": "d5854a6584c57d5ccadcb71fa6b548178a5a67b8ff58a13c36bb4966a089a5ca",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=6|n=128|pass=1",
++        "vectorizer_report_sha256": "359e75ae4152740322ca2909049db0bd25186a1dbc8b58eb648040181a9ca835"
++      },
++      "generated_code_changed": false
++    },
++    "fp32_reduction_n256": {
++      "stock": {
++        "program_sha256": "e3a9060bc8c8f97ec32ca8103d8054e6a783e8b8fc06b61a2beb198fc8716a78",
++        "kernel_instruction_bytes_sha256": "fb38a4364b2db259e07d5753e2476ee98e06a410f8375aaa6c6516233c2bd69c",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=3|n=256|actual=592331|expected=592331|pass=1",
++        "vectorizer_report_sha256": "44f1aeb5e6f6e8f2014c5cb9ed33a018040173d9302cb7587dc70dbe5a985d38"
++      },
++      "candidate": {
++        "program_sha256": "2164ebaa89726b28da678ac274acc38d14d318fe3616c3e8aa97fba625335e40",
++        "kernel_instruction_bytes_sha256": "fb38a4364b2db259e07d5753e2476ee98e06a410f8375aaa6c6516233c2bd69c",
++        "qemu_exit": 0,
++        "qemu_stdout": "PORTABLE_KERNEL|case=3|n=256|actual=592331|expected=592331|pass=1",
++        "vectorizer_report_sha256": "44f1aeb5e6f6e8f2014c5cb9ed33a018040173d9302cb7587dc70dbe5a985d38"
++      },
++      "generated_code_changed": false
++    }
++  }
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/proposal.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/proposal.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c4ef74c6d003af039d75e49af31dd2862f7a72a
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/proposal.json
+@@ -0,0 +1,11 @@
++{
++  "origin": "CHIA CodexLLM backend; gpt-6-sol; tools disabled",
++  "model": "gpt-6-sol",
++  "parent_profile": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
++  "changes": {
++    "contiguous_load_beat_service": 2,
++    "fp_compare_issue": 0
++  },
++  "rationale": "Screen a joint change to contiguous-load and FP-compare costs across TSVC memory loops and portable FP loops. Keep int_div_element=0 and contiguous_store_beat_service=1 to preserve the observed DIV/REM selection. This is a code-generation proposal, not a performance claim.",
++  "evidence_reasoning": "The prior store-cost change altered compiler decisions in three TSVC cases, showing that contiguous-memory costs can affect code selection. No supplied screen tests this load/compare combination. Predict at least one changed vectorization decision or instruction stream in TSVC and at least one in the portable FP cases, while all four DIV/REM cases retain stock-equivalent vdivu.vv selection. Byte-identical full TSVC assembly and identical code in all seven portable cases relative to i006 would falsify the predicted cross-family code-generation effect. Passing correctness checks alone would not establish a speedup; no certified FireSim measurements exist."
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/result.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/result.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b7a931f701ec7c6af82018f274c6a9bc2ed610d
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/result.json
+@@ -0,0 +1,68 @@
++{
++  "iteration_id": "iteration-007-chia-contiguous-load-fp-compare-interaction",
++  "proposal_origin": "CHIA CodexLLM backend via Chia framework; gpt-6-sol; tools disabled; profile validated by V2 campaign validator",
++  "proposal": {
++    "origin": "CHIA CodexLLM backend; gpt-6-sol; tools disabled",
++    "model": "gpt-6-sol",
++    "parent_profile": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
++    "changes": {
++      "contiguous_load_beat_service": 2,
++      "fp_compare_issue": 0
++    },
++    "rationale": "Screen a joint change to contiguous-load and FP-compare costs across TSVC memory loops and portable FP loops. Keep int_div_element=0 and contiguous_store_beat_service=1 to preserve the observed DIV/REM selection. This is a code-generation proposal, not a performance claim.",
++    "evidence_reasoning": "The prior store-cost change altered compiler decisions in three TSVC cases, showing that contiguous-memory costs can affect code selection. No supplied screen tests this load/compare combination. Predict at least one changed vectorization decision or instruction stream in TSVC and at least one in the portable FP cases, while all four DIV/REM cases retain stock-equivalent vdivu.vv selection. Byte-identical full TSVC assembly and identical code in all seven portable cases relative to i006 would falsify the predicted cross-family code-generation effect. Passing correctness checks alone would not establish a speedup; no certified FireSim measurements exist."
++  },
++  "candidate_profile_id": "rocket-saturn-integrated-i007-chia-load2-fpcmp0",
++  "parent_profile_id": "rocket-saturn-integrated-i006-chia-indexed0-segmented0",
++  "changed_coefficients": {
++    "contiguous_load_beat_service": {
++      "before": 1,
++      "after": 2
++    },
++    "fp_compare_issue": {
++      "before": 1,
++      "after": 0
++    }
++  },
++  "validation": {
++    "profile": "passed",
++    "divrem": "all four stock/candidate QEMU checksum checks passed",
++    "portable": "all seven stock/candidate full-array QEMU oracles passed",
++    "strided": "all harness cases passed; timing output discarded",
++    "tsvc": "bounded s122, s2102, s31111 oracles passed for stock, seed, and candidate"
++  },
++  "codegen": {
++    "candidate_vs_i006": "identical in all 4 DIV/REM cases, all 7 portable cases, and selected strided functions",
++    "full_tsvc_assembly_vs_i006": "byte-for-byte identical",
++    "full_tsvc_normalized_vectorizer_diagnostic_sha256": "065eb6346ee377f56359ebc01bade6c8c8f79797460150d8ffef25222a9ac10a",
++    "candidate_vs_stock_divrem": "all four configurations retain stock-equivalent vector DIV/REM instruction streams",
++    "proposal_predictions": "no TSVC or portable FP codegen change occurred; prediction falsified",
++    "identical_suite_groups": [
++      "divrem:divrem_bundle_positive_n12",
++      "divrem:divrem_bundle_wide_n24",
++      "divrem:divrem_bundle_fullwidth_n64",
++      "divrem:divrem_bundle_smalldivisor_n128",
++      "portable:fp32_div_n257",
++      "portable:fp32_mul_add_n257",
++      "portable:fp32_reduction_n64",
++      "portable:contiguous_add_store_n32",
++      "portable:indexed_gather_add_n64",
++      "portable:segmented_pair_store_n128",
++      "portable:fp32_reduction_n256",
++      "strided:direct_store_n24",
++      "strided:rw176_n24",
++      "strided:stride64_one_n16",
++      "strided:stride512_one_n16",
++      "strided:stride64_two_n16"
++    ],
++    "whole_tsvc_assembly_sha256_i006": "872330bf3fe14167d041983bdad7892a6c1e7d6c52e0dee380bda78a7886a67e"
++  },
++  "screen_report_sha256": {
++    "divrem": "e282001bf0044d85103bed9bb2335493dc483c8123156a1f4e7fd81ed8ee77a7",
++    "portable": "cefa445a99cd92299adbf8874be7d330cc018df311379df00aaf4c87c9fcc05a",
++    "strided": "0a841e40cbff58b3d9706aa182689a7e9cc16c1f722850830d3245c80892453a"
++  },
++  "performance": "not measured; no FireSim admission/cycle certification",
++  "decision": "reject as duplicate executable code; do not count as meaningful optimization progress",
++  "candidate_profile_sha256": "49d642e09d137bfa419f0f5d862acf9361a1d1c6866bbb9d5b1d8e3947b5e189"
++}
+diff --git a/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/strided/screen-results.json b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/strided/screen-results.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b897cc3e42e42ead2816aa33e210990711e9841b
+--- /dev/null
++++ b/integrated-rocket-saturn-campaign-20261208/iterations/iteration-007-chia-proposal/strided/screen-results.json
+@@ -0,0 +1,95 @@
++{
++  "profile_id": "rocket-saturn-integrated-i007-chia-load2-fpcmp0",
++  "common_flags": [
++    "-march=rv64gcv_zvbb_zvl256b",
++    "-mabi=lp64d",
++    "-mrvv-vector-bits=scalable",
++    "-O3",
++    "-ffast-math",
++    "-fno-lto",
++    "-static"
++  ],
++  "measurements": "none; QEMU timing output intentionally discarded",
++  "suites": {
++    "entry": {
++      "stock": {
++        "program_sha256": "bf09ae2a19561b4689e34c8b3305b5030d4df34ca96913930aaca2d350584591",
++        "function_instruction_sha256": {
++          "direct_store_n24": "cd46b7e00375fb4e05fccabac2bebc6639fa114fe7244e6eac6b5b49edf5c3f2",
++          "rw176_n24": "19fca0665cd23312732d6820157c4202b56bb120d29e55d769b8072c996a310b"
++        },
++        "correctness": "pass",
++        "passed_cases": [
++          "direct_store_n24",
++          "direct_store_n48",
++          "rw176_n24",
++          "rw176_n48"
++        ]
++      },
++      "candidate": {
++        "program_sha256": "e58d474f38b61d82decddd645165eb2b953e1cce9ae3ac47553aae9c97ee1044",
++        "function_instruction_sha256": {
++          "direct_store_n24": "cd46b7e00375fb4e05fccabac2bebc6639fa114fe7244e6eac6b5b49edf5c3f2",
++          "rw176_n24": "10739a1703bfda2e5a32459a9e27a6ee357c390b62fee1fc4441dcd90ee42ea5"
++        },
++        "correctness": "pass",
++        "passed_cases": [
++          "direct_store_n24",
++          "direct_store_n48",
++          "rw176_n24",
++          "rw176_n48"
++        ]
++      },
++      "codegen_changed": [
++        "rw176_n24"
++      ]
++    },
++    "generalization": {
++      "stock": {
++        "program_sha256": "d409a7b428550e2352a60b77ecd065d926705b3daaad04c6ff69e7ac5c274e6c",
++        "function_instruction_sha256": {
++          "stride64_one_n16": "25aed118fa0ff5b87b18b10abbe103b0bc23e8a0995b695fda7af5d49082c217",
++          "stride512_one_n16": "f34bffc89428dfe545a4b3137183532259fe0bc70c9a3bd963b888e9d43320d4",
++          "stride64_two_n16": "48b4abba5c4a0f399d3b746fd248f8bd940b02a6becb3d667f69b5b3e3638a22"
++        },
++        "correctness": "pass",
++        "passed_cases": [
++          "stride64-one-n8",
++          "stride64-one-n16",
++          "stride64-one-n32",
++          "stride512-one-n8",
++          "stride512-one-n16",
++          "stride512-one-n32",
++          "stride64-two-n8",
++          "stride64-two-n16",
++          "stride64-two-n32"
++        ]
++      },
++      "candidate": {
++        "program_sha256": "d3e25498608129ca042839548470518947980b52e120856b6824ece955aae838",
++        "function_instruction_sha256": {
++          "stride64_one_n16": "98ea6b862763d360c71b0be756fe2f5d6aad4d35935580837440eaa7c9f7285c",
++          "stride512_one_n16": "16ae19d7a8a3e3f24ea33e08474badc5807cbba31c9f9cfae83af3548a397061",
++          "stride64_two_n16": "8c6cb1fdcbfb599565c6955fd740e378673c273b56efbca2e8d9d4145d7505ad"
++        },
++        "correctness": "pass",
++        "passed_cases": [
++          "stride64-one-n8",
++          "stride64-one-n16",
++          "stride64-one-n32",
++          "stride512-one-n8",
++          "stride512-one-n16",
++          "stride512-one-n32",
++          "stride64-two-n8",
++          "stride64-two-n16",
++          "stride64-two-n32"
++        ]
++      },
++      "codegen_changed": [
++        "stride64_one_n16",
++        "stride512_one_n16",
++        "stride64_two_n16"
++      ]
++    }
++  }
++}

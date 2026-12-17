@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-round16-round14-review-20261207.json",
+      "sha256": "21579f3a78782430c5cc7eef29a3839fa86b5947dd7a3fb8d076a2c1e7d17d02",
+      "kind": "cost-model",
+      "observation": "Frozen V2 model and whole-model evaluation context.",
+      "uncertainty": "The snapshot predates the latest target outcomes."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-structural-v2-threeway-target-two-boot-20261208.json",
+      "sha256": "bd237c62f343747fb436a06ee604ccfd49abaa30cf4bb5cc4f8a08121c2b0cc3",
+      "kind": "hardware-result",
+      "observation": "Four-role stock/numerical/V2/comprehensive comparison covers six mixed kernels across two boots.",
+      "uncertainty": "Exploratory cycles; the only material codegen difference is portable s112 versus stock, and timing validity remains limited."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-round21-strided-memory-interaction-local-screen-20261208.json",
+      "sha256": "f1c3819cb1311ebfbdff50e2780e36649601172fd7a4c54772ccf9e8ecaee700",
+      "kind": "compiler-dump",
+      "observation": "The four memory profiles produce distinct short/long-trip compiler decisions and QEMU full-array checks.",
+      "uncertainty": "Local compiler evidence only."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round23-load-request-revisit-proposal-20261208.json",
+      "sha256": "4ac1e0ded54f661090cc87763ee8c4146609b8b8c8c157f6d53b7ce6281a75d7",
+      "kind": "prior-proposal",
+      "observation": "Round23 output repeated the load-request=2 numeric action after new two-boot target evidence.",
+      "uncertainty": "Reviewed as an evidence update, not a new model optimization iteration."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round23-proposal-review-20261208.json",
+      "sha256": "ab4acbbb145f0e499d75e2c4a4b4ad195cd001826050290a84980f14a81e5975",
+      "kind": "correctness",
+      "observation": "Independent review records the duplicate-action decision, measurement limits, and required next discriminator.",
+      "uncertainty": "Review is a research decision, not performance evidence."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/round23-memory-interaction-two-boot-evidence-20261208.json",
+      "sha256": "89ca0ca29f289e4752188d84dd3fa9f9944d17cc6dc87a95a27e2870876d7b71",
+      "kind": "hardware-result",
+      "observation": "Two reversed-order independent boots reproduce the load/store/trip-count interaction across four profiles.",
+      "uncertainty": "All cycles exploratory; no per-kernel scaling or counter-completion certification."
+    },
+    {
+      "path": "examples/rocket_cost_model/hardware_review/characterization/s2102-store-request0-two-boot-summary-20261205.json",
+      "sha256": "febd5e66b05cda90013dd921a8c312a951b666f83383ed1b7752896ad01d0763",
+      "kind": "hardware-result",
+      "observation": "Prior N256 s2102 request-zero result is preserved as a long-trip reference point.",
+      "uncertainty": "Does not justify a global store coefficient; separate correctness issue remains."
+    }
+  ]
+}

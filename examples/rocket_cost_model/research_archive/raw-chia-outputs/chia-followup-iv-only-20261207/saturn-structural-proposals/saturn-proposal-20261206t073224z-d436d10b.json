@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t073224z-d436d10b",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T07:32:24.401199Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "In the Saturn scalar-versus-vector profitability comparison, charge a relevant source-IV update once per scalar iteration. The supplied s2102 result shows that this reachable cost consumer changes the decision and generated loop; it does not establish a calibrated cost or speedup. [0]",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json",
+        "revision": "sha256:8fa4a8b73b7734971bc5742c7776fe90bdeed5f61c9ac6b5a480469b006f9a24",
+        "observation": "One-unit relevant scalar-IV update changes s2102 from scalar to a vector strided store; object/ELF exactly match the earlier four-unit candidate, QEMU full-array oracle passes. No target timing; distinct vector-side SELECT_VL body cost is identified in GCC source and dump.",
+        "uncertainty": "The local compile invocation for the recompile is not independently bound; codegen is fixed by ELF identity. This establishes sensitivity, not a calibrated cost or speedup."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json",
+        "revision": "sha256:68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28",
+        "observation": "The parent/request2 N=24 target comparison completed full-array correctness and clean shutdown. Vector roles failed at least one per-kernel counter-scale gate and therefore have zero admitted timing rows; scalar rows are exploratory only.",
+        "uncertainty": "This is a counter-boundary failure record, not a speedup result. Preserve as evidence that measurement gates reject non-scaling roles."
+      }
+    ],
+    "falsification_conditions": [
+      "The charge duplicates an existing source-IV cost or is applied where no source-IV update remains.",
+      "With the same pinned compiler controls, s2102 does not change from the scalar loop to the vector strided-store loop while the vector-body cost stays unchanged.",
+      "The change alters indexed-memory or unrelated control code generation."
+    ],
+    "known_limits": [
+      "The one-unit recompile lacks a separate compiler invocation log, although its object and ELF match the previously bound candidate exactly. [0]",
+      "QEMU establishes correctness for the tested full-array oracle, not target performance. [0]",
+      "The direct-strided N=24 comparison admitted no vector timing rows after counter-scale failures, so it cannot establish a speedup. [2]",
+      "The local compiler snapshot has no stated upstream ancestry; applicability to the fixed GCC revision needs confirmation. [0]"
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Add the existing scalar_stmt charge for a relevant source-IV update to the scalar iteration cost consumer in fully-with-length profitability costing. Leave the separately identified vector SELECT_VL body charge in place; add no branch charge or new coefficient.",
+    "scope": [
+      "Saturn tune on the fixed target",
+      "Fully-with-length loops with a relevant scalar source-IV update, initially the s2102 decision"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare the same compiler, source, flags, target, and input with this consumer change disabled and enabled.",
+      "Keep direct-strided and indexed memory cost records fixed independently.",
+      "Check unchanged negative-control functions and the full-array correctness oracle."
+    ]
+  },
+  "prediction": {
+    "code_generation": "For the supplied s2102 configuration, select the vector strided-store loop; the listed negative-control functions retain their instruction streams. [0]",
+    "cost_records": [
+      "s2102 scalar iteration cost changes from 1 to 2, so scalar cost times assumed VF 8 changes from 8 to 16.",
+      "Vector inside cost remains 9, including the distinct SELECT_VL charge; vector outside cost remains 5. [0]"
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The s2102 comparison changes from rejection at 9 >= 8 to selection at 16 > 9 for its fixed 256-element loop. This predicts a compiler decision, not runtime active VL. [0]"
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "This is structural because it changes a reachable scalar cost consumer by representing an omitted operation. The one-unit result supplies a concrete decision and code-generation contrast, while the failed counter gates limit performance claims rather than erasing that compiler evidence. [0, 2]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/scalar-iv-only-s2102-followup-20261207.json\", \"sha256\": \"8fa4a8b73b7734971bc5742c7776fe90bdeed5f61c9ac6b5a480469b006f9a24\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-worker2-sample001-20261206.json\", \"sha256\": \"8676351be8eca6bae3d4b8c67fc20a99ab5843b5c8e78b08cc7703dec7c885d7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json\", \"sha256\": \"68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/int-divrem-v1/target-summary.json\", \"sha256\": \"8e854ebd8f0c19a977d3027afd928f6de65b82634ddb429fe5754fa042fe9886\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/reduction-cycle-v2-worker1-sample002-20261203.json\", \"sha256\": \"b74d75369d0fbcbfe814dd39a2dd78d724f7103644494188ee008cea3fe6244f\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/round4_5_evidence_binding_audit-20261207.json\", \"sha256\": \"fbbb563a9ba1f7214975c059c0bb91e5a0b699e42ed3aea115c75c26e9b88b03\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/followup-evidence-manifest-round8.json\", \"manifest_sha256\": \"47bdab354919fc99972456515bc15fabb278458d10c0e65ab9795d8bd1a676f3\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t071400z-ffdec3ed",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-integrated-chia-v1",
+  "created_at": "2026-12-07T07:14:00.113804Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "Against frozen Integrated CHIA V1, reducing the existing vector DIV/REM element cost from 4 to 2 will restore vectorization of the mixed N64 loop. This tests a new profitability boundary; it does not establish which version runs faster on Saturn.",
+    "evidence": [
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json",
+        "revision": "sha256:459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6",
+        "observation": "Frozen Integrated V1 model, suite-v1 and composition context remain immutable.",
+        "uncertainty": "No valid integrated target performance claim."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json",
+        "revision": "sha256:25d4394cf02b06a514b7a9f6eb1b2e467b8fe0a1a30c2156d94122373cbafb95",
+        "observation": "Integrated V1 profile cost changes affected no final TSVC assembly versus Saturn parent.",
+        "uncertainty": "TSVC does not reach DIV-cost consumer here; no target timing."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-mixed-interaction-20261207.json",
+        "revision": "sha256:c2ceebe030dd2183a7ef6793d85904b2a1f0fdb11c9f9adffb7fca31fabeaf5e",
+        "observation": "Mixed N64 entry8/div0 ablation is already built, vector, and full-array QEMU-correct; integrated DIV4 is scalar.",
+        "uncertainty": "One custom loop; target cycles absent."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round4-20261207/generated-proposal.json",
+        "revision": "sha256:2dbaf525101c235d25e2abe322df38888547c00801aaab8edf363cd35a3d4467",
+        "observation": "CHIA round4 proposed DIV element 4-to-0 at entry8; exact profile duplicates existing entry8_ablation.",
+        "uncertainty": "No new codegen result or target feedback."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round4-20261207/manual-review.json",
+        "revision": "sha256:167752db4082050748238730a6e72291e5214a913bdb32b7986e1a7558a936f7",
+        "observation": "Round4 manual review rejects novelty as duplicate and documents registry v21 reverse-parameter matching gap.",
+        "uncertainty": "The existing target comparison remains blocked pending fresh formal admission."
+      }
+    ],
+    "falsification_conditions": [
+      "The matched cost-2 profile leaves the mixed N64 loop scalar or changes costs outside the DIV/REM consumer.",
+      "Valid target results consistently favor Integrated V1's scalar loop over the cost-2 vector loop for the predeclared case."
+    ],
+    "known_limits": [
+      "Integrated CHIA V1 is coordinator-composed, experimental, and has no valid target timing.",
+      "The mixed-loop contrast covers one QEMU-correct custom kernel; QEMU cycles are excluded.",
+      "The portable TSVC screen emitted identical assembly across Integrated V1 and its ablations and did not reach this DIV/REM cost consumer.",
+      "The cost-2 code-generation and performance predictions remain untested."
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Change only the existing vector DIV/REM element-service coefficient in Integrated CHIA V1. Keep the direct-strided entry charge at 8 in the candidate.",
+    "scope": [
+      "The existing GCC vector DIV/REM cost consumer on the fixed Saturn target.",
+      "The mixed N64 loop and independent component controls; indexed-memory costs are outside this intervention."
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Use a matched 2\u00d72 comparison with direct-strided entry values 0 and 8 and DIV/REM element values 2 and 4 to separate both main effects and their interaction.",
+      "Keep source, compiler binary, target, ISA, flags, inputs, iterations, and link objects fixed; verify full-array correctness and compare only distinct ELFs on target.",
+      "Report Saturn parent and the existing entry8/div0 ablation as separate references without rebuilding the known ablation."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 4,
+        "candidate": 2,
+        "justification": "In the mixed N64 trace, cost 4 rejects vectorization and the existing cost-0 ablation vectorizes. Cost 3 remains scalar in the supplied local screen, making 2 a bounded next boundary test, not a target-cycle conversion."
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The entry8/div2 mixed N64 candidate will emit a VLA vector loop, while Integrated V1 remains scalar.",
+    "cost_records": [
+      "For the same mixed-loop analysis, the vector iteration estimate is predicted to fall from 91 to 59 abstract cost units if the existing element term scales linearly; the direct-strided prologue estimate remains 17.",
+      "Only vector DIV/REM element-service records change; the existing issue and memory records retain their values."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The lower DIV/REM cost should make the mixed N64 vector candidate profitable without forcing vectorization in other loops."
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+    "novelty": "refinement",
+    "reason": "Cost 2 is a distinct, bounded coefficient candidate motivated by the newly documented mixed-loop boundary. It refines the pending cost-3 work and avoids repeating the existing cost-0 ablation; no coefficient is promoted without valid target results.",
+    "related_registry_ids": [
+      "integer-divrem-element-cost-n12",
+      "divrem-element-cost3-integrated-v1-refinement",
+      "integrated-v1-mixed-entry8-div0-existing-ablation",
+      "direct-strided-entry-cost-boundary"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The new mixed-loop result identifies a reachable DIV/REM profitability decision and a correctness-passing vector/scalar contrast, while the full-TU screen limits generalization. The prior 4-to-0 proposal repeats an existing ablation, so cost 2 tests a distinct boundary. The matched factorial controls will show whether the predicted decision depends on the direct-strided charge. Target timing is needed to learn whether restoring the vector loop helps; none is currently valid.",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6\", \"integrated_model\": {\"benchmark_suite_sha256\": \"b0dc858197d2b33bc988299df462ad8d0ccce36c42e7ea8e87b8228e40f89416\", \"inventory_sha256\": \"73b0b80d492d1fc8dc1c1a6075b7f4e2b04f336f5c29e2f54a826280bc5fa2fa\", \"model_sha256\": \"00fef22605c23a77d9f99fe2f56b81ef10e10b8ad39ff440d122d83da0722bed\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v22.json\", \"sha256\": \"5e483a177f75682ab95d992f9990d04f8f2e5bc8a7e24585bc8def84b6ad33d7\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-chia-v1-context-20261207.json\", \"sha256\": \"459ba29d1dcfb7f1a1110ab133eec1fbb53024e5b17595affeb979182cc3a1a6\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-v1-stock-vs-codegen-comparison-20261207.json\", \"sha256\": \"039387eafd147bdef4613deba720b2d32a1c96e5844340ede811e93eb695d322\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-v1-portable-tsvc-fulltu-screen-20261207.json\", \"sha256\": \"25d4394cf02b06a514b7a9f6eb1b2e467b8fe0a1a30c2156d94122373cbafb95\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/integrated-chia-v1-mixed-interaction-20261207.json\", \"sha256\": \"c2ceebe030dd2183a7ef6793d85904b2a1f0fdb11c9f9adffb7fca31fabeaf5e\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round4-20261207/generated-proposal.json\", \"sha256\": \"2dbaf525101c235d25e2abe322df38888547c00801aaab8edf363cd35a3d4467\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round4-20261207/manual-review.json\", \"sha256\": \"167752db4082050748238730a6e72291e5214a913bdb32b7986e1a7558a936f7\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-integrated-v1-round5-manifest-20261207.json\", \"manifest_sha256\": \"8b14ca78364631a91604da129fee80f3b3e0c7df013e20c5cc9ef67c414ac891\"}}; integrated parent model: saturn-integrated-chia-v1",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

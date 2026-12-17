@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t102514z-647ff883",
+  "parent_proposal_id": null,
+  "parent_model_id": "saturn-comprehensive-v2-experimental",
+  "created_at": "2026-12-07T10:25:14.387449Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "other",
+  "hypothesis": {
+    "claim": "Balanced scalar and vector loop-control accounting is a bounded structural candidate for the integrated V2 model. A prior standalone s2102 test changed the N17 decision from scalar to vector; the proposed test is whether that decision survives in the complete model without repeating the N23/N24 regression of the earlier scalar-IV surcharge.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json",
+        "revision": "sha256:2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be",
+        "observation": "Complete V2 model/profile source and fixed evaluation context.",
+        "uncertainty": "No target performance validation."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json",
+        "revision": "sha256:758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8",
+        "observation": "V2 and parent assembly are identical across 158 TSVC functions.",
+        "uncertainty": "No runtime performance result."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json",
+        "revision": "sha256:ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959",
+        "observation": "FP-add term changed body cost 5 to 6 while threshold and assembly were unchanged at N8/16/64.",
+        "uncertainty": "No target timing and ablation ELF not linked."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json",
+        "revision": "sha256:fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11",
+        "observation": "FP-multiply term changed body cost 5 to 6 while threshold and final assembly were unchanged at N8.",
+        "uncertainty": "No target timing or linked ablation ELF."
+      }
+    ],
+    "falsification_conditions": [
+      "The balanced control terms do not reach the s2102 profitability comparison in integrated V2.",
+      "N17 code generation does not change as predicted.",
+      "The candidate reproduces the reported N23/N24 regression or worsens the fixed-suite comparison against stock Rocket-tuned GCC."
+    ],
+    "known_limits": [
+      "The prior N17 result is compiler-local; its target performance is unvalidated.",
+      "The two new FP ablations changed body costs without changing thresholds or assembly, and the 158-function TSVC screen also found no assembly change; none provides target timing [2, 4, 6]."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "In the reachable loop-profitability comparison, account for scalar IV update and scalar backedge once per estimated scalar iteration, and vector backedge once per estimated vector iteration. Reconcile existing body and control records so each charge appears once. This changes the cost representation, not a coefficient value.",
+    "scope": [
+      "Integrated V2 on the fixed Saturn tune and fixed suite",
+      "The existing balanced-loop-control s2102 N17 boundary, with N23/N24 regression checks"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare against the complete integrated V2 profile with identical source, flags, inputs, and compiler artifact.",
+      "Hold memory, arithmetic, and expected-width settings fixed; use the existing ablations only to check whether another component interacts with a changed decision.",
+      "Check correctness and final instructions at N17, N23, and N24, then compare fixed-suite results with stock Rocket-tuned GCC as the primary reference."
+    ]
+  },
+  "prediction": {
+    "cost_records": [
+      "The scalar and vector loop-control records change the profitability totals; arithmetic and memory statement records remain fixed.",
+      "No existing IV or backedge charge is added a second time."
+    ],
+    "vectorizer_decision": "The prior standalone result predicts a scalar-to-vector decision at s2102 N17. N23/N24 are explicit rejection boundaries; decisions elsewhere in the fixed suite are unknown.",
+    "code_generation": "Predict VLA strided-store code at s2102 N17 if the prior boundary persists in integrated V2. Compare final assembly across the fixed suite for unintended changes.",
+    "performance_direction": "unknown"
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "loop_control.balanced_scalar_vector_control",
+    "novelty": "refinement",
+    "reason": "Revisit the existing standalone N17 structural candidate in the complete integrated parent, with the known N23/N24 regression as a rejection test. The new operation-class ablations favor testing a consumer with an observed decision boundary [4, 6].",
+    "related_registry_ids": [
+      "balanced-loop-control-n17-local-codegen",
+      "scalar-iv-profitability-surcharge",
+      "comprehensive-v2-modular-integrated-profile",
+      "chia-v2-round1-fp-add-ablation-no-codegen",
+      "chia-v2-round2-fp-mul-ablation-no-codegen"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The new FP add and multiply results show reachable charges but no decision or instruction change [4, 6]. Balanced loop control has a previously observed code-generation boundary, making an integrated test capable of accepting or rejecting a structural change. The complete V2 profile remains experimental and lacks target performance validation [0, 2].",
+      "feedback": "Seed evidence hashes: {\"integrated_context_snapshot_sha256\": \"2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be\", \"integrated_model\": {\"benchmark_suite_sha256\": \"14b02ebd60092c999e4063df42e62fac7f5f4ab05500ead93d2504f9917159a6\", \"context_snapshot_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json\", \"evaluation_manifest_sha256\": \"9a8b0f501c1373277bb5a3a1ed5d7681099cfa77ab6ed98d0e2f4b6d44848158\", \"inventory_sha256\": \"4f00aa041ec968c734fe08afecc9b9017a9a1fd9373c81abcbcfb5850d1d5425\", \"model_sha256\": \"f89c1a6877f1a3cc46c85e5891aef9e2d93092cd9e284d008f3217de562bcca1\", \"source_manifest_sha256\": \"b29f10123b3f7a59415120c0808bfad48bde2ff59c9f148173e8bb512f3b2c9b\", \"source_patch_sha256\": \"db7f15a15711bbe4a2a8749355596eb3ee04d22e6591996e589b80236380d416\", \"v2_profile_sha256\": \"546e9c2b0575fa3d75c8d6a788aeaa89e004cb13f9bfcf589972f83c2e4bfd59\"}, \"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v27.json\", \"sha256\": \"6fa279fba6f420cd729d090bcd1a260b5a0aa53217db2483961bc562decbb57c\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-context-20261207.json\", \"sha256\": \"2c4693c63efbfd63f5774e28428cc6b9ddc8c2d1108ef9b8f909448103a895be\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-local-validation-20261207.json\", \"sha256\": \"ef226ea5409abc6c12dc93980e136d515d7ce6b0a3860c1a0ced3967c78401fc\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-portable-tsvc-compiler-screen-20261207.json\", \"sha256\": \"758c8035e1e118bab1ab0ebfa8f610869ddab32aa8e22bcaa03ffd4b04222cb8\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round1-structural-proposal-20261207.json\", \"sha256\": \"b46c6df361d230e16a8ad2a11975cca75ee0001f6c6e403b4e90ad565009b694\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-add-ablation-local-20261207.json\", \"sha256\": \"ad358a250faf644b02ec29e603497ad772ad4a5d512f745e58fb8f963693a959\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-comprehensive-v2-round2-structural-proposal-20261207.json\", \"sha256\": \"202647891ad1c41430334d8f696f508a9883e474a228e835c8a29d1b3c841f3d\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/comprehensive-v2-fp-mul-ablation-local-20261207.json\", \"sha256\": \"fd4a300bc646ab80c5dc7faada59835250f4231ed592c76134711bc9af99fa11\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-comprehensive-v2-round3-context-manifest-20261207.json\", \"manifest_sha256\": \"25fbfd6e56c6cbf01afab95fb2bd06ead73dc78fe8f744a19c3851bced67ec00\"}}; integrated parent model: saturn-comprehensive-v2-experimental",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

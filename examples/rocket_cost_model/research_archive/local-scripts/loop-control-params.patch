@@ -1,0 +1,21 @@
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1261,6 +1261,18 @@
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_store_request_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Cost multiplier per estimated Saturn direct-strided store request, in GCC cost units.
+ 
++-param=riscv-saturn-direct-strided-scalar-control=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_scalar_control) Init(0) IntegerRange(0, 1) Param Optimization
++Charge omitted relevant source induction updates in direct-strided VLA comparisons.
++
++-param=riscv-saturn-direct-strided-vector-control=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_vector_control) Init(0) IntegerRange(0, 1) Param Optimization
++Charge a recurring vector backedge in direct-strided VLA comparisons.
++
++-param=riscv-saturn-direct-strided-scalar-backedge-control=
++Common Joined UInteger Var(param_riscv_saturn_direct_strided_scalar_backedge_control) Init(0) IntegerRange(0, 1) Param Optimization
++Charge a scalar backedge when comparing direct-strided VLA candidates.
++
+ -param=riscv-saturn-direct-strided-entry-cost=
+ Common Joined UInteger Var(param_riscv_saturn_direct_strided_entry_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ One-time cost per direct-strided load or store in the vector-loop prologue, in GCC cost units.

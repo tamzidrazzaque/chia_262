@@ -1,0 +1,39 @@
+{
+  "mechanism": "phase-aware fold-left reduction costing",
+  "claim": "A Saturn reduction descriptor that distinguishes fold-left body recurrence, seed, and return work from ordinary epilogue reduction and extraction may expose a profitability decision that the shared vec_to_scalar cost cannot represent. This hypothesis is incomplete until the mixed-reduction probe's four vector-inside units are attributed to individual records.",
+  "evidence_indices": [5, 6, 7, 8, 9, 10, 11, 12],
+  "falsification_conditions": [
+    "The mixed-reduction probe has no fold-left body record within its four vector-inside units.",
+    "An origin-tagged one-unit reduction in eligible body cost does not move the recorded initial VF2 comparison from 4/2 to 3/2 under otherwise identical conditions.",
+    "The proposed descriptor cannot replace existing reduction records without charging the same work twice."
+  ],
+  "known_limits": [
+    "The supplied trace does not attribute the four vector-inside units to individual reduction records, so the proposed local boundary is conditional.",
+    "The 4/2/VF2 boundary belongs to a separate mixed-reduction probe, not s31111; later profitability checks and the final SLP decision are unknown.",
+    "s31111 has QEMU correctness and codegen evidence only. Its exact br.bb66.img base image is absent, so no target result exists.",
+    "s2102 is an infrastructure timeout with unknown generic-runner outcome and no performance feedback.",
+    "The single-boot stride-176 result and failed vector repeat cannot calibrate reduction costs or predict performance."
+  ],
+  "intervention": {
+    "controls": [
+      "Keep the pinned target, ISA, flags, workloads, and active memory profile fixed.",
+      "Preserve the total reduction cost at a neutral setting, then use a one-GCC-unit body-cost perturbation solely to test the recorded boundary.",
+      "Leave indexed setup and direct-strided issue/request records unchanged."
+    ],
+    "description": "At GCC's vect_model_reduction_cost in tree-vect-loop.cc, identify fold-left recurrence, seed, and return records by origin and phase. Carry that identity through the target add_stmt_cost and finish_cost path in riscv-vector-costs.cc; the generic cost API cannot be assumed to provide it already. Replace the corresponding existing costs rather than adding charges, and retain ordinary epilogue reduction and extraction costs.",
+    "scope": [
+      "Saturn reduction cost records",
+      "The separate mixed-reduction probe's initial VF2 loop-profitability comparison"
+    ]
+  },
+  "prediction": {
+    "code_generation": "At neutral total cost, the mixed probe still rejects the initial two-lane loop candidate and emits its recorded 16-byte fixed-width SLP loop. If an eligible fold-left body record exists and a diagnostic one-unit reduction changes vector-inside cost from 4 to 3, that initial rejection is removed; later checks may still select the SLP fallback. No corresponding boundary is established for s31111.",
+    "cost_records": [
+      "Neutral: eligible reduction records gain origin/phase attribution while aggregate vector-inside cost remains 4 and scalar-iteration cost remains 2.",
+      "Diagnostic perturbation, conditional on an eligible body record: fold-left body contribution and vector-inside total decrease by one GCC unit, from 4 to 3; ordinary epilogue extraction/setup and memory records retain their costs."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The diagnostic predicts a change at the initial loop-candidate gate because 3/2 < VF2, versus the recorded rejection at 4/2 >= VF2. It does not predict whether the loop is ultimately selected or the SLP fallback disappears."
+  },
+  "rationale": "The active profile already implements the direct-strided issue/request split, and the prior proposal was rejected for repeating it [5, 6, 9]. The distinct potential consumer is vect_model_reduction_cost in tree-vect-loop.cc: fold-left body vec_to_scalar records and ordinary epilogue reduction/extraction records represent different work. The RISC-V target add_stmt_cost and finish_cost path preserves cost regions, but an origin/phase tag is needed to distinguish those records reliably [11]. The separate mixed probe supplies a falsifiable 4/2/VF2 gate; record attribution must be established before this conditional hypothesis is treated as a complete model. s31111 and s2102 supply no target performance update [8, 10, 12]."
+}

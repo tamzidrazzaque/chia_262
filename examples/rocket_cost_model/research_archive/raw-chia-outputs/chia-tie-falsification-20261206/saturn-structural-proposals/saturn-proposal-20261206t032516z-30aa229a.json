@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t032516z-30aa229a",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T03:25:16.837255Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "A bounded Saturn profitability rule for a native direct-strided store can select the s2102 RVV loop when its sole excess body cost is one length/control scalar_stmt record. This is a code-generation hypothesis; the performance direction is unestablished.",
+    "evidence": [
+      {
+        "kind": "cost-model",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/local-codegen-correctness.json",
+        "revision": "sha256:8a0e5d448678cc4b4b5f956dfe9022e63c26d6e523f7207381b1f00739f9d054",
+        "observation": "A fresh isolated compiler trace shows s2102 vector body cost 9 versus scalar cost 1 at assumed VF 8; the exact tie hypothesis is false and the default-off tie patch does not change codegen.",
+        "uncertainty": "QEMU verifies functional correctness only; the copied GCC source snapshot lacks .git metadata, and no target timing was collected."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json",
+        "revision": "sha256:a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288",
+        "observation": "The first N=24 target sample passed correctness but its parent scale gate failed, so it admits no parent/request2 timing comparison.",
+        "uncertainty": "One boot only; target cycle semantics remain exploratory."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json",
+        "revision": "sha256:68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28",
+        "observation": "The reversed-order independent N=24 sample also admits no parent/request2 timing comparison; parent and request2 each failed a per-kernel scale gate.",
+        "uncertainty": "One boot per worker; target cycle semantics remain exploratory."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-n24-feedback-20261206/proposal-review.json",
+        "revision": "sha256:c00852e0e2c00c4fb8eec812b5c5cf74e611bb65d5fdf252ce59f35def6e8fed",
+        "observation": "The previous review allowed a local default-off exact-tie screen while explicitly requiring exact GCC cost evidence before interpreting it.",
+        "uncertainty": "The review relied on a prior s2102 algebra snapshot that the new complete body-cost trace corrects."
+      }
+    ],
+    "falsification_conditions": [
+      "The rule does not change s2102 from scalar sw to vsse32.v under the pinned controls.",
+      "It changes indexed memory, direct-strided loads, or direct-strided stores outside the specified cost pattern.",
+      "The selected loop fails the full-array correctness oracle.",
+      "An eventual valid matched target comparison shows no advantage for the selected vector loop."
+    ],
+    "known_limits": [
+      "The fresh trace shows body cost 9 against scalar cost times assumed VF of 8, so the earlier exact-tie premise is false [0]. The copied compiler source lacks Git metadata, and QEMU establishes correctness only [0].",
+      "Neither independent N=24 boot admits a matched parent/request2 timing comparison; counter semantics remain exploratory [1, 2].",
+      "This direct-strided-store hypothesis supplies no evidence about indexed-memory costs."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Add a local, default-off decision rule in the reachable Saturn profitability consumer: select a native direct-strided-store loop only when its request record equals scalar cost times assumed VF and its sole surplus is one length/control scalar_stmt body record. Handle this case explicitly because ordinary profitability rejects nonpositive savings before computing a threshold. Keep all cost records unchanged.",
+    "scope": [
+      "Pinned Saturn GCC target and scalable RVV settings",
+      "Known-trip loops with the specified native direct-strided-store cost pattern"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Default-off parent with identical source, flags, inputs, and compiler provenance",
+      "Direct-strided loads, indexed memory, contiguous stores, unknown-trip loops, and nonmatching direct-strided stores as negative controls",
+      "Full-array correctness and exact cost-trace, assembly, and ELF comparisons"
+    ]
+  },
+  "prediction": {
+    "code_generation": "The matching s2102 loop changes from scalar sw to RVV vsse32.v; negative controls remain unchanged.",
+    "cost_records": [
+      "The direct-strided-store request record remains 8 and the length/control scalar_stmt body record remains 1, for total body cost 9 against scalar cost times assumed VF of 8."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The scoped rule selects the matching loop despite its one-unit modeled deficit; ordinary decisions remain unchanged."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a structural cost-model proposal",
+      "rationale": "The complete trace identifies a reachable decision and corrects the prior tie claim [0, 3]. The two N=24 results cannot establish a target benefit, so this proposal tests the narrow code-generation consequence without assigning GCC units from target cycles [1, 2].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/local-codegen-correctness.json\", \"sha256\": \"8a0e5d448678cc4b4b5f956dfe9022e63c26d6e523f7207381b1f00739f9d054\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample000-20261206.json\", \"sha256\": \"a2ada9d6acee162e5f658e74bd875b5f25147d2d9ea654a08c7483450c45a288\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-request-n24-sample001-20261206.json\", \"sha256\": \"68eabc7b0408918944519c931138b93cb8bd45db64339017fc92107b5cad8c28\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-n24-feedback-20261206/proposal-review.json\", \"sha256\": \"c00852e0e2c00c4fb8eec812b5c5cf74e611bb65d5fdf252ce59f35def6e8fed\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-tie-falsification-20261206/followup-evidence-manifest.json\", \"manifest_sha256\": \"bd5639205792830a6a7152cb0ed81d4f30dd7dea807bb3a61ebb013e192a73f7\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

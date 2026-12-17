@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-struct-20261202t104237z-012babdb",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-02T10:42:37.588764Z",
+  "proposer": {
+    "agent_id": "chia-codex-structural",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "On the fixed Saturn target, profitability for supported direct-strided vector loads is better represented by a fixed vector-route cost plus active-element request demand than by the current lane-scaled scalar-load surrogate.",
+    "evidence": [
+      {
+        "kind": "gcc-source",
+        "locator": "GCC gcc/tree-vect-stmts.cc:9479-9485,11603-11612; gcc/config/riscv/riscv-vector-costs.cc:1255-1294",
+        "revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+        "observation": "Native gather/strided IFN consumers currently record a lane-scaled scalar load/store surrogate; direct-strided lowering is selected later using direct_internal_fn_supported_p. V3 shares that predicate between cost classification and lowering.",
+        "uncertainty": "The shared vector gather/scatter category also receives generic remapped gather/scatter records; all such callers need lowering audit before a native-IFN-only claim."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/summary.json",
+        "revision": "sha256:fec492d549e0cddbacdc597092544e199720a35124101ae94e9b3a924245a115",
+        "observation": "A real GCC request-cost boundary on TSVC s114 changes the selected loop from an RVV strided-load/contiguous-load/add/store body at costs 1\u20133 to scalar load/add/store at cost 4. Four roles pass a post-BENCH_STOP full-array FNV comparison against the explicit reference under QEMU.",
+        "uncertainty": "No target timing exists. The scalar checksum reduction itself is vectorized differently across roles, and s114 mixes strided and contiguous traffic over a triangular trip-count distribution."
+      },
+      {
+        "kind": "microbenchmark",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/memory-v1/summary.json",
+        "revision": "sha256:6e9409f2109bb43c88b2ad70abe8e0eb74173b09239ee8047330804dec330add",
+        "observation": "The accepted-image memory suite has direct Saturn VL1/2/4 measurements for contiguous, strided, and indexed RVV memory operations; the record retains correctness-passing raw and control-adjusted cycles.",
+        "uncertainty": "Hot fixed-address measurements from a single boot are not s114 throughput or GCC cost units; they should constrain relative mechanism hypotheses only."
+      },
+      {
+        "kind": "microbenchmark",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/memory-scalar-v1/summary.json",
+        "revision": "sha256:071753b85e1d1ca015b3ea1eea863e84de0c91fd7c6c53d3fac52b3e851b5c28",
+        "observation": "A separate accepted-image scalar-control run measures scalar and vector unit/strided/indexed e64 memory forms under a shared test protocol, showing that scalar and vector requests use distinct target paths.",
+        "uncertainty": "It is a one-boot hot-address screen with subtraction, fence, and single-destination limits; its cycle values must not be substituted for s114 behavior."
+      },
+      {
+        "kind": "microbenchmark",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/nab-stride176-v1/summary.json",
+        "revision": "sha256:dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa",
+        "observation": "The accepted-image e32 scalar-versus-vector byte-stride screen has a correctness-passing VL1/2/4 result for fixed 176-byte strides; it is closer in element width to s114 than the e64 screen.",
+        "uncertainty": "It uses a much smaller fixed stride and a hot single-destination body; it does not predict the mixed 1024-byte-stride triangular TSVC kernel."
+      }
+    ],
+    "falsification_conditions": [
+      "The proposed cost terms cannot be confined to supported direct-strided lowerings.",
+      "Across controlled active-length and trip-count cases, the two-term model predicts the vector-versus-scalar decision no better than the existing surrogate.",
+      "Target workload timing consistently favors the route rejected by the model at the tested crossover."
+    ],
+    "known_limits": [
+      "No Saturn timing exists for the s114 compiler variants.",
+      "The memory screens use hot addresses and do not determine GCC cost coefficients or s114 performance.",
+      "s114 mixes strided and contiguous memory over triangular trip counts."
+    ]
+  },
+  "intervention": {
+    "kind": "structural",
+    "description": "Test a Saturn-only direct-strided cost with separate fixed route and active-element terms. Treat coefficients as sensitivity parameters and compare vectorizer decisions across the existing s114 request-cost boundary.",
+    "scope": [
+      "Supported direct-strided vector loads",
+      "Vector-versus-scalar profitability at varying active lengths and trip counts"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Same pinned target, source, flags, inputs, and scalable-vector semantics",
+      "Current direct-strided scalar-load surrogate as baseline",
+      "Indexed and contiguous cost records as negative controls"
+    ]
+  },
+  "prediction": {
+    "code_generation": "At a tested profitability crossover, s114 switches between its existing vlse32.v vector body and scalar load/add/store body; neither body's memory lowering changes.",
+    "cost_records": [
+      "Supported direct-strided load records separate fixed and active-element contributions.",
+      "Indexed and contiguous records retain their baseline attribution."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Short or low-active-length strided loops become less likely to vectorize when the fixed term dominates; longer loops can remain vectorized if their other vector operations offset that cost."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-structural",
+      "action": "drafted a structural cost-model hypothesis",
+      "rationale": "A pinned GCC sensitivity screen already exposes an s114 decision boundary between vector and scalar routes [7]. The accepted target screens distinguish those routes and show that strided vector work changes with active length, while providing no workload-level coefficient or winner [8, 9, 10].",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/summary.json\", \"sha256\": \"fec492d549e0cddbacdc597092544e199720a35124101ae94e9b3a924245a115\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/memory-v1/summary.json\", \"sha256\": \"6e9409f2109bb43c88b2ad70abe8e0eb74173b09239ee8047330804dec330add\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/memory-scalar-v1/summary.json\", \"sha256\": \"071753b85e1d1ca015b3ea1eea863e84de0c91fd7c6c53d3fac52b3e851b5c28\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/nab-stride176-v1/summary.json\", \"sha256\": \"dbbabda59eb8d9a7788990b3089dd05b465bf7c72362472dda333700df96c8aa\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/tsvc-s114-followup/proposal-evidence.json\", \"manifest_sha256\": \"54e00ede315f8c46d413d3a2e5944972e48d2fa0c09a74b97ae33d0d6153928c\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

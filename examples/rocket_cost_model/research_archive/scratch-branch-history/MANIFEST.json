@@ -1,0 +1,45 @@
+{
+  "schema": "saturn-scratch-branch-preservation-v1",
+  "repository": "tamzidrazzaque/chia_262",
+  "branch": "research/rocket-vector-cost-model",
+  "base_commit": "5b023ff21179a8ea5e6bd639cc58653fddd513f3",
+  "branch_head": "d8d7a5e9fa30a5d3acaa5e7134d15a2e1cfc284b",
+  "scope": "5 committed patches after the common base plus tracked uncommitted modifications to 17 research files; untracked outputs are preserved separately in raw-chia-outputs and canonical campaign records.",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 883,
+      "sha256": "bb8b79f69142709c5d0108331f68cc1d3380755f6bc373f1eef0f8b02fb8ada6"
+    },
+    {
+      "path": "commits/0001-docs-rocket-cost-model-checkpoint-integrated-campaig.patch",
+      "bytes": 149568,
+      "sha256": "d233f2bd372f3cd22556946d15552377587e137bd83c9018c702f6c07229c4d5"
+    },
+    {
+      "path": "commits/0002-docs-rocket-cost-model-add-diverse-portable-kernel-s.patch",
+      "bytes": 44395,
+      "sha256": "d4cefe07ba9566f36a09c48422097a672672338c8fbc3efa3684c45cc08f3d49"
+    },
+    {
+      "path": "commits/0003-feat-rocket-cost-model-screen-integrated-div-and-mem.patch",
+      "bytes": 99436,
+      "sha256": "a580ae36c7ea62f72677d269c94f5c329cb2aa19dc165b71406e0ce07dbe8e58"
+    },
+    {
+      "path": "commits/0004-docs-rocket-cost-model-clarify-FireSim-access-blocke.patch",
+      "bytes": 3532,
+      "sha256": "1be391d09bbf9c7b19011adfe4a672d8c0c70f3649d8fb27b3ab589932425643"
+    },
+    {
+      "path": "commits/0005-docs-rocket-cost-model-record-CHIA-duplicate-screens.patch",
+      "bytes": 76238,
+      "sha256": "703aac35ef4b5a8846caafc57edc084f7f37eb3b4f7493b668a592b7d725b8ac"
+    },
+    {
+      "path": "uncommitted-tracked-changes.patch",
+      "bytes": 83370,
+      "sha256": "ebc5cc81ce0aa594aa911fc92d145a3eff2c1960017c78678807f1ff946f522c"
+    }
+  ]
+}

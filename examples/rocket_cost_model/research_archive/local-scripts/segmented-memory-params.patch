@@ -1,0 +1,13 @@
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1257,6 +1257,10 @@
+ Common Joined UInteger Var(param_riscv_saturn_contiguous_store_extra_beat_cost) Init(0) IntegerRange(0, 64) Param Optimization
+ Additional GCC cost units per physical beat beyond the first for a contiguous vector store.
+ 
++-param=riscv-saturn-segmented-load-residual-service-cost=
++Common Joined UInteger Var(param_riscv_saturn_segmented_load_residual_service_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Experimental GCC cost units per residual segment-input handshake for aligned non-SLP NF2 vector loads; zero preserves the existing segment-permute cost.
++
+ -param=riscv-saturn-indexed-setup-per-vector-op-cost=
+ Common Joined UInteger Var(param_riscv_saturn_indexed_setup_per_vector_op_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Cost multiplier for one Saturn indexed-memory setup record per vector-body operation, in GCC cost units.

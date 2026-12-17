@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261206t011022z-596f3e2a",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-06T01:10:22.073982Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "At known trip count 24, the scalar-versus-vector crossover for supported direct-strided loads is unresolved. A comparison at that trip count can test whether the implemented cutoff of 16 should remain or merits a distinct extension.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json",
+        "revision": "sha256:4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9",
+        "observation": "A single clean boot showed conditional codegen/timing matching scalar for N8/N16 and parent vector behavior at N32; global request2 was slower than parent at all N32 cases.",
+        "uncertainty": "Exploratory only: one boot, no scale gate, unverified rdcycle semantics, fixed role order and outlier ranges."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-entry16-generalization-followup-20261205/saturn-structural-proposals/saturn-proposal-20261205t231845z-0b6f835a.json",
+        "revision": "sha256:ea64ea76ab074a454cf1518db0f5d220aae8752bb9a711c0b1bc4215ea312843",
+        "observation": "CHIA previously proposed and the coordinator implemented a known-trip <=16 direct-strided request-cost-2 branch, preserving parent request=1 otherwise.",
+        "uncertainty": "The original rationale used earlier exploratory global-request comparisons and did not have target feedback for the integrated conditional ELF."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-shorttrip-feedback-20261206/proposal-review.json",
+        "revision": "sha256:2e24a1a93e406b2acddd2230f1ed85a959d02bf37635e04b7a0f715d3fbe3404",
+        "observation": "The first post-pilot draft repeated the already implemented <=16 branch and was rejected as a duplicate rather than treated as new progress.",
+        "uncertainty": "The duplicate arose because that draft context did not bind the prior short-trip proposal/implementation. The next request includes both and demands a distinct prediction or a justified confirmation."
+      }
+    ],
+    "falsification_conditions": [
+      "The compared builds produce no distinct scalar and vector paths at trip count 24.",
+      "Order-balanced results show no repeatable timing direction between those paths."
+    ],
+    "known_limits": [
+      "The new N8/N16/N32 target result is exploratory: one boot, no counter scale gate, unverified rdcycle semantics, fixed role order, and outliers [0].",
+      "The known-trip cutoff of 16 is already implemented [1]; proposing it again would duplicate the rejected draft [2].",
+      "Target cycles cannot be converted into GCC cost units."
+    ]
+  },
+  "intervention": {
+    "kind": "measurement-only",
+    "description": "Test the unmeasured trip count 24. Compare the parent vector model, global request cost 2, and scalar code on direct-strided one-load and two-load kernels at strides 64 and 512. Inspect final code before timing; use two boots with reversed role order and a 1x/2x/4x counter scale check. Report rdcycle semantics as unresolved unless independently established. The result will distinguish evidence for retaining the cutoff from evidence warranting a separately proposed extension.",
+    "scope": [
+      "Pinned Saturn target and GCC revision",
+      "Supported direct-strided loads with known trip count 24"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Identical source, ISA flags, inputs, and target across roles",
+      "Parent and scalar paths as the timing comparison; global request cost 2 as the decision probe",
+      "One-load versus two-load and stride 64 versus 512 as independent controls for access-count and stride effects and their interaction",
+      "Final assembly and correctness oracle for every role"
+    ]
+  },
+  "prediction": {
+    "code_generation": "Record whether global request cost 2 selects scalar code at N24 while the parent selects vector code; no code change is proposed.",
+    "cost_records": [
+      "No GCC cost records change; capture the existing records for each compared role."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "No model value is selected. An N24 scalar-versus-vector result would inform whether a later, distinct cutoff proposal is warranted."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a measurement-only cost-model proposal",
+      "rationale": "The new pilot places the implemented conditional choice with scalar code at N8/N16 and parent vector code at N32, while global request cost 2 is slower in all three N32 raw medians [0]. Those observations leave the interval between 16 and 32 untested under the integrated comparison. The prior cutoff is already implemented [1] and its duplicate was rejected [2], so the next action targets that specific gap.",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/shorttrip-request-v1-chia-feedback-20261206.json\", \"sha256\": \"4947d45c2b240d501a7836849eb46eb26ab9d6b459e1dfe86ba08a836a5004f9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-entry16-generalization-followup-20261205/saturn-structural-proposals/saturn-proposal-20261205t231845z-0b6f835a.json\", \"sha256\": \"ea64ea76ab074a454cf1518db0f5d220aae8752bb9a711c0b1bc4215ea312843\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-shorttrip-feedback-20261206/proposal-review.json\", \"sha256\": \"2e24a1a93e406b2acddd2230f1ed85a959d02bf37635e04b7a0f715d3fbe3404\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-shorttrip-feedback-20261206/followup-evidence-manifest-round2.json\", \"manifest_sha256\": \"cebd50c83bd6cba5fae63a9eeca7b1a6bf7e144f59ae6ea2c7a2cbc4923428b7\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

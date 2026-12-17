@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t005803z-4576b39a",
+  "parent_proposal_id": "saturn-proposal-20261203t201251z-b0561648",
+  "created_at": "2026-12-04T00:58:03.198689Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "For the fixed Saturn target, direct-strided request cost 2 is a candidate to avoid unprofitable short vector loops beyond the already tested stride-176 cases.",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/evidence.json",
+        "revision": "sha256:120b93f40ca68707a00d9a5853efb216c6224e26802659dec13b1dff7dcbf613",
+        "observation": "Compact hash-bound synthesis of the repeated direct-strided request-cost boundary, repeated N8 DIV/REM coefficient boundary, reduction profitability result, and bounded s114 correctness failure. It defines a falsifiable 2x2 integration candidate while leaving reduction as a held-out mechanism.",
+        "uncertainty": "Target rdcycle semantics are unverified; DIV/REM N256 is incomplete; reduction N8 is a compound short kernel; s114 vector results are incorrect and cannot support timing; no cycles are converted into GCC cost units."
+      }
+    ],
+    "falsification_conditions": [
+      "Matched builds fail to show the predicted cost-record change or a vectorizer decision difference on a held-out case near the profitability boundary.",
+      "A held-out case that scalarizes with request cost 2 has worse valid raw target timing than request cost 1.",
+      "Either build fails the full correctness oracle."
+    ],
+    "known_limits": [
+      "The repeated timing evidence covers hot-cache fixed kernels; streaming and application results are unknown.",
+      "Target rdcycle semantics are uncertified, and target cycles cannot be converted to GCC cost units.",
+      "Compile-time lane counts do not establish runtime active VL.",
+      "The incomplete DIV/REM N=256 result, compound reduction kernel, and incorrect s114 vector results do not support this memory-cost claim. [0]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Advance request cost 2 as a bounded fixed-target candidate and compare it with request cost 1 on held-out short trip counts and strides near a traced GCC profitability boundary.",
+    "scope": [
+      "FireSimREFV256D128RocketConfig at the supplied pinned revisions and scalable RVV semantics",
+      "Direct-strided load/add/store loops, with stride-176 N=8, 16, and 32 retained as reference cases"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Use the same GCC build, flags, source semantics, ISA, inputs, and target in both roles.",
+      "Hold riscv-saturn-direct-strided-issue-cost at 0 and all other coefficients fixed.",
+      "Audit final assembly and GCC cost records, run the full correctness oracle, and compare valid raw target timings with the counter-scale gate retained."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-request-cost",
+        "baseline": 1,
+        "candidate": 2,
+        "justification": "This exact change crossed a reachable GCC decision boundary and improved the tested short stride-176 probes in two independent clean boots. [0]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The candidate remains scalar for stride-176 N=8, 16, and 32 while the baseline remains vector; held-out code generation is to be checked.",
+    "cost_records": [
+      "Each affected direct-strided request record increases by one GCC cost unit per estimated cost lane; the issue contribution remains fixed."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "The candidate rejects the three established stride-176 vector loops; at least one held-out case near the profitability boundary is expected to change decision."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The repeated result supports a numeric candidate through an existing reachable cost consumer. Held-out cases test whether the observed decision and timing relationship extends beyond the original probes without treating the coefficient as a compiler-wide choice. [0]",
+      "feedback": "Prior evaluation sha256: 50cf79065ebc9263f71f245d3a2edbecfb60b9241e6a8685c872a0ffd32b94dc; prediction assessed confirmed: The request-cost change from 1 to 2 scalarized stride-176 N=8, 16, and 32, preserved scalar direct-store code, passed correctness, and improved raw timing in two clean independent boots. This confirms the prior prediction for the tested hot-cache probes. The counter semantics remain uncertified, so the result does not establish application-wide benefit. The next step is bounded validation of the same numeric candidate on held-out trip counts and strides. [0]",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+--- a/gcc/params.opt
++++ b/gcc/params.opt
+@@ -1245,6 +1245,18 @@
+ Common Joined UInteger Var(param_vect_max_version_for_alignment_checks) Init(6) Param Optimization
+ Bound on number of runtime checks inserted by the vectorizer's loop versioning for alignment check.
+ 
++-param=riscv-saturn-contiguous-beat-bits=
++Common Joined UInteger Var(param_riscv_saturn_contiguous_beat_bits) Init(128) IntegerRange(64, 1024) Param Optimization
++Physical byte width used by the optional Saturn contiguous vector memory request model, in bits.
++
++-param=riscv-saturn-contiguous-load-extra-beat-cost=
++Common Joined UInteger Var(param_riscv_saturn_contiguous_load_extra_beat_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Additional GCC cost units per physical beat beyond the first for a contiguous vector load.
++
++-param=riscv-saturn-contiguous-store-extra-beat-cost=
++Common Joined UInteger Var(param_riscv_saturn_contiguous_store_extra_beat_cost) Init(0) IntegerRange(0, 64) Param Optimization
++Additional GCC cost units per physical beat beyond the first for a contiguous vector store.
++
+ -param=riscv-saturn-indexed-setup-per-vector-op-cost=
+ Common Joined UInteger Var(param_riscv_saturn_indexed_setup_per_vector_op_cost) Init(1) IntegerRange(0, 64) Param Optimization
+ Cost multiplier for one Saturn indexed-memory setup record per vector-body operation, in GCC cost units.

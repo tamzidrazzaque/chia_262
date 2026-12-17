@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t151230z-0b26afa0",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-04T15:12:30.647710Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "direct-strided-memory",
+  "hypothesis": {
+    "claim": "Test whether increasing the existing direct-strided entry charge from 8 to 16 moves the stride-176 N=48 loop from vector to scalar code while keeping N=24 scalar. The held-out result shows that entry 8 changes the N=24 decision but leaves N=48 vectorized; it only partially tests the prior proposal's N=8/16/32 prediction. [0][1][2]",
+    "evidence": [
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json",
+        "revision": "sha256:77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca",
+        "observation": "On worker2, entry=8 scalarizes stride-176 N=24 and has 164.141 raw cycles/call versus parent 215.727; at N=48 it remains vector and has 395.578 versus parent 384.883, with scalar at 309.133. All tested cases passed and guest shutdown was clean.",
+        "uncertainty": "Single worker and one boot; target rdcycle semantics are not certified, so performance claims are explicitly disabled. N=24/48 were not the prior entry=8 proposal's exact N=8/16/32 prediction set."
+      },
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-local-screen-20261204.json",
+        "revision": "sha256:6b12a3be86873b239218eddb2834bf316f9206b61a26efa7d027cb9a10b50fa9",
+        "observation": "The same-source local GCC screen records entry-cost sensitivity at held-out trip counts N=24 and N=48, including code-generation and profitability traces.",
+        "uncertainty": "Local compiler sensitivity and QEMU correctness do not establish hardware benefit; entry=16 N=48 is a predicted follow-up, not measured here."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t135140z-80f4c021.json",
+        "revision": "sha256:fad6dd69dc232d1f1c64a99ff2970af69c7788741bb760855950df2b88c60876",
+        "observation": "Prior CHIA numeric proposal selected direct-strided entry cost 8 to scalarize short stride-176 loops and retain a longer vector loop. This hardware result tests a different held-out pair of trip counts.",
+        "uncertainty": "The prior prediction did not specifically state N=24/48; assess it as inconclusive/partial, not as confirmed or refuted globally."
+      }
+    ],
+    "falsification_conditions": [
+      "The candidate does not scalarize N=48 under the same GCC and target controls.",
+      "The candidate changes indexed-memory cost records or fails the existing correctness oracle.",
+      "A valid matched target comparison shows no N=48 benefit, or shows a material loss at N=32."
+    ],
+    "known_limits": [
+      "Entry 16 at N=48 is a compiler prediction, not an observed result. [1]",
+      "The N=24/48 target result comes from one worker and one boot; rdcycle semantics are uncertified, so it does not establish a performance gain. [0]",
+      "The supplied scalar reference uses different ISA and tune flags; it is not a matched candidate comparison. [0]",
+      "The effect on the prior N=32 vector decision is unknown. [2]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Screen the existing direct-strided entry coefficient at 16 against the current entry-8 candidate, then compare their generated code and target results for the supplied trip counts.",
+    "scope": [
+      "Fixed Saturn GCC revision and target",
+      "Direct-strided stride-176 vectorizer profitability at N=24, N=32, and N=48"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold direct-strided issue cost at 0 and request cost at 1.",
+      "Hold source, ISA flags, scalable RVV semantics, target, inputs, and runtime protocol fixed between entry-8 and entry-16 builds.",
+      "Keep indexed-memory costs fixed and inspect indexed code generation as a negative control.",
+      "Check N=32 separately because the prior candidate retained its vector loop."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-entry-cost",
+        "baseline": 8,
+        "candidate": 16,
+        "justification": "Entry 8 scalarizes held-out N=24 but leaves N=48 vectorized; the local screen identifies entry 16 at N=48 as a follow-up prediction. The single-boot scalar reference motivates testing that decision, without converting cycles into GCC cost units. [0][1]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "N=24 remains scalar; N=48 is predicted to become scalar. Check N=32 for an unintended decision change.",
+    "cost_records": [
+      "Each affected direct-strided load and store receives an entry charge of 16 rather than 8 in the vector prologue cost bucket.",
+      "Recurring direct-strided and indexed-memory cost records remain fixed."
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "The added entry charge is expected to reject vectorization at N=48; the N=32 decision requires a local check."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The held-out compiler contrast identifies a reachable direct-strided decision, while the new target result shows why the entry-8 boundary merits another bounded test. Because target timing is exploratory and the scalar reference has different flags, the next result should establish the matched entry-16 code-generation decision and compare it with entry 8 before making a performance claim. [0][1][2]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-hardware-20261204.json\", \"sha256\": \"77f442118a9a37e5d803e3d17bb7994001b4c715775388d084e5ab3717fdfaca\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/direct-strided-entry-holdout-v1-local-screen-20261204.json\", \"sha256\": \"6b12a3be86873b239218eddb2834bf316f9206b61a26efa7d027cb9a10b50fa9\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-proposal-20261204t135140z-80f4c021.json\", \"sha256\": \"fad6dd69dc232d1f1c64a99ff2970af69c7788741bb760855950df2b88c60876\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-direct-strided-entry-holdout-feedback-20261204.json\", \"manifest_sha256\": \"d4ca2d6cf0ac64e78866f6919f27cdce66d3011c1352457abfa7f51b6103d18a\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

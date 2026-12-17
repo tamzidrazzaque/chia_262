@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261207t033837z-d51955bd",
+  "parent_proposal_id": "saturn-indexed-memory-v3",
+  "created_at": "2026-12-07T03:38:37.826041Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "integer-arithmetic",
+  "hypothesis": {
+    "claim": "An element-cost candidate of 3 is a bounded test of the observed u32/u64 DIV/REM decision split: it retains vector u32 and selects scalar u64 at the three screened trip counts. Whether that split improves target execution remains unknown. [0]",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-tripcount-cost-sensitivity-local-20261207.json",
+        "revision": "sha256:506728617ea9b86861d54c86b724030fec80eab1f13dc0cd7032e1d7a8fee7e7",
+        "observation": "Trip counts N64 through N4096: c0/1/2 keep u32/u64 vector DIV/REM; c3 leaves u32 vector and scalarizes u64; c4 scalarizes all. QEMU passes only for N64 and N4096 at c0/3/4.",
+        "uncertainty": "Compiler-local and functional only; no target timings, and c3 is not complete at all N."
+      },
+      {
+        "kind": "gcc-source",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json",
+        "revision": "sha256:14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb",
+        "observation": "The current vector-only hook adjusts native vector DIV/REM statement cost while scalar statements retain generic costs.",
+        "uncertainty": "Estimated lane capacity is compile-time metadata, not runtime active VL; no cycles-to-cost conversion."
+      },
+      {
+        "kind": "rtl",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json",
+        "revision": "sha256:f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223",
+        "observation": "Pinned source differentiates Rocket scalar early-out from Saturn vector iterative per-element service.",
+        "uncertainty": "Source-to-accepted-AGFI correspondence remains unproven."
+      },
+      {
+        "kind": "microbenchmark",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/measurement-cycle-completion-audit-20261206.json",
+        "revision": "sha256:2eb7a2d6a35cc9bbb8cfb7619c007e4c90d9d2e3e38a3437d194a0eb1349a387",
+        "observation": "Pinned source-level FENCE/backend-busy analysis supports vector drain before the stop counter read.",
+        "uncertainty": "Independent simulator-cycle check and per-kernel scaling remain incomplete."
+      },
+      {
+        "kind": "prior-proposal",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/chia-divrem-cost-consumer-round33/review.json",
+        "revision": "sha256:e37006f728cdd871ded2beaceb9c8cbafa77766e4ec38264e9a256d0a203b541",
+        "observation": "Round33 repeated element-cost 0-to-4 as a retest and did not justify a new model change.",
+        "uncertainty": "Round33 itself is not a new optimization or performance validation."
+      }
+    ],
+    "falsification_conditions": [
+      "With pinned controls, the candidate fails to reproduce the u32-vector/u64-scalar split at N=64, 256, or 4096, or fails to extend it to held-out N=128.",
+      "Completed per-kernel target measurements show no benefit for scalar u64 on quotient-zero and quotient-one inputs, or show a material u32 regression.",
+      "The full-array correctness oracle fails for either compiler role."
+    ],
+    "known_limits": [
+      "The decision screen is compiler-local; its QEMU checks cover only N=64 and N=4096, and candidate 3 was screened at only three trip counts. [0]",
+      "Scalar early-out depends on runtime operands, whose quotient distribution GCC generally cannot know; source-to-accepted-AGFI correspondence remains unproven. [2]",
+      "The existing counter-work gate does not establish per-kernel scaling, although the source-level fence and busy path support vector completion before the ending read. [3]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Test one existing vector DIV/REM element-cost coefficient at the observed width-selective decision boundary.",
+    "scope": [
+      "Pinned Saturn target and GCC revision",
+      "Native vector unsigned DIV/REM cost consumer; scalar statement costing stays as currently implemented"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Compare baseline and candidate with identical source, ISA flags, scalable-vector semantics, compiler revision, and trip count.",
+      "Measure u32 and u64 DIV and REM separately, holding operation and width fixed while varying quotient class.",
+      "Use full-array oracles and new per-kernel 1x/2x/4x completion scaling, balanced compiler-role order, independent boots, and N=4096 as a long-trip target check."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-int-div-element-cost",
+        "baseline": 0,
+        "candidate": 3,
+        "justification": "The local screen shows 3 preserves vector u32 DIV/REM while scalarizing u64 at N=64, 256, and 4096; 4 scalarizes both widths. This selects a compiler decision boundary, not a conversion from target cycles to GCC cost units. [0]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "Expect vector u32 DIV/REM and scalar u64 DIV/REM at the screened trip counts; check the same split at held-out N=128. Static unrolling may differ even where vectorization remains. [0]",
+    "cost_records": [
+      "Eligible vector DIV/REM statement cost changes from 1 + 0 \u00d7 estimated lane capacity to 1 + 3 \u00d7 estimated lane capacity; scalar statements retain generic costs. Estimated lane capacity is compile-time metadata, not runtime active VL. [1]"
+    ],
+    "performance_direction": "unknown",
+    "vectorizer_decision": "Retain u32 vectorization and reject u64 vectorization in the screened kernels; target profitability across quotient classes is unverified. [0, 2]"
+  },
+  "research_registry_assessment": {
+    "mechanism_key": "arithmetic.integer_divrem.element_service_cost",
+    "novelty": "refinement",
+    "reason": "The new trip-count screen identifies a width-selective decision at candidate 3, refining the existing element-cost work without introducing a new cost representation. [0, 4]",
+    "related_registry_ids": [
+      "integer-divrem-element-cost-n12",
+      "divrem-gcc-consumer-round33-retest",
+      "divrem-quotient-class-local-codegen-screen"
+    ],
+    "matched_alias_entries": [],
+    "matched_parameter_entries": []
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The reachable GCC consumer and repeatable code-generation split support a numeric candidate now. The scalar early-out versus vector iterative-service asymmetry motivates testing that split, while incomplete per-kernel counter validation limits any performance claim. The earlier 0-to-4 retest proposed no new model revision; this candidate tests the newly observed intermediate boundary. [0, 1, 2, 3, 4]",
+      "feedback": "Seed evidence hashes: {\"local_validation_sha256\": \"9c1d081a025343f4b32207b84b487dd94c7d8d8736c272694fe29f14717ce8b7\", \"patch_sha256\": \"f76aefdf6acc5ae32aa66d22cadcff47a6ab3234e172cd0f511014e4fa630bcd\", \"proposal_record_sha256\": \"c215be909f7933e18b61d8e822d5199a81ce6fc09f4e8573a299e3bde90eed1a\", \"research_registry\": {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/saturn-research-registry-v10.json\", \"sha256\": \"2e8c751e3fe2d020c02c4c66f5e404163b71085f5b81d618ae33a732656580a6\"}, \"supplemental_evidence\": {\"artifacts\": [{\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-tripcount-cost-sensitivity-local-20261207.json\", \"sha256\": \"506728617ea9b86861d54c86b724030fec80eab1f13dc0cd7032e1d7a8fee7e7\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-gcc-cost-consumer-audit-20261207.json\", \"sha256\": \"14c888e040befce1e5d6e6df16c7574b333dc20a988f5a3a35dc7d214ead03eb\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/divrem-scalar-earlyout-source-audit-20261207.json\", \"sha256\": \"f4d635ece500b63d126c653addde5f7ea7a48c7dc50625f5d1e8177d90483223\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/measurement-cycle-completion-audit-20261206.json\", \"sha256\": \"2eb7a2d6a35cc9bbb8cfb7619c007e4c90d9d2e3e38a3437d194a0eb1349a387\"}, {\"path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-divrem-cost-consumer-round33/review.json\", \"sha256\": \"e37006f728cdd871ded2beaceb9c8cbafa77766e4ec38264e9a256d0a203b541\"}], \"manifest_path\": \"examples/rocket_cost_model/hardware_review/characterization/chia-divrem-tripcount-round35-manifest-20261207.json\", \"manifest_sha256\": \"084670184f368a9b92642d78482aa9d3a68c350dda2771a1c4e7276bf2927c2c\"}}; prior V3 status: local_full_application_correctness_passed_hardware_not_approved",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

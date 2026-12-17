@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "proposal_id": "saturn-proposal-20261204t014448z-4bbc93ad",
+  "parent_proposal_id": "saturn-proposal-20261203t201251z-b0561648",
+  "created_at": "2026-12-04T01:44:48.147026Z",
+  "proposer": {
+    "agent_id": "chia-codex-cost-model",
+    "model": "gpt-6-sol",
+    "reasoning_effort": "high"
+  },
+  "target": {
+    "gcc_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+    "saturn_revision": "dfe75de2a8868d51d42c20612821431a9fcf645e",
+    "rocket_revision": "55bcad0f59436de98ea510334121de8546b9e9d7",
+    "config": "FireSimREFV256D128RocketConfig",
+    "vlen_bits": 256,
+    "dlen_bits": 128,
+    "isa": "rv64gcv_zvbb; scalable RVV semantics"
+  },
+  "mechanism": "indexed-strided-memory",
+  "hypothesis": {
+    "claim": "For the fixed Saturn target, a direct-strided request value of 2 is a better candidate than 1 for the tested short stride-176 load/add/store loops. Its suitability across other strides and strided-operation counts remains falsifiable.",
+    "evidence": [
+      {
+        "kind": "compiler-dump",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/build-matrix.json",
+        "revision": "sha256:4916af74c093c67fdf726af8e54783db5912742089aa486976872e784c9f3508",
+        "observation": "Four-way local profile screen with distinct ELFs and QEMU correctness.",
+        "uncertainty": "Compiler output across separate TUs; no mixed-loop interaction; QEMU is functional only."
+      },
+      {
+        "kind": "hardware-result",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/saturn-integrated-profile-followup-20261204/hardware-feedback.json",
+        "revision": "sha256:22dd9c6bc7d231d70671055354ba52df0d4f6324eb044205609aebe0d2443281",
+        "observation": "Two-boot direct-strided request-cost evidence and repeated N8 DIV/REM evidence with bound ELF and run identities.",
+        "uncertainty": "rdcycle semantics not certified; hot-cache probes; DIV N256 incomplete; no cycle-to-cost mapping."
+      },
+      {
+        "kind": "correctness",
+        "locator": "examples/rocket_cost_model/hardware_review/characterization/s114-sequence-isolation-qemu-20261204/validation.json",
+        "revision": "sha256:57d306807b43f103864f86ce4cf3b54c63fc095257d65de7195292b2b1caee50",
+        "observation": "All six explicit RVV isolation cases pass QEMU at VLEN128 and VLEN256; each case is emitted separately and every case continues after a mismatch.",
+        "uncertainty": "QEMU is not Saturn validation; no target execution occurred; this does not explain historic TSVC timeouts."
+      }
+    ],
+    "falsification_conditions": [
+      "A matched build fails to reproduce the recorded scalar decisions for stride-176 N=8, 16, and 32.",
+      "An unchanged, correctness-passing held-out direct-strided kernel with a different stride or strided-operation count shows a material target regression against value 1.",
+      "The candidate fails the full output oracle on the fixed target."
+    ],
+    "known_limits": [
+      "The repeated target result covers hot-cache short loops; rdcycle semantics are not independently certified, and cycles cannot be converted to GCC cost units.",
+      "The compiler matrix uses separate translation units and measures no mixed memory\u2013DIV interaction. DIV N=256 remains incomplete. [0, 1]",
+      "The six s114 isolation cases passed QEMU, but have not run on Saturn; their results establish neither target correctness nor performance. [3]"
+    ]
+  },
+  "intervention": {
+    "kind": "numeric",
+    "description": "Select value 2 for the fixed target's existing direct-strided request coefficient, then validate that selection on unchanged, correctness-passing direct-strided kernels spanning other available strides and strided-operation counts.",
+    "scope": [
+      "FireSimREFV256D128RocketConfig and the pinned compiler, Saturn, Rocket, ISA, and scalable RVV settings",
+      "Direct-strided vectorizer decisions, with the established stride-176 N=8, 16, and 32 probes as reference points"
+    ],
+    "patch_sha256": null,
+    "controls": [
+      "Hold the direct-strided issue value at 0 and all other cost values fixed in matched builds.",
+      "Keep source, flags, inputs, ISA, and target fixed for each comparison.",
+      "Bind compiler decisions, final ELFs, full-output correctness, and valid target timing to each comparison; use only oracle-passing held-out cases."
+    ],
+    "parameters": [
+      {
+        "name": "riscv-saturn-direct-strided-request-cost",
+        "baseline": 1,
+        "candidate": 2,
+        "justification": "This one-unit change reaches the recorded vectorizer decision, and two independent boots reproduce the narrow scalar-code timing advantage. [0, 1]"
+      }
+    ]
+  },
+  "prediction": {
+    "code_generation": "The candidate retains scalar code for the tested stride-176 N=8, 16, and 32 loops; held-out code generation depends on each loop's recorded cost and decision boundary.",
+    "cost_records": [
+      "Affected direct-strided request records increase by one GCC cost unit per estimated cost lane; the issue contribution stays fixed."
+    ],
+    "performance_direction": "improve",
+    "vectorizer_decision": "Reject vectorization at the three tested stride-176 decision points; inspect held-out decisions before extending that claim."
+  },
+  "lifecycle": {
+    "stage": "proposed",
+    "validation": {
+      "build": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "correctness": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "codegen": {
+        "status": "not-run",
+        "evidence": []
+      },
+      "hardware": {
+        "status": "not-run",
+        "evidence": []
+      }
+    }
+  },
+  "reasoning_history": [
+    {
+      "agent_id": "chia-codex-cost-model",
+      "action": "drafted a numeric cost-model proposal",
+      "rationale": "The existing coefficient has a demonstrated, reachable GCC decision and a repeatable target-result contrast, so selecting its bounded candidate is warranted. Held-out unchanged kernels with other strides and operation counts test whether that selection generalizes without treating the observed cycles as model units.",
+      "feedback": "Prior evaluation sha256: 50cf79065ebc9263f71f245d3a2edbecfb60b9241e6a8685c872a0ffd32b94dc; prediction assessed confirmed: At the tested stride-176 N=8, 16, and 32 points, the candidate produced scalar code and lower raw cycles per call than the vector parent in two independent, correctness-passing boots. The four-profile compiler screen attributes the direct-strided ELF change to the request value; its separate translation units cannot establish an interaction with DIV cost. The result supports selecting the bounded numeric candidate, while uncertified rdcycle semantics and hot-cache inputs limit the performance claim. [0, 1]",
+      "revision": "No patch was generated; proposal awaits source review."
+    }
+  ]
+}

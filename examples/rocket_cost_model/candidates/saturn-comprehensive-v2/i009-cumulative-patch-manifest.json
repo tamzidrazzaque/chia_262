@@ -1,0 +1,35 @@
+{
+  "schema": "saturn-i009-cumulative-source-patch-manifest-v1",
+  "gcc_parent_revision": "1b306039ac49f8ad91ca71d3de3150a3c9fa792a",
+  "gcc_version": "GCC 15.1.0",
+  "patch": "i009-cumulative.patch",
+  "patch_sha256": "c8f29a8358cd72e2264389853043715ce52df047d6a306d8c7a6099454e57203",
+  "provenance": "Generated as a flattened diff between pristine GCC parent revision and the final i009 GCC source snapshot. Each listed postimage SHA was checked against the source snapshot; git apply --check and application to a clean checkout passed.",
+  "source_postimages": {
+    "gcc/config/riscv/riscv-cores.def": "932ff7724aedc06c1b441d6a39c5655f67822205a163c991512d4be301e59b92",
+    "gcc/config/riscv/riscv-vector-costs.cc": "502f888a6feb28056161418d9cec2c294c0198e9b3df4772c2232156c1ada172",
+    "gcc/config/riscv/riscv-vector-costs.h": "d95dd8038381c54643951e7d9ccc7bac2354caeaba0b5217d633cf292b1e7b36",
+    "gcc/config/riscv/riscv.cc": "e2d28554ab57dbd7a48c97c46e8413210ef41c29af7abc7a4277085d941f3060",
+    "gcc/params.opt": "ecc295c1918d0f761140f00f5d4fdd70feae012ce9dd7614436efedc8d407e92",
+    "gcc/target.def": "333db20234e4e519c79da7da751acd157cb8799791d99c6b7452cc104be49530",
+    "gcc/target.h": "9141333a25c79c74718cd5a7f80c8cbe7dcfca49c391562d93beafe50f8fb422",
+    "gcc/targhooks.cc": "281fedcc2fdb4368a39984c8b35b1d50ed4bd8b58437336d90e25e03f378a16e",
+    "gcc/targhooks.h": "14c7dade66ad7053d9d932b3f8841779999d8980ca4565504588e3c8a07fbd71",
+    "gcc/tree-vect-loop.cc": "d01e01bced458acbfc93b243677bbc83140912fd7b9f0bdff72a29d23884ac36",
+    "gcc/tree-vect-stmts.cc": "8b81b993abf6e86a8cab073ecbda119ea831cfb9e126925a722f4d46605ea9de",
+    "gcc/tree-vectorizer.cc": "695bc317bc5c4e3a6ea32c67528ad3a3d5e2fd0de1d81a2b48cf6954587d7090",
+    "gcc/tree-vectorizer.h": "2064beb11676d5c57f3ad3139da484adff52bd25af5ee73c0633fa2af0170c1e"
+  },
+  "compiler_identity": {
+    "xgcc_sha256": "b5a44a6b3867c17e7b431dfa5456302e09cd5eb01baab4355854112d820d4022",
+    "cc1_sha256": "3e058da2e2c7b2dd48220212e7364424cdfbe260342e56e4d8f6fee417c99929"
+  },
+  "profile": {
+    "path": "../../../../integrated-rocket-saturn-campaign-20261208/profiles/integrated-memory-joint-entry16-load2-store0-v1.json",
+    "sha256": "89fbe0839ca8722ea41abe1524209bfc777440f19428534879d8f4c7342da6b2"
+  },
+  "notes": [
+    "The source patch emits whitespace diagnostics under git diff --check; source was not reformatted after the measured compiler was built.",
+    "The complete configured build and binaries are not archived; compiler hashes are reference identities, not a guarantee that an arbitrary rebuild is bit-identical."
+  ]
+}
